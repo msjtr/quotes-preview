@@ -3,7 +3,10 @@
 (function () {
   'use strict';
   var app = document.getElementById('app');
-  var TOK = (location.pathname.match(/\/api\/grace\/p\/([^/?#]+)/) || [])[1] || '';
+  /* v1318: معاينة الموظف — /api/grace/pv/<رمز> نفس الصفحة بلا تحقق حقيقي ولا حفظ */
+  var PV = /\/api\/grace\/pv\//.test(location.pathname);
+  var TOK = (location.pathname.match(/\/api\/grace\/pv?\/([^/?#]+)/) || [])[1] || '';
+  if (PV) { try { var pb = document.createElement('div'); pb.className = 'gr-pvbar'; pb.textContent = 'معاينة للموظف كما يراها العميل — لا يُرسل رمز ولا يُحفظ شيء. أي رمز من 6 أرقام يكفي للمتابعة.'; document.body.insertBefore(pb, document.body.firstChild); } catch (e) { void e; } }
   var GK = 'gr.g.' + TOK.slice(0, 16);
   var S = { info: null, v: null, grant: '', ch: '', sent: false, busy: false, err: '', errAt: '', day: '', step: 1, sName: '', sImg: '', ack: false, fm: '' };
   try { S.grant = sessionStorage.getItem(GK) || ''; S.ch = sessionStorage.getItem(GK + '.c') || ''; } catch (e) { void e; }
@@ -42,20 +45,36 @@
     return el('div', { class: 'gr-free', role: 'note' }, [icon('check'), el('span', {}, [el('b', { text: 'خدمة مجانية لعملائنا' }), ' — لا تُحتسب أي رسوم على المهلة.'])]);
   }
   function kvT(rows) { return el('table', { class: 'cq-kv' }, [el('tbody', {}, rows.filter(Boolean).map(function (r) { return el('tr', {}, [el('th', { text: r[0] }), el('td', {}, [el('bdi', { text: r[1] })])]); }))]); }
-  function planT(P) {
-    return el('div', { class: 'gr-plan' }, [el('table', { class: 'gr-pt' }, [el('thead', {}, [el('tr', {}, ['الدفعة', 'الموعد', 'قبل', 'الإضافة', 'بعد'].map(function (h) { return el('th', { text: h }); }))]),
-      el('tbody', {}, P.map(function (x) { return el('tr', { class: x.self ? 'is-self' : null }, [el('td', { text: String(x.seq) }), el('td', { text: x.due_t }), el('td', { text: money(x.before) }), el('td', { class: 'is-add', text: '+' + money(x.add) }), el('td', {}, [el('b', { text: money(x.after) })])]); }))])]);
+  /* v1318 (طلب المشرف 29/11): بلا علامة «+» — الرسوم والضريبة لكل دفعة، ثم المجموع قبل الضريبة والضريبة والإجمالي */
+  function r2(x) { return Math.round((Number(x) || 0) * 100) / 100; }
+  function vatSplit(P, v) {
+    var tot = r2(Number(v.fee || 0) + Number(v.vat || 0)), vt = Number(v.vat) || 0, acc = 0;
+    return P.map(function (x, i) { var vi = i < P.length - 1 ? r2(Number(x.add) * vt / (tot || 1)) : r2(vt - acc); acc = r2(acc + vi); return { x: x, vat: vi, fee: r2(Number(x.add) - vi) }; });
   }
+  function planT(P, v) {
+    var hv = Number(v.vat) > 0, R = vatSplit(P, v), F = R.reduce(function (t, r) { return r2(t + r.fee); }, 0), V = R.reduce(function (t, r) { return r2(t + r.vat); }, 0);
+    var H = ['الدفعة', 'الموعد', 'المبلغ الحالي', v.fee_name || 'الرسوم'].concat(hv ? ['الضريبة 15%'] : []).concat(['المبلغ الجديد']);
+    var foot = [el('tr', {}, [el('td', { colspan: '3', text: 'المجموع قبل الضريبة' }), el('td', { text: money(F) }), hv ? el('td', { text: '' }) : null, el('td', { text: '' })])];
+    if (hv) foot.push(el('tr', {}, [el('td', { colspan: '3', text: 'ضريبة القيمة المضافة 15%' }), el('td', { text: '' }), el('td', { text: money(V) }), el('td', { text: '' })]));
+    foot.push(el('tr', { class: 'is-tot' }, [el('td', { colspan: '3', text: hv ? 'الإجمالي بعد الضريبة' : 'الإجمالي' }), el('td', { colspan: hv ? '2' : '1' }, [el('b', { text: money(r2(F + V)) + ' ريال' })]), el('td', { text: '' })]));
+    return el('div', { class: 'gr-plan' }, [el('table', { class: 'gr-pt' }, [el('thead', {}, [el('tr', {}, H.map(function (h) { return el('th', { text: h }); }))]),
+      el('tbody', {}, R.map(function (r) { var x = r.x; return el('tr', { class: x.self ? 'is-self' : null }, [el('td', { text: String(x.seq) + (x.self ? ' (هذه)' : '') }), el('td', { text: x.due_t }), el('td', { text: money(x.before) }), el('td', { text: money(r.fee) }), hv ? el('td', { text: money(r.vat) }) : null, el('td', {}, [el('b', { text: money(x.after) })])]); })),
+      el('tfoot', {}, foot)])]);
+  }
+  var FML = { same: 'كاملة على هذه الدفعة', next: 'كاملة على الدفعة القادمة', spread: 'مقسّمة بالتساوي على أكثر من دفعة' };
   function feeBox(v) {
-    var opts = [['same', 'على هذه الدفعة', 'تُضاف الرسوم كاملة على الدفعة ' + v.seq + '.', v.plan_same], ['spread', 'تقسيمها بالتساوي على أكثر من دفعة', v.plan_spread ? 'على الدفعات ' + v.plan_spread.map(function (x) { return x.seq; }).join(' و') + ' — ' + money(v.plan_spread[0].add) + ' ريال تقريبًا على كل دفعة.' : 'لا توجد دفعات قادمة غير هذه — تُضاف على هذه الدفعة.', v.plan_spread]]; /* v1311 (stf_452): التقسيم يشمل هذه الدفعة والقادمة */
+    var N0 = (v.plan_next || [])[0], SP = v.plan_spread || [];
+    var opts = [['same', FML.same, 'الدفعة ' + v.seq + ' — الرسوم كاملة ' + money(v.fee_total) + ' ريال.', v.plan_same],
+      ['next', FML.next, N0 ? 'الدفعة ' + N0.seq + ' (' + N0.due_t + ') — الرسوم كاملة ' + money(v.fee_total) + ' ريال، وتبقى دفعتك هذه بمبلغها.' : '', v.plan_next],
+      ['spread', FML.spread, SP.length ? 'على الدفعات ' + SP.map(function (x) { return x.seq; }).join(' و') + ' بالتساوي.' : '', v.plan_spread]].filter(function (o) { return o[3] && o[3].length; }); /* v1318: ثلاث طرق، تظهر المتاحة فقط */
     var ch = el('div', { class: 'gr-fm' + (S.errAt === 'fee' ? ' is-err' : ''), role: 'radiogroup', 'aria-label': 'طريقة إضافة الرسوم' }, opts.map(function (o) {
       var on = S.fm === o[0], dis = !o[3];
       return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: on ? 'is-on' : '', disabled: dis, onclick: function () { S.fm = o[0]; S.err = ''; S.errAt = ''; form(); } }, [el('b', { text: o[1] }), el('small', { text: o[2] })]);
     }));
-    var P = S.fm === 'same' ? v.plan_same : S.fm === 'spread' ? v.plan_spread : null;
+    var P = S.fm === 'same' ? v.plan_same : S.fm === 'next' ? v.plan_next : S.fm === 'spread' ? v.plan_spread : null;
     var nm = v.fee_name || 'رسوم الخدمة', vt = Number(v.vat) > 0;
     return box(nm + ' وطريقة إضافتها', 'doc', [kvT(vt ? [[nm, money(v.fee) + ' ريال'], ['ضريبة القيمة المضافة 15%', money(v.vat) + ' ريال'], ['الإجمالي', money(v.fee_total) + ' ريال']] : [[nm, money(v.fee_total) + ' ريال']]),
-      el('p', { class: 'gr-note', style: 'margin:12px 0 8px', text: 'كيف تريد إضافة ' + nm + '؟' }), ch, ferr('fee'), P ? el('p', { class: 'gr-note', style: 'margin:12px 0 6px', text: 'دفعاتك قبل وبعد إضافة الرسوم:' }) : null, P ? planT(P) : null], 'gd');
+      el('p', { class: 'gr-note', style: 'margin:12px 0 8px', text: 'كيف تريد إضافة ' + nm + '؟' }), ch, ferr('fee'), P ? el('p', { class: 'gr-note', style: 'margin:12px 0 6px', text: 'دفعاتك قبل وبعد إضافة الرسوم:' }) : null, P ? planT(P, v) : null], 'gd');
   }
   function acctBox(v) {
     var a = v.acct; if (!a) return null;
@@ -66,7 +85,7 @@
   function payBtn(href) { return href ? el('a', { class: 'pri', href: href, style: 'display:flex;align-items:center;justify-content:center;text-decoration:none' }, ['ادفع الآن']) : null; }
   function msgOf(j, d) { return (j && (j.message || (j.errors && j.errors[0]))) || d || 'تعذّر تنفيذ الطلب.'; }
   async function api(path, body) {
-    var r = await fetch('/api/grace/p/' + TOK + '/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body || {}), cache: 'no-store' });
+    var r = await fetch('/api/grace/' + (PV ? 'pv/' : 'p/') + TOK + '/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body || {}), cache: 'no-store' });
     var j = null; try { j = await r.json(); } catch (e) { j = null; }
     if (r.status === 410 && j) { done(false, 'الرابط غير متاح', j.message || ''); throw new Error('gone'); }
     if (r.status === 401) { S.grant = ''; try { sessionStorage.removeItem(GK); } catch (e) { void e; } verifyPage(); throw new Error('verify'); }
@@ -150,9 +169,9 @@
   }
   function signStep() {
     var v = S.v, dd = (v.days.filter(function (d) { return d.d === S.day; })[0] || {});
-    var P = feeTot() > 0 ? (S.fm === 'same' ? v.plan_same : v.plan_spread) : null;
+    var P = feeTot() > 0 ? (S.fm === 'same' ? v.plan_same : S.fm === 'next' ? v.plan_next : v.plan_spread) : null;
     var sum = kvT([['الدفعة', 'الدفعة ' + v.seq + (v.n ? ' من ' + v.n : '') + ' · ' + v.contract_no], ['قيمة الدفعة', money(v.left) + ' ريال'], ['الاستحقاق الأصلي', v.due_t], ['موعد السداد الجديد', day(S.day)],
-      P ? [v.fee_name || 'رسوم الخدمة', money(v.fee_total) + ' ريال' + (Number(v.vat) > 0 ? ' شاملة الضريبة' : '')] : null, P ? ['طريقة إضافتها', S.fm === 'same' ? 'على هذه الدفعة' : 'مقسّمة على هذه الدفعة والدفعات القادمة'] : null]);
+      P ? [v.fee_name || 'رسوم الخدمة', money(v.fee_total) + ' ريال' + (Number(v.vat) > 0 ? ' شاملة الضريبة' : '')] : null, P ? ['طريقة إضافتها', FML[S.fm] || ''] : null]);
     var cb = el('input', { type: 'checkbox', checked: S.ack, onchange: function (e) { S.ack = e.target.checked; if (S.errAt === 'ack') { S.err = ''; S.errAt = ''; lab.className = 'cq-ack'; var f = lab.nextSibling; if (f && f.className === 'cq-ferr') f.remove(); } } });
     var lab = el('label', { class: 'cq-ack' + (S.errAt === 'ack' ? ' is-err' : '') }, [cb, el('span', { text: v.ack })]);
     /* v1191: التوقيع = الاسم الكامل + رسم التوقيع (الاثنان مطلوبان) — الاسم أولًا ويظهر تحت خط التوقيع */
@@ -166,7 +185,7 @@
     var go = el('button', { type: 'button', class: 'pri', disabled: S.busy, onclick: submit }, [S.busy ? 'جارٍ الاعتماد…' : 'اعتماد المهلة']);
     var back = el('button', { type: 'button', disabled: S.busy, onclick: function () { S.step = 1; S.err = ''; S.errAt = ''; form(); } }, ['رجوع لتغيير الموعد']);
     paint([steps(2), free(),
-      box('ملخص طلبك', 'doc', [sum, dd.w ? el('p', { class: 'gr-note', text: 'يوم ' + dd.w + ' · مهلة ' + dayTxt(v.days.indexOf(dd) + 1) }) : null, P ? planT(P) : null], 'nv'),
+      box('ملخص طلبك', 'doc', [sum, dd.w ? el('p', { class: 'gr-note', text: 'يوم ' + dd.w + ' · مهلة ' + dayTxt(v.days.indexOf(dd) + 1) }) : null, P ? planT(P, v) : null], 'nv'),
       box('الإقرار', 'shield', [lab, ferr('ack')], 'nv'),
       box('التوقيع', 'pen', [el('p', { class: 'gr-note', style: 'margin:0 0 12px', text: 'التوقيع خطوتان، وكلتاهما مطلوبة: اكتب اسمك الكامل، ثم ارسم توقيعك بإصبعك.' }),
         el('label', { class: 'gr-sgn-l', for: 'gr-name' }, [el('b', { text: '١' }), 'اسمك الكامل']), nm, ferr('name'),
@@ -210,8 +229,8 @@
       : card([icon('check', true), el('h1', { class: 'cq-h1', text: 'تم اعتماد مهلة السداد' }),
           el('p', { class: 'cq-muted', text: 'موعد السداد الجديد بناءً على طلبك: ' + day(j.until) + '.' }),
           el('span', { class: 'cq-no', text: 'رقم المرجع ' + (j.ref_no || '') }),
-          Number(j.fee_total) > 0 ? el('p', { class: 'cq-muted', text: 'أُضيفت ' + (j.fee_name || 'رسوم الخدمة') + ' ' + money(j.fee_total) + ' ريال ' + (j.fee_mode === 'same' ? 'على هذه الدفعة.' : 'موزعة على باقي دفعاتك.') }) : null,
-          el('p', { class: 'cq-muted', text: j.fresh ? 'وصلتك رسالة التأكيد، ونذكّرك قبل الموعد برابط السداد.' : 'نذكّرك قبل الموعد برابط السداد.' })], 'cq-done'); /* v1187: لا «ادفع الآن» بعد اعتماد المهلة — يلخبط العميل (قرار المشرف) */
+          Number(j.fee_total) > 0 ? el('p', { class: 'cq-muted', text: 'أُضيفت ' + (j.fee_name || 'رسوم الخدمة') + ' ' + money(j.fee_total) + ' ريال ' + (j.fee_mode === 'same' ? 'على هذه الدفعة.' : j.fee_mode === 'next' ? 'على دفعتك القادمة.' : 'مقسّمة بالتساوي على دفعاتك.') }) : null,
+          el('p', { class: 'cq-muted', text: PV ? 'معاينة — لم يُعتمد شيء ولم تُرسل رسالة. هذه الشاشة التي يراها العميل بعد التوقيع.' : j.fresh ? 'وصلتك رسالة التأكيد، ونذكّرك قبل الموعد برابط السداد.' : 'نذكّرك قبل الموعد برابط السداد.' })], 'cq-done'); /* v1187: لا «ادفع الآن» بعد اعتماد المهلة — يلخبط العميل (قرار المشرف) */
     var sv = j.survey, rc = null;
     if (sv && sv.status === 'answered') rc = thanks();
     else if (sv && Array.isArray(sv.q) && sv.q.length && !broken) rc = rateBox(sv.q);

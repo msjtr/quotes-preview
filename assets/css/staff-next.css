@@ -5897,3 +5897,38 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 @media (max-width: 560px) { .tq-next .rgr-tc { margin-inline-start: 0; padding: 0; } .tq-next .rgr-drafts-l { grid-template-columns: 1fr; } }
 /* v1314: مراجعة المهلة 2×2 على الشاشة العريضة (الدفعة · المهلة / الرسوم · الرسالة) */
 @media (min-width: 900px) { .tq-next .rgr .rgr-rvg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* v1318 (طلب المشرف 29/11): نموذج المهلة بأقسام مرقّمة · رأس المراجعة · معاينتا واتساب ورابط العميل متجاورتان */
+.tq-next .rgr-form { gap: 10px; }
+.tq-next .rgr-fs { border: 1px solid var(--t2-line); border-radius: 14px; background: var(--t2-surface, #fff); overflow: hidden; }
+.tq-next .rgr-fs-h { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--t2-surface-2, #F6F8F9); border-bottom: 1px solid var(--t2-line); }
+.tq-next .rgr-fs-h > i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--t2-brand, #0B5F66); color: #fff; font: 800 13px/1 var(--t2-ff-display); font-style: normal; }
+.tq-next .rgr-fs-h b { display: block; font: 800 14px/1.4 var(--t2-ff-display); color: var(--t2-ink); }
+.tq-next .rgr-fs-h small { display: block; color: var(--t2-muted); font-size: 12.5px; line-height: 1.5; }
+.tq-next .rgr-fs-b { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
+.tq-next .rgr-fs-b .rgr-row { margin: 0; }
+.tq-next .rgr-fs-b .rgr-row > small { min-width: 150px; font-weight: 700; }
+.tq-next .rgr-fs-b .rgr-fee { display: grid; grid-template-columns: 150px minmax(0, 260px); align-items: center; gap: 8px; }
+.tq-next .rgr-fs-b .rgr-fee small { font-weight: 700; color: var(--t2-mute, #5B6B86); }
+.tq-next .rgr-fs-b .rgr-nt { display: block; max-width: 520px; }
+.tq-next .rgr-hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border: 1px solid var(--t2-line); border-radius: 16px; background: linear-gradient(180deg, var(--t2-brand-wash, #E8F6F6), var(--t2-surface, #fff)); }
+.tq-next .rgr-hd-t { flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tq-next .rgr-hd-t b { font: 800 17px/1.4 var(--t2-ff-display); }
+.tq-next .rgr-hd-t small { color: var(--t2-muted); font-size: 13px; }
+.tq-next .rgr-hd-a { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.tq-next .rgr-hd-a small { color: var(--t2-muted); font-size: 12px; } .tq-next .rgr-hd-a b { font: 800 18px/1.2 var(--t2-ff-display); color: var(--t2-brand-3, #0B5F66); }
+.tq-next .rgr-pvs { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.tq-next .rgr-pv { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.tq-next .rgr-pv-h { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tq-next .rgr-pv-h b { font: 800 14px/1.4 var(--t2-ff-display); } .tq-next .rgr-pv-h small { color: var(--t2-muted); font-size: 12px; }
+.tq-next .rgr-rvp .rgr-wa { width: 100%; max-width: 360px; }
+.tq-next .rgr-rvp .rgr-wa-img { max-height: 170px; object-fit: cover; width: 100%; }
+.tq-next .rgr-ph { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.tq-next .rgr-ph-f { width: 100%; height: 640px; border: 10px solid #1B2430; border-radius: 28px; background: #fff; box-shadow: 0 10px 30px rgba(15, 30, 50, .18); }
+.tq-next .rgr-ph-o { font: 700 12.5px/1 var(--t2-ff-display); color: var(--t2-brand-3, #0B5F66); }
+.tq-next .rgr-bar-a { position: sticky; bottom: 0; z-index: 5; padding: 10px 12px; margin: 0; border: 1px solid var(--t2-line); border-radius: 14px; background: var(--t2-surface, #fff); box-shadow: 0 -6px 18px rgba(15, 30, 50, .06); }
+.tq-next .rgr-pt tfoot td { font-weight: 700; border-top: 1px solid var(--t2-line); }
+.tq-next .rgr-pt tfoot td[colspan] { text-align: start; }
+.tq-next .rgr-pt tfoot tr.is-tot td { border-top: 2px solid var(--t2-line); color: var(--t2-brand-3, #0B5F66); }
+.tq-next .rgr-c2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.tq-next .rgr-ops { grid-template-columns: 1fr; }
+@media (max-width: 640px) { .tq-next .rgr-fs-b .rgr-fee { grid-template-columns: 1fr; } .tq-next .rgr-fs-b .rgr-row > small { min-width: 0; width: 100%; } .tq-next .rgr-ph-f { height: 560px; } }
