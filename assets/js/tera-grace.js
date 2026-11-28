@@ -53,12 +53,13 @@
   }
   function planT(P, v) {
     var hv = Number(v.vat) > 0, R = vatSplit(P, v), F = R.reduce(function (t, r) { return r2(t + r.fee); }, 0), V = R.reduce(function (t, r) { return r2(t + r.vat); }, 0);
-    var H = ['الدفعة', 'الموعد', 'المبلغ الحالي', v.fee_name || 'الرسوم'].concat(hv ? ['الضريبة 15%'] : []).concat(['المبلغ الجديد']);
-    var foot = [el('tr', {}, [el('td', { colspan: '3', text: 'المجموع قبل الضريبة' }), el('td', { text: money(F) }), hv ? el('td', { text: '' }) : null, el('td', { text: '' })])];
-    if (hv) foot.push(el('tr', {}, [el('td', { colspan: '3', text: 'ضريبة القيمة المضافة 15%' }), el('td', { text: '' }), el('td', { text: money(V) }), el('td', { text: '' })]));
-    foot.push(el('tr', { class: 'is-tot' }, [el('td', { colspan: '3', text: hv ? 'الإجمالي بعد الضريبة' : 'الإجمالي' }), el('td', { colspan: hv ? '2' : '1' }, [el('b', { text: money(r2(F + V)) + ' ريال' })]), el('td', { text: '' })]));
+    var H = ['الدفعة', 'المبلغ الحالي', v.fee_name || 'الرسوم'].concat(hv ? ['الضريبة 15%'] : []).concat(['المبلغ الجديد']);
+    var foot = [el('tr', {}, [el('td', { colspan: '2', text: 'المجموع قبل الضريبة' }), el('td', { text: money(F) }), hv ? el('td', { text: '' }) : null, el('td', { text: '' })])];
+    if (hv) foot.push(el('tr', {}, [el('td', { colspan: '2', text: 'ضريبة القيمة المضافة 15%' }), el('td', { text: '' }), el('td', { text: money(V) }), el('td', { text: '' })]));
+    foot.push(el('tr', { class: 'is-tot' }, [el('td', { colspan: '2', text: hv ? 'الإجمالي بعد الضريبة' : 'الإجمالي' }), el('td', { colspan: hv ? '2' : '1' }, [el('b', { text: money(r2(F + V)) + ' ريال' })]), el('td', { text: '' })]));
     return el('div', { class: 'gr-plan' }, [el('table', { class: 'gr-pt' }, [el('thead', {}, [el('tr', {}, H.map(function (h) { return el('th', { text: h }); }))]),
-      el('tbody', {}, R.map(function (r) { var x = r.x; return el('tr', { class: x.self ? 'is-self' : null }, [el('td', { text: String(x.seq) + (x.self ? ' (هذه)' : '') }), el('td', { text: x.due_t }), el('td', { text: money(x.before) }), el('td', { text: money(r.fee) }), hv ? el('td', { text: money(r.vat) }) : null, el('td', {}, [el('b', { text: money(x.after) })])]); })),
+      /* v1330: على الجوال يتحوّل كل صف إلى بطاقة بعناوين (data-l) بدل التمرير الأفقي */
+      el('tbody', {}, R.map(function (r) { var x = r.x; return el('tr', { class: x.self ? 'is-self' : null }, [el('td', { class: 'gr-pt-k', text: 'الدفعة ' + x.seq + (x.self ? ' (هذه)' : '') + ' · ' + x.due_t }), el('td', { 'data-l': 'المبلغ الحالي', text: money(x.before) }), el('td', { 'data-l': v.fee_name || 'الرسوم', text: money(r.fee) }), hv ? el('td', { 'data-l': 'الضريبة 15%', text: money(r.vat) }) : null, el('td', { 'data-l': 'المبلغ الجديد' }, [el('b', { text: money(x.after) })])]); })),
       el('tfoot', {}, foot)])]);
   }
   var FML = { same: 'كاملة على هذه الدفعة', next: 'كاملة على الدفعة القادمة', spread: 'مقسّمة بالتساوي على أكثر من دفعة' };
