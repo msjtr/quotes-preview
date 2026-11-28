@@ -4319,6 +4319,7 @@ function dbSeen() { try { return JSON.parse(localStorage.getItem(DBN_K) || '{}')
 function dbMark(ids) { try { const m = dbSeen(); ids.forEach(function (i) { if (!m[i]) m[i] = 1; }); const k = Object.keys(m); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete m[x]; }); localStorage.setItem(DBN_K, JSON.stringify(m)); } catch (err) { void err; } }
 function dbFresh() {
   try {
+    if (window.__teraOb) return; /* stf_439: لا إشعار منبثق في صفحة رابط «استكمال الطلب» */
     const seen = dbSeen(), rd = FX.nread || (FX.nread = {});
     Object.keys(seen).forEach(function (k) { if (seen[k] === 2) rd[k] = true; });
     DBN.rows.forEach(function (x) { if (!seen['db:' + x.id] && window.TQ_PUSH_SEEN && window.TQ_PUSH_SEEN(x.title, x.body)) { seen['db:' + x.id] = 1; dbMark(['db:' + x.id]); } });
@@ -31645,7 +31646,7 @@ if (LIVE.on) {
 /* أول دخول بعد التدشين: الفيلم مرّة واحدة (التخطّي بعد 10 ثوانٍ)، ما لم يُوقَف من «إعدادات تدشين الحساب» */
 function liveFilmAuto() {
   try {
-    if (!LIVE.on || S.role !== 'client') return;
+    if (!LIVE.on || S.role !== 'client' || window.__teraOb) return; /* stf_439 */
     if (typeof CPV !== 'undefined' && CPV.on) return;
     const m = window.__LIVE_MEM;
     if (!m || !m.exists || m.pending || !m.launch_pending || !m.member_no) return;
@@ -31662,7 +31663,7 @@ function liveFilmAuto() {
 /* v696: قبل التدشين — إن دُشِّن الحساب والعميل داخل الصفحة تتحدّث حالته عند العودة للتبويب بلا إعادة تحميل */
 const MEMR696 = { at: 0, busy: false };
 function liveMemRefresh() {
-try { if (!LIVE.on || !LIVE.me || S.role !== 'client' || window.__cpvUid || MEMR696.busy || Date.now() - MEMR696.at < 60000) return; if (!(typeof window.__clPre === 'function' && window.__clPre())) return; } catch (err) { return; }
+try { if (!LIVE.on || !LIVE.me || S.role !== 'client' || window.__cpvUid || window.__teraOb || MEMR696.busy || Date.now() - MEMR696.at < 60000) return; if (!(typeof window.__clPre === 'function' && window.__clPre())) return; } catch (err) { return; }
 MEMR696.busy = true; MEMR696.at = Date.now();
 liveSb('rpc/my_membership', { body: {} }).then(function (m) {
 if (!m || m.ok === false || !m.exists || !m.member_no) return;

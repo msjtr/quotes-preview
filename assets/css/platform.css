@@ -10635,3 +10635,4 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
 .tq-ob-ack.is-ok small { color: #0E7C70; }
 .tq-ob-ack.is-end { border-color: #8A5A12; background: #FFF6E6; }
 .tq-ob-ack.is-end small { color: #8A5A12; }
+.tq-ob .tp-bar, .tq-ob [data-tq-ver] { display: none !important; } /* stf_439: لا شريط التطبيق ولا شارة الإصدار فوق أزرار الصفحة */

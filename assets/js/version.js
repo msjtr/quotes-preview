@@ -1,5 +1,5 @@
 /* رقم الإصدار — يولّده tools/build.py (VERSION/VDATE) */
-window.TQ_VERSION={v:'1285',d:'2026-11-28'};
+window.TQ_VERSION={v:'1286',d:'2026-11-28'};
 (function(){var V=window.TQ_VERSION;function fill(){document.querySelectorAll('[data-tq-ver]').forEach(function(el){el.innerHTML='الإصدار '+V.v+' · <bdi dir="ltr">'+V.d+'</bdi>'});document.querySelectorAll('.pv-rel').forEach(function(el){el.innerHTML='<i>الإصدار</i> '+V.v+' <small>'+V.d+'</small>'})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill()})();
 /* v383 (v386: شريط التحديث تحت الهيدر، و«حسابك»): تحديث التطبيق — يُضمَّن في assets/js/version.js (tools/build.py). يعمل في كل الصفحات ومنها التطبيق المثبّت على الشاشة الرئيسية.
  * • يفحص رقم الإصدار عند الفتح، وعند العودة للتطبيق، وكل 5 دقائق.
@@ -177,6 +177,7 @@ window.TQ_VERSION={v:'1285',d:'2026-11-28'};
     var lastShow = { key: '', at: 0 };
     function pushShow(n) {
       if (!n || !(n.t || n.b)) return;
+      if ((function () { try { return !!localStorage.getItem('tera.ob'); } catch (e) { return false; } })()) return; /* stf_439: صفحة رابط «استكمال الطلب» — لا إشعارات منبثقة */
       var key = (n.t || '') + '|' + (n.b || ''); if (key === lastShow.key && Date.now() - lastShow.at < 120000) return; lastShow = { key: key, at: Date.now() };
       try { var L = JSON.parse(localStorage.getItem('tq.push.inbox') || '[]'); L.unshift({ k: n.k || '', t: n.t || '', b: n.b || '', at: Date.now() }); localStorage.setItem('tq.push.inbox', JSON.stringify(L.slice(0, 30))); } catch (e) { void e; }
       var k = String(n.k || ''), kind = NK.ok.test(k) ? 'ok' : NK.bad.test(k) ? 'bad' : NK.warn.test(k) ? 'warn' : 'info';

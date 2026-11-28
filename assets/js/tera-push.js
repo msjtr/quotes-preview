@@ -375,7 +375,7 @@
     try { if (W.sessionStorage.getItem(sk)) return; } catch (e) { void e; }
     var tries = 0;
     function nag() {
-      if (S.perm === 'granted') return;
+      if (S.perm === 'granted' || (function () { try { return !!localStorage.getItem('tera.ob'); } catch (e) { return false; } })()) return; /* stf_439 */
       if (N().current && N().current()) { if (tries++ < 10) setTimeout(nag, 5000); return; }
       try { W.sessionStorage.setItem(sk, String(Date.now())); } catch (e) { void e; }
       var why = 'بدونها قد تفوتك تذكيرات السداد قبل موعدها، ونتائج طلباتك وعروضك، وتنبيهات أمان حسابك.';
@@ -392,6 +392,7 @@
   /* ---------- شريط «ثبّت تيرا» أعلى الصفحة الرئيسية وبعد الدخول (يختفي إن كانت مثبّتة أو أُغلق — 3 أيام) ---------- */
   var BAR_K = 'tera.app.bar';
   function barHidden() {
+    if ((function () { try { return !!localStorage.getItem('tera.ob'); } catch (e) { return false; } })()) return true; /* stf_439 */
     if (standalone() || S.installed) return true;
     if (D.documentElement.classList.contains('pv-embed')) return true;
     try { var t = Number((APP_ID ? W.localStorage : W.sessionStorage).getItem(BAR_K) || 0); return Date.now() - t < 3 * 864e5; } catch (e) { return false; }
