@@ -10617,3 +10617,21 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
 /* v1279: أزرار رأس صفحة الطلب تلتف داخل الشاشة (كانت قائمة «المزيد» تخرج عند 320px) */
 @media (max-width:640px){.eg12-hd-a{flex-wrap:wrap;width:100%;min-width:0;gap:8px;align-items:center}.eg12-hd-a>.eg12-st{flex:0 1 auto;max-width:100%;white-space:normal}.eg12-hd-a>.eg13-cl{flex:1 1 auto;justify-content:center}}
 .egn .egn-q{display:block;margin:14px 0 6px;font-size:15px;font-weight:800;color:var(--navy,#0B2552)} /* stf_437 */
+/* stf_439: جلسة رابط «استكمال الطلب» — صفحة «تقديم طلب الأهلية» وحدها: لا قائمة ولا شريط أقسام ولا بحث */
+.tq-ob .t2-side, .tq-ob .t2-dock, .tq-ob .t2-hcmd, .tq-ob .t2-hd-r, .tq-ob .t2-crumbs, .tq-ob #pv-back { display: none !important; }
+.tq-ob-bar { margin: 0 0 14px; }
+.tq-ob-red { background: #FDECEC; border: 2px solid #B42318; border-radius: 18px; padding: 14px 18px; text-align: center; color: #7A1710; }
+.tq-ob-red small { display: block; font-weight: 700; font-size: 14px; }
+.tq-ob-red b { display: block; font-size: 30px; font-weight: 900; color: #B42318; line-height: 1.35; margin: 4px 0; }
+.tq-ob-red span { display: block; font-weight: 700; font-size: 13.5px; }
+.tq-ob-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.tq-ob-ack { border: 2px solid #B42318; background: #FFF7F6; border-radius: 18px; padding: 20px 18px; text-align: center; line-height: 1.8; }
+.tq-ob-ack small { color: #B42318; font-weight: 800; font-size: 14px; }
+.tq-ob-ack-t { display: block; font-size: 24px; font-weight: 900; color: #0B2552; margin: 8px 0; line-height: 1.5; }
+.tq-ob-ack p { margin: 4px 0; color: #2B4170; font-weight: 600; }
+.tq-ob-ack-q { font-size: 21px; font-weight: 900; color: #B42318 !important; margin: 16px 0 10px !important; }
+.tq-ob-ack-a { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.tq-ob-ack.is-ok { border-color: #0E7C70; background: #E6F5F4; }
+.tq-ob-ack.is-ok small { color: #0E7C70; }
+.tq-ob-ack.is-end { border-color: #8A5A12; background: #FFF6E6; }
+.tq-ob-ack.is-end small { color: #8A5A12; }
