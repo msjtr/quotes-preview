@@ -5895,3 +5895,5 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-draft .rmn-acts { margin: 0; }
 .tq-next .rgr-rvg { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 @media (max-width: 560px) { .tq-next .rgr-tc { margin-inline-start: 0; padding: 0; } .tq-next .rgr-drafts-l { grid-template-columns: 1fr; } }
+/* v1314: مراجعة المهلة 2×2 على الشاشة العريضة (الدفعة · المهلة / الرسوم · الرسالة) */
+@media (min-width: 900px) { .tq-next .rgr .rgr-rvg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
