@@ -11018,7 +11018,7 @@ const dcFld = (r, re) => { const f = r && r.fields.filter(function (x) { return 
 const dcClose0 = (key) => { const d = document.querySelector('.cu-dr[data-r="' + key + '"]'); if (d && d.__close) d.__close(); else draw(); };
 const dcTop = (t, s, acts) => e('div', { class: 'ax-top is-sub' }, [e('div', { class: 'ax-top-t' }, [e('small', {}, s)]), acts && acts.filter(Boolean).length ? e('div', { class: 't2-row-wrap' }, acts.filter(Boolean)) : null]);
 /* v761: فتح «قوالب المستندات» على مستند محدّد (حلّ محل المسارات القديمة لكل قالب) */
-function esxOpen(k) { go('other', 'sys-es'); setTimeout(function () { const el = ADM.esxEl; if (!el) return; if (k === 'brand' || k === 'lib') { if (el.__esxTab) el.__esxTab(k); } else if (el.__esxGo) el.__esxGo(k); }, 80); }
+function esxOpen(k) { if (['quote', 'purchase', 'contract'].indexOf(k) >= 0 && typeof eghOpen === 'function') { EG9.hedq = k; eghOpen('edocs'); return; } /* stf_460 */ go('other', 'sys-es'); setTimeout(function () { const el = ADM.esxEl; if (!el) return; if (k === 'brand' || k === 'lib') { if (el.__esxTab) el.__esxTab(k); } else if (el.__esxGo) el.__esxGo(k); }, 80); }
 /* عروض أسعار الشركاء */
 function dcPqPage() {
   const can = cuCan('pq.prep'), W = dcWait(), f = ADM.dcPqF || 'all', L = QUOTES.slice().sort(function (a, b) { return b.issued - a.issued; });
@@ -11937,7 +11937,7 @@ const tmFeeVat = (c) => (c.items || []).some(function (x) { return x.vat && x.am
 function tmTplCards(side) {
   /* v752: القوالب القديمة وبطاقاتها أُزيلت — بطاقة واحدة «قوالب المستندات» تفتح المحرّر الموحّد بكل المستندات والختم والشعار */
   if (side !== 'p') return [];
-  return [{ ic: 'coins:gold', t: 'قوالب المستندات', d: 'كل المستندات في محرّر واحد: سداد قيمة المنتج · مستندات الأهلية · عروض الأسعار · عقد الشركاء · فاتورة المتاجر — ومعها الختم والشعار', n: '9 مستندات', go: function () { go('other', 'sys-es'); } }];
+  return [{ ic: 'coins:gold', t: 'قوالب المستندات', d: 'كل المستندات في محرّر واحد: سداد قيمة المنتج · عروض الأسعار · عقد الشركاء · فاتورة المتاجر — ومعها الختم والشعار', n: '9 مستندات', go: function () { go('other', 'sys-es'); } }];
 }
 function ctCards() {
   const W = dcWait(), Sw = SO_PAY.filter(function (o) { return o.st === 'quote'; }).length, Cw = dcCq().filter(function (r) { return !r.cus.quote && cuCusAct(r); }).length, CT = dcCts(), INV = dcInvList();
@@ -23492,7 +23492,7 @@ on('click',e=>{ const b=e.target.closest&&e.target.closest('[data-vres]'); if(!b
 /* ── P3: السجل الموحّد للمستندات — سداد قيمة المنتج + مستندات الأهلية (عرض السعر · فاتورة المنتج · العقد) في محرّر واحد.
    عناصر مستندات الأهلية من EQ_EL في المنصة نفسها (cfg.eqEl)، وتُحفظ داخل القالب نفسه: ES.eq[kind] = { issuer, en, doc:{hide,labels,texts,adds}, footL, ch, custom, v }.
    المشترك بين كل المستندات: اسم المنشأة (ES.org) وأسطر التذييل التي عليها «مشترك» (ES.footL[].sh). ── */
-var REG=null, DOCK=['es','quote','purchase','contract'], doc='es', ST={}, SHARED=null;
+var REG=null, DOCK=Array.isArray(cfg.docs)?cfg.docs.slice():['es','quote','purchase','contract'], doc='es', ST={}, SHARED=null; /* stf_460: مستندات الأهلية في «مركز إعدادات الأهلية» وحده — cfg.docs يحدّد مستندات المحرّر */
 const EQK=['quote','purchase','contract'], EQPRE={quote:'q',purchase:'p',contract:'c'};
 const EQ_NAME=Object.assign({quote:'عرض السعر',purchase:'فاتورة المنتج',contract:'العقد'},cfg.eqName||{});
 const EQ_T0=cfg.eqTpl0||{};
@@ -23592,7 +23592,7 @@ function drawDocbar(){ const b=$('docbar'); if(!b||!REG) return;
   b.innerHTML='<div class="dl"><b>قوالب المستندات</b><span>محرّر واحد · عناصر موحّدة</span></div>'+DOCK.map(k=>{ const R=REG[k], n=k===doc?changes().length:(ST[k]?ST[k].n||0:0);
     return '<button class="dk'+(k===doc?' on':'')+'" type="button" data-a="doc" data-k="'+k+'" aria-pressed="'+(k===doc)+'"><span class="dki">'+P(DOCIC[k],16)+'</span><span><b>'+esc(R.name)+'</b><small><i class="'+(n?'dirty':'')+'"></i>'+(n?(k===doc?n+' '+(n===1?'تغيير':n===2?'تغييران':'تغييرات'):'تغييرات غير محفوظة'):'محفوظ')+'</small></span></button>'; }).join(''); }
 /* الحفظ: يُجمع القالب كاملًا (المستند الحالي + المحفوظ من البقية + المشترك) */
-function composeES(){ const sc=sharedChanged(); let E;
+function composeES(){ const sc=cfg.noShared?'':sharedChanged(); let E; /* stf_460: noShared — مستندات الأهلية منفصلة لا تأخذ المشترك ولا تعطيه */
   if(doc==='es') E=fromD(D);
   else { let Des=ST.es?JSON.parse(ST.es.saved):toD(cfg.es); if(sc){ SHARED=grabShared(D); applyShared(Des); } E=fromD(Des); E.eq=Object.assign({},(cfg.es&&cfg.es.eq)||{}); const T=fromDq(doc,D); T.v=(T.v||0)+1; E.eq[doc]=T; }
   E.ver=((cfg.es&&cfg.es.ver)||1)+1; return {E,sc}; }
@@ -25088,7 +25088,7 @@ function tlPage() { try { sigLoad(); } catch (err) { void err; } /* v793 */
 
 function sysEsPage(start) { if (start) ADM.esxStart = start;
 const can = cuCan('settings.qtpl'), sig = JSON.stringify(ES);
-if (!ADM.esxEl || ADM.esxSig !== sig) { ADM.esxSig = sig; ADM.esxEl = e('div', { class: 'esx-host' }); try { esxMount(ADM.esxEl, { es: JSON.parse(sig), gdocs: esxGdocs(), start: ADM.esxStart || '', eqEl: EQ_EL, eqTpl0: EQ_TPL0, eqName: EQ_DOC_NAME, previewEq: function (k, T, SH) { try { dcPdf(dcEqDoc(k, eqSampleQ(k), true, { tpl: T, shared: SH, recv: k === 'purchase' ? 'الاستلام من الوكيل' : '' })); } catch (x) { snack((x && x.message) || 'تعذّرت المعاينة'); } }, canEdit: can, canAddBank: !!(LIVE && LIVE.sup), bankStep: STL_BANK_STEP, calcMeta: { items: ES_ITEMS, disc: ES_DISC },
+if (!ADM.esxEl || ADM.esxSig !== sig) { ADM.esxSig = sig; ADM.esxEl = e('div', { class: 'esx-host' }); try { esxMount(ADM.esxEl, { es: JSON.parse(sig), docs: ['es'], gdocs: esxGdocs(), start: ['quote', 'purchase', 'contract'].indexOf(ADM.esxStart || '') >= 0 ? '' : (ADM.esxStart || ''), eqEl: EQ_EL, eqTpl0: EQ_TPL0, eqName: EQ_DOC_NAME, previewEq: function (k, T, SH) { try { dcPdf(dcEqDoc(k, eqSampleQ(k), true, { tpl: T, shared: SH, recv: k === 'purchase' ? 'الاستلام من الوكيل' : '' })); } catch (x) { snack((x && x.message) || 'تعذّرت المعاينة'); } }, canEdit: can, canAddBank: !!(LIVE && LIVE.sup), bankStep: STL_BANK_STEP, calcMeta: { items: ES_ITEMS, disc: ES_DISC },
 versions: function (key, spec) { return Promise.resolve(admRpc('doc_template_versions_list', { p_key: key || 'es' })).then(function (j) { if (!j || j.ok !== true) throw new Error(j && j.error === 'forbidden' ? 'لا تملك صلاحية عرض الإصدارات.' : 'تعذّر تحميل الإصدارات.'); let rows = j.rows || []; if (spec && spec.fromVer) rows = rows.map(function (r) { const b = spec.fromVer(r.body); return b ? Object.assign({}, r, { body: b }) : null; }).filter(Boolean); return rows; }, function () { throw new Error('تعذّر تحميل سجل الإصدارات.'); }); }, msgPanel: esxMsgPanel, brandPanel: esxBrandPanel, /* v874: «مكتبة البنود» — المصدر الواحد للبنود، ومنها قائمة «اختر للاستبدال أو +» */ libPanel: window.CLHUB && window.CLHUB.mount ? function (d, m) { m.appendChild(window.CLHUB.mount()); } : null, itemLib: function (d, s, it, f) { return (window.CLHUB && window.CLHUB.itemLib && window.CLHUB.itemLib(d, s, it, f)) || esxItemLib(d, s, it, f); }, calcInit: function () { return ADM.esC || (ADM.esC = esCalc0()); },
 calc: function (C) { ADM.esC = C; let R; try { R = esRun(C); } catch (x) { return { err: (x && x.message) || 'تعذّر الحساب.' }; }
 return { rows: [['المتبقي على العقد', esMoney(R.ledger.remaining)], ['إعفاء فائدة الأشهر التي لم تبدأ', '− ' + esMoney(R.ledger.interestExemption)], ['خصم إضافي', '− ' + esMoney(R.ledger.extraDiscount)], ['المبلغ المطلوب لإغلاق العقد', esMoney(R.ledger.due), 'tot'], ['صافي الفائدة', esMoney(R.netInterest)], ['صالح حتى', qDmy(R.validUntil)], ['الدفعة القادمة', R.nextDue ? '#' + R.nextInstallmentNo + ' · ' + qDmy(R.nextDue) + ' · ' + esMoney(R.nextInstallment) : '—'], ['المتأخر', R.overdue.count ? fmtNum(R.overdue.count) + ' · ' + esMoney(R.overdue.amount) : 'لا يوجد']],
@@ -25096,7 +25096,7 @@ items: (R.discountedItems || []).map(function (x) { return [x.name, '− ' + esM
 banks: function () { return clApi('/admin/api/banks').then(function (j) { BTR_BANKS.L = (j && j.banks) || []; BTR_BANKS.at = Date.now(); return BTR_BANKS.L; }); },
 addBank: function (a) { return clPost('/admin/api/banks', { id: null, bank: a.bank, holder: a.holder, iban: a.iban, label: a.label || '', default: false, active: true }).then(function (r) { if (!r || r.ok !== true) throw new Error((r && r.message) || 'تعذّر حفظ الحساب.'); BTR_BANKS.at = 0; return r; }); },
 preview: function (T) { try { const C = ADM.esC || (ADM.esC = esCalc0()); dcPdf(dcSettleDoc(esFromCalc(esRun(C)), true, T)); } catch (x) { snack((x && x.message) || 'أكمل بيانات الحاسبة أسفل الصفحة لمعاينة PDF'); } },
-save: function (T, note) { if (!cuCan('settings.qtpl')) return Promise.reject(new Error('لا تملك صلاحية تعديل القالب')); Object.keys(ES).forEach(function (k) { delete ES[k]; }); Object.assign(ES, T); ADM.esxSig = JSON.stringify(ES); delete ADM.esD; cuSetLog('عدّل قوالب المستندات — الإصدار ' + (T.ver || '') + (note ? ' · ' + note : '')); return Promise.resolve(); } }); } catch (x) { try { console.error('[esx]', x); } catch (y) { void y; } ADM.esxEl = null; ADM.esxSig = ''; return [DS.note('warn', 'تعذّر فتح «قوالب المستندات»', ((x && x.message) || 'خطأ غير متوقع') + ' — أعد تحميل الصفحة، وإن تكرّر فأبلغ الدعم الفني.')]; /* v761: لا محرّر قديم احتياطي */ } }
+save: function (T, note) { if (!cuCan('settings.qtpl')) return Promise.reject(new Error('لا تملك صلاحية تعديل القالب')); const keepEq = ES.eq; Object.keys(ES).forEach(function (k) { delete ES[k]; }); Object.assign(ES, T); ES.eq = keepEq; /* stf_460: مستندات الأهلية في مفتاحها eq — لا تُمس من هنا */ ADM.esxSig = JSON.stringify(ES); delete ADM.esD; cuSetLog('عدّل قوالب المستندات — الإصدار ' + (T.ver || '') + (note ? ' · ' + note : '')); return Promise.resolve(); } }); } catch (x) { try { console.error('[esx]', x); } catch (y) { void y; } ADM.esxEl = null; ADM.esxSig = ''; return [DS.note('warn', 'تعذّر فتح «قوالب المستندات»', ((x && x.message) || 'خطأ غير متوقع') + ' — أعد تحميل الصفحة، وإن تكرّر فأبلغ الدعم الفني.')]; /* v761: لا محرّر قديم احتياطي */ } }
 if (ADM.esxEl) setTimeout(function () { const el = ADM.esxEl; if (!el) return; if (start && ADM.esxLastGo !== start && el.__esxGo) { ADM.esxLastGo = start; if (start === 'brand') { if (el.__esxTab) el.__esxTab('brand'); } else el.__esxGo(start); } else if (el.__esxExt) el.__esxExt(); }, 0); return [can ? null : cuRO('settings.qtpl'), ADM.esxEl]; /* v732: الحاسبة صارت تبويبًا داخل المحرّر بنفس تصميمه */
 }
 /* إعدادات سداد قيمة المنتج — في «إعدادات النظام · قسم العملاء» */
@@ -31219,9 +31219,19 @@ function eghGroups(D, paint) {
       items: tx.map(function (f) { const v = T[f[0]]; return { t: f[1], s: v == null || v === '' ? 'فارغ' : String(v).slice(0, 90), st: v == null || v === '' ? 'warn' : 'on' }; })
         .concat([{ t: 'بنود الشروط', s: fmtNum(terms.length) + ' بند', st: terms.length ? 'on' : 'warn' }]),
       edit: function () { return egTextsPanel(paint); }, note: D.sys ? null : 'تعديل النصوص لمن يملك صلاحية إعدادات النظام.' },
+    { k: 'edocs', t: 'مستندات الأهلية', d: 'عرض سعر منتج · فاتورة المنتج · عقد بيع منتج — الإظهار والإخفاء والمسميات والإضافات والمعاينة', ic: 'file-text', col: 'navy',
+      items: ['quote', 'purchase', 'contract'].map(function (k) { const T = (typeof ES !== 'undefined' && ES.eq && ES.eq[k]) || null, X = (T && T.doc) || {}; return { t: EQ_DOC_NAME[k] || k, s: T ? 'الإصدار ' + fmtNum(T.v || 1) + ' · مخفي ' + fmtNum((X.hide || []).length) + ' · إضافات ' + fmtNum((X.adds || []).length) : 'القالب الافتراضي', st: T ? 'on' : 'warn' }; }),
+      edit: function () { return eghEqDocs(); }, note: 'منفصلة عن «قوالب المستندات»: تعديلها هنا لا يمس مستندًا آخر، وتعديل غيرها لا يمسها. اسم المنشأة وشعارها من بيانات المنشأة.' },
+    { k: 'link', t: 'صفحة رابط الأهلية', d: 'صفحة العميل في رحلة الأهلية: الألوان والنصوص والأزرار والنوافذ — منفصلة عن التأجيل والتوحيد', ic: 'squares-four', col: 'cyan',
+      items: [{ t: 'صفحة الرابط (من الموافقة حتى التوقيع والتقييم)', s: 'قالب خاص بالأهلية — المحتوى من «مستندات الأهلية»', st: 'on' }, { t: 'رابط التقديم (الطلب المنشأ من تيرا)', s: 'التحقق البشري والرمز ثم نموذج الأهلية — من «الطلب المنشأ من تيرا»', st: 'on' }],
+      edit: function () { if (!(window.CRQS && window.CRQS.lpSettings)) return DS.note('info', 'صفحة الرابط', 'تُحرَّر من المنصة الجديدة (staff/next).'); if (!ADM.eljLps) ADM.eljLps = window.CRQS.lpSettings({ key: 'eljlp' }); return e('div', { class: 'egh-sub' }, [ADM.eljLps]); } },
     { k: 'docs', t: 'المرفقات المطلوبة', d: 'مرفقات كل حالة وظيفية ومرحلتها وصلاحيتها', ic: 'files', col: 'k-orange',
       items: (D.docs || []).map(function (r) { return { t: r.label || r.dt, s: nm(WORK, r.wt) + ' · ' + (r.req === 'required' ? 'إجباري' : r.req === 'optional' ? 'اختياري' : (r.req || '—')) + (r.days ? ' · صلاحية ' + fmtNum(r.days) + ' يومًا' : '') + (r.mb ? ' · حتى ' + fmtNum(r.mb) + ' م.ب' : ''), st: r.active ? 'on' : 'off', grp: nm(WORK, r.wt) }; }),
       edit: function () { return e('div', { class: 'egh-sub' }, [sysJobDocsPage(), jobDocMetaPanel(paint)]); }, note: D.sys ? null : 'تعديل المرفقات لمن يملك صلاحية إعدادات النظام.' },
+    { k: 'clauses', t: 'بنود الأهلية', d: 'الشروط والأحكام في مستندات الأهلية — نسخة خاصة منفصلة عن مكتبة البنود العامة', ic: 'list-checks', col: 'k-teal',
+      items: (D.clauses || []).map(function (c) { return { t: c.id + ' · ' + c.name, s: fmtNum(c.act || 0) + ' بند ظاهر من ' + fmtNum(c.n || 0), st: c.hidden ? 'off' : (c.n ? 'on' : 'warn'), grp: 'الأقسام' }; }),
+      edit: function () { return window.CLHUB && window.CLHUB.mount ? e('div', { class: 'egh-sub egh-clh' }, [window.CLHUB.mount({ scope: 'e' })]) : DS.note('info', 'مكتبة البنود', 'تُفتح من المنصة الجديدة (staff/next).'); },
+      note: 'بنود الأهلية تُدار هنا وحدها، وتظهر في «إضافة بند» داخل عرض سعر الأهلية ومستنداتها فقط؛ ولا يمسّها تعديل المكتبة العامة.' },
     { k: 'replies', t: 'الردود الجاهزة', d: 'ردود المراسلة في طلب الأهلية (فهرس 8.5x)', ic: 'chat-circle-dots', col: 'k-yellow',
       items: (D.replies || []).map(function (r) { return { t: r.k + ' · ' + (r.title || '—'), s: (EG9_CAT.filter(function (c) { return c[0] === r.cat; })[0] || [0, r.cat || '—'])[1], st: r.active ? 'on' : 'off' }; }),
       edit: function () { EG9.oldOnly = 'rp'; try { return eg9SettingsOld(paint); } finally { EG9.oldOnly = ''; } } },
@@ -31325,6 +31335,34 @@ function eghGroupView(g, head, reload, paint) {
       more ? eg9Btn('عرض الكل (' + fmtNum(L.length) + ')', { ic: 'caret-down', on: function () { EG9.hall = true; paint(); } }) : (L.length > N ? eg9Btn('عرض أقل', { ic: 'caret-up', on: function () { EG9.hall = false; paint(); } }) : null),
       g.link ? e('div', { class: 'eg9-acts' }, [eg9Btn(g.link[0], { ic: 'caret-left', on: g.link[1] })]) : null]),
     edit ? e('section', { class: 'egh-edit' }, [e('div', { class: 'egh-list-h' }, [eghTile('note-pencil', 'k-orange'), e('b', {}, 'التعديل')]), edit]) : null].filter(Boolean);
+}
+/* stf_460: «مستندات الأهلية» — عرض السعر · فاتورة المنتج · العقد بمحرّر المستندات نفسه (إظهار وإخفاء ومسميات وإضافات ومعاينة) مفصولةً في مفتاحها eq:
+ * لا تأخذ «المشترك» من قوالب المستندات ولا تعطيه، وحفظها هنا وحده (platform_settings: eq). */
+function eghEqDocs() {
+  const w = lvSetReady('مستندات الأهلية'); if (w) return e('div', {}, w);
+  const can = cuCan('settings.qtpl'), sig = JSON.stringify(ES.eq || {});
+  if (!ADM.eqxEl || ADM.eqxSig !== sig || (EG9.hedq && ADM.eqxStart !== EG9.hedq)) {
+    ADM.eqxSig = sig; ADM.eqxStart = EG9.hedq || 'quote'; ADM.eqxEl = e('div', { class: 'esx-host' });
+    try {
+      esxMount(ADM.eqxEl, { es: qtClone(ES), docs: ['quote', 'purchase', 'contract'], gdocs: [], start: ADM.eqxStart, noShared: true, eqEl: EQ_EL, eqTpl0: EQ_TPL0, eqName: EQ_DOC_NAME,
+        previewEq: function (k, T, SH) { try { dcPdf(dcEqDoc(k, eqSampleQ(k), true, { tpl: T, shared: SH, recv: k === 'purchase' ? 'الاستلام من الوكيل' : '' })); } catch (x) { snack((x && x.message) || 'تعذّرت المعاينة'); } },
+        canEdit: can, canAddBank: false, bankStep: STL_BANK_STEP, calcMeta: { items: ES_ITEMS, disc: ES_DISC },
+        versions: function () { return Promise.resolve([]); }, calc: function () { return { rows: [], items: [], flags: [] }; },
+        banks: function () { return Promise.resolve([]); }, addBank: function () { return Promise.reject(new Error('غير متاح هنا.')); }, preview: function () { snack('اختر مستندًا من مستندات الأهلية للمعاينة.'); },
+        libPanel: window.CLHUB && window.CLHUB.mount ? function (d, m) { m.appendChild(window.CLHUB.mount({ scope: 'e' })); } : null, /* stf_461: بنود الأهلية وحدها */
+        itemLib: function (d, s, it, f) { return (window.CLHUB && window.CLHUB.itemLib && window.CLHUB.itemLib(d, s, it, f)) || esxItemLib(d, s, it, f); },
+        save: async function (T, note) {
+          if (!cuCan('settings.qtpl')) throw new Error('لا تملك صلاحية تعديل القالب');
+          const nx = qtClone((T && T.eq) || {}), old = ES.eq;
+          ES.eq = nx; delete ADM.esD;
+          try { await admRpc('platform_settings_save', { p_key: 'eq', p_value: nx, p_summary: 'مستندات الأهلية — ' + (note || 'تعديل القالب') }); }
+          catch (err) { ES.eq = old; throw err; }
+          ADM.eqxSig = JSON.stringify(ES.eq);
+        } });
+    } catch (x) { try { console.error('[eqx]', x); } catch (y) { void y; } ADM.eqxEl = null; ADM.eqxSig = ''; return DS.note('warn', 'تعذّر فتح مستندات الأهلية', ((x && x.message) || 'خطأ غير متوقع') + ' — أعد تحميل الصفحة.'); }
+  }
+  EG9.hedq = '';
+  return e('div', { class: 'egh-sub' }, [can ? null : cuRO('settings.qtpl'), ADM.eqxEl]);
 }
 /* منتجات الأهلية — إضافة وتعديل وتفعيل/إيقاف (admin_elig_products_save · stf_451) — لا حذف */
 function eghProdEd(D, paint) {
@@ -33041,7 +33079,9 @@ const LV_SETS = {
   stamp: [function () { return qtClone(STAMP); }, function (v) { lvRepl(STAMP, v); }],
   tl: [function () { return qtClone(TLT); }, function (v) { tlApplyTpl(v); }], /* v756: قالب الخطابات الرسمية */
 /* v725: قالب سداد قيمة المنتج (ES) محفوظ في القاعدة — كانا في الذاكرة فقط فيضيعان بإعادة التحميل. المحفوظ يُدمج فوق الافتراضي فلا يضيع حقل ناقص */
-es: [function () { return qtClone(ES); }, function (v) { if (!v || typeof v !== 'object' || Array.isArray(v)) return; const D = qtClone(ES0), X = Object.assign({}, D, v); X.show = Object.assign({}, D.show, (v.show && typeof v.show === 'object') ? v.show : {}); if (!Array.isArray(X.steps)) X.steps = D.steps; lvRepl(ES, X); delete ADM.esD; }] };
+es: [function () { const c = qtClone(ES); delete c.eq; return c; /* stf_460: مستندات الأهلية في مفتاحها eq */ }, function (v) { if (!v || typeof v !== 'object' || Array.isArray(v)) return; const D = qtClone(ES0), X = Object.assign({}, D, v); X.show = Object.assign({}, D.show, (v.show && typeof v.show === 'object') ? v.show : {}); if (!Array.isArray(X.steps)) X.steps = D.steps; lvRepl(ES, X); delete ADM.esD; }] };
+/* stf_460: مستندات الأهلية (عرض السعر · فاتورة المنتج · العقد) منفصلة في مفتاحها eq — تُدار من «مركز إعدادات الأهلية» وحده، ولا يمسّها حفظ «قوالب المستندات» */
+LV_SETS.eq = [function () { return qtClone(ES.eq || {}); }, function (v) { if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length) { ES.eq = qtClone(v); delete ADM.esD; } }];
 /* الصفحة ← المفاتيح التي يغيّرها حفظها */
 const LV_SETP = { 'sys-sla': ['sla'], 'sys-replies': ['replies'], 'sys-ntpl': ['ntpl'], 'sys-disc': ['disc'], 'sys-tax': ['tax', 'si'], 'sys-es': ['es'] };
 /* v741 (P4): «قوالب المستندات» الموحّدة — الحفظ منها يشمل مفاتيح القوالب كلها (مساراتها القديمة تفتح الصفحة نفسها) */
@@ -34950,7 +34990,13 @@ function rmnPaint() {
   const y = window.scrollY;
   let n = null; try { n = rmnPage()[0]; } catch (err) { console.error('[rmn] paint', err); draw(); return; }
   if (!n) { draw(); return; }
+  /* v1320 (طلب المشرف 29/11): لا يضيع المؤشر عند إعادة الرسم أثناء الكتابة (الرسوم/المدة/البحث) — يعود لنفس الحقل وموضع الكتابة */
+  const ae = document.activeElement, sig = function (x) { return [x.tagName, x.type || '', x.placeholder || '', x.getAttribute('aria-label') || ''].join('|'); };
+  let fk = null;
+  if (ae && old.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { const S = sig(ae), L = Array.prototype.filter.call(old.querySelectorAll('input,textarea'), function (x) { return sig(x) === S; }); fk = { s: S, i: L.indexOf(ae), a: ae.selectionStart, b: ae.selectionEnd }; }
   old.replaceWith(n);
+  if (fk) { const L2 = Array.prototype.filter.call(n.querySelectorAll('input,textarea'), function (x) { return sig(x) === fk.s; }), t = L2[fk.i] || L2[0];
+    if (t) { try { t.focus({ preventScroll: true }); if (fk.a != null) t.setSelectionRange(fk.a, fk.b); } catch (err) { void err; } } }
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
 }
 const RMN = { t: 'cl', seg: 'late', done: null, step: 1, send: false, rej: '', rejTx: '' };

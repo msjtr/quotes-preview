@@ -8,7 +8,7 @@
 (function () {
 'use strict';
 if (!/^\/staff\/next(\/|$)/.test(location.pathname)) return;
-var USES = { o: 'عروض الأسعار', f: 'الفواتير والإيصالات', i: 'البيع الآجل', m: 'طلبات التعديل', s: 'الخدمات', a: 'التوكيل بالبيع', h: 'الشركاء', p: 'صفحات العميل' };
+var USES = { e: 'الأهلية', o: 'عروض الأسعار', f: 'الفواتير والإيصالات', i: 'البيع الآجل', m: 'طلبات التعديل', s: 'الخدمات', a: 'التوكيل بالبيع', h: 'الشركاء', p: 'صفحات العميل' };
 var VL = ['رسمية', 'مختصرة', 'إقرار العميل', 'صيغة إضافية'];
 var STN = { active: 'ظاهر', hidden: 'مخفي', deleted: 'محذوف' };
 var LST = { c: 'مشمول', a: 'أُضيف له بند', u: 'عُدّل ليشمله', r: 'استُبدل بصياغة أدق', x: 'ليس بندًا' };
@@ -44,6 +44,12 @@ return j;
 var H = { loaded: false, loading: false, ready: true, err: '', can: false, secs: [], rows: [], ln: {}, view: 'lib', q: '', sec: '', use: '', st: 'live', open: {},
 legacy: null, index: null, log: null, sub: { prev: '', tpl: '', idx: '' }, edit: null, secEdit: null, ask: null, flash: null, busy: false, focus: null };
 var R = null;
+/* stf_461: بنود الأهلية منفصلة — أقسامها التي «يُستخدم في» = الأهلية (e) تُدار من «مركز إعدادات الأهلية» وحده، وتغذّي مستندات الأهلية وحدها؛
+ * والمكتبة العامة لا تعرضها ولا تعطيها لمستندات الأهلية. H.A كل البيانات، وH.secs/H.rows نطاق العرض الحالي (scope). */
+H.A = { secs: [], rows: [] }; H.scope = '';
+function isESec(s) { return !!s && (s.uses || []).indexOf('e') >= 0; }
+function isERow(c) { var x = null; for (var i = 0; i < H.A.secs.length; i++) if (H.A.secs[i].id === c.sec) { x = H.A.secs[i]; break; } return isESec(x); }
+function applyScope() { var E = H.scope === 'e'; H.secs = H.A.secs.filter(function (x) { return isESec(x) === E; }); H.rows = H.A.rows.filter(function (c) { return isERow(c) === E; }); }
 
 function toast(ok, t) { H.flash = [ok, t]; draw(); setTimeout(function () { if (H.flash && H.flash[1] === t) { H.flash = null; draw(); } }, 4200); }
 function secOf(id) { for (var i = 0; i < H.secs.length; i++) if (H.secs[i].id === id) return H.secs[i]; return null; }
@@ -55,7 +61,7 @@ function count(st) { return H.rows.filter(function (c) { return st === 'live' ? 
 async function load(force) {
 if (H.loading || (H.loaded && !force)) return;
 H.loading = true; draw();
-try { var j = await api('GET', '/admin/api/clauses'); H.secs = j.secs || []; H.rows = j.rows || []; H.can = !!j.can_edit; H.ln = j.legacy_n || {}; H.ready = true; H.err = ''; H.loaded = true; feed(); }
+try { var j = await api('GET', '/admin/api/clauses'); H.A.secs = j.secs || []; H.A.rows = j.rows || []; applyScope(); H.can = !!j.can_edit; H.ln = j.legacy_n || {}; H.ready = true; H.err = ''; H.loaded = true; feed(); }
 catch (e) { H.ready = e.code !== 'not_ready'; H.err = H.ready ? e.message : ''; }
 H.loading = false; draw();
 }
@@ -70,16 +76,19 @@ draw();
 
 /* ── المصدر الرئيسي: قوائم «إضافة بند» في المحررات تُستبدل في مكانها بالبنود الظاهرة ── */
 function feed() {
-if (!H.rows.length) return;
-var hidSec = {}; H.secs.forEach(function (s) { if (s.hidden) hidSec[s.id] = 1; });
-var so = {}; H.secs.forEach(function (s, i) { so[s.id] = i; });
-var groups = H.rows.filter(function (c) { return c.state === 'active' && !hidSec[c.sec]; })
+if (!H.A.rows.length) return;
+var mkG = function (E) {
+var secs = H.A.secs.filter(function (x) { return isESec(x) === E; }), hidSec = {}, so = {};
+secs.forEach(function (x, i) { so[x.id] = i; if (x.hidden) hidSec[x.id] = 1; });
+return H.A.rows.filter(function (c) { return c.state === 'active' && so[c.sec] != null && !hidSec[c.sec]; })
 .sort(function (a, b) { return (so[a.sec] - so[b.sec]) || (a.ord - b.ord) || (a.id < b.id ? -1 : 1); })
-.map(function (c) { var v = vars(c).map(function (x) { return x.t; }), p = c.pick || 0; if (p && v[p]) v = [v[p]].concat(v.filter(function (_, i) { return i !== p; })); var s = secOf(c.sec); return { i: c.id, t: c.title, g: s ? s.name : '', e: v, u: c.uses || [] }; });
-var lists = [window.EGLIB];
-try { if (window.__teraApp && window.__teraApp.docx && window.__teraApp.docx.lib) lists.push(window.__teraApp.docx.lib()); } catch (e) { void e; }
-lists.forEach(function (L) { if (Array.isArray(L) && L !== groups) { L.splice.apply(L, [0, L.length].concat(groups.map(function (g) { return { i: g.i, t: g.t, g: g.g, e: g.e.slice(), u: g.u }; }))); } });
-window.CLHUB.items = groups;
+.map(function (c) { var v = vars(c).map(function (x) { return x.t; }), p = c.pick || 0; if (p && v[p]) v = [v[p]].concat(v.filter(function (_, i) { return i !== p; })); var sx = null; for (var i = 0; i < secs.length; i++) if (secs[i].id === c.sec) sx = secs[i]; return { i: c.id, t: c.title, g: sx ? sx.name : '', e: v, u: c.uses || [] }; });
+};
+var gE = mkG(true), gN = mkG(false);
+var put2 = function (L, G) { if (Array.isArray(L) && G.length) L.splice.apply(L, [0, L.length].concat(G.map(function (g) { return { i: g.i, t: g.t, g: g.g, e: g.e.slice(), u: g.u }; }))); };
+put2(window.EGLIB, gE); /* قائمة «إضافة بند» في عرض سعر الأهلية — بنود الأهلية وحدها */
+try { if (window.__teraApp && window.__teraApp.docx && window.__teraApp.docx.lib) put2(window.__teraApp.docx.lib(), gN); } catch (e) { void e; }
+window.CLHUB.items = gN; window.CLHUB.itemsE = gE;
 }
 
 /* ── الحفظ ── */
@@ -89,7 +98,7 @@ try { await fn(); if (okMsg) toast(true, okMsg); }
 catch (e) { if (e.code === 'conflict' && e.row) { var i = H.rows.findIndex(function (c) { return c.id === e.row.id; }); if (i >= 0) H.rows[i] = e.row; if (H.edit) H.edit.base = e.row.updated_at; } toast(false, e.message); }
 H.busy = false; draw();
 }
-function put(row) { var i = H.rows.findIndex(function (c) { return c.id === row.id; }); if (i >= 0) H.rows[i] = row; else H.rows.push(row); feed(); }
+function put(row) { var i = H.A.rows.findIndex(function (c) { return c.id === row.id; }); if (i >= 0) H.A.rows[i] = row; else H.A.rows.push(row); applyScope(); feed(); }
 function setState(c, st) {
 run(async function () { var j = await api('POST', '/admin/api/clauses/state', { id: c.id, state: st }); put(j.row); H.log = null; },
 st === 'hidden' ? 'أُخفي «' + c.title + '» من قوائم الاختيار' : st === 'deleted' ? 'حُذف «' + c.title + '» — تجده في «المحذوفة»' : 'أصبح «' + c.title + '» ظاهرًا');
@@ -173,7 +182,7 @@ d.id ? el('label', { class: 'clh-switch' }, [el('input', { type: 'checkbox', che
 ]),
 el('footer', { class: 'clh-sf' }, [btn(H.busy ? 'جارٍ الحفظ…' : 'حفظ', { cls: 'is-pri', ic: 'check', disabled: H.busy, on: function () {
 if (!String(d.name || '').trim()) { S.err = 'اكتب اسم القسم.'; draw(); return; }
-run(async function () { var j = await api('POST', '/admin/api/clauses/sec', d); var i = H.secs.findIndex(function (s) { return s.id === j.sec.id; }); if (i >= 0) H.secs[i] = j.sec; else H.secs.push(j.sec); H.secEdit = null; feed(); }, 'حُفظ القسم');
+run(async function () { var j = await api('POST', '/admin/api/clauses/sec', d); var i = H.A.secs.findIndex(function (s) { return s.id === j.sec.id; }); if (i >= 0) H.A.secs[i] = j.sec; else H.A.secs.push(j.sec); applyScope(); H.secEdit = null; feed(); }, 'حُفظ القسم');
 } }), btn('إلغاء', { on: function () { H.secEdit = null; draw(); } })])
 ])]);
 }
@@ -319,7 +328,7 @@ var kids = [];
 var tabs = [['lib', 'البنود', count('live')], ['prev', 'المكتبة السابقة', H.legacy ? (function () { var p = H.legacy.filter(function (l) { return l.kind === 'prev'; }), g = {}; p.forEach(function (l) { g[l.grp] = 1; }); return p.length + Object.keys(g).length; })() : 127], ['tpl', 'نصوص القوالب السابقة', H.legacy ? H.legacy.filter(function (l) { return l.kind === 'tpl'; }).length : 162], ['idx', 'الفهرس الشامل', H.index ? H.index.length : 398], ['log', 'السجل', null]];
 kids.push(el('header', { class: 'clh-top' }, [
 el('div', { class: 'clh-tt' }, [el('span', { class: 'clh-logo' }, [icon('book')]), el('div', {}, [el('h2', { text: 'مكتبة البنود' }), el('p', { text: 'المصدر الواحد لبنود المستندات — منها تُختار البنود في كل القوالب.' })])]),
-H.can && H.view === 'lib' && H.loaded ? el('div', { class: 'clh-topa' }, [btn('قسم جديد', { cls: 'is-ghost', ic: 'folder', on: function () { H.secEdit = { d: { id: null, name: '', note: '', uses: [] } }; draw(); } }), btn('بند جديد', { cls: 'is-pri', ic: 'plus', on: function () { openEdit(null); } })]) : null
+H.can && H.view === 'lib' && H.loaded ? el('div', { class: 'clh-topa' }, [btn('قسم جديد', { cls: 'is-ghost', ic: 'folder', on: function () { H.secEdit = { d: { id: null, name: '', note: '', uses: H.scope === 'e' ? ['e'] : [] } }; draw(); } }), btn('بند جديد', { cls: 'is-pri', ic: 'plus', on: function () { openEdit(null); } })]) : null
 ]));
 kids.push(el('div', { class: 'clh-tabs', role: 'tablist' }, tabs.map(function (t) {
 return el('button', { type: 'button', role: 'tab', class: H.view === t[0] ? 'is-on' : '', 'aria-selected': H.view === t[0] ? 'true' : 'false', onclick: function () { H.view = t[0]; if (t[0] === 'log') H.log = null; draw(); } }, [t[1], t[2] != null ? el('b', { text: String(t[2]) }) : null]);
@@ -346,18 +355,21 @@ if (H.ask) { H.ask = null; draw(); } else if (H.secEdit) { H.secEdit = null; dra
 });
 window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
-function mount() {
+function mount(o) {
+var sc = o && o.scope === 'e' ? 'e' : '';
+if (sc !== H.scope) { H.scope = sc; H.sec = ''; H.use = ''; H.q = ''; H.edit = null; H.secEdit = null; applyScope(); }
 if (!R) R = el('div', { class: 'clh', dir: 'rtl' });
+R.classList.toggle('is-elig', sc === 'e');
 draw(); load(false); return R;
 }
 /* مكتبة «اختر للاستبدال أو + للإضافة» في محرّر قوالب المستندات (cfg.itemLib) — من هذه المكتبة بدل النصوص المجمّعة من القوالب.
 * البنود المناسبة لهذا المستند أولًا (حسب «يُستخدم في»)، ثم بقية الأقسام؛ ولكل بند صيغه كلها. null قبل التحميل فيبقى القديم. */
-var DOCUSE = { pq: 'o', sq: 'o', cq: 'o', quote: 'o', si: 'f', purchase: 'f', es: 'f', rc: 'f', pc: 'i', contract: 'i', df: 'm' };
+var DOCUSE = { pq: 'o', sq: 'o', cq: 'o', quote: 'e', si: 'f', purchase: 'e', es: 'f', rc: 'f', pc: 'i', contract: 'e', df: 'm' }; /* stf_461: مستندات الأهلية من بنود الأهلية وحدها */
 function itemLib(doc, s, it, f) {
-if (!H.loaded || !H.rows.length) return null;
-var u = DOCUSE[doc] || '', hidSec = {}; H.secs.forEach(function (x) { if (x.hidden) hidSec[x.id] = 1; });
-var so = {}; H.secs.forEach(function (x, i) { so[x.id] = i; });
-var live = H.rows.filter(function (c) { return c.state === 'active' && !hidSec[c.sec]; }).sort(function (a, b) { return (so[a.sec] - so[b.sec]) || (a.ord - b.ord); });
+if (!H.loaded || !H.A.rows.length) return null;
+var u = DOCUSE[doc] || '', E = u === 'e', SECS = H.A.secs.filter(function (x) { return isESec(x) === E; }), hidSec = {}; SECS.forEach(function (x) { if (x.hidden) hidSec[x.id] = 1; });
+var so = {}; SECS.forEach(function (x, i) { so[x.id] = i; });
+var live = H.A.rows.filter(function (c) { return so[c.sec] != null; }).filter(function (c) { return c.state === 'active' && !hidSec[c.sec]; }).sort(function (a, b) { return (so[a.sec] - so[b.sec]) || (a.ord - b.ord); });
 var mk = function (c) {
 var v = vars(c), p = c.pick || 0, ord = [p].concat(v.map(function (_, i) { return i; }).filter(function (i) { return i !== p; }));
 return ord.filter(function (i) { return v[i] && v[i].t; }).map(function (i) {
@@ -368,7 +380,7 @@ return { label: x.t, sub: tag + ' · ' + c.title, val: x.t };
 };
 var G = [], own = u ? live.filter(function (c) { return (c.uses || []).indexOf(u) >= 0; }) : [];
 if (own.length) G.push({ t: 'مقترحة لهذا المستند', items: [].concat.apply([], own.map(mk)) });
-H.secs.forEach(function (x) { if (hidSec[x.id]) return; var L = live.filter(function (c) { return c.sec === x.id && own.indexOf(c) < 0; }).sort(function (a, b) { return a.ord - b.ord; }); if (L.length) G.push({ t: x.id + ' · ' + x.name, items: [].concat.apply([], L.map(mk)) }); });
+SECS.forEach(function (x) { if (hidSec[x.id]) return; var L = live.filter(function (c) { return c.sec === x.id && own.indexOf(c) < 0; }).sort(function (a, b) { return a.ord - b.ord; }); if (L.length) G.push({ t: x.id + ' · ' + x.name, items: [].concat.apply([], L.map(mk)) }); });
 return { title: 'من مكتبة البنود — اختر للاستبدال، أو «+» للإضافة تحته', key: s && s.pairs ? 'lib.p' : 'lib.l', groups: G };
 }
 window.CLHUB = { mount: mount, reload: function () { return load(true); }, items: null, itemLib: itemLib };

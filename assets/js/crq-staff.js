@@ -1459,26 +1459,27 @@ if (SVW) return SVW; var out = {};
 for (var s of ['consent', 'sign']) { try { var j = await api('GET', '/admin/api/crq-tpl/sample/' + s); out[s] = { view: j.view, doc_html: j.doc_html || '', secs: j.secs || null, link: j.link || null, dc: j.dc || null, exp: j.view && j.view.exp }; } catch (e) { out[s] = sampleView(s); } }
 SVW = out; return out;
 }
-function lpSettings() {
+function lpSettings(o) {
+o = o || {}; var LK = o.key === 'eljlp' ? 'eljlp' : 'crqlp'; /* stf_462: صفحة رابط الأهلية منفصلة (eljlp) — تُحرَّر من «مركز إعدادات الأهلية» */
 var box = el('div', { class: 'crq crq-embed', dir: 'rtl' });
 var S2 = { T: null, err: '', busy: false, dirty: false };
 var paint = function () {
 box.innerHTML = '';
 if (!LPX() || !LPX().J) { loadLp(); setTimeout(paint, 400); box.appendChild(el('div', { class: 'cr-load', text: 'جارٍ التحميل…' })); return; }
 if (!S2.T) { box.appendChild(el('div', { class: 'cr-load', text: S2.err || 'جارٍ تحميل القالب…' })); return; }
-var save = btn(S2.busy ? 'جارٍ الحفظ…' : 'حفظ القالب العام', { cls: 'is-pri', ic: 'check', disabled: S2.busy || !S2.dirty, on: async function () {
+var save = btn(S2.busy ? 'جارٍ الحفظ…' : (LK === 'eljlp' ? 'حفظ صفحة رابط الأهلية' : 'حفظ القالب العام'), { cls: 'is-pri', ic: 'check', disabled: S2.busy || !S2.dirty, on: async function () {
 S2.busy = true; paint();
-try { await api('POST', '/admin/api/crq-tpl', { key: 'crqlp', value: S2.T }); S2.dirty = false; S2.msg = 'حُفظ — يُطبَّق على كل طلب جديد وكل طلب لم يُعتمد بعد، والطلبات المرسلة تبقى كما اعتُمدت.'; toast(true, S2.msg); } catch (e) { S2.msg = e.message; toast(false, e.message); }
+try { await api('POST', '/admin/api/crq-tpl', { key: LK, value: S2.T }); S2.dirty = false; S2.msg = 'حُفظ — يُطبَّق على كل طلب جديد وكل طلب لم يُعتمد بعد، والطلبات المرسلة تبقى كما اعتُمدت.'; toast(true, S2.msg); } catch (e) { S2.msg = e.message; toast(false, e.message); }
 S2.busy = false; paint(); } });
 save.setAttribute('data-lpsave', '');
-box.appendChild(el('div', { class: 'cr-srcbar' }, [el('div', {}, [el('b', { text: 'صفحة العميل — رابط واحد من الموافقة حتى التنفيذ' }), el('small', { class: 'cr-hint', text: 'القالب العام لكل الطلبات — ولكل طلب نسخته من تبويب «صفحة العميل» داخل الطلب. هنا إعدادات الرابط فقط، والمحتوى من قالب الملحق. المعاينة بطلب نموذجي وبمحتوى قالب الملحق الحالي كما يصل العميل.' })]), save,
+box.appendChild(el('div', { class: 'cr-srcbar' }, [el('div', {}, [el('b', { text: 'صفحة العميل — رابط واحد من الموافقة حتى التنفيذ' }), el('small', { class: 'cr-hint', text: LK === 'eljlp' ? 'صفحة رابط طلبات الأهلية وحدها — منفصلة عن صفحة التأجيل والتوحيد. الألوان والنصوص والأزرار والنوافذ تُعدَّل هنا، والمحتوى من مستندات الأهلية. المعاينة بطلب نموذجي.' : 'القالب العام لكل الطلبات — ولكل طلب نسخته من تبويب «صفحة العميل» داخل الطلب. هنا إعدادات الرابط فقط، والمحتوى من قالب الملحق. المعاينة بطلب نموذجي وبمحتوى قالب الملحق الحالي كما يصل العميل.' })]), save,
 btn('استعادة الافتراضي', { cls: 'is-sm', on: function () { S2.T = LPX().tpl({}); S2.dirty = true; paint(); } })]));
 if (S2.msg) box.appendChild(note(/تعذّر|صلاحية/.test(S2.msg) ? 'bad' : 'ok', S2.msg));
 var docC = function () { return el('section', { class: 'cr-ed-sec is-open is-doc' }, [el('div', { class: 'cr-ed-h' }, [el('b', { text: 'المحتوى من المستند' }), el('small', { text: 'لا يُكتب هنا' })]),
 el('div', { class: 'cr-ed-b' }, [el('p', { class: 'cr-hint', text: 'أقسام الملحق التي تظهر في الرابط تُختار من «قوالب المستندات ← ملحق التأجيل ← الملحق في الرابط»، ولكل طلب من تبويب «المستند». والـ PDF لا يظهر للعميل إلا إذا فُعّل هناك.' })])]); };
 lpStudio({ T: S2.T, ro: false, views: sampleViews, onT: function () { S2.dirty = true; var b = box.querySelector('[data-lpsave]'); if (b) b.disabled = false; }, doc: function (V, st) { return V ? lpDocCard(V, st, null) : docC(); } }).forEach(function (n) { box.appendChild(n); });
 };
-api('GET', '/admin/api/crq-tpl').then(function (j) { S2.T = (LPX() ? LPX().tpl(j.lp) : null); if (!S2.T) { var w = setInterval(function () { if (LPX()) { clearInterval(w); S2.T = LPX().tpl(j.lp); paint(); } }, 300); } paint(); }, function (e) { S2.err = e.message; paint(); });
+api('GET', '/admin/api/crq-tpl' + (LK === 'eljlp' ? '?key=eljlp' : '')).then(function (j) { S2.T = (LPX() ? LPX().tpl(j.lp) : null); if (!S2.T) { var w = setInterval(function () { if (LPX()) { clearInterval(w); S2.T = LPX().tpl(j.lp); paint(); } }, 300); } paint(); }, function (e) { S2.err = e.message; paint(); });
 loadLp(); paint();
 return box;
 }
