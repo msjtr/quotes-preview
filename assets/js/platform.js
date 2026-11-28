@@ -34831,7 +34831,7 @@ function rmnClash(L, id, segs, audience, kind) {
   for (let i = 0; i < R.length; i++) { const k = (R[i].segs || []).filter(function (x) { return (segs || []).indexOf(x) >= 0; })[0]; if (k) return { r: R[i], k: k, t: 'قاعدة «' + R[i].name + '» تعمل الآن لفئة «' + RMN_SEGN[k] + '» — لا تعمل قاعدتان للفئة نفسها حتى لا يتكرر التذكير على العميل. أوقفها أو أنهها أولًا.' }; }
   return null;
 }
-function rmnOvRules(L) { return rmRules(L).filter(function (r) { return r.kind !== 'legal' && r.status !== 'ended'; }); }
+function rmnOvRules(L) { return rmRules(L).filter(function (r) { return r.kind !== 'legal' && r.status !== 'ended' && !rmnIsDfr(r); }); } /* v1296: المؤجلون بلا تخصيص */
 function rmnOvAll(L) { const out = []; if (!L || L.fail || L === 'loading') return out; rmnOvRules(L).forEach(function (r) { Object.keys(r.client_ov || {}).forEach(function (uid) { if (rmnOvAny(r.client_ov[uid])) out.push({ r: r, uid: uid, o: r.client_ov[uid] }); }); }); return out; }
 function rmnCliOf(uid) { return (Array.isArray(RM.C) ? RM.C : []).filter(function (x) { return x.id === uid; })[0] || null; }
 function rmnOvRule(rid) { RMN.ovr = rid; RMN.ovx = null; RMN.ovs = null; RMN.t = 'ov'; RMN.done = null; RM.err = ''; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } }
@@ -35806,7 +35806,7 @@ function rmnChgList(C) {
   }));
 }
 /* سجل عمليات القاعدة — من فعل ماذا ومتى */
-const RMN_LOGA = { simple_approve: 'حفظ واعتماد', simple_submit: 'حفظ وإرسال للاعتماد', simple_draft: 'حفظ مسودة', approve: 'اعتماد', reject: 'رفض', pause: 'إيقاف مؤقت', resume: 'استئناف', end: 'إنهاء', submit: 'إرسال للاعتماد', create: 'إنشاء', update: 'تعديل', create_submit: 'إنشاء', update_submit: 'تعديل', picked_fix: 'تصحيح', client_ov: 'تخصيص عميل', auto_clean: 'إزالة تلقائية' };
+const RMN_LOGA = { simple_approve: 'حفظ واعتماد', simple_submit: 'حفظ وإرسال للاعتماد', simple_draft: 'حفظ مسودة', approve: 'اعتماد', reject: 'رفض', pause: 'إيقاف مؤقت', resume: 'استئناف', end: 'إنهاء', submit: 'إرسال للاعتماد', create: 'إنشاء', update: 'تعديل', create_submit: 'إنشاء', update_submit: 'تعديل', picked_fix: 'تصحيح', client_ov: 'تخصيص عميل', auto_clean: 'إزالة تلقائية', edit: 'تعديل' };
 function rmnRuleLog(r) {
   const G = RM.rlog || (RM.rlog = {}), S = G[r.id];
   if (S === undefined) { G[r.id] = 'loading'; clApi('/admin/api/reminders/rules/' + encodeURIComponent(r.id) + '/log').then(function (j) { G[r.id] = (j && j.rows) || []; rmnPaint(); }).catch(function () { G[r.id] = 'fail'; rmnPaint(); }); }
@@ -35824,6 +35824,92 @@ function rmnRuleLog(r) {
       x.reason ? e('p', { class: 'rsc-log-r' }, [e('b', {}, 'السبب: '), x.reason]) : null,
       real.length ? rmnChgList(real) : null]);
   }));
+}
+/* v1296 (stf_446 · طلب المشرف 28/11): قاعدة «المؤجلون» — لمن عليه مهلة سداد سارية فقط، حول موعد المهلة نفسه.
+   بطاقة خاصة: الأيام (قبل الموعد بأيام · يومه) والوقت يُعدَّلان هنا، ومعاينة من سيصله ومتى. لا تخصيص عملاء ولا محرّر عام. */
+function rmnIsDfr(r) { return !!(r && Array.isArray(r.segs) && r.segs.length === 1 && r.segs[0] === 'deferred'); }
+function rmnDfrDay(o) { o = Number(o) || 0; return o === 0 ? 'يوم الموعد' : o === -1 ? 'قبل الموعد بيوم' : o === -2 ? 'قبل الموعد بيومين' : 'قبل الموعد بـ' + fmtNum(-o) + ' أيام'; }
+function rmnDfrOffs(r) { return (r.steps || []).map(function (s) { return Number(s && s.off); }).filter(function (o) { return o <= 0 && o >= -7; }).sort(function (a, b) { return a - b; }); }
+function rmnDfrPlan(r) {
+  const G = RMN.dfp || (RMN.dfp = {}), S = G[r.id];
+  if (S === undefined) { G[r.id] = 'loading'; clApi('/admin/api/reminders/deferred/' + encodeURIComponent(r.id)).then(function (j) { G[r.id] = j && j.ok ? j : 'fail'; rmnPaint(); }).catch(function () { G[r.id] = 'fail'; rmnPaint(); }); }
+  if (S === undefined || S === 'loading') return e('div', { class: 'rlg-wait' }, 'جارٍ تحميل المواعيد…');
+  if (S === 'fail') return DS.note('warn', 'تعذّر تحميل المواعيد', 'أعد المحاولة بعد قليل.');
+  const rows = S.rows || [];
+  if (!rows.length) return e('p', { class: 'rmn-sm' }, S.graces ? 'لا تذكيرات في الثلاثين يومًا القادمة.' : 'لا توجد مهلة سداد سارية الآن.');
+  return e('div', { class: 'rdf-plan' }, [e('table', { class: 'rdf-t' }, [
+    e('thead', {}, e('tr', {}, ['اليوم', 'العميل', 'الدفعة', 'موعد المهلة', 'الرسالة'].map(function (h) { return e('th', {}, h); }))),
+    e('tbody', {}, rows.map(function (x) {
+      return e('tr', {}, [e('td', {}, rmnDate(x.day)), e('td', {}, [x.name, x.test ? e('small', { class: 'rdf-test' }, ' (تجربة)') : null]),
+        e('td', {}, [x.contract_no || '—', ' · ', 'الدفعة ' + fmtNum(x.seq || 0) + (x.n ? ' من ' + fmtNum(x.n) : '')]), e('td', {}, [rmnDate(x.until), x.ref ? e('small', { class: 'rdf-ref' }, ' ' + x.ref) : null]),
+        e('td', {}, Number(x.diff) === 0 ? 'مؤجلة — مستحقة اليوم' : 'دفعتك مؤجلة · ' + rmnDfrDay(x.diff))]);
+    }))])]);
+}
+function rmnDfrCard(r, L) {
+  const P = L.perms || {}, st = RM_ST[r.status] || [r.status, null], live = r.status === 'approved' || r.status === 'paused';
+  const go = function (a, done) { return function () { rmnAct('/admin/api/reminders/rules/' + encodeURIComponent(r.id) + '/' + a, {}, Object.assign({ back: 'العودة إلى الجدولة', to: 'rules' }, done)); }; };
+  const ic = function (n) { return e('span', { class: 'rsc-ic is-3d', 'aria-hidden': 'true' }, frag(tile(n))); };
+  const fact = function (i, k, v) { return e('div', { class: 'rsc-f' }, [e('small', {}, [ic(i), k]), e('b', {}, v)]); };
+  const offs = rmnDfrOffs(r), ED = RMN.dfe && RMN.dfe.id === r.id ? RMN.dfe : null;
+  const askEnd = RM.ask === 'end:' + r.id, rej = RMN.rej === r.id;
+  let body;
+  if (ED) {
+    const tog = function (o) { const i = ED.offs.indexOf(o); if (i >= 0) ED.offs.splice(i, 1); else ED.offs.push(o); ED.offs.sort(function (a, b) { return a - b; }); rmnPaint(); };
+    const save = async function () {
+      if (!ED.offs.length) { RM.err = 'اختر يومًا واحدًا على الأقل.'; rmnPaint(); return; }
+      const res = await rmnAct('/admin/api/reminders/deferred/' + encodeURIComponent(r.id), { offs: ED.offs, hour: ED.h, minute: ED.m, reason: ED.reason || '' },
+        function (j) { return { tone: 'ok', ic: 'check-circle', t: 'حُفظت قاعدة المؤجلين', s: (ED.offs.map(rmnDfrDay).join('، ')) + ' — ' + rmTime(ED.h, ED.m) + (j && j.status === 'pending' && live ? ' · عادت بانتظار الاعتماد' : ''), back: 'العودة إلى الجدولة', to: 'rules' }; });
+      if (res) { RMN.dfe = null; if (RMN.dfp) delete RMN.dfp[r.id]; }
+    };
+    body = e('div', { class: 'rmn-sch rdf-ed' }, [
+      e('h4', {}, 'أيام التذكير حول موعد المهلة'),
+      e('div', { class: 'rdf-days' }, [-3, -2, -1, 0].map(function (o) { const on = ED.offs.indexOf(o) >= 0; return e('button', { type: 'button', class: 'rdf-day' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: function () { tog(o); } }, rmnDfrDay(o)); })),
+      e('h4', {}, 'وقت الإرسال'),
+      rmTimePick(ED.h, ED.m, function (h, m) { ED.h = h; ED.m = m; }),
+      DS.editField('سبب التعديل (اختياري — يظهر في السجل)', e('input', { class: 't2-input', type: 'text', maxlength: '400', value: ED.reason || '', onInput: function (ev) { ED.reason = ev.target.value; } })),
+      live && !P.approve ? DS.note('warn', 'التعديل يعيدها للاعتماد', 'القاعدة تعمل الآن — بعد الحفظ تتوقف حتى يعتمدها صاحب الصلاحية.') : null,
+      e('div', { class: 'rmn-acts' }, [liveOk(DS.button('حفظ', { tone: 'primary', size: 'sm', disabled: RM.busy || !ED.offs.length, onClick: save })),
+        DS.button('تراجع', { size: 'sm', onClick: function () { RMN.dfe = null; rmnPaint(); } })])]);
+  } else if (askEnd) {
+    body = DS.note('warn', 'إنهاء «' + r.name + '»؟', 'لا تُرسل بعد الإنهاء، ويعود المؤجلون لتذكير «المنتظمون» و«المتأخرون» كما كانوا.', e('div', { class: 'rmn-acts' }, [
+      liveOk(DS.button('نعم، أنهِ القاعدة', { tone: 'danger', size: 'sm', disabled: RM.busy, onClick: go('end', { tone: 'warn', ic: 'x-circle', t: 'أُنهيت القاعدة', s: '«' + r.name + '»' }) })),
+      DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } })]));
+  } else if (rej) {
+    body = e('div', { class: 'rmn-sch' }, [DS.editField('سبب الرفض (يصل لصاحب القاعدة)', e('textarea', { class: 't2-input rmn-ta', rows: '2', onInput: function (ev) { RMN.rejTx = ev.target.value; } }, RMN.rejTx || '')),
+      e('div', { class: 'rmn-acts' }, [liveOk(DS.button('رفض القاعدة', { tone: 'danger', size: 'sm', disabled: RM.busy, onClick: function () { if (String(RMN.rejTx || '').trim().length < 2) { RM.err = 'اكتب سبب الرفض.'; rmnPaint(); return; } rmnAct('/admin/api/reminders/rules/' + encodeURIComponent(r.id) + '/reject', { note: RMN.rejTx.trim() }, { tone: 'warn', ic: 'x-circle', t: 'رُفضت القاعدة', s: '«' + r.name + '»', back: 'العودة إلى الجدولة', to: 'rules' }); } })),
+        DS.button('تراجع', { size: 'sm', onClick: function () { RMN.rej = ''; RMN.rejTx = ''; rmnPaint(); } })])]);
+  } else {
+    body = e('div', { class: 'rmn-acts rsc-acts' }, [
+      r.status === 'pending' && P.approve ? liveOk(DS.button('اعتماد', { tone: 'primary', size: 'sm', disabled: RM.busy, onClick: go('approve', { tone: 'ok', ic: 'seal-check', t: 'اعتُمدت قاعدة المؤجلين', s: 'تعمل من الآن — والمؤجلون لا يصلهم تذكير المنتظمين أو المتأخرين حتى نهاية مهلتهم.' }) })) : null,
+      r.status !== 'ended' ? liveOk(DS.button('تعديل الأيام والوقت', { size: 'sm', ui: 'pencil-simple', disabled: RM.busy, onClick: function () { RMN.dfe = { id: r.id, offs: offs.slice(), h: Number(r.send_hour) || 9, m: Number(r.send_minute) || 0, reason: '' }; RM.err = ''; rmnPaint(); } })) : null,
+      (r.status === 'draft' || r.status === 'rejected') ? liveOk(DS.button('إرسال للاعتماد', { size: 'sm', disabled: RM.busy, onClick: go('submit', { tone: 'ok', ic: 'paper-plane-tilt', t: 'أُرسلت القاعدة للاعتماد', s: '«' + r.name + '» — لا تُرسل قبل اعتمادها.' }) })) : null,
+      r.status === 'approved' ? liveOk(DS.button('إيقاف مؤقت', { size: 'sm', disabled: RM.busy, onClick: go('pause', { tone: 'warn', ic: 'hourglass-medium', t: 'أُوقفت قاعدة المؤجلين مؤقتًا', s: 'يعود المؤجلون لتذكير «المنتظمون» و«المتأخرون» حتى تستأنفها.' }) })) : null,
+      r.status === 'paused' && P.approve ? liveOk(DS.button('استئناف', { tone: 'primary', size: 'sm', disabled: RM.busy, onClick: go('resume', { tone: 'ok', ic: 'check-circle', t: 'استُؤنفت قاعدة المؤجلين', s: 'تعمل في مواعيدها.' }) })) : null,
+      e('span', { class: 'rmn-grow' }),
+      r.status === 'pending' && P.approve ? liveOk(DS.button('رفض', { size: 'sm', onClick: function () { RMN.rej = r.id; RMN.rejTx = ''; rmnPaint(); } })) : null,
+      r.status !== 'ended' ? liveOk(DS.button('إنهاء', { size: 'sm', onClick: function () { RM.ask = 'end:' + r.id; rmnPaint(); } })) : null]);
+  }
+  const PO = RMN.dfo === r.id;
+  return e('article', { class: 'rsc-rule is-' + r.status + ' is-dfr' }, [
+    e('div', { class: 'rsc-rule-h' }, [e('h3', {}, r.name), rmnPill(st[0], st[1]), rmnPill(r.audience === 'test' ? 'تجربة' : 'فعلية', r.audience === 'test' ? 'info' : 'navy'), rmnPill('مهلة سداد', 'warn')]),
+    e('div', { class: 'rsc-facts' }, [
+      fact('users-three', 'لمن', 'كل دفعة عليها مهلة سداد سارية'),
+      fact('calendar-blank', 'الأيام', offs.length ? offs.map(rmnDfrDay).join('، ') : '—'),
+      fact('clock', 'وقت الإرسال', rmTime(r.send_hour, r.send_minute) + ' · رسالة واحدة في اليوم'),
+      fact('bell-ringing', 'الوسائل', rmChTx(r.channels || [])),
+      fact('chat-circle-text', 'القوالب', '«دفعتك مؤجلة» ثم «مؤجلة — مستحقة اليوم»')]),
+    e('ul', { class: 'rdf-rules' }, [
+      e('li', {}, 'خلال المهلة لا يصلهم تذكير «المنتظمون» ولا «المتأخرون» — متى اعتُمدت هذه القاعدة.'),
+      e('li', {}, 'بعد موعد المهلة بلا سداد: يعودون لـ«المتأخرون» من اليوم التالي، مع شارة «طلب مهلة ولم يلتزم».'),
+      e('li', {}, 'السداد يوقف التذكير فورًا.')]),
+    e('div', { class: 'rsc-k' }, [e('span', {}, [e('small', {}, 'أُرسل'), e('b', {}, fmtNum(r.sent || 0))]), e('span', {}, [e('small', {}, 'وصل'), e('b', { class: 'rmn-ok' }, fmtNum(r.ok || 0))]),
+      e('button', { type: 'button', class: 'rsc-names-t' + (PO ? ' is-on' : ''), 'aria-expanded': PO ? 'true' : 'false', onClick: function () { RMN.dfo = PO ? '' : r.id; if (!PO && RMN.dfp) delete RMN.dfp[r.id]; rmnPaint(); } }, PO ? 'إخفاء المواعيد' : 'من سيصله ومتى'),
+      e('button', { type: 'button', class: 'rsc-names-t' + (RMN.lg === r.id ? ' is-on' : ''), 'aria-expanded': RMN.lg === r.id ? 'true' : 'false', onClick: function () { if (RMN.lg === r.id) RMN.lg = ''; else { RMN.lg = r.id; if (RM.rlog) delete RM.rlog[r.id]; } rmnPaint(); } }, RMN.lg === r.id ? 'إخفاء السجل' : 'سجل العمليات')]),
+    PO ? e('section', { class: 'rsc-logbox' }, [e('h4', {}, 'من سيصله ومتى — 30 يومًا'), rmnDfrPlan(r)]) : null,
+    RMN.lg === r.id ? e('section', { class: 'rsc-logbox' }, [e('h4', {}, 'سجل العمليات'), rmnRuleLog(r)]) : null,
+    r.status === 'pending' ? e('p', { class: 'rmn-rule-w' }, 'بانتظار الاعتماد — لا تُرسل قبل اعتمادها، ويبقى المؤجلون على تذكير «المنتظمون» و«المتأخرون» حتى ذلك.') : null,
+    r.status === 'rejected' && r.note ? e('p', { class: 'rmn-rule-w is-bad' }, 'سبب الرفض: ' + r.note) : null,
+    body]);
 }
 function rmnRules(L, kind) {
   /* v1048: قواعد «الإجراءات القانونية» تُدار في تبويبها وحده — لا تتكرر هنا */
@@ -35843,6 +35929,7 @@ function rmnRules(L, kind) {
   const list = rules.filter(function (r) { return (RF.st === 'all' || r.status === RF.st) && (!q || norm(r.name).indexOf(q) >= 0); });
   const ic = function (n) { return e('span', { class: 'rsc-ic is-3d', 'aria-hidden': 'true' }, frag(tile(n))); };
   const card = function (r) {
+    if (rmnIsDfr(r)) return rmnDfrCard(r, L); /* v1296 (stf_446): قاعدة «المؤجلون» ببطاقتها الخاصة */
     const st = RM_ST[r.status] || [r.status, null];
     const go = function (a, done, body) { return function () { rmnAct('/admin/api/reminders/rules/' + encodeURIComponent(r.id) + '/' + a, body || {}, LGM ? Object.assign({}, done, { back: 'العودة إلى الإجراءات القانونية', to: 'legal' }) : done); }; };
     const askEnd = RM.ask === 'end:' + r.id, askDel = RM.ask === 'del:' + r.id, rej = RMN.rej === r.id;
@@ -35897,7 +35984,7 @@ const RMN_WDF = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأرب
 const RMN_MONN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 function rmnDate(v) { const k = String(v || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return '—'; const r = rmnDay(k); if (r === 'اليوم' || r === 'غدًا') return r; const d = new Date(k + 'T12:00:00Z'); return RMN_WDF[d.getUTCDay()] + ' ' + fmtNum(d.getUTCDate()) + ' ' + RMN_MONN[d.getUTCMonth()]; }
 function rmnRemN(n) { return !n ? 'لا تذكيرات' : n === 1 ? 'تذكير واحد' : n === 2 ? 'تذكيران' : fmtNum(n) + (n >= 3 && n <= 10 ? ' تذكيرات' : ' تذكيرًا'); }
-const RMN_SEGN = { regular: 'المنتظمون', late: 'المتأخرون', default: 'المتعثرون' };
+const RMN_SEGN = { regular: 'المنتظمون', late: 'المتأخرون', default: 'المتعثرون', deferred: 'المؤجلون' };
 function rmnTimes(n) { n = Number(n) || 0; return n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتان' : fmtNum(n) + (n <= 10 ? ' مرات' : ' مرة'); }
 function rmnSegOfD(d) { return d <= 0 ? 'regular' : d <= 90 ? 'late' : 'default'; }
 function rmnItSeg(it) { return it.seg || (it.k === 'before' || it.k === 'due' ? 'regular' : rmnSegOfD(it.k === 'rep' ? it.start : it.n)); }

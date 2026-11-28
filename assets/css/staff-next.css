@@ -5839,3 +5839,16 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-wa-tm { text-align: left; font-size: 11px; color: #667781; padding: 2px 8px 4px; }
 .tq-next .rgr-wa-btn { display: flex; align-items: center; justify-content: center; gap: 6px; border-top: 1px solid #E9EDEF; padding: 9px; color: #00A5F4; font-weight: 600; font-size: 14px; }
 .tq-next .rgr-wa + .rmn-sm { display: block; margin-top: 6px; }
+/* v1296 (stf_446): بطاقة قاعدة «المؤجلون» */
+.tq-next .rsc-rule.is-dfr { border-inline-start: 4px solid var(--t2-saffron, #E0A100); }
+.tq-next .rdf-rules { margin: 10px 0 4px; padding-inline-start: 18px; display: grid; gap: 4px; color: var(--t2-ink-2, #3B4A54); font-size: 13px; line-height: 1.7; }
+.tq-next .rdf-plan { overflow-x: auto; }
+.tq-next .rdf-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tq-next .rdf-t th, .tq-next .rdf-t td { padding: 8px 10px; border-bottom: 1px solid var(--t2-line); text-align: start; white-space: nowrap; }
+.tq-next .rdf-t th { font: 700 12px/1.3 var(--t2-ff-display); color: var(--t2-ink-3, #5B6B75); background: var(--t2-surface-2, #F6F8F9); }
+.tq-next .rdf-ref, .tq-next .rdf-test { color: var(--t2-ink-3, #5B6B75); font-size: 11.5px; }
+.tq-next .rdf-ed h4 { margin: 4px 0 8px; font: 700 13.5px/1.4 var(--t2-ff-display); }
+.tq-next .rdf-days { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tq-next .rdf-day { padding: 8px 14px; border: 1px solid var(--t2-line); border-radius: 999px; background: var(--t2-surface); font: 700 12.5px/1 var(--t2-ff-display); cursor: pointer; color: var(--t2-ink-2, #3B4A54); }
+.tq-next .rdf-day.is-on { border-color: var(--t2-brand-2, #0FA3A8); background: var(--t2-brand-wash, #E8F6F6); color: var(--t2-brand-3, #0B5F66); }
+@media (max-width: 640px) { .tq-next .rdf-t th, .tq-next .rdf-t td { white-space: normal; } }
