@@ -1285,7 +1285,7 @@ function roleKeep(r) { try { sessionStorage.setItem('tera-role-sess', r); localS
  * وحدها (والمعلومات الوظيفية والمالية ومرفقاتي إن نقصت) — والخادم يقيّد الجلسة نفسها (obscope.js). العلامة tera.ob تضعها صفحة الرابط. */
 function obClear(m, nav) {
   try { localStorage.removeItem('tera.ob'); if (m && m.prev) localStorage.setItem('tera.admin.session', m.prev); else localStorage.removeItem('tera.admin.session'); localStorage.removeItem('tera.admin.absolute_until'); if (m && m.role) localStorage.setItem('tera-preview-role', m.role); sessionStorage.removeItem('tera-role-sess'); } catch (err) { void err; }
-  if (nav) location.replace(m && m.prev ? (m.role === 'admin' ? '/staff/' : '/clients/') : '/portal/?login=1');
+  if (nav) location.replace(m && /^[0-9a-f]{64}$/.test(String(m.t || '')) ? '/crq/?k=elig&t=' + m.t : m && m.prev ? (m.role === 'admin' ? '/staff/' : '/clients/') : '/portal/'); /* العميل يعود إلى صفحة رابطه لا إلى صفحة الدخول */
 }
 const OBM = (function () {
   try {
