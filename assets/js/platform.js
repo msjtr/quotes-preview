@@ -26651,7 +26651,7 @@ function liveJourney() {
 }
 /* v504: قبل التدشين — للمرحَّلين والجدد — لا يظهر للعميل إلا «ملفي الشخصي» و«مركز الأمان» و«مركز المراسلات» (والجرس)،
    وصفحة البداية «ملفي الشخصي» بنسبة الاكتمال وما ينقصه. بعد التدشين تظهر اللوحة: من لديه عقد أو أهلية معتمدة كل الخدمات، وغيره المحدّد. */
-function clPre() { try { return !!(LIVE.on && S.role === 'client' && LIVE.me && liveJourney().stage !== 'launched'); } catch (err) { return false; } }
+function clPre() { try { if (window.__egOb && window.__cpvUid) return false; /* stf_437: نموذج الأهلية نيابةً عن العميل — بقرار الموظف ولو قبل التدشين */ return !!(LIVE.on && S.role === 'client' && LIVE.me && liveJourney().stage !== 'launched'); } catch (err) { return false; } }
 const CL_PRE_NAV = [['الأساسي', [['profile', 'ملفي الشخصي'], ['mail', 'مركز المراسلات']]]]; /* v507: مركز الأمان صار أقسامًا داخل الاستمارة */
 const CL_PRE_DOCK = [['profile', 'ملفي'], ['mail', 'المراسلات'], ['tq-account', 'حسابك']];
 /* v505: الدوال هنا داخل كتلة؛ تُكشف لـ shell() خارجها (القائمة الجانبية وشريط الجوال) */
@@ -29757,6 +29757,10 @@ function eg9New(paint) { EG9.nw = null; egnSt(); eg9SS('new', '1'); EG9.set = fa
 const EGN_WHY = ['إنشاء طلب أهلية نيابةً عن العميل', 'بطلب من العميل هاتفيًا', 'بطلب من العميل في الفرع', 'استكمال طلب تعذّر على العميل تقديمه'];
 function egnSt() { return EG9.nw || (EG9.nw = { q: '', f: 'all', pg: 0, sel: null, why: EGN_WHY[0], tpl: '1', err: '', busy: false, ld: false }); }
 function egnOpenRq(uid) { return (LV_SR.all || []).filter(function (x) { return x && x.kind === 'elig' && x.user_id === uid && eg9IsOpen(x); })[0] || null; }
+function egnPre(uid) { /* stf_437: حساب لم يُدشَّن → وصف حال ملفه، وإلا '' */
+try { const m = (LIVE_LOY.mem || []).filter(function (x) { return x && x.user_id === uid; })[0]; if (m && m.launched_at) return ''; if (!LIVE_LOY.mem) return '';
+const v = (LIVE_DATA.ver || []).filter(function (x) { return x && x.user_id === uid; })[0], st = v ? v.status : '';
+return ({ draft: 'لم يُكمل ملفه بعد (مسودة)', submitted: 'أرسل ملفه وينتظر الاستلام', received: 'ملفه قيد المراجعة', in_review: 'ملفه قيد المراجعة', under_review: 'ملفه قيد المراجعة', returned: 'أُعيد ملفه للاستكمال', approved: 'ملفه معتمد ولم يُدشَّن حسابه بعد', rejected: 'ملفه غير معتمد' })[st] || 'لم يبدأ ملفه بعد'; } catch (err) { return ''; } }
 function egnClose(paint) { EG9.nw = null; eg9SS('new', ''); paint(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { void err; } }
 function egnSubHook(paint) {
 EGN_P.paint = paint; if (EGN_P.on) return; EGN_P.on = true;
@@ -29772,6 +29776,7 @@ function egnPage(paint) {
 egnSubHook(paint);
 const N = egnSt(), tile = function (g, c) { return egT3(g, c, 22); };
 if (!LIVE_DATA.clients && !N.ld) { N.ld = true; liveNames().then(function () { paint(); }); }
+if (!N.ml) { N.ml = true; Promise.all([LIVE_LOY.mem ? null : lvMemLoad(), LIVE_DATA.ver ? null : admRpc('admin_verification_list', { p: { status: 'all' } }).then(function (j) { LIVE_DATA.ver = (j && j.rows) || []; }).catch(function () { /* */ })]).then(function () { paint(); }); } /* stf_437: حالة حساب العميل (التدشين والملف) */
 const C = (LIVE_DATA.clients && LIVE_DATA.clients.reg) || [], wait = !LIVE_DATA.clients;
 const step = N.sel ? 1 : 0;
 const S4 = [['اختيار العميل', 'users-three', 'من سجل العملاء'], ['سبب الإنشاء', 'note-pencil', 'يُوثَّق باسمك'], ['نموذج الطلب', 'clipboard-text', 'يُعبّأ مباشرة'], ['تأكيد العميل', 'paper-plane-tilt', 'برابط واتساب']]; /* stf_437 */
@@ -29794,13 +29799,13 @@ const seg = e('div', { class: 'egl-seg', role: 'group', 'aria-label': 'تصفي�
 return e('button', { type: 'button', class: w[0] === N.f ? 'is-on' : '', 'aria-pressed': w[0] === N.f ? 'true' : 'false', 'data-live-ok': '', onClick: function () { N.f = w[0]; N.pg = 0; paint(); } }, w[1]); }));
 const goPg = function (n) { N.pg = n; paint(); try { const el = document.querySelector('.egn-card'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) { void err; } };
 const row = function (c) {
-const op = egnOpenRq(c.id), off = c.status !== 'active', nm = c.name || '—';
+const op = egnOpenRq(c.id), off = c.status !== 'active', nm = c.name || '—', pre = egnPre(c.id);
 const tags = [c.no ? e('span', { class: 'egl-tag' }, ['رقم تيرا ', e('bdi', { dir: 'ltr' }, c.no)]) : null, c.phone ? e('span', { class: 'egl-tag' }, [frag(ui('phone', 12)), e('bdi', { dir: 'ltr' }, '+' + String(c.phone).replace(/^\+/, ''))]) : null, c.at ? e('span', { class: 'egl-tag' }, ['عميل منذ ', e('bdi', { dir: 'ltr' }, iso(new Date(c.at)))]) : null].filter(Boolean);
-const al = op ? e('span', { class: 'egl-alerts' }, [e('span', { class: 'egl-alert is-recv' }, [frag(ui('tray', 13)), 'لديه طلب قائم ', e('bdi', { dir: 'ltr' }, op.req_no || '')])]) : off ? e('span', { class: 'egl-alerts' }, [e('span', { class: 'egl-alert is-late' }, [frag(ui('lock-key', 13)), 'حساب موقوف'])]) : null;
+const al = op ? e('span', { class: 'egl-alerts' }, [e('span', { class: 'egl-alert is-recv' }, [frag(ui('tray', 13)), 'لديه طلب قائم ', e('bdi', { dir: 'ltr' }, op.req_no || '')])]) : off ? e('span', { class: 'egl-alerts' }, [e('span', { class: 'egl-alert is-late' }, [frag(ui('lock-key', 13)), 'حساب موقوف'])]) : pre ? e('span', { class: 'egl-alerts' }, [e('span', { class: 'egl-alert is-late' }, [frag(ui('hourglass-medium', 13)), 'لم يُدشَّن حسابه'])]) : null;
 return e('div', { class: 'egn-row' + (op ? ' is-open' : off ? ' is-off' : '') }, [e('span', { class: 'egl-av egn-av', 'aria-hidden': 'true' }, String(nm).trim().charAt(0) || '؟'),
 e('div', { class: 'egn-b' }, [e('b', { class: 'egl-nm' }, nm), al, e('span', { class: 'egl-tags' }, tags)]),
 e('div', { class: 'egn-go' }, [op ? eg9Btn('عرض طلبه القائم', { ic: 'caret-left', on: function () { EG9.nw = null; eg9SS('new', ''); eg9Go(op.id); paint(); } })
-: eg9Btn('اختيار العميل', { cls: 'is-pri', ic: 'check-circle', disabled: off, title: off ? 'الحساب موقوف' : null, on: function () { N.sel = c; N.err = ''; paint(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { void err; } } })])]); };
+: eg9Btn('اختيار العميل', { cls: 'is-pri', ic: 'check-circle', disabled: off, title: off ? 'الحساب موقوف' : null, on: function () { N.sel = c; N.err = ''; N.preOk = false; paint(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { void err; } } })])]); };
 const pager = NPG > 1 ? e('nav', { class: 'egl-pager', 'aria-label': 'صفحات العملاء' }, [eg9Btn('السابق', { ic: 'caret-right', disabled: N.pg <= 0, on: function () { goPg(N.pg - 1); } }),
 e('span', { class: 'egl-pg-t' }, ['صفحة ', e('b', {}, fmtNum(N.pg + 1)), ' من ', e('b', {}, fmtNum(NPG)), ' · ', fmtNum(L.length), ' عميل']),
 e('span', { class: 'egl-pg-n', role: 'group', 'aria-label': 'أرقام الصفحات' }, (function () { const P = [], k = N.pg; for (let i = 0; i < NPG; i++) { if (i === 0 || i === NPG - 1 || Math.abs(i - k) <= 1) P.push(i); else if (P[P.length - 1] !== -1) P.push(-1); }
@@ -29810,6 +29815,13 @@ body = e('section', { class: 'egl-card egn-card' }, [e('div', { class: 'egn-sh' 
 e('div', { class: 'egl-tools' }, [e('label', { class: 'egl-q' }, [frag(ui('magnifying-glass', 18)), qi]), e('div', { class: 'egl-tools-r' }, [seg])]),
 e('div', { class: 'egl-list egn-list' }, wait ? [e('div', { class: 'egl-empty' }, [e('b', {}, 'جارٍ تحميل سجل العملاء…')])] : RP.length ? RP.map(row)
 : [e('div', { class: 'egl-empty' }, [e('span', { class: 'egl-kpi-ic', 'aria-hidden': 'true' }, [tile('magnifying-glass', 'k-grey')]), e('b', {}, 'لا عميل بهذا البحث'), e('small', {}, 'جرّب الاسم أو رقم تيرا أو رقم الجوال.')])]), pager]);
+} else if (egnPre(N.sel.id) && !N.preOk) { /* stf_437: حساب لم يُدشَّن — اعتذار وبيان حاله، والقرار للموظف */
+const c = N.sel, P = egnPre(c.id);
+body = e('section', { class: 'egl-card egn-card' }, [e('div', { class: 'egn-sh' }, [egT3('warning', 'k-orange', 20), e('div', {}, [e('b', {}, 'نعتذر — حساب هذا العميل لم يُدشَّن بعد'), e('small', {}, (c.name || '—') + (c.no ? ' · ' + c.no : ''))])]),
+e('div', { class: 'egn-note is-warn' }, [frag(ui('hourglass-medium', 16)), e('span', {}, 'حالة ملفه: ' + P + '. قبل التدشين لا تظهر له الخدمات في حسابه — يرى ملفه الشخصي والمراسلات فقط.')]),
+e('div', { class: 'egn-note' }, [frag(ui('info', 16)), e('span', {}, 'إن أكملت: يُفتح لك نموذج الأهلية لهذا العميل، ويصله رابط التأكيد على واتساب والبريد فيؤكّد منه. لا يظهر الطلب في حسابه حتى يُدشَّن، ويُسجَّل في الطلب أنه أُنشئ قبل تدشين حسابه بقرارك.')]),
+e('b', { class: 'egn-q' }, 'هل ترغب بالإكمال والسماح؟'),
+e('div', { class: 'egn-act' }, [eg9Btn('نعم، أكمل', { cls: 'is-pri', ic: 'check-circle', on: function () { N.preOk = true; N.err = ''; paint(); } }), eg9Btn('لا، رجوع إلى سجل العملاء', { ic: 'caret-right', on: function () { N.sel = null; N.preOk = false; paint(); } })])]);
 } else {
 const c = N.sel, nm = c.name || '—', op = egnOpenRq(c.id);
 const sum = e('div', { class: 'egn-row is-sel' }, [e('span', { class: 'egl-av egn-av', 'aria-hidden': 'true' }, String(nm).trim().charAt(0) || '؟'),
@@ -31188,7 +31200,7 @@ let dn = null; try { dn = JSON.parse(sessionStorage.getItem('tera-ob-done') || '
 const WA = { queued: 'أُرسلت رسالة واتساب برابط التأكيد', PREVIEW_HOLD: 'لم تُرسل الرسالة — وضع المعاينة مفعّل لرسائل الأهلية', TEMPLATE_NOT_READY: 'لم تُرسل رسالة واتساب — قالب 8.04 غير جاهز', NO_OPTIN: 'لم تُرسل رسالة واتساب — العميل لم يوافق على رسائل واتساب', NO_NUMBER: 'لم تُرسل رسالة واتساب — لا رقم للعميل', OPTED_OUT: 'لم تُرسل رسالة واتساب — العميل أوقف الرسائل', NO_CONTACT: 'لم تُرسل رسالة واتساب — الرقم غير مسجّل في واتساب المنصة' };
 const by = o.by_name ? 'أنشأه ' + o.by_name : 'أنشأه فريق تيرا', at = o.at ? ' · ' + iso(new Date(o.at)) : '';
 if (o.open) {
-const L = [by + ' نيابةً عن العميل' + at + (o.why ? ' — ' + o.why : ''), 'لا يظهر في حساب العميل ولا يُستلم حتى يؤكده من الرابط' + (o.exp ? ' (صالح حتى ' + iso(new Date(o.exp)) + ')' : '') + '.', (Array.isArray(o.items) && o.items.length ? 'يرفق العميل: ' + o.items.map(function (i) { return i.label; }).join('، ') + '.' : 'لا مرفقات ناقصة — يكفي أن يوافق العميل على الشروط ويؤكّد.')];
+const L = [by + ' نيابةً عن العميل' + at + (o.why ? ' — ' + o.why : '') + (o.pre ? ' · أُنشئ قبل تدشين حساب العميل بقرار الموظف' : ''), 'لا يظهر في حساب العميل ولا يُستلم حتى يؤكده من الرابط' + (o.exp ? ' (صالح حتى ' + iso(new Date(o.exp)) + ')' : '') + '.', (Array.isArray(o.items) && o.items.length ? 'يرفق العميل: ' + o.items.map(function (i) { return i.label; }).join('، ') + '.' : 'لا مرفقات ناقصة — يكفي أن يوافق العميل على الشروط ويؤكّد.')];
 if (dn) { L.push((WA[dn.wa] || ('حالة رسالة واتساب: ' + (dn.wa || '—'))) + (dn.mail ? ' · وأُرسل بريد إلكتروني' : '') + '.'); try { sessionStorage.removeItem('tera-ob-done'); } catch (err) { void err; } }
 return e('div', { class: 'eg9-extra' }, [DS.note(dn && dn.wa && dn.wa !== 'queued' ? 'danger' : 'warn', 'بانتظار تأكيد العميل', L.join(' '))]); }
 if (o.done_at) return e('div', { class: 'eg9-extra' }, [DS.note('ok', 'أنشأه الفريق نيابةً عن العميل وأكّده العميل', by + at + ' · أكّده العميل من الرابط ' + iso(new Date(o.done_at)) + '.')]);
@@ -33157,7 +33169,7 @@ async function cpgEnter(c, why) {
   let prof = null; try { const j = await admClients('/reg/' + encodeURIComponent(c.id)); prof = j && j.profile; } catch (err) { prof = null; }
   try { if (!LIVE_LOY.mem) await lvMemLoad(); } catch (err) { void err; }
   try { CPV.full = (await admRpc('admin_cpv_can', {})) === true; } catch (err) { CPV.full = false; } window.__cpvFull = CPV.full; /* v666: تنفيذ نيابةً عن العميل لمن يملك الصلاحية */
-  CPV.ret = window.__egRet || CPV.ret || ''; window.__egRet = ''; CPV.on = true; CPV.name = c.name || ''; CPV.no = c.no || ''; CPV.reason = why; CPV.at = Date.now(); CPV.prof = prof; try { CF.undo = null; CF.undoAt = 0; CF.vsAt = 0; LIVE_DATA.verBad = null; LIVE_DATA.verChkAt = 0; } catch (e9) { void e9; } /* v669 */ CPV.blk = {}; CPV.last = '';
+  CPV.ret = window.__egRet || CPV.ret || ''; window.__egRet = ''; window.__egOb = CPV.ret === 'cu-elig'; /* stf_437 */ CPV.on = true; CPV.name = c.name || ''; CPV.no = c.no || ''; CPV.reason = why; CPV.at = Date.now(); CPV.prof = prof; try { CF.undo = null; CF.undoAt = 0; CF.vsAt = 0; LIVE_DATA.verBad = null; LIVE_DATA.verChkAt = 0; } catch (e9) { void e9; } /* v669 */ CPV.blk = {}; CPV.last = '';
   try { sessionStorage.setItem('tera-cpv-v1', JSON.stringify({ c: { id: c.id, name: c.name || '', no: c.no || '', status: c.status || '', at: c.at || null }, why: String(why || '').replace(/ — استئناف بعد تحديث الصفحة$/, ''), ret: CPV.ret || '', by: (LIVE.me && LIVE.me.id) || '' /* v666: كان يُقرأ قبل تعيينه فلا يُستأنف بعد التحديث */, t: Date.now() })); } catch (err) { void err; } /* v577: التحديث يُبقيك في صفحة العميل */
   CPV.staff = { me: LIVE.me, allow: LIVE.allow.slice(), name: ME.name, email: ME.email, phone: ME.phone };
   LIVE.me = { id: c.id, full_name: (prof && prof.name) || c.name || '', tera_id: (prof && prof.no) || c.no || '', status: (prof && prof.status) || c.status || 'active', created_at: (prof && prof.at) || c.at || null, email: (prof && prof.email) || '', phone: (prof && prof.phone) || '', user_type: 'client' };

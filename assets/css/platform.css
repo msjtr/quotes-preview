@@ -10616,3 +10616,4 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
 }
 /* v1279: أزرار رأس صفحة الطلب تلتف داخل الشاشة (كانت قائمة «المزيد» تخرج عند 320px) */
 @media (max-width:640px){.eg12-hd-a{flex-wrap:wrap;width:100%;min-width:0;gap:8px;align-items:center}.eg12-hd-a>.eg12-st{flex:0 1 auto;max-width:100%;white-space:normal}.eg12-hd-a>.eg13-cl{flex:1 1 auto;justify-content:center}}
+.egn .egn-q{display:block;margin:14px 0 6px;font-size:15px;font-weight:800;color:var(--navy,#0B2552)} /* stf_437 */
