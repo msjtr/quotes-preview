@@ -10727,3 +10727,10 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
 }
 .egh-sub{display:flex;flex-direction:column;gap:14px;min-width:0}
 .egh-less-add input[list]{flex:0 1 200px}
+/* stf_463: «التسعير» في مركز إعدادات الأهلية */
+.egh-price{display:flex;flex-direction:column;gap:14px;min-width:0}
+.egh-fees{display:flex;flex-direction:column;gap:10px}
+.egh-fee{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;align-items:end;padding:12px;border:1px solid var(--t2-line,#E3E8F0);border-radius:12px;background:var(--t2-surface,#fff)}
+.egh-fee.is-missing{border-color:var(--t2-danger,#C62828)}
+.egh-fee .cu-bd-err{grid-column:1/-1}
+@media (max-width:560px){.egh-fee{grid-template-columns:1fr 1fr}}

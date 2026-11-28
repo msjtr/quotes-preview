@@ -1559,8 +1559,10 @@ const secs = () => S.tab === 'qreq' ? [qMode() === 'svc' ? 'تفاصيل الخ�
 /* القيمة والسداد — مشتركة بين «تفاصيل المنتج» و«تفاصيل الخدمة» */
 function payKids(kids, withRecv) {
   /* القيمة والسداد */
+  if (S.tab === 'elig') { epLoad(draw); if (EPST.st === 'idle' || EPST.st === 'load') { kids.push(e('p', { class: 'hint' }, 'جارٍ تحميل حدود القيمة ومدد السداد…')); return kids; } } /* stf_463 */
+  const AMTS = S.tab === 'elig' ? EAMOUNTS : AMOUNTS;
   const months = []; for (let i = 1; i <= maxMonths(); i++) months.push([String(i), fmtNum(i) + (i === 1 ? ' شهر' : i === 2 ? ' شهران' : i <= 10 ? ' أشهر' : ' شهرًا')]);
-  kids.push(req(withRecv ? 'القيمة الإجمالية للطلب (ريال سعودي)' : 'القيمة التقديرية للخدمة (ريال سعودي)', 'product_value', DS.select({ value: F.product_value || '', options: opts(AMOUNTS), onChange: function (v) { F.product_value = v; if (Number(F.payment_duration_months) > maxMonths()) F.payment_duration_months = ''; draw(); } })));
+  kids.push(req(withRecv ? 'القيمة الإجمالية للطلب (ريال سعودي)' : 'القيمة التقديرية للخدمة (ريال سعودي)', 'product_value', DS.select({ value: F.product_value || '', options: opts(AMTS), onChange: function (v) { F.product_value = v; if (Number(F.payment_duration_months) > maxMonths()) F.payment_duration_months = ''; draw(); } })));
   if (F.product_value === 'custom') kids.push(req('أدخل القيمة (ريال)', 'product_value_custom', txt('product_value_custom', { numeric: 'decimal' }), ppRangeTxt()));
   kids.push(req('المدة المطلوبة (مدة السداد)', 'payment_duration_months', sel('payment_duration_months', opts(months)), ppTiersTxt()));
   kids.push(req('موعد الدفع المناسب', 'payment_date', datePick({ value: F.payment_date, min: iso(today0()), max: iso(addMonths(today0(), 12)), onChange: function (v) { F.payment_date = v; } }), 'اليوم الذي يناسبك لبدء السداد.'));
@@ -4792,7 +4794,7 @@ function qModPanel(q) {
   return e('section', { class: 'qp is-mod' }, [e('header', { class: 'qp-h' }, [e('span', { class: 'qd-ic' }, frag(tile('contract'))), e('div', {}, [e('h3', {}, 'طلب تعديل العرض'), e('span', {}, 'اختر ما تريد تعديله، وتظهر المقارنة قبل وبعد. يصدر عرض جديد بعد مراجعة الفريق.')])]),
     e('div', { class: 'qp-f' }, [
       !q.denom ? null : fxReq('العدد (السعر الإفرادي ' + q.denom + ' ريال)', 'qcards', DS.select({ value: String(M.cards), options: Array.from({ length: 20 }, function (_, i) { return [String(i + 1), qCards(i + 1) + ' — ' + qMoney((i + 1) * q.denom)]; }), onChange: function (v) { M.cards = Number(v); draw(); } }), null, false),
-      fxReq('نوع السداد', 'qfreq', DS.select({ value: M.freq, options: ppFreqs(), onChange: function (v) { M.freq = v; M.first = ''; draw(); } }), null, false),
+      fxReq('نوع السداد', 'qfreq', DS.select({ value: M.freq, options: ppFreqs(PPOL), onChange: function (v) { M.freq = v; M.first = ''; draw(); } }), null, false),
       fxReq('عدد الدفعات', 'qn', DS.select({ value: String(M.n), options: Array.from({ length: QFMAX[M.freq] }, function (_, i) { return [String(i + 1), qTerm(i + 1)]; }), onChange: function (v) { M.n = Number(v); draw(); } }), null, false),
       fxReq('بداية أول دفعة', 'qfirst', DS.select({ value: M.first, options: firsts.map(function (d) { return [d, qDmy(d) + ' · ' + qDow(d)]; }), onChange: function (v) { M.first = v; draw(); } }), null, false),
       fxReq('طريقة الاستلام', 'qrecv', DS.select({ value: M.recv, options: RECV, onChange: function (v) { M.recv = v; draw(); } }), null, false),
@@ -11850,7 +11852,7 @@ function dcPqPrep(rno) {
       dsEd('pq', D, Number(D.value) || 0, c ? qr2(c.total + c.discount + c.points) : 0, rerun, live[0] ? 'q:' + live[0].no : ''),
       axSh('الإجمالي', 'receipt'), e('div', { class: 'cu-bd-wide' }, tmTotCard(c, D)),
       axSh('الدفعات', 'cal'),
-      fld('freq', 'نوع السداد', DS.select({ value: D.freq, options: ppFreqs(), onChange: function (v) { D.freq = v; if (Number(D.n) > QFMAX[v]) D.n = String(QFMAX[v]); rerun(); } })),
+      fld('freq', 'نوع السداد', DS.select({ value: D.freq, options: ppFreqs(PPOL), onChange: function (v) { D.freq = v; if (Number(D.n) > QFMAX[v]) D.n = String(QFMAX[v]); rerun(); } })),
       fld('n', 'عدد الدفعات', DS.select({ value: D.n, options: Array.from({ length: QFMAX[D.freq] }, function (_, i) { return [String(i + 1), qTerm(i + 1)]; }), onChange: function (v) { D.n = v; rerun(); } })),
       fld('firstDue', 'أول دفعة', datePick({ value: D.firstDue, min: iso(T0), onChange: function (v) { D.firstDue = v; rerun(); } })),
       e('div', { class: 'cu-bd-wide tm-plan' }, tmPlanEd(D, c, rerun)),
@@ -11994,7 +11996,7 @@ const stDraft = () => Object.assign(qtClone(STAMP), { err: {} });
 function tmShared() {
   return [{ ic: 'receipt:navy', t: 'الضريبة ومواضعها في المستندات', d: 'من شهادة التسجيل — ومواضع ظهورها في كل قالب', n: TAX.v.vat, go: function () { go('other', 'sys-tax'); } },
     { ic: 'tag:gold', t: 'الخصم والنقاط في العروض', d: 'الحدود والأسباب وقيمة النقطة — لكل العروض', n: 'النقطة ' + sar(DSC.pts.rate), go: function () { go('other', 'sys-disc'); } },
-    { ic: 'coins:teal', t: 'سياسة التسعير والسداد', d: 'حدود قيمة الطلب ومدد السداد وأنواعه وحد القدرة على السداد — لنموذج العميل وإعداد العروض', n: ppSummary(), go: function () { go('other', 'sys-pay'); } },
+    { ic: 'coins:teal', t: 'سياسة التسعير والسداد', d: 'حدود قيمة الطلب ومدد السداد وأنواعه — لطلبات عروض المتجر وإعداد عروضها (تسعير الأهلية في مركز إعدادات الأهلية)', n: ppSummary(), go: function () { go('other', 'sys-pay'); } },
     { ic: 'table:navy', t: 'تنسيق الجداول', d: 'نمط الجداول وألوانها في كل المستندات أو لكل مستند', n: (TB_PRESETS.filter(function (p) { return p[0] === TBL.preset; })[0] || TB_PRESETS[0])[1].split(' (')[0], go: function () { go('other', 'sys-tbl'); } },
     { ic: 'shield:teal', t: 'صفحة التحقق', d: 'ما يظهر عند مسح رمز المستند أو إدخال رقمه', n: VFS.on !== false ? 'مفعّلة' : 'موقوفة', go: function () { go('other', 'sys-vf'); } },
     { ic: 'pen:gold', t: 'التواقيع المعتمدة', d: 'توقيع كل موظف لديه صلاحية «توقيع المستندات»', n: '', go: function () { go('other', 'sys-sig'); } }];
@@ -12115,7 +12117,7 @@ function tmReqMatch(r) {
   const sal = tmNum(F.salary), inc = tmNum(F.total_monthly_income) || sal;
   out.push(['الراتب بين المعلومات الوظيفية والمالية', !sal || sal <= inc, sal ? 'الراتب ' + sar(sal) + ' · الدخل ' + sar(inc) : 'الدخل ' + sar(inc)]);
   const af = tmAfford(r);
-  out.push(['الالتزامات والمصروفات مع الدفعة', !af.over, fmtNum(af.ratio) + '% من الدخل (الحد ' + TM_DBR + '%)' + (af.over ? ' — أقصى دفعة ' + sar(af.maxPay) : '')]);
+  out.push(['الالتزامات والمصروفات مع الدفعة', !af.over, fmtNum(af.ratio) + '% من الدخل (الحد ' + af.dbr + '%)' + (af.over ? ' — أقصى دفعة ' + sar(af.maxPay) : '')]);
   out.push(['الحساب البنكي (الآيبان)', !!prof('bank', 'iban'), prof('bank', 'iban') ? 'مسجّل باسم العميل' : 'غير مسجّل']);
   const C0 = cuList().filter(function (x) { return x.id === 'me'; })[0];
   out.push(['توثيق الحساب', !!(C0 && C0.verified), C0 && C0.verified ? 'حساب موثَّق' : 'غير موثَّق']);
@@ -12157,23 +12159,28 @@ function tmCustOf(r) {
   return { c: c, uid: uid, auth: tmAuthId(uid) };
 }
 /* الالتزام: الراتب المودع ومصادر الدخل الأخرى مقابل الالتزامات والمصروفات والدفعة الجديدة — الحد 45% */
-const TM_DBR = 45; /* الحد الافتراضي — المعتمد من «سياسة التسعير والسداد» (PPOL.dbr) */
+const TM_DBR = 45; /* الحد الافتراضي — المعتمد من «مركز إعدادات الأهلية» ← «التسعير» (EPOL.dbr · stf_463) */
 function tmAfford(r) {
   const v = rqVal(r), n = parseInt(String(dcFld(r, /مدة السداد/)).replace(/\D/g, ''), 10) || 6, emp = employed();
   const sal = emp ? tmNum(F.salary) : 0, base = sal || tmNum(F.total_monthly_income), oth = F.has_additional_income === 'yes' ? tmNum(F.additional_income_value) : 0, inc = base + oth;
   const ob = r.obV != null ? r.obV : F.has_obligations === 'yes' ? tmNum(F.total_obligations) : 0, ex = tmNum(F.monthly_expenses);
-  let pay = 0; try { pay = calcQuote({ productValue: v, installments: n, firstDue: iso(addMonths(T0, 1)) }).plan[0].amount; } catch (err) { pay = v ? v / n : 0; }
-  pay = Math.round(pay); const tot = ob + ex + pay, ratio = inc ? Math.round(tot / inc * 1000) / 10 : 0, maxPay = Math.max(0, Math.floor(inc * PPOL.dbr / 100 - ob - ex));
-  return { emp: emp, sal: sal, base: base, oth: oth, inc: inc, ob: ob, ex: ex, pay: pay, n: n, tot: tot, ratio: ratio, over: !inc || ratio > PPOL.dbr, maxPay: maxPay,
+  let pay = 0;
+  if (EQ_RD.st === 'ok') { /* stf_463: تقدير الدفعة من بنود تسعير الأهلية (elig_fee_items) والضريبة — لا من حاسبة عروض المتجر */
+    const rt = Number(EQ_RD.rate) || 0; let t = v; EQ_RD.items.forEach(function (it) { const a = eqReadyAmt(it, v); t += it.taxable ? a * (1 + rt) : a; }); pay = n ? t / n : 0;
+  } else { try { pay = calcQuote({ productValue: v, installments: n, firstDue: iso(addMonths(T0, 1)) }).plan[0].amount; } catch (err) { pay = v ? v / n : 0; } }
+  const DBR = Number(EPOL.dbr) || TM_DBR;
+  pay = Math.round(pay); const tot = ob + ex + pay, ratio = inc ? Math.round(tot / inc * 1000) / 10 : 0, maxPay = Math.max(0, Math.floor(inc * DBR / 100 - ob - ex));
+  return { emp: emp, sal: sal, base: base, oth: oth, inc: inc, ob: ob, ex: ex, pay: pay, n: n, tot: tot, ratio: ratio, over: !inc || ratio > DBR, maxPay: maxPay, dbr: DBR,
     srcs: F.has_additional_income === 'yes' ? (F.other_income_sources || []).map(function (x) { return nameOf(INCOME, x); }).join('، ') || F.additional_income_source || '' : '' };
 }
 function tmAffordSec(r) {
+  epLoad(draw); eqReadyLoad(draw); /* stf_463: حد القدرة وبنود التسعير من تسعير الأهلية */
   const a = tmAfford(r);
-  return cuSec('الالتزام والقدرة على السداد', 'coins', [a.over ? DS.note('danger', 'تجاوز ' + PPOL.dbr + '% من الدخل', 'الالتزامات والمصروفات مع دفعة هذا الطلب ' + fmtNum(a.ratio) + '% من الدخل. أقصى دفعة شهرية ضمن الحد: ' + sar(a.maxPay) + '. يحتاج قرارًا: تخفيض القيمة أو زيادة عدد الدفعات أو الاعتذار.')
-      : DS.note('ok', 'ضمن الحد', 'الالتزامات والمصروفات مع دفعة هذا الطلب ' + fmtNum(a.ratio) + '% من الدخل — الحد ' + PPOL.dbr + '%. أقصى دفعة شهرية ضمن الحد: ' + sar(a.maxPay) + '.'),
+  return cuSec('الالتزام والقدرة على السداد', 'coins', [a.over ? DS.note('danger', 'تجاوز ' + a.dbr + '% من الدخل', 'الالتزامات والمصروفات مع دفعة هذا الطلب ' + fmtNum(a.ratio) + '% من الدخل. أقصى دفعة شهرية ضمن الحد: ' + sar(a.maxPay) + '. يحتاج قرارًا: تخفيض القيمة أو زيادة عدد الدفعات أو الاعتذار.')
+      : DS.note('ok', 'ضمن الحد', 'الالتزامات والمصروفات مع دفعة هذا الطلب ' + fmtNum(a.ratio) + '% من الدخل — الحد ' + a.dbr + '%. أقصى دفعة شهرية ضمن الحد: ' + sar(a.maxPay) + '.'),
     DS.fields([[a.emp ? 'الراتب المودع في الحساب' : 'الدخل الشهري', sar(a.base)], ['مصادر دخل أخرى', a.oth ? (a.srcs ? a.srcs + ' · ' : '') + sar(a.oth) : 'لا يوجد'], ['إجمالي الدخل', e('b', {}, sar(a.inc))],
       [r.obV != null ? 'الالتزامات الشهرية (حسب التقرير)' : 'الالتزامات الشهرية (المصرّح بها)', sar(a.ob)], ['المصروفات الشهرية', a.ex ? sar(a.ex) : 'لم تُذكر'], ['دفعة هذا الطلب (تقديرية)', sar(a.pay) + ' · ' + qTerm(a.n)], ['الإجمالي بعد الدفعة', e('b', {}, sar(a.tot))],
-      ['النسبة من الدخل', e('span', { class: 'cu-mt' }, [fmtNum(a.ratio) + '% ', DS.badge(a.over ? 'تجاوز ' + PPOL.dbr + '%' : 'ضمن ' + PPOL.dbr + '%', a.over ? 'danger' : 'ok')])]])]);
+      ['النسبة من الدخل', e('span', { class: 'cu-mt' }, [fmtNum(a.ratio) + '% ', DS.badge(a.over ? 'تجاوز ' + a.dbr + '%' : 'ضمن ' + a.dbr + '%', a.over ? 'danger' : 'ok')])]])]);
 }
 /* «المعلومات العامة» في نموذج العميل: مصادر الدخل الأخرى (بلا «راتب» للموظف) والمصروفات الشهرية — و«كيف عرفت عنا» آخرها */
 function tmGenKids() {
@@ -12425,40 +12432,61 @@ function tqListEd(L, ph) {
 /* ===================== v208 — سياسة التسعير والسداد: مصدر واحد لنموذج العميل وإعداد العرض وتعديله والقدرة على السداد ===================== */
 const PPOL0 = { min: 500, max: 19999, step: 500, tiers: [[5000, 6], [10000, 12], [0, 36]], fmax: { monthly: 36, weekly: 26, daily: 30 }, fon: { monthly: true, weekly: true, daily: true }, dbr: 45, round: 'ceil' };
 const PPOL = JSON.parse(JSON.stringify(PPOL0));
+/* stf_463: سياسة تسعير الأهلية منفصلة (platform_settings.epol) — تُدار من «مركز إعدادات الأهلية» ← «التسعير» وحده؛ PPOL تبقى لعروض المتجر */
+const EPOL = JSON.parse(JSON.stringify(PPOL0)), EAMOUNTS = [], EPST = { st: 'idle' };
+const ppP = () => (S.tab === 'elig' ? EPOL : PPOL);
+function epSet(pol) {
+  if (pol && typeof pol === 'object' && Array.isArray(pol.tiers) && pol.tiers.length && pol.fmax && pol.fon) {
+    Object.keys(PPOL0).forEach(function (k) { if (pol[k] != null) EPOL[k] = JSON.parse(JSON.stringify(pol[k])); });
+  }
+  ppAmts(EPOL, EAMOUNTS);
+}
+/* القراءة مرة واحدة لكل جلسة (elig_policy_get) — عند التعذّر تبقى القيم الافتراضية */
+function epLoad(rerun, force) {
+  if (!LIVE.on) { if (EPST.st === 'idle') { ppAmts(EPOL, EAMOUNTS); EPST.st = 'ok'; } return; }
+  if (EPST.st === 'load' || (EPST.st !== 'idle' && !force)) return;
+  EPST.st = 'load';
+  admRpc('elig_policy_get', {}).then(function (j) { epSet(j && j.pol); EPST.st = 'ok'; })
+    .catch(function () { ppAmts(EPOL, EAMOUNTS); EPST.st = 'err'; })
+    .then(function () { if (rerun) { try { rerun(); } catch (err) { void err; } } });
+}
 const PP_FQ = [['monthly', 'شهري'], ['weekly', 'أسبوعي'], ['daily', 'يومي']];
 const ppMon = (m) => fmtNum(m) + (m === 1 ? ' شهر' : m === 2 ? ' شهران' : m <= 10 ? ' أشهر' : ' شهرًا');
 /* أقصى مدة بالأشهر حسب القيمة — من الشرائح، ولا تتجاوز حد الدفعات الشهرية */
-function ppMaxM(v) {
-  const T = PPOL.tiers, cap = Number(PPOL.fmax.monthly) || 12; let m = Number(T[T.length - 1][1]) || cap;
+function ppMaxM(v, P) {
+  P = P || ppP(); const T = P.tiers, cap = Number(P.fmax.monthly) || 12; let m = Number(T[T.length - 1][1]) || cap;
   if (v) for (let i = 0; i < T.length - 1; i++) { if (v < Number(T[i][0])) { m = Number(T[i][1]); break; } }
   else m = Math.max.apply(null, T.map(function (t) { return Number(t[1]) || 0; }));
   return Math.max(1, Math.min(m, cap));
 }
-const ppInRange = (v) => v >= Number(PPOL.min) && v <= Number(PPOL.max);
-const ppRangeTxt = () => 'أي مبلغ بين ' + fmtNum(Number(PPOL.min)) + ' و' + fmtNum(Number(PPOL.max)) + ' ريال سعودي.';
-function ppTiersTxt() {
-  const T = PPOL.tiers, P = [];
-  for (let i = 0; i < T.length - 1; i++) P.push((i ? 'و' : 'حتى ') + ppMon(Math.min(Number(T[i][1]), PPOL.fmax.monthly)) + ' لما دون ' + fmtNum(Number(T[i][0])) + (i ? '' : ' ريال'));
-  P.push((T.length > 1 ? 'و' : 'حتى ') + ppMon(Math.min(Number(T[T.length - 1][1]), PPOL.fmax.monthly)) + (T.length > 1 ? ' لما فوق ذلك' : ''));
+const ppInRange = (v, Q) => (Q = Q || ppP(), v >= Number(Q.min) && v <= Number(Q.max));
+const ppRangeTxt = (Q) => (Q = Q || ppP(), 'أي مبلغ بين ' + fmtNum(Number(Q.min)) + ' و' + fmtNum(Number(Q.max)) + ' ريال سعودي.');
+function ppTiersTxt(Q) {
+  Q = Q || ppP(); const T = Q.tiers, P = [];
+  for (let i = 0; i < T.length - 1; i++) P.push((i ? 'و' : 'حتى ') + ppMon(Math.min(Number(T[i][1]), Q.fmax.monthly)) + ' لما دون ' + fmtNum(Number(T[i][0])) + (i ? '' : ' ريال'));
+  P.push((T.length > 1 ? 'و' : 'حتى ') + ppMon(Math.min(Number(T[T.length - 1][1]), Q.fmax.monthly)) + (T.length > 1 ? ' لما فوق ذلك' : ''));
   return P.join('، ') + '.';
 }
-const ppFreqs = () => PP_FQ.filter(function (f) { return PPOL.fon[f[0]]; });
+const ppFreqs = (Q) => PP_FQ.filter(function (f) { return (Q || ppP()).fon[f[0]]; });
 /* تطبيق السياسة على كل ما يقرؤها: قائمة المبالغ في النموذج، وحدود الدفعات، وتقريب الوحدات */
-function ppApply() {
+function ppAmts(P, A) {
   try {
-    AMOUNTS.length = 0; const mn = Number(PPOL.min), mx = Number(PPOL.max), st = Math.max(50, Number(PPOL.step) || 500);
-    for (let a = Math.ceil(mn / st) * st || st; a < mx; a += st) AMOUNTS.push([String(a), a.toLocaleString('en-US') + ' ريال']);
-    if (mn % st && mn < mx) AMOUNTS.unshift([String(mn), mn.toLocaleString('en-US') + ' ريال (الحد الأدنى)']);
-    AMOUNTS.push([String(mx), mx.toLocaleString('en-US') + ' ريال (الحد الأعلى)'], ['custom', 'مبلغ مختلف']);
+    A.length = 0; const mn = Number(P.min), mx = Number(P.max), st = Math.max(50, Number(P.step) || 500);
+    for (let a = Math.ceil(mn / st) * st || st; a < mx; a += st) A.push([String(a), a.toLocaleString('en-US') + ' ريال']);
+    if (mn % st && mn < mx) A.unshift([String(mn), mn.toLocaleString('en-US') + ' ريال (الحد الأدنى)']);
+    A.push([String(mx), mx.toLocaleString('en-US') + ' ريال (الحد الأعلى)'], ['custom', 'مبلغ مختلف']);
   } catch (err) { void err; }
+}
+function ppApply() {
+  ppAmts(PPOL, AMOUNTS);
   Object.keys(PPOL.fmax).forEach(function (k) { QFMAX[k] = Number(PPOL.fmax[k]); });
   QCFG.unitRounding = PPOL.round;
 }
-const ppSummary = () => 'من ' + fmtNum(Number(PPOL.min)) + ' إلى ' + fmtNum(Number(PPOL.max)) + ' ريال · حتى ' + ppMon(ppMaxM(0)) + ' · الحد ' + fmtNum(Number(PPOL.dbr)) + '%';
+const ppSummary = (P) => (P = P || PPOL, 'من ' + fmtNum(Number(P.min)) + ' إلى ' + fmtNum(Number(P.max)) + ' ريال · حتى ' + ppMon(ppMaxM(0, P)) + (P === EPOL && P.dbr != null ? ' · حد القدرة ' + fmtNum(Number(P.dbr)) + '%' : ''));
 const ppDraft = (P) => (P = P || PPOL, { min: String(P.min), max: String(P.max), step: String(P.step), tiers: P.tiers.map(function (t) { return [String(t[0]), String(t[1])]; }), fmax: Object.keys(P.fmax).reduce(function (o, k) { o[k] = String(P.fmax[k]); return o; }, {}), fon: Object.assign({}, P.fon), dbr: String(P.dbr), round: P.round, err: {} });
 function sysPayPage() {
   const can = cuCan('settings.qtpl'), D = ADM.ppD || (ADM.ppD = ppDraft()), E = D.err;
-  if (!can) return [cuRO('settings.qtpl'), DS.panel('سياسة التسعير والسداد', 'للعرض فقط', [DS.fields([['قيمة الطلب', fmtNum(PPOL.min) + ' – ' + fmtNum(PPOL.max) + ' ريال'], ['مدة السداد', ppTiersTxt()], ['أنواع السداد', ppFreqs().map(function (f) { return f[1] + ' حتى ' + fmtNum(PPOL.fmax[f[0]]); }).join(' · ')], ['حد الالتزامات من الدخل', fmtNum(PPOL.dbr) + '%']])])];
+  if (!can) return [cuRO('settings.qtpl'), DS.panel('سياسة التسعير والسداد', 'للعرض فقط', [DS.fields([['قيمة الطلب', fmtNum(PPOL.min) + ' – ' + fmtNum(PPOL.max) + ' ريال'], ['مدة السداد', ppTiersTxt(PPOL)], ['أنواع السداد', ppFreqs(PPOL).map(function (f) { return f[1] + ' حتى ' + fmtNum(PPOL.fmax[f[0]]); }).join(' · ')]])])];
   const F = function (k, label, input, wide) { const w = DS.editField(label, input); if (E[k]) { w.classList.add('is-missing'); w.appendChild(e('small', { class: 'cu-bd-err' }, E[k])); } return wide ? e('div', { class: 'cu-bd-wide' }, w) : w; };
   const num = function (o, k, ph) { return DS.input({ value: o[k], numeric: true, placeholder: ph || '', onInput: function (v) { o[k] = v; } }); };
   const save = function () {
@@ -12481,19 +12509,18 @@ function sysPayPage() {
       DS.editField('حتى (شهر)', num(t, 1, '12')),
       D.tiers.length > 1 && !last ? e('button', { type: 'button', class: 'nd-ib is-del', 'aria-label': 'حذف الشريحة ' + fmtNum(i + 1), onClick: function () { D.tiers.splice(i, 1); draw(); } }, frag(ui('trash', 16))) : e('span'),
       E['t' + i] ? e('small', { class: 'cu-bd-err' }, E['t' + i]) : null]); });
-  return [DS.note('info', 'مصدر واحد للتسعير والسداد', 'تُقرأ هذه السياسة في نموذج «تحقق من أهليتك» (المبالغ والمدد)، وفي إعداد عرض الشركاء (أنواع السداد وعدد الدفعات)، وفي طلب العميل تعديل العرض، وفي قسم «الالتزام والقدرة على السداد». الرسوم والضريبة وبنود التسعير في «قوالب المستندات» ← عرض سعر الشركاء.'),
+  return [DS.note('info', 'تسعير عروض المتجر', 'تُقرأ هذه السياسة في نموذج «طلب عرض سعر» (المبالغ والمدد)، وفي إعداد عرض الشركاء (أنواع السداد وعدد الدفعات)، وفي طلب العميل تعديل العرض. الرسوم والضريبة وبنود التسعير في «قوالب المستندات» ← عرض سعر الشركاء. تسعير الأهلية منفصل ويُدار من «مركز إعدادات الأهلية» ← «التسعير» وحده.'),
+    DS.button('تسعير الأهلية', { size: 'sm', ui: 'coins', onClick: function () { eghOpen('price'); } }),
     e('div', { class: 'ax-top' }, [e('div', { class: 'ax-top-t' }, [e('b', {}, 'السياسة الحالية'), e('small', {}, ppSummary())]), e('div', { class: 't2-row-wrap' }, [DS.button('قالب عرض سعر الشركاء', { ui: 'file-text', onClick: function () { esxOpen('pq'); } }), DS.button('حفظ', { tone: 'primary', ui: 'check', onClick: save })])]),
     e('div', { class: 'ax-form' }, [
       formSec('1. قيمة الطلب', 'في نموذج العميل', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [F('min', 'الحد الأدنى (ريال)', num(D, 'min')), F('max', 'الحد الأعلى (ريال)', num(D, 'max')), F('step', 'الفاصل بين المبالغ في القائمة (ريال)', num(D, 'step')),
         e('small', { class: 'cu-dr-hint cu-bd-wide' }, 'القائمة تُبنى من هذه الحدود، و«مبلغ مختلف» يُقبل داخلها فقط.')])]),
       formSec('2. مدة السداد حسب القيمة', 'شرائح', [e('div', { class: 'pp-tiers' }, tierRows), DS.button('إضافة شريحة', { size: 'sm', ui: 'plus', onClick: function () { const L = D.tiers, p = L.length > 1 ? Number(L[L.length - 2][0]) || 0 : 0; L.splice(L.length - 1, 0, [String(p + 5000), L[L.length - 1][1]]); draw(); } }),
-        e('small', { class: 'cu-dr-hint' }, 'تظهر للعميل هكذا: ' + ppTiersTxt())]),
+        e('small', { class: 'cu-dr-hint' }, 'تظهر للعميل هكذا: ' + ppTiersTxt(PPOL))]),
       formSec('3. أنواع السداد وعدد الدفعات', 'في إعداد العرض وتعديله', [E.fon ? e('small', { class: 'cu-bd-err' }, E.fon) : null, e('div', { class: 'pp-fq' }, PP_FQ.map(function (f) {
         const k = e('input', { type: 'checkbox', 'aria-label': 'تفعيل السداد ال' + f[1] }); k.checked = !!D.fon[f[0]]; k.addEventListener('change', function () { D.fon[f[0]] = k.checked; draw(); });
         return e('div', { class: 'pp-fq-r' }, [DS.editField('سداد ' + f[1], k), D.fon[f[0]] ? F('f_' + f[0], 'أقصى عدد للدفعات', num(D.fmax, f[0])) : e('small', { class: 'cu-dr-hint' }, 'غير متاح')]); }))]),
-      formSec('4. القدرة على السداد', 'في دراسة الطلب', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [F('dbr', 'حد الالتزامات والمصروفات مع الدفعة من الدخل (%)', num(D, 'dbr')),
-        e('small', { class: 'cu-dr-hint cu-bd-wide' }, 'إذا تجاوزت الالتزامات والمصروفات مع دفعة الطلب هذا الحد يظهر التنبيه في الطلب وإعداد العرض.')])]),
-      formSec('5. احتساب الوحدات', 'لبنود «لكل وحدة»', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [F('round', 'عدد الوحدات', DS.select({ value: D.round, options: [['ceil', 'للأعلى — كل جزء من الوحدة وحدة كاملة'], ['exact', 'بالكسر — حسب القيمة بالضبط']], onChange: function (v) { D.round = v; } })),
+      formSec('4. احتساب الوحدات', 'لبنود «لكل وحدة»', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [F('round', 'عدد الوحدات', DS.select({ value: D.round, options: [['ceil', 'للأعلى — كل جزء من الوحدة وحدة كاملة'], ['exact', 'بالكسر — حسب القيمة بالضبط']], onChange: function (v) { D.round = v; } })),
         e('small', { class: 'cu-dr-hint cu-bd-wide' }, 'حجم الوحدة في «قوالب المستندات» ← عرض سعر الشركاء ← الضريبة. الحالي: ' + sar(QCFG.unit) + '.')])])]),
     e('div', { class: 't2-pb-actions' }, [DS.button('حفظ', { tone: 'primary', ui: 'check', onClick: save }), DS.button('تراجع عن التعديلات', { onClick: function () { ADM.ppD = ppDraft(); draw(); } }),
       DS.button('استعادة الافتراضي', { onClick: function () { ADM.ppD = ppDraft(PPOL0); snack('عُبّئت القيم الافتراضية — احفظ لتطبيقها'); draw(); } })])];
@@ -18430,7 +18457,7 @@ function eqClientLines(lines, hide, rate, label) {
 }
 /* v687: ضريبة المنتج اختيارية (pvat) — والضريبة على كل بند يحدّدها الموظف */
 function eqLocal(D) {
-  const rate = eqRate(), val = qr2(Number(D.value) || 0), n = Math.max(1, Math.min(36, Number(D.n) || 1));
+  const rate = eqRate(), val = qr2(Number(D.value) || 0), n = Math.max(1, Math.min(EQ_NMAX(), Number(D.n) || 1));
   const L = D.lines.filter(function (l) { return Number(l.amt) > 0; });
   const fees = qr2(L.reduce(function (a, l) { return a + (Number(l.amt) || 0); }, 0)), taxB = L.reduce(function (a, l) { return a + (l.vat ? (Number(l.amt) || 0) : 0); }, 0);
   const vat = qr2(((D.pvat !== false ? val : 0) + taxB) * rate), total = qr2(val + fees + vat);
@@ -18597,7 +18624,9 @@ function dcEqDoc(kind, Q, draft, X) {
 /* ═════ v687 المحرّر — صفحة واحدة مرتّبة: ١ المنتج · ٢ البنود (الجاهزة من الإعدادات + المضافة) والتوزيع · ٣ الدفعات · ٤ الإظهار والمعاينة ═════
  * المستندات (عناصرها وإرفاقها) في مراحلها: عرض السعر في «عرض السعر» · فاتورة المنتج في «فاتورة المنتج» · العقد في «العقد». */
 const EQ_RD = { st: 'idle', items: [], rate: null };
+const EQ_NMAX = () => Math.max(1, Math.min(36, Number(EPOL.fmax && EPOL.fmax.monthly) || 36)); /* stf_463: أقصى عدد دفعات في عرض الأهلية من تسعير الأهلية (والخادم حتى 36) */
 function eqReadyLoad(rerun, force) {
+  epLoad(rerun);
   if (EQ_RD.st === 'load' || EQ_RD.st === 'ok' || (EQ_RD.st === 'err' && !force)) return; /* لا إعادة تلقائية بعد التعذّر — زر «إعادة التحميل» */
   EQ_RD.st = 'load';
   admRpc('admin_elig_quote_ready', {}).then(function (j) { EQ_RD.st = j && j.ok ? 'ok' : 'err'; EQ_RD.items = (j && j.items) || []; EQ_RD.rate = j && j.vat_rate; if (rerun) rerun(); })
@@ -18621,7 +18650,7 @@ function eqReadyMerge(D) {
 /* قيمة المنتج تغيّرت: البنود النسبية غير المعدّلة يدويًا تتبعها */
 function eqValueCh(D) { D.lines.forEach(function (l) { if (l.cfg && (l.kind === 'pct' || l.kind === 'step') && !l.man) { const a = eqReadyAmt({ kind: l.kind, value: l.pv, step: l.st }, D.value); l.amt = a > 0 ? String(a) : ''; l.def = a; } }); }
 function eqSeedNew(x) {
-  const R9 = (x.meta || {}).report || {}, first = qAddMonths(lvToday(), 1), value = R9.elig_amt ? String(R9.elig_amt) : '', n = String(Math.min(36, Number(R9.n) || 12));
+  const R9 = (x.meta || {}).report || {}, first = qAddMonths(lvToday(), 1), value = R9.elig_amt ? String(R9.elig_amt) : '', n = String(Math.min(EQ_NMAX(), Number(R9.n) || 12));
   return { type: ((x.meta || {}).client_product || {}).name || R9.prod || '', value: value, pvat: true, n: n, first: first, lines: [], hide: [], svcLabel: EQ_SVC, alt: '', altShow: true, agent: '', agentPh: '', agentShow: false,
     show: {}, doc: {}, attach: {}, dist: { open: false, amount: '', basis: 'total', modes: {} }, note: '', err: '', busy: false, rev: null };
 }
@@ -18645,7 +18674,7 @@ function eqPayload(D, more) {
     .map(function (l) { return { id: l.id, t: String(l.t || '').trim(), amt: qr2(Number(l.amt) || 0), vat: !!l.vat }; });
   const live = items.filter(function (y) { return y.amt > 0; });
   const p = { v: 2, product_type: String(D.type || '').trim(), value: qr2(Number(D.value) || 0), value_vat: D.pvat !== false, items: items, hide: D.hide.filter(function (k) { return live.some(function (y) { return y.id === k; }); }),
-    svc_label: String(D.svcLabel || '').trim().length >= 2 ? String(D.svcLabel).trim() : EQ_SVC, n: Math.max(1, Math.min(36, Number(D.n) || 1)), first_due: D.first, show: D.show,
+    svc_label: String(D.svcLabel || '').trim().length >= 2 ? String(D.svcLabel).trim() : EQ_SVC, n: Math.max(1, Math.min(EQ_NMAX(), Number(D.n) || 1)), first_due: D.first, show: D.show,
     alt: String(D.alt || '').trim(), alt_show: !!D.altShow, agent: { name: String(D.agent || '').trim(), phone: String(D.agentPh || '').trim() }, agent_show: !!D.agentShow };
   const modes = {}; Object.keys(D.dist.modes || {}).forEach(function (k) { if (D.dist.modes[k] && items.some(function (y) { return y.id === k; })) modes[k] = D.dist.modes[k]; });
   if (Number(D.dist.amount) > 0 && Object.keys(modes).length) p.dist = { amount: Number(D.dist.amount), basis: D.dist.basis || 'total', modes: modes, apply: false };
@@ -18717,11 +18746,11 @@ function eqDistBox(x, D, C, rerun) {
 }
 function eqVisSel(D, k, lbl, rerun) { return DS.editField(lbl, DS.select({ value: D.show[k] === false ? 'hide' : 'show', options: EQ_VIS, onChange: function (v) { D.show[k] = v === 'show'; rerun(); } })); }
 function eqPlanBox(D, C, rerun) {
-  const n = Math.max(1, Math.min(36, Number(D.n) || 1));
+  const n = Math.max(1, Math.min(EQ_NMAX(), Number(D.n) || 1));
   return [e('div', { class: 'sys-form is-2 cu-bd-form eq-3' }, [
     DS.editField('أول دفعة', datePick({ value: D.first, min: lvToday(), onChange: function (v) { D.first = v; rerun(); } })),
-    DS.editField('عدد الدفعات', DS.select({ value: String(n), options: Array.from({ length: 36 }, function (_, i) { return [String(i + 1), qTerm(i + 1)]; }), onChange: function (v) { D.n = v; rerun(); } })),
-    DS.editField('آخر دفعة', DS.select({ value: String(n), options: Array.from({ length: 36 }, function (_, i) { return [String(i + 1), qDmy(qAddMonths(D.first, i))]; }), onChange: function (v) { D.n = v; rerun(); } }))]),
+    DS.editField('عدد الدفعات', DS.select({ value: String(n), options: Array.from({ length: EQ_NMAX() }, function (_, i) { return [String(i + 1), qTerm(i + 1)]; }), onChange: function (v) { D.n = v; rerun(); } })),
+    DS.editField('آخر دفعة', DS.select({ value: String(n), options: Array.from({ length: EQ_NMAX() }, function (_, i) { return [String(i + 1), qDmy(qAddMonths(D.first, i))]; }), onChange: function (v) { D.n = v; rerun(); } }))]),
     C && C.plan && C.plan.length ? e('small', { class: 'cu-dr-hint' }, qTerm(C.plan.length) + ' × ' + sar(C.plan[0].amount) + (C.plan.length > 1 && C.plan[C.plan.length - 1].amount !== C.plan[0].amount ? ' (الأخيرة ' + sar(C.plan[C.plan.length - 1].amount) + ')' : '')) : null];
 }
 /* المحرّر في درج cuDrawer — mode: 'issue' (إصدار) | 'edit' (مسودة/معاد/تعديل المعتمِد قبل الاعتماد) */
@@ -19718,11 +19747,11 @@ function srdEditor(x, Q, mode, done, inl) {
         fld('إظهار الوكيل للعميل', srdSel(D.agentShow ? 'show' : 'hide', [['hide', 'للفريق فقط'], ['show', 'ظاهر للعميل']], function (v) { D.agentShow = v === 'show'; mark(); rerun(); }))])])], false);
   const nIt = D.lines.filter(function (l) { return Number(l.amt) > 0; }).length;
   const items = srdAcc('dq:' + key + ':items', 'البنود والرسوم', (eqD2(D).on ? 'توزيع مبلغ · ' : '') + fmtNum(nIt) + ' بنود · ' + srdM(C ? C.fees : 0), srdItems(x, D, C, mark, rerun), false);
-  const n = Math.max(1, Math.min(36, Number(D.n) || 1)), P = C && Array.isArray(C.plan) ? C.plan : [];
+  const n = Math.max(1, Math.min(EQ_NMAX(), Number(D.n) || 1)), P = C && Array.isArray(C.plan) ? C.plan : [];
   const plan = srdAcc('dq:' + key + ':plan', 'خطة الدفع', (n === 1 ? 'دفعة واحدة' : fmtNum(n) + ' دفعات') + ' · ' + srdDmy(D.first), [
     e('div', { class: 'grid3' }, [
       fld('أول دفعة', srdDate(D.first, function (s) { D.first = s; mark(); rerun(); }, { min: lvToday(), title: 'تاريخ أول دفعة', quick: [['بعد أسبوع', 7], ['بعد أسبوعين', 14], ['بعد شهر', 30]] })),
-      fld('عدد الدفعات', srdSel(String(n), Array.from({ length: 36 }, function (_, i) { return [String(i + 1), i ? qTerm(i + 1) : 'دفعة واحدة']; }), function (v) { D.n = v; mark(); rerun(); }, 'عدد الدفعات')),
+      fld('عدد الدفعات', srdSel(String(n), Array.from({ length: EQ_NMAX() }, function (_, i) { return [String(i + 1), i ? qTerm(i + 1) : 'دفعة واحدة']; }), function (v) { D.n = v; mark(); rerun(); }, 'عدد الدفعات')),
       fld('الدورية', e('div', { class: 'dfield', 'aria-readonly': 'true' }, [e('span', {}, 'شهرية')]))]),
     P.length ? e('p', { class: 'hint', style: 'margin:0' }, (P.length === 1 ? 'دفعة واحدة ' + srdM(P[0].amount) : fmtNum(P.length) + ' × ' + srdM(P[0].amount) + (P[P.length - 1].amount !== P[0].amount ? ' (الأخيرة ' + srdM(P[P.length - 1].amount) + ')' : '')) + ' · آخر دفعة ' + srdDLong(P[P.length - 1].due)) : null], false);
   const note = e('div', { class: 'fs' }, [e('h3', {}, 'ملاحظة التعديل'), (function () { const t = e('textarea', { class: 'fin', rows: '2', maxlength: '300', placeholder: 'تُسجَّل في سجل العرض — اختياري' }); t.value = D.note || ''; t.addEventListener('input', function () { D.note = t.value; mark(); }); return t; })()]);
@@ -20536,7 +20565,7 @@ function eligQtPrep(x, done) {
   const key = 'egqt:' + x.id;
   const fv = function (re) { const f = (x.fields || []).filter(function (y) { return y && re.test(String(y[0])); })[0]; return f ? String(f[1] || '') : ''; };
   const D = CUD[key] || (CUD[key] = (function () {
-    const n0 = Math.min(36, Math.max(1, Number(egNum(fv(/مدة السداد/))) || 12)), f0 = (fv(/موعد الدفع/).match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+    const n0 = Math.min(EQ_NMAX(), Math.max(1, Number(egNum(fv(/مدة السداد/))) || 12)), f0 = (fv(/موعد الدفع/).match(/\d{4}-\d{2}-\d{2}/) || [])[0];
     const tm = qAddMonths(lvToday(), 1);
     const R9 = (x.meta || {}).report || {}; /* v673: من التوصية */
     return { type: ((x.meta || {}).client_product || {}).name || R9.prod || fv(/^المنتج|نوع المنتج/), alt: '', altShow: true, agent: '', agentPh: '', agentShow: false, value: R9.elig_amt ? String(R9.elig_amt) : egNum(fv(/القيمة الإجمالية للطلب|قيمة المنتج/)), n: String(Number(R9.n) || n0), first: f0 && f0 > lvToday() ? f0 : tm, ov: {}, lbl: {}, hide: [], cx: [], err: '', busy: false };
@@ -20594,7 +20623,7 @@ function eligQtPrep(x, done) {
       fld('بيانات الوكيل', inp(D.agent, 'الاسم (اختياري)', function (v) { D.agent = v; })), fld('جوال الوكيل', inp(D.agentPh, 'اختياري', function (v) { D.agentPh = v; }, true)),
       e('label', { class: 'stl-sg-ck' }, [e('input', { type: 'checkbox', checked: D.agentShow ? 'checked' : null, 'aria-label': 'إظهار بيانات الوكيل', onChange: function (ev) { D.agentShow = !!ev.target.checked; rerun(); } }), e('span', {}, D.agentShow ? 'الوكيل ظاهر للعميل' : 'الوكيل للفريق فقط')])])]),
     cuSec('الدفع', 'calendar-blank', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [
-      fld('عدد الدفعات (شهريًا)', DS.select({ value: D.n, options: Array.from({ length: 36 }, function (_, i) { return [String(i + 1), qTerm(i + 1)]; }), onChange: function (v) { D.n = v; rerun(); } }), 'من الطلب: ' + (fv(/مدة السداد/) || '—')),
+      fld('عدد الدفعات (شهريًا)', DS.select({ value: D.n, options: Array.from({ length: EQ_NMAX() }, function (_, i) { return [String(i + 1), qTerm(i + 1)]; }), onChange: function (v) { D.n = v; rerun(); } }), 'من الطلب: ' + (fv(/مدة السداد/) || '—')),
       fld('أول دفعة', datePick({ value: D.first, min: lvToday(), onChange: function (v) { D.first = v; rerun(); } }), 'موعد العميل المناسب: ' + (fv(/موعد الدفع/) || '—'))])]),
     X ? cuSec('البنود والرسوم — المبلغ والمسمّى وما يظهر للعميل', 'coins', feeRows.concat(cxRows, [
       e('div', { class: 't2-pb-actions' }, [DS.button('إضافة بند', { size: 'sm', ui: 'plus', onClick: function () { let k = 1; while (D.cx.some(function (y) { return y.id === 'c_' + k; })) k++; D.cx.push({ id: 'c_' + k, t: '', amt: '', vat: 'yes' }); rerun(); } })]),
@@ -31181,7 +31210,7 @@ function eghLoad(paint, force) {
   const H = EG9.hub || (EG9.hub = { at: 0, d: null, err: '' });
   if (H.busy || (H.at && !force)) return;
   H.busy = true;
-  eg9Rpc('admin_elig_hub', {}).then(function (j) { H.d = j; H.err = ''; }).catch(function (err) { H.err = (err && err.message) || 'تعذّر التحميل.'; })
+  eg9Rpc('admin_elig_hub', {}).then(function (j) { H.d = j; H.err = ''; if (j && j.pricing) { epSet(j.pricing.pol); EPST.st = 'ok'; } }).catch(function (err) { H.err = (err && err.message) || 'تعذّر التحميل.'; })
     .then(function () { H.busy = false; H.at = Date.now(); try { paint(); } catch (er) { void er; } });
 }
 function eghGroups(D, paint) {
@@ -31232,6 +31261,15 @@ function eghGroups(D, paint) {
       items: (D.clauses || []).map(function (c) { return { t: c.id + ' · ' + c.name, s: fmtNum(c.act || 0) + ' بند ظاهر من ' + fmtNum(c.n || 0), st: c.hidden ? 'off' : (c.n ? 'on' : 'warn'), grp: 'الأقسام' }; }),
       edit: function () { return window.CLHUB && window.CLHUB.mount ? e('div', { class: 'egh-sub egh-clh' }, [window.CLHUB.mount({ scope: 'e' })]) : DS.note('info', 'مكتبة البنود', 'تُفتح من المنصة الجديدة (staff/next).'); },
       note: 'بنود الأهلية تُدار هنا وحدها، وتظهر في «إضافة بند» داخل عرض سعر الأهلية ومستنداتها فقط؛ ولا يمسّها تعديل المكتبة العامة.' },
+    { k: 'price', t: 'التسعير', d: 'حدود القيمة ومدد السداد وحد القدرة على السداد والبنود المالية في عرض سعر الأهلية', ic: 'coins', col: 'teal',
+      items: (function () { const P = D.pricing || {}; epSet(P.pol); const F = P.fees || [];
+        return [{ t: 'قيمة الطلب', s: fmtNum(Number(EPOL.min)) + ' – ' + fmtNum(Number(EPOL.max)) + ' ريال · الفاصل ' + fmtNum(Number(EPOL.step)), st: P.pol ? 'on' : 'warn', grp: 'السياسة' },
+          { t: 'مدة السداد حسب القيمة', s: ppTiersTxt(EPOL), st: 'on', grp: 'السياسة' },
+          { t: 'أنواع السداد', s: ppFreqs(EPOL).map(function (f) { return f[1] + ' حتى ' + fmtNum(EPOL.fmax[f[0]]); }).join(' · ') || '—', st: 'on', grp: 'السياسة' },
+          { t: 'حد القدرة على السداد', s: fmtNum(Number(EPOL.dbr)) + '% من الدخل للالتزامات والمصروفات مع الدفعة', st: 'on', grp: 'السياسة' }]
+          .concat(F.map(function (x) { return { t: x.name, s: epFeeTx(x) + (x.taxable ? ' · خاضع للضريبة' : ' · غير خاضع للضريبة'), st: x.active ? 'on' : 'off', grp: 'البنود المالية' }; })); })(),
+      edit: function () { return eghPriceEd(D, paint); },
+      note: (D.pricing && D.pricing.pol ? '' : 'القيم الحالية هي الافتراضية — احفظها لتثبيتها. ') + 'منفصل عن «سياسة التسعير والسداد» و«الرسوم والضرائب والعمولات» لعروض المتجر: تعديله لا يمسها، وتعديلها لا يمسه. نسبة الضريبة واحدة للمنصة.' + (D.pricing && D.pricing.can ? '' : ' التعديل لمن يملك صلاحية إعدادات العروض.') },
     { k: 'replies', t: 'الردود الجاهزة', d: 'ردود المراسلة في طلب الأهلية (فهرس 8.5x)', ic: 'chat-circle-dots', col: 'k-yellow',
       items: (D.replies || []).map(function (r) { return { t: r.k + ' · ' + (r.title || '—'), s: (EG9_CAT.filter(function (c) { return c[0] === r.cat; })[0] || [0, r.cat || '—'])[1], st: r.active ? 'on' : 'off' }; }),
       edit: function () { EG9.oldOnly = 'rp'; try { return eg9SettingsOld(paint); } finally { EG9.oldOnly = ''; } } },
@@ -31384,6 +31422,67 @@ function eghProdEd(D, paint) {
     e('datalist', { id: 'egh-psecs' }, secs.map(function (x) { return e('option', { value: x }); })),
     e('div', { class: 'egh-less-add' }, [nm, sc, eg9Btn(W.busy ? 'جارٍ الحفظ…' : 'إضافة منتج', { cls: 'is-pri', ic: 'check', disabled: W.busy, on: function () {
       const n = String(W.n || '').trim(), x = String(W.s || secs[0] || '').trim(); if (n.length < 2 || x.length < 2) { eg9Note('تنبيه', ['اكتب اسم المنتج وقسمه.'], 'warn'); return; } save(null, n, x, true); } })])]);
+}
+/* stf_463: «التسعير» — سياسة الأهلية (epol) وبنودها المالية (elig_fee_items) — admin_elig_pricing_save */
+const EP_KIND = [['manual', 'يدوي — يحدده الموظف في العرض'], ['fixed', 'مبلغ ثابت'], ['pct', 'نسبة من القيمة'], ['step', 'مبلغ لكل شريحة من القيمة']];
+function epFeeTx(x) { const v = Number(x.value) || 0; return x.kind === 'fixed' ? sar(v) : x.kind === 'pct' ? fmtNum(v) + '% من القيمة' : x.kind === 'step' ? 'كل ' + fmtNum(Number(x.step) || 0) + ' ريال = ' + fmtNum(v) + ' ريال' : 'يدوي'; }
+function eghPriceEd(D, paint) {
+  const P = D.pricing || {}, can = !!P.can, W = EG9.hprice || (EG9.hprice = { d: null, f: null, busy: false });
+  if (!W.d) { epSet(P.pol); W.d = ppDraft(EPOL); W.f = (P.fees || []).map(function (x) { return { k: x.k, name: x.name, kind: x.kind, value: String(x.value == null ? '' : Number(x.value)), step: String(Number(x.step) || ''), taxable: x.taxable !== false, active: x.active !== false }; }); }
+  const Dd = W.d, E = Dd.err || (Dd.err = {});
+  const num = function (o, k, ph, lbl) { return e('input', { class: 't2-input', type: 'text', inputmode: 'decimal', dir: 'ltr', value: o[k], placeholder: ph || '', 'aria-label': lbl || ph || k, disabled: can ? null : true, onInput: function (ev) { o[k] = ev.target.value; } }); };
+  const F = function (k, label, input) { const w = DS.editField(label, input); if (E[k]) { w.classList.add('is-missing'); w.appendChild(e('small', { class: 'cu-bd-err' }, E[k])); } return w; };
+  const save = async function () {
+    const E2 = {}, n = function (v) { return Number(v); }, bad = function (v, lo, hi) { return String(v).trim() === '' || isNaN(n(v)) || n(v) < lo || n(v) > hi; };
+    if (bad(Dd.min, 1, 10000000)) E2.min = 'أدخل الحد الأدنى'; if (bad(Dd.max, 1, 10000000)) E2.max = 'أدخل الحد الأعلى'; else if (!E2.min && n(Dd.max) <= n(Dd.min)) E2.max = 'أكبر من الحد الأدنى';
+    if (bad(Dd.step, 50, 100000)) E2.step = 'من 50 فأكثر';
+    ['monthly', 'weekly', 'daily'].forEach(function (k) { if (Dd.fon[k] && bad(Dd.fmax[k], 1, k === 'monthly' ? 120 : 365)) E2['f_' + k] = 'عدد صحيح موجب'; });
+    if (!ppFreqsOf(Dd).length) E2.fon = 'فعّل نوع سداد واحدًا على الأقل';
+    Dd.tiers.forEach(function (t, i) { const last = i === Dd.tiers.length - 1; if (!last && (bad(t[0], 1, 10000000) || (i && n(t[0]) <= n(Dd.tiers[i - 1][0])))) E2['t' + i] = 'حدود تصاعدية'; else if (bad(t[1], 1, 120)) E2['t' + i] = 'عدد الأشهر'; else if (n(t[1]) > n(Dd.fmax.monthly)) E2['t' + i] = 'أكثر من حد الدفعات الشهرية (' + fmtNum(n(Dd.fmax.monthly)) + ')'; });
+    if (bad(Dd.dbr, 5, 90)) E2.dbr = 'نسبة بين 5 و90';
+    W.f.forEach(function (x, i) { if (String(x.name || '').trim().length < 2) E2['x' + i] = 'اكتب اسم البند'; else if (x.kind !== 'manual' && bad(x.value, 0, 10000000)) E2['x' + i] = 'أدخل المبلغ أو النسبة'; else if (x.kind === 'pct' && n(x.value) > 100) E2['x' + i] = 'النسبة حتى 100'; else if (x.kind === 'step' && bad(x.step, 1, 10000000)) E2['x' + i] = 'أدخل حجم الشريحة'; });
+    Dd.err = E2; if (Object.keys(E2).length) { paint(); eg9Note('تنبيه', ['راجع الحقول المظلّلة.'], 'warn'); return; }
+    const c = { min: n(Dd.min), max: n(Dd.max), step: n(Dd.step), tiers: Dd.tiers.map(function (t, i) { return [i === Dd.tiers.length - 1 ? 0 : n(t[0]), n(t[1])]; }), fmax: { monthly: n(Dd.fmax.monthly), weekly: n(Dd.fmax.weekly), daily: n(Dd.fmax.daily) }, fon: Object.assign({}, Dd.fon), dbr: n(Dd.dbr), round: Dd.round || 'ceil' };
+    const fees = W.f.map(function (x) { return { k: x.k || '', name: String(x.name).trim(), kind: x.kind, value: x.kind === 'manual' ? 0 : n(x.value), step: x.kind === 'step' ? n(x.step) : 0, taxable: !!x.taxable, active: !!x.active }; });
+    if (!tqConfirm('حفظ تسعير الأهلية — يسري فورًا على نموذج الأهلية وعروض أسعارها الجديدة، ولا يمس عروض المتجر ولا العروض الصادرة. متابعة؟')) return;
+    W.busy = true; paint();
+    try { await eg9Rpc('admin_elig_pricing_save', { p_pol: c, p_fees: fees }); epSet(c); EQ_RD.st = 'idle'; W.d = null; eg9Note('حُفظ التسعير', ['يسري الآن على نموذج الأهلية وعروض أسعارها الجديدة.'], 'ok'); }
+    catch (err) { eg9Note('لم يُحفظ', [(err && err.message) || 'تعذّر الحفظ.'], 'warn'); }
+    W.busy = false; eghLoad(paint, true);
+  };
+  const tierRows = Dd.tiers.map(function (t, i) {
+    const last = i === Dd.tiers.length - 1;
+    return e('div', { class: 'pp-tier' + (E['t' + i] ? ' is-missing' : '') }, [e('span', { class: 'qt-term-n' }, fmtNum(i + 1)),
+      last ? e('b', { class: 'pp-tier-l' }, Dd.tiers.length > 1 ? 'ما فوق ذلك' : 'كل المبالغ') : DS.editField('أقل من (ريال)', num(t, 0, '5000', 'حد الشريحة ' + (i + 1))),
+      DS.editField('حتى (شهر)', num(t, 1, '12', 'أشهر الشريحة ' + (i + 1))),
+      can && Dd.tiers.length > 1 && !last ? e('button', { type: 'button', class: 'nd-ib is-del', 'aria-label': 'حذف الشريحة ' + fmtNum(i + 1), onClick: function () { Dd.tiers.splice(i, 1); paint(); } }, frag(ui('trash', 16))) : e('span'),
+      E['t' + i] ? e('small', { class: 'cu-bd-err' }, E['t' + i]) : null]); });
+  const feeRows = W.f.map(function (x, i) {
+    const ks = e('select', { class: 't2-input', 'aria-label': 'طريقة حساب ' + (x.name || 'البند'), disabled: can ? null : true, onChange: function (ev) { x.kind = ev.target.value; paint(); } }, EP_KIND.map(function (o) { return e('option', { value: o[0], selected: o[0] === x.kind ? true : null }, o[1]); }));
+    const ck = function (k, lbl) { const b = e('input', { type: 'checkbox', 'aria-label': lbl + ' — ' + (x.name || 'البند'), disabled: can ? null : true }); b.checked = !!x[k]; b.addEventListener('change', function () { x[k] = b.checked; }); return DS.editField(lbl, b); };
+    return e('div', { class: 'egh-fee' + (E['x' + i] ? ' is-missing' : '') }, [
+      DS.editField('اسم البند', e('input', { class: 't2-input', type: 'text', maxlength: '120', value: x.name, 'aria-label': 'اسم البند ' + (i + 1), disabled: can ? null : true, onInput: function (ev) { x.name = ev.target.value; } })),
+      DS.editField('طريقة الحساب', ks),
+      x.kind === 'manual' ? e('small', { class: 'cu-dr-hint' }, 'يكتب الموظف مبلغه في كل عرض') : DS.editField(x.kind === 'pct' ? 'النسبة (%)' : x.kind === 'step' ? 'المبلغ لكل شريحة (ريال)' : 'المبلغ (ريال)', num(x, 'value', '0', 'قيمة ' + (x.name || 'البند'))),
+      x.kind === 'step' ? DS.editField('حجم الشريحة (ريال)', num(x, 'step', '500', 'حجم شريحة ' + (x.name || 'البند'))) : null,
+      ck('taxable', 'خاضع للضريبة'), ck('active', 'مفعّل في العروض'),
+      E['x' + i] ? e('small', { class: 'cu-bd-err' }, E['x' + i]) : null]); });
+  return e('div', { class: 'egh-price' }, [
+    !can ? DS.note('info', 'للقراءة', 'تعديل تسعير الأهلية لمن يملك صلاحية «تعديل إعدادات عروض الأسعار» أو إعدادات النظام.') : null,
+    formSec('1. قيمة الطلب', 'في نموذج الأهلية', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [F('min', 'الحد الأدنى (ريال)', num(Dd, 'min')), F('max', 'الحد الأعلى (ريال)', num(Dd, 'max')), F('step', 'الفاصل بين المبالغ في القائمة (ريال)', num(Dd, 'step')),
+      e('small', { class: 'cu-dr-hint cu-bd-wide' }, 'القائمة تُبنى من هذه الحدود، و«مبلغ مختلف» يُقبل داخلها فقط.')])]),
+    formSec('2. مدة السداد حسب القيمة', 'شرائح', [e('div', { class: 'pp-tiers' }, tierRows), can ? DS.button('إضافة شريحة', { size: 'sm', ui: 'plus', onClick: function () { const L = Dd.tiers, p = L.length > 1 ? Number(L[L.length - 2][0]) || 0 : 0; L.splice(L.length - 1, 0, [String(p + 5000), L[L.length - 1][1]]); paint(); } }) : null]),
+    formSec('3. أنواع السداد وعدد الدفعات', 'في عرض سعر الأهلية', [E.fon ? e('small', { class: 'cu-bd-err' }, E.fon) : null, e('div', { class: 'pp-fq' }, PP_FQ.map(function (f) {
+      const k = e('input', { type: 'checkbox', 'aria-label': 'تفعيل السداد ال' + f[1], disabled: can ? null : true }); k.checked = !!Dd.fon[f[0]]; k.addEventListener('change', function () { Dd.fon[f[0]] = k.checked; paint(); });
+      return e('div', { class: 'pp-fq-r' }, [DS.editField('سداد ' + f[1], k), Dd.fon[f[0]] ? F('f_' + f[0], 'أقصى عدد للدفعات', num(Dd.fmax, f[0])) : e('small', { class: 'cu-dr-hint' }, 'غير متاح')]); }))]),
+    formSec('4. القدرة على السداد', 'في دراسة الطلب', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [F('dbr', 'حد الالتزامات والمصروفات مع الدفعة من الدخل (%)', num(Dd, 'dbr')),
+      e('small', { class: 'cu-dr-hint cu-bd-wide' }, 'إذا تجاوزت الالتزامات والمصروفات مع دفعة الطلب هذا الحد يظهر التنبيه في دراسة الطلب.')])]),
+    formSec('5. البنود المالية في عرض سعر الأهلية', 'البنود الجاهزة', [e('div', { class: 'egh-fees' }, feeRows),
+      can ? DS.button('إضافة بند', { size: 'sm', ui: 'plus', onClick: function () { W.f.push({ k: '', name: '', kind: 'fixed', value: '', step: '', taxable: true, active: true }); paint(); } }) : null,
+      e('small', { class: 'cu-dr-hint' }, 'مثال «فرق البيع»: مبلغ لكل شريحة — كل 500 ريال = 50 ريال. الإيقاف يخفي البند من العروض الجديدة، والعروض الصادرة تبقى كما هي. نسبة الضريبة من إعدادات المنصة.')]),
+    can ? e('div', { class: 't2-pb-actions' }, [eg9Btn(W.busy ? 'جارٍ الحفظ…' : 'حفظ التسعير', { cls: 'is-pri', ic: 'check', disabled: W.busy, on: save }),
+      eg9Btn('تراجع عن التعديلات', { disabled: W.busy, on: function () { W.d = null; paint(); } }),
+      eg9Btn('القيم الافتراضية للسياسة', { disabled: W.busy, on: function () { const f = W.f; W.d = ppDraft(PPOL0); W.f = f; eg9Note('عُبّئت القيم الافتراضية', ['احفظ لتطبيقها.'], 'ok'); paint(); } })]) : null]);
 }
 /* فتح «مركز إعدادات الأهلية» من أي مكان (إعدادات النظام · الروابط القديمة) — على مجموعة بعينها إن طُلبت */
 function eghOpen(k) { EG9.set = true; eg9SS('set', '1'); EG9.hs = k || ''; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); go('other', LP['cu-elig'] ? 'cu-elig' : 'cu-svc'); }
@@ -35275,7 +35374,7 @@ function rgrView(G, x, today) {
         row('تاريخ الطلب', rmnDT(d.created_at)), row('تاريخ التنفيذ', rmnDT(d.done_at)), row('التذكير', 'قوالب «دفعتك المؤجلة» حتى الموعد، وبعده «المتأخرون» من الموعد الجديد')])])])];
   }
   const r = x.r, log = Array.isArray(r.log) ? r.log : [], can = r.state === 'open' || r.state === 'active';
-  const sig = r.sign_kind === 'draw' && r.has_img ? rgrSig(r.id) : null;
+  const sig = (r.sign_kind === 'draw' || r.sign_kind === 'upload') && r.has_img ? rgrSig(r.id) : null; /* v1326: والصورة المرفوعة */
   return [e('div', { class: 'rov rgr' }, [
     head,     can ? e('div', { class: 'rmn-acts' }, [liveOk(DS.button(RM.ask === 'gcx' + r.id ? (r.state === 'open' ? 'تأكيد سحب الرابط' : 'تأكيد إلغاء المهلة') : (r.state === 'open' ? 'سحب الرابط' : 'إلغاء المهلة'), { tone: 'danger', size: 'sm', disabled: RM.busy, onClick: function () {
       if (RM.ask !== 'gcx' + r.id) { RM.ask = 'gcx' + r.id; rmnPaint(); return; }
@@ -35287,7 +35386,7 @@ function rgrView(G, x, today) {
       row('طريقة الإضافة', r.fee_mode === 'same' ? 'على الدفعة نفسها (اختيار العميل)' : r.fee_mode === 'next' ? 'كاملة على الدفعة القادمة (اختيار العميل)' : r.fee_mode === 'spread' ? 'مقسّمة على أكثر من دفعة (اختيار العميل)' : 'يختارها العميل عند التوقيع')]),
       Array.isArray(r.fee_plan) && r.fee_plan.length ? rgrOptT(r.fee_plan, { fee: r.fee, vat: r.vat, fee_name: r.fee_label === 'grace' ? 'رسوم المهلة' : 'رسوم الخدمة' }) : null /* v1318: بلا «+» وبالضريبة */]) : null,
     sec('التوثيق', '', [e('dl', { class: 'rmn-done-f' }, [row('التوقيع والاعتماد', r.signed_at ? rmnDT(r.signed_at) : 'لم يوقّع بعد'),
-      row('طريقة التوقيع', r.sign_kind === 'draw' ? 'رسم التوقيع' + (r.sign_name ? ' والاسم: ' + r.sign_name : '') : r.sign_kind === 'name' ? 'كتابة الاسم: ' + (r.sign_name || '') : r.sign_kind === 'staff' ? 'سجّلها الموظف (بلا توقيع العميل)' : null),
+      row('طريقة التوقيع', r.sign_kind === 'upload' ? 'صورة التوقيع' + (r.sign_name ? ' والاسم: ' + r.sign_name : '') : r.sign_kind === 'draw' ? 'رسم التوقيع' + (r.sign_name ? ' والاسم: ' + r.sign_name : '') : r.sign_kind === 'name' ? 'كتابة الاسم: ' + (r.sign_name || '') : r.sign_kind === 'staff' ? 'سجّلها الموظف (بلا توقيع العميل)' : null),
       sig ? row('صورة التوقيع', sig, 'wide') : null, r.sign_ip ? row('عنوان الاتصال', ltr(r.sign_ip)) : null, r.sign_ua ? row('الجهاز والمتصفح', e('small', { dir: 'ltr' }, r.sign_ua), 'wide') : null,
       r.ack_text ? row('نص الإقرار', r.ack_text, 'wide') : null, r.cancelled_at ? row('أُلغيت', rmnDT(r.cancelled_at) + (r.cancel_by_name ? ' · ' + r.cancel_by_name : '') + (r.cancel_reason ? ' · ' + r.cancel_reason : ''), 'bad') : null])]),
     log.length ? sec('السجل', '', [e('ol', { class: 'rgr-log' }, log.map(function (z) { return e('li', {}, [e('b', {}, RGR_EV[z.ev] || z.ev), e('small', {}, rmnDT(z.at) + (z.until ? ' · حتى ' + rgrDate(z.until) : ''))]); }))]) : null,
@@ -35390,8 +35489,7 @@ function rgrCalc(N, y) {
     e('div', { class: 'rgr-c2' }, [
       e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'الدفعة المختارة'), rgrRv([['الدفعة', sq + ' من ' + fmtNum(v.n || a.count || 0)], ['تاريخ الاستحقاق', y ? rgrDate(y.due_date) : rgrDate(S.due)],
         y && Number(y.late) > 0 ? ['الحالة', 'متأخرة ' + rgrDays(y.late), 'warn'] : ['الحالة', 'منتظمة'], ['المبلغ', rmnSar(S.before != null ? S.before : (y && y.left))]])]),
-      e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'حساب العقد'), rgrRv([['العقد', ltr(v.contract_no || '—')], ['إجمالي العقد', rmnSar(a.total)], ['المدفوع', rmnSar(a.paid)], ['المتبقي', rmnSar(a.left)],
-        ['الدفعات المسددة', fmtNum(a.paid_n || 0) + ' من ' + fmtNum(a.count || 0)], Number(a.late_n) > 0 ? ['الدفعات المتأخرة', fmtNum(a.late_n), 'warn'] : null])]),
+      e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'العقد'), rgrRv([['رقم العقد', ltr(v.contract_no || '—')], ['المتبقي في العقد', rmnSar(a.left)], Number(a.late_n) > 0 ? ['الدفعات المتأخرة', fmtNum(a.late_n), 'warn'] : null])]), /* v1326: بلا الإجمالي والمدفوع وعدد المسدد */
       e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'الرسوم'), rgrRv(Number(v.vat) > 0 ? [[v.fee_name || 'رسوم الخدمة', rmnSar(v.fee)], ['ضريبة القيمة المضافة 15%', rmnSar(v.vat)], ['الإجمالي', rmnSar(v.total), 'tot']] : [[v.fee_name || 'رسوم الخدمة', rmnSar(v.total), 'tot'], ['الضريبة', 'لا تُضاف']])])]),
     e('div', { class: 'rgr-calc-h' }, O.length > 1 ? 'يختار العميل في الرابط طريقة واحدة من ' + (O.length === 2 ? 'طريقتين' : 'ثلاث طرق') : 'طريقة إضافة الرسوم'),
     e('div', { class: 'rgr-ops' }, O.map(function (o, i) { return e('div', { class: 'rgr-op' }, [e('div', { class: 'rgr-op-h' }, [e('i', {}, fmtNum(i + 1)), e('span', {}, [e('b', {}, o[1]), e('small', {}, o[2])])]), rgrOptT(o[3], v)]); })),

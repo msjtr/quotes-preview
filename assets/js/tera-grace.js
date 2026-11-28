@@ -8,7 +8,7 @@
   var TOK = (location.pathname.match(/\/api\/grace\/pv?\/([^/?#]+)/) || [])[1] || '';
   if (PV) { try { var pb = document.createElement('div'); pb.className = 'gr-pvbar'; pb.textContent = 'معاينة للموظف كما يراها العميل — لا يُرسل رمز ولا يُحفظ شيء. أي رمز من 6 أرقام يكفي للمتابعة.'; document.body.insertBefore(pb, document.body.firstChild); } catch (e) { void e; } }
   var GK = 'gr.g.' + TOK.slice(0, 16);
-  var S = { info: null, v: null, grant: '', ch: '', sent: false, busy: false, err: '', errAt: '', day: '', step: 1, sName: '', sImg: '', ack: false, fm: '' };
+  var S = { info: null, v: null, grant: '', ch: '', sent: false, busy: false, err: '', errAt: '', day: '', step: 1, sName: '', sImg: '', ack: false, fm: '', sk: 'draw', uImg: '' };
   try { S.grant = sessionStorage.getItem(GK) || ''; S.ch = sessionStorage.getItem(GK + '.c') || ''; } catch (e) { void e; }
   var NS = 'http://www.w3.org/2000/svg';
   var IC = { check: 'M5 12.5l4.5 4.5L19 7.5', shield: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3zM9 12l2 2 4-4', chat: 'M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z',
@@ -69,17 +69,21 @@
       ['spread', FML.spread, SP.length ? 'على الدفعات ' + SP.map(function (x) { return x.seq; }).join(' و') + ' بالتساوي.' : '', v.plan_spread]].filter(function (o) { return o[3] && o[3].length; }); /* v1318: ثلاث طرق، تظهر المتاحة فقط */
     var ch = el('div', { class: 'gr-fm' + (S.errAt === 'fee' ? ' is-err' : ''), role: 'radiogroup', 'aria-label': 'طريقة إضافة الرسوم' }, opts.map(function (o) {
       var on = S.fm === o[0], dis = !o[3];
-      return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: on ? 'is-on' : '', disabled: dis, onclick: function () { S.fm = o[0]; S.err = ''; S.errAt = ''; form(); } }, [el('b', { text: o[1] }), el('small', { text: o[2] })]);
+      /* v1326: بطاقة مختصرة — العنوان ثم «الدفعة ← المبلغ الجديد» لكل دفعة؛ الجدول الكامل يظهر عند الاختيار */
+      return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: on ? 'is-on' : '', disabled: dis, onclick: function () { S.fm = o[0]; S.err = ''; S.errAt = ''; form(); } },
+        [el('span', { class: 'gr-fm-h' }, [el('i', { class: 'gr-fm-r', 'aria-hidden': 'true' }), el('b', { text: o[1] })]),
+         el('span', { class: 'gr-fm-l' }, (o[3] || []).map(function (x) { return el('span', { class: 'gr-fm-x' }, [el('em', { text: 'الدفعة ' + x.seq }), el('strong', { text: money(x.after) + ' ريال' })]); }))]);
     }));
     var P = S.fm === 'same' ? v.plan_same : S.fm === 'next' ? v.plan_next : S.fm === 'spread' ? v.plan_spread : null;
     var nm = v.fee_name || 'رسوم الخدمة', vt = Number(v.vat) > 0;
     return box(nm + ' وطريقة إضافتها', 'doc', [kvT(vt ? [[nm, money(v.fee) + ' ريال'], ['ضريبة القيمة المضافة 15%', money(v.vat) + ' ريال'], ['الإجمالي', money(v.fee_total) + ' ريال']] : [[nm, money(v.fee_total) + ' ريال']]),
-      el('p', { class: 'gr-note', style: 'margin:12px 0 8px', text: 'كيف تريد إضافة ' + nm + '؟' }), ch, ferr('fee'), P ? el('p', { class: 'gr-note', style: 'margin:12px 0 6px', text: 'دفعاتك قبل وبعد إضافة الرسوم:' }) : null, P ? planT(P, v) : null], 'gd');
+      el('p', { class: 'gr-note', style: 'margin:12px 0 8px', text: 'كيف تريد إضافة ' + nm + '؟' }), ch, ferr('fee'), P ? el('p', { class: 'gr-note', style: 'margin:12px 0 6px', text: 'تفاصيل «' + (FML[S.fm] || '') + '»:' }) : null, P ? planT(P, v) : null], 'gd');
   }
+  /* v1326 (طلب المشرف 29/11): المعلومات عن الدفعة نفسها — بلا إجمالي العقد والمدفوع وعدد المسدد؛ المتبقي والمتأخر فقط */
   function acctBox(v) {
-    var a = v.acct; if (!a) return null;
-    return box('ملخص حسابك', 'doc', [kvT([['العقد', v.contract_no], a.total != null ? ['إجمالي العقد', money(a.total) + ' ريال'] : null, ['المدفوع', money(a.paid) + ' ريال'], ['المتبقي', money(a.left) + ' ريال'],
-      ['الدفعات', 'سُدد ' + a.paid_n + ' من ' + a.count], Number(a.late_n) > 0 ? ['دفعات متأخرة', String(a.late_n)] : null])], 'nv');
+    var a = v.acct || {};
+    return box('دفعتك', 'doc', [kvT([['العقد', v.contract_no], ['الدفعة', v.seq + (v.n ? ' من ' + v.n : '')], ['مبلغ الدفعة', money(v.left) + ' ريال'], ['تاريخ الاستحقاق', v.due_t],
+      Number(v.late) > 0 ? ['الحالة', 'متأخرة ' + dayTxt(v.late)] : null, a.left != null ? ['المتبقي في العقد', money(a.left) + ' ريال'] : null, Number(a.late_n) > 0 ? ['الدفعات المتأخرة', String(a.late_n)] : null])], 'nv');
   }
   function ferr(k) { return S.errAt === k && S.err ? el('p', { class: 'cq-ferr', role: 'alert', text: S.err }) : null; }
   function payBtn(href) { return href ? el('a', { class: 'pri', href: href, style: 'display:flex;align-items:center;justify-content:center;text-decoration:none' }, ['ادفع الآن']) : null; }
@@ -160,8 +164,8 @@
         [el('small', { text: d.w }), el('b', { text: d.t }), el('small', { text: 'مهلة ' + dayTxt(i + 1) })]);
     }));
     var next = el('button', { type: 'button', class: 'pri', onclick: function () { if (!S.day) { S.err = 'اختر موعد السداد الجديد من المواعيد أعلاه.'; S.errAt = 'day'; form(); return; } if (feeTot() > 0 && !S.fm) { S.err = 'اختر طريقة إضافة رسوم المهلة.'; S.errAt = 'fee'; form(); return; } S.err = ''; S.errAt = ''; S.step = 2; form(); } }, ['التالي: الإقرار والتوقيع']);
+    void kv; /* v1326: «دفعتك» صندوق واحد (acctBox) بدل «ملخص حسابك» + «دفعتك» */
     paint([steps(1), free(), acctBox(v),
-      box('دفعتك', 'doc', [kv], 'nv'),
       box('اختر موعد السداد الجديد', 'clock', [days, ferr('day'), el('p', { class: 'gr-note', text: 'بناءً على طلبك: مهلة حتى ' + dayTxt(v.max_days) + '، ومرة واحدة لهذه الدفعة. تاريخ الاستحقاق في العقد لا يتغيّر.' })], 'gd'),
       feeTot() > 0 ? feeBox(v) : null,
       card([el('div', { class: 'cq-btns is-one' }, [next])])]);
@@ -180,19 +184,42 @@
       el('button', { type: 'button', class: 'lnk', onclick: function () { S.sImg = ''; setupPad(true); } }, ['مسح التوقيع'])]);
     var nm = el('input', { type: 'text', id: 'gr-name', value: S.sName, placeholder: 'مثال: محمد صالح الشمري', autocomplete: 'name', enterkeyhint: 'done', class: S.errAt === 'name' ? 'is-err' : null,
       style: 'width:100%;font:inherit;min-height:48px;border:1px solid ' + (S.errAt === 'name' ? 'var(--red)' : '#D5DBE8') + ';border-radius:12px;padding:8px 12px',
-      oninput: function (e) { S.sName = e.target.value; var t = S.sName.trim(); cap.textContent = t || 'سيظهر اسمك هنا'; cap.className = 'gr-sgn-nm' + (t ? '' : ' is-empty'); },
+      oninput: function (e) { S.sName = e.target.value; var t = S.sName.trim(); cap.textContent = t || 'سيظهر اسمك هنا'; cap.className = 'gr-sgn-nm' + (t ? '' : ' is-empty'); var w = document.getElementById('gr-sgn-w'); if (w) w.textContent = t || 'اسمك يظهر هنا توقيعًا'; },
       onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } } });
     var go = el('button', { type: 'button', class: 'pri', disabled: S.busy, onclick: submit }, [S.busy ? 'جارٍ الاعتماد…' : 'اعتماد المهلة']);
     var back = el('button', { type: 'button', disabled: S.busy, onclick: function () { S.step = 1; S.err = ''; S.errAt = ''; form(); } }, ['رجوع لتغيير الموعد']);
     paint([steps(2), free(),
       box('ملخص طلبك', 'doc', [sum, dd.w ? el('p', { class: 'gr-note', text: 'يوم ' + dd.w + ' · مهلة ' + dayTxt(v.days.indexOf(dd) + 1) }) : null, P ? planT(P, v) : null], 'nv'),
       box('الإقرار', 'shield', [lab, ferr('ack')], 'nv'),
-      box('التوقيع', 'pen', [el('p', { class: 'gr-note', style: 'margin:0 0 12px', text: 'التوقيع خطوتان، وكلتاهما مطلوبة: اكتب اسمك الكامل، ثم ارسم توقيعك بإصبعك.' }),
+      box('التوقيع', 'pen', [el('p', { class: 'gr-note', style: 'margin:0 0 12px', text: 'اكتب اسمك الكامل، ثم اختر طريقة التوقيع: ارسمه، أو اعتمد اسمك المكتوب توقيعًا، أو ارفع صورة توقيعك.' }),
         el('label', { class: 'gr-sgn-l', for: 'gr-name' }, [el('b', { text: '١' }), 'اسمك الكامل']), nm, ferr('name'),
-        el('label', { class: 'gr-sgn-l', for: 'gr-pad', style: 'margin-top:14px' }, [el('b', { text: '٢' }), 'ارسم توقيعك داخل المربع']), pad, ferr('pad')], 'gd'),
+        el('div', { class: 'gr-sgn-l', style: 'margin-top:14px' }, [el('b', { text: '٢' }), 'طريقة التوقيع']), skTabs(),
+        S.sk === 'name' ? el('div', { class: 'gr-sgn gr-sgn-t' }, [el('div', { class: 'gr-sgn-w', id: 'gr-sgn-w', text: S.sName.trim() || 'اسمك يظهر هنا توقيعًا' }), el('div', { class: 'gr-sgn-nm', text: 'توقيع بالاسم المكتوب' })])
+          : S.sk === 'upload' ? upBox() : pad, ferr('pad')], 'gd'),
       card([S.errAt === 'srv' ? el('p', { class: 'cq-err', role: 'alert', text: S.err }) : null, el('div', { class: 'cq-btns' }, [go, back])])]);
-    setupPad(false);
+    if (S.sk === 'draw') setupPad(false);
     var f = app.querySelector('.cq-ferr, .cq-err'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'center' });
+  }
+  /* v1326 (stf_466): ثلاث طرق للتوقيع — رسم · كتابة الاسم · رفع صورة (تُحوَّل PNG في المتصفح ≤ 200KB) */
+  function skTabs() {
+    return el('div', { class: 'gr-sk', role: 'radiogroup', 'aria-label': 'طريقة التوقيع' }, [['draw', 'رسم التوقيع'], ['name', 'كتابة الاسم'], ['upload', 'صورة التوقيع']].map(function (t) {
+      var on = S.sk === t[0];
+      return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: on ? 'is-on' : '', onclick: function () { S.sk = t[0]; S.err = ''; S.errAt = ''; form(); } }, [t[1]]);
+    }));
+  }
+  function upBox() {
+    var fi = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', style: 'display:none', onchange: function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { S.err = 'الصورة كبيرة — اختر صورة أصغر من 8 ميغابايت.'; S.errAt = 'pad'; form(); return; }
+      var rd = new FileReader(); rd.onload = function () { var im = new Image(); im.onload = function () {
+        var W0 = 600, sc = Math.min(1, W0 / im.width, 240 / im.height), out = '';
+        for (var k = 0; k < 4; k++) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/png'); if (out.length <= 195000) break; sc *= 0.7; }
+        if (out.length > 195000) { S.err = 'تعذّر تجهيز الصورة — جرّب صورة أوضح وأصغر.'; S.errAt = 'pad'; form(); return; }
+        S.uImg = out; S.err = ''; S.errAt = ''; form(); }; im.onerror = function () { S.err = 'الملف ليس صورة صالحة.'; S.errAt = 'pad'; form(); }; im.src = rd.result; };
+      rd.readAsDataURL(f); } });
+    return el('div', { class: 'gr-up' }, [fi, S.uImg ? el('img', { class: 'gr-up-i', src: S.uImg, alt: 'صورة التوقيع' }) : el('p', { class: 'gr-note', style: 'margin:0', text: 'صوّر توقيعك على ورقة بيضاء، أو اختر صورة محفوظة.' }),
+      el('button', { type: 'button', class: 'lnk', onclick: function () { fi.click(); } }, [S.uImg ? 'تغيير الصورة' : 'اختيار صورة التوقيع'])]);
   }
   function setupPad(clear) {
     var c = document.getElementById('gr-pad'); if (!c) return;
@@ -210,10 +237,11 @@
     if (S.busy) return;
     if (!S.ack) { S.err = 'وافق على الإقرار قبل الاعتماد.'; S.errAt = 'ack'; form(); return; }
     if (!/\S{2,}\s+\S{2,}/.test(S.sName.trim())) { S.err = 'اكتب اسمك الكامل (الاسم الأول واسم العائلة على الأقل).'; S.errAt = 'name'; form(); return; }
-    if (!S.sImg) { S.err = 'ارسم توقيعك داخل المربع.'; S.errAt = 'pad'; form(); return; }
+    if (S.sk === 'draw' && !S.sImg) { S.err = 'ارسم توقيعك داخل المربع.'; S.errAt = 'pad'; form(); return; }
+    if (S.sk === 'upload' && !S.uImg) { S.err = 'اختر صورة توقيعك.'; S.errAt = 'pad'; form(); return; }
     S.busy = true; S.err = ''; S.errAt = ''; form();
     try {
-      var j = await api('sign', { grant: S.grant, until: S.day, kind: 'draw', name: S.sName.trim(), img: S.sImg, ack: true, factor: S.ch, fee_mode: feeTot() > 0 ? S.fm : null });
+      var j = await api('sign', { grant: S.grant, until: S.day, kind: S.sk, name: S.sName.trim(), img: S.sk === 'draw' ? S.sImg : S.sk === 'upload' ? S.uImg : null, ack: true, factor: S.ch, fee_mode: feeTot() > 0 ? S.fm : null });
       S.busy = false;
       if (!j.ok) { S.err = msgOf(j, 'تعذّر اعتماد المهلة.'); S.errAt = j.error === 'bad_date' ? 'day' : j.error === 'bad_fee_mode' ? 'fee' : j.error === 'bad_ack' ? 'ack' : j.error === 'bad_sign' ? 'pad' : j.error === 'bad_name' ? 'name' : 'srv'; if (S.errAt === 'day' || S.errAt === 'fee') S.step = 1; form(); return; }
       donePage({ until: j.until, ref_no: j.ref_no, pay: j.pay, survey: j.survey, status: 'active', fresh: true, fee_total: j.fee_total, fee_mode: j.fee_mode, fee_name: S.v && S.v.fee_name });
