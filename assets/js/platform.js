@@ -1394,8 +1394,8 @@ function stepMoney() {
   if (employed()) kids.push(req('قيمة الراتب المودع في الحساب البنكي (ريال)', 'salary', txt('salary', { numeric: 'decimal' })));
   kids.push(req('مصدر الدخل', 'income_sources', multi('income_sources', INCOME), 'يمكن اختيار أكثر من مصدر.'));
   kids.push(req('إجمالي الدخل الشهري (ريال)', 'total_monthly_income', txt('total_monthly_income', { numeric: 'decimal' })));
-  kids.push(req('هل لديك التزامات شهرية؟', 'has_obligations', sel('has_obligations', YESNO, true)));
-  if (F.has_obligations === 'yes') kids.push(req('قيمة الالتزامات الشهرية (ريال)', 'total_obligations', txt('total_obligations', { numeric: 'decimal' })));
+  kids.push(req('هل لديك التزامات شهرية قائمة؟', 'has_obligations', sel('has_obligations', YESNO, true), 'أقساط تمويل أو بطاقات أو قروض تُخصم منك شهريًا.'));
+  if (F.has_obligations === 'yes') kids.push(req('إجمالي الأقساط الشهرية للالتزامات القائمة (ريال)', 'total_obligations', txt('total_obligations', { numeric: 'decimal' }), 'مجموع الأقساط الشهرية لكل التزاماتك القائمة: تمويل شخصي أو بنكي، بطاقات ائتمانية، قرض عقاري، تمويل سيارة، أقساط شركات التقسيط، وأي التزام شهري ثابت آخر. اكتب المبلغ الذي يُخصم منك شهريًا.')); /* v1289 */
   return kids;
 }
 function stepGeneral() {
@@ -1411,13 +1411,14 @@ function stepGeneral() {
   /* v576: نموذج الأهلية بمجموعات مرتّبة — الإيقاف ← الدخل والمصروفات ← الحساب البنكي لاستلام المبلغ ← كيف عرفت عنا */
   if (S.tab === 'elig') {
     const RK = relKids();
-    return [eligGrp('إيقاف الخدمات', null, sus),
-      /* v581: مصدر الدخل الإضافي ← الالتزامات الشهرية ← الإجمالي ← الحساب البنكي */
-        eligGrp('مصدر دخل إضافي', 'لكل مصدر: القيمة وطريقة الاستلام والإثبات والموعد والجهة', eligIncKids()),
-        eligGrp('الالتزامات الشهرية', 'من «معلوماتي المالية»، والمصروفات الشهرية الأخرى', eligObKids()),
-        eligTotals(),
+    /* v1292: مكان واحد للتعبئة — معلوماتي الوظيفية ← المرفقات المطلوبة ← معلوماتي المالية (الدخل والالتزامات القائمة) ← الدخل الإضافي
+       ← المصروفات الشخصية لهذا الطلب ← الإجمالي ← إيقاف الخدمات ← الحساب البنكي ← كيف عرفت عنا. المكتمل يُطوى في سطر «مكتمل» وزر «تعديل». */
+    return [].concat(LIVE.on && typeof eligProfGrp === 'function' ? [eligProfGrp('job'), eligDocsGrp(), eligProfGrp('fin')] : [],
+        [eligGrp('مصدر دخل إضافي', 'لكل مصدر: القيمة وطريقة الاستلام والإثبات والموعد والجهة', eligIncKids()),
+        eligGrp('المصروفات الشهرية الشخصية', 'لهذا الطلب — تتغير من طلب لآخر ولا تُحفظ في ملفك', eligObKids()),
+        eligTotals(), eligGrp('إيقاف الخدمات', null, sus),
       eligGrp('الحساب البنكي', 'حسابك المسجّل لدينا أو حساب أحد الأقارب', [RK[0]].concat(F.rel === 'no' ? ownAcctKids() : []))]
-      .concat(RK.slice(1)).concat([eligGrp('كيف عرفت عنا', null, ref)]);
+      .concat(RK.slice(1)).concat([eligGrp('كيف عرفت عنا', null, ref)]));
   }
   const kids = sus;
   if (S.tab !== 'qreq') kids.push.apply(kids, tmGenKids());
@@ -1677,7 +1678,7 @@ function required(i) {
   if (i === 0 && qMode() === 'svc') r.push.apply(r, ['svc_type', 'svc_desc'].concat(APP));
   else if (i === 0 && S.tab === 'qreq') { r.push.apply(r, (F.q_type === 'unlisted' ? ['q_type', 'q_name'] : ['q_type', 'q_br', 'q_sku']).concat([qLinesP() ? 'q_lines_ok' : 'q_qty', 'q_kind']).concat(APP)); if (qLinesP()) qSync(qLinesP()); if (F.q_type !== 'unlisted' && F.q_sku === OTHERP) r.push('q_name'); if (F.q_qty && !(Number(F.q_qty) > 0)) F.q_qty = ''; }
   else if (i === 0) { r.push.apply(r, (S.tab === 'elig' ? [] : ['items', 'alt_ok']).concat(['product_value', 'payment_duration_months', 'payment_date', 'recv'])); /* v576: المنتجات وبديلها تضيفها الإدارة بعد قبول الأهلية */ if (F.product_value === 'custom') r.push('product_value_custom'); if (F.recv === 'ship' && !(S.tab === 'elig' && F.ship_src === 'other')) r.push('ship_region', 'ship_city', 'ship_addr'); if (F.recv === 'proxy' && S.tab !== 'elig') r.push('proxy_name', 'proxy_phone'); }
-  if (i === 1 && S.tab !== 'qreq') { r.push('service_suspension'); if (F.service_suspension === 'yes') { r.push('service_suspension_type'); if (F.service_suspension_type.indexOf('traffic_violations') >= 0) r.push('suspension_traffic_value'); if (F.service_suspension_type.indexOf('financial_claims') >= 0) r.push('suspension_claims_value'); } r.push('has_additional_income', 'monthly_expenses'); if (S.tab === 'elig') { r.push('has_obligations'); if (F.has_obligations === 'yes') r.push('total_obligations'); } /* v584: الالتزامات تُعدَّل في صفحة الطلب */ if (F.has_additional_income === 'yes') { oincSync(); r.push('other_income_sources'); if (S.tab !== 'elig') r.push('income_proof'); (F.other_income_sources || []).forEach(function (s) { r.push('oinc_' + s); if (S.tab === 'elig') r.push('oinm_' + s, 'oinp_' + s, 'oind_' + s, 'oine_' + s); }); /* v581 */ } if (F.referral_source === 'employee') r.push('employee_code'); if (F.referral_source === 'marketer') r.push('marketer_code'); }
+  if (i === 1 && S.tab !== 'qreq') { r.push('service_suspension'); if (F.service_suspension === 'yes') { r.push('service_suspension_type'); if (F.service_suspension_type.indexOf('traffic_violations') >= 0) r.push('suspension_traffic_value'); if (F.service_suspension_type.indexOf('financial_claims') >= 0) r.push('suspension_claims_value'); } r.push('has_additional_income', 'monthly_expenses'); /* v1292: الالتزامات في «معلوماتي المالية» (finMiss) */ if (F.has_additional_income === 'yes') { oincSync(); r.push('other_income_sources'); if (S.tab !== 'elig') r.push('income_proof'); (F.other_income_sources || []).forEach(function (s) { r.push('oinc_' + s); if (S.tab === 'elig') r.push('oinm_' + s, 'oinp_' + s, 'oind_' + s, 'oine_' + s); }); /* v581 */ } if (F.referral_source === 'employee') r.push('employee_code'); if (F.referral_source === 'marketer') r.push('marketer_code'); }
   if (i === LAST) r.push('confirm');
   const out = emptyOf(r);
   /* v581: عنوان شحن آخر — التحقق ثم قرار الحفظ */
@@ -1706,14 +1707,15 @@ function review() {
     ['المعلومات الوظيفية — من معلوماتي الوظيفية', jobFields(), 'job-info'],
     ['المعلومات المالية — من معلوماتي المالية', finFields(), 'fin-info'],
     ['المرفقات — من مرفقاتي', docFields(), 'my-docs']];
-  const own = [qMode() === 'svc' ? ['تفاصيل الخدمة', [['نوع الطلب', 'خدمة حسب الطلب'], ['نوع الخدمة', nameOf(SVC_TYPES, F.svc_type)], ['وصف الخدمة', F.svc_desc || ''], F.svc_date ? ['الموعد المفضل', F.svc_date] : null, ['القيمة التقديرية', rs(money())], ['مدة السداد', F.payment_duration_months ? fmtNum(Number(F.payment_duration_months)) + ' شهرًا' : ''], ['موعد الدفع', F.payment_date || '']]] : ['تفاصيل المنتج', F.items.map(function (it, i) { return ['المنتج ' + fmtNum(i + 1), itemTitle(it) + ' · ' + itemQty(it) + (it.details ? ' · ' + it.details : '')]; }).concat([['إجمالي قيمة المنتجات', rs(money())], ['مدة السداد', F.payment_duration_months ? fmtNum(Number(F.payment_duration_months)) + ' شهرًا' : ''], ['موعد الدفع', F.payment_date || ''], ['طريقة الاستلام', F.recv ? recvName(F.recv) + (S.tab === 'elig' && F.recv === 'proxy' ? ' — تُطلب بيانات الوكيل بعد قبول الأهلية' : ' — ' + recvDetail(recvOf())) : ''], S.tab === 'elig' ? null : ['عند عدم توفر المنتج', relAltT()]])], ['المعلومات العامة', [['إيقاف خدمات', yn(F.service_suspension)], F.service_suspension === 'yes' ? ['النوع', F.service_suspension_type.map(function (x) { return nameOf(SUSP, x); }).join('، ')] : null, F.service_suspension === 'yes' && F.service_suspension_type.indexOf('traffic_violations') >= 0 ? ['قيمة المخالفات المرورية', rs(F.suspension_traffic_value)] : null, F.service_suspension === 'yes' && F.service_suspension_type.indexOf('financial_claims') >= 0 ? ['قيمة المطالبات المالية', rs(F.suspension_claims_value)] : null, ['كيف عرفت عنا', nameOf(REF, F.referral_source)]].concat(relReview())]];
+  const own = [qMode() === 'svc' ? ['تفاصيل الخدمة', [['نوع الطلب', 'خدمة حسب الطلب'], ['نوع الخدمة', nameOf(SVC_TYPES, F.svc_type)], ['وصف الخدمة', F.svc_desc || ''], F.svc_date ? ['الموعد المفضل', F.svc_date] : null, ['القيمة التقديرية', rs(money())], ['مدة السداد', F.payment_duration_months ? fmtNum(Number(F.payment_duration_months)) + ' شهرًا' : ''], ['موعد الدفع', F.payment_date || '']]] : ['تفاصيل المنتج', F.items.map(function (it, i) { return ['المنتج ' + fmtNum(i + 1), itemTitle(it) + ' · ' + itemQty(it) + (it.details ? ' · ' + it.details : '')]; }).concat([['إجمالي قيمة المنتجات', rs(money())], ['مدة السداد', F.payment_duration_months ? fmtNum(Number(F.payment_duration_months)) + ' شهرًا' : ''], ['موعد الدفع', F.payment_date || ''], ['طريقة الاستلام', F.recv ? recvName(F.recv) + (S.tab === 'elig' && F.recv === 'proxy' ? ' — تُطلب بيانات الوكيل بعد قبول الأهلية' : ' — ' + recvDetail(recvOf())) : ''], S.tab === 'elig' ? null : ['عند عدم توفر المنتج', relAltT()]])], ['المعلومات العامة', [['إيقاف خدمات', yn(F.service_suspension)], F.service_suspension === 'yes' ? ['النوع', F.service_suspension_type.map(function (x) { return nameOf(SUSP, x); }).join('، ')] : null, F.service_suspension === 'yes' && F.service_suspension_type.indexOf('traffic_violations') >= 0 ? ['قيمة المخالفات المرورية', rs(F.suspension_traffic_value)] : null, F.service_suspension === 'yes' && F.service_suspension_type.indexOf('financial_claims') >= 0 ? ['قيمة المطالبات المالية', rs(F.suspension_claims_value)] : null, ['كيف عرفت عنا', nameOf(REF, F.referral_source)]].concat(S.tab === 'elig' ? (function () { const T = eligTot(); return [['الدخل الإضافي', T.add ? rs(T.add) : 'لا يوجد'], ['المصروفات الشهرية الشخصية', rs(F.monthly_expenses)], ['إجمالي الدخل الشهري', T.inc ? rs(T.inc) : ''], ['إجمالي المصاريف الشهرية', T.exp ? rs(T.exp) : ''], ['الصافي الشهري', rs(T.net) || '0 ريال']]; })() : []).concat(relReview())]]; /* v1289 */
   if (S.tab === 'qreq') { const A = profAddr(); own.length = 0;
     own.push(qMode() === 'svc' ? ['تفاصيل الخدمة', [['نوع الطلب', 'خدمة حسب الطلب'], ['نوع الخدمة', nameOf(SVC_TYPES, F.svc_type)], ].concat((F.svc_needs || []).filter(function (n) { return String(n.t).trim(); }).map(function (n, k) { return ['الاحتياج ' + fmtNum(k + 1), String(n.t).trim() + (n.f ? ' · مرفق: ' + n.f.name : '')]; })).concat([['وصف الخدمة', F.svc_desc || '']])]
       : ['تفاصيل المنتج', [['نوع المنتج', nameOf(PQ_TYPES, F.q_type)], ['اسم المنتج', qProdName()], F.q_opts ? ['خيارات المنتج', F.q_opts] : null, ['الكمية', F.q_qty ? fmtNum(Number(F.q_qty)) : ''], ['نوع الطلب', nameOf(QKIND, F.q_kind)], F.q_more ? ['تفاصيل إضافية', F.q_more] : null]]);
     own.push(['بيانات مقدم الطلب', [['الاسم', prof('personal', 'name_ar') || ME.name], ['رقم الجوال', e('bdi', { dir: 'ltr' }, prof('contact', 'phone') || ME.phone)], ['البريد الإلكتروني', e('bdi', { dir: 'ltr' }, prof('contact', 'email') || ME.email)], ['العنوان', [A.region, A.city].filter(Boolean).join(' — ')], ['صفة طالب الخدمة', F.applicant_type === 'org' ? 'مؤسسة' : F.applicant_type ? 'فرد' : ''], F.company_name ? ['اسم المتجر أو الشركة', F.company_name] : null, F.site_url ? [qMode() === 'svc' ? 'رابط موقعك' : 'رابط متجرك', e('bdi', { dir: 'ltr' }, F.site_url)] : null, ['وقت التواصل المناسب', callTime()]]]); }
   return (S.tab === 'qreq' ? [] : fixed).map(function (b) {
     /* v584: في طلب الأهلية تُحدَّث المعلومات الوظيفية والمالية والمرفقات من الصفحة نفسها — تُحفظ في ملف العميل وتنعكس هنا */
-    if (S.tab === 'elig' && ['job-info', 'fin-info', 'my-docs'].indexOf(b[2]) >= 0 && typeof eligInl === 'function') return eligInl(b);
+    if (S.tab === 'elig' && ['job-info', 'fin-info', 'my-docs'].indexOf(b[2]) >= 0) return DS.panel(b[0], null, [DS.fields(b[1].filter(Boolean))], DS.button('تعديل', { size: 'sm', ui: 'pencil-simple', onClick: function () { S.step = 1; S.miss = []; draw(); toTop(); } })); /* v1289 */
+    if (S.tab === 'elig' && b[2] === 'profile' && window.__teraOb) return DS.panel(b[0], null, [DS.fields(b[1].filter(Boolean))]); /* stf_439 */
     return DS.panel(b[0], null, [DS.fields(b[1].filter(Boolean))], go2(b[2])); })
     .concat(own.map(function (b, i) { return DS.panel(b[0], null, [DS.fields(b[1].filter(Boolean))], DS.button('تعديل', { size: 'sm', ui: 'pencil-simple', onClick: function () { S.step = S.tab === 'qreq' ? 0 : i; S.miss = []; draw(); toTop(); } })); }));
 }
@@ -1753,7 +1755,7 @@ function eligPage() {
     kids.push(formSec(secs()[S.step], 'المرحلة ' + fmtNum(S.step + 1) + ' من ' + fmtNum(secs().length), (S.step === 0 && QM ? (qMode() === 'svc' ? stepService : stepQProduct) : STEPS[S.step])(), QM && S.step === 0 ? { ic: qMode() === 'svc' ? 'note-pencil:saffron' : 'storefront:teal', one: 'det' } : null));
     if (S.step === 0 && QM) { kids.push(formSec('بيانات مقدم الطلب', null, applicantKids(), { ic: 'user:navy', one: 'app' })); kids.push.apply(kids, svcAboutSecs()); }
   } else {
-    if (S.tab === 'elig' && !QM) { const fp = egFilePanel(); if (fp) kids.push(fp); } /* v695: ملف الأهلية */ kids.push.apply(kids, review());
+    /* v1292: «ملف الأهلية» يُعبّأ في المرحلة الثانية — المراجعة للقراءة وحدها */ kids.push.apply(kids, review());
     const cb = e('input', { type: 'checkbox', onChange: function (ev) { F.confirm = ev.target.checked; S.miss = []; draw(); } });
     cb.checked = !!F.confirm;
     kids.push(formSec('المراجعة والإرسال', 'المرحلة ' + fmtNum(secs().length) + ' من ' + fmtNum(secs().length), [null /* v581: أُزيل «إرفاق عرض سعر مع نتيجة التحقق» */, req('أقر بأن جميع البيانات صحيحة ومحدثة', 'confirm', cb, QM ? 'أقر بصحة البيانات، وأوافق على «شروط وأحكام تقديم الخدمات والطلبات» في منصة تيرا.' : 'أقر بأن جميع البيانات التي أدخلتها صحيحة ومحدثة، وأوافق على مراجعة الطلب وفق الإجراءات المعتمدة في منصة تيرا.')]));
@@ -1769,7 +1771,7 @@ function eligPage() {
         const m = ROOT.querySelector('.t2-field.is-missing, .nd.is-missing'); if (m) m.scrollIntoView({ block: 'center' }); return;
       }
       if (S.miss.length) { draw(); return; }
-      if (S.tab === 'elig' && !QM && typeof eligObSync === 'function') eligObSync(); /* v584 */
+      if (S.tab === 'elig' && !QM && S.step === 1 && LIVE.on && typeof eligProfGap === 'function') { const gp = eligProfGap(); if (gp) { gp(); return; } } /* v1292: ملفك مكتمل قبل المراجعة */
       if (last) { for (let i = 0; i < LAST; i++) { const m = required(i); if (m.length) { S.step = i; S.miss = m; draw(); toTop(); return; } } }
       /* الإجراءات الثابتة (الوظيفية والمالية والمرفقات) لطلب الأهلية فقط — طلب عرض السعر نموذج يُقدَّم مباشرة */
       if (last && !QM && (jobMiss().length || finMiss().length || docsMiss().length)) { S.blk = true; draw(); toTop(); return; }
@@ -10044,7 +10046,7 @@ function axRegister() {
 function relGapNote(RD) {
   const L = RD.filter(function (x) { return x[3]; });
   return DS.note('warn', 'أكمل بياناتك قبل الإرسال', 'ناقص في: ' + L.map(function (x) { return '«' + x[1] + '»'; }).join(' و') + '. أكمله ثم عد لإرسال طلبك.',
-    e('div', { class: 't2-row rel-gap' }, L.map(function (x) { return DS.button('إكمال ' + x[1], { size: 'sm', tone: 'primary', ui: 'caret-left', onClick: function () { if (x[0] === 'my-docs') goDoc(''); else go('other', x[0]); } }); })));
+    e('div', { class: 't2-row rel-gap' }, L.map(function (x) { return DS.button('إكمال ' + x[1], { size: 'sm', tone: 'primary', ui: 'caret-left', onClick: function () { if (S.tab === 'elig' && ['job-info', 'fin-info', 'my-docs'].indexOf(x[0]) >= 0) { S.step = 1; S.blk = false; S.miss = []; draw(); toTop(); return; } if (x[0] === 'my-docs') goDoc(''); else go('other', x[0]); } }); }))); /* v1289 */
 }
 /* قبول البديل عند عدم توفر المنتج */
 const REL_ALT = [['', 'اختر'], ['yes', 'أوافق على البحث عن منتج آخر أو بديل بنفس القيمة'], ['no', 'لا أوافق — المنتج المطلوب نفسه فقط']];
@@ -10234,27 +10236,8 @@ function eligIncKids() {
   return k;
 }
 /* v584: الالتزامات تُعدَّل هنا مباشرة وتُحفظ في «معلوماتي المالية» عند «التالي» — بلا انتقال لصفحة أخرى */
-function eligObSnap() { return JSON.stringify([F.has_obligations || '', relNum(String(F.total_obligations || '')).replace(/[^\d.]/g, '')]); }
-async function eligObSync() {
-  try {
-    if (!LIVE.on || window.__cpvUid || typeof LVF === 'undefined' || LVF.ok !== true || LVF.busy) return;
-    if (F._obSnap === undefined || F._obSnap === eligObSnap()) return;
-    const num = function (x) { return relNum(String(x || '')).replace(/[^\d.]/g, ''); };
-    const v = { income_sources: (F.income_sources || []).slice(), total_monthly_income: num(F.total_monthly_income), has_obligations: F.has_obligations || '' };
-    if (employed()) v.salary = num(F.salary);
-    if (F.has_obligations === 'yes') v.total_obligations = num(F.total_obligations);
-    LVF.busy = true;
-    const j = await liveSb('rpc/my_fin_info_save', { body: { p_values: v } }).catch(function () { return null; });
-    LVF.busy = false;
-    if (!j || j.ok !== true) { snack((j && j.message) || 'تعذّر حفظ الالتزامات في «معلوماتي المالية» — راجعها هناك لاحقًا.'); return; }
-    F._obSnap = eligObSnap(); snack('حُفظت الالتزامات في «معلوماتي المالية».');
-  } catch (err) { void err; }
-}
 function eligObKids() {
-  if (F._obSnap === undefined && (!LIVE.on || (typeof LVF !== 'undefined' && LVF.ok === true))) F._obSnap = eligObSnap();
-  return [req('هل لديك التزامات شهرية؟', 'has_obligations', sel('has_obligations', YESNO, true), 'من «معلوماتي المالية» — عدّلها هنا وتُحفظ هناك تلقائيًا عند «التالي».'),
-    F.has_obligations === 'yes' ? req('قيمة الالتزامات الشهرية (ريال)', 'total_obligations', txt('total_obligations', { numeric: 'decimal' }), 'أقساط وتمويلات وبطاقات ائتمانية شهريًا.') : null,
-  req('المصروفات الشهرية الشخصية (ريال) — إلزامي', 'monthly_expenses', txt('monthly_expenses', { numeric: 'decimal' }), 'تشمل الماء والكهرباء والنثريات والغذاء (والسكن والنقل إن وُجدت) — أدخل المبلغ الشهري الفعلي، ولا يُقبل صفر. تُخصم مع الالتزامات من دخلك لحساب الصافي.')];
+  return [req('المصروفات الشهرية الشخصية (ريال) — إلزامي', 'monthly_expenses', txt('monthly_expenses', { numeric: 'decimal' }), 'مصروفاتك الشهرية المعتادة غير الأقساط: الإيجار أو السكن، الكهرباء والماء والإنترنت والجوال، الغذاء والمقاضي، النقل والوقود، مصاريف الأسرة والدراسة، والنثريات. اكتب المبلغ الشهري التقريبي الفعلي — ولا يُقبل صفر.')]; /* v1292: الالتزامات القائمة في «معلوماتي المالية» وحدها */
 }
 /* v584: الإجمالي يتحدث مباشرة مع الكتابة في حقول الدخل والالتزامات والمصروفات — دون إعادة رسم الصفحة */
 const eltV = (k, v) => e('span', { 'data-elt': k }, v ? rs(v) : 'لا يوجد');
@@ -10364,25 +10347,6 @@ function eligBlkInl(s) {
     e('div', { class: 't2-pb-grid' }, FL.map(function (f) { return e('div', { class: 't2-pb-cell', 'data-key': f.key }, DS.editField(f.label + (f.required ? ' *' : ''), ctl(f))); })),
     U.gate, U.err ? e('span', { class: 't2-field-h is-bad', role: 'alert' }, U.err) : null,
     e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(U.busy ? 'جارٍ الحفظ…' : 'حفظ في ملفي الشخصي', { tone: 'primary', ui: 'check', disabled: U.busy, onClick: save })), DS.button('إلغاء', { onClick: close })])]);
-}
-function eligInl(b) {
-  const k = b[2], open = S.inl === k, kk = k === 'job-info' ? 'job' : k === 'fin-info' ? 'fin' : '';
-  const undo = function () { if (INF.edit && INF.snap) Object.keys(INF.snap).forEach(function (x) { F[x] = INF.snap[x]; }); INF.edit = ''; INF.snap = null; };
-  const toggle = function () { undo(); if (open) S.inl = ''; else { S.inl = k; if (kk) { INF.snap = infSnap(); INF.edit = kk; } else { try { SECST['lv:my-docs'] = true; } catch (err) { void err; } } } S.miss = []; draw(); };
-  const btn = DS.button(open ? 'إغلاق التعديل' : 'تحديث', { size: 'sm', ui: open ? 'x-circle' : 'pencil-simple', onClick: toggle });
-  if (!open) return DS.panel(b[0], null, [DS.fields(b[1].filter(Boolean))], btn);
-  if (k === 'my-docs') return DS.panel(b[0], null, [DS.note('info', 'مرفقاتك في ملفك', 'ما ترفعه هنا يُحفظ في «مرفقاتي» ويُستخدم في هذا الطلب وطلباتك القادمة.')].concat(myDocsPage().slice(1)), btn);
-  const d = INFD[kk];
-  const save = async function () {
-    S.miss = d.miss();
-    if (S.miss.length) { draw(); const m = document.querySelector('.t2-field.is-missing'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    if (LIVE.on) { await (kk === 'job' ? lvJobSave(d, true) : lvFinSave(d, true)); if (!INF.edit) { S.inl = ''; F._obSnap = undefined; draw(); } return; }
-    F._at = F._at || {}; F._at[kk] = iso(today0()); if (kk === 'job') F._docReview = kk;
-    INF.edit = ''; INF.snap = null; S.inl = ''; S.toast = 'حُفظت ' + d.t; draw();
-  };
-  return DS.panel(b[0], null, [DS.note('info', 'يُحفظ في ملفك', 'ما تعدّله هنا يُحفظ في «' + d.t + '» ويُستخدم في هذا الطلب وطلباتك القادمة' + (kk === 'job' ? '، وراجع مرفقاتك بعده.' : '.')),
-    e('div', { class: 't2-stack-tight' }, d.form()),
-    e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('حفظ في ' + d.t, { tone: 'primary', ui: 'check', onClick: save })), DS.button('إلغاء', { onClick: toggle })])], btn);
 }
 function ownAcctKids() {
   const ib = prof('bank', 'iban'), bk = prof('bank', 'bank_name') || prof('bank', 'bank') || ibanBank(ib), has = !!(bk || ib), wal = F.own_m === 'wallet';
@@ -40132,40 +40096,71 @@ function egSlot(r) {
     onPreview: d && !bad ? function () { lvJobOpen(Object.assign({ label: r.label }, d)); } : null,
     delBtn: d && !bad ? egDelBtn(d, r.label) : null });
 }
-function egFilePanel() {
+/* v1292: «ملف الأهلية» داخل المرحلة الثانية — معلوماتي الوظيفية · المرفقات المطلوبة · معلوماتي المالية: كل قسم مكتمل يُطوى في سطر
+ * «✓ مكتمل» وزر «تعديل» (أو «عرض»)، والناقص يُعرض مع «أكمل الآن». التعديل يُحفظ في قسمه من ملف العميل (lvJobSave · lvFinSave). */
+function egOp(k) { return !!(EGT.op && EGT.op[k]); }
+function egOpSet(k, v) { EGT.op = EGT.op || {}; EGT.op[k] = v; }
+const egWide = (kids) => e('div', { class: 'eg2-w', style: 'grid-column:1/-1' }, kids.filter(Boolean));
+function eligProfGrp(key) {
   try {
-    if (!egOn()) return null;
     if (!LVJ.ok) { try { lvEnsure(); } catch (err) { void err; } }
-    const ed = EGT.ed || '';
-    const card = function (key) {
-      const d = INFD[key], miss = d.miss(), rows = d.rows().filter(Boolean);
-      if (ed === key) return e('div', { class: 't2-stack-tight' }, [formSec('تحديث ' + d.t, 'يُحفظ في «' + d.t + '» ويظهر هنا مباشرة.', d.form()),
-        DS.actionBar({ buttons: [DS.button('إلغاء', { onClick: function () { Object.keys(EGT.snap || {}).forEach(function (k) { F[k] = EGT.snap[k]; }); EGT.ed = ''; EGT.snap = null; S.miss = []; draw(); } }),
-          liveOk(DS.button('حفظ التحديث', { tone: 'primary', ui: 'check', onClick: async function () {
-            S.miss = d.miss(); if (S.miss.length) { draw(); return; }
-            INF.edit = '__eg'; if (key === 'job') await lvJobSave(d, true); else await lvFinSave(d, true);
-            const ok = INF.edit === ''; INF.edit = ''; INF.snap = null; S.toast = null;
-            if (ok) { EGT.ed = ''; EGT.snap = null; if (EGT.dr && EGT.dr[key]) egDraftClear(key, true); tqCenterNote('حُفظ التحديث', ['«' + d.t + '» — حُفظ في ملفك ويظهر في قسمه.', 'راجع المرفقات المطلوبة أدناه.'], 'ok'); }
-            draw(); } }))] })]);
-      return e('div', { class: 'cu-mgr-doc' }, [e('span', { class: 'cu-mgr-doc-t' }, [e('b', {}, d.t), e('small', {}, miss.length ? 'ناقص ' + fmtNum(miss.length) + (miss.length === 1 ? ' حقل' : ' حقول') : 'مكتمل · ' + fmtNum(rows.length) + ' حقول')]),
-        e('span', { class: 'adm-doc-a' }, [DS.badge(miss.length ? 'ناقص' : 'مكتمل', miss.length ? 'warn' : 'ok'), liveOk(DS.button('تحديث هنا', { size: 'sm', ui: 'pencil-simple', disabled: !!ed, onClick: function () { EGT.snap = infSnap(); EGT.ed = key; S.miss = []; draw(); } }))])]);
-    };
+    const d = INFD[key], miss = d.miss(), rows = d.rows().filter(Boolean), ed = EGT.ed || '';
+    const T = key === 'job' ? ['معلوماتي الوظيفية', 'من ملفك — تُستخدم في كل طلباتك، وتحدد المرفقات المطلوبة'] : ['معلوماتي المالية', 'الدخل والالتزامات القائمة — من ملفك وتُستخدم في كل طلباتك'];
+    if (ed === key) return e('div', { class: 'eg2-grp is-wide', style: 'grid-column:1/-1', 'data-eg2': key }, [eligGrp(T[0], 'عدّلها هنا وتُحفظ في «' + d.t + '»', [egWide(d.form()), egWide([e('div', { class: 't2-pb-actions' }, [
+      liveOk(DS.button(EGT.sv ? 'جارٍ الحفظ…' : 'حفظ في ' + d.t, { tone: 'primary', ui: 'check', disabled: !!EGT.sv, onClick: async function () {
+        S.miss = d.miss(); if (S.miss.length) { draw(); const m = document.querySelector('.eg2-grp .t2-field.is-missing'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+        EGT.sv = true; draw();
+        INF.edit = '__eg'; try { if (key === 'job') await lvJobSave(d, true); else await lvFinSave(d, true); } catch (err) { void err; }
+        const ok = INF.edit === ''; INF.edit = ''; INF.snap = null; S.toast = null; EGT.sv = false;
+        if (ok) { EGT.ed = ''; EGT.snap = null; egOpSet(key, false); if (EGT.dr && EGT.dr[key]) egDraftClear(key, true); snack('حُفظ في «' + d.t + '»'); }
+        draw(); } })),
+      DS.button('إلغاء', { disabled: !!EGT.sv, onClick: function () { Object.keys(EGT.snap || {}).forEach(function (k) { F[k] = EGT.snap[k]; }); EGT.ed = ''; EGT.snap = null; S.miss = []; draw(); } })])])])]);
+    const open = egOp(key) || miss.length > 0;
+    const edit = liveOk(DS.button(miss.length ? 'أكمل الآن' : 'تعديل', { size: 'sm', tone: miss.length ? 'primary' : null, ui: 'pencil-simple', disabled: !!ed, onClick: function () { EGT.snap = infSnap(); EGT.ed = key; S.miss = []; draw(); } }));
+    const tog = !miss.length ? DS.button(open ? 'إخفاء' : 'عرض', { size: 'sm', ui: open ? 'caret-up' : 'caret-down', onClick: function () { egOpSet(key, !open); draw(); } }) : null;
+    return e('div', { class: 'eg2-grp is-wide', style: 'grid-column:1/-1', 'data-eg2': key }, [eligGrp(T[0], T[1], [egWide([e('div', { class: 'eg2-sum' + (miss.length ? ' is-miss' : ' is-ok') }, [
+      e('span', { class: 'eg2-st' }, miss.length ? 'ناقص ' + fmtNum(miss.length) + (miss.length === 1 ? ' حقل' : ' حقول') : '✓ مكتمل'),
+      e('span', { class: 'eg2-n' }, miss.length ? 'أكمله ليُتاح الانتقال إلى المراجعة' : fmtNum(rows.length) + ' حقول'), e('span', { class: 'eg2-a' }, [tog, edit])]),
+      open ? DS.fields(rows) : null])])]);
+  } catch (err) { try { console.warn('[eg2]', key, err && err.message); } catch (x) { void x; } return null; }
+}
+function eligDocsGrp() {
+  try {
     const rules = LVJ.rules || [];
-    const docs = !LVJ.ok ? [e('small', { class: 'cu-dr-hint' }, 'جارٍ تجهيز مرفقاتك…')]
-      : !F.work_type ? [DS.note('warn', 'حدّد حالتك الوظيفية أولًا', 'تظهر المرفقات المطلوبة حسب حالتك الوظيفية — حدّثها من «معلوماتي الوظيفية» أعلاه.')]
-      : rules.length ? rules.map(egSlot) : [e('small', { class: 'cu-dr-hint' }, 'لا توجد مرفقات مطلوبة لحالتك الوظيفية.')];
     const nMiss = rules.filter(function (r) { const x = egDocOf(r.doc_type); return egNeed(r) && (!x || x.status === 'rejected'); }).length;
-    const sec = formSec('ملف الأهلية — بياناتك ومرفقاتك', 'حدّث بياناتك وأرفق المطلوب هنا، ويُحفظ كل ذلك في «تحديث ملف الأهلية» تلقائيًا. لا يُرسل الطلب قبل اكتمال المرفقات الإجبارية.', [
-      card('job'), card('fin'),
-      e('div', { class: 't2-subf-h', style: 'margin-top:10px' }, [e('b', {}, 'المرفقات المطلوبة' + (F.work_type ? ' — ' + nameOf(WORK, F.work_type) : '')), LVJ.ok && F.work_type ? DS.badge(nMiss ? fmtNum(nMiss) + ' ناقص' : 'مكتملة', nMiss ? 'danger' : 'ok') : null])].concat(docs));
-    sec.classList.add('eg-file');
-    return sec;
-  } catch (err) { try { console.warn('[eg-file]', err && err.message); } catch (x) { void x; } return null; }
+    const t = 'المرفقات المطلوبة' + (F.work_type ? ' — ' + nameOf(WORK, F.work_type) : '');
+    let kids;
+    if (!LVJ.ok) kids = [e('small', { class: 'cu-dr-hint' }, 'جارٍ تجهيز مرفقاتك…')];
+    else if (!F.work_type) kids = [DS.note('warn', 'حدّد حالتك الوظيفية أولًا', 'تظهر المرفقات المطلوبة حسب حالتك الوظيفية — أكملها في «معلوماتي الوظيفية» أعلاه.')];
+    else if (!rules.length) kids = [e('small', { class: 'cu-dr-hint' }, 'لا توجد مرفقات مطلوبة لحالتك الوظيفية.')];
+    else {
+      const open = egOp('docs') || nMiss > 0;
+      kids = [e('div', { class: 'eg2-sum' + (nMiss ? ' is-miss' : ' is-ok') }, [e('span', { class: 'eg2-st' }, nMiss ? fmtNum(nMiss) + ' ناقص' : '✓ مكتملة'),
+        e('span', { class: 'eg2-n' }, fmtNum(rules.length - nMiss) + ' من ' + fmtNum(rules.length) + ' مرفقة'),
+        e('span', { class: 'eg2-a' }, [!nMiss ? DS.button(open ? 'إخفاء' : 'عرض المرفقات', { size: 'sm', ui: open ? 'caret-up' : 'caret-down', onClick: function () { egOpSet('docs', !open); draw(); } }) : null])])]
+        .concat(open ? rules.map(egSlot) : []);
+    }
+    return e('div', { class: 'eg2-grp eg-file is-wide', style: 'grid-column:1/-1', 'data-eg2': 'docs' }, [eligGrp(t, 'تُحفظ في «مرفقاتي» وتُستخدم في طلباتك القادمة', [egWide(kids)])]);
+  } catch (err) { try { console.warn('[eg2] docs', err && err.message); } catch (x) { void x; } return null; }
+}
+/* الانتقال إلى المراجعة: ملفك مكتمل ومحفوظ — وإلا يُفتح الناقص ويُنزل إليه */
+function eligProfGap() {
+  const jm = jobMiss().length, fm = finMiss().length, rules = LVJ.rules || [];
+  const dm = LVJ.ok ? rules.filter(function (r) { const x = egDocOf(r.doc_type); return egNeed(r) && (!x || x.status === 'rejected'); }).length : 0;
+  if (!EGT.ed && !jm && !fm && !dm) return null;
+  return function () {
+    const L = [];
+    if (EGT.ed) L.push('• احفظ تعديل «' + INFD[EGT.ed].t + '» أو ألغِه');
+    if (jm) L.push('• أكمل «معلوماتي الوظيفية»'); if (dm) L.push('• أرفق المرفقات المطلوبة (' + fmtNum(dm) + ')'); if (fm) L.push('• أكمل «معلوماتي المالية»');
+    tqCenterNote('أكمل ملفك قبل المراجعة', L, 'warn'); draw();
+    const k = EGT.ed || (jm ? 'job' : dm ? 'docs' : 'fin');
+    setTimeout(function () { const el = document.querySelector('[data-eg2="' + k + '"]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150);
+  };
 }
 /* قبل الإرسال: الشروط مقبولة · مرفقاتك محمّلة فعلًا (لا يُسمح بالإرسال إن تعذّر التحقق) · الإجباري مرفق */
 function egMissNote(labels, noWt) {
-  if (typeof LAST === 'number') S.step = LAST;
-  tqCenterNote('أرفق المستندات المطلوبة أولًا', (noWt ? ['• حدّد حالتك الوظيفية في «ملف الأهلية»'] : []).concat(labels.filter(Boolean).map(function (l) { return '• ' + l; })).concat(['أرفقها في «ملف الأهلية» أسفل الطلب ثم أرسل.']), 'warn');
+  S.step = 1; /* v1292: المرفقات في المرحلة الثانية */
+  tqCenterNote('أرفق المستندات المطلوبة أولًا', (noWt ? ['• حدّد حالتك الوظيفية في «معلوماتي الوظيفية»'] : []).concat(labels.filter(Boolean).map(function (l) { return '• ' + l; })).concat(['أرفقها في «المرفقات المطلوبة» في المرحلة الثانية ثم أرسل.']), 'warn');
   draw(); setTimeout(function () { const el = document.querySelector('.eg-file'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150);
 }
 async function egPreSubmit() {

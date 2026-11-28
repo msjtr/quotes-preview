@@ -10644,3 +10644,13 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
 .tq-ob-clock.is-over .tq-ob-c b { color: #7A1710; opacity: .6; }
 .t2-app>.t2-head .tq-ob-out { margin-inline-start: auto; }
 @media (max-width: 30rem) { .tq-ob-red .tq-ob-c { min-width: 58px; } .tq-ob-red .tq-ob-c b { font-size: 26px; } .tq-ob-clock { gap: 7px; } }
+/* v1292: «ملف الأهلية» في المرحلة الثانية — القسم المكتمل يُطوى في سطر */
+.eg2-w { display: grid; gap: 10px; }
+.eg2-sum { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; border: 1.5px solid var(--t2-line, #E4E8F1); border-radius: 14px; padding: 10px 12px; }
+.eg2-sum.is-ok { border-color: #9ED5CE; background: #F0FAF8; }
+.eg2-sum.is-miss { border-color: #F0C7A0; background: #FFF8EF; }
+.eg2-st { font-weight: 900; }
+.eg2-sum.is-ok .eg2-st { color: #0E7C70; }
+.eg2-sum.is-miss .eg2-st { color: #B9690F; }
+.eg2-n { color: var(--t2-muted, #5B6B86); font-size: 13px; }
+.eg2-a { margin-inline-start: auto; display: flex; gap: 8px; flex-wrap: wrap; }
