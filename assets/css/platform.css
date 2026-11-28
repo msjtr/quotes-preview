@@ -10636,3 +10636,11 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
 .tq-ob-ack.is-end { border-color: #8A5A12; background: #FFF6E6; }
 .tq-ob-ack.is-end small { color: #8A5A12; }
 .tq-ob .tp-bar, .tq-ob [data-tq-ver] { display: none !important; } /* stf_439: لا شريط التطبيق ولا شارة الإصدار فوق أزرار الصفحة */
+/* stf_439 · v1288: عدّاد حيّ (يوم · ساعة · دقيقة · ثانية) وزر الخروج في رأس الصفحة */
+.tq-ob-clock { display: flex; justify-content: center; gap: 10px; margin: 10px 0 8px; }
+.tq-ob-red .tq-ob-c { display: flex; flex-direction: column; align-items: center; min-width: 66px; background: #fff; border: 1.5px solid #E8B4AE; border-radius: 14px; padding: 8px 6px 6px; }
+.tq-ob-red .tq-ob-c b { display: block; font-size: 30px; font-weight: 900; color: #B42318; line-height: 1.15; margin: 0; font-variant-numeric: tabular-nums; }
+.tq-ob-red .tq-ob-c small { display: block; font-size: 12px; font-weight: 700; color: #7A1710; }
+.tq-ob-clock.is-over .tq-ob-c b { color: #7A1710; opacity: .6; }
+.t2-app>.t2-head .tq-ob-out { margin-inline-start: auto; }
+@media (max-width: 30rem) { .tq-ob-red .tq-ob-c { min-width: 58px; } .tq-ob-red .tq-ob-c b { font-size: 26px; } .tq-ob-clock { gap: 7px; } }

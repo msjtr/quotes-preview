@@ -29,7 +29,7 @@
     buttons.forEach(function (b) { var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0]; x.style.cssText = BTN + (b[2] ? ';background:#0f766e;color:#fff' : ';background:#eef2f7;color:#0b1f3a'); x.addEventListener('click', b[1]); c.appendChild(x); });
     w.appendChild(c); return w;
   }
-  function obBack() { try { var m = JSON.parse(localStorage.getItem('tera.ob') || 'null'); if (!m || !/^[0-9a-f]{64}$/.test(String(m.t || ''))) return false; localStorage.removeItem('tera.ob'); if (m.prev) localStorage.setItem(SESSION_KEY, m.prev); else localStorage.removeItem(SESSION_KEY); if (m.role) localStorage.setItem('tera-preview-role', m.role); location.replace('/crq/?k=elig&t=' + m.t); return true; } catch (e) { return false; } } /* stf_439: جلسة رابط «استكمال الطلب» تعود إلى صفحة الرابط لا إلى الدخول */
+  function obBack() { try { var m = JSON.parse(localStorage.getItem('tera.ob') || 'null'); if (!m || !/^[0-9a-f]{64}$/.test(String(m.t || ''))) return false; var sid = ''; try { sid = JSON.parse(atob(String(token() || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).session_id || ''; } catch (e2) { sid = ''; } if (m.sid && sid && m.sid !== sid) { localStorage.removeItem('tera.ob'); return false; } localStorage.removeItem('tera.ob'); if (m.prev) localStorage.setItem(SESSION_KEY, m.prev); else localStorage.removeItem(SESSION_KEY); if (m.role) localStorage.setItem('tera-preview-role', m.role); location.replace('/crq/?k=elig&t=' + m.t); return true; } catch (e) { return false; } } /* stf_439: جلسة رابط «استكمال الطلب» تعود إلى صفحة الرابط لا إلى الدخول */
   function goLogin() { if (obBack()) return; try { localStorage.removeItem(SESSION_KEY); } catch (e) { void e; } location.replace('/portal/'); }
   function showEnded(code, msg) { if (!ended && !PUBLIC && obBack()) { ended = true; return; } if (!ended && !PUBLIC && (code === 'silent' || code === 'idle' || code === 'location')) { ended = true; var tk = token(); if (tk && tk !== TOK0) { location.reload(); return; } try { localStorage.removeItem(SESSION_KEY); } catch (e) { void e; } location.replace('/portal/?ended=' + code); return; } /* v800: الجلسة المنتهية تُغلق تلقائيًا بلا حجب */
     if (ended) return; ended = true;
@@ -137,7 +137,7 @@ var tries = 0;
     if (PUBLIC) { clearInterval(boot); return; } /* v585: الصفحة الرئيسية عامة — لا يُحمَّل مُجمِّع الجلسة وتحديد الموقع فيها (كانت تفتح «حدّد موقعك على الخريطة» بجلسة قديمة فلا تعمل الخريطة) */
     if (!token()) { if (tries > 400) clearInterval(boot); return; }
     clearInterval(boot);
-    var s = document.createElement('script'); s.src = '/assets/js/session-location.js?v=' + ((window.TQ_VERSION && window.TQ_VERSION.v) || '1287'); s.async = true;
+    var s = document.createElement('script'); s.src = '/assets/js/session-location.js?v=' + ((window.TQ_VERSION && window.TQ_VERSION.v) || '1288'); s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }, 1500);
 })();

@@ -1291,6 +1291,8 @@ const OBM = (function () {
   try {
     const m = JSON.parse(localStorage.getItem('tera.ob') || 'null'); if (!m || !m.sr) return null;
     const s0 = JSON.parse(localStorage.getItem('tera.admin.session') || 'null'), uid = s0 && s0.user && s0.user.id;
+    let sid = ''; try { sid = JSON.parse(atob(String(s0.access_token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).session_id || ''; } catch (er) { sid = ''; }
+    if (m.sid && sid && m.sid !== sid) { localStorage.removeItem('tera.ob'); return null; } /* علامة قديمة وجلسة دخول عادية — لا أثر لها */
     if (!(Date.parse(m.sexp) > Date.now()) || !uid || uid !== m.uid) { obClear(m, false); return null; }
     return m;
   } catch (err) { return null; }
@@ -40206,17 +40208,28 @@ function obLeft(exp) {
   return [d ? d + (d === 1 ? ' يوم' : d === 2 ? ' يومان' : d <= 10 ? ' أيام' : ' يومًا') : '', h ? h + (h === 1 ? ' ساعة' : h === 2 ? ' ساعتان' : h <= 10 ? ' ساعات' : ' ساعة') : '', mm + ' دقيقة'].filter(Boolean).join(' و');
 }
 function obWhen(exp) { try { return new Date(exp).toLocaleString('ar', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', calendar: 'gregory', numberingSystem: 'latn', timeZone: 'Asia/Riyadh' }); } catch (err) { return String(exp || '').slice(0, 10); } }
+function obParts(exp) { const ms = Math.max(0, Date.parse(exp) - Date.now()), t = Math.floor(ms / 1000); return { left: ms > 0, d: Math.floor(t / 86400), h: Math.floor((t % 86400) / 3600), m: Math.floor((t % 3600) / 60), s: t % 60 }; }
+function obTick() {
+  const m = window.__teraOb, c = document.getElementById('tq-ob-clock'); if (!m || !c) return;
+  const P = obParts(m.exp);
+  ['d', 'h', 'm', 's'].forEach(function (k) { const n = c.querySelector('[data-k="' + k + '"]'); if (n) n.textContent = (k === 'd' ? String(P[k]) : ('0' + P[k]).slice(-2)); });
+  if (!P.left) c.classList.add('is-over');
+}
 function obBar() {
   const m = window.__teraOb, host = document.getElementById('pv-root'); let b = document.getElementById('tq-ob-bar');
-  if (!m || m.done || !host || !host.parentNode) { if (b) b.remove(); return; }
+  const hd = document.querySelector('.t2-app>.t2-head'); let ob = document.getElementById('tq-ob-out');
+  if (!m || m.done || !host || !host.parentNode) { if (b) b.remove(); if (ob) ob.remove(); return; }
+  /* «خروج» في رأس الصفحة (مكان أزرار الحساب المخفية) — لا يزاحم المحتوى */
+  if (hd && (!ob || ob.parentNode !== hd)) { if (ob) ob.remove(); ob = liveOk(DS.button('خروج', { size: 'sm', ui: 'sign-out', onClick: function () { obClear(window.__teraOb, true); } })); ob.id = 'tq-ob-out'; ob.classList.add('tq-ob-out'); hd.appendChild(ob); }
   if (!b || b.nextElementSibling !== host) { if (b) b.remove(); b = document.createElement('div'); b.id = 'tq-ob-bar'; b.className = 'tq-ob-bar'; host.parentNode.insertBefore(b, host); }
   b.innerHTML = '';
-  b.appendChild(e('div', { class: 'tq-ob-red', role: 'status' }, [e('small', {}, 'متبقٍّ على انتهاء رابط طلبك ' + (m.no || '')), e('b', { id: 'tq-ob-left' }, obLeft(m.exp)), e('span', {}, 'ينتهي ' + obWhen(m.exp) + ' — بعدها يُلغى الطلب تلقائيًا.')]));
-  const acts = [];
-  if (S.tab !== 'elig') acts.push(liveOk(DS.button('العودة إلى طلب الأهلية', { tone: 'primary', size: 'sm', ui: 'caret-right', onClick: function () { go('elig'); toTop(); } })));
-  acts.push(liveOk(DS.button('خروج', { size: 'sm', ui: 'sign-out', onClick: function () { obClear(window.__teraOb, true); } })));
-  b.appendChild(e('div', { class: 'tq-ob-acts' }, acts));
-  if (!OBX.tm) OBX.tm = setInterval(function () { const n = document.getElementById('tq-ob-left'); if (n && window.__teraOb) n.textContent = obLeft(window.__teraOb.exp); }, 30000);
+  const P = obParts(m.exp), cell = function (k, v, l) { return e('span', { class: 'tq-ob-c' }, [e('b', { 'data-k': k }, v), e('small', {}, l)]); };
+  b.appendChild(e('div', { class: 'tq-ob-red', role: 'timer', 'aria-label': 'الوقت المتبقي على انتهاء رابط الطلب' }, [
+    e('small', {}, ['متبقٍّ على انتهاء رابط طلبك ', e('bdi', { dir: 'ltr' }, m.no || '')]),
+    e('div', { class: 'tq-ob-clock' + (P.left ? '' : ' is-over'), id: 'tq-ob-clock' }, [cell('d', String(P.d), 'يوم'), cell('h', ('0' + P.h).slice(-2), 'ساعة'), cell('m', ('0' + P.m).slice(-2), 'دقيقة'), cell('s', ('0' + P.s).slice(-2), 'ثانية')]),
+    e('span', {}, 'ينتهي ' + obWhen(m.exp) + ' — بعدها يُلغى الطلب تلقائيًا.'),
+    S.tab !== 'elig' ? e('div', { class: 'tq-ob-acts' }, [liveOk(DS.button('العودة إلى طلب الأهلية', { tone: 'primary', size: 'sm', ui: 'caret-right', onClick: function () { go('elig'); toTop(); } }))]) : null].filter(Boolean)));
+  if (!OBX.tm) OBX.tm = setInterval(obTick, 1000);
 }
 async function obScope() {
   if (OBX.chk || !window.__teraOb) return; OBX.chk = true;
