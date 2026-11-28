@@ -40270,7 +40270,7 @@ async function egPreSubmit() {
   const g = await liveSb('rpc/my_elig_gate', { body: {} }).catch(function () { return null; });
   if (!g || g.ok !== true || !LVJ.ok) { tqCenterNote('تعذّر التحقق من مرفقاتك', ['لا يُرسل الطلب قبل التحقق من المرفقات المطلوبة لحالتك الوظيفية.', 'تحقق من الاتصال ثم أعد المحاولة.'], 'warn'); return false; }
   EGT.g = g; EGT.at = Date.now();
-  if (g.open) { egSubmitErr({ error: 'pending_exists' }); return false; }
+  if (g.open && !(window.__teraOb && g.open.ob)) { egSubmitErr({ error: 'pending_exists' }); return false; } /* stf_439l: في رابط الاستكمال الطلب القائم هو طلبه نفسه — يُرسل */
   if (g.remind && (!F._ack || F._ack.ok !== true)) { EGT.aok = false; draw(); toTop(); return false; }
   const M = Array.isArray(g.missing) ? g.missing : [];
   if (M.length) { egMissNote(M.filter(function (m) { return m && m.doc_type !== 'work_type'; }).map(function (m) { return m.label; }), M.some(function (m) { return m && m.doc_type === 'work_type'; })); return false; }
