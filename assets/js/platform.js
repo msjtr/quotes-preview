@@ -28813,7 +28813,7 @@ function admSysPage() {
     ['fin', 'قسم المالية', 'coins:gold', [c('coins:gold', 'الرسوم والضرائب والعمولات', 'ضريبة القيمة المضافة وبنود الرسوم والنسب والمصاريف والعمولات — إضافة وتفعيل وإيقاف', 'sys-fees'), c('credit-card:teal', 'إعدادات الدفع الإلكتروني', 'الخدمات ووسائل الدفع · الاشتراكات · البطاقات المحفوظة', 'sys-pay')]],
     ['cu', 'قسم العملاء', 'users-three:teal', [c('rocket-launch:teal', 'إعدادات تدشين الحساب', 'المستوى الافتراضي ونقاط التدشين لكل مستوى وفيلم التدشين', 'sys-launch'),
       c('list-checks:navy', 'قرارات مراجعة الترحيل', 'مقارنة العقود بالنظام السابق — القرار في كل فرق وملاحظته وما نُفّذ منه', 'sys-review'),
-      c('handshake:teal', 'سداد قيمة المنتج', 'نسب خصم العضوية · سقف خصم الرسوم قبل اعتماد المشرف · صلاحية العرض · الإعفاء من ربح الأشهر التي لم تبدأ', 'sys-settle'), c('files:teal', 'مرفقات الوظيفة', 'المرفقات المطلوبة والاختيارية لكل حالة وظيفية — إضافة وإيقاف', 'sys-jobdocs'), c('clock-countdown:teal', 'مدة الجلسة', 'عدم النشاط للعميل والموظف · الانقطاع وإغلاق الصفحة · الجلسة الواحدة والموقع — للمشرف العام', 'sys-session')].concat(TQN && LP['sys-cr'] ? [c('sliders-horizontal:navy', 'معايير تقييم العملاء والأهلية', 'أوزان الدرجة ونسبها وحدود المخاطرة وقواعد قرار الأهلية — مع شرح الطريقة والاحتساب ومثال حيّ' /* v783 */, 'sys-cr')] : [])],
+      c('handshake:teal', 'سداد قيمة المنتج', 'نسب خصم العضوية · سقف خصم الرسوم قبل اعتماد المشرف · صلاحية العرض · الإعفاء من ربح الأشهر التي لم تبدأ', 'sys-settle'), { ic: 'gear-six:teal', t: 'مركز إعدادات الأهلية', d: 'كل ما يخص طلبات التحقق من الأهلية في مكان واحد: المرفقات · النصوص والشروط · الرسائل · الردود · المنتجات · التشغيل', go: function () { eghOpen(''); }, badge: null } /* stf_450 */, c('clock-countdown:teal', 'مدة الجلسة', 'عدم النشاط للعميل والموظف · الانقطاع وإغلاق الصفحة · الجلسة الواحدة والموقع — للمشرف العام', 'sys-session')].concat(TQN && LP['sys-cr'] ? [c('sliders-horizontal:navy', 'معايير تقييم العملاء والأهلية', 'أوزان الدرجة ونسبها وحدود المخاطرة وقواعد قرار الأهلية — مع شرح الطريقة والاحتساب ومثال حيّ' /* v783 */, 'sys-cr')] : [])],
     /* v405: كل مهمة في مكان واحد — المراسلة والإشعارات مجتمعة، وبيانات المنشأة والضريبة معًا، والخصم والنقاط مع نظام النقاط،
        والقوالب والمستندات للمستندات وحدها، والتشغيل للمدد والسجل */
     /* v591: القوالب بطاقةً لكل مجموعة (عنوان المجموعة ورسائلها) تفتح مركز القوالب على مجموعتها — بدل بطاقة جامعة، وأدوات التحرير والإرسال في مجموعة مستقلة بلا تكرار */
@@ -31221,7 +31221,7 @@ function eghGroups(D, paint) {
       edit: function () { return egTextsPanel(paint); }, note: D.sys ? null : 'تعديل النصوص لمن يملك صلاحية إعدادات النظام.' },
     { k: 'docs', t: 'المرفقات المطلوبة', d: 'مرفقات كل حالة وظيفية ومرحلتها وصلاحيتها', ic: 'files', col: 'k-orange',
       items: (D.docs || []).map(function (r) { return { t: r.label || r.dt, s: nm(WORK, r.wt) + ' · ' + (r.req === 'required' ? 'إجباري' : r.req === 'optional' ? 'اختياري' : (r.req || '—')) + (r.days ? ' · صلاحية ' + fmtNum(r.days) + ' يومًا' : '') + (r.mb ? ' · حتى ' + fmtNum(r.mb) + ' م.ب' : ''), st: r.active ? 'on' : 'off', grp: nm(WORK, r.wt) }; }),
-      link: ['إدارة المرفقات', function () { go('other', 'sys-jobdocs'); }] },
+      edit: function () { return e('div', { class: 'egh-sub' }, [sysJobDocsPage(), jobDocMetaPanel(paint)]); }, note: D.sys ? null : 'تعديل المرفقات لمن يملك صلاحية إعدادات النظام.' },
     { k: 'replies', t: 'الردود الجاهزة', d: 'ردود المراسلة في طلب الأهلية (فهرس 8.5x)', ic: 'chat-circle-dots', col: 'k-yellow',
       items: (D.replies || []).map(function (r) { return { t: r.k + ' · ' + (r.title || '—'), s: (EG9_CAT.filter(function (c) { return c[0] === r.cat; })[0] || [0, r.cat || '—'])[1], st: r.active ? 'on' : 'off' }; }),
       edit: function () { EG9.oldOnly = 'rp'; try { return eg9SettingsOld(paint); } finally { EG9.oldOnly = ''; } } },
@@ -31232,12 +31232,20 @@ function eghGroups(D, paint) {
       items: [{ t: 'تصحيح حقل', s: 'يختار الموظف الحقل', st: 'on' }].concat(Object.keys(EG_STAFF).map(function (k) { return { t: EG_STAFF[k], s: k === 'job_simah' ? 'بتاريخ اليوم · كامل · PDF' : k === 'job_other' ? 'يكتبه الموظف' : 'يطلبه الفريق', st: 'on' }; })) },
     { k: 'msgs', t: 'رسائل الأهلية وقوالب واتساب', d: 'الرسائل التي تصل العميل في كل مرحلة وحالة قالبها', ic: 'envelope-simple', col: 'k-green',
       items: (D.msgs || []).map(function (m) { const wa = String(m.wa || ''); return { t: m.code + ' · ' + m.title, s: (m.state === 'approved' ? 'معتمدة' : 'غير معتمدة') + ' · قالب واتساب: ' + (wa === 'APPROVED' ? 'معتمد' : wa === 'PENDING' ? 'قيد مراجعة Meta' : wa === 'REJECTED' ? 'مرفوض' : wa ? wa : 'غير موجود'), st: m.state !== 'approved' ? 'off' : wa === 'APPROVED' ? 'on' : 'warn' }; }),
-      link: ['قوالب الرسائل', function () { go('other', 'comm-tpl'); }] },
+      edit: function () { MSGC.only = (D.msgs || []).map(function (m) { return m.key; }); MSGC.sec = ''; if (MSGC.key && MSGC.only.indexOf(MSGC.key) < 0) { MSGC.key = ''; MSGC.ed = null; } try { return e('div', { class: 'egh-sub' }, msgcPage()); } finally { MSGC.only = null; } },
+      note: 'رسائل القسم 8 مشتركة بين طلبات الأهلية وغيرها من الطلبات — تعديلها هنا يسري على كل الطلبات التي تستخدمها، وقالب واتساب يُعدَّل في مكانه عند Meta بعد الحفظ.' },
     { k: 'products', t: 'منتجات الأهلية', d: 'المنتجات المتاحة في عروض الأهلية', ic: 'storefront', col: 'k-red',
-      items: (D.products || []).map(function (p) { return { t: p.name, s: p.section || '—', st: p.active ? 'on' : 'off', grp: p.section }; }) },
+      items: (D.products || []).map(function (p) { return { t: p.name, s: p.section || '—', st: p.active ? 'on' : 'off', grp: p.section }; }),
+      edit: function () { return eghProdEd(D, paint); }, note: D.sys || D.super ? null : 'تعديل المنتجات لمن يملك صلاحية إعدادات النظام.' },
+    { k: 'form', t: 'نموذج طلب الأهلية', d: 'مراحل النموذج وأقسامه كما يراها العميل', ic: 'clipboard-text', col: 'k-blue',
+      items: [['المرحلة 1 · تفاصيل المنتج', 'المنتج وقيمته ومدة السداد وموعد الدفع وطريقة الاستلام'], ['المرحلة 2 · معلوماتي الوظيفية', 'من ملف العميل — تُحدَّث من النموذج وتُحفظ في ملفه'], ['المرحلة 2 · المرفقات المطلوبة', 'حسب الحالة الوظيفية — من «المرفقات المطلوبة» أعلاه'],
+        ['المرحلة 2 · معلوماتي المالية', 'الراتب ومصدر الدخل والالتزامات القائمة — من ملف العميل'], ['المرحلة 2 · مصدر دخل إضافي', 'خاص بالطلب'], ['المرحلة 2 · المصروفات الشهرية الشخصية', 'خاصة بالطلب ولا تُحفظ في الملف'],
+        ['المرحلة 2 · الإجمالي الشهري', 'الدخل والالتزامات والمصروفات والصافي — يُحسب تلقائيًا'], ['المرحلة 2 · إيقاف الخدمات', 'خاص بالطلب'], ['المرحلة 2 · الحساب البنكي لاستلام المبلغ', 'المسجّل أو حساب آخر باسمه أو حساب قريب بالتحقق'],
+        ['المرحلة 2 · كيف عرفت عنا', 'خاص بالطلب'], ['المرحلة 3 · المراجعة والإرسال', 'قراءة فقط مع «تعديل» لكل قسم ثم الإرسال'], ['قبل النموذج · الشروط وتذكير التحديث', 'من «نصوص الخدمة والشروط»'], ['حفظ المسودة', 'يحفظ الطلب والموافقة على الشروط ويُكمل من حيث توقف']]
+        .map(function (x) { return { t: x[0], s: x[1], st: 'on' }; }) },
     { k: 'perms', t: 'الصلاحيات', d: 'صلاحيات الفريق في طلبات الأهلية — يمنحها المشرف العام', ic: 'shield-check', col: 'k-char',
       items: (D.perms || []).map(function (p) { return { t: p.label || p.key, s: 'ممنوحة لـ ' + fmtNum(p.n) + ' موظف', st: p.n > 0 ? 'on' : 'warn' }; }),
-      link: ['الأدوار والصلاحيات', function () { go('other', 'sys-roles'); }] }];
+      link: ['الأدوار والصلاحيات', function () { go('other', 'sys-roles'); }], note: 'منح الصلاحيات وسحبها يبقى في «الأدوار والصلاحيات» — مصدر واحد لكل صلاحيات المنصة، والمنح للمشرف العام وحده. هنا من يملك كل صلاحية تخص الأهلية.' }];
 }
 function eghCount(G) { const c = { n: G.items.length, on: 0, off: 0, warn: 0 }; G.items.forEach(function (i) { c[i.st] = (c[i.st] || 0) + 1; }); return c; }
 function eghTile(g, col, cls) { return e('span', { class: 'egh-tile' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, egT3(g, col, 26)); }
@@ -31318,6 +31326,29 @@ function eghGroupView(g, head, reload, paint) {
       g.link ? e('div', { class: 'eg9-acts' }, [eg9Btn(g.link[0], { ic: 'caret-left', on: g.link[1] })]) : null]),
     edit ? e('section', { class: 'egh-edit' }, [e('div', { class: 'egh-list-h' }, [eghTile('note-pencil', 'k-orange'), e('b', {}, 'التعديل')]), edit]) : null].filter(Boolean);
 }
+/* منتجات الأهلية — إضافة وتعديل وتفعيل/إيقاف (admin_elig_products_save · stf_451) — لا حذف */
+function eghProdEd(D, paint) {
+  const W = EG9.hprod || (EG9.hprod = { n: '', s: '', busy: false }), can = !!(D.sys || D.super);
+  const save = async function (id, name, sec, active) {
+    W.busy = true; paint();
+    try { await eg9Rpc('admin_elig_products_save', { p_id: id, p_name: name, p_section: sec, p_active: active }); if (id == null) { W.n = ''; } eg9Note('حُفظ المنتج', [id == null ? 'أُضيف إلى منتجات الأهلية.' : active ? 'المنتج مفعّل ويظهر في العروض.' : 'المنتج موقوف ولا يظهر في العروض الجديدة.'], 'ok'); }
+    catch (err) { eg9Note('لم يُحفظ', [(err && err.message) || 'تعذّر الحفظ.'], 'warn'); }
+    W.busy = false; eghLoad(paint, true);
+  };
+  const secs = []; (D.products || []).forEach(function (p) { if (p.section && secs.indexOf(p.section) < 0) secs.push(p.section); });
+  const rows = (D.products || []).map(function (p) {
+    return e('div', { class: 'egh-less-i' }, [e('span', {}, [e('b', {}, p.name), e('small', { style: 'display:block;color:var(--t2-muted,#5B6B86)' }, p.section || '—')]),
+      can ? eg9Btn(p.active ? 'إيقاف' : 'تفعيل', { cls: 'is-sm', ic: p.active ? 'x-circle' : 'check-circle', disabled: W.busy, on: function () { save(p.id, p.name, p.section, !p.active); } }) : DS.badge(p.active ? 'مفعّل' : 'موقوف', p.active ? 'ok' : null)]); });
+  if (!can) return e('div', { class: 'egh-less' }, [e('div', { class: 'egh-less-l' }, rows)]);
+  const nm = e('input', { class: 't2-input', type: 'text', maxlength: '120', placeholder: 'اسم المنتج', value: W.n, 'aria-label': 'اسم المنتج', onInput: function (ev) { W.n = ev.target.value; } });
+  const sc = e('input', { class: 't2-input', type: 'text', maxlength: '120', placeholder: 'القسم', value: W.s || secs[0] || '', list: 'egh-psecs', 'aria-label': 'قسم المنتج', onInput: function (ev) { W.s = ev.target.value; } });
+  return e('div', { class: 'egh-less' }, [e('div', { class: 'egh-less-l' }, rows),
+    e('datalist', { id: 'egh-psecs' }, secs.map(function (x) { return e('option', { value: x }); })),
+    e('div', { class: 'egh-less-add' }, [nm, sc, eg9Btn(W.busy ? 'جارٍ الحفظ…' : 'إضافة منتج', { cls: 'is-pri', ic: 'check', disabled: W.busy, on: function () {
+      const n = String(W.n || '').trim(), x = String(W.s || secs[0] || '').trim(); if (n.length < 2 || x.length < 2) { eg9Note('تنبيه', ['اكتب اسم المنتج وقسمه.'], 'warn'); return; } save(null, n, x, true); } })])]);
+}
+/* فتح «مركز إعدادات الأهلية» من أي مكان (إعدادات النظام · الروابط القديمة) — على مجموعة بعينها إن طُلبت */
+function eghOpen(k) { EG9.set = true; eg9SS('set', '1'); EG9.hs = k || ''; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); go('other', LP['cu-elig'] ? 'cu-elig' : 'cu-svc'); }
 /* أسباب خفض المبلغ — إضافة وحذف (admin_elig_less_reasons) */
 function eghLessEd(D, paint) {
   const W = EG9.hless || (EG9.hless = { t: '', busy: false });
@@ -33681,7 +33712,7 @@ function msgcPage() {
   if (!MSGC.rows) return [DS.note('warn', 'تعذّر تحميل الرسائل الموحّدة', MSGC.err || 'لمن يملك صلاحية إعدادات النظام.'), liveOk(DS.button('إعادة المحاولة', { ui: 'arrows-clockwise', onClick: function () { MSGC.at = 0; draw(); } }))];
   const R = MSGC.rows, nA = R.filter(function (r) { return r.state === 'approved'; }).length;
   const secs = Object.keys(MSGC_SEC).filter(function (s) { return R.some(function (r) { return String(r.sec) === s; }); });
-  const list = R.filter(function (r) { return !MSGC.sec || String(r.sec) === MSGC.sec; });
+  const list = R.filter(function (r) { return (!MSGC.sec || String(r.sec) === MSGC.sec) && (!MSGC.only || MSGC.only.indexOf(r.key) >= 0); }); /* stf_450: رسائل الأهلية وحدها داخل «مركز إعدادات الأهلية» */
   const help = DS.panel('طريقة العمل', 'رسالة واحدة لكل حدث — تُبنى منها كل الوسائل', [e('ol', { class: 'msgc-steps' }, [
     e('li', {}, 'اختر القسم، ثم الرسالة من القائمة.'),
     e('li', {}, 'عدّل العنوان والحالة والأسطر الأربعة.'),
@@ -39981,7 +40012,7 @@ if (LIVE.on) {
     };
     Object.assign(ICON, { 'sys-settle': ['handshake', 'teal'] });
     lp('sys-settle', 'سداد قيمة المنتج', 'sys', 'sys-settle', sysSettlePage);
-    LIVE_PAGES.admin['sys-settle'] = sysSettlePage; /* v575 */ Object.assign(ICON, { 'sys-jobdocs': ['files', 'teal'] }); lp('sys-jobdocs', 'مرفقات الوظيفة', 'sys', 'sys-jobdocs', sysJobDocsPage); LIVE_PAGES.admin['sys-jobdocs'] = sysJobDocsPage;
+    LIVE_PAGES.admin['sys-settle'] = sysSettlePage; /* v575 */ Object.assign(ICON, { 'sys-jobdocs': ['files', 'teal'] }); const toHub = function () { setTimeout(function () { eghOpen('docs'); }, 0); return [clWait('مركز إعدادات الأهلية')]; }; /* stf_450: المرفقات تُدار من «مركز إعدادات الأهلية» وحده */ lp('sys-jobdocs', 'مرفقات الوظيفة', 'sys', 'sys-jobdocs', toHub); LIVE_PAGES.admin['sys-jobdocs'] = toHub;
   } catch (err) { void err; }
 }
 /* ═════ v577: «مدة الجلسة» — سياسة الجلسة من الإعدادات (المشرف العام وحده) · stf_145 ═════ */
