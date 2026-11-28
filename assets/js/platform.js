@@ -40045,7 +40045,7 @@ function egGate(QM) {
   if (!EGT.g) return [clFail('تحقق من أهليتك مع شركائنا', EGT.err, function () { EGT.at = 0; egGateLoad(true); draw(); })];
   const g = EGT.g;
   if (window.__teraOb && !EGT.choice && !OBX.end) { const od = ((EGT.dr && EGT.dr.elig) || {}).data; if (od && od.ob && String(od.ob) === String(window.__teraOb.sr || '')) { /* stf_439h: الرجوع للرابط يُكمل المسودة تلقائيًا */
-    resetForm(); Object.assign(F, od.F || {}); const mx = typeof LAST === 'number' ? LAST : 0; S.step = Math.max(0, Math.min(mx, Number(od.step) || 0)); EGT.choice = 'resume'; if (od.ack) OBX.ack = true; } }
+    resetForm(); Object.assign(F, od.F || {}); egTermsKeep(); const mx = typeof LAST === 'number' ? LAST : 0; S.step = Math.max(0, Math.min(mx, Number(od.step) || 0)); EGT.choice = 'resume'; if (od.ack) OBX.ack = true; } }
   if (window.__teraOb) { const ak = obAckGate(); if (ak) return ak; } /* stf_439: إقرار مدة الخدمة قبل النموذج */
   if (g.open && g.open.ob && !window.__teraOb) { /* stf_437 · stf_439: طلب أنشأه الفريق نيابةً عنه — يُعبّأ من رابط «استكمال الطلب» */
     return [egHero(['بانتظار استكمالك', 'warn']), DS.note('warn', 'لديك طلب أهلية بانتظار استكمالك', 'أنشأه فريق تيرا بناءً على طلبك، ووصلك رابط «استكمال الطلب» على واتساب والبريد. افتح الرابط وعبّئ الطلب منه — لا يمكن تقديم طلب جديد قبل ذلك.'),
@@ -40093,10 +40093,10 @@ function egDraftData() {
   const skip = {}; PROFK.forEach(function (k) { skip[k] = 1; });
   const o = {};
   Object.keys(F).forEach(function (k) {
-    if (skip[k] || k === '_terms' || k === '_ack') return; const v = F[k]; /* الشروط والتذكير يُقبلان مع كل طلب — لا يُحفظان في المسودة */ if (v == null || typeof v === 'function') return;
+    if (skip[k]) return; const v = F[k]; /* stf_439i: موافقة الشروط والتذكير تُحفظ مع المسودة — يُكمل العميل بلا موافقة ثانية (ما لم تتغير الشروط) */ if (v == null || typeof v === 'function') return;
     try { o[k] = JSON.parse(JSON.stringify(v, function (kk, vv) { if (kk === 'obj' || (typeof Blob !== 'undefined' && vv instanceof Blob) || (vv && vv.nodeType)) return undefined; return vv; })); } catch (err) { void err; }
   });
-  const ob = window.__teraOb; if (ob && ob.sr) { if (F._terms && F._terms.ok === true) o._terms = F._terms; if (F._ack && F._ack.ok === true) o._ack = F._ack; return { F: o, step: S.step, v: 1, ob: String(ob.sr), ack: !!OBX.ack }; } /* stf_439h: مسودة رابط الاستكمال تحفظ الإقرار والشروط — يُكمل من حيث توقف */
+  const ob = window.__teraOb; if (ob && ob.sr) { return { F: o, step: S.step, v: 1, ob: String(ob.sr), ack: !!OBX.ack }; } /* stf_439h: مسودة رابط الاستكمال تحفظ الإقرار والشروط — يُكمل من حيث توقف */
   return { F: o, step: S.step, v: 1 };
 }
 async function egDraftSave() {
@@ -40111,9 +40111,11 @@ async function egDraftSave() {
   tqCenterNote('حُفظت المسودة', ['تجدها في «خدماتي» — أكمل طلبك متى شئت من حيث توقفت.', 'المسودة لا تصل للفريق حتى ترسل الطلب.'], 'ok');
   resetForm(); go('svc');
 }
+/* stf_439i: موافقة الشروط المحفوظة في المسودة تبقى ما دامت نسخة الشروط نفسها — إن تغيّرت يوافق على الجديدة */
+function egTermsKeep() { try { const tv = String((EGT.g && EGT.g.tv) || ''); if (F._terms && (F._terms.ok !== true || String(F._terms.v || '') !== tv)) delete F._terms; if (F._ack && F._ack.ok !== true) delete F._ack; } catch (err) { void err; } }
 function egDraftResume() {
   const d = ((EGT.dr && EGT.dr.elig) || {}).data || {};
-  resetForm(); Object.assign(F, d.F || {});
+  resetForm(); Object.assign(F, d.F || {}); egTermsKeep();
   const mx = typeof LAST === 'number' ? LAST : 0; S.step = Math.max(0, Math.min(mx, Number(d.step) || 0));
   EGT.choice = 'resume'; EGT.tok = false; EGT.aok = false; draw(); toTop();
 }
