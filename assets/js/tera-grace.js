@@ -59,7 +59,10 @@
     foot.push(el('tr', { class: 'is-tot' }, [el('td', { colspan: '2', text: hv ? 'الإجمالي بعد الضريبة' : 'الإجمالي' }), el('td', { colspan: hv ? '2' : '1' }, [el('b', { text: money(r2(F + V)) + ' ريال' })]), el('td', { text: '' })]));
     return el('div', { class: 'gr-plan' }, [el('table', { class: 'gr-pt' }, [el('thead', {}, [el('tr', {}, H.map(function (h) { return el('th', { text: h }); }))]),
       /* v1330: على الجوال يتحوّل كل صف إلى بطاقة بعناوين (data-l) بدل التمرير الأفقي */
-      el('tbody', {}, R.map(function (r) { var x = r.x; return el('tr', { class: x.self ? 'is-self' : null }, [el('td', { class: 'gr-pt-k', text: 'الدفعة ' + x.seq + (x.self ? ' (هذه)' : '') + ' · ' + x.due_t }), el('td', { 'data-l': 'المبلغ الحالي', text: money(x.before) }), el('td', { 'data-l': v.fee_name || 'الرسوم', text: money(r.fee) }), hv ? el('td', { 'data-l': 'الضريبة 15%', text: money(r.vat) }) : null, el('td', { 'data-l': 'المبلغ الجديد' }, [el('b', { text: money(x.after) })])]); })),
+      el('tbody', {}, (function () { var TR = function (r) { var x = r.x; return el('tr', { class: x.self ? 'is-self' : null }, [el('td', { class: 'gr-pt-k', text: 'الدفعة ' + x.seq + (x.self ? ' (هذه)' : '') + ' · ' + x.due_t }), el('td', { 'data-l': 'المبلغ الحالي', text: money(x.before) }), el('td', { 'data-l': v.fee_name || 'الرسوم', text: money(r.fee) }), hv ? el('td', { 'data-l': 'الضريبة 15%', text: money(r.vat) }) : null, el('td', { 'data-l': 'المبلغ الجديد' }, [el('b', { text: money(x.after) })])]); }; /* v1332: أكثر من 6 دفعات — أول 3 والأخيرة، والبقية بزر */
+        if (R.length <= 6) return R.map(TR); var mid = R.slice(3, R.length - 1);
+        var more = el('tr', { class: 'gr-pt-more' }, [el('td', { colspan: '6' }, [el('button', { type: 'button', class: 'lnk', onclick: function (ev) { var row = ev.currentTarget.closest('tr'); mid.forEach(function (r) { row.parentNode.insertBefore(TR(r), row); }); row.remove(); } }, ['عرض كل الدفعات (' + R.length + ') — ' + mid.length + ' دفعة أخرى بالمبالغ نفسها تقريبًا'])])]);
+        return R.slice(0, 3).map(TR).concat([more, TR(R[R.length - 1])]); })()),
       el('tfoot', {}, foot)])]);
   }
   var FML = { same: 'كاملة على هذه الدفعة', next: 'كاملة على الدفعة القادمة', spread: 'مقسّمة بالتساوي على أكثر من دفعة' };

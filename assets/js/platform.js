@@ -35474,7 +35474,9 @@ function rgrOptT(P, v) {
   const fr = function (lbl, a, b, cls) { return e('tr', { class: cls || null }, [e('td', { colspan: '3' }, lbl), e('td', {}, a), hv ? e('td', {}, b) : null, e('td', {}, '')]); };
   return e('div', { class: 'rgr-pt-w' }, [e('table', { class: 'rgr-pt' }, [
     e('thead', {}, [e('tr', {}, H.map(function (h) { return e('th', {}, h); }))]),
-    e('tbody', {}, R.map(function (r) { const x = r.x; return e('tr', { class: x.self ? 'is-self' : null }, [e('td', {}, fmtNum(x.seq) + (x.self ? ' (هذه)' : '')), e('td', {}, rgrDate(x.due)), e('td', {}, rgrM(x.before)), e('td', {}, rgrM(r.fee)), hv ? e('td', {}, rgrM(r.vat)) : null, e('td', {}, e('b', {}, rgrM(x.after)))]); })),
+    e('tbody', {}, (function () { const TR = function (r) { const x = r.x; return e('tr', { class: x.self ? 'is-self' : null }, [e('td', {}, fmtNum(x.seq) + (x.self ? ' (هذه)' : '')), e('td', {}, rgrDate(x.due)), e('td', {}, rgrM(x.before)), e('td', {}, rgrM(r.fee)), hv ? e('td', {}, rgrM(r.vat)) : null, e('td', {}, e('b', {}, rgrM(x.after)))]); };
+      if (R.length <= 6) return R.map(TR); const mid = R.slice(3, R.length - 1); /* v1332: أكثر من 6 — أول 3 والأخيرة، والبقية بزر */
+      return R.slice(0, 3).map(TR).concat([e('tr', { class: 'rgr-pt-more' }, [e('td', { colspan: '6' }, e('button', { type: 'button', class: 'rgr-pt-mb', onClick: function (ev) { const row = ev.currentTarget.closest('tr'); mid.forEach(function (r) { row.parentNode.insertBefore(TR(r), row); }); row.remove(); } }, 'عرض كل الدفعات (' + fmtNum(R.length) + ') — ' + fmtNum(mid.length) + ' دفعة أخرى بالمبالغ نفسها تقريبًا'))]), TR(R[R.length - 1])]); })()),
     e('tfoot', {}, [fr('المجموع قبل الضريبة', rgrM(F), ''), hv ? fr('ضريبة القيمة المضافة 15%', '', rgrM(V)) : null, fr(hv ? 'الإجمالي بعد الضريبة' : 'الإجمالي', e('b', {}, rgrM(rgrR2(F + V)) + ' ر.س'), '', 'is-tot')])])]);
 }
 function rgrCalc(N, y) {
