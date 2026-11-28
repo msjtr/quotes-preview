@@ -5879,3 +5879,19 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-draft-t small { color: var(--t2-muted); font-size: 12.5px; line-height: 1.6; }
 .tq-next .rgr-draft-a { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 560px) { .tq-next .rgr-rv-r { grid-template-columns: 1fr; gap: 2px; } .tq-next .rgr-rvg, .tq-next .rgr-ops { grid-template-columns: 1fr; } }
+/* v1311 (طلب المشرف 29/11): ترتيب وعدد وصفحات · حاسبة مقسّمة بأعمدة · مسودات كتبويب */
+.tq-next .rgr-tools { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--t2-line); border-radius: 14px; background: var(--t2-surface, #fff); }
+.tq-next .rgr-tl { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+.tq-next .rgr-tl small { color: var(--t2-muted); font: 700 12px/1.3 var(--t2-ff-display); }
+.tq-next .rgr-tc { margin-inline-start: auto; color: var(--t2-muted); font: 700 13px/1 var(--t2-ff-display); padding-bottom: 10px; }
+.tq-next .rgr-pg { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 0; }
+.tq-next .rgr-pg span { color: var(--t2-muted); font: 700 13px/1 var(--t2-ff-display); }
+.tq-next .rgr-c2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: start; }
+.tq-next .rgr-rv-r.is-warn dd { color: #B45309; }
+.tq-next .rgr-pt tfoot td { font-weight: 800; border-top: 2px solid var(--t2-line); padding-top: 8px; }
+.tq-next .rgr-op .rgr-pt-w { overflow-x: auto; }
+.tq-next .rgr-drafts-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.tq-next .rgr-draft { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px; border-radius: 16px; }
+.tq-next .rgr-draft .rmn-acts { margin: 0; }
+.tq-next .rgr-rvg { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+@media (max-width: 560px) { .tq-next .rgr-tc { margin-inline-start: 0; padding: 0; } .tq-next .rgr-drafts-l { grid-template-columns: 1fr; } }
