@@ -19202,7 +19202,7 @@ function egDocTools(x, c, kind, paint, full) { sgLogLoad(x, paint);
  * نسخة العميل تُحفظ في مستند المرحلة (calc.doc.<kind>.page عبر admin_elig_quote_doc_save) وتغلب النص العام؛ و«إعادة للافتراضي» تحذفها.
  * الصفحة من الخادم كما يراها العميل (adm_elig_stage_view · stf_258) وتُعرض في /elig/?local=1. ═════ */
 const EGO_T = { result: 'نتيجة الأهلية', quote: 'عرض السعر', purchase: 'فاتورة المنتج', contract: 'العقد' };
-const EGM_KEY = { quote: 'elig_quote', purchase: 'elig_purchase', contract: 'contract_new' };
+const EGM_KEY = { quote: '', purchase: '', contract: 'contract_new' }; /* stf_436: العرض والفاتورة بلا رسالة — الرابط الواحد يغطيهما */
 const EGP_F = {
   quote: [['q_title', 'عنوان الصفحة', 'صدر عرض السعر', 0], ['q_status', 'سطر الحالة', 'بانتظار اعتمادك', 0], ['q_note', 'رسالة المراجعة', '', 1], ['q_ack', 'نص الإقرار', '', 1], ['q_accept', 'زر القبول', 'قبول عرض السعر', 0], ['q_decline', 'زر الرفض', 'رفض عرض السعر', 0], ['q_tag', 'شارة المرحلة', '', 0], ['q_help', 'نص التواصل', '', 1], ['q_foot', 'نص التذييل', '', 1], ['q_sum', 'الملخص', '', 0], ['q_off', 'الأقسام المخفية', '', 0]],
   purchase: [['inv_title', 'عنوان الفاتورة', '', 0], ['inv_status', 'سطر الحالة', '', 0], ['inv_note', 'رسالة المراجعة', '', 1], ['inv_ack', 'نص الإقرار', '', 1], ['inv_confirm_title', 'عنوان نافذة التأكيد', '', 0], ['inv_confirm_note', 'نص نافذة التأكيد', '', 1], ['inv_done_title', 'عنوان شاشة «تم الاعتماد»', '', 0], ['inv_done_text', 'نص شاشة «تم الاعتماد»', '', 1], ['inv_decline_title', 'عنوان شاشة الاعتذار', '', 0], ['inv_decline_text', 'نص شاشة الاعتذار', '', 1], ['inv_tag', 'شارة المرحلة', '', 0], ['inv_help', 'نص التواصل', '', 1], ['inv_foot', 'نص التذييل', '', 1], ['inv_accept', 'زر الاعتماد', '', 0], ['inv_decline', 'زر الاعتذار', '', 0], ['inv_sum', 'الملخص', '', 0], ['inv_off', 'الأقسام المخفية', '', 0]],
@@ -19228,7 +19228,7 @@ function egPvGet(x, kind, paint, force) {
 function egMsgKey(x, kind) {
   if (kind !== 'result') return EGM_KEY[kind];
   const rec = (((x.meta || {}).report) || {}).rec;
-  return x.status === 'rejected' || rec === 'not_eligible' ? 'elig_no' : rec === 'eligible_less' ? 'elig_less' : 'elig_ok';
+  return x.status === 'rejected' || rec === 'not_eligible' ? 'sr_rejected' : 'req_offer'; /* stf_436: نتيجة الأهلية بقوالب الطلبات الموحّدة (8.03 · 8.05) */
 }
 /* v809: متغيرات الرسالة كما يعبّئها sr_notify_elig في القاعدة — الاسم الكامل للعميل · الصيغ نفسها · n_req/n_new · note */
 const EGJ_WA = { delivered: 'وصلت', sent: 'أُرسلت', read: 'قُرئت', failed: 'تعذّرت', error: 'تعذّرت', queued: 'بالانتظار', accepted: 'قبلها المزوّد', skipped: 'لم تُرسل' };
@@ -19250,7 +19250,13 @@ function egMsgVars(x, kind, live, Q) {
     recv: fv('طريقة الاستلام').split(' — ')[0] || rc.now || '—',
     req_amt: f0(R.req_amt), elig_amt: f0(num(R.elig_amt) != null ? R.elig_amt : R.req_amt),
     n_req: nreq != null ? String(nreq) : n != null ? String(n) : '—', n_new: n != null && nreq != null && n !== nreq ? String(n) : '', n: n != null ? String(n) : '—',
-    amount: amt != null ? f2(amt) : f2(R.elig_amt), note: fix || String(x.decision_note || '').trim() || 'التفاصيل في طلبكم'
+    amount: amt != null ? f2(amt) : f2(R.elig_amt), note: fix || String(x.decision_note || '').trim() || 'التفاصيل في طلبكم',
+    /* stf_436: متغيرات القسم 8 كما يعبّئها sr_notify_elig */
+    product8: (function () { const nn = n != null ? String(n) : '—', rej = x.status === 'rejected' || R.rec === 'not_eligible'; if (kind !== 'result' || rej) return 'التحقق من الأهلية';
+      return R.rec === 'eligible_less' ? 'التحقق من الأهلية — المبلغ المؤهَّل ' + f0(R.elig_amt) + ' ريال بدل ' + f0(R.req_amt) + ' ريال · الدفعات ' + nn : 'التحقق من الأهلية — المبلغ المؤهَّل ' + f0(num(R.elig_amt) != null ? R.elig_amt : R.req_amt) + ' ريال · الدفعات ' + nn; })(),
+    note8: String(x.decision_note || '').trim() || 'ارتفاع الالتزامات المالية الحالية وعدم توافقها مع سياسات الأهلية المعتمدة لدى شركائنا',
+    link: location.origin + '/crq/?k=elig&t=…',
+    valid: (function () { try { return new Date(Date.now() + 14 * 864e5).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }); } catch (err) { return ''; } })()
   };
 }
 /* v809: تعبئة القالب كما تعبّئه msg_cat_fill — القيمة الفارغة لا تُعبّأ، والمقطع الاختياري [[…]] يُحذف إن بقي فيه متغير */
@@ -19284,11 +19290,12 @@ function egMsgPane(x, c, kind, live, Q, paint) {
       .catch(function () { MSGC.rows = []; MSGC.at = Date.now(); paint(); });
   }
   const row = (MSGC.rows || []).filter(function (r) { return r.key === key; })[0] || null;
-  const V = egMsgVars(x, kind, live, Q), fill = egMsgFill(V);
+  const V0 = egMsgVars(x, kind, live, Q), V = /^(req_|sr_)/.test(key || '') ? Object.assign({}, V0, { product: V0.product8, note: key === 'sr_rejected' ? V0.note8 : V0.note }) : V0, fill = egMsgFill(V);
   const W = c.msg || (c.msg = {}), ck = key + ':' + x.id + ':' + (Q ? Q.id + ':' + (Q.total || '') : '');
   const kids = [e('div', { class: 'eg-hd' }, [e('b', {}, 'الرسالة كما تصل العميل'), DS.badge('قالب Meta المعتمد — لا يُعدَّل', 'ok')])];
   if (kind === 'result') kids.push(e('div', { class: 'eg12-info' }, [frag(ui('info', 17)), e('span', {}, 'رسالة واحدة تحمل الرابط الواحد — يمرّ العميل فيه بالأهلية ثم العرض ثم الفاتورة ثم العقد، ولا تُرسل رسالة لكل خطوة.')])); /* v1221 */
   if (MSGC.at === -1 && !MSGC.rows) kids.push(CF_EMPTY('جارٍ قراءة «قوالب الرسائل»…'));
+  else if (!key) kids.push(DS.note('info', 'لا رسالة لهذه الخطوة', 'يمرّ العميل بها داخل الرابط الواحد الذي وصله مع نتيجة الأهلية.')); /* stf_436 */
   else if (!row && kind === 'contract') kids.push(egCtMsg(x, Q));
   else if (!row) kids.push(DS.note('info', 'لا قالب لهذه الرسالة في «قوالب الرسائل»', 'أضف القالب من «قوالب الرسائل».'));
   else {
@@ -24395,7 +24402,7 @@ preview: function (X) { const P = DOCX.deferPages(dfSample(), DOCX.tpl('df', X))
 function esxGdocs() { const L = []; [function () { return esxGQuote('pq'); }, function () { return esxGQuote('sq'); }, function () { return esxGQuote('cq'); }, esxGPc, esxGSi, esxGRc, esxGTh, esxGCs, esxGCe, esxGDf].forEach(function (f) { try { L.push(f()); } catch (x) { try { console.error('[esx gdoc]', x); } catch (y) { void y; } } }); return L; }
 /* v744 (P5): «رسائل العميل» في «قوالب المستندات» تعرض الرسالة الموحّدة المعتمدة للمستند من «قوالب الرسائل» (msg_catalog) —
    نص واحد لواتساب والبريد والإشعارات ويُعدَّل من هناك؛ فلا نصوص رسائل مكررة داخل قوالب المستندات. */
-const ESX_MSGK = { es: ['sr_settle'], quote: ['elig_quote'], purchase: ['elig_purchase'], contract: [] };
+const ESX_MSGK = { es: ['sr_settle'], quote: [], purchase: [], contract: [] }; /* stf_436: عرض الأهلية وفاتورته بلا رسالة مستقلة */
 const ESX_CHN = { wa: 'واتساب', mail: 'البريد', push: 'إشعار الجوال', inbox: 'إشعار المنصة', app: 'إشعار المنصة', email: 'البريد', whatsapp: 'واتساب' };
 function esxMsgPanel(kind, el) {
   const h = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -33342,8 +33349,8 @@ const commStop = () => DS.note('warn', 'الإرسال الفعلي موقوف �
  * المعاينة من الخادم نفسه (lib/msgcat.js) كما تُرسل: إشعار المنصة · إشعار الجوال · البريد · واتساب (tera_update_v2)،
  * وأزرار التجربة ترسل لصاحب الجلسة وحده. التعديل والاعتماد للمشرف العام وحده. الإرسال الفعلي للعملاء لا يتغيّر في هذا الإصدار. */
 const MSGC = { at: 0, rows: null, sup: false, err: '', sec: '', key: '', ed: null, pv: null, pvKey: '', pvBusy: false, pvErr: '', busy: '' };
-const MSGC_SEC = { 1: 'السداد والإيصالات', 2: 'التذكير بالدفعات', 3: 'التحصيل والمتأخرات', 4: 'الإجراءات القانونية والنظامية', 5: 'الدفع غير المكتمل والاسترداد', 6: 'التحويل البنكي', 7: 'روابط الدفع والفواتير', 8: 'الطلبات', 9: 'التقييم والاستبانات', 10: 'الحساب', 11: 'التدشين', 12: 'توثيق الملف الشخصي', 13: 'تحديث البيانات', 14: 'المستندات والمرفقات', 15: 'الدعم والتواصل', 16: 'العروض والصيانة', 17: 'إشعارات الفريق', 18: 'ردود جاهزة للفريق', 19: 'التحقق من الأهلية — مؤقت' } /* v894 (stf_276): الفهرس النهائي — docs/messages/README.md */; /* v674 (stf_210): الأهلية قسم مستقل 9 والأقسام بعده +1 */ /* v649 (stf_182): فهرسة بلا فراغ */ /* v648 (stf_180): الحساب وحده والتدشين وحده، وتوثيق الملف مقسوم */ /* v627: الفهرس المعتمد (stf_169) — 16 قسمًا، والقسم 9 (المستندات) أُلغي: المرفق يصل مع قالبه */
-const MSGC_COL = { 1: '#1F8A5B', 2: '#C99A2E', 3: '#8A1C2B', 4: '#2B2B2B', 5: '#A16207', 6: '#1E5AA8', 7: '#0B6E99', 8: '#6D4BC2', 9: '#7C3AED', 10: '#B8860B', 11: '#2563EB', 12: '#0F766E', 13: '#9333EA', 14: '#0891B2', 15: '#475569', 16: '#0369A1', 17: '#64748B', 18: '#334155', 19: '#4D7C0F' }; /* v674 */
+const MSGC_SEC = { 1: 'السداد والإيصالات', 2: 'التذكير بالدفعات', 3: 'التحصيل والمتأخرات', 4: 'الإجراءات القانونية والنظامية', 5: 'الدفع غير المكتمل والاسترداد', 6: 'التحويل البنكي', 7: 'روابط الدفع والفواتير', 8: 'الطلبات', 9: 'التقييم والاستبانات', 10: 'الحساب', 11: 'التدشين', 12: 'توثيق الملف الشخصي', 13: 'تحديث البيانات', 14: 'المستندات والمرفقات', 15: 'الدعم والتواصل', 16: 'العروض والصيانة', 17: 'إشعارات الفريق', 18: 'ردود جاهزة للفريق' } /* stf_436: القسم 19 المؤقت أُلغي — الأهلية بقوالب الطلبات (8) */ /* v894 (stf_276): الفهرس النهائي — docs/messages/README.md */; /* v674 (stf_210): الأهلية قسم مستقل 9 والأقسام بعده +1 */ /* v649 (stf_182): فهرسة بلا فراغ */ /* v648 (stf_180): الحساب وحده والتدشين وحده، وتوثيق الملف مقسوم */ /* v627: الفهرس المعتمد (stf_169) — 16 قسمًا، والقسم 9 (المستندات) أُلغي: المرفق يصل مع قالبه */
+const MSGC_COL = { 1: '#1F8A5B', 2: '#C99A2E', 3: '#8A1C2B', 4: '#2B2B2B', 5: '#A16207', 6: '#1E5AA8', 7: '#0B6E99', 8: '#6D4BC2', 9: '#7C3AED', 10: '#B8860B', 11: '#2563EB', 12: '#0F766E', 13: '#9333EA', 14: '#0891B2', 15: '#475569', 16: '#0369A1', 17: '#64748B', 18: '#334155' }; /* v674 */
 const MSGC_IMG = ['acct-ready', 'ev-pay-today', 'ev-collect-demand', 'ev-elig-received', 'ev-elig-fix', 'ev-elig-back', 'ev-elig-ok', 'ev-elig-less', 'ev-elig-no', 'ev-elig-accepted', 'ev-elig-declined', 'ev-elig-quote', 'ev-elig-purchase', 'ev-final-notice', 'ev-launch-v2', 'ev-legal-start', 'ev-login', 'ev-maint', 'ev-order-approved', 'ev-order-changes', 'ev-order-done', 'ev-order-expired', 'ev-order-new', 'ev-order-rejected', 'ev-order-status', 'ev-pay-deferred', 'ev-pay-due', 'ev-pay-link', 'ev-pay-overdue', 'ev-pay-partial', 'ev-profile', 'ev-quote', 'ev-rate-pay', 'ev-rate-thanks-v2', 'ev-refund-rejected', 'ev-refund-request', 'ev-service-approved', 'ev-service-rejected', 'ev-settle-done', 'ev-settle-invoice', 'ev-store-offer', 'ev-support', 'ev-survey-launch', 'ev-survey-nps', 'ev-survey-service', 'ev-survey-settle', 'ev-survey-support', 'ev-transfer-approved', 'ev-transfer-fix', 'ev-transfer-received', 'ev-transfer-rejected', 'ev-transfer-remind', 'ev-transfer-request', 'pv-approved', 'pv-complete', 'pv-data', 'pv-doc-fix', 'pv-doc-ok', 'pv-film_ready', 'pv-item', 'pv-job-fix', 'pv-launched', 'pv-received', 'pv-registered', 'pv-rejected', 'pv-resubmitted', 'pv-returned', 'pv-review', 'pv-submitted', 'receipt-failed', 'receipt-paid', 'receipt-refund', 'receipt-void', 'upd-approved', 'upd-received', 'upd-rejected', 'ev-req-received', 'ev-req-fix', 'ev-req-offer', 'ev-req-approved', 'ev-req-done', 'ev-req-rejected', 'ev-req-declined', 'ev-req-expired', 'ev-req-cancelled', 'ev-req-preparing', 'ev-req-shipped', 'ev-req-transit', 'ev-req-pickup', 'ev-req-delivered']; /* v627: 66 صورة — لكل رسالة صورتها بالتصميم المعتمد */
 const MSGC_CH = [['app', 'إشعار المنصة'], ['push', 'إشعار الجوال'], ['email', 'البريد'], ['wa', 'واتساب']];
 const MSGC_ATT = { '': 'بلا مرفق', pdf_receipt: 'إيصال PDF — مرفق مع الرسالة نفسها (رأس واتساب ومرفق البريد)', pdf_thanks: 'خطاب الشكر المستقل — موقوف لا يُستخدم (الشكر شريط داخل الإيصال PDF)', pdf_cert: 'شهادة «تقدير ووفاء» PDF — مرفقة مع الرسالة نفسها', video_film: 'الفيلم — يرسله البوت ملف فيديو عند الضغط', rating_buttons: 'أزرار التقييم بالوجوه — مع الرسالة نفسها' };
