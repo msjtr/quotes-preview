@@ -33199,9 +33199,9 @@ function cpgBar() {
   if (!b) {
     b = e('div', { id: 'cpv-bar', class: 'cpv-bar', role: 'region', 'aria-label': 'جلسة صفحة العميل', 'data-live-ok': '' }, [
       e('span', { class: 'cpv-av' }, String(CPV.name || '؟').slice(0, 1)),
-      e('span', { class: 'cpv-t' }, [e('b', {}, ['صفحة العميل: ', CPV.name]), e('small', { class: 'cpv-tm' }, '')]),
+      e('span', { class: 'cpv-t' }, [e('b', {}, [CPV.ret === 'cu-elig' ? 'طلب أهلية نيابةً عن: ' : 'صفحة العميل: ', CPV.name]), e('small', { class: 'cpv-tm' }, '')]), /* stf_437 */
       e('button', { type: 'button', class: 'cpv-btn', 'data-live-ok': '', onClick: function () { cpgActions(); } }, [frag(ui('gavel', 15)), e('span', {}, 'إجراءات الموظف')]),
-      e('button', { type: 'button', class: 'cpv-btn is-exit', 'data-live-ok': '', onClick: function () { cpgExit(); } }, [frag(ui('sign-out', 15)), e('span', {}, 'خروج')])]);
+      e('button', { type: 'button', class: 'cpv-btn is-exit', 'data-live-ok': '', onClick: function () { cpgExit(); } }, [frag(ui('sign-out', 15)), e('span', {}, CPV.ret === 'cu-elig' ? 'إلغاء والعودة' : 'خروج')])]);
     document.body.appendChild(b);
     const tick = function () { if (!CPV.on) return; const t = b.querySelector('.cpv-tm'); if (t) t.textContent = 'منذ ' + cpgDur(Date.now() - CPV.at) + ' · كل تصفح وإجراء يُوثَّق باسمك'; };
     tick(); setInterval(tick, 30000);
