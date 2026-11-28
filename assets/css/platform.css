@@ -9326,7 +9326,7 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
   .t2-file-t { flex: 1 1 calc(100% - 56px); }
   .t2-file-a { flex: 1 1 100%; align-items: stretch; }
   .t2-file-a > .t2-pb-actions { justify-content: flex-start; }
-  .t2 .t2-file-a .t2-pb-actions .t2-btn { flex: 1 1 0; min-width: 0; min-block-size: 40px; }
+  .t2 .t2-file-a .t2-pb-actions .t2-btn { flex: 1 1 auto; min-width: max-content; white-space: nowrap; min-block-size: 40px; } /* stf_439k: لا ينضغط الزر تحت نصه وأيقونته — يلتف للسطر التالي */
 }
 /* ═══ v916: «طلبات التحقق من الأهلية» — صفحة مستقلة (staff/next/) ═══ */
 .eg9{display:flex;flex-direction:column;gap:16px;min-width:0}

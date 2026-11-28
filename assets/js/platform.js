@@ -1716,6 +1716,9 @@ function review() {
     own.push(['بيانات مقدم الطلب', [['الاسم', prof('personal', 'name_ar') || ME.name], ['رقم الجوال', e('bdi', { dir: 'ltr' }, prof('contact', 'phone') || ME.phone)], ['البريد الإلكتروني', e('bdi', { dir: 'ltr' }, prof('contact', 'email') || ME.email)], ['العنوان', [A.region, A.city].filter(Boolean).join(' — ')], ['صفة طالب الخدمة', F.applicant_type === 'org' ? 'مؤسسة' : F.applicant_type ? 'فرد' : ''], F.company_name ? ['اسم المتجر أو الشركة', F.company_name] : null, F.site_url ? [qMode() === 'svc' ? 'رابط موقعك' : 'رابط متجرك', e('bdi', { dir: 'ltr' }, F.site_url)] : null, ['وقت التواصل المناسب', callTime()]]]); }
   return (S.tab === 'qreq' ? [] : fixed).map(function (b) {
     /* v584: في طلب الأهلية تُحدَّث المعلومات الوظيفية والمالية والمرفقات من الصفحة نفسها — تُحفظ في ملف العميل وتنعكس هنا */
+    if (S.tab === 'elig' && b[2] === 'my-docs' && LIVE.on && typeof egSlot === 'function') { /* stf_439k: المرفقات الفعلية من «مرفقاتي» (معاينة · استبدال · حذف) — كما كان السلوك الأساسي */
+      const R = (typeof LVJ !== 'undefined' && LVJ.rules) || [];
+      return DS.panel(b[0], null, !LVJ.ok ? [e('small', { class: 'cu-dr-hint' }, 'جارٍ تجهيز مرفقاتك…')] : R.length ? R.map(egSlot) : [e('small', { class: 'cu-dr-hint' }, F.work_type ? 'لا توجد مرفقات مطلوبة لحالتك الوظيفية.' : 'حدّد حالتك الوظيفية أولًا.')]); }
     if (S.tab === 'elig' && ['job-info', 'fin-info', 'my-docs'].indexOf(b[2]) >= 0) return DS.panel(b[0], null, [DS.fields(b[1].filter(Boolean))], DS.button('تعديل', { size: 'sm', ui: 'pencil-simple', onClick: function () { S.step = 1; S.miss = []; draw(); toTop(); } })); /* v1289 */
     if (S.tab === 'elig' && b[2] === 'profile' && window.__teraOb) return DS.panel(b[0], null, [DS.fields(b[1].filter(Boolean))]); /* stf_439 */
     return DS.panel(b[0], null, [DS.fields(b[1].filter(Boolean))], go2(b[2])); })
