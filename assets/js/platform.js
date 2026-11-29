@@ -32144,40 +32144,6 @@ function shxDnRow(grp, i, n, move, kids, ro, cls) {
   }
   return row;
 }
-/* v1374: «كل المستندات» — قائمة واحدة تجمع بنود المستندات الثلاثة، ولكل بند «يظهر في» (عرض السعر · الفاتورة · العقد)، والتعديل يطبَّق حيث يظهر */
-function shxListsAll(kind, paint, ro) {
-  const SH = EQS.SH, LL = SH.L[kind] || (SH.L[kind] = {}), W = EQS_LW[kind];
-  EQS_K.forEach(function (k) { if (!Array.isArray(LL[k])) LL[k] = []; });
-  const norm = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); };
-  const U = [], at = {};
-  EQS_K.forEach(function (k) { let prev = -1; LL[k].forEach(function (x) { const t = norm(x.t); if (at[t] == null) { const pos = prev + 1; U.splice(pos, 0, { t: x.t, n: t, on: {} }); Object.keys(at).forEach(function (z) { if (at[z] >= pos) at[z]++; }); at[t] = pos; } U[at[t]].on[k] = true; prev = at[t]; }); });
-  const ch = function () { eqsCompile(); paint(); eqsRefresh(); };
-  const idxIn = function (k, n) { const L = LL[k]; for (let i = 0; i < L.length; i++) if (norm(L[i].t) === n) return i; return -1; };
-  const putAt = function (k, ui, t) { const L = LL[k]; for (let j = ui + 1; j < U.length; j++) { const p = idxIn(k, U[j].n); if (p >= 0) { L.splice(p, 0, { t: t }); return; } } L.push({ t: t }); };
-  const RP = EQS.rp && EQS.rp.kind === kind && EQS.rp.k === 'all' && U[EQS.rp.i] ? EQS.rp.i : null;
-  const back = function (u) { EQS_K.forEach(function (k) { const p = idxIn(k, u.n); if (p >= 0) LL[k].splice(p, 1); }); if (u.n && !eqsLibHas(kind, u.n)) eqsLibAdd(kind, u.n); EQS.rp = null; ch(); };
-  const move = function (a, b) { const t = U.splice(a, 1)[0]; U.splice(b, 0, t); const ord = {}; U.forEach(function (u, i) { ord[u.n] = i; }); EQS_K.forEach(function (k) { LL[k].sort(function (x, y) { return (ord[norm(x.t)] || 0) - (ord[norm(y.t)] || 0); }); }); EQS.rp = null; ch(); };
-  const rows = U.map(function (u, i) {
-    const ta = e('textarea', { class: 't2-input shx-ta', rows: '1', 'aria-label': W.one + ' ' + (i + 1), disabled: ro ? true : null, placeholder: 'اكتب ' + W.one + '…' }); ta.value = u.t || '';
-    const fitH = function () { ta.style.height = 'auto'; ta.style.height = Math.min(240, Math.max(40, ta.scrollHeight + 2)) + 'px'; };
-    ta.addEventListener('input', function () { const v = ta.value.replace(/\n/g, ' '); EQS_K.forEach(function (k) { const p = idxIn(k, u.n); if (p >= 0) LL[k][p].t = v; }); u.n = norm(v); u.t = v; fitH(); eqsCompile(); eqsRefresh(); }); setTimeout(fitH, 0);
-    const docs = e('div', { class: 'shx-dk', role: 'group', 'aria-label': 'يظهر في' }, [e('span', {}, 'يظهر في')].concat(EQS_K.map(function (k) { const on = !!u.on[k];
-      return e('button', { type: 'button', class: 'shx-dk-b' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', title: (on ? 'إخفاء من ' : 'إظهار في ') + EQ_DOC_NAME[k],
-        onClick: function () { if (on) { const p = idxIn(k, u.n); if (p >= 0) LL[k].splice(p, 1); } else putAt(k, i, u.t); ch(); } }, [e('i', { 'aria-hidden': 'true' }, on ? '✓' : ''), EQ_DOC_NAME[k]]); })));
-    const on = RP === i, cnt = EQS_K.filter(function (k) { return u.on[k]; }).length;
-    return shxDnRow('lsa-' + kind, i, U.length, move, [ta, docs, ro ? null : e('div', { class: 'shx-dr-a' }, [
-      shxBtn('arrows-left-right', on ? 'إلغاء' : 'استبدال', function () { EQS.rp = on ? null : { kind: kind, k: 'all', i: i }; paint(); }, { cls: on ? 'is-on' : '', aria: 'استبدال ' + W.one + ' ' + (i + 1) }),
-      shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(u); }, { aria: 'إرجاع ' + W.one + ' ' + (i + 1) + ' إلى القوائم' })])], ro, (on ? ' is-repl' : '') + (cnt ? '' : ' is-off'));
-  });
-  const add = function () { EQS_K.forEach(function (k) { LL[k].push({ t: '' }); }); ch(); setTimeout(function () { const t = document.querySelectorAll('.shx-pane.is-doc .shx-ta'); if (t.length) t[t.length - 1].focus(); }, 40); };
-  const paneDoc = e('section', { class: 'shx-pane is-doc', 'aria-label': W.many + ' في كل المستندات' }, [
-    e('header', { class: 'shx-pane-h' }, [e('b', {}, W.many + ' — كل المستندات'), e('small', {}, fmtNum(U.length) + ' — حدّد لكل ' + W.one + ' أين يظهر، واسحب للترتيب')]),
-    U.length ? e('div', { class: 'shx-dl' }, rows) : e('p', { class: 'shx-empty' }, 'لا ' + W.one + ' بعد — أضف من القوائم أو اكتب.'),
-    ro ? null : e('div', { class: 'shx-pane-f' }, [shxBtn('plus', 'كتابة ' + W.one + ' جديد (للمستندات الثلاثة)', add)])]);
-  const inAny = {}; U.forEach(function (u, i) { inAny[u.n] = i; });
-  return e('div', { class: 'shx-panes' }, [paneDoc, shxLibPane(kind, 'all', paint, ro, function (t) { return inAny[norm(t)]; }, RP,
-    function (t) { if (RP != null) { const u = U[RP]; EQS_K.forEach(function (k) { const p = idxIn(k, u.n); if (p >= 0) LL[k][p].t = t; }); if (u.n && !eqsLibHas(kind, u.n)) eqsLibAdd(kind, u.n); EQS.rp = null; } else EQS_K.forEach(function (k) { LL[k].push({ t: t }); }); ch(); }, 'كل المستندات')]);
-}
 /* v1374: معاينة الرابط في «القوالب المشتركة» — إطار لكل مستند (يمكن عرض الثلاثة معًا) */
 const EQS_LPX = {};
 function eqsLpxBind() {
@@ -32209,57 +32175,80 @@ function eqsLinkX(k, o) {
   setTimeout(function () { eqsLpxLay(P); }, 0); setTimeout(function () { eqsLpxPush(P); }, 60);
   return e('div', { class: 'shx-lk-o' }, wrap);
 }
-/* v1372: لوحتان لكل قائمة — «في المستند» (بنوده بالترتيب: تحرير · سحب · استبدال · إرجاع للقائمة) و«القوائم» (مجموعات + بحث: أضف · ضعه مكانه · في المستند ✓) */
+/* v1375: قوائم القسم — لمستند واحد أو لكل المستندات. «في المستند» تُعرض حسب القائمة التي جاء منها كل بند (افتراضيًا) أو بترتيب المستند (للسحب)،
+ * ولوحة «القوائم»: «أضف» لما ليس في المستند و«إرجاع للقائمة» لما فيه — بلا «استبدال». */
+function eqsSrcMap(kind) { const M = {}; eqsTxLib(kind).forEach(function (g) { g.items.forEach(function (it) { const n = String(it.t).replace(/\s+/g, ' ').trim(); if (M[n] == null || M[n] === 'خياراتك المضافة') M[n] = g.g; }); }); return M; }
+function shxListsAll(kind, paint, ro) { return shxLists(kind, 'all', paint, ro); }
 function shxLists(kind, k, paint, ro) {
-  if (k === 'all') return shxListsAll(kind, paint, ro);
-  const SH = EQS.SH, LL = SH.L[kind] || (SH.L[kind] = {}), L = LL[k] || (LL[k] = []), nm = EQ_DOC_NAME[k], W = EQS_LW[kind];
+  const SH = EQS.SH, LL = SH.L[kind] || (SH.L[kind] = {}), W = EQS_LW[kind], ALL = k === 'all', KS = ALL ? EQS_K : [k], nm = ALL ? 'كل المستندات' : EQ_DOC_NAME[k];
+  EQS_K.forEach(function (x) { if (!Array.isArray(LL[x])) LL[x] = []; });
+  const norm = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); }, SRC = eqsSrcMap(kind);
   const ch = function () { eqsCompile(); paint(); eqsRefresh(); };
-  const norm = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); }, inDoc = {}; L.forEach(function (x, i) { inDoc[norm(x.t)] = i; });
-  const RP = EQS.rp && EQS.rp.kind === kind && EQS.rp.k === k && L[EQS.rp.i] ? EQS.rp.i : null;
-  const back = function (i) { const t = norm(L[i] && L[i].t); L.splice(i, 1); if (t && !eqsLibHas(kind, t)) eqsLibAdd(kind, t); if (EQS.rp && EQS.rp.i === i) EQS.rp = null; ch(); };
-  const move = function (a, b) { const t = L.splice(a, 1)[0]; L.splice(b, 0, t); EQS.rp = null; ch(); };
-  /* اللوحة الأولى: ما في المستند */
-  const rows = L.map(function (x, i) {
-    const ta = e('textarea', { class: 't2-input shx-ta', rows: '1', 'aria-label': W.one + ' ' + (i + 1) + ' في ' + nm, disabled: ro ? true : null, placeholder: 'اكتب ' + W.one + '…' }); ta.value = x.t || '';
+  /* البنود: لمستند واحد قائمته؛ ولكل المستندات اتحادها بترتيب أول ظهور، ولكل بند أين يظهر */
+  const U = [], at = {};
+  KS.forEach(function (d) { let prev = -1; LL[d].forEach(function (x) { const n = norm(x.t);
+    if (at[n] == null || !ALL) { const pos = ALL ? prev + 1 : U.length; U.splice(pos, 0, { t: x.t, n: n, on: {}, src: x.src || '' }); Object.keys(at).forEach(function (z) { if (at[z] >= pos) at[z]++; }); at[n] = pos; }
+    U[at[n]].on[d] = true; if (!U[at[n]].src && x.src) U[at[n]].src = x.src; prev = at[n]; }); });
+  U.forEach(function (u) { u.g = u.src || SRC[u.n] || (u.n ? 'كتبتها أنت' : 'سطر جديد'); });
+  const idxIn = function (d, n) { const L = LL[d]; for (let i = 0; i < L.length; i++) if (norm(L[i].t) === n) return i; return -1; };
+  const putAt = function (d, ui, t, src) { const L = LL[d]; for (let j = ui + 1; j < U.length; j++) { const p = idxIn(d, U[j].n); if (p >= 0) { L.splice(p, 0, { t: t, src: src }); return; } } L.push({ t: t, src: src }); };
+  const back = function (n) { KS.forEach(function (d) { const p = idxIn(d, n); if (p >= 0) LL[d].splice(p, 1); }); if (n && !eqsLibHas(kind, n)) eqsLibAdd(kind, n); ch(); };
+  const move = function (a, b) { const t = U.splice(a, 1)[0]; U.splice(b, 0, t); const ord = {}; U.forEach(function (u, i) { ord[u.n] = i; }); KS.forEach(function (d) { LL[d].sort(function (x, y) { return (ord[norm(x.t)] || 0) - (ord[norm(y.t)] || 0); }); }); ch(); };
+  const view = (EQS.lv && EQS.lv[kind]) || 'grp';
+  const row = function (u, i, drag) {
+    const ta = e('textarea', { class: 't2-input shx-ta', rows: '1', 'aria-label': W.one + ' ' + (i + 1), disabled: ro ? true : null, placeholder: 'اكتب ' + W.one + '…' }); ta.value = u.t || '';
     const fitH = function () { ta.style.height = 'auto'; ta.style.height = Math.min(240, Math.max(40, ta.scrollHeight + 2)) + 'px'; };
-    ta.addEventListener('input', function () { x.t = ta.value.replace(/\n/g, ' '); fitH(); eqsCompile(); eqsRefresh(); }); setTimeout(fitH, 0);
-    const on = RP === i;
-    return shxDnRow('ls-' + kind, i, L.length, move, [ta, ro ? null : e('div', { class: 'shx-dr-a' }, [
-      shxBtn('arrows-left-right', on ? 'إلغاء' : 'استبدال', function () { EQS.rp = on ? null : { kind: kind, k: k, i: i }; paint(); }, { cls: on ? 'is-on' : '', aria: (on ? 'إلغاء استبدال ' : 'استبدال ') + W.one + ' ' + (i + 1) + ' من القوائم' }),
-      shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(i); }, { aria: 'إرجاع ' + W.one + ' ' + (i + 1) + ' إلى القوائم' })])], ro, on ? ' is-repl' : '');
-  });
-  const add = function () { L.push({ t: '' }); ch(); setTimeout(function () { const t = document.querySelectorAll('.shx-pane.is-doc .shx-ta'); if (t.length) t[t.length - 1].focus(); }, 40); };
+    ta.addEventListener('input', function () { const v = ta.value.replace(/\n/g, ' '); KS.forEach(function (d) { const p = idxIn(d, u.n); if (p >= 0) LL[d][p].t = v; }); u.n = norm(v); u.t = v; fitH(); eqsCompile(); eqsRefresh(); }); setTimeout(fitH, 0);
+    const docs = ALL ? e('div', { class: 'shx-dk', role: 'group', 'aria-label': 'يظهر في' }, [e('span', {}, 'يظهر في')].concat(EQS_K.map(function (d) { const on = !!u.on[d];
+      return e('button', { type: 'button', class: 'shx-dk-b' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', title: (on ? 'إخفاء من ' : 'إظهار في ') + EQ_DOC_NAME[d],
+        onClick: function () { if (on) { const p = idxIn(d, u.n); if (p >= 0) LL[d].splice(p, 1); } else putAt(d, i, u.t, u.src); ch(); } }, [e('i', { 'aria-hidden': 'true' }, on ? '✓' : ''), EQ_DOC_NAME[d]]); }))) : null;
+    const kids = [ta, e('div', { class: 'shx-dr-f' }, [docs, view === 'ord' ? e('span', { class: 'shx-src' }, u.g) : null, ro ? null : shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(u.n); }, { cls: 'shx-back', aria: 'إرجاع ' + W.one + ' ' + (i + 1) + ' إلى القوائم' })])];
+    const cnt = EQS_K.filter(function (d) { return u.on[d]; }).length, cls = ALL && !cnt ? ' is-off' : '';
+    return drag ? shxDnRow('ls-' + kind + k, i, U.length, move, kids, ro, cls) : e('div', { class: 'shx-dr is-flat' + cls }, [e('span', { class: 'shx-n', title: 'ترتيبه في المستند' }, fmtNum(i + 1)), e('div', { class: 'shx-dr-m' }, kids)]);
+  };
+  let body;
+  if (!U.length) body = e('p', { class: 'shx-empty' }, 'لا ' + W.one + ' في ' + nm + ' — أضف من القوائم أو اكتب.');
+  else if (view === 'ord') body = e('div', { class: 'shx-dl' }, U.map(function (u, i) { return row(u, i, true); }));
+  else { const G = [], gi = {}; U.forEach(function (u, i) { if (gi[u.g] == null) { gi[u.g] = G.length; G.push({ g: u.g, r: [] }); } G[gi[u.g]].r.push(row(u, i, false)); });
+    body = e('div', { class: 'shx-dl is-grp' }, G.map(function (x) { return e('div', { class: 'shx-dg' }, [e('div', { class: 'shx-dg-h' }, [e('b', {}, x.g), e('small', {}, fmtNum(x.r.length))])].concat(x.r)); })); }
+  const vseg = e('div', { class: 'shx-seg is-sm', role: 'tablist', 'aria-label': 'طريقة العرض' }, [['grp', 'حسب القائمة'], ['ord', 'ترتيب المستند']].map(function (v) { const on = view === v[0];
+    return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: on ? 'is-on' : '', 'data-live-ok': '', onClick: function () { EQS.lv = EQS.lv || {}; EQS.lv[kind] = v[0]; paint(); } }, v[1]); }));
+  const add = function () { KS.forEach(function (d) { LL[d].push({ t: '' }); }); EQS.lv = EQS.lv || {}; EQS.lv[kind] = 'ord'; ch(); setTimeout(function () { const t = document.querySelectorAll('.shx-pane.is-doc .shx-ta'); if (t.length) t[t.length - 1].focus(); }, 40); };
   const paneDoc = e('section', { class: 'shx-pane is-doc', 'aria-label': W.many + ' في ' + nm }, [
-    e('header', { class: 'shx-pane-h' }, [e('b', {}, W.many + ' في ' + nm), e('small', {}, fmtNum(L.length) + (L.length ? ' — اسحب للترتيب' : ''))]),
-    L.length ? e('div', { class: 'shx-dl' }, rows) : e('p', { class: 'shx-empty' }, 'لا ' + W.one + ' في ' + nm + ' — أضف من القوائم أو اكتب.'),
-    ro ? null : e('div', { class: 'shx-pane-f' }, [shxBtn('plus', 'كتابة ' + W.one + ' جديد', add)])]);
-  return e('div', { class: 'shx-panes' }, [paneDoc, shxLibPane(kind, k, paint, ro, function (t) { return inDoc[norm(t)]; }, RP,
-    function (t) { if (RP != null) { const old = norm(L[RP].t); L[RP].t = t; if (old && !eqsLibHas(kind, old)) eqsLibAdd(kind, old); EQS.rp = null; } else L.push({ t: t }); ch(); }, nm)]);
+    e('header', { class: 'shx-pane-h' }, [e('div', {}, [e('b', {}, W.many + ' في ' + nm), e('small', {}, ' · ' + fmtNum(U.length))]), vseg]),
+    view === 'ord' && U.length > 1 && !ro ? e('p', { class: 'shx-hint2' }, 'اسحب الصف أو استخدم الأسهم لترتيبه في المستند') : null,
+    body, ro ? null : e('div', { class: 'shx-pane-f' }, [shxBtn('plus', 'كتابة ' + W.one + ' جديد' + (ALL ? ' (للمستندات الثلاثة)' : ''), add)])]);
+  const pos = {}; U.forEach(function (u, i) { pos[u.n] = i; });
+  return e('div', { class: 'shx-panes' }, [paneDoc, shxLibPane(kind, k, paint, ro, function (t) { return pos[norm(t)]; },
+    function (t, g) { KS.forEach(function (d) { LL[d].push({ t: t, src: g }); }); ch(); }, back, nm)]);
 }
-/* v1374: لوحة القوائم (مشتركة بين مستند واحد وكل المستندات) — شرائح لكل قائمة، «الكل» بعناوين المجموعات، بحث، أضف/ضعه مكانه */
-function shxLibPane(kind, k, paint, ro, posOf, RP, put, nm) {
-  const W = EQS_LW[kind], G = eqsTxLib(kind), q = String((EQS.lq && EQS.lq[kind]) || '').trim(), gSel = (EQS.lg && EQS.lg[kind]) || (G[0] ? G[0].g : '');
+/* لوحة القوائم: شرائح لكل قائمة («الكل» بعناوين المجموعات) وبحث — «أضف» أو «إرجاع للقائمة» */
+function shxLibPane(kind, k, paint, ro, posOf, put, back, nm) {
+  const G = eqsTxLib(kind), q = String((EQS.lq && EQS.lq[kind]) || '').trim(), gSel = (EQS.lg && EQS.lg[kind]) || (G[0] ? G[0].g : '');
+  const norm = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); };
   const shown = q ? G.map(function (g) { return { g: g.g, items: g.items.filter(function (it) { return eghHas(it.t + ' ' + (it.sub || '') + ' ' + g.g, q); }) }; }).filter(function (g) { return g.items.length; })
     : G.filter(function (g) { return gSel === '*' || g.g === gSel; });
-  const chips = e('div', { class: 'shx-chips', role: 'tablist', 'aria-label': 'القوائم' }, [['*', 'الكل', G.reduce(function (a, g) { return a + g.items.length; }, 0)]].concat(G.map(function (g) { return [g.g, g.g, g.items.length]; })).map(function (c) {
+  const used = function (g) { return g.items.filter(function (it) { return posOf(it.t) != null; }).length; };
+  const chips = e('div', { class: 'shx-chips', role: 'tablist', 'aria-label': 'القوائم' }, [['*', 'الكل', G.reduce(function (a, g) { return a + g.items.length; }, 0), 0]].concat(G.map(function (g) { return [g.g, g.g, g.items.length, used(g)]; })).map(function (c) {
     const sel = !q && gSel === c[0];
-    return e('button', { type: 'button', role: 'tab', 'aria-selected': sel ? 'true' : 'false', class: 'shx-chip' + (sel ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { EQS.lg = EQS.lg || {}; EQS.lg[kind] = c[0]; if (EQS.lq) EQS.lq[kind] = ''; paint(); } }, [e('span', {}, c[1]), e('small', {}, fmtNum(c[2]))]); }));
+    return e('button', { type: 'button', role: 'tab', 'aria-selected': sel ? 'true' : 'false', class: 'shx-chip' + (sel ? ' is-on' : '') + (c[3] ? ' has-used' : ''), title: c[3] ? 'مستخدم منها ' + c[3] : '', 'data-live-ok': '', onClick: function () { EQS.lg = EQS.lg || {}; EQS.lg[kind] = c[0]; if (EQS.lq) EQS.lq[kind] = ''; paint(); } },
+      [e('span', {}, c[1]), e('small', {}, c[3] ? fmtNum(c[3]) + '/' + fmtNum(c[2]) : fmtNum(c[2]))]); }));
   const qi = e('input', { class: 't2-input', type: 'search', id: 'shx-lq-' + kind, placeholder: 'ابحث في كل القوائم', 'aria-label': 'ابحث في القوائم', value: q, onInput: function (ev) { EQS.lq = EQS.lq || {}; EQS.lq[kind] = ev.target.value; paint(); eghRefocus('shx-lq-' + kind); } });
   const items = [];
   shown.forEach(function (g) {
-    if (q || gSel === '*') items.push(e('div', { class: 'shx-lib-g' }, [e('b', {}, g.g), e('small', {}, fmtNum(g.items.length))]));
+    if (q || gSel === '*') items.push(e('div', { class: 'shx-lib-g' }, [e('b', {}, g.g), e('small', {}, (used(g) ? 'مستخدم ' + fmtNum(used(g)) + ' من ' : '') + fmtNum(g.items.length))]));
     g.items.forEach(function (it) {
       const at = posOf(it.t), has = at != null, own = g.g === 'خياراتك المضافة';
-      let act = null;
-      if (has) act = e('span', { class: 'shx-tag is-in' }, ['في ' + (k === 'all' ? 'المستندات' : nm) + ' · ', fmtNum(at + 1)]);
-      else if (!ro) act = RP != null ? shxBtn('arrows-left-right', 'ضعه مكان ' + fmtNum(RP + 1), function () { put(it.t); }, { cls: 'is-pri' }) : shxBtn('plus', 'أضف', function () { put(it.t); }, { cls: 'is-pri', aria: 'أضف إلى ' + nm });
-      items.push(e('div', { class: 'shx-lib-i' + (has ? ' is-in' : '') }, [e('div', { class: 'shx-lib-m' }, [it.sub ? e('b', {}, it.sub) : null, e('p', {}, it.t)]), e('div', { class: 'shx-lib-a' }, [act, own && !ro && !has ? shxBtn('trash', 'حذف من خياراتك', function () { eqsLibDel(kind, it.t); paint(); }, { icOnly: true, cls: 'is-del', aria: 'حذف من خياراتك' }) : null])]));
+      const act = ro ? (has ? e('span', { class: 'shx-tag is-in' }, 'في ' + nm) : null)
+        : has ? shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(norm(it.t)); }, { cls: 'shx-back', aria: 'إرجاع من ' + nm })
+        : shxBtn('plus', 'أضف', function () { put(it.t, g.g); }, { cls: 'is-pri', aria: 'أضف إلى ' + nm });
+      items.push(e('div', { class: 'shx-lib-i' + (has ? ' is-in' : '') }, [e('div', { class: 'shx-lib-m' }, [has ? e('em', { class: 'shx-in' }, 'في ' + nm + ' · ' + fmtNum(at + 1)) : null, it.sub ? e('b', {}, it.sub) : null, e('p', {}, it.t)]),
+        e('div', { class: 'shx-lib-a' }, [act, own && !ro && !has ? shxBtn('trash', 'حذف من خياراتك', function () { eqsLibDel(kind, it.t); paint(); }, { icOnly: true, cls: 'is-del', aria: 'حذف من خياراتك' }) : null])]));
     });
   });
   if (!EQS.txLd) eqsTxLoad(paint);
   return e('section', { class: 'shx-pane is-lib', 'aria-label': 'القوائم' }, [
-    e('header', { class: 'shx-pane-h' }, [e('b', {}, 'القوائم'), e('small', {}, k === 'all' ? '«أضف» يضيف إلى المستندات الثلاثة' : 'اختر قائمة أو ابحث')]),
-    RP != null ? e('div', { class: 'shx-repl' }, [frag(ui('arrows-left-right', 16)), e('span', {}, 'اختر ما يحلّ محلّ ' + W.one + ' ' + fmtNum(RP + 1) + ' — ويرجع الحالي إلى القوائم'), shxBtn('x', 'إلغاء', function () { EQS.rp = null; paint(); })]) : null,
+    e('header', { class: 'shx-pane-h' }, [e('b', {}, 'القوائم'), e('small', {}, k === 'all' ? '«أضف» للمستندات الثلاثة' : 'اختر قائمة أو ابحث')]),
     chips, e('div', { class: 'shx-lib-q' }, [qi]),
     e('div', { class: 'shx-lib-l' }, items.length ? items : [e('p', { class: 'shx-empty' }, q ? 'لا نتائج.' : 'القائمة فارغة.')])]);
 }

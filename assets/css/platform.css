@@ -11288,3 +11288,20 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eqs-lkset .eqs-pvone{align-items:center;width:100%}
 .eqs-lkset .eqs-pvone>figcaption{align-self:center}
 .shx-docbar .shx-seg button{min-width:92px}
+/* v1375: البنود حسب قائمتها، و«إرجاع للقائمة» في اللوحتين (بلا استبدال) */
+.shx-pane-h .shx-seg.is-sm button{min-height:30px;padding:4px 10px;font-size:12px}
+.shx-pane.is-doc .shx-pane-h{align-items:center}
+.shx-dl.is-grp{gap:10px}
+.shx-dg{display:flex;flex-direction:column;gap:6px;border:1px solid #E3E8F0;border-radius:12px;padding:8px;background:#FBFCFE}
+.shx-dg-h{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 4px;border-bottom:1px dashed #E3E8F0}
+.shx-dg-h b{font-size:13px;color:#0B2552}.shx-dg-h small{font-size:11.5px;color:#6B7890;font-weight:700}
+.shx-dr.is-flat{grid-template-columns:26px minmax(0,1fr)}
+.shx-dr-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%}
+.shx-dr-f .shx-back{margin-inline-start:auto}
+.shx-src{font-size:11.5px;font-weight:700;color:#5A6782;background:#EEF2F7;border-radius:999px;padding:2px 9px}
+.shx-btn.shx-back{color:#7A5200;border-color:#EFD9A6;background:#FFFBF0;min-height:30px;padding:3px 10px;font-size:12px}
+.shx-btn.shx-back:hover{background:#FFF4DC;border-color:#E9C46A}
+.shx-in{font-style:normal;font-size:11px;font-weight:800;color:#0B6E6E;background:#DFF3F1;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.shx-hint2{margin:8px 12px 0;font-size:12px;color:#5A6782}
+.shx-chip.has-used:not(.is-on){border-color:#9FD2CF;background:#F1FAFA}
+.shx-chip.has-used small{color:#0B6E6E}
