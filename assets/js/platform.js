@@ -35952,8 +35952,8 @@ function rmnGrace(L) {
   const AK = all.filter(kindOk), cnt = function (k) { return AK.filter(FL[k]).length; }, amtOf = function (k) { return AK.filter(FL[k]).reduce(function (t, x) { return t + (Number(x.amt) || 0); }, 0); };
   const pick = function (k) { return function () { G.f = G.f === k ? 'all' : k; if (G.pg) G.pg.p = 0; RM.ask = ''; rmnPaint(); }; };
   const kpis = VIEW === 'fin' ? null : rmxKpis([
-    { t: 'سارية', n: cnt('active'), s: 'المبلغ ' + rmnSar(amtOf('active')), ic: 'hourglass-medium', c: 'saffron', on: G.f === 'active', go: pick('active') },
-    { t: 'تستحق خلال 7 أيام', n: cnt('soon'), s: 'المبلغ ' + rmnSar(amtOf('soon')), ic: 'timer', c: 'red', tone: cnt('soon') ? 'warn' : '', on: G.f === 'soon', go: pick('soon') },
+    { t: 'سارية', n: cnt('active'), s: 'المبلغ شامل الرسوم ' + rmnSar(amtOf('active')), ic: 'hourglass-medium', c: 'saffron', on: G.f === 'active', go: pick('active') },
+    { t: 'تستحق خلال 7 أيام', n: cnt('soon'), s: 'المبلغ شامل الرسوم ' + rmnSar(amtOf('soon')), ic: 'timer', c: 'red', tone: cnt('soon') ? 'warn' : '', on: G.f === 'soon', go: pick('soon') },
     { t: 'بانتظار العميل', n: cnt('open'), s: 'روابط لم يوقّعها', ic: 'paper-plane-tilt', c: 'blue', on: G.f === 'open', go: pick('open') },
     { t: 'لم يلتزم', n: cnt('broken'), s: 'انتهى موعده بلا سداد', ic: 'warning', c: 'red', tone: cnt('broken') ? 'danger' : '', on: G.f === 'broken', go: pick('broken') },
     { t: 'المسودات', n: ND, s: 'محفوظة بلا إرسال', ic: 'floppy-disk', c: 'blue', on: G.f === 'drafts', go: pick('drafts') },
@@ -36271,7 +36271,7 @@ function rgrFin(G, q) {
       e('label', { class: 'rgr-tl' }, [e('small', {}, 'النوع'), DS.select({ value: F.kind, options: [['all', 'مجانية وبرسوم'], ['fee', 'برسوم'], ['free', 'مجانية']], onChange: function (v) { F.kind = v; if (G.pgf) G.pgf.p = 0; rmnPaint(); } })]),
       e('span', { class: 'rmn-grow' }), DS.button('تصدير Excel', { size: 'sm', ui: 'download-simple', disabled: !R.length, onClick: exp }), DS.button('تحديث', { size: 'sm', ui: 'arrow-clockwise', onClick: function () { G.fin = undefined; rmnPaint(); } })]),
     e('div', { class: 'rgf-ks' }, [
-      kpi('hourglass-medium', 'navy', 'المؤجل الآن', rmnSar(sum(LIVE, function (r) { return r.principal; })), rgrMh(LIVE.length) + ' سارية · ' + rmnSar(sum(SOON, function (r) { return r.principal; })) + ' تستحق خلال 7 أيام'),
+      kpi('hourglass-medium', 'navy', 'المؤجل الآن (بدون الرسوم)', rmnSar(sum(LIVE, function (r) { return r.principal; })), rgrMh(LIVE.length) + ' سارية · ' + rmnSar(sum(SOON, function (r) { return r.principal; })) + ' تستحق خلال 7 أيام'),
       kpi('receipt', 'brand', 'رسوم المهلات', rmnSar(sum(FEE, function (r) { return r.tot; })), 'قبل الضريبة ' + rmnSar(sum(FEE, function (r) { return r.x.fee; })) + ' · الضريبة ' + rmnSar(sum(FEE, function (r) { return r.x.vat; }))),
       kpi('check-circle', 'ok', 'المحصّل من الرسوم', rmnSar(sum(FEE, function (r) { return r.got; })), 'كاملة مع دفعة ' + rmnSar(sum(FEE.filter(function (r) { return r.full; }), function (r) { return r.got; })) + ' · مقسّمة ' + rmnSar(sum(FEE.filter(function (r) { return r.split; }), function (r) { return r.got; }))),
       kpi('coins', 'danger', 'المتبقي من الرسوم', rmnSar(sum(FEE, function (r) { return r.rest; })), rgrMh(FEE.filter(function (r) { return r.rest > 0; }).length) + ' لم تُحصّل رسومها كاملة')]),
