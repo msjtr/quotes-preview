@@ -11269,3 +11269,22 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 @media (max-width:640px){.shx-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* v1373: لوحة القوائم تبقى ظاهرة أثناء التمرير في قائمة طويلة */
 @media (min-width:981px){.shx-pane.is-lib{position:sticky;top:88px;max-height:calc(100vh - 110px)}.shx-pane.is-lib .shx-lib-l{max-height:calc(100vh - 330px)}}
+/* v1374: «كل المستندات» — «يظهر في» لكل بند، والمعاينة للثلاثة معًا */
+.shx-pane.is-lib .shx-lib-l>*{flex-shrink:0}
+.shx-lib-g{min-height:30px;align-items:center}
+.shx-dk{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.shx-dk>span{font-size:12px;color:#5A6782;margin-inline-end:2px}
+.shx-dk-b{display:inline-flex;align-items:center;gap:5px;border:1px solid #DFE4EE;background:#fff;color:#3E4B66;border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:28px}
+.shx-dk-b i{width:15px;height:15px;border:1.5px solid #AEB9CC;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;line-height:1;color:#fff}
+.shx-dk-b.is-on{border-color:#9FD2CF;background:#F1FAFA;color:#0B6E6E}
+.shx-dk-b.is-on i{background:#0B7A80;border-color:#0B7A80}
+.shx-dk-b:disabled{opacity:.6;cursor:default}
+.shx-secbar .shx-dk{margin-inline-start:auto}
+.shx-dr.is-off .shx-ta{opacity:.5}
+.eqs-pvset.is-3,.eqs-lkset.is-3{display:flex;flex-direction:column;gap:16px}
+.eqs-lkset{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+.eqs-pvone{margin:0;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.eqs-pvone>figcaption{align-self:flex-start;font-size:13px;font-weight:800;color:#0B2552;background:#fff;border:1px solid #DFE4EE;border-radius:999px;padding:4px 12px}
+.eqs-lkset .eqs-pvone{align-items:center;width:100%}
+.eqs-lkset .eqs-pvone>figcaption{align-self:center}
+.shx-docbar .shx-seg button{min-width:92px}
