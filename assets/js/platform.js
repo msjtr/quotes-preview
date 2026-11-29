@@ -31647,7 +31647,7 @@ const eqsDirty = function () { return (EQS.T && JSON.stringify(EQS.T) !== EQS.ba
 function eqsPre(k) { return k === 'quote' ? 'q' : k === 'purchase' ? 'p' : 'c'; }
 /* أقسام المستند بترتيبه: الترويسة · أقسام EQ_EL بترتيبها المحفوظ · الأقسام المضافة · التذييل */
 function eqsSecs(k, T) {
-  const d = T.doc, EL = egElOrd(EQ_EL[k] || [], d), out = [{ id: 'hdr', t: 'الترويسة وأرقام المستند', ic: EQS_IC.hdr, fixed: 1 }];
+  const d = T.doc, EL = egElOrd(EQ_EL[k] || [], d), out = [{ id: 'hdr', t: 'الترويسة', ic: EQS_IC.hdr, fixed: 1 }, { id: 'meta', t: 'رقم المستند وتاريخه', ic: 'calendar', fixed: 1 }]; /* v1339: لكل جزء تبويبه */
   EL.forEach(function (g) { if (!g.c) return; const sk = egSk(g); out.push({ id: g.c, g: g, t: d.labels[g.c] || g.g, def: g.g, ic: EQS_IC[sk] || 'note-pencil', off: d.hide.indexOf(g.c) >= 0 }); });
   (d.adds || []).forEach(function (a, i) { if (a && a.at === 'sec') out.push({ id: 'add:' + i, add: i, t: a.t || 'قسم مضاف', ic: EQS_IC.sec }); });
   out.push({ id: 'foot', t: 'التذييل', ic: EQS_IC.foot, fixed: 1 });
@@ -31666,7 +31666,7 @@ function eqsPreview(k, T, SH, focus) {
     if (focus) {
       const d = T.doc, lbOf = function (c, def) { return (d.labels && d.labels[c]) || def; };
       let hit = [];
-      if (focus === 'hdr') hit = [].slice.call(host.querySelectorAll('.d3-top, .d3-meta')).slice(0, 2);
+      if (focus === 'hdr') hit = [].slice.call(host.querySelectorAll('.d3-top')).slice(0, 1); else if (focus === 'meta') hit = [].slice.call(host.querySelectorAll('.d3-meta')).slice(0, 1);
       else if (focus === 'foot') hit = [].slice.call(host.querySelectorAll('.d3-foot'));
       else {
         const g = (EQ_EL[k] || []).filter(function (x) { return x.c === focus; })[0], ad = /^add:(\d+)$/.exec(focus), want = ad ? String(((d.adds || [])[+ad[1]] || {}).t || '') : g ? lbOf(g.c, g.g) : '';
@@ -31702,16 +31702,16 @@ function eqsSecBody(k, S, paint, ro) {
   const tog = function (id) { return function () { const i = H.indexOf(id); if (i >= 0) H.splice(i, 1); else H.push(id); paint(); eqsRefresh(); }; };
   const lbl = function (id, def, name, desc, noSw) { return eqsRow(name, desc, eqsIn(d.labels[id] || '', 'الاسم الظاهر لـ ' + name, function (v) { if (String(v).trim()) d.labels[id] = v; else delete d.labels[id]; }, { ph: def, ro: ro }), noSw ? null : eqsSw(!hid(id), name, tog(id), ro)); };
   const out = [];
-  if (S.id === 'hdr') {
-    const hk = (EQ_EL[k] || [])[0] || { k: [] }, kv = {}; hk.k.forEach(function (x) { kv[x[0]] = x; });
-    out.push(e('h3', { class: 'eqs-sub' }, 'العنوان والجهة'));
+  const hk = (EQ_EL[k] || [])[0] || { k: [] }, kv = {}; hk.k.forEach(function (x) { kv[x[0]] = x; });
+  if (S.id === 'meta') {
+    out.push(e('p', { class: 'eqs-lead' }, 'الشريط تحت الترويسة: رقم المستند وتاريخه' + (k === 'quote' ? ' وصلاحيته' : '') + ' ورمزه الشريطي. القيم تأتي من المستند نفسه، وهنا اسم كل منها وإظهاره.'));
+    [pre + '_h_no', pre + '_h_date', 'q_h_valid'].forEach(function (id) { const x = kv[id]; if (x) out.push(lbl(id, x[2], x[1], id === 'q_h_valid' ? 'من مدة صلاحية العرض' : id === pre + '_h_no' ? 'ومعه الرمز الشريطي' : 'تاريخ إصدار المستند')); });
+  } else if (S.id === 'hdr') {
     out.push(eqsRow('عنوان المستند', 'يظهر كبيرًا في الترويسة', eqsIn(d.texts.title || '', 'عنوان المستند', function (v) { d.texts.title = v; }, { ph: EQ_DOC_NAME[k], ro: ro, max: 60 })));
     out.push(eqsRow('العنوان بالإنجليزية', 'السطر الصغير فوق العنوان', eqsIn(T.en || '', 'العنوان بالإنجليزية', function (v) { T.en = v; }, { ltr: 1, ro: ro, max: 60 })));
     if (kv[pre + '_h_iss']) out.push(eqsRow('الجهة المُصدِرة', 'تظهر تحت اسم المنشأة', eqsIn(T.issuer || '', 'الجهة المُصدِرة', function (v) { T.issuer = v; }, { ro: ro, max: 80 }), eqsSw(!hid(pre + '_h_iss'), 'الجهة المُصدِرة', tog(pre + '_h_iss'), ro)));
     if (kv[pre + '_h_pill']) out.push(lbl(pre + '_h_pill', kv[pre + '_h_pill'][2], 'شارة النسخة', 'مثل «نسخة العميل»'));
     out.push(eqsRow('اسم المنشأة', 'مشترك بين المستندات الثلاثة', e('div', { class: 'eqs-ro' }, EQS.SH.org || '—'), null, eg9Btn('تعديل المشترك', { ic: 'link', on: function () { EG9.hit = { g: 'edocs', id: 'shared' }; EG9.hdd = {}; paint(); } })));
-    out.push(e('h3', { class: 'eqs-sub' }, 'أرقام المستند'));
-    [pre + '_h_no', pre + '_h_date', 'q_h_valid'].forEach(function (id) { const x = kv[id]; if (x) out.push(lbl(id, x[2], x[1], id === 'q_h_valid' ? 'يُحسب من مدة صلاحية العرض' : 'القيمة من المستند نفسه')); });
   } else if (S.id === 'foot') {
     out.push(e('h3', { class: 'eqs-sub' }, 'أسطر هذا المستند'));
     const L = Array.isArray(T.footL) ? T.footL : (T.footL = []);
