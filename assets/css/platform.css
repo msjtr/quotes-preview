@@ -11100,3 +11100,19 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
   .shx-logo{grid-template-columns:minmax(0,1fr)}.shx-logo-v{width:100%}.shx-it-f{flex-direction:column;align-items:stretch}.shx-it-a{justify-content:flex-end}}
 .shx-fld .shx-seg{align-self:flex-start}
 .shx-card-b>.eqs-lines{border:0;padding:0;background:none}.shx-card-b>.eqs-lines>.eqs-lines-h{display:none}
+/* ═══ v1356: المعاينة بالقسم وحده، والرابط على الجوال والحاسوب، والقوائم المنسدلة ═══ */
+.eqs-pv.is-part{overflow:hidden;max-height:none;border-radius:12px}
+.shx-pv-b{padding:14px;background:#EEF2F7}
+.shx-pv-b.is-link{display:flex;justify-content:center}
+.shx-pv-doc{width:auto;min-width:150px}
+.shx-lk-o{width:100%;display:flex;justify-content:center}
+.shx-lk{direction:ltr;overflow:hidden;position:relative;background:#fff;border:1px solid #D5DCE8;border-radius:14px;box-shadow:0 12px 30px -14px rgba(15,27,51,.35)}
+.shx-lk.is-m.is-scroll{border:8px solid #0F1B33;border-radius:30px}
+.shx-lk.is-d.is-scroll{border-top:26px solid #E3E8F0}
+.shx-lk iframe{display:block;border:0;transform-origin:0 0;background:#fff}
+.shx-szs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shx-szs .shx-fld>span{font-weight:600}
+.shx-lib-q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.shx-add{flex-wrap:wrap;gap:8px;align-items:center}
+.shx-pick{width:auto;max-width:420px;flex:1 1 240px}
+@media (max-width:760px){.shx-szs,.shx-lib-q{grid-template-columns:minmax(0,1fr)}}
