@@ -36205,6 +36205,7 @@ function rgrDraftOpen(G, d) {
   RM.err = ''; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; }
 }
 /* v1350 (stf_482 · طلب المشرف 29/11): «الملخص المالي» للمؤجلين — بطاقات، مقارنة الأشهر، جدول، تصدير */
+function rgrMh(n) { n = Number(n) || 0; return n === 1 ? 'مهلة واحدة' : n === 2 ? 'مهلتان' : n >= 3 && n <= 10 ? fmtNum(n) + ' مهلات' : fmtNum(n) + ' مهلة'; }
 function rgrFinRow(x) {
   const P = Array.isArray(x.plan) ? x.plan : [], selfAdd = P.filter(function (z) { return z.self; }).reduce(function (t, z) { return t + Number(z.add || 0); }, 0);
   const tot = x.fee_total != null ? Number(x.fee_total) : 0, got = Number(x.got) || 0, live = x.status === 'active' || x.status === 'open';
@@ -36246,11 +36247,11 @@ function rgrFin(G, q) {
       e('div', { class: 'rgf-fg' }, [e('small', {}, 'النوع'), chip(F.kind === 'all', 'الكل', set('kind', 'all')), chip(F.kind === 'fee', 'برسوم', set('kind', 'fee')), chip(F.kind === 'free', 'مجانية', set('kind', 'free'))]),
       e('span', { class: 'rmn-grow' }), DS.button('تصدير Excel', { size: 'sm', ui: 'download-simple', disabled: !R.length, onClick: exp }), DS.button('تحديث', { size: 'sm', ui: 'arrow-clockwise', onClick: function () { G.fin = undefined; rmnPaint(); } })]),
     e('div', { class: 'rgf-ks' }, [
-      kpi('hourglass-medium', 'navy', 'المبالغ المؤجلة الآن', rmnSar(sum(LIVE, function (r) { return r.principal; })), fmtNum(LIVE.length) + ' مهلة سارية'),
-      kpi('alarm', 'warn', 'تستحق خلال 7 أيام', rmnSar(sum(SOON, function (r) { return r.principal; })), fmtNum(SOON.length) + ' مهلة'),
+      kpi('hourglass-medium', 'navy', 'المبالغ المؤجلة الآن', rmnSar(sum(LIVE, function (r) { return r.principal; })), rgrMh(LIVE.length) + ' سارية'),
+      kpi('alarm', 'warn', 'تستحق خلال 7 أيام', rmnSar(sum(SOON, function (r) { return r.principal; })), rgrMh(SOON.length)),
       kpi('receipt', 'brand', 'رسوم المهلات', rmnSar(sum(FEE, function (r) { return r.tot; })), 'قبل الضريبة ' + rmnSar(sum(FEE, function (r) { return r.x.fee; })) + ' · الضريبة ' + rmnSar(sum(FEE, function (r) { return r.x.vat; }))),
       kpi('check-circle', 'ok', 'الرسوم المحصّلة', rmnSar(sum(FEE, function (r) { return r.got; })), 'كاملة مع دفعة ' + rmnSar(sum(FEE.filter(function (r) { return r.full; }), function (r) { return r.got; })) + ' · مقسّمة ' + rmnSar(sum(FEE.filter(function (r) { return r.split; }), function (r) { return r.got; }))),
-      kpi('coins', 'danger', 'الرسوم المتبقية', rmnSar(sum(FEE, function (r) { return r.rest; })), fmtNum(FEE.filter(function (r) { return r.rest > 0; }).length) + ' مهلة لم تُحصّل رسومها كاملة'),
+      kpi('coins', 'danger', 'الرسوم المتبقية', rmnSar(sum(FEE, function (r) { return r.rest; })), rgrMh(FEE.filter(function (r) { return r.rest > 0; }).length) + ' لم تُحصّل رسومها كاملة'),
       kpi('seal-check', 'ok', 'نسبة الالتزام', ENDED ? fmtNum(Math.round(DONE * 100 / ENDED)) + '%' : '—', ENDED ? 'سدّد ' + fmtNum(DONE) + ' · متأخرًا ' + fmtNum(LATE) + ' · لم يلتزم ' + fmtNum(BRK) : 'لا مهلات منتهية بعد')]),
     months.length > 1 ? e('section', { class: 'rgr-vb' }, [e('h4', {}, 'مقارنة الأشهر'), e('div', { class: 'rgr-pt-w' }, [e('table', { class: 'rgr-pt rgf-mt' }, [e('thead', {}, e('tr', {}, ['الشهر', 'المهلات', 'المبالغ المؤجلة', 'الرسوم', 'المحصّل', 'سدّد في المهلة', 'لم يلتزم'].map(function (h) { return e('th', {}, h); }))),
       e('tbody', {}, months.map(function (m) { const o = MM[m]; return e('tr', {}, [e('td', {}, mName(m)), e('td', {}, fmtNum(o.n)), e('td', {}, rgrM(o.p)), e('td', {}, rgrM(o.t)), e('td', {}, rgrM(o.g)), e('td', {}, fmtNum(o.k)), e('td', {}, fmtNum(o.b))]); }))])])]) : null,
