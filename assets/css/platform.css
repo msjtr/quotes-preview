@@ -10922,3 +10922,20 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eqs-phone{width:min(400px,100%);height:760px;border:10px solid #0F1B33;border-radius:36px;overflow:hidden;background:#fff;box-shadow:0 18px 40px -12px rgba(15,27,51,.35)}
 .eqs-lpf{width:100%;height:100%;border:0;display:block}
 @media (max-width:560px){.eqs-main{padding:10px}.eqs-main .eqs-rows{grid-template-columns:minmax(0,1fr)}.eqs-ln{grid-template-columns:22px minmax(0,1fr)}.eqs-ln-a{grid-column:1/-1;justify-content:flex-end}.eqs-phone{height:640px;border-width:6px;border-radius:24px}}
+/* v1340: نافذة تأكيد الحفظ في وسط الشاشة */
+.eqs-dlg-bg{position:fixed;inset:0;z-index:4000;background:rgba(11,37,82,.45);display:grid;place-items:center;padding:16px;animation:eqsFade .15s ease-out}
+@keyframes eqsFade{from{opacity:0}to{opacity:1}}
+.eqs-dlg{width:min(440px,100%);background:#fff;border-radius:20px;padding:26px 22px 20px;text-align:center;box-shadow:0 30px 60px -20px rgba(11,37,82,.45);display:flex;flex-direction:column;align-items:center;gap:10px;animation:eqsPop .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes eqsPop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
+.eqs-dlg-ic{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#E2F3F3;color:#0B7A80;margin-bottom:4px;box-shadow:0 0 0 8px rgba(11,122,128,.08)}
+.eqs-dlg-ic.is-done{background:#E5F5EF;color:#0E7C70;box-shadow:0 0 0 8px rgba(14,124,112,.1)}
+.eqs-dlg h3{margin:0;font-size:19px;color:#0B2552}
+.eqs-dlg p{margin:0;font-size:14px;line-height:1.8;color:#3E4B66}
+.eqs-dlg-l{margin:4px 0 0;padding:10px 14px;list-style:none;background:#F7F9FC;border-radius:12px;width:100%;text-align:start;font-size:13px;color:#0F1B33;display:flex;flex-direction:column;gap:4px}
+.eqs-dlg-l li::before{content:"•";color:#0B7A80;margin-inline-end:6px}
+.eqs-dlg-a{display:flex;gap:10px;justify-content:center;width:100%;margin-top:8px}
+.eqs-dlg-a button{flex:1 1 0;min-height:44px;border-radius:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.eqs-dlg-ok{background:#0B7A80;color:#fff;border:0}
+.eqs-dlg-ok:hover{background:#0A6469}
+.eqs-dlg-no{background:#fff;color:#3E4B66;border:1px solid #DFE4EE}
+.eqs-dlg-a button:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
