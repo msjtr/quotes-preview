@@ -11212,3 +11212,4 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-sgr .shx-sg-f>span{flex:0 0 110px;font-size:12.5px;color:#3E4B66}
 .shx-sgr .shx-n{margin-top:6px}
 @media (max-width:640px){.shx-sgr .shx-it-f{flex-wrap:wrap}.shx-sgr .shx-sg-f>span{flex-basis:auto}}
+.t2 .shx-it textarea.t2-input.shx-ta,.shx-it textarea.shx-ta{min-height:42px;resize:none;overflow:hidden;line-height:1.7;padding:8px 12px}
