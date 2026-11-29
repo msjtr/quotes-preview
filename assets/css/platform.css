@@ -11122,3 +11122,58 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-tc{display:flex;align-items:center;gap:6px;min-width:0}.shx-tc .t2-input{flex:1 1 auto;min-width:0}.shx-tc.is-off .t2-input{opacity:.5}
 .shx-tc .eqs-sw span{display:none}
 @media (max-width:760px){.shx-tbl-r{grid-template-columns:minmax(0,1fr)}.shx-tbl-r>b{grid-column:auto}}
+/* v1367: القائمة المنسدلة الاحترافية (shxMenu) — بحث ومجموعات وأسطر كاملة و«إضافة خيار» */
+.shx-mn{position:relative;min-width:0;flex:1 1 240px;max-width:520px}
+.shx-mn.is-wide{flex:1 1 320px;max-width:none}
+.shx-mn-b{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid #CFD7E4;border-radius:12px;background:#fff;color:#0B2552;font:inherit;font-size:14px;font-weight:600;text-align:start;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.shx-mn-b:hover{border-color:#0B7A80}
+.shx-mn-b:focus-visible{outline:none;border-color:#0B7A80;box-shadow:0 0 0 3px rgba(11,122,128,.18)}
+.shx-mn-b[disabled]{opacity:.6;cursor:default}
+.shx-mn.is-open .shx-mn-b{border-color:#0B7A80;box-shadow:0 0 0 3px rgba(11,122,128,.14)}
+.shx-mn-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5A6782;font-weight:500}
+.shx-mn-b.has-v .shx-mn-t{color:#0B2552;font-weight:700}
+.shx-mn-ic{display:inline-flex;color:#0B7A80}
+.shx-mn-c{display:inline-flex;color:#6B7890;transition:transform .15s}
+.shx-mn.is-open .shx-mn-c{transform:rotate(180deg)}
+.shx-mn-p{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:60;min-width:min(100%,280px);background:#fff;border:1px solid #D5DCE8;border-radius:14px;box-shadow:0 18px 40px -12px rgba(15,27,51,.32);display:flex;flex-direction:column;overflow:hidden}
+.shx-mn.is-wide .shx-mn-p{min-width:min(560px,92vw)}
+.shx-mn-s{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #EEF1F6;color:#6B7890}
+.shx-mn-s .shx-mn-q{flex:1;min-height:38px;border-radius:10px}
+.shx-mn-l{max-height:min(380px,55vh);overflow:auto;padding:6px;overscroll-behavior:contain}
+.shx-mn-g{position:sticky;top:-6px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px -6px 2px;padding:7px 14px;background:#F4F7FB;border-block:1px solid #EAEEF4;font-size:12px;color:#3E4B66}
+.shx-mn-g:first-child{margin-top:-6px}
+.shx-mn-g b{font-weight:800;color:#0B2552}
+.shx-mn-g small{color:#6B7890;font-weight:700}
+.shx-mn-r{display:flex;align-items:stretch;gap:2px}
+.shx-mn-i{flex:1;display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;font:inherit;font-size:13.5px;line-height:1.7;color:#16233F;text-align:start;cursor:pointer}
+.shx-mn-i:hover,.shx-mn-i:focus-visible{background:#EAF6F6;outline:none}
+.shx-mn-i[disabled]{cursor:default;color:#6B7890;background:none}
+.shx-mn-i.is-on{color:#0B7A80;font-weight:700}
+.shx-mn-k{flex:0 0 18px;display:inline-flex;justify-content:center;margin-top:3px;color:#0B7A80}
+.shx-mn-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;overflow-wrap:anywhere}
+.shx-mn-tx small{font-size:11.5px;color:#6B7890;font-weight:500}
+.shx-mn-i em{flex:0 0 auto;align-self:center;font-style:normal;font-size:11px;font-weight:800;color:#0B7A80;background:#E2F3F3;border-radius:999px;padding:2px 8px}
+.shx-mn-x{flex:0 0 34px;border:0;border-radius:10px;background:none;color:#B42318;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.shx-mn-x:hover{background:#FDECEC}
+.shx-mn-e{margin:0;padding:16px;text-align:center;color:#6B7890;font-size:13px}
+.shx-mn-a{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #EEF1F6;background:#FAFBFD}
+.shx-mn-a .t2-input{flex:1;min-height:40px}
+.shx-mn-n{display:block;padding:6px 12px 10px;color:#6B7890;font-size:11px;background:#FAFBFD}
+.shx-sec.is-off .shx-fld{opacity:.55}
+.shx-szs .shx-mn{flex:1 1 150px}
+.shx-pv-h .shx-mn{flex:0 1 200px}
+@media (max-width:640px){.shx-mn.is-wide .shx-mn-p{min-width:0}.shx-mn-l{max-height:50vh}}
+/* v1367: المعاينة بالمقاس نفسه في «هذا القسم» و«المستند كاملًا» */
+.eqs-pv{scrollbar-gutter:stable}
+.shx-lk{box-sizing:content-box}
+.shx-card,.shx-pv{overflow:visible}
+.shx-card-h{border-radius:16px 16px 0 0}
+.shx-pv-h{border-radius:16px 16px 0 0}
+.shx-pv-b{border-radius:0 0 16px 16px}
+.shx-card:has(.shx-mn.is-open),.shx-pv:has(.shx-mn.is-open){position:relative;z-index:30}
+.shx-sg-f{flex:1 1 260px;max-width:420px}
+.shx-ap-t{font-size:14px;color:#0B2552}
+.shx-fld>.shx-mn{flex:none;width:100%;max-width:none}
+.shx-sec{align-items:flex-end}
+.shx-sgl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.shx-sgl{grid-template-columns:minmax(0,1fr)}}
