@@ -10762,3 +10762,53 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .egh-fee.is-missing{border-color:var(--t2-danger,#C62828)}
 .egh-fee .cu-bd-err{grid-column:1/-1}
 @media (max-width:560px){.egh-fee{grid-template-columns:1fr 1fr}}
+/* stf_471: مستندات الأهلية «قسم بقسم» — كل قسم بما يشمله، والتعديل والمعاينة جنبًا إلى جنب */
+.esx-focus .esx .desk{grid-template-columns:290px minmax(0,1fr);gap:20px}
+.esx-focus .esx .map{top:12px}
+.esx-focus .esx .map .mhint{font-size:12px;color:#5B6B86;margin:0 0 10px}
+.esx-focus .esx .map ol{gap:6px}
+.esx-focus .esx .map li.fxm{align-items:stretch;background:#fff;border:1px solid #E3E8F0;border-radius:12px;padding:2px}
+.esx-focus .esx .map li.fxm a{align-items:flex-start;padding:8px 10px;gap:10px}
+.esx-focus .esx .map li.fxm a.cur{box-shadow:inset 0 0 0 2px #0B7A80;background:#F1FAF9}
+.esx-focus .esx .map li.fxm a.off .fxm-m b{color:#7C879E;text-decoration:line-through}
+.esx-focus .fxm-n{width:24px;height:24px;border-radius:8px;background:#E2F3F3;color:#0B7A80;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.esx-focus .fxm-m{display:flex;flex-direction:column;gap:3px;min-width:0}
+.esx-focus .fxm-m b{font-size:13px}
+.esx-focus .fxm-m small{font-size:11.5px;color:#5B6B86;font-weight:400;line-height:1.5;overflow-wrap:anywhere}
+.esx-focus .esx .map li.fxm .ey{align-self:center}
+.esx-focus .esx .stage{align-items:stretch}
+.esx-focus .fx{width:100%;display:flex;flex-direction:column;gap:14px}
+.esx-focus .fx-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #DFE4EE;border-radius:14px;padding:12px 14px}
+.esx-focus .fx-t{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0}
+.esx-focus .fx-t small{font-size:12px;color:#5B6B86}
+.esx-focus .fx-t b{font-size:18px;color:#0B2552}
+.esx-focus .fx-nav{display:flex;gap:6px;flex-wrap:wrap}
+.esx-focus .fx-has{background:#fff;border:1px solid #DFE4EE;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.esx-focus .fx-hh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.esx-focus .fx-hh b{font-size:14px;color:#0B2552}
+.esx-focus .fx-hh span{font-size:12px;color:#5B6B86;margin-inline-end:auto}
+.esx-focus .fx-chips{display:flex;flex-wrap:wrap;gap:8px}
+.esx-focus .fxc{display:inline-flex;align-items:center;gap:6px;border:1px solid #BFE3E1;background:#F1FAF9;color:#0F1B33;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;min-height:34px}
+.esx-focus .fxc i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#0B7A80;color:#fff;display:grid;place-items:center;font-size:11px}
+.esx-focus .fxc.off{background:#FFF4E8;border-color:#F2CFA6;color:#7C879E}
+.esx-focus .fxc.off i{background:#C9D1DE}
+.esx-focus .fxc em{font-style:normal;font-size:11px;color:#B5541B}
+.esx-focus .fxc.lock{opacity:.7;cursor:default}
+.esx-focus .fxc:not(:disabled):hover{box-shadow:0 2px 8px rgba(11,122,128,.18)}
+.esx-focus .fx-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.esx-focus .fx-cols.is-one{grid-template-columns:minmax(0,1fr)}
+.esx-focus .fx-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.esx-focus .fx-ch{font-size:12.5px;font-weight:700;color:#3E4B66;padding-inline:4px}
+.esx-focus .fx-col .paper{max-width:none}
+.esx-focus .fx-pv{position:sticky;top:12px}
+.esx-focus .fx-pv .paper{pointer-events:none}
+.esx-focus .fx-pv.is-full{position:static;display:flex;justify-content:center}
+.esx-focus .fx-pv.is-full .paper{max-width:740px}
+.esx-focus .fx-pv.is-full .paper.phone{max-width:390px}
+.esx-focus .fx-off{background:repeating-linear-gradient(135deg,#FAFBFD 0 8px,#F3F5F9 8px 16px);border:1px dashed #C9D1DE;border-radius:12px;padding:22px;text-align:center;color:#7C879E;margin:0}
+@media (max-width:1180px){.esx-focus .fx-cols{grid-template-columns:minmax(0,1fr)}.esx-focus .fx-pv{position:static}}
+@media (max-width:900px){.esx-focus .esx .desk{grid-template-columns:minmax(0,1fr)}.esx-focus .esx .map{display:none}.esx-focus .esx .mmap{display:flex}}
+.egh-pg-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.egh-pg-h .egh-dr-t{flex:1 1 220px}
+.egh-pg-b{min-width:0}
+.esx-focus .fxc em.fx-fix{color:#5B6B86}

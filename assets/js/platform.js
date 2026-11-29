@@ -23187,7 +23187,7 @@ function secBody(s){
   return '<div class="body">'+rows+add+'</div>';
 }
 function hh(k,cls){ const H=secOf('hdr'), it=H.items.find(x=>x.k===k); if(!it||(!it.show&&!isEd())) return ''; return '<span class="hh'+(it.show?'':' off')+(cur===it.id?' cur':'')+'" data-id="'+it.id+'">'+E(it.id,'v',it.v,it.l,cls)+(it.show?'':HID)+eyeB(it)+'</span>'; }
-function drawDoc(){
+function drawDoc(raw){
   const H=secOf('hdr'), F=secOf('foot');
   let o='<article class="paper'+(view==='phone'?' phone':'')+(isEd()?' ed':' cv')+'" id="esx-paper">';
   const hf=(k,w,cls)=>{ const it=H.items.find(x=>x.k===k); if(!it) return ''; return '<div class="hh hf'+(w?' w':'')+(it.show?'':' off')+(cur===it.id?' cur':'')+'" data-id="'+it.id+'"><label>'+esc(it.l)+(k==='org'?'<em class="shr" title="يُحفظ مرة واحدة ويُطبَّق على كل المستندات">مشترك</em>':'')+'</label><div class="hrow">'+E(it.id,'v',it.v,it.l,cls)+eyeB(it)+'</div></div>'; };
@@ -23199,7 +23199,7 @@ function drawDoc(){
     o+='<footer class="pf" id="esx-p-foot" data-sec="foot">'+(isEd()?'<div class="ttl"><span>التذييل — يظهر أسفل كل صفحة'+(F.show?'':' · مخفي عن العميل')+'</span>'+secTools(F)+'</div><div class="fexp">الأسطر «المشتركة» تُحفظ مرة واحدة وتُطبَّق على كل المستندات، والسطر «الخاص» لهذا المستند وحده — انقر الشارة للتبديل.</div>':'')
      +(isEd()?'<div style="'+(F.show?'':'opacity:.5')+'">'+rows+(F.noAdd?'':'<div class="addbar"><button class="add" data-a="add" data-s="foot">'+PLUS+'إضافة عبارة ▾</button></div>')+'</div>':'<div class="frow">'+rows+'</div>')+'</footer>'; }
   o+='</article>';
-  if(!only) return o;
+  if(!only||raw) return o;
   const L=D.sections, k=L.findIndex(x=>x.id===only), S=L[k];
   return '<div class="fwrap"><div class="fbar" role="navigation" aria-label="التنقل بين الأقسام"><button class="fnav" data-a="fnav" data-d="-1" '+(k?'':'disabled')+' aria-label="القسم السابق">'+P('<path d="M15 6l-6 6 6 6"/>',15)+'<span>السابق</span></button><div class="fmid"><small>تعرض قسمًا واحدًا · '+(k+1)+' من '+L.length+'</small><b>'+esc(S.title)+(S.show?'':' <span class="hid">مخفي</span>')+'</b></div><button class="fnav" data-a="fnav" data-d="1" '+(k<L.length-1?'':'disabled')+' aria-label="القسم التالي"><span>التالي</span>'+P('<path d="M9 6l6 6-6 6"/>',15)+'</button><button class="btn sm fall" data-go="all">'+P('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',14)+'المستند كاملًا</button></div>'+o+'</div>';
 }
@@ -23222,7 +23222,35 @@ function drawMsg(){
   if(isEd()) o+='<div class="vbar"><span>أدرج حقلًا في موضع المؤشر:</span>'+Object.keys(VN).map(v=>'<button data-a="var" data-v="'+v+'">'+VN[v]+'</button>').join('')+'</div>'+(ch!=='wa'?'<div><button class="btn sm" data-a="copywa">نسخ أسطر واتساب إلى '+esc(c.title)+'</button></div>':'');
   return o+'</div>';
 }
+/* stf_471: وضع «قسم بقسم» (cfg.focus) — مستندات الأهلية: كل قسم وحده بما يشمله، تعديله ومعاينته كما يصل العميل جنبًا إلى جنب، بلا خريطة ولا تبويبات */
+let FULL=false;
+const fxName=it=>plain(it.l||it.v||(it.pay&&it.pay.link&&it.pay.link.v)||'').replace(/\s+/g,' ').trim().slice(0,38)||'بند';
+const fxCnt=s=>{ const its=s.items; return [its.filter(x=>x.show||x.nh).length,its.length]; };
+function drawFocus(){
+  const L=D.sections; if(!L.length) return drawDoc(true);
+  if(FULL){ const o0=only, v0=view; only=null; view=FULL==='phone'?'phone':'a4'; const pv=drawDoc(true); only=o0; view=v0;
+    return '<div class="fx fx-full"><div class="fx-h"><div class="fx-t"><small>معاينة '+esc((REG&&REG[doc]&&REG[doc].name)||'المستند')+' كاملًا كما يصل العميل</small><b>المستند كاملًا</b></div><div class="seg"><button class="'+(FULL!=='phone'?'on':'')+'" data-a="fxfull" data-v="a4">A4</button><button class="'+(FULL==='phone'?'on':'')+'" data-a="fxfull" data-v="phone">على الجوال</button></div><button class="btn pri" data-a="fxback">رجوع لتعديل الأقسام</button></div><div class="fx-pv is-full" inert>'+pv.replace(/ id="esx-[^"]*"/g,'').replace(/data-id=/g,'data-pid=').replace(/data-sec=/g,'data-psec=')+'</div></div>'; }
+  if(!only||!L.some(x=>x.id===only)) only=L[0].id;
+  curSec=only; const k=L.findIndex(x=>x.id===only), S=L[k], c=fxCnt(S);
+  const v0=view; view='edit'; const ed=cfg.canEdit?drawDoc(true):''; view='a4'; const pv=S.show?drawDoc(true):''; view=v0;
+  const chips=S.items.map(it=>{ const fix=it.nh||it.lock; return '<button class="fxc'+(it.show||it.nh?'':' off')+(fix?' lock':'')+'" '+(fix?'disabled':'data-a="eye" data-id="'+it.id+'"')+' title="'+(fix?'ثابت لا يُخفى':it.show?'ظاهر — انقر لإخفائه':'مخفي — انقر لإظهاره')+'"><i>'+(it.show||it.nh?'✓':'—')+'</i>'+esc(fxName(it))+(fix?'<em class="fx-fix">ثابت</em>':it.show?'':'<em>مخفي</em>')+'</button>'; }).join('');
+  return '<div class="fx">'
+   +'<div class="fx-h"><div class="fx-t"><small>'+esc((REG&&REG[doc]&&REG[doc].name)||'المستند')+' · القسم '+(k+1)+' من '+L.length+'</small><b>'+esc(S.title)+'</b></div>'
+   +'<button class="tg" data-a="secshow" data-s="'+S.id+'" aria-pressed="'+(!!S.show)+'"'+(S.nsw?' disabled':'')+'><span class="sw"></span>'+(S.show?'القسم ظاهر للعميل':'القسم مخفي عن العميل')+'</button>'
+   +'<span class="fx-nav"><button class="btn sm" data-a="fnav" data-d="-1" '+(k?'':'disabled')+'>السابق</button><button class="btn sm" data-a="fnav" data-d="1" '+(k<L.length-1?'':'disabled')+'>التالي</button><button class="btn sm" data-a="fxfull" data-v="a4">معاينة المستند كاملًا</button></span></div>'
+   +(S.items.length?'<div class="fx-has"><div class="fx-hh"><b>يشمل هذا القسم</b><span>'+c[0]+' ظاهر من '+c[1]+'</span>'+(S.items.some(x=>!x.nh&&!x.lock)?'<button class="lnk" data-a="secall" data-s="'+S.id+'" data-v="1">إظهار الكل</button><button class="lnk" data-a="secall" data-s="'+S.id+'" data-v="0">إخفاء الكل</button>':'')+'</div><div class="fx-chips">'+chips+'</div><small class="hint">انقر العنصر لإظهاره أو إخفائه، وعدّل نصه في «التعديل» أدناه.</small></div>':'<div class="fx-has"><div class="fx-hh"><b>يشمل هذا القسم</b></div><small class="hint">'+esc(S.hint||S.info||(S.kind==='ext'?'محتواه يأتي تلقائيًا من بيانات الطلب والعرض — يُظهَر أو يُخفى كاملًا من مفتاح القسم.':'لا عناصر قابلة للتعديل في هذا القسم.'))+'</small></div>')
+   +'<div class="fx-cols'+(cfg.canEdit?'':' is-one')+'">'+(cfg.canEdit?'<div class="fx-col fx-ed"><div class="fx-ch">التعديل</div>'+ed+'</div>':'')+'<div class="fx-col"><div class="fx-ch">المعاينة كما تصل العميل</div><div class="fx-pv" inert>'+(S.show?pv.replace(/ id="esx-[^"]*"/g,'').replace(/data-id=/g,'data-pid=').replace(/data-sec=/g,'data-psec='):'<p class="fx-off">القسم مخفي — لا يظهر للعميل في المستند.</p>')+'</div></div></div>'
+   +'</div>';
+}
+function drawMapFocus(){
+  $('mapT').textContent='أقسام '+((REG&&REG[doc]&&REG[doc].name)||'المستند'); $('mapAll').style.display='none'; $('mapH').hidden=false; $('mapH').textContent='اختر القسم لتعديله ومعاينته';
+  $('map').innerHTML=D.sections.map((s,i)=>{ const c=fxCnt(s), nm=s.items.slice(0,4).map(fxName).join(' · ');
+    return '<li class="fxm"><a href="#" data-go="'+s.id+'" class="'+(s.show?'':'off')+(!FULL&&only===s.id?' cur':'')+'"><span class="fxm-n">'+(i+1)+'</span><span class="fxm-m"><b>'+esc(s.title)+'</b><small>'+(s.show?(c[1]?c[0]+' ظاهر من '+c[1]:'ظاهر'):'مخفي عن العميل')+(nm?' · '+esc(nm):'')+'</small></span></a><button class="ey'+(s.show?'':' off')+'" data-a="secshow" data-s="'+s.id+'" title="'+(s.show?'إخفاء القسم':'إظهار القسم')+'" aria-label="'+(s.show?'إخفاء القسم':'إظهار القسم')+' '+esc(s.title)+'"'+(s.nsw?' disabled':'')+'>'+(s.show?EYE:EYEX)+'</button></li>'; }).join('');
+  $('mmap').innerHTML=D.sections.map(s=>'<a href="#" data-go="'+s.id+'" class="'+(s.show?'':'off')+(!FULL&&only===s.id?' on':'')+'">'+esc(s.title)+'</a>').join('');
+  const on=$('mmap').querySelector('.on'); if(on&&on.offsetParent){ const m=$('mmap'); m.scrollLeft=on.offsetLeft-m.clientWidth/2+on.offsetWidth/2; }
+}
 function drawMap(){
+  if(cfg.focus&&tab==='doc'){ drawMapFocus(); return; }
   if(tab==='calc'){ $('mapT').textContent='الحاسبة'; $('mapAll').style.display='none'; $('mapH').hidden=true; $('map').innerHTML=[['k','العقد الافتراضي'],['t','مكوّنات العقد'],['r','التقريب إلى مبلغ'],['res','النتيجة']].map(x=>'<li><a href="#" data-cgo="'+x[0]+'"><span class="d"></span>'+x[1]+'</a></li>').join(''); $('mmap').innerHTML=''; return; }
   if(tab==='lib'){ $('mapT').textContent='مكتبة البنود'; $('mapAll').style.display='none'; $('mapH').hidden=true; $('map').innerHTML='<li><a href="#" class="cur" onclick="return false"><span class="d"></span>مشتركة لكل المستندات</a></li>'; $('mmap').innerHTML=''; return; }
   if(tab==='brand'){ $('mapT').textContent='الختم والشعار'; $('mapAll').style.display='none'; $('mapH').hidden=true; $('map').innerHTML='<li><a href="#" class="cur" onclick="return false"><span class="d"></span>مشترك لكل المستندات</a></li>'; $('mmap').innerHTML=''; return; }
@@ -23234,7 +23262,7 @@ function drawMap(){
   const on=$('mmap').querySelector('.on'); if(on&&on.offsetParent){ const m=$('mmap'); m.scrollLeft=on.offsetLeft-m.clientWidth/2+on.offsetWidth/2; }
 }
 function focusTop(){ const st=$('stage'); const y=st.getBoundingClientRect().top+scrollY-70; if(scrollY>y) scrollTo({top:Math.max(0,y),behavior:'smooth'}); }
-function draw(){ const pm=$('pmSeg'); pm.hidden=isEd()||tab!=='doc'||(REG&&!REG[doc].pm); pm.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===payMode)); $('canvas').innerHTML=tab==='doc'?drawDoc():tab==='calc'?drawCalc():tab==='lib'?'<div class="extm" data-clib></div>':tab==='brand'?'<div class="extm" data-brand></div>':(cfg.msgPanel?'<div class="extm" data-msgc></div>':drawMsg()); const vs=root.querySelector('[aria-label="طريقة العرض"]'); if(vs) vs.hidden=tab==='calc'||tab==='brand'||tab==='lib'||(tab==='msg'&&!!cfg.msgPanel); drawMap(); status(); placeFl(); drawDocbar(); mountExt(); mountMsg(); mountBrand(); mountLib(); }
+function draw(){ const pm=$('pmSeg'); pm.hidden=isEd()||tab!=='doc'||(REG&&!REG[doc].pm); pm.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===payMode)); $('canvas').innerHTML=tab==='doc'?(cfg.focus?drawFocus():drawDoc()):tab==='calc'?drawCalc():tab==='lib'?'<div class="extm" data-clib></div>':tab==='brand'?'<div class="extm" data-brand></div>':(cfg.msgPanel?'<div class="extm" data-msgc></div>':drawMsg()); const vs=root.querySelector('[aria-label="طريقة العرض"]'); if(vs) vs.hidden=tab==='calc'||tab==='brand'||tab==='lib'||(tab==='msg'&&!!cfg.msgPanel); drawMap(); status(); placeFl(); drawDocbar(); mountExt(); mountMsg(); mountBrand(); mountLib(); }
 /* v874: تبويب «مكتبة البنود» (clause-hub.js) */ function mountLib(){ if(tab!=='lib'||!cfg.libPanel) return; const m=root.querySelector('[data-clib]'); if(!m||m.__on) return; m.__on=1; try{ cfg.libPanel(doc,m); }catch(err){ m.innerHTML='<p class="hint">'+esc((err&&err.message)||'تعذّر عرض مكتبة البنود')+'</p>'; } } function mountBrand(){ if(tab!=='brand'||!cfg.brandPanel) return; const m=root.querySelector('[data-brand]'); if(!m||m.__on) return; m.__on=1; try{ cfg.brandPanel(doc,m); }catch(err){ m.innerHTML='<p class="hint">'+esc((err&&err.message)||'تعذّر عرض الختم والشعار')+'</p>'; } }
 function mountMsg(){ if(tab!=='msg'||!cfg.msgPanel) return; const m=root.querySelector('[data-msgc]'); if(!m||m.__on) return; m.__on=1; try{ cfg.msgPanel(doc,m); }catch(err){ m.innerHTML='<p class="hint">'+esc((err&&err.message)||'تعذّر عرض الرسائل')+'</p>'; } }
 function status(){ const n=changes().length; $('chg').classList.toggle('dirty',n>0); $('chgT').textContent=n?(n+' '+(n===1?'تغيير غير محفوظ':n===2?'تغييران غير محفوظين':n<11?'تغييرات غير محفوظة':'تغييرًا غير محفوظ')):'محفوظ · الإصدار '+ver; $('save').disabled=!n; $('undo').disabled=!hist.length; $('redo').disabled=!fut.length; }
@@ -23305,7 +23333,8 @@ on('keydown',e=>{
 });
 
 on('click',e=>{
-  const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); const id=go.dataset.go; if(tab!=='doc'){ tab='doc'; syncSeg(); } only=id==='all'?null:id; if(only) curSec=only; cur=null; draw(); focusTop(); return; }
+  const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); const id=go.dataset.go; if(tab!=='doc'){ tab='doc'; syncSeg(); } FULL=false; only=id==='all'?null:id; if(only) curSec=only; cur=null; draw(); focusTop(); return; }
+  const fx=e.target.closest('[data-a="fxfull"],[data-a="fxback"]'); if(fx){ FULL=fx.dataset.a==='fxback'?false:(fx.dataset.v==='phone'?'phone':'a4'); cur=null; draw(); focusTop(); return; }
   const fn=e.target.closest('[data-a="fnav"]'); if(fn){ const L=D.sections, k=L.findIndex(x=>x.id===only)+(+fn.dataset.d); if(L[k]){ only=L[k].id; curSec=only; cur=null; draw(); focusTop(); } return; }
   const cg=e.target.closest('[data-cgo]'); if(cg){ e.preventDefault(); const el=$('c-'+cg.dataset.cgo); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); return; }
   const ct=e.target.closest('[data-chtab]'); if(ct){ e.preventDefault(); ch=ct.dataset.chtab; cur=null; draw(); return; }
@@ -23506,6 +23535,7 @@ won('resize',ddPos); won('scroll',()=>{ if(DD) ddPos(); },{passive:true});
 
 draw();
 if(!cfg.canEdit){ root.querySelectorAll('[data-view="edit"],#esx-save,#esx-undo,#esx-redo,#esx-chg').forEach(x=>x.hidden=true); const c=$('coach'); if(c) c.hidden=true; }
+if(cfg.focus){ root.classList.add('esx-focus'); root.querySelectorAll('.seg[aria-label="ما تعدّله"],.seg[aria-label="طريقة العرض"],#esx-coach,#esx-docbar,.map .keys,#esx-help').forEach(x=>{ x.hidden=true; }); if(cfg.canEdit) view='edit'; } /* stf_471 */
 ACCst='load'; Promise.resolve().then(()=>cfg.banks()).then(L=>{ ACC=(L||[]).filter(a=>a.active!==false); ACCst='ok'; if(root.isConnected) draw(); }).catch(()=>{ ACCst='err'; if(root.isConnected) draw(); });
 
 let VERS=[];
@@ -31569,6 +31599,13 @@ function eghGroupView(g, head, reload, paint) {
     else {
       let body; try { body = it.open(); } catch (err) { body = [DS.note('warn', 'تعذّر عرض النافذة', (err && err.message) || '')]; }
       const close = function () { if (!EG9.hbusy) eghClose(paint); };
+      if (it.wide) { /* stf_471: المحرّرات الكبيرة صفحة في مكانها لا نافذة منبثقة */
+        return [e('div', { class: 'egh-crumb' }, [e('button', { type: 'button', class: 'egh-crumb-l', 'data-live-ok': '', onClick: function () { EG9.hs = ''; EG9.hit = null; EG9.hdd = {}; paint(); } }, 'مركز إعدادات الأهلية'), frag(ui('caret-left', 12)),
+            e('button', { type: 'button', class: 'egh-crumb-l', 'data-live-ok': '', onClick: close }, g.t), frag(ui('caret-left', 12)), e('b', {}, it.t)]),
+          e('div', { class: 'egh-pg-h' }, [eghTile(g.ic, g.col), e('div', { class: 'egh-dr-t' }, [e('small', {}, g.t), e('b', {}, it.t)]),
+            eg9Btn('رجوع إلى «' + g.t + '»', { ic: 'caret-right', on: close })]),
+          e('div', { class: 'egh-pg-b' }, (Array.isArray(body) ? body : [body]).filter(Boolean))];
+      }
       dr = e('div', { class: 'egh-drb', onClick: function (ev) { if (ev.target === ev.currentTarget) close(); } },
         e('div', { class: 'egh-dr' + (it.wide ? ' is-wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': it.t, onKeydown: function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } } }, [
           e('div', { class: 'egh-dr-h' }, [eghTile(g.ic, g.col, 'is-sm'), e('div', { class: 'egh-dr-t' }, [e('small', {}, g.t), e('b', {}, it.t)]),
@@ -31595,12 +31632,12 @@ function eghEqDocs() {
   if (!ADM.eqxEl || ADM.eqxSig !== sig || (EG9.hedq && ADM.eqxStart !== EG9.hedq)) {
     ADM.eqxSig = sig; ADM.eqxStart = EG9.hedq || 'quote'; ADM.eqxEl = e('div', { class: 'esx-host' });
     try {
-      esxMount(ADM.eqxEl, { es: qtClone(ES), docs: ['quote', 'purchase', 'contract'], gdocs: [], start: ADM.eqxStart, noShared: true, eqEl: EQ_EL, eqTpl0: EQ_TPL0, eqName: EQ_DOC_NAME,
+      esxMount(ADM.eqxEl, { es: qtClone(ES), docs: [ADM.eqxStart], gdocs: [], start: ADM.eqxStart, noShared: true, focus: true, /* stf_471: مستند واحد قسمًا بقسم */ eqEl: EQ_EL, eqTpl0: EQ_TPL0, eqName: EQ_DOC_NAME,
         previewEq: function (k, T, SH) { try { dcPdf(dcEqDoc(k, eqSampleQ(k), true, { tpl: T, shared: SH, recv: k === 'purchase' ? 'الاستلام من الوكيل' : '' })); } catch (x) { snack((x && x.message) || 'تعذّرت المعاينة'); } },
         canEdit: can, canAddBank: false, bankStep: STL_BANK_STEP, calcMeta: { items: ES_ITEMS, disc: ES_DISC },
         versions: function () { return Promise.resolve([]); }, calc: function () { return { rows: [], items: [], flags: [] }; },
         banks: function () { return Promise.resolve([]); }, addBank: function () { return Promise.reject(new Error('غير متاح هنا.')); }, preview: function () { snack('اختر مستندًا من مستندات الأهلية للمعاينة.'); },
-        libPanel: window.CLHUB && window.CLHUB.mount ? function (d, m) { m.appendChild(window.CLHUB.mount({ scope: 'e' })); } : null, /* stf_461: بنود الأهلية وحدها */
+        libPanel: null, /* stf_471: بنود الأهلية تُدار من «بنود الأهلية» في المركز */
         itemLib: function (d, s, it, f) { return (window.CLHUB && window.CLHUB.itemLib && window.CLHUB.itemLib(d, s, it, f)) || esxItemLib(d, s, it, f); },
         save: async function (T, note) {
           if (!cuCan('settings.qtpl')) throw new Error('لا تملك صلاحية تعديل القالب');
