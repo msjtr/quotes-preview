@@ -5955,3 +5955,19 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-tl li > span { display: flex; flex-direction: column; gap: 2px; }
 .tq-next .rgr-tl b { font: 700 14px/1.5 var(--t2-ff-display); } .tq-next .rgr-tl small { color: var(--t2-muted); font-size: 12.5px; }
 @media (max-width: 640px) { .tq-next .rgr-doc { grid-template-columns: 1fr; } }
+/* v1350 (stf_482): الملخص المالي للمؤجلين */
+.tq-next .rgf-flt { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--t2-line); border-radius: 14px; background: var(--t2-surface, #fff); }
+.tq-next .rgf-fg { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tq-next .rgf-fg > small { color: var(--t2-muted); font: 700 12px/1 var(--t2-ff-display); margin-inline-end: 2px; }
+.tq-next .rgf-ks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.tq-next .rgf-k { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--t2-line); border-radius: 16px; background: var(--t2-surface, #fff); }
+.tq-next .rgf-k > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tq-next .rgf-k small { color: var(--t2-muted); font: 700 12.5px/1.3 var(--t2-ff-display); }
+.tq-next .rgf-k b { font: 800 20px/1.25 var(--t2-ff-display); color: var(--t2-ink); }
+.tq-next .rgf-k em { font-style: normal; color: var(--t2-muted); font-size: 12px; line-height: 1.5; }
+.tq-next .rgf-k.is-ok b { color: #15803D; } .tq-next .rgf-k.is-warn b { color: #B45309; } .tq-next .rgf-k.is-danger b { color: #B91C1C; } .tq-next .rgf-k.is-brand b { color: var(--t2-brand-3, #0B5F66); }
+.tq-next .rgf-t td, .tq-next .rgf-mt td { vertical-align: top; }
+.tq-next .rgf-t td b { display: block; font-weight: 700; }
+.tq-next .rgf-sm { display: block; color: var(--t2-muted); font-size: 11.5px; }
+.tq-next .rgf-t td.is-ok { color: #15803D; font-weight: 700; } .tq-next .rgf-t td.is-warn { color: #B45309; font-weight: 700; }
+.tq-next .rgf-t tfoot tr.is-tot td { font-weight: 800; border-top: 2px solid var(--t2-line); background: var(--t2-surface-2, #F6F8F9); }

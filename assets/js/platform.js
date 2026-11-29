@@ -31465,7 +31465,7 @@ function eghGroups(D, paint) {
           open: function () { return eqsPage(k, paint); } }; })
         .concat([{ id: 'lp', t: 'صفحة الرابط — الألوان والنصوص والأزرار', s: 'تصميم صفحة العميل في رحلة الأهلية؛ ومحتوى كل مستند فيها يتبع قالبه', st: 'on', wide: true, cta: 'فتح',
           open: function () { if (!(window.CRQS && window.CRQS.lpSettings)) return [DS.note('info', 'صفحة الرابط', 'تُحرَّر من المنصة الجديدة (staff/next).')]; if (!ADM.eljLps) ADM.eljLps = window.CRQS.lpSettings({ key: 'eljlp' }); return [e('div', { class: 'egh-sub' }, [ADM.eljLps])]; } },
-          { id: 'shared', t: 'القوالب المشتركة', s: 'الهوية · التذييل · قبول العميل وتوثيقه · الاعتماد — تُعدَّل مرة واحدة للمستندات الثلاثة', st: (typeof ES !== 'undefined' && ES.eq && ES.eq.shared) ? 'on' : 'warn', wide: true, bare: true, cta: 'فتح', open: function () { return eqsShared(paint); } }]),
+          { id: 'shared', t: 'القوالب المشتركة', s: 'الترويسة · الشروط · التنويه · التذييل · قبول العميل · الاعتماد — كلٌّ في تبويبه، ويُعدَّل مرة واحدة للمستندات الثلاثة', st: (typeof ES !== 'undefined' && ES.eq && ES.eq.shared) ? 'on' : 'warn', wide: true, bare: true, cta: 'فتح', open: function () { return eqsShared(paint); } }]),
       note: 'منفصلة عن «قوالب المستندات» للمتجر: تعديلها هنا لا يمس مستندًا آخر. التعديل يسري على المستندات الجديدة، والصادرة تبقى كما صدرت.' },
     { k: 'docs', t: 'المرفقات المطلوبة', d: 'مرفقات كل حالة وظيفية ومرحلتها وصلاحيتها', ic: 'files', col: 'k-orange',
       items: (D.docs || []).map(function (r) { return { id: r.id, t: r.label || r.dt, s: nm(WORK, r.wt) + ' · ' + (r.req === 'required' ? 'مطلوب' : 'اختياري') + ' · ' + nameOf(ST_OPT, r.stage || 'apply') + (r.days != null ? ' · ' + (Number(r.days) === 0 ? 'بتاريخ اليوم' : 'خلال ' + fmtNum(r.days) + ' يومًا') : '') + ' · حتى ' + fmtNum(r.mb || 5) + ' م.ب',
@@ -31785,7 +31785,7 @@ function eqsSecBody(k, S, paint, ro) {
 }
 /* v1338: نص من عدة أسطر (الشروط · التنويه · الإقرار) يُدار سطرًا سطرًا — لكل بند مفتاح إظهار (⊘ في أوله = مخفي) وتقديم وتأخير وحذف،
  * و«من البنود الجاهزة» يضيف من بنود الأهلية (CLHUB.itemsE) في مكانه — لا نافذة. */
-function eqsLines(o, key, label, ro, paint) {
+function eqsLines(o, key, label, ro, paint, noLib) {
   const raw = String(o[key] || ''), L = raw ? raw.split('\n') : [], put = function () { o[key] = L.join('\n'); };
   const PK = EQS.pick || (EQS.pick = {}), pk = PK[key] || (PK[key] = { open: false, q: '' });
   const rows = L.map(function (ln, i) {
@@ -31816,7 +31816,7 @@ function eqsLines(o, key, label, ro, paint) {
   return e('div', { class: 'eqs-lines' }, [e('div', { class: 'eqs-lines-h' }, [e('b', {}, label), e('small', {}, fmtNum(L.filter(function (x) { return x.charAt(0) !== '⊘'; }).length) + ' ظاهر من ' + fmtNum(L.length))]),
     rows.length ? e('div', { class: 'eqs-lns' }, rows) : e('small', { class: 'cu-dr-hint' }, 'لا بنود بعد.'),
     ro ? null : e('div', { class: 'eqs-lines-a' }, [eg9Btn('إضافة بند', { ic: 'plus', on: function () { L.push(''); put(); paint(); setTimeout(function () { const t = document.querySelectorAll('.eqs-ln-t'); if (t.length) t[t.length - 1].focus(); }, 30); } }),
-      eg9Btn(pk.open ? 'إخفاء البنود الجاهزة' : 'من البنود الجاهزة', { ic: 'list-checks', on: function () { pk.open = !pk.open; paint(); } })]), picker]);
+      noLib ? null : eg9Btn(pk.open ? 'إخفاء البنود الجاهزة' : 'من البنود الجاهزة', { ic: 'list-checks', on: function () { pk.open = !pk.open; paint(); } })]), noLib ? null : picker]);
 }
 /* معاينة الرابط كما يفتحه العميل على جواله — صفحة الرابط الحقيقية (/crq/?preview=1&k=elig) ببيانات تجريبية وإعداد هذا المستند */
 const EQS_LP = { st: '', d: null, f: null, ready: false, bound: false };
@@ -31867,11 +31867,17 @@ function eqsPage(k, paint) {
 }
 /* v1340: «القوالب المشتركة» — ما يتكرر في المستندات الثلاثة يُدار مرة واحدة: الهوية · التذييل · قبول العميل وتوثيقه · الاعتماد */
 function eqsRevert() { EQS_K.forEach(function (k) { if (EQS.BB && EQS.BB[k]) EQS.TT[k] = JSON.parse(EQS.BB[k]); }); if (EQS.shBase) EQS.SH = JSON.parse(EQS.shBase); if (EQS.k && EQS.TT[EQS.k]) EQS.T = EQS.TT[EQS.k]; }
-const EQS_SHT = [['hdr', 'الترويسة', 'identification-card'], ['terms', 'البنود والشروط', 'list-checks'], ['note', 'التنويه', 'info'], ['foot', 'التذييل', 'list'], ['sign', 'قبول العميل وتوثيقه', 'pencil-simple'], ['appr', 'الاعتماد', 'seal-check']];
+const EQS_SHT = [['hdr', 'الترويسة', 'identification-card'], ['terms', 'الشروط', 'list-checks'], ['note', 'التنويه', 'info'], ['foot', 'التذييل', 'list'], ['sign', 'قبول العميل وتوثيقه', 'pencil-simple'], ['appr', 'الاعتماد', 'seal-check']];
 /* v1341: البنود والتنويه مشتركة — قائمة واحدة، ولكل بند أين يظهر (عرض السعر · الفاتورة · العقد) وإظهاره؛ وتُكتب في نص كل مستند (texts.terms / texts.note) */
 const EQS_TX = { terms: { sec: '_c_terms', def: { quote: 'الشروط', purchase: 'الشروط', contract: 'بنود العقد' } }, note: { sec: '_c_note', def: { quote: 'تنويه', purchase: 'تنويه', contract: 'تنويه' } } };
 function eqsShInit() {
   const SH = EQS.SH; if (!SH) return;
+  if (!Array.isArray(SH.footI)) { /* v1349: أسطر التذييل من المشترك ومن كل مستند في قائمة واحدة */
+    const L = [], at = {}, add = function (v, k, show) { const t = String(v || '').trim(); if (!t) return; if (at[t] == null) { at[t] = L.length; L.push({ v: t, on: {}, show: show !== false }); } if (k) L[at[t]].on[k] = true; else EQS_K.forEach(function (x) { L[at[t]].on[x] = true; }); };
+    (SH.foot || []).forEach(function (x) { if (String(x.v || '').trim() !== String(SH.org || '').trim()) add(x.v, '', x.show); }); /* اسم المنشأة في السطر الأخير — لا يتكرر */
+    EQS_K.forEach(function (k) { (eqsLoadK(k).footL || []).forEach(function (x) { add(x.v, k, x.show); }); });
+    SH.footI = L;
+  }
   if (!SH.hdr || typeof SH.hdr !== 'object') { /* v1343: الترويسة الموحّدة تبدأ بما في المستندات الآن */
     const iss = {}, pl = {}; let pv = '';
     EQS_K.forEach(function (k) { const T = eqsLoadK(k), d = T.doc, pre = eqsPre(k), has = function (id) { return ((EQ_EL[k] || [])[0] || { k: [] }).k.some(function (x) { return x[0] === id; }); };
@@ -31887,39 +31893,26 @@ function eqsShInit() {
 }
 function eqsCompile() {
   const SH = EQS.SH; if (!SH) return;
+  if (Array.isArray(SH.footI)) { /* v1349: التذييل قائمة واحدة — كل سطر وأين يظهر، ويُكتب كما يقرؤه PDF والرابط (footL لكل مستند بترتيبه) */
+    const V = SH.footI.filter(function (x) { return x && x.show !== false && String(x.v || '').trim(); });
+    SH.foot = []; EQS_K.forEach(function (k) { const T = eqsLoadK(k); T.footL = V.filter(function (x) { return x.on && x.on[k]; }).map(function (x, i) { return { v: String(x.v).trim(), show: true, at: i }; }); });
+  }
   Object.keys(EQS_TX).forEach(function (key) { if (!Array.isArray(SH[key])) return; EQS_K.forEach(function (k) { const d = eqsLoadK(k).doc, v = SH[key].filter(function (x) { return x.show !== false && x.on && x.on[k] && String(x.t || '').trim(); }).map(function (x) { return String(x.t).replace(/\n/g, ' ').trim(); }).join('\n'); if (v) d.texts[key] = v; else delete d.texts[key]; }); });
 }
 function eqsItems(key, paint, ro) {
-  const SH = EQS.SH, L = SH[key], lbl = key === 'terms' ? 'البند' : 'السطر', ch = function () { eqsCompile(); eqsRefresh(); };
-  const PK = EQS.pick || (EQS.pick = {}), pk = PK['sh_' + key] || (PK['sh_' + key] = { open: false, q: '' });
+  const SH = EQS.SH, L = SH[key], lbl = key === 'terms' ? 'الشرط' : 'سطر التنويه', ch = function () { eqsCompile(); eqsRefresh(); };
   const rows = L.map(function (x, i) {
     const ta = e('textarea', { class: 't2-input eqs-ln-t', rows: '2', 'aria-label': lbl + ' ' + (i + 1), disabled: ro ? true : null }); ta.value = x.t || ''; ta.addEventListener('input', function () { x.t = ta.value.replace(/\n/g, ' '); ch(); });
-    const where = e('div', { class: 'eqs-where', role: 'group', 'aria-label': 'يظهر في' }, [e('small', {}, 'يظهر في:')].concat(EQS_K.map(function (k) { const on = !!(x.on && x.on[k]);
-      return e('button', { type: 'button', class: 'eqs-chip' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', onClick: function () { x.on = x.on || {}; x.on[k] = !on; paint(); ch(); } }, [on ? '✓ ' : '', EQ_DOC_NAME[k]]); })));
     const mv = function (dd) { return function () { const j = i + dd; if (j < 0 || j >= L.length) return; const t = L[i]; L[i] = L[j]; L[j] = t; paint(); ch(); }; };
-    return e('div', { class: 'eqs-ln eqs-it' + (x.show === false ? ' is-off' : '') }, [e('span', { class: 'eqs-ln-n' }, fmtNum(i + 1)), e('div', { class: 'eqs-it-m' }, [ta, where]),
+    return e('div', { class: 'eqs-ln eqs-it' + (x.show === false ? ' is-off' : '') }, [e('span', { class: 'eqs-ln-n' }, fmtNum(i + 1)), e('div', { class: 'eqs-it-m' }, [ta, eqsChips(x.on || (x.on = {}), 'يظهر في', ro, function () { paint(); ch(); })]),
       e('div', { class: 'eqs-ln-a' }, [eqsSw(x.show !== false, lbl + ' ' + (i + 1), function () { x.show = x.show === false; paint(); ch(); }, ro),
         ro ? null : e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تقديم ' + lbl + ' ' + (i + 1), disabled: i ? null : true, 'data-live-ok': '', onClick: mv(-1) }, frag(ui('arrow-up', 15))),
         ro ? null : e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تأخير ' + lbl + ' ' + (i + 1), disabled: i < L.length - 1 ? null : true, 'data-live-ok': '', onClick: mv(1) }, frag(ui('arrow-down', 15))),
         ro ? null : e('button', { type: 'button', class: 'nd-ib is-del', 'aria-label': 'حذف ' + lbl + ' ' + (i + 1), 'data-live-ok': '', onClick: function () { L.splice(i, 1); paint(); ch(); } }, frag(ui('trash', 15)))])]); });
-  const add = function (t) { const on = {}; EQS_K.forEach(function (k) { on[k] = key === 'note' ? k !== 'contract' : k !== 'purchase'; }); L.push({ t: t, on: on, show: true }); paint(); ch(); };
-  let picker = null;
-  if (pk.open && !ro) {
-    const lib = (window.CLHUB && window.CLHUB.itemsE) || [], have = {}; L.forEach(function (x) { have[String(x.t || '').trim()] = 1; });
-    if (!lib.length) { try { if (window.CLHUB && window.CLHUB.reload) window.CLHUB.reload().then(function () { paint(); }); } catch (err) { void err; } }
-    const q = String(pk.q || '').trim(), M = lib.filter(function (c) { return !q || eghHas((c.t || '') + ' ' + (c.g || '') + ' ' + ((c.e || [])[0] || ''), q); });
-    const qi = e('input', { class: 't2-input', type: 'search', id: 'eqs-pq-sh-' + key, placeholder: 'ابحث في بنود الأهلية', 'aria-label': 'ابحث في بنود الأهلية', value: pk.q, onInput: function (ev) { pk.q = ev.target.value; paint(); eghRefocus('eqs-pq-sh-' + key); } });
-    let gl = null; const items = [];
-    M.slice(0, 200).forEach(function (c) { if (c.g !== gl) { gl = c.g; items.push(e('div', { class: 'eqs-pk-g' }, c.g || 'بنود')); }
-      const tx = String((c.e || [])[0] || c.t || '').trim(), ad = !!have[tx];
-      items.push(e('div', { class: 'eqs-pk-i' + (ad ? ' is-added' : '') }, [e('div', {}, [e('b', {}, c.t || ''), e('small', {}, tx)]), ad ? e('span', { class: 'eqs-pk-ok' }, 'مضاف') : eg9Btn('إضافة', { ic: 'plus', on: function () { add(tx); } })])); });
-    picker = e('div', { class: 'eqs-pk' }, [e('div', { class: 'eqs-pk-h' }, [e('b', {}, 'البنود الجاهزة — بنود الأهلية'), eg9Btn('إغلاق', { on: function () { pk.open = false; paint(); } })]), qi,
-      e('div', { class: 'eqs-pk-l' }, lib.length ? (items.length ? items : [e('small', { class: 'cu-dr-hint' }, 'لا بنود تطابق البحث.')]) : [e('small', { class: 'cu-dr-hint' }, 'جارٍ تحميل البنود الجاهزة…')])]);
-  }
-  return e('div', { class: 'eqs-lines' }, [e('div', { class: 'eqs-lines-h' }, [e('b', {}, key === 'terms' ? 'البنود' : 'أسطر التنويه'), e('small', {}, fmtNum(L.filter(function (x) { return x.show !== false; }).length) + ' ظاهر من ' + fmtNum(L.length))]),
-    rows.length ? e('div', { class: 'eqs-lns' }, rows) : e('small', { class: 'cu-dr-hint' }, 'لا بنود بعد.'),
-    ro ? null : e('div', { class: 'eqs-lines-a' }, [eg9Btn(key === 'terms' ? 'إضافة بند' : 'إضافة سطر', { ic: 'plus', on: function () { add(''); setTimeout(function () { const t = document.querySelectorAll('.eqs-ln-t'); if (t.length) t[t.length - 1].focus(); }, 30); } }),
-      key === 'terms' ? eg9Btn(pk.open ? 'إخفاء البنود الجاهزة' : 'من البنود الجاهزة', { ic: 'list-checks', on: function () { pk.open = !pk.open; paint(); } }) : null]), picker]);
+  const add = function () { const on = {}; EQS_K.forEach(function (k) { on[k] = key === 'note' ? k !== 'contract' : k !== 'purchase'; }); L.push({ t: '', on: on, show: true }); paint(); ch(); setTimeout(function () { const t = document.querySelectorAll('.eqs-ln-t'); if (t.length) t[t.length - 1].focus(); }, 30); };
+  return e('div', { class: 'eqs-lines' }, [e('div', { class: 'eqs-lines-h' }, [e('b', {}, key === 'terms' ? 'الشروط في المستندات' : 'أسطر التنويه'), e('small', {}, fmtNum(L.filter(function (x) { return x.show !== false; }).length) + ' ظاهر من ' + fmtNum(L.length))]),
+    rows.length ? e('div', { class: 'eqs-lns' }, rows) : e('small', { class: 'cu-dr-hint' }, key === 'terms' ? 'لا شروط بعد — أضف من القوائم الجاهزة أو اكتب شرطًا.' : 'لا أسطر بعد.'),
+    ro ? null : e('div', { class: 'eqs-lines-a' }, [eg9Btn(key === 'terms' ? 'كتابة شرط جديد' : 'إضافة سطر', { ic: 'plus', on: add })])]);
 }
 function eqsShBody(tab, paint, ro) {
   const SH = EQS.SH, TT = {}, out = []; EQS_K.forEach(function (k) { TT[k] = eqsLoadK(k); });
@@ -31964,35 +31957,41 @@ function eqsShBody(tab, paint, ro) {
     out.push(e('small', { class: 'cu-dr-hint' }, 'رقم المستند وتاريخه وصلاحيته في تبويب «رقم المستند وتاريخه» داخل كل مستند، لأنها تختلف من مستند لآخر.'));
   } else if (tab === 'terms' || tab === 'note') {
     const X = EQS_TX[tab];
-    out.push(e('h3', { class: 'eqs-sub' }, 'القسم في كل مستند — إظهاره أو إخفاؤه كاملًا واسمه'));
-    EQS_K.forEach(function (k) { const id = eqsPre(k) + X.sec, d = TT[k].doc;
-      out.push(eqsRow(EQ_DOC_NAME[k], 'اسم القسم كما يظهر فيه', eqsIn(d.labels[id] || '', 'اسم القسم في ' + EQ_DOC_NAME[k], function (v) { if (String(v).trim()) d.labels[id] = v; else delete d.labels[id]; }, { ph: X.def[k], ro: ro, max: 60 }),
-        eqsSw(d.hide.indexOf(id) < 0, 'القسم في ' + EQ_DOC_NAME[k], function () { tog(d, id, d.hide.indexOf(id) >= 0); paint(); eqsRefresh(); }, ro))); });
+    out.push(eqsSecBar(X.sec, tab === 'terms' ? 'قسم الشروط' : 'قسم التنويه', paint, ro));
     out.push(eqsItems(tab, paint, ro));
-    if (tab === 'terms') out.push(e('small', { class: 'cu-dr-hint' }, 'بنود العقد الأساسية من «قوالب المستندات» ← عقد الشركاء، وتظهر في العقد قبل هذه البنود.'));
+    if (tab === 'terms') { if (!ro) out.push(eqsLib(paint)); out.push(e('small', { class: 'cu-dr-hint' }, 'في العقد تظهر هذه الشروط بعد بنوده الأساسية، وبنوده الأساسية من «قوالب المستندات» ← عقد الشركاء.')); }
   } else if (tab === 'foot') {
-    const lines = function (L, title, key) {
-      const box = [e('div', { class: 'eqs-lines-h' }, [e('b', {}, title)])];
-      L.forEach(function (x, i) { box.push(eqsRow('السطر ' + fmtNum(i + 1), null, eqsIn(x.v || '', title + ' — السطر ' + (i + 1), function (v) { x.v = v; }, { ro: ro, max: 160 }), eqsSw(x.show !== false, title + ' — السطر ' + (i + 1), function () { x.show = x.show === false; paint(); eqsRefresh(); }, ro),
-        ro ? null : e('button', { type: 'button', class: 'nd-ib is-del', 'aria-label': 'حذف السطر ' + (i + 1) + ' من ' + title, 'data-live-ok': '', onClick: function () { L.splice(i, 1); paint(); eqsRefresh(); } }, frag(ui('trash', 16))))); });
-      if (!ro) box.push(eg9Btn('إضافة سطر', { ic: 'plus', on: function () { L.push(key ? { v: '', show: true, at: 9 } : { v: '', show: true }); paint(); } }));
-      return e('div', { class: 'eqs-lines' }, box); };
-    out.push(lines(SH.foot || (SH.foot = []), 'أسطر مشتركة — في المستندات الثلاثة', ''));
-    EQS_K.forEach(function (k) { out.push(lines(Array.isArray(TT[k].footL) ? TT[k].footL : (TT[k].footL = []), 'سطر خاص بـ' + EQ_DOC_NAME[k], k)); });
-  } else if (tab === 'sign' || tab === 'appr') {
-    const suf = tab === 'sign' ? '_c_sign' : '_c_appr';
-    out.push(e('h3', { class: 'eqs-sub' }, 'القسم في كل مستند'));
-    EQS_K.forEach(function (k) { const pre = eqsPre(k), g = (EQ_EL[k] || []).filter(function (x) { return x.c === pre + suf; })[0]; if (!g) return; const d = TT[k].doc;
-      out.push(eqsRow(EQ_DOC_NAME[k], 'اسم القسم كما يظهر فيه', eqsIn(d.labels[g.c] || '', 'اسم القسم في ' + EQ_DOC_NAME[k], function (v) { if (String(v).trim()) d.labels[g.c] = v; else delete d.labels[g.c]; }, { ph: g.g, ro: ro, max: 60 }),
-        eqsSw(d.hide.indexOf(g.c) < 0, 'القسم في ' + EQ_DOC_NAME[k], function () { tog(d, g.c, d.hide.indexOf(g.c) >= 0); paint(); eqsRefresh(); }, ro))); });
-    /* العناصر: واحدة للمستندات الثلاثة — تُكتب في كل مستند فيه العنصر نفسه */
-    const ref = (EQ_EL.quote || []).filter(function (x) { return x.c === 'q' + suf; })[0], ks = (ref && ref.k) || [];
-    if (ks.length) out.push(e('h3', { class: 'eqs-sub' }, 'العناصر — تُطبَّق على كل مستند فيه القسم'));
-    ks.forEach(function (x) { const sx = x[0].slice(1), owners = EQS_K.filter(function (k) { return (EQ_EL[k] || []).some(function (g) { return (g.k || []).some(function (y) { return y[0] === eqsPre(k) + sx; }); }); });
+    const L = SH.footI || (SH.footI = []), ch = function () { eqsCompile(); paint(); eqsRefresh(); };
+    out.push(e('p', { class: 'eqs-lead' }, 'أسطر التذييل أسفل كل صفحة — سطر لكل نص، وتختار في أي مستند يظهر.'));
+    const rows = L.map(function (x, i) {
+      const inp = eqsIn(x.v || '', 'سطر التذييل ' + (i + 1), function (v) { x.v = v; eqsCompile(); }, { ro: ro, max: 160 });
+      return e('div', { class: 'eqs-ln eqs-it' + (x.show === false ? ' is-off' : '') }, [e('span', { class: 'eqs-ln-n' }, fmtNum(i + 1)), e('div', { class: 'eqs-it-m' }, [inp, eqsChips(x.on || (x.on = {}), 'يظهر في', ro, ch)]),
+        e('div', { class: 'eqs-ln-a' }, [eqsSw(x.show !== false, 'سطر التذييل ' + (i + 1), function () { x.show = x.show === false; ch(); }, ro),
+          ro ? null : e('button', { type: 'button', class: 'nd-ib is-del', 'aria-label': 'حذف سطر التذييل ' + (i + 1), 'data-live-ok': '', onClick: function () { L.splice(i, 1); ch(); } }, frag(ui('trash', 15)))])]); });
+    out.push(e('div', { class: 'eqs-lines' }, [e('div', { class: 'eqs-lines-h' }, [e('b', {}, 'أسطر التذييل'), e('small', {}, fmtNum(L.filter(function (x) { return x.show !== false; }).length) + ' ظاهر من ' + fmtNum(L.length))]),
+      rows.length ? e('div', { class: 'eqs-lns' }, rows) : e('small', { class: 'cu-dr-hint' }, 'لا أسطر بعد.'),
+      ro ? null : e('div', { class: 'eqs-lines-a' }, [eg9Btn('إضافة سطر', { ic: 'plus', on: function () { L.push({ v: '', show: true, on: { quote: true, purchase: true, contract: true } }); paint(); setTimeout(function () { const t = document.querySelectorAll('.eqs-it-m .t2-input'); if (t.length) t[t.length - 1].focus(); }, 30); } })])]));
+    out.push(eqsRow('السطر الأخير: اسم المنشأة والشعار اللفظي', 'يُعدَّلان من تبويب «الترويسة»', e('div', { class: 'eqs-ro' }, [SH.org, (SH.slogan || {}).v].filter(Boolean).join(' · ') || '—'),
+      eqsSw(!SH.slogan || SH.slogan.show !== false, 'اسم المنشأة والشعار اللفظي في التذييل', function () { SH.slogan = SH.slogan || { v: '' }; SH.slogan.show = SH.slogan.show === false; paint(); eqsRefresh(); }, ro)));
+  } else if (tab === 'sign') {
+    out.push(eqsSecBar('_c_sign', 'قسم قبول العميل', paint, ro));
+    /* بيانات التوثيق: صفوف السجل الذي يظهر بعد قبول العميل برمز التحقق — واحدة للمستندات التي فيها */
+    const ref = (EQ_EL.quote || []).filter(function (x) { return x.c === 'q_c_sign'; })[0], ks = (ref && ref.k) || [];
+    out.push(e('h3', { class: 'eqs-sub' }, 'بيانات التوثيق — تظهر بعد قبول العميل برمز التحقق'));
+    out.push(e('div', { class: 'eqs-tbl' }, ks.map(function (x) {
+      const sx = x[0].slice(1), owners = EQS_K.filter(function (k) { return (EQ_EL[k] || []).some(function (g) { return (g.k || []).some(function (y) { return y[0] === eqsPre(k) + sx; }); }); });
       const d0 = TT[owners[0] || 'quote'].doc, id0 = eqsPre(owners[0] || 'quote') + sx, on0 = d0.hide.indexOf(id0) < 0;
-      const sw = eqsSw(on0, x[1], function () { owners.forEach(function (k) { tog(TT[k].doc, eqsPre(k) + sx, !on0); }); paint(); eqsRefresh(); }, ro);
-      out.push(eqsRow(x[1], 'في: ' + owners.map(function (k) { return EQ_DOC_NAME[k]; }).join(' · '), x[3] === 1 ? null : eqsIn(d0.labels[id0] || '', 'الاسم الظاهر لـ ' + x[1], function (v) { owners.forEach(function (k) { const d = TT[k].doc, id = eqsPre(k) + sx; if (String(v).trim()) d.labels[id] = v; else delete d.labels[id]; }); }, { ph: x[2], ro: ro }), sw)); });
-    if (tab === 'sign') { out.push(eqsLines(TT.purchase.doc.texts, 'ack', 'نص الإقرار — فاتورة المنتج', ro, paint)); out.push(e('small', { class: 'cu-dr-hint' }, 'يظهر قسم التوثيق في المستند بعد قبول العميل برمز التحقق؛ وقبله يظهر نص الإقرار وسطر الاعتماد.')); }
+      return e('div', { class: 'eqs-tr' + (on0 ? '' : ' is-off') }, [eqsIn(d0.labels[id0] || '', 'اسم «' + x[1] + '»', function (v) { owners.forEach(function (k) { const d = TT[k].doc, id = eqsPre(k) + sx; if (String(v).trim()) d.labels[id] = v; else delete d.labels[id]; }); }, { ph: x[2] || x[1], ro: ro, max: 40 }),
+        eqsSw(on0, x[1], function () { owners.forEach(function (k) { tog(TT[k].doc, eqsPre(k) + sx, !on0); }); paint(); eqsRefresh(); }, ro)]); })));
+    out.push(e('h3', { class: 'eqs-sub' }, 'نص الإقرار — في فاتورة المنتج قبل قبول العميل'));
+    out.push(eqsLines(TT.purchase.doc.texts, 'ack', 'نص الإقرار', ro, paint, true));
+  } else if (tab === 'appr') {
+    out.push(eqsSecBar('_c_appr', 'قسم الاعتماد', paint, ro));
+    out.push(e('h3', { class: 'eqs-sub' }, 'ما يظهر في الاعتماد'));
+    out.push(e('div', { class: 'eqs-tbl' }, [['_a_seal', 'ختم المنصة'], ['_a_qr', 'رمز بيانات المستند (QR)'], ['_a_bar', 'الرمز الشريطي']].map(function (x) {
+      const on0 = EQS_K.every(function (k) { return TT[k].doc.hide.indexOf(eqsPre(k) + x[0]) < 0; });
+      return e('div', { class: 'eqs-tr' + (on0 ? '' : ' is-off') }, [e('b', {}, x[1]), eqsSw(on0, x[1], function () { EQS_K.forEach(function (k) { tog(TT[k].doc, eqsPre(k) + x[0], !on0); }); paint(); eqsRefresh(); }, ro)]); })));
+    out.push(e('small', { class: 'cu-dr-hint' }, 'شكل الختم وحجمه من «إعدادات الختم والشعارات».'));
   }
   return out;
 }
@@ -32019,6 +32018,36 @@ function eqsLogoFile(f) {
     rd.readAsDataURL(f);
   });
 }
+/* v1349: شريط القسم — اسم واحد للقسم وأين يظهر (بدل صف لكل مستند) */
+function eqsSecBar(suf, title, paint, ro) {
+  const ks = EQS_K.filter(function (k) { return (EQ_EL[k] || []).some(function (g) { return g.c === eqsPre(k) + suf; }); });
+  const defs = []; ks.forEach(function (k) { const g = (EQ_EL[k] || []).filter(function (x) { return x.c === eqsPre(k) + suf; })[0]; if (g && defs.indexOf(g.g) < 0) defs.push(g.g); });
+  const d0 = eqsLoadK(ks[0] || 'quote').doc, cur = d0.labels[eqsPre(ks[0] || 'quote') + suf] || '';
+  const inp = eqsIn(cur, 'اسم ' + title, function (v) { ks.forEach(function (k) { const d = eqsLoadK(k).doc, id = eqsPre(k) + suf; if (String(v).trim()) d.labels[id] = v; else delete d.labels[id]; }); }, { ph: defs.join(' / '), ro: ro, max: 60 });
+  const on = {}; ks.forEach(function (k) { on[k] = eqsLoadK(k).doc.hide.indexOf(eqsPre(k) + suf) < 0; });
+  const chips = eqsChips(on, 'يظهر في', ro, function () { ks.forEach(function (k) { const d = eqsLoadK(k).doc, id = eqsPre(k) + suf, i = d.hide.indexOf(id); if (on[k] && i >= 0) d.hide.splice(i, 1); if (!on[k] && i < 0) d.hide.push(id); }); paint(); eqsRefresh(); }, ks);
+  return e('div', { class: 'eqs-secbar' }, [e('label', { class: 'eqs-secbar-n' }, [e('small', {}, 'اسم القسم في المستند'), inp]), chips]);
+}
+function eqsChips(on, lbl, ro, ch, ks) {
+  return e('div', { class: 'eqs-where', role: 'group', 'aria-label': lbl }, [e('small', {}, lbl + ':')].concat((ks || EQS_K).map(function (k) { const v = !!on[k];
+    return e('button', { type: 'button', class: 'eqs-chip' + (v ? ' is-on' : ''), 'aria-pressed': v ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', onClick: function () { on[k] = !v; ch(); } }, [v ? '✓ ' : '', EQ_DOC_NAME[k]]); })));
+}
+/* v1349: القوائم الجاهزة — بنود الأهلية بمجموعاتها ظاهرة تحت الشروط (لا زر يخفيها) */
+function eqsLib(paint) {
+  const lib = (window.CLHUB && window.CLHUB.itemsE) || [], SH = EQS.SH, L = SH.terms || (SH.terms = []), have = {};
+  L.forEach(function (x) { have[String(x.t || '').trim()] = 1; });
+  if (!lib.length) { if (!EQS.libLd) { EQS.libLd = true; try { if (window.CLHUB && window.CLHUB.reload) window.CLHUB.reload().then(function () { paint(); }); } catch (err) { void err; } } return e('div', { class: 'eqs-lib' }, [e('div', { class: 'eqs-lib-h' }, [e('b', {}, 'القوائم الجاهزة')]), e('small', { class: 'cu-dr-hint' }, 'جارٍ تحميل البنود الجاهزة…')]); }
+  const G = [], cnt = {}; lib.forEach(function (c) { const g = c.g || 'بنود'; if (cnt[g] == null) { cnt[g] = 0; G.push(g); } cnt[g]++; });
+  const q = String(EQS.libQ || '').trim(), g0 = EQS.libG && G.indexOf(EQS.libG) >= 0 ? EQS.libG : G[0];
+  const M = lib.filter(function (c) { return q ? eghHas((c.t || '') + ' ' + (c.g || '') + ' ' + (c.e || []).join(' '), q) : (c.g || 'بنود') === g0; });
+  const short = function (g) { return String(g).replace(/^الأهلية\s*·\s*/, ''); };
+  const add = function (tx) { const on = {}; EQS_K.forEach(function (k) { on[k] = k !== 'purchase'; }); L.push({ t: tx, on: on, show: true }); eqsCompile(); paint(); eqsRefresh(); };
+  const qi = e('input', { class: 't2-input', type: 'search', id: 'eqs-libq', placeholder: 'ابحث في كل القوائم', 'aria-label': 'ابحث في القوائم الجاهزة', value: EQS.libQ || '', onInput: function (ev) { EQS.libQ = ev.target.value; paint(); eghRefocus('eqs-libq'); } });
+  return e('div', { class: 'eqs-lib' }, [e('div', { class: 'eqs-lib-h' }, [e('div', {}, [e('b', {}, 'القوائم الجاهزة'), e('small', {}, fmtNum(lib.length) + ' بندًا في ' + fmtNum(G.length) + ' قائمة — من «بنود الأهلية»')]), qi]),
+    q ? null : e('div', { class: 'eqs-lib-g', role: 'tablist', 'aria-label': 'القوائم' }, G.map(function (g) { const on = g === g0; return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'eqs-chip' + (on ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { EQS.libG = g; paint(); } }, [short(g), e('em', {}, fmtNum(cnt[g]))]); })),
+    e('div', { class: 'eqs-lib-l' }, M.length ? M.map(function (c) { const tx = String((c.e || [])[0] || c.t || '').trim(), ad = !!have[tx];
+      return e('div', { class: 'eqs-lib-i' + (ad ? ' is-added' : '') }, [e('div', {}, [e('b', {}, c.t || ''), e('p', {}, tx), q ? e('small', {}, short(c.g || '')) : null]), ad ? e('span', { class: 'eqs-pk-ok' }, '✓ مضاف') : eg9Btn('إضافة', { ic: 'plus', on: function () { add(tx); } })]); }) : [e('small', { class: 'cu-dr-hint' }, 'لا بنود تطابق البحث.')])]);
+}
 function eqsShared(paint) {
   EQS_K.forEach(eqsLoadK); if (!EQS.SH) { EQS.SH = eqsShGet(); eqsShInit(); EQS.shBase = JSON.stringify(EQS.SH); }
   if (!EQS.k) eqsOpen('quote');
@@ -32037,7 +32066,7 @@ function eqsShared(paint) {
   if (pvm === 'link') { EQS.k = shk; EQS.T = eqsLoadK(shk); setTimeout(eqsLinkPush, 300); }
   const pv = pvm === 'link' ? [eqsLink(shk, paint)] : [EQS.pvf()];
   return [bar, tabs, e('div', { class: 'eqs-main' }, [e('div', { class: 'eqs-sec-h' }, [eghTile(T0[2], 'k-teal'), e('div', { class: 'eqs-sec-t' }, [e('small', {}, 'مشترك بين عرض السعر وفاتورة المنتج والعقد'), e('b', {}, T0[1])])]),
-    ro ? DS.note('info', 'للاطلاع', 'التعديل لمن يملك صلاحية تعديل القوالب.') : null, e('div', { class: 'eqs-rows' }, eqsShBody(tab, paint, ro))]),
+    ro ? DS.note('info', 'للاطلاع', 'التعديل لمن يملك صلاحية تعديل القوالب.') : null, e('div', { class: 'eqs-rows is-1' }, eqsShBody(tab, paint, ro))]),
     e('div', { class: 'eqs-pvw' }, [e('div', { class: 'eqs-pvw-h' }, [e('b', {}, 'المعاينة'), pvTabs, pick]), e('div', { class: 'eqs-pvw-b' + (pvm === 'link' ? ' is-link' : '') }, pv)])];
 }
 
@@ -35855,7 +35884,7 @@ function rmnOvTab(L) {
 /* ═════ v1147: «مهلة السداد» — مهلة مجانية قصيرة لدفعة واحدة (stf_395 · grace.js) ═════
    العميل يطلبها من صفحة سداد دفعته (رابط التذكير)، أو يرسل له الموظف رابطها، أو يسجّلها الموظف مباشرة.
    التذكير يُعاد على موعد المهلة حتى نهايتها، ثم على الاستحقاق الأصلي (لا يتغيّر تاريخ العقد). */
-const RGR_TABS = { all: 'الكل', grace: 'مجانية', fee: 'برسوم', open: 'بانتظار العميل', broken: 'لم يلتزم', kept: 'سُدّدت', cancelled: 'ملغاة', drafts: 'المسودات' };
+const RGR_TABS = { all: 'الكل', grace: 'مجانية', fee: 'برسوم', open: 'بانتظار العميل', broken: 'لم يلتزم', kept: 'سُدّدت', cancelled: 'ملغاة', drafts: 'المسودات', fin: 'الملخص المالي' };
 const RGR_ST = { active: ['سارية', 'ok'], open: ['بانتظار العميل', 'info'], expired: ['انتهت صلاحية الرابط', 'warn'], kept: ['سدّد في المهلة', 'ok'], paid_late: ['سدّد بعد المهلة', 'warn'], broken: ['لم يُلتزم بها', 'danger'], cancelled: ['ملغاة', ''] };
 const RGR_SRC = { client: 'طلبها العميل من صفحة السداد', staff_link: 'رابط من الموظف', staff_direct: 'سجّلها الموظف مباشرة', crq_defer: 'تأجيل منفّذ بطلب العميل' };
 const RGR_EV = { crq_defer: 'نُقل التأجيل المنفّذ إلى المؤجلين', rated: 'قيّم العميل الخدمة من الرابط', requested: 'طلب العميل المهلة', signed: 'وقّع العميل واعتمد المهلة', link: 'أنشأ الموظف رابط المهلة', direct: 'سجّل الموظف المهلة مباشرة', replaced: 'استُبدل الرابط برابط أحدث', cancelled: 'أُلغيت المهلة' };
@@ -35914,11 +35943,11 @@ function rmnGrace(L) {
   const F = [['all', 'الكل', function () { return true; }], ['grace', 'مجانية', function (x) { return !x.kf && x.status === 'active'; }], ['fee', 'برسوم', function (x) { return (x.kf || x.k === 'fee') && x.status === 'active'; }],
     ['open', 'بانتظار العميل', function (x) { return x.status === 'open' || x.status === 'expired'; }], ['broken', 'لم يلتزم', function (x) { return x.status === 'broken' || x.status === 'paid_late'; }],
     ['kept', 'سُدّدت', function (x) { return x.status === 'kept'; }], ['cancelled', 'ملغاة', function (x) { return x.status === 'cancelled'; }],
-    ['drafts', 'المسودات', function () { return false; }]]; /* v1311: المسودات تبويب مستقل */
+    ['drafts', 'المسودات', function () { return false; }], ['fin', 'الملخص المالي', function () { return false; }]]; /* v1310: المسودات تبويب مستقل · v1350: الملخص المالي */
   const ND = ((G.L && G.L.drafts) || []).length;
   const segs = e('div', { class: 'rmn-segs', role: 'group', 'aria-label': 'التصنيف' }, F.map(function (f) {
     const on = G.f === f[0];
-    return e('button', { type: 'button', class: 'rmn-seg' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: function () { G.f = f[0]; if (G.pg) G.pg.p = 0; rmnPaint(); } }, [e('span', {}, f[1]), e('i', { class: 'rmn-cnt' }, fmtNum(f[0] === 'drafts' ? ND : all.filter(f[2]).length + (f[0] === 'all' ? ND : 0)))]);
+    return e('button', { type: 'button', class: 'rmn-seg' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: function () { G.f = f[0]; if (G.pg) G.pg.p = 0; rmnPaint(); } }, [e('span', {}, f[1]), f[0] === 'fin' ? null : e('i', { class: 'rmn-cnt' }, fmtNum(f[0] === 'drafts' ? ND : all.filter(f[2]).length + (f[0] === 'all' ? ND : 0)))]);
   }));
   const ff = (F.filter(function (f) { return f[0] === G.f; })[0] || F[0])[2], q = String(G.q || '').trim().toLowerCase();
   const rank = { draft: -1, active: 0, open: 1, expired: 2, broken: 3, paid_late: 4, kept: 5, cancelled: 6 };
@@ -35956,7 +35985,7 @@ function rmnGrace(L) {
   })) : e('p', { class: 'rmn-sm rsc-empty' }, G.f === 'all' && !q ? 'لا مؤجلين الآن.' : 'لا نتائج بهذا التصنيف.');
   const C = G.L.cfg || {};
   const add = liveOk(DS.button('مهلة جديدة', { tone: 'primary', ui: 'plus', onClick: function () { G.n = { q: '', f: 'all', uid: '', pid: '', max: Number(C.staff_days) || 7, mode: 'link', until: '', note: '', step: 1, hrs: Number(C.link_hours) || 3, hx: '', kind: 'free', fee: '', pv: null, pvk: '', vat: true, lbl: 'svc' }; rmnPaint(); } }));
-  const body = G.f === 'drafts' ? rgrDrafts(G, q) : [PG.bar, cards, PG.nav];
+  const body = G.f === 'fin' ? rgrFin(G, q) : G.f === 'drafts' ? rgrDrafts(G, q) : [PG.bar, cards, PG.nav];
   return [e('div', { class: 'rov rgr' }, [kpis, rgrSaved(), RM.err && !G.n ? DS.note('warn', RM.err) : null, e('div', { class: 'rgr-bar rmx-bar' }, [e('div', { class: 'rgr-search' }, [qi]), add]), segs].concat(body))]; /* v1311: المسودات تبويب، وترتيب وصفحات */
 }
 function rgrView(G, x, today) {
@@ -36174,6 +36203,69 @@ function rgrDraftOpen(G, d) {
   G.n = { q: '', f: 'all', uid: d.uid, pid: d.pid, did: d.id, max: Number(c.max) || 7, mode: c.mode === 'direct' ? 'direct' : 'link', until: c.until || '', note: c.note || '', step: 2, hrs: Number(c.hrs) || 3, hx: [3, 24, 48].indexOf(Number(c.hrs)) >= 0 ? '' : String(c.hrs || ''),
     mx: [7, 10, 15].indexOf(Number(c.max)) >= 0 ? '' : String(c.max || ''), kind: c.kind === 'fee' ? 'fee' : 'free', fee: c.fee || '', vat: c.vat !== false, lbl: c.lbl || 'svc', pv: null, pvk: '' };
   RM.err = ''; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; }
+}
+/* v1350 (stf_482 · طلب المشرف 29/11): «الملخص المالي» للمؤجلين — بطاقات، مقارنة الأشهر، جدول، تصدير */
+function rgrFinRow(x) {
+  const P = Array.isArray(x.plan) ? x.plan : [], selfAdd = P.filter(function (z) { return z.self; }).reduce(function (t, z) { return t + Number(z.add || 0); }, 0);
+  const tot = x.fee_total != null ? Number(x.fee_total) : 0, got = Number(x.got) || 0, live = x.status === 'active' || x.status === 'open';
+  return { x: x, principal: rgrR2(Number(x.amount || 0) - selfAdd), tot: tot, got: rgrR2(got), rest: rgrR2(Math.max(0, tot - got)), live: live, full: x.fee_mode === 'same' || x.fee_mode === 'next', split: x.fee_mode === 'spread', cancelled: x.status === 'cancelled' };
+}
+function rgrCsv(name, H, R) {
+  const esc = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const txt = '﻿' + [H].concat(R).map(function (r) { return r.map(esc).join(','); }).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function rgrFin(G, q) {
+  if (G.fin === undefined) { G.fin = 'loading'; clApi('/admin/api/reminders/grace/fin').then(function (j) { G.fin = j && j.ok ? j : { fail: (j && j.message) || 'تعذّر التحميل.' }; rmnPaint(); }).catch(function () { G.fin = { fail: 'تعذّر التحميل.' }; rmnPaint(); }); }
+  if (G.fin === 'loading') return [e('div', { class: 'rlg-wait' }, 'جارٍ حساب الملخص المالي…')];
+  if (G.fin.fail) return [DS.note('warn', G.fin.fail), e('div', { class: 'rmn-acts' }, [DS.button('إعادة المحاولة', { size: 'sm', onClick: function () { G.fin = undefined; rmnPaint(); } })])];
+  const F = G.ff || (G.ff = { per: 'all', st: 'all', kind: 'all' }), today = G.fin.today, ym = today.slice(0, 7), d30 = rgrAdd(today, -30), d7 = rgrAdd(today, 7);
+  const ALL = (G.fin.rows || []).filter(function (x) { return !x.test; }).map(rgrFinRow);
+  const inPer = function (r) { const c = String(r.x.created_at || '').slice(0, 10); return F.per === 'all' || (F.per === 'month' && c.slice(0, 7) === ym) || (F.per === '30' && c >= d30); };
+  const inSt = function (r) { return F.st === 'all' || (F.st === 'live' && r.live) || (F.st === 'done' && (r.x.status === 'kept' || r.x.status === 'paid_late')) || (F.st === 'broken' && r.x.status === 'broken') || (F.st === 'cancelled' && r.cancelled); };
+  const inKind = function (r) { return F.kind === 'all' || (F.kind === 'fee' && r.tot > 0) || (F.kind === 'free' && !(r.tot > 0)); };
+  const R = ALL.filter(function (r) { return inPer(r) && inSt(r) && inKind(r) && (!q || [r.x.name, r.x.tera_id, r.x.contract_no, r.x.ref].join(' ').toLowerCase().indexOf(q) >= 0); });
+  const sum = function (L, f) { return rgrR2(L.reduce(function (t, r) { return t + (Number(f(r)) || 0); }, 0)); };
+  const LIVE = R.filter(function (r) { return r.live; }), SOON = LIVE.filter(function (r) { return r.x.until && r.x.until >= today && r.x.until <= d7; }), FEE = R.filter(function (r) { return r.tot > 0 && !r.cancelled; });
+  const DONE = R.filter(function (r) { return r.x.status === 'kept'; }).length, LATE = R.filter(function (r) { return r.x.status === 'paid_late'; }).length, BRK = R.filter(function (r) { return r.x.status === 'broken'; }).length, ENDED = DONE + LATE + BRK;
+  const kpi = function (ic, tone, t, v, sub) { return e('div', { class: 'rgf-k is-' + tone }, [e('span', { class: 'rsc-ic is-3d', 'aria-hidden': 'true' }, frag(tile(ic))), e('span', {}, [e('small', {}, t), e('b', {}, v), sub ? e('em', {}, sub) : null])]); };
+  const chip = function (on, t, fn) { return e('button', { type: 'button', class: 'rmn-seg' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: fn }, t); };
+  const set = function (k, v) { return function () { F[k] = v; if (G.pgf) G.pgf.p = 0; rmnPaint(); }; };
+  const MM = {}; ALL.filter(function (r) { return inKind(r) && !r.cancelled; }).forEach(function (r) { const m = String(r.x.created_at || '').slice(0, 7); if (!m) return; const o = MM[m] || (MM[m] = { n: 0, p: 0, t: 0, g: 0, k: 0, b: 0 }); o.n++; o.p += r.principal; o.t += r.tot; o.g += r.got; if (r.x.status === 'kept') o.k++; if (r.x.status === 'broken') o.b++; });
+  const months = Object.keys(MM).sort().reverse().slice(0, 12);
+  const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], mName = function (m) { return MN[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4); };
+  const PGF = rgrPage(G, 'pgf', R, [['new', 'الأحدث', function (a, b) { return String(b.x.created_at).localeCompare(String(a.x.created_at)); }], ['due', 'الأقرب موعدًا', function (a, b) { return String(a.x.until || '9').localeCompare(String(b.x.until || '9')); }],
+    ['amt', 'الأعلى مبلغًا', function (a, b) { return b.principal - a.principal; }], ['fee', 'الأعلى رسومًا', function (a, b) { return b.tot - a.tot; }], ['rest', 'الأكثر رسومًا متبقية', function (a, b) { return b.rest - a.rest; }], ['nm', 'الاسم', function (a, b) { return String(a.x.name || '').localeCompare(String(b.x.name || ''), 'ar'); }]]);
+  const exp = function () {
+    rgrCsv('الملخص-المالي-للمؤجلين-' + today + '.csv', ['المرجع', 'العميل', 'رقم تيرا', 'العقد', 'الدفعة', 'المبلغ المؤجل', 'الاستحقاق الأصلي', 'موعد المهلة', 'الرسوم قبل الضريبة', 'الضريبة', 'إجمالي الرسوم', 'طريقة الإضافة', 'المحصّل من الرسوم', 'المتبقي من الرسوم', 'الحالة', 'تاريخ الإنشاء'],
+      R.map(function (r) { const x = r.x; return [x.ref, x.name, x.tera_id, x.contract_no, x.seq + (x.n ? '/' + x.n : ''), r.principal, x.orig_due, x.until || '', x.fee != null ? x.fee : '', x.vat != null ? x.vat : '', r.tot || '', RGR_FML[x.fee_mode] || (r.tot ? 'لم يختر' : 'مجانية'), r.got, r.rest, (RGR_ST[x.status] || [x.status])[0], String(x.created_at || '').slice(0, 10)]; }));
+  };
+  return [
+    e('div', { class: 'rgf-flt' }, [e('div', { class: 'rgf-fg' }, [e('small', {}, 'الفترة'), chip(F.per === 'all', 'الكل', set('per', 'all')), chip(F.per === 'month', 'هذا الشهر', set('per', 'month')), chip(F.per === '30', 'آخر 30 يومًا', set('per', '30'))]),
+      e('div', { class: 'rgf-fg' }, [e('small', {}, 'الحالة'), chip(F.st === 'all', 'الكل', set('st', 'all')), chip(F.st === 'live', 'سارية', set('st', 'live')), chip(F.st === 'done', 'سُدّدت', set('st', 'done')), chip(F.st === 'broken', 'لم يلتزم', set('st', 'broken')), chip(F.st === 'cancelled', 'ملغاة', set('st', 'cancelled'))]),
+      e('div', { class: 'rgf-fg' }, [e('small', {}, 'النوع'), chip(F.kind === 'all', 'الكل', set('kind', 'all')), chip(F.kind === 'fee', 'برسوم', set('kind', 'fee')), chip(F.kind === 'free', 'مجانية', set('kind', 'free'))]),
+      e('span', { class: 'rmn-grow' }), DS.button('تصدير Excel', { size: 'sm', ui: 'download-simple', disabled: !R.length, onClick: exp }), DS.button('تحديث', { size: 'sm', ui: 'arrow-clockwise', onClick: function () { G.fin = undefined; rmnPaint(); } })]),
+    e('div', { class: 'rgf-ks' }, [
+      kpi('hourglass-medium', 'navy', 'المبالغ المؤجلة الآن', rmnSar(sum(LIVE, function (r) { return r.principal; })), fmtNum(LIVE.length) + ' مهلة سارية'),
+      kpi('alarm', 'warn', 'تستحق خلال 7 أيام', rmnSar(sum(SOON, function (r) { return r.principal; })), fmtNum(SOON.length) + ' مهلة'),
+      kpi('receipt', 'brand', 'رسوم المهلات', rmnSar(sum(FEE, function (r) { return r.tot; })), 'قبل الضريبة ' + rmnSar(sum(FEE, function (r) { return r.x.fee; })) + ' · الضريبة ' + rmnSar(sum(FEE, function (r) { return r.x.vat; }))),
+      kpi('check-circle', 'ok', 'الرسوم المحصّلة', rmnSar(sum(FEE, function (r) { return r.got; })), 'كاملة مع دفعة ' + rmnSar(sum(FEE.filter(function (r) { return r.full; }), function (r) { return r.got; })) + ' · مقسّمة ' + rmnSar(sum(FEE.filter(function (r) { return r.split; }), function (r) { return r.got; }))),
+      kpi('coins', 'danger', 'الرسوم المتبقية', rmnSar(sum(FEE, function (r) { return r.rest; })), fmtNum(FEE.filter(function (r) { return r.rest > 0; }).length) + ' مهلة لم تُحصّل رسومها كاملة'),
+      kpi('seal-check', 'ok', 'نسبة الالتزام', ENDED ? fmtNum(Math.round(DONE * 100 / ENDED)) + '%' : '—', ENDED ? 'سدّد ' + fmtNum(DONE) + ' · متأخرًا ' + fmtNum(LATE) + ' · لم يلتزم ' + fmtNum(BRK) : 'لا مهلات منتهية بعد')]),
+    months.length > 1 ? e('section', { class: 'rgr-vb' }, [e('h4', {}, 'مقارنة الأشهر'), e('div', { class: 'rgr-pt-w' }, [e('table', { class: 'rgr-pt rgf-mt' }, [e('thead', {}, e('tr', {}, ['الشهر', 'المهلات', 'المبالغ المؤجلة', 'الرسوم', 'المحصّل', 'سدّد في المهلة', 'لم يلتزم'].map(function (h) { return e('th', {}, h); }))),
+      e('tbody', {}, months.map(function (m) { const o = MM[m]; return e('tr', {}, [e('td', {}, mName(m)), e('td', {}, fmtNum(o.n)), e('td', {}, rgrM(o.p)), e('td', {}, rgrM(o.t)), e('td', {}, rgrM(o.g)), e('td', {}, fmtNum(o.k)), e('td', {}, fmtNum(o.b))]); }))])])]) : null,
+    e('section', { class: 'rgr-vb' }, [e('h4', {}, 'تفاصيل المهلات'), PGF.bar,
+      R.length ? e('div', { class: 'rgr-pt-w' }, [e('table', { class: 'rgr-pt rgf-t' }, [
+        e('thead', {}, e('tr', {}, ['العميل', 'العقد · الدفعة', 'المبلغ المؤجل', 'موعد المهلة', 'الرسوم', 'طريقة الإضافة', 'المحصّل', 'المتبقي', 'الحالة'].map(function (h) { return e('th', {}, h); }))),
+        e('tbody', {}, PGF.rows.map(function (r) { const x = r.x, st = RGR_ST[x.status] || [x.status, ''];
+          return e('tr', {}, [e('td', {}, [e('b', {}, x.name || '—'), e('small', { class: 'rgf-sm' }, ltr(x.ref || ''))]), e('td', {}, [ltr(x.contract_no || '—'), e('small', { class: 'rgf-sm' }, 'الدفعة ' + fmtNum(x.seq) + (x.n ? ' من ' + fmtNum(x.n) : ''))]),
+            e('td', {}, rgrM(r.principal)), e('td', {}, x.until ? rgrDate(x.until) : '—'), e('td', {}, r.tot ? rgrM(r.tot) : e('small', { class: 'rgf-sm' }, 'مجانية')),
+            e('td', {}, r.tot ? (RGR_FML[x.fee_mode] ? RGR_FML[x.fee_mode] + (r.split ? ' (' + fmtNum((x.plan || []).length) + ')' : '') : e('small', { class: 'rgf-sm' }, 'لم يختر بعد')) : '—'),
+            e('td', { class: r.got > 0 ? 'is-ok' : null }, r.tot ? rgrM(r.got) : '—'), e('td', { class: r.rest > 0 ? 'is-warn' : null }, r.tot ? rgrM(r.rest) : '—'), e('td', {}, rmnPill(st[0], st[1]))]); })),
+        e('tfoot', {}, e('tr', { class: 'is-tot' }, [e('td', { colspan: '2' }, 'المجموع (' + fmtNum(R.length) + ')'), e('td', {}, rgrM(sum(R, function (r) { return r.principal; }))), e('td', {}, ''), e('td', {}, rgrM(sum(R, function (r) { return r.tot; }))), e('td', {}, ''),
+          e('td', {}, rgrM(sum(R, function (r) { return r.got; }))), e('td', {}, rgrM(sum(R, function (r) { return r.rest; }))), e('td', {}, '')]))])]) : e('p', { class: 'rmn-sm rsc-empty' }, 'لا مهلات بهذه التصفية.'),
+      PGF.nav]),
+    e('p', { class: 'rmn-sm' }, 'المبلغ المؤجل = مبلغ الدفعة قبل إضافة الرسوم. الرسوم المحصّلة = رسوم الدفعات التي سُدّدت من خطة الرسوم. حسابات التجربة مستبعدة.')];
 }
 function rgrDrafts(G, q) {
   const D = ((G.L && G.L.drafts) || []).filter(function (d) { return !q || [d.name, d.tera_id, d.contract_no].join(' ').toLowerCase().indexOf(q) >= 0; });
