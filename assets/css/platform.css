@@ -10727,6 +10727,34 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
 }
 .egh-sub{display:flex;flex-direction:column;gap:14px;min-width:0}
 .egh-less-add input[list]{flex:0 1 200px}
+/* stf_470: كل عنصر يُدار من صفه — الصف زر يفتح نافذته، و«إضافة» أعلى القسم */
+.egh-list-a{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+button.egh-row{width:100%;font:inherit;text-align:start;cursor:pointer;color:inherit;transition:box-shadow .15s,transform .15s}
+button.egh-row:hover{box-shadow:0 6px 18px rgba(15,23,42,.08);transform:translateY(-1px)}
+button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-offset:2px}
+.egh-row-go{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.8rem;color:var(--t2-brand,#0B6E6E);white-space:nowrap}
+.egh-grp{font-weight:800;font-size:.82rem;color:#475569;padding:8px 4px 2px}
+.egh-drb{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.45);display:flex;justify-content:flex-end}
+.egh-dr{width:min(560px,100%);height:100%;background:var(--t2-surface,#fff);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(15,23,42,.2);animation:eghIn .18s ease-out}
+.egh-dr.is-wide{width:min(1180px,100%)}
+@keyframes eghIn{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
+.egh-dr-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--t2-line,#E3E8F0);position:sticky;top:0;background:inherit;z-index:1}
+.egh-dr-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.egh-dr-t small{font-size:.78rem;color:var(--t2-muted,#5B6B86)}
+.egh-dr-t b{font-size:1rem;overflow-wrap:anywhere}
+.egh-dr-x{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--t2-line,#E3E8F0);background:#fff;display:grid;place-items:center;cursor:pointer}
+.egh-dr-b{flex:1 1 auto;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.egh-dr-sub{font-size:.88rem;padding-top:6px;border-top:1px dashed var(--t2-line,#E3E8F0)}
+.egh-dr-acts{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:-16px;background:var(--t2-surface,#fff);padding:12px 0 4px;margin-top:4px;border-top:1px solid var(--t2-line,#E3E8F0)}
+.egh-ck{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.egh-pk-bar{display:flex;gap:8px;flex-wrap:wrap}
+.egh-pk-bar .t2-input{flex:1 1 200px}
+.egh-pk{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;padding:2px}
+.egh-pk-i{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--t2-line,#E3E8F0);border-radius:12px;cursor:pointer}
+.egh-pk-i span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.egh-pk-i small{color:var(--t2-muted,#5B6B86);font-size:.78rem}
+.egh-pk-i.is-added{opacity:.6;cursor:default}
+@media (max-width:640px){.egh-dr,.egh-dr.is-wide{width:100%}.egh-list-h{flex-wrap:wrap}.egh-list-a{margin-inline-start:0;width:100%}}
 /* stf_463: «التسعير» في مركز إعدادات الأهلية */
 .egh-price{display:flex;flex-direction:column;gap:14px;min-width:0}
 .egh-fees{display:flex;flex-direction:column;gap:10px}

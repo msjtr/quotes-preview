@@ -2345,7 +2345,7 @@ function tqnScoreCard(r) {
   const B = TQN_CR.band, P = TQN_CR.pay;
   const tn = function (s) { return s >= B.low ? 'ok' : s >= B.mid ? 'info' : s >= B.high ? 'warn' : 'danger'; };
   return e('div', { class: 'ax-card tqn-sc' }, [
-    e('div', { class: 'tqn-sc-t' }, [e('b', { class: 'ax-mt-t' }, 'كيف تُحسب الدرجة — مكوّنات موزونة من 100'), LP['sys-cr'] ? DS.button('المعايير والأوزان', { size: 'sm', ui: 'sliders-horizontal', onClick: function () { go('other', 'sys-cr'); } }) : null]),
+    e('div', { class: 'tqn-sc-t' }, [e('b', { class: 'ax-mt-t' }, 'كيف تُحسب الدرجة — مكوّنات موزونة من 100'), LP['sys-cr'] ? DS.button('المعايير والأوزان', { size: 'sm', ui: 'sliders-horizontal', onClick: function () { eghOpen('criteria'); } }) : null]),
     e('div', { class: 'tqn-sc-l' }, r.SC.map(function (c) {
       return e('div', { class: 'tqn-sc-r is-' + tn(c[3]) }, [
         e('div', { class: 'tqn-sc-h' }, [e('span', {}, c[1]), e('small', {}, 'الوزن ' + fmtNum(c[2]) + '%'), e('b', {}, fmtNum(Math.round(c[2] * c[3] / 100)) + ' من ' + fmtNum(c[2]))]),
@@ -11020,7 +11020,7 @@ const dcFld = (r, re) => { const f = r && r.fields.filter(function (x) { return 
 const dcClose0 = (key) => { const d = document.querySelector('.cu-dr[data-r="' + key + '"]'); if (d && d.__close) d.__close(); else draw(); };
 const dcTop = (t, s, acts) => e('div', { class: 'ax-top is-sub' }, [e('div', { class: 'ax-top-t' }, [e('small', {}, s)]), acts && acts.filter(Boolean).length ? e('div', { class: 't2-row-wrap' }, acts.filter(Boolean)) : null]);
 /* v761: فتح «قوالب المستندات» على مستند محدّد (حلّ محل المسارات القديمة لكل قالب) */
-function esxOpen(k) { if (['quote', 'purchase', 'contract'].indexOf(k) >= 0 && typeof eghOpen === 'function') { EG9.hedq = k; eghOpen('edocs'); return; } /* stf_460 */ go('other', 'sys-es'); setTimeout(function () { const el = ADM.esxEl; if (!el) return; if (k === 'brand' || k === 'lib') { if (el.__esxTab) el.__esxTab(k); } else if (el.__esxGo) el.__esxGo(k); }, 80); }
+function esxOpen(k) { if (['quote', 'purchase', 'contract'].indexOf(k) >= 0 && typeof eghOpen === 'function') { EG9.hedq = k; eghOpen('edocs'); EG9.hit = { g: 'edocs', id: k }; return; } /* stf_460 */ go('other', 'sys-es'); setTimeout(function () { const el = ADM.esxEl; if (!el) return; if (k === 'brand' || k === 'lib') { if (el.__esxTab) el.__esxTab(k); } else if (el.__esxGo) el.__esxGo(k); }, 80); }
 /* عروض أسعار الشركاء */
 function dcPqPage() {
   const can = cuCan('pq.prep'), W = dcWait(), f = ADM.dcPqF || 'all', L = QUOTES.slice().sort(function (a, b) { return b.issued - a.issued; });
@@ -12159,7 +12159,7 @@ function tmCustOf(r) {
   return { c: c, uid: uid, auth: tmAuthId(uid) };
 }
 /* الالتزام: الراتب المودع ومصادر الدخل الأخرى مقابل الالتزامات والمصروفات والدفعة الجديدة — الحد 45% */
-const TM_DBR = 45; /* الحد الافتراضي — المعتمد من «مركز إعدادات الأهلية» ← «التسعير» (EPOL.dbr · stf_463) */
+const TM_DBR = 60; /* الاحتياطي — المعتمد من «مركز إعدادات الأهلية» ← «معايير تقييم الأهلية» (TQN_CR.dbr.max · stf_470) */
 function tmAfford(r) {
   const v = rqVal(r), n = parseInt(String(dcFld(r, /مدة السداد/)).replace(/\D/g, ''), 10) || 6, emp = employed();
   const sal = emp ? tmNum(F.salary) : 0, base = sal || tmNum(F.total_monthly_income), oth = F.has_additional_income === 'yes' ? tmNum(F.additional_income_value) : 0, inc = base + oth;
@@ -12168,7 +12168,7 @@ function tmAfford(r) {
   if (EQ_RD.st === 'ok') { /* stf_463: تقدير الدفعة من بنود تسعير الأهلية (elig_fee_items) والضريبة — لا من حاسبة عروض المتجر */
     const rt = Number(EQ_RD.rate) || 0; let t = v; EQ_RD.items.forEach(function (it) { const a = eqReadyAmt(it, v); t += it.taxable ? a * (1 + rt) : a; }); pay = n ? t / n : 0;
   } else { try { pay = calcQuote({ productValue: v, installments: n, firstDue: iso(addMonths(T0, 1)) }).plan[0].amount; } catch (err) { pay = v ? v / n : 0; } }
-  const DBR = Number(EPOL.dbr) || TM_DBR;
+  const DBR = Number(TQN_CR && TQN_CR.dbr && TQN_CR.dbr.max) || TM_DBR; /* stf_470: مصدر واحد — «معايير تقييم الأهلية» */
   pay = Math.round(pay); const tot = ob + ex + pay, ratio = inc ? Math.round(tot / inc * 1000) / 10 : 0, maxPay = Math.max(0, Math.floor(inc * DBR / 100 - ob - ex));
   return { emp: emp, sal: sal, base: base, oth: oth, inc: inc, ob: ob, ex: ex, pay: pay, n: n, tot: tot, ratio: ratio, over: !inc || ratio > DBR, maxPay: maxPay, dbr: DBR,
     srcs: F.has_additional_income === 'yes' ? (F.other_income_sources || []).map(function (x) { return nameOf(INCOME, x); }).join('، ') || F.additional_income_source || '' : '' };
@@ -31213,87 +31213,277 @@ function eghLoad(paint, force) {
   eg9Rpc('admin_elig_hub', {}).then(function (j) { H.d = j; H.err = ''; if (j && j.pricing) { epSet(j.pricing.pol); EPST.st = 'ok'; } }).catch(function (err) { H.err = (err && err.message) || 'تعذّر التحميل.'; })
     .then(function () { H.busy = false; H.at = Date.now(); try { paint(); } catch (er) { void er; } });
 }
+/* stf_470: كل عنصر في المركز يُدار من صفه — الضغط على الصف يفتح نافذته (تعديل · إيقاف/تفعيل · حذف)، و«إضافة» أعلى القسم.
+ * المسودة لكل نافذة في EG9.hdd وتُمسح عند الإغلاق أو الحفظ؛ الحفظ يمر بـ eghRun ثم يُعاد تحميل المركز. */
+function eghDr(key, init) { const M = EG9.hdd || (EG9.hdd = {}); return M[key] || (M[key] = init()); }
+function eghClose(paint) { EG9.hit = null; EG9.hdd = {}; EG9.hbusy = false; paint(); }
+async function eghRun(paint, fn, okT, okL) {
+  if (EG9.hbusy) return; EG9.hbusy = true; paint();
+  try { await fn(); EG9.hbusy = false; EG9.hit = null; EG9.hdd = {}; eg9Note(okT, okL || [], 'ok'); eghLoad(paint, true); }
+  catch (err) { EG9.hbusy = false; paint(); eg9Note('لم يُحفظ', [(err && err.message) || 'تعذّر الحفظ.'], 'warn'); }
+}
+function eghUi(paint) {
+  const U = {};
+  U.inp = function (o, k, lbl, x) {
+    x = x || {}; const at = { class: 't2-input', 'aria-label': lbl, maxlength: x.max ? String(x.max) : null, placeholder: x.ph || null, disabled: x.ro ? true : null, onInput: function (ev) { o[k] = ev.target.value; } };
+    const t = x.rows ? e('textarea', Object.assign(at, { rows: String(x.rows) })) : e('input', Object.assign(at, { type: 'text', inputmode: x.num ? 'decimal' : null, dir: x.num ? 'ltr' : null, list: x.list || null }));
+    t.value = o[k] == null ? '' : String(o[k]); const w = DS.editField(lbl, t); if (x.hint) w.appendChild(e('small', { class: 'cu-dr-hint' }, x.hint)); return w;
+  };
+  U.sel = function (o, k, lbl, opts, x) {
+    x = x || {}; const s = e('select', { class: 't2-input', 'aria-label': lbl, disabled: x.ro ? true : null, onChange: function (ev) { o[k] = ev.target.value; if (x.rp) paint(); } },
+      opts.map(function (op) { return e('option', { value: op[0], selected: String(op[0]) === String(o[k] == null ? '' : o[k]) ? true : null }, op[1]); }));
+    const w = DS.editField(lbl, s); if (x.hint) w.appendChild(e('small', { class: 'cu-dr-hint' }, x.hint)); return w;
+  };
+  U.ck = function (o, k, lbl, ro) { const b = e('input', { type: 'checkbox', class: 't2-switch', 'aria-label': lbl, disabled: ro ? true : null }); b.checked = !!o[k]; b.addEventListener('change', function () { o[k] = b.checked; }); return e('label', { class: 'egh-ck' }, [b, e('span', {}, lbl)]); };
+  U.acts = function (label, on, more) { return e('div', { class: 'egh-dr-acts' }, [on ? eg9Btn(EG9.hbusy ? 'جارٍ الحفظ…' : label, { cls: 'is-pri', ic: 'check', disabled: !!EG9.hbusy, on: on }) : null].concat(more || []).concat([eg9Btn('إغلاق', { disabled: !!EG9.hbusy, on: function () { eghClose(paint); } })])); };
+  U.ro = function (why) { return DS.note('info', 'للاطلاع', why); };
+  U.info = function (rows) { return DS.fields(rows.filter(Boolean)); };
+  U.go = function (k, label) { return eg9Btn(label || 'فتح', { ic: 'caret-left', on: function () { EG9.hit = null; EG9.hdd = {}; EG9.hs = k; EG9.hiq = ''; EG9.hif = 'all'; paint(); } }); };
+  return U;
+}
 function eghGroups(D, paint) {
-  const S = D.switches || {}, T = D.texts || {}, sup = !!D.super;
+  const S = D.switches || {}, T = D.texts || {}, sup = !!D.super, sys = !!(D.sys || D.super), U = eghUi(paint);
   const nm = function (a, k) { return nameOf(a, k) || k || '—'; };
   const perm = function (k) { return (D.perms || []).filter(function (p) { return p.key === k; })[0] || null; };
-  const sw = function (key, val, on, off) {
-    if (!sup) return null;
-    return eg9Btn(EG9.hsw === key ? 'جارٍ الحفظ…' : (val ? off[0] : on[0]), { cls: 'is-sm', disabled: !!EG9.hsw, on: async function () {
-      const nv = val ? off[1] : on[1];
-      if (!tqConfirm('تغيير «' + (key === 'elig_msg_mode' ? 'رسائل الأهلية' : 'حجز النتيجة') + '» — يسري فورًا على كل طلبات الأهلية. متابعة؟')) return;
-      EG9.hsw = key; paint();
-      try { await eg9Rpc('admin_elig_switch_save', { p_key: key, p_value: nv }); eg9Note('حُفظ الإعداد', ['يسري الآن على طلبات الأهلية.'], 'ok'); }
-      catch (err) { eg9Note('لم يُحفظ', [(err && err.message) || 'تعذّر الحفظ.'], 'warn'); }
-      EG9.hsw = ''; eghLoad(paint, true);
-    } });
-  };
   const live = S.msg_mode === 'live', hold = S.hold !== 'off';
   const ob = perm('elig.on_behalf');
-  const tx = [['title', 'عنوان صفحة القبول'], ['lead', 'سطر تحت العنوان'], ['duration', 'مدة الخدمة'], ['duration_note', 'ملاحظة المدة'], ['accept', 'نص الموافقة'], ['remind_title', 'عنوان تذكير التحديث'], ['remind', 'نص تذكير التحديث'], ['remind_ack', 'نص تأكيد التذكير'], ['remind_days', 'أيام التذكير']];
-  const terms = Array.isArray(T.items) ? T.items : [];
+  /* --- التشغيل العام --- */
+  const swItem = function (key, t, val, on, off, desc) {
+    return { id: key, t: t, s: val ? on[2] : off[2], st: key === 'elig_msg_mode' ? (val ? 'on' : 'warn') : (val ? 'on' : 'off'),
+      open: function () { const X = eghDr(key, function () { return { v: val ? on[1] : off[1] }; });
+        return [e('p', { class: 'eg9-hint' }, desc), U.sel(X, 'v', t, [[on[1], on[2]], [off[1], off[2]]], { ro: !sup }), !sup ? U.ro('تغيير مفاتيح التشغيل للمشرف العام وحده.') : null,
+          U.acts('حفظ', sup ? function () { if ((X.v === on[1]) === val) { eghClose(paint); return; } if (!tqConfirm('يسري فورًا على كل طلبات الأهلية. متابعة؟')) return; eghRun(paint, function () { return eg9Rpc('admin_elig_switch_save', { p_key: key, p_value: X.v }); }, 'حُفظ الإعداد', ['يسري الآن على طلبات الأهلية.']); } : null)]; } };
+  };
+  /* --- الطلب المنشأ من تيرا --- */
+  const obSave = function (days, vis) { return eghRun(paint, async function () { const j = await lvObRpc('admin_elig_ob_cfg_save', { p_days: days, p_vis: vis }); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحفظ.'); LVOB.cfg = null; EG9.ob = null; }, 'حُفظ الإعداد', ['يسري على الطلبات المنشأة من تيرا الجديدة.']); };
+  const obDays = Number(S.ob_days) || 7, obVis = S.ob_vis === 'now' ? 'now' : 'after';
+  /* --- نصوص الخدمة والشروط --- */
+  const TX = [['title', 'عنوان صفحة القبول', 1], ['lead', 'سطر تحت العنوان', 2], ['duration', 'مدة الخدمة', 1], ['duration_note', 'ملاحظة المدة', 2], ['accept', 'نص الموافقة', 2], ['remind_title', 'عنوان تذكير التحديث', 1], ['remind', 'نص تذكير التحديث', 3], ['remind_ack', 'نص تأكيد التذكير', 1], ['remind_days', 'يظهر تذكير التحديث بعد (يوم من آخر تقديم)', 0]];
+  const terms = Array.isArray(T.items) ? T.items.slice() : [];
+  const txAll = function (patch) { const o = {}; TX.forEach(function (f) { const v = f[0] === 'remind_days' ? (T.remind_days == null ? '' : String(T.remind_days)) : String(T[f[0]] == null ? '' : T[f[0]]).trim(); if (v) o[f[0]] = v; }); o.items = terms.slice(); return Object.assign(o, patch || {}); };
+  const txSave = function (patch) { return eghRun(paint, async function () { await eg9Rpc('admin_elig_texts_save', { p_value: txAll(patch) }); EGX.at = 0; }, 'حُفظ النص', ['يظهر للعملاء مباشرة.']); };
+  const txRo = sys ? null : 'تعديل النصوص لمن يملك صلاحية إعدادات النظام.';
+  const termOpen = function (i) { return function () {
+    const X = eghDr('term' + i, function () { return { v: i < 0 ? '' : terms[i] }; });
+    const ok = function () { const v = String(X.v || '').trim(); if (v.length < 2 || v.length > 600) { eg9Note('تنبيه', ['الشرط من حرفين إلى 600 حرف.'], 'warn'); return false; } return v; };
+    return [U.inp(X, 'v', i < 0 ? 'الشرط الجديد' : 'نص الشرط ' + fmtNum(i + 1), { rows: 4, max: 600, ro: !sys }), txRo ? U.ro(txRo) : null,
+      U.acts(i < 0 ? 'إضافة الشرط' : 'حفظ', sys ? function () { const v = ok(); if (!v) return; const L = terms.slice(); if (i < 0) { if (L.length >= 20) { eg9Note('تنبيه', ['الحد 20 شرطًا.'], 'warn'); return; } L.push(v); } else L[i] = v; txSave({ items: L }); } : null,
+        sys && i >= 0 && terms.length > 1 ? [eg9Btn('حذف الشرط', { ic: 'trash', disabled: !!EG9.hbusy, on: function () { if (!tqConfirm('حذف الشرط ' + fmtNum(i + 1) + ' من شروط الخدمة؟')) return; const L = terms.slice(); L.splice(i, 1); txSave({ items: L }); } })] : null)]; }; };
+  /* --- المرفقات --- */
+  const WT = WORK.filter(function (w) { return ['gov_civil', 'gov_military', 'company', 'investor', 'retired', 'housewife', 'student'].indexOf(w[0]) >= 0; });
+  const DTYPES = {}; (D.docs || []).forEach(function (r) { if (!DTYPES[r.dt]) DTYPES[r.dt] = r.label || r.dt; });
+  const ST_OPT = [['apply', 'عند تقديم الطلب'], ['after_elig', 'بعد قبول الأهلية'], ['before_contract', 'قبل توقيع العقد']];
+  const VD_OPT = [['', 'بلا حد'], ['0', 'صادر بتاريخ اليوم'], ['7', 'خلال 7 أيام'], ['30', 'خلال 30 يومًا'], ['90', 'خلال 90 يومًا']];
+  const MB_OPT = [['2', 'حتى 2 ميغابايت'], ['5', 'حتى 5 ميغابايت'], ['10', 'حتى 10 ميغابايت'], ['20', 'حتى 20 ميغابايت'], ['30', 'حتى 30 ميغابايت'], ['50', 'حتى 50 ميغابايت']];
+  const docOpen = function (r) { return function () {
+    const X = eghDr('doc' + (r ? r.id : 'new'), function () { return r ? { label: r.label || '', note: r.note || '', req: r.req === 'required' ? 'required' : 'optional', sort: String(r.sort == null ? 50 : r.sort), active: !!r.active, stage: r.stage || 'apply', days: r.days == null ? '' : String(r.days), onreq: r.onreq ? '1' : '0', mb: String(r.mb || 5) }
+      : { wt: WT[0][0], dt: '', label: '', note: '', req: 'optional', sort: '50', active: true }; });
+    const ro = !sys, chk = function () { const L = String(X.label || '').trim(); if (L.length < 2 || L.length > 80) { eg9Note('تنبيه', ['اسم المرفق من حرفين إلى 80 حرفًا.'], 'warn'); return false; } if (String(X.note || '').trim().length > 160) { eg9Note('تنبيه', ['الوصف حتى 160 حرفًا.'], 'warn'); return false; } return true; };
+    const base = [U.inp(X, 'label', 'اسم المرفق', { max: 80, ro: ro }), U.inp(X, 'note', 'وصف قصير يظهر للعميل', { max: 160, ro: ro }),
+      U.sel(X, 'req', 'المطلوبية', [['required', 'مطلوب'], ['optional', 'اختياري']], { ro: ro }), U.inp(X, 'sort', 'الترتيب', { num: true, ro: ro })];
+    if (!r) return [U.sel(X, 'wt', 'الحالة الوظيفية', WT, { ro: ro }), U.sel(X, 'dt', 'نوع المرفق', [['', 'مرفق جديد']].concat(Object.keys(DTYPES).map(function (k) { return [k, DTYPES[k]]; })), { ro: ro, rp: true, hint: 'اختر مرفقًا موجودًا في حالة أخرى ليُعرف أنه المستند نفسه، أو «مرفق جديد».' })].concat(base)
+      .concat([ro ? U.ro('تعديل المرفقات لمن يملك صلاحية إعدادات النظام.') : null, U.acts('إضافة المرفق', ro ? null : function () {
+        if (!X.label && X.dt) X.label = DTYPES[X.dt]; if (!chk()) return;
+        if ((D.docs || []).some(function (d) { return d.wt === X.wt && d.dt === X.dt; })) { eg9Note('تنبيه', ['هذا المرفق موجود لهذه الحالة الوظيفية.'], 'warn'); return; }
+        eghRun(paint, async function () { await admRpc('admin_job_rules_save', { p_rows: [{ work_type: X.wt, doc_type: X.dt || ('job_n' + Date.now().toString(36).slice(-7)), label: String(X.label).trim(), note: String(X.note || '').trim() || null, requirement: X.req, sort: Math.max(0, Math.min(999, parseInt(X.sort, 10) || 0)), active: true }] }); JDM.at = 0; }, 'أُضيف المرفق', ['يظهر للعميل في «مرفقاتي» حسب حالته الوظيفية.']); })]);
+    return [U.info([['الحالة الوظيفية', nm(WORK, r.wt)], ['الرمز', e('bdi', { dir: 'ltr' }, r.dt)]])].concat(base).concat([U.ck(X, 'active', 'يظهر للعميل', ro),
+      e('b', { class: 'egh-dr-sub' }, 'المرحلة والصلاحية والحجم'),
+      U.sel(X, 'stage', 'متى يُطلب', ST_OPT, { ro: ro }), U.sel(X, 'days', 'حداثة المستند', VD_OPT.some(function (o) { return o[0] === X.days; }) ? VD_OPT : VD_OPT.concat([[X.days, 'خلال ' + X.days + ' يومًا']]), { ro: ro }),
+      U.sel(X, 'onreq', 'من يطلبه', [['0', 'متاح للعميل في مرفقاته'], ['1', 'يطلبه الفريق فقط']], { ro: ro }), U.sel(X, 'mb', 'الحجم الأقصى', MB_OPT, { ro: ro }),
+      ro ? U.ro('تعديل المرفقات لمن يملك صلاحية إعدادات النظام.') : null,
+      U.acts('حفظ', ro ? null : function () { if (!chk()) return; eghRun(paint, async function () {
+        await admRpc('admin_job_rules_save', { p_rows: [{ id: r.id, label: String(X.label).trim(), note: String(X.note || '').trim() || null, requirement: X.req, sort: Math.max(0, Math.min(999, parseInt(X.sort, 10) || 0)), active: !!X.active }] });
+        await admRpc('admin_job_rules_meta_save', { p_rows: [{ id: r.id, stage: X.stage, validity_days: X.days, on_request: X.onreq, max_mb: X.mb }] }); JDM.at = 0; }, 'حُفظ المرفق', [X.active ? 'يظهر للعميل حسب حالته الوظيفية.' : 'موقوف: لا يظهر للعميل وتبقى ملفاته.']); })]); }; };
+  /* --- الردود الجاهزة --- */
+  const RP = D.replies || [];
+  const rpOpen = function (r) { return function () {
+    const X = eghDr('rp' + (r ? r.k : 'new'), function () { if (r) return { title: r.title || '', cat: r.cat || 'follow', body: r.body || '', active: !!r.active };
+      const ks = RP.map(function (x) { return Math.round(parseFloat(x.k) * 100); }).filter(function (n) { return n >= 851; }); return { k: ((ks.length ? Math.max.apply(null, ks) + 1 : 851) / 100).toFixed(2), title: '', cat: 'follow', body: 'مرحبًا {الاسم}، ', active: true }; });
+    const k = r ? r.k : X.k;
+    return [e('p', { class: 'eg9-hint' }, ['المتغيرات: ', ['{الاسم}', '{رقم الطلب}', '{المطلوب}', '{المستند}', '{المهلة}', '{النتيجة}'].map(function (v) { return e('code', { class: 'eg9-var' }, v); })]),
+      U.info([['رقم الرد', e('bdi', { dir: 'ltr' }, k)]]), U.inp(X, 'title', 'عنوان الرد', { max: 80, ro: !sup }), U.sel(X, 'cat', 'الفئة', EG9_CAT, { ro: !sup }), U.inp(X, 'body', 'نص الرد', { rows: 5, max: 1000, ro: !sup }), U.ck(X, 'active', 'مفعّل', !sup),
+      !sup ? U.ro('حفظ الردود الجاهزة للمشرف العام.') : null,
+      U.acts(r ? 'حفظ' : 'إضافة الرد', sup ? function () { if (String(X.title || '').trim().length < 2 || String(X.body || '').trim().length < 5) { eg9Note('تنبيه', ['اكتب عنوان الرد ونصه.'], 'warn'); return; } if (parseFloat(k) > 8.99) { eg9Note('تنبيه', ['بلغ الفهرس آخره (8.99).'], 'warn'); return; }
+        eghRun(paint, async function () { await eg9Rpc('admin_elig_replies_save', { p_rows: [{ k: k, cat: X.cat, title: String(X.title).trim(), body: String(X.body).trim(), sort: r ? (r.sort || RP.indexOf(r) + 1) : RP.length + 1, active: !!X.active }] }); EG9.rpAt = 0; EG9.rpEd = null; }, 'حُفظ الرد', ['يظهر في «المراسلة» داخل طلب الأهلية.']); } : null)]; }; };
+  /* --- أسباب خفض المبلغ --- */
+  const lessOpen = function (r) { return function () {
+    const X = eghDr('less' + (r ? r.id : 'new'), function () { return { t: '' }; });
+    if (r) return [U.info([['السبب', r.t]]), e('small', { class: 'cu-dr-hint' }, 'الحذف يخفيه من القائمة، والطلبات السابقة لا تتأثر.'),
+      U.acts(null, null, [eg9Btn('حذف السبب', { ic: 'trash', disabled: !!EG9.hbusy, on: function () { if (!tqConfirm('حذف السبب «' + r.t + '» من القائمة؟ لا يمكن التراجع، والطلبات السابقة لا تتأثر.')) return; eghRun(paint, function () { return eg9Rpc('admin_elig_less_reasons', { p_add: null, p_del: r.id }); }, 'حُذف السبب', ['لم يعد يظهر في القائمة.']); } })])];
+    return [U.inp(X, 't', 'السبب الجديد', { max: 200, ph: '3 أحرف على الأقل' }), U.acts('إضافة', function () { const t = String(X.t || '').trim(); if (t.length < 3) { eg9Note('تنبيه', ['اكتب السبب (3 أحرف على الأقل).'], 'warn'); return; } eghRun(paint, function () { return eg9Rpc('admin_elig_less_reasons', { p_add: t, p_del: null }); }, 'أُضيف السبب', ['يظهر للموظف عند اعتماد مبلغ أقل.']); })];
+  }; };
+  /* --- المنتجات: من كتالوج المتجر بطبقة إعدادات خاصة بالأهلية --- */
+  const PR = D.products || [], PSECS = []; PR.forEach(function (p) { if (p.section && PSECS.indexOf(p.section) < 0) PSECS.push(p.section); });
+  const storeOf = function (code) { if (!code) return null; try { return prodOf(code); } catch (err) { return null; } };
+  const prSave = function (rows, msg) { return eghRun(paint, function () { return eg9Rpc('admin_elig_product_upsert', { p_rows: rows }); }, 'حُفظت منتجات الأهلية', [msg]); };
+  const prOpen = function (p) { return function () {
+    const X = eghDr('pr' + (p ? p.id : 'new'), function () { return p ? { name: p.name, section: p.section || '', sort: String(p.sort == null ? '' : p.sort), note: p.note || '', active: !!p.active } : { name: '', section: PSECS[0] || '', sort: '', note: '', active: true }; });
+    const so = p && storeOf(p.code);
+    return [p && p.code ? U.info([['من منتجات المتجر', so ? so.t + ' · ' + so.c.t : 'رمز ' + p.code + ' (غير موجود في المتجر الآن)'], so ? ['سعر المتجر', so.price || '—'] : null, ['الرمز', e('bdi', { dir: 'ltr' }, p.code)]]) : (p ? U.info([['النوع', 'منتج خاص بالأهلية']]) : null),
+      e('datalist', { id: 'egh-psecs' }, PSECS.map(function (x) { return e('option', { value: x }); })),
+      U.inp(X, 'name', 'اسم المنتج في الأهلية', { max: 120, ro: !sys }), U.inp(X, 'section', 'القسم في الأهلية', { max: 120, list: 'egh-psecs', ro: !sys }), U.inp(X, 'sort', 'الترتيب', { num: true, ro: !sys }),
+      U.inp(X, 'note', 'ملاحظة للفريق (اختياري)', { rows: 2, max: 300, ro: !sys }), U.ck(X, 'active', 'متاح في عروض الأهلية', !sys),
+      e('small', { class: 'cu-dr-hint' }, 'هذه إعدادات الأهلية وحدها — اسم المنتج وسعره وخياراته في المتجر لا تتغير.'),
+      !sys ? U.ro('تعديل المنتجات لمن يملك صلاحية إعدادات النظام.') : null,
+      U.acts(p ? 'حفظ' : 'إضافة المنتج', sys ? function () { if (String(X.name).trim().length < 2 || String(X.section).trim().length < 2) { eg9Note('تنبيه', ['اكتب اسم المنتج وقسمه.'], 'warn'); return; }
+        prSave([{ id: p ? p.id : null, code: p ? p.code : null, name: X.name, section: X.section, sort: X.sort, note: X.note, active: !!X.active }], X.active ? 'المنتج متاح في عروض الأهلية.' : 'المنتج موقوف ولا يظهر في العروض الجديدة.'); } : null)]; }; };
+  const prPick = function () {
+    const X = eghDr('prpick', function () { return { q: '', c: '', sel: {} }; }), have = {}; PR.forEach(function (p) { if (p.code) have[p.code] = 1; });
+    const cats = (typeof CAT !== 'undefined' ? CAT : []).filter(function (c) { return c.k !== 'custom'; });
+    const q = String(X.q || '').trim();
+    const L = []; cats.forEach(function (c) { if (X.c && X.c !== c.k) return; c.br.forEach(function (b) { b[1].forEach(function (x) { if (!q || eghHas(x[1] + ' ' + b[0] + ' ' + c.t + ' ' + x[0], q)) L.push({ sku: x[0], t: x[1], price: x[2], c: c, b: b[0] }); }); }); });
+    const n = Object.keys(X.sel).filter(function (k) { return X.sel[k]; }).length;
+    const qi = e('input', { class: 't2-input', id: 'egh-pq', type: 'search', placeholder: 'ابحث باسم المنتج أو الماركة', value: X.q, 'aria-label': 'ابحث في منتجات المتجر', onInput: function (ev) { X.q = ev.target.value; paint(); eghRefocus('egh-pq'); } });
+    const cs = e('select', { class: 't2-input', 'aria-label': 'قسم المتجر', onChange: function (ev) { X.c = ev.target.value; paint(); } }, [e('option', { value: '' }, 'كل أقسام المتجر')].concat(cats.map(function (c) { return e('option', { value: c.k, selected: X.c === c.k ? true : null }, c.t); })));
+    return [e('p', { class: 'eg9-hint' }, 'اختر من منتجات المتجر ما يتاح في الأهلية. يُضاف باسمه وقسمه في المتجر، ثم تعدّل إعدادات الأهلية له من صفه — المتجر لا يتغير.'),
+      !sys ? U.ro('إضافة المنتجات لمن يملك صلاحية إعدادات النظام.') : null,
+      e('div', { class: 'egh-pk-bar' }, [qi, cs]),
+      e('div', { class: 'egh-pk' }, L.slice(0, 300).map(function (x) {
+        const added = !!have[x.sku], b = e('input', { type: 'checkbox', 'aria-label': x.t, disabled: added || !sys ? true : null }); b.checked = added || !!X.sel[x.sku];
+        b.addEventListener('change', function () { X.sel[x.sku] = b.checked; paint(); });
+        return e('label', { class: 'egh-pk-i' + (added ? ' is-added' : '') }, [b, e('span', {}, [e('b', {}, x.t), e('small', {}, x.c.t + ' · ' + x.b + (x.price ? ' · ' + x.price : '') + (added ? ' · مضاف للأهلية' : ''))])]); })),
+      L.length > 300 ? e('small', { class: 'cu-dr-hint' }, 'يظهر أول 300 — ضيّق البحث.') : !L.length ? e('small', { class: 'cu-dr-hint' }, 'لا منتجات تطابق البحث.') : null,
+      U.acts(n ? 'إضافة ' + fmtNum(n) + ' منتج' : 'اختر منتجات', sys && n ? function () {
+        const rows = []; cats.forEach(function (c) { c.br.forEach(function (b) { b[1].forEach(function (x) { if (X.sel[x[0]] && !have[x[0]]) rows.push({ code: x[0], name: x[1], section: c.t, active: true }); }); }); });
+        prSave(rows, 'أُضيف ' + fmtNum(rows.length) + ' منتج — متاحة في عروض الأهلية.'); } : null)];
+  };
+  /* --- الرسائل --- */
+  const msgOpen = function (m) { return function () {
+    MSGC.only = [m.key]; MSGC.sec = '';
+    if (MSGC.key !== m.key) { if (MSGC.rows) setTimeout(function () { msgcPick(m.key); }, 0); else { MSGC.key = m.key; MSGC.ed = null; } }
+    try { return [e('div', { class: 'egh-sub' }, msgcPage())]; } finally { MSGC.only = null; } }; };
+  /* --- التسعير --- */
+  const PRC = D.pricing || {}, pcan = !!PRC.can; epSet(PRC.pol);
+  const polDraft = function () { return eghDr('pol', function () { return ppDraft(EPOL); }); };
+  const polSave = function (Dd) {
+    const E2 = {}, n = function (v) { return Number(v); }, bad = function (v, lo, hi) { return String(v).trim() === '' || isNaN(n(v)) || n(v) < lo || n(v) > hi; };
+    if (bad(Dd.min, 1, 10000000)) E2.min = 'أدخل الحد الأدنى'; if (bad(Dd.max, 1, 10000000)) E2.max = 'أدخل الحد الأعلى'; else if (!E2.min && n(Dd.max) <= n(Dd.min)) E2.max = 'أكبر من الحد الأدنى';
+    if (bad(Dd.step, 50, 100000)) E2.step = 'الفاصل من 50 فأكثر';
+    ['monthly', 'weekly', 'daily'].forEach(function (k) { if (Dd.fon[k] && bad(Dd.fmax[k], 1, k === 'monthly' ? 120 : 365)) E2['f_' + k] = 'عدد الدفعات عدد صحيح موجب'; });
+    if (!ppFreqsOf(Dd).length) E2.fon = 'فعّل نوع سداد واحدًا على الأقل';
+    Dd.tiers.forEach(function (t, i) { const last = i === Dd.tiers.length - 1; if (!last && (bad(t[0], 1, 10000000) || (i && n(t[0]) <= n(Dd.tiers[i - 1][0])))) E2['t' + i] = 'الشريحة ' + (i + 1) + ': حدود تصاعدية'; else if (bad(t[1], 1, 120)) E2['t' + i] = 'الشريحة ' + (i + 1) + ': عدد الأشهر'; else if (n(t[1]) > n(Dd.fmax.monthly)) E2['t' + i] = 'الشريحة ' + (i + 1) + ': أكثر من حد الدفعات الشهرية'; });
+    if (bad(Dd.dbr, 5, 90)) Dd.dbr = String(TM_DBR);
+    if (Object.keys(E2).length) { eg9Note('راجع القيم', Object.keys(E2).map(function (k) { return E2[k]; }), 'warn'); return; }
+    const c = { min: n(Dd.min), max: n(Dd.max), step: n(Dd.step), tiers: Dd.tiers.map(function (t, i) { return [i === Dd.tiers.length - 1 ? 0 : n(t[0]), n(t[1])]; }), fmax: { monthly: n(Dd.fmax.monthly), weekly: n(Dd.fmax.weekly), daily: n(Dd.fmax.daily) }, fon: Object.assign({}, Dd.fon), dbr: n(Dd.dbr), round: Dd.round || 'ceil' };
+    if (!tqConfirm('حفظ سياسة تسعير الأهلية — تسري فورًا على نموذج الأهلية وعروض أسعارها الجديدة، ولا تمس عروض المتجر. متابعة؟')) return;
+    eghRun(paint, async function () { await eg9Rpc('admin_elig_pricing_save', { p_pol: c, p_fees: null }); epSet(c); }, 'حُفظت سياسة التسعير', [ppSummary(c)]);
+  };
+  const polOpen = function (part) { return function () {
+    const Dd = polDraft(), ro = !pcan, num = function (o, k, lbl) { return U.inp(o, k, lbl, { num: true, ro: ro }); };
+    const body = part === 'val' ? [num(Dd, 'min', 'الحد الأدنى (ريال)'), num(Dd, 'max', 'الحد الأعلى (ريال)'), num(Dd, 'step', 'الفاصل بين المبالغ في القائمة (ريال)'), e('small', { class: 'cu-dr-hint' }, 'قائمة المبالغ في نموذج العميل تُبنى من هذه الحدود، و«مبلغ مختلف» يُقبل داخلها فقط.')]
+      : part === 'tiers' ? [e('div', { class: 'pp-tiers' }, Dd.tiers.map(function (t, i) { const last = i === Dd.tiers.length - 1;
+          return e('div', { class: 'pp-tier' }, [e('span', { class: 'qt-term-n' }, fmtNum(i + 1)), last ? e('b', { class: 'pp-tier-l' }, Dd.tiers.length > 1 ? 'ما فوق ذلك' : 'كل المبالغ') : num(t, 0, 'أقل من (ريال)'), num(t, 1, 'حتى (شهر)'),
+            !ro && Dd.tiers.length > 1 && !last ? e('button', { type: 'button', class: 'nd-ib is-del', 'aria-label': 'حذف الشريحة ' + fmtNum(i + 1), onClick: function () { Dd.tiers.splice(i, 1); paint(); } }, frag(ui('trash', 16))) : e('span')]); })),
+          !ro ? DS.button('إضافة شريحة', { size: 'sm', ui: 'plus', onClick: function () { const L = Dd.tiers, p = L.length > 1 ? Number(L[L.length - 2][0]) || 0 : 0; L.splice(L.length - 1, 0, [String(p + 5000), L[L.length - 1][1]]); paint(); } }) : null]
+      : part === 'freq' ? [e('div', { class: 'pp-fq' }, PP_FQ.map(function (f) { return e('div', { class: 'pp-fq-r' }, [U.ck(Dd.fon, f[0], 'سداد ' + f[1], ro), num(Dd.fmax, f[0], 'أقصى عدد للدفعات')]); })), e('small', { class: 'cu-dr-hint' }, 'عرض سعر الأهلية حتى 36 دفعة شهرية.')]
+      : [num(Dd, 'dbr', 'حد الالتزامات والمصروفات مع الدفعة من الدخل (%)'), e('small', { class: 'cu-dr-hint' }, 'إذا تجاوزها الطلب يظهر التنبيه في دراسة الطلب.')];
+    return body.concat([ro ? U.ro('تعديل تسعير الأهلية لمن يملك صلاحية «تعديل إعدادات عروض الأسعار» أو إعدادات النظام.') : null,
+      U.acts('حفظ السياسة', ro ? null : function () { polSave(Dd); }, ro ? null : [eg9Btn('القيم الافتراضية', { disabled: !!EG9.hbusy, on: function () { EG9.hdd.pol = ppDraft(PPOL0); paint(); } })])]); }; };
+  const FEES = PRC.fees || [];
+  const feeOpen = function (i) { return function () {
+    const x0 = i >= 0 ? FEES[i] : null, X = eghDr('fee' + i, function () { return x0 ? { name: x0.name, kind: x0.kind, value: String(Number(x0.value) || ''), step: String(Number(x0.step) || ''), taxable: x0.taxable !== false, active: x0.active !== false } : { name: '', kind: 'fixed', value: '', step: '', taxable: true, active: true }; });
+    const ro = !pcan;
+    return [U.inp(X, 'name', 'اسم البند', { max: 120, ro: ro }), U.sel(X, 'kind', 'طريقة الحساب', EP_KIND, { ro: ro, rp: true }),
+      X.kind === 'manual' ? e('small', { class: 'cu-dr-hint' }, 'يكتب الموظف مبلغه في كل عرض.') : U.inp(X, 'value', X.kind === 'pct' ? 'النسبة (%)' : X.kind === 'step' ? 'المبلغ لكل شريحة (ريال)' : 'المبلغ (ريال)', { num: true, ro: ro }),
+      X.kind === 'step' ? U.inp(X, 'step', 'حجم الشريحة (ريال)', { num: true, ro: ro, hint: 'مثال «فرق البيع»: كل 500 ريال = 50 ريال.' }) : null,
+      U.ck(X, 'taxable', 'خاضع للضريبة', ro), U.ck(X, 'active', 'مفعّل في العروض', ro),
+      e('small', { class: 'cu-dr-hint' }, 'الإيقاف يخفي البند من العروض الجديدة، والعروض الصادرة تبقى كما هي.'),
+      ro ? U.ro('تعديل تسعير الأهلية لمن يملك صلاحية «تعديل إعدادات عروض الأسعار» أو إعدادات النظام.') : null,
+      U.acts(x0 ? 'حفظ البند' : 'إضافة البند', ro ? null : function () {
+        const n = Number(X.value), st = Number(X.step);
+        if (String(X.name || '').trim().length < 2) { eg9Note('تنبيه', ['اكتب اسم البند.'], 'warn'); return; }
+        if (X.kind !== 'manual' && (String(X.value).trim() === '' || isNaN(n) || n < 0)) { eg9Note('تنبيه', ['أدخل المبلغ أو النسبة.'], 'warn'); return; }
+        if (X.kind === 'pct' && n > 100) { eg9Note('تنبيه', ['النسبة حتى 100.'], 'warn'); return; }
+        if (X.kind === 'step' && !(st > 0)) { eg9Note('تنبيه', ['أدخل حجم الشريحة.'], 'warn'); return; }
+        const L = FEES.map(function (f) { return { k: f.k, name: f.name, kind: f.kind, value: Number(f.value) || 0, step: Number(f.step) || 0, taxable: f.taxable !== false, active: f.active !== false }; });
+        const row = { k: x0 ? x0.k : '', name: String(X.name).trim(), kind: X.kind, value: X.kind === 'manual' ? 0 : n, step: X.kind === 'step' ? st : 0, taxable: !!X.taxable, active: !!X.active };
+        if (x0) L[i] = row; else L.push(row);
+        eghRun(paint, async function () { await eg9Rpc('admin_elig_pricing_save', { p_pol: null, p_fees: L }); EQ_RD.st = 'idle'; }, 'حُفظ البند', ['يسري على عروض أسعار الأهلية الجديدة.']); })]; }; };
+  /* --- نموذج الطلب: كل مرحلة ومن أين تُعدَّل --- */
+  const FORM = [['المرحلة 1 · تفاصيل المنتج', 'المنتج وقيمته ومدة السداد وموعد الدفع وطريقة الاستلام', 'price', 'التسعير'], ['المرحلة 2 · معلوماتي الوظيفية', 'من ملف العميل — تُحدَّث من النموذج وتُحفظ في ملفه', '', ''],
+    ['المرحلة 2 · المرفقات المطلوبة', 'حسب الحالة الوظيفية للعميل', 'docs', 'المرفقات المطلوبة'], ['المرحلة 2 · معلوماتي المالية', 'الراتب ومصدر الدخل والالتزامات القائمة — من ملف العميل', '', ''],
+    ['المرحلة 2 · مصدر دخل إضافي', 'خاص بالطلب', '', ''], ['المرحلة 2 · المصروفات الشهرية الشخصية', 'خاصة بالطلب ولا تُحفظ في الملف', '', ''], ['المرحلة 2 · الإجمالي الشهري', 'الدخل والالتزامات والمصروفات والصافي — يُحسب تلقائيًا، وحد الالتزامات من «معايير تقييم الأهلية»', 'criteria', 'معايير تقييم الأهلية'],
+    ['المرحلة 2 · إيقاف الخدمات', 'خاص بالطلب', '', ''], ['المرحلة 2 · الحساب البنكي لاستلام المبلغ', 'المسجّل أو حساب آخر باسمه أو حساب قريب بالتحقق برمز', '', ''], ['المرحلة 2 · كيف عرفت عنا', 'خاص بالطلب', '', ''],
+    ['المرحلة 3 · المراجعة والإرسال', 'قراءة فقط مع «تعديل» لكل قسم ثم الإرسال', '', ''], ['قبل النموذج · الشروط وتذكير التحديث', 'صفحة القبول وشروط الخدمة', 'texts', 'نصوص الخدمة والشروط'], ['حفظ المسودة', 'يحفظ الطلب والموافقة ويكمل العميل من حيث توقف', '', '']];
+  const TYPES = [['fix', 'تصحيح حقل', 'يختار الموظف الحقل الذي يصححه العميل']].concat(Object.keys(EG_STAFF).map(function (k) { return [k, EG_STAFF[k], k === 'job_simah' ? 'بتاريخ اليوم · كامل · PDF' : k === 'job_other' ? 'يكتب الموظف اسم المرفق' : 'يطلبه الفريق من العميل']; }));
+  const info = function (rows, extra) { return function () { return [U.info(rows)].concat(extra || []).concat([U.acts(null, null)]); }; };
   return [
     { k: 'gen', t: 'التشغيل العام', d: 'مفاتيح تسري على كل طلبات الأهلية', ic: 'gear-six', col: 'k-teal',
-      items: [
-        { t: 'رسائل الأهلية للعملاء', s: live ? 'تُرسل للعملاء مباشرة' : 'معاينة — الرسائل محجوزة ولا تصل العملاء', st: live ? 'on' : 'warn', act: sw('elig_msg_mode', live, ['تفعيل الإرسال', 'live'], ['إيقاف (معاينة)', 'preview']) },
-        { t: 'حجز النتيجة حتى اعتماد عرض السعر', s: hold ? 'تُحجز نتيجة الأهلية حتى يُجهَّز عرض السعر ويُعتمد' : 'تصل النتيجة للعميل فور القرار', st: hold ? 'on' : 'off', act: sw('elig_hold', hold, ['تفعيل الحجز', 'on'], ['إيقاف الحجز', 'off']) }],
+      items: [swItem('elig_msg_mode', 'رسائل الأهلية للعملاء', live, ['', 'live', 'تُرسل للعملاء مباشرة'], ['', 'preview', 'معاينة — الرسائل محجوزة ولا تصل العملاء'], 'عند «المعاينة» تُحجز رسائل الأهلية ولا تصل العملاء، وتظهر للفريق فقط.'),
+        swItem('elig_hold', 'حجز النتيجة حتى اعتماد عرض السعر', hold, ['', 'on', 'تُحجز نتيجة الأهلية حتى يُجهَّز عرض السعر ويُعتمد'], ['', 'off', 'تصل النتيجة للعميل فور القرار'], 'عند التفعيل لا تصل نتيجة الأهلية للعميل حتى يُعتمد عرض السعر، فتصله النتيجة والعرض معًا.')],
       note: sup ? null : 'تغيير مفاتيح التشغيل للمشرف العام وحده.' },
     { k: 'ob', t: 'الطلب المنشأ من تيرا', d: 'رابط التقديم وظهور الطلب وصلاحية الإنشاء', ic: 'user-circle', col: 'k-purple',
       items: [
-        { t: 'صلاحية رابط التقديم', s: fmtNum(Number(S.ob_days) || 7) + ' أيام من الإنشاء', st: 'on' },
-        { t: 'ظهور الطلب في حساب العميل', s: S.ob_vis === 'now' ? 'فور إنشائه' : 'بعد تقديم العميل (المعتمد)', st: 'on' },
-        { t: ob ? ob.label : 'صلاحية إنشاء طلب منشأ من تيرا', s: ob ? 'ممنوحة لـ ' + fmtNum(ob.n) + ' موظف' : '—', st: ob && ob.n > 0 ? 'on' : 'warn' }],
-      edit: function () { return eg9ObCard(paint); } },
+        { id: 'days', t: 'صلاحية رابط التقديم', s: fmtNum(obDays) + ' أيام من الإنشاء', st: 'on', open: function () { const X = eghDr('obd', function () { return { v: String(obDays) }; });
+          return [U.inp(X, 'v', 'صلاحية الرابط بالأيام (1–30)', { num: true, ro: !sup }), !sup ? U.ro('هذا الإعداد للمشرف العام وحده.') : null, U.acts('حفظ', sup ? function () { const n = Math.round(Number(X.v)); if (!(n >= 1 && n <= 30)) { eg9Note('تنبيه', ['المدة من 1 إلى 30 يومًا.'], 'warn'); return; } obSave(n, obVis); } : null)]; } },
+        { id: 'vis', t: 'ظهور الطلب في حساب العميل', s: obVis === 'now' ? 'فور إنشائه' : 'بعد تقديم العميل (المعتمد)', st: 'on', open: function () { const X = eghDr('obv', function () { return { v: obVis }; });
+          return [U.sel(X, 'v', 'متى يظهر الطلب للعميل', [['after', 'بعد تقديم العميل (المعتمد)'], ['now', 'فور إنشائه بانتظار تقديمه']], { ro: !sup }), !sup ? U.ro('هذا الإعداد للمشرف العام وحده.') : null, U.acts('حفظ', sup ? function () { obSave(obDays, X.v); } : null)]; } },
+        { id: 'perm', t: ob ? ob.label : 'صلاحية إنشاء طلب منشأ من تيرا', s: ob ? 'ممنوحة لـ ' + fmtNum(ob.n) + ' موظف' : '—', st: ob && ob.n > 0 ? 'on' : 'warn',
+          open: info([['الصلاحية', ob ? ob.label : 'elig.on_behalf'], ['ممنوحة لـ', ob ? fmtNum(ob.n) + ' موظف' : '—']], [e('small', { class: 'cu-dr-hint' }, 'منحها وسحبها من «الأدوار والصلاحيات» — للمشرف العام وحده.'), eg9Btn('الأدوار والصلاحيات', { ic: 'caret-left', on: function () { EG9.hit = null; go('other', 'sys-roles'); } })]) }] },
     { k: 'texts', t: 'نصوص الخدمة والشروط', d: 'صفحة القبول والشروط وتذكير التحديث', ic: 'file-text', col: 'k-blue',
-      items: tx.map(function (f) { const v = T[f[0]]; return { t: f[1], s: v == null || v === '' ? 'فارغ' : String(v).slice(0, 90), st: v == null || v === '' ? 'warn' : 'on' }; })
-        .concat([{ t: 'بنود الشروط', s: fmtNum(terms.length) + ' بند', st: terms.length ? 'on' : 'warn' }]),
-      edit: function () { return egTextsPanel(paint); }, note: D.sys ? null : 'تعديل النصوص لمن يملك صلاحية إعدادات النظام.' },
-    { k: 'edocs', t: 'مستندات الأهلية', d: 'عرض سعر منتج · فاتورة المنتج · عقد بيع منتج — الإظهار والإخفاء والمسميات والإضافات والمعاينة', ic: 'file-text', col: 'navy',
-      items: ['quote', 'purchase', 'contract'].map(function (k) { const T = (typeof ES !== 'undefined' && ES.eq && ES.eq[k]) || null, X = (T && T.doc) || {}; return { t: EQ_DOC_NAME[k] || k, s: T ? 'الإصدار ' + fmtNum(T.v || 1) + ' · مخفي ' + fmtNum((X.hide || []).length) + ' · إضافات ' + fmtNum((X.adds || []).length) : 'القالب الافتراضي', st: T ? 'on' : 'warn' }; }),
-      edit: function () { return eghEqDocs(); }, note: 'منفصلة عن «قوالب المستندات»: تعديلها هنا لا يمس مستندًا آخر، وتعديل غيرها لا يمسها. اسم المنشأة وشعارها من بيانات المنشأة.' },
-    { k: 'link', t: 'صفحة رابط الأهلية', d: 'صفحة العميل في رحلة الأهلية: الألوان والنصوص والأزرار والنوافذ — منفصلة عن التأجيل والتوحيد', ic: 'squares-four', col: 'cyan',
-      items: [{ t: 'صفحة الرابط (من الموافقة حتى التوقيع والتقييم)', s: 'قالب خاص بالأهلية — المحتوى من «مستندات الأهلية»', st: 'on' }, { t: 'رابط التقديم (الطلب المنشأ من تيرا)', s: 'التحقق البشري والرمز ثم نموذج الأهلية — من «الطلب المنشأ من تيرا»', st: 'on' }],
-      edit: function () { if (!(window.CRQS && window.CRQS.lpSettings)) return DS.note('info', 'صفحة الرابط', 'تُحرَّر من المنصة الجديدة (staff/next).'); if (!ADM.eljLps) ADM.eljLps = window.CRQS.lpSettings({ key: 'eljlp' }); return e('div', { class: 'egh-sub' }, [ADM.eljLps]); } },
+      items: TX.map(function (f) { const v = T[f[0]]; return { id: f[0], t: f[1], s: v == null || v === '' ? 'فارغ' : String(v).slice(0, 90), st: v == null || v === '' ? 'warn' : 'on', grp: 'النصوص',
+        open: function () { const X = eghDr('tx' + f[0], function () { return { v: v == null ? '' : String(v) }; });
+          return [U.inp(X, 'v', f[1], { rows: f[2] > 1 ? f[2] + 1 : 0, max: f[0] === 'remind_days' ? 3 : 600, num: f[0] === 'remind_days', ro: !sys }), txRo ? U.ro(txRo) : null,
+            U.acts('حفظ', sys ? function () { const x = String(X.v || '').trim(); if (f[0] === 'remind_days' ? !(/^\d{1,3}$/.test(x) && +x >= 1 && +x <= 365) : (x.length < 2 || x.length > 600)) { eg9Note('تنبيه', [f[0] === 'remind_days' ? 'الأيام من 1 إلى 365.' : 'النص من حرفين إلى 600 حرف.'], 'warn'); return; } const pt = {}; pt[f[0]] = x; txSave(pt); } : null)]; } }; })
+        .concat(terms.map(function (x, i) { return { id: 'term' + i, t: 'الشرط ' + fmtNum(i + 1), s: String(x).slice(0, 110), st: 'on', grp: 'الشروط', open: termOpen(i) }; })),
+      add: sys ? [['term', 'إضافة شرط', termOpen(-1)]] : null, note: txRo },
+    { k: 'edocs', t: 'مستندات الأهلية', d: 'عرض السعر · فاتورة المنتج · العقد — الإظهار والإخفاء والمسميات والإضافات والمعاينة', ic: 'file-text', col: 'navy',
+      items: ['quote', 'purchase', 'contract'].map(function (k) { const Tp = (typeof ES !== 'undefined' && ES.eq && ES.eq[k]) || null, X = (Tp && Tp.doc) || {};
+        return { id: k, t: EQ_DOC_NAME[k] || k, s: Tp ? 'الإصدار ' + fmtNum(Tp.v || 1) + ' · مخفي ' + fmtNum((X.hide || []).length) + ' · إضافات ' + fmtNum((X.adds || []).length) : 'القالب الافتراضي', st: 'on', wide: true, cta: 'فتح المحرّر',
+          open: function () { EG9.hedq = k; return [eghEqDocs()]; } }; }),
+      note: 'منفصلة عن «قوالب المستندات»: تعديلها هنا لا يمس مستندًا آخر. اسم المنشأة وشعارها من بيانات المنشأة.' },
+    { k: 'link', t: 'صفحة رابط الأهلية', d: 'صفحة العميل في رحلة الأهلية: الألوان والنصوص والأزرار والنوافذ', ic: 'squares-four', col: 'cyan',
+      items: [{ id: 'page', t: 'صفحة الرابط (من الموافقة حتى التوقيع والتقييم)', s: 'قالب خاص بالأهلية — منفصل عن التأجيل والتوحيد', st: 'on', wide: true, cta: 'فتح المحرّر',
+          open: function () { if (!(window.CRQS && window.CRQS.lpSettings)) return [DS.note('info', 'صفحة الرابط', 'تُحرَّر من المنصة الجديدة (staff/next).')]; if (!ADM.eljLps) ADM.eljLps = window.CRQS.lpSettings({ key: 'eljlp' }); return [e('div', { class: 'egh-sub' }, [ADM.eljLps])]; } },
+        { id: 'oblink', t: 'رابط التقديم (الطلب المنشأ من تيرا)', s: 'التحقق البشري والرمز ثم نموذج الأهلية', st: 'on', open: info([['الصفحة', 'رابط «تقديم الطلب» 8.16'], ['الخطوات', 'التحقق البشري ← رمز التحقق ← نموذج الأهلية ← الإرسال']], [U.go('ob', 'إعدادات الطلب المنشأ من تيرا')]) }] },
     { k: 'docs', t: 'المرفقات المطلوبة', d: 'مرفقات كل حالة وظيفية ومرحلتها وصلاحيتها', ic: 'files', col: 'k-orange',
-      items: (D.docs || []).map(function (r) { return { t: r.label || r.dt, s: nm(WORK, r.wt) + ' · ' + (r.req === 'required' ? 'إجباري' : r.req === 'optional' ? 'اختياري' : (r.req || '—')) + (r.days ? ' · صلاحية ' + fmtNum(r.days) + ' يومًا' : '') + (r.mb ? ' · حتى ' + fmtNum(r.mb) + ' م.ب' : ''), st: r.active ? 'on' : 'off', grp: nm(WORK, r.wt) }; }),
-      edit: function () { return e('div', { class: 'egh-sub' }, [sysJobDocsPage(), jobDocMetaPanel(paint)]); }, note: D.sys ? null : 'تعديل المرفقات لمن يملك صلاحية إعدادات النظام.' },
+      items: (D.docs || []).map(function (r) { return { id: r.id, t: r.label || r.dt, s: nm(WORK, r.wt) + ' · ' + (r.req === 'required' ? 'مطلوب' : 'اختياري') + ' · ' + nameOf(ST_OPT, r.stage || 'apply') + (r.days != null ? ' · ' + (Number(r.days) === 0 ? 'بتاريخ اليوم' : 'خلال ' + fmtNum(r.days) + ' يومًا') : '') + ' · حتى ' + fmtNum(r.mb || 5) + ' م.ب',
+        st: r.active ? 'on' : 'off', grp: nm(WORK, r.wt), open: docOpen(r) }; }),
+      add: sys ? [['doc', 'إضافة مرفق', docOpen(null)]] : null, note: sys ? null : 'تعديل المرفقات لمن يملك صلاحية إعدادات النظام.' },
     { k: 'clauses', t: 'بنود الأهلية', d: 'الشروط والأحكام في مستندات الأهلية — نسخة خاصة منفصلة عن مكتبة البنود العامة', ic: 'list-checks', col: 'k-teal',
-      items: (D.clauses || []).map(function (c) { return { t: c.id + ' · ' + c.name, s: fmtNum(c.act || 0) + ' بند ظاهر من ' + fmtNum(c.n || 0), st: c.hidden ? 'off' : (c.n ? 'on' : 'warn'), grp: 'الأقسام' }; }),
-      edit: function () { return window.CLHUB && window.CLHUB.mount ? e('div', { class: 'egh-sub egh-clh' }, [window.CLHUB.mount({ scope: 'e' })]) : DS.note('info', 'مكتبة البنود', 'تُفتح من المنصة الجديدة (staff/next).'); },
-      note: 'بنود الأهلية تُدار هنا وحدها، وتظهر في «إضافة بند» داخل عرض سعر الأهلية ومستنداتها فقط؛ ولا يمسّها تعديل المكتبة العامة.' },
-    { k: 'price', t: 'التسعير', d: 'حدود القيمة ومدد السداد وحد القدرة على السداد والبنود المالية في عرض سعر الأهلية', ic: 'coins', col: 'teal',
-      items: (function () { const P = D.pricing || {}; epSet(P.pol); const F = P.fees || [];
-        return [{ t: 'قيمة الطلب', s: fmtNum(Number(EPOL.min)) + ' – ' + fmtNum(Number(EPOL.max)) + ' ريال · الفاصل ' + fmtNum(Number(EPOL.step)), st: P.pol ? 'on' : 'warn', grp: 'السياسة' },
-          { t: 'مدة السداد حسب القيمة', s: ppTiersTxt(EPOL), st: 'on', grp: 'السياسة' },
-          { t: 'أنواع السداد', s: ppFreqs(EPOL).map(function (f) { return f[1] + ' حتى ' + fmtNum(EPOL.fmax[f[0]]); }).join(' · ') || '—', st: 'on', grp: 'السياسة' },
-          { t: 'حد القدرة على السداد', s: fmtNum(Number(EPOL.dbr)) + '% من الدخل للالتزامات والمصروفات مع الدفعة', st: 'on', grp: 'السياسة' }]
-          .concat(F.map(function (x) { return { t: x.name, s: epFeeTx(x) + (x.taxable ? ' · خاضع للضريبة' : ' · غير خاضع للضريبة'), st: x.active ? 'on' : 'off', grp: 'البنود المالية' }; })); })(),
-      edit: function () { return eghPriceEd(D, paint); },
-      note: (D.pricing && D.pricing.pol ? '' : 'القيم الحالية هي الافتراضية — احفظها لتثبيتها. ') + 'منفصل عن «سياسة التسعير والسداد» و«الرسوم والضرائب والعمولات» لعروض المتجر: تعديله لا يمسها، وتعديلها لا يمسه. نسبة الضريبة واحدة للمنصة.' + (D.pricing && D.pricing.can ? '' : ' التعديل لمن يملك صلاحية إعدادات العروض.') },
+      items: (D.clauses || []).map(function (c) { return { id: c.id, t: c.id + ' · ' + c.name, s: fmtNum(c.act || 0) + ' بند ظاهر من ' + fmtNum(c.n || 0), st: c.hidden ? 'off' : (c.n ? 'on' : 'warn'), wide: true, cta: 'فتح القسم',
+        open: function () { return window.CLHUB && window.CLHUB.mount ? [e('div', { class: 'egh-sub egh-clh' }, [window.CLHUB.mount({ scope: 'e', sec: c.id })])] : [DS.note('info', 'مكتبة البنود', 'تُفتح من المنصة الجديدة (staff/next).')]; } }; }),
+      add: [['all', 'كل أقسام البنود وإضافة قسم', function () { return window.CLHUB && window.CLHUB.mount ? [e('div', { class: 'egh-sub egh-clh' }, [window.CLHUB.mount({ scope: 'e', sec: '' })])] : []; }, true]],
+      note: 'تظهر في «إضافة بند» داخل عرض سعر الأهلية ومستنداتها فقط؛ ولا يمسّها تعديل المكتبة العامة.' },
+    { k: 'criteria', t: 'معايير تقييم الأهلية', d: 'درجة العميل من 100 وقرار الأهلية والتقرير الخارجي (مُلم) وحد الالتزامات من الدخل', ic: 'sliders-horizontal', col: 'navy',
+      items: (function () { const C = typeof TQN_CR !== 'undefined' ? TQN_CR : null; if (!C) return []; const W = C.w || {}, B = C.band || {}, X = C.dbr || {}, M = C.mix || {};
+        const crOpen = function () { const w = lvSetReady('معايير تقييم الأهلية'); if (w) return w; return [e('div', { class: 'egh-sub' }, tqnCrPage())]; };
+        return [{ id: 'w', t: 'أوزان الدرجة', s: 'السداد ' + fmtNum(W.pay) + ' · الالتزام الحالي ' + fmtNum(W.now) + ' · القانوني ' + fmtNum(W.legal) + ' · السجل ' + fmtNum(W.hist) + ' من 100', st: (W.pay + W.now + W.legal + W.hist) === 100 ? 'on' : 'warn' },
+          { id: 'band', t: 'حدود القرار', s: 'منخفض المخاطر من ' + fmtNum(B.low) + ' · متوسط من ' + fmtNum(B.mid) + ' · مرتفع من ' + fmtNum(B.high), st: 'on' },
+          { id: 'dbr', t: 'حد الالتزامات من الدخل', s: fmtNum(X.max) + '% من إجمالي الدخل · البطاقة الائتمانية ' + fmtNum(X.cardPct) + '% من رصيدها', st: 'on' },
+          { id: 'ext', t: 'التقرير الخارجي (مُلم)', s: 'صلاحية التقرير ' + fmtNum((C.ext || {}).valid) + ' يومًا · أوزان بنوده وقواعد الرفض', st: 'on' },
+          { id: 'mix', t: 'الدمج مع سلوك العميل', s: 'من ' + fmtNum(M.lo) + ' إلى ' + fmtNum(M.hi) + ' دفعة · نسب ' + fmtNum(M.a) + ' / ' + fmtNum(M.b) + ' / ' + fmtNum(M.c), st: 'on' }]
+          .map(function (i) { return Object.assign(i, { wide: true, cta: 'فتح المعايير', open: crOpen }); }); })(),
+      note: 'كل الأرقام في صفحة واحدة تُحفظ معًا، وتُطبَّق فورًا على تقرير العميل وقرار الأهلية وتقرير PDF. حد الالتزامات من الدخل هنا هو المعتمد في دراسة الطلب.' },
+    { k: 'price', t: 'التسعير', d: 'حدود القيمة ومدد السداد والبنود المالية في عرض سعر الأهلية', ic: 'coins', col: 'teal',
+      items: [{ id: 'val', t: 'قيمة الطلب', s: fmtNum(Number(EPOL.min)) + ' – ' + fmtNum(Number(EPOL.max)) + ' ريال · الفاصل ' + fmtNum(Number(EPOL.step)), st: PRC.pol ? 'on' : 'warn', grp: 'السياسة', open: polOpen('val') },
+        { id: 'tiers', t: 'مدة السداد حسب القيمة', s: ppTiersTxt(EPOL), st: 'on', grp: 'السياسة', open: polOpen('tiers') },
+        { id: 'freq', t: 'أنواع السداد وعدد الدفعات', s: ppFreqs(EPOL).map(function (f) { return f[1] + ' حتى ' + fmtNum(EPOL.fmax[f[0]]); }).join(' · ') || '—', st: 'on', grp: 'السياسة', open: polOpen('freq') }]
+        .concat(FEES.map(function (x, i) { return { id: 'fee' + i, t: x.name, s: epFeeTx(x) + (x.taxable ? ' · خاضع للضريبة' : ' · غير خاضع للضريبة'), st: x.active ? 'on' : 'off', grp: 'البنود المالية', open: feeOpen(i) }; })),
+      add: pcan ? [['fee', 'إضافة بند مالي', feeOpen(-1)]] : null,
+      note: (PRC.pol ? '' : 'القيم الحالية هي الافتراضية — احفظها لتثبيتها. ') + 'منفصل عن تسعير عروض المتجر: تعديله لا يمسها، وتعديلها لا يمسه. نسبة الضريبة إعداد واحد للمنصة، وحد الالتزامات من الدخل في «معايير تقييم الأهلية».' },
+    { k: 'products', t: 'منتجات الأهلية', d: 'المنتجات المتاحة في عروض الأهلية — من منتجات المتجر بإعدادات خاصة بالأهلية', ic: 'storefront', col: 'k-red',
+      items: PR.map(function (p) { const so = storeOf(p.code); return { id: p.id, t: p.name, s: (p.code ? 'من المتجر' + (so ? ' · ' + so.c.t : ' · غير موجود في المتجر الآن') : 'خاص بالأهلية') + (p.note ? ' · ' + p.note : ''), st: p.active ? (p.code && !so ? 'warn' : 'on') : 'off', grp: p.section, open: prOpen(p) }; }),
+      add: sys ? [['pick', 'إضافة من منتجات المتجر', prPick, true], ['own', 'منتج خاص بالأهلية', prOpen(null)]] : null,
+      note: 'المنتج نفسه مشترك مع المتجر، ولكل جهة إعداداتها: إتاحته في الأهلية وقسمه وترتيبه هنا لا تغيّر المتجر، والعكس.' + (sys ? '' : ' التعديل لمن يملك صلاحية إعدادات النظام.') },
     { k: 'replies', t: 'الردود الجاهزة', d: 'ردود المراسلة في طلب الأهلية (فهرس 8.5x)', ic: 'chat-circle-dots', col: 'k-yellow',
-      items: (D.replies || []).map(function (r) { return { t: r.k + ' · ' + (r.title || '—'), s: (EG9_CAT.filter(function (c) { return c[0] === r.cat; })[0] || [0, r.cat || '—'])[1], st: r.active ? 'on' : 'off' }; }),
-      edit: function () { EG9.oldOnly = 'rp'; try { return eg9SettingsOld(paint); } finally { EG9.oldOnly = ''; } } },
+      items: RP.map(function (r) { return { id: r.k, t: r.k + ' · ' + (r.title || '—'), s: nameOf(EG9_CAT, r.cat) || r.cat || '—', st: r.active ? 'on' : 'off', grp: nameOf(EG9_CAT, r.cat) || r.cat, open: rpOpen(r) }; }),
+      add: sup ? [['rp', 'إضافة رد', rpOpen(null)]] : null, note: sup ? null : 'حفظ الردود الجاهزة للمشرف العام.' },
     { k: 'less', t: 'أسباب خفض المبلغ', d: 'تظهر للموظف عند اعتماد مبلغ أقل من المطلوب', ic: 'coins', col: 'k-brown',
-      items: (D.less || []).map(function (r) { return { t: r.t, s: 'سبب جاهز', st: 'on', id: r.id }; }),
-      edit: function () { return eghLessEd(D, paint); } },
-    { k: 'types', t: 'أنواع المطلوبات', d: 'ما يطلبه الفريق من العميل داخل الطلب', ic: 'list-checks', col: 'k-grey',
-      items: [{ t: 'تصحيح حقل', s: 'يختار الموظف الحقل', st: 'on' }].concat(Object.keys(EG_STAFF).map(function (k) { return { t: EG_STAFF[k], s: k === 'job_simah' ? 'بتاريخ اليوم · كامل · PDF' : k === 'job_other' ? 'يكتبه الموظف' : 'يطلبه الفريق', st: 'on' }; })) },
+      items: (D.less || []).map(function (r) { return { id: r.id, t: r.t, s: 'سبب جاهز', st: 'on', open: lessOpen(r), cta: 'عرض' }; }),
+      add: [['less', 'إضافة سبب', lessOpen(null)]] },
     { k: 'msgs', t: 'رسائل الأهلية وقوالب واتساب', d: 'الرسائل التي تصل العميل في كل مرحلة وحالة قالبها', ic: 'envelope-simple', col: 'k-green',
-      items: (D.msgs || []).map(function (m) { const wa = String(m.wa || ''); return { t: m.code + ' · ' + m.title, s: (m.state === 'approved' ? 'معتمدة' : 'غير معتمدة') + ' · قالب واتساب: ' + (wa === 'APPROVED' ? 'معتمد' : wa === 'PENDING' ? 'قيد مراجعة Meta' : wa === 'REJECTED' ? 'مرفوض' : wa ? wa : 'غير موجود'), st: m.state !== 'approved' ? 'off' : wa === 'APPROVED' ? 'on' : 'warn' }; }),
-      edit: function () { MSGC.only = (D.msgs || []).map(function (m) { return m.key; }); MSGC.sec = ''; if (MSGC.key && MSGC.only.indexOf(MSGC.key) < 0) { MSGC.key = ''; MSGC.ed = null; } try { return e('div', { class: 'egh-sub' }, msgcPage()); } finally { MSGC.only = null; } },
-      note: 'رسائل القسم 8 مشتركة بين طلبات الأهلية وغيرها من الطلبات — تعديلها هنا يسري على كل الطلبات التي تستخدمها، وقالب واتساب يُعدَّل في مكانه عند Meta بعد الحفظ.' },
-    { k: 'products', t: 'منتجات الأهلية', d: 'المنتجات المتاحة في عروض الأهلية', ic: 'storefront', col: 'k-red',
-      items: (D.products || []).map(function (p) { return { t: p.name, s: p.section || '—', st: p.active ? 'on' : 'off', grp: p.section }; }),
-      edit: function () { return eghProdEd(D, paint); }, note: D.sys || D.super ? null : 'تعديل المنتجات لمن يملك صلاحية إعدادات النظام.' },
-    { k: 'form', t: 'نموذج طلب الأهلية', d: 'مراحل النموذج وأقسامه كما يراها العميل', ic: 'clipboard-text', col: 'k-blue',
-      items: [['المرحلة 1 · تفاصيل المنتج', 'المنتج وقيمته ومدة السداد وموعد الدفع وطريقة الاستلام'], ['المرحلة 2 · معلوماتي الوظيفية', 'من ملف العميل — تُحدَّث من النموذج وتُحفظ في ملفه'], ['المرحلة 2 · المرفقات المطلوبة', 'حسب الحالة الوظيفية — من «المرفقات المطلوبة» أعلاه'],
-        ['المرحلة 2 · معلوماتي المالية', 'الراتب ومصدر الدخل والالتزامات القائمة — من ملف العميل'], ['المرحلة 2 · مصدر دخل إضافي', 'خاص بالطلب'], ['المرحلة 2 · المصروفات الشهرية الشخصية', 'خاصة بالطلب ولا تُحفظ في الملف'],
-        ['المرحلة 2 · الإجمالي الشهري', 'الدخل والالتزامات والمصروفات والصافي — يُحسب تلقائيًا'], ['المرحلة 2 · إيقاف الخدمات', 'خاص بالطلب'], ['المرحلة 2 · الحساب البنكي لاستلام المبلغ', 'المسجّل أو حساب آخر باسمه أو حساب قريب بالتحقق'],
-        ['المرحلة 2 · كيف عرفت عنا', 'خاص بالطلب'], ['المرحلة 3 · المراجعة والإرسال', 'قراءة فقط مع «تعديل» لكل قسم ثم الإرسال'], ['قبل النموذج · الشروط وتذكير التحديث', 'من «نصوص الخدمة والشروط»'], ['حفظ المسودة', 'يحفظ الطلب والموافقة على الشروط ويُكمل من حيث توقف']]
-        .map(function (x) { return { t: x[0], s: x[1], st: 'on' }; }) },
+      items: (D.msgs || []).map(function (m) { const wa = String(m.wa || ''); return { id: m.key, t: m.code + ' · ' + m.title, s: (m.state === 'approved' ? 'معتمدة' : 'غير معتمدة') + ' · قالب واتساب: ' + (wa === 'APPROVED' ? 'معتمد' : wa === 'PENDING' ? 'قيد مراجعة Meta' : wa === 'REJECTED' ? 'مرفوض' : wa ? wa : 'لا قالب'),
+        st: m.state === 'approved' && wa === 'APPROVED' ? 'on' : 'warn', wide: true, open: msgOpen(m) }; }),
+      note: 'رسائل القسم 8 مشتركة بين طلبات الأهلية وغيرها — تعديلها يسري على كل الطلبات التي تستخدمها، وقالب واتساب يُعدَّل في مكانه عند Meta بعد الحفظ.' },
+    { k: 'types', t: 'أنواع المطلوبات', d: 'ما يطلبه الفريق من العميل داخل الطلب', ic: 'list-checks', col: 'k-grey',
+      items: TYPES.map(function (x) { return { id: x[0], t: x[1], s: x[2], st: 'on', cta: 'عرض', open: info([['النوع', x[1]], ['طريقته', x[2]], ['أين يظهر', 'زر «طلب استكمال من العميل» داخل طلب الأهلية']], [e('small', { class: 'cu-dr-hint' }, 'أنواع ثابتة في النظام؛ ومرفقات الحالة الوظيفية تُضاف من «المرفقات المطلوبة».'), U.go('docs', 'المرفقات المطلوبة')]) }; }) },
+    { k: 'form', t: 'نموذج طلب الأهلية', d: 'مراحل النموذج وأقسامه كما يراها العميل — ومن أين يُعدَّل كل قسم', ic: 'clipboard-text', col: 'k-blue',
+      items: FORM.map(function (x, i) { return { id: 'f' + i, t: x[0], s: x[1] + (x[3] ? ' · يُعدَّل من «' + x[3] + '»' : ''), st: 'on', cta: x[2] ? 'فتح' : 'عرض', open: info([['القسم', x[0]], ['المحتوى', x[1]], ['يُعدَّل من', x[3] || 'لا إعداد له — بيانات العميل أو الطلب']], x[2] ? [U.go(x[2], 'فتح «' + x[3] + '»')] : null) }; }) },
     { k: 'perms', t: 'الصلاحيات', d: 'صلاحيات الفريق في طلبات الأهلية — يمنحها المشرف العام', ic: 'shield-check', col: 'k-char',
-      items: (D.perms || []).map(function (p) { return { t: p.label || p.key, s: 'ممنوحة لـ ' + fmtNum(p.n) + ' موظف', st: p.n > 0 ? 'on' : 'warn' }; }),
-      link: ['الأدوار والصلاحيات', function () { go('other', 'sys-roles'); }], note: 'منح الصلاحيات وسحبها يبقى في «الأدوار والصلاحيات» — مصدر واحد لكل صلاحيات المنصة، والمنح للمشرف العام وحده. هنا من يملك كل صلاحية تخص الأهلية.' }];
+      items: (D.perms || []).map(function (p) { return { id: p.key, t: p.label || p.key, s: 'ممنوحة لـ ' + fmtNum(p.n) + ' موظف', st: p.n > 0 ? 'on' : 'warn', cta: 'عرض',
+        open: info([['الصلاحية', p.label || p.key], ['الرمز', e('bdi', { dir: 'ltr' }, p.key)], ['ممنوحة لـ', fmtNum(p.n) + ' موظف']], [e('small', { class: 'cu-dr-hint' }, 'المنح والسحب من «الأدوار والصلاحيات» — للمشرف العام وحده.'), eg9Btn('الأدوار والصلاحيات', { ic: 'caret-left', on: function () { EG9.hit = null; go('other', 'sys-roles'); } })]) }; }),
+      note: 'منح الصلاحيات وسحبها يبقى في «الأدوار والصلاحيات» — مصدر واحد لكل صلاحيات المنصة، والمنح للمشرف العام وحده.' }];
 }
 function eghCount(G) { const c = { n: G.items.length, on: 0, off: 0, warn: 0 }; G.items.forEach(function (i) { c[i.st] = (c[i.st] || 0) + 1; }); return c; }
 function eghTile(g, col, cls) { return e('span', { class: 'egh-tile' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, egT3(g, col, 26)); }
@@ -31341,38 +31531,61 @@ function eg9Settings(paint) {
       e('span', { class: 'egh-card-t' }, g.t), e('span', { class: 'egh-card-d' }, g.d),
       e('span', { class: 'egh-card-st' }, [e('span', { class: 'egh-dot is-on' }, fmtNum(g.c.on) + ' مفعّل'), g.c.off ? e('span', { class: 'egh-dot is-off' }, fmtNum(g.c.off) + ' موقوف') : null, g.c.warn ? e('span', { class: 'egh-dot is-warn' }, fmtNum(g.c.warn) + ' ملاحظة') : null]),
       q && hit ? e('span', { class: 'egh-card-hit' }, fmtNum(hit) + ' نتيجة مطابقة') : null,
-      e('span', { class: 'egh-card-go' }, [g.edit ? 'عرض وتعديل' : 'عرض', frag(ui('caret-left', 14))])]);
+      e('span', { class: 'egh-card-go' }, [(g.add && g.add.length) || g.items.some(function (i) { return i.open && !i.cta; }) ? 'عرض وتعديل' : 'عرض', frag(ui('caret-left', 14))])]);
   });
   return [head('مركز إعدادات الأهلية', 'كل ما يخص طلبات التحقق من الأهلية — ' + fmtNum(G.length) + ' مجموعات · ' + fmtNum(all.n) + ' عنصرًا', reload), eghKpis(all), bar,
     cards.length ? e('div', { class: 'egh-grid' }, cards) : DS.note('info', 'لا نتائج', 'لا توجد مجموعة تطابق البحث أو التصفية.')];
 }
 function eghGroupView(g, head, reload, paint) {
   const q = EG9.hiq || '', f = EG9.hif || 'all', so = EG9.hisort || 'def', N = 12;
+  EG9.hpaint = paint;
   let L = g.items.filter(function (i) { return eghHas(i.t + ' ' + i.s, q) && (f === 'all' || i.st === f); });
   if (so === 'name') L = L.slice().sort(function (a, b) { return String(a.t).localeCompare(String(b.t), 'ar'); });
   else if (so === 'st') { const o = { warn: 0, off: 1, on: 2 }; L = L.slice().sort(function (a, b) { return o[a.st] - o[b.st]; }); }
   else if (so === 'grp') L = L.slice().sort(function (a, b) { return String(a.grp || '').localeCompare(String(b.grp || ''), 'ar'); });
   const more = L.length > N && !EG9.hall, shown = more ? L.slice(0, N) : L;
-  const toHub = eg9Btn('كل الإعدادات', { ic: 'squares-four', on: function () { EG9.hs = ''; paint(); } });
+  const toHub = eg9Btn('كل الإعدادات', { ic: 'squares-four', on: function () { EG9.hs = ''; EG9.hit = null; EG9.hdd = {}; paint(); } });
   const bar = eghBar({ id: 'egh-q1', ph: 'ابحث في «' + g.t + '»', q: q, f: f, s: so,
     chips: [['all', 'الكل', g.c.n], ['on', 'مفعّل', g.c.on], ['off', 'موقوف', g.c.off], ['warn', 'يحتاج ملاحظة', g.c.warn]],
     sorts: [['def', 'الترتيب الافتراضي'], ['st', 'الحالة'], ['name', 'الاسم']].concat(g.items.some(function (i) { return i.grp; }) ? [['grp', 'التصنيف']] : []),
     onQ: function (v) { EG9.hiq = v; EG9.hall = false; paint(); eghRefocus('egh-q1'); }, onF: function (v) { EG9.hif = v; EG9.hall = false; paint(); }, onS: function (v) { EG9.hisort = v; paint(); } });
-  const rows = shown.map(function (i, n) {
+  const openIt = function (hit) { EG9.hit = Object.assign({ g: g.k }, hit); EG9.hdd = {}; EG9.hfocus = true; paint(); };
+  let lastGrp = null;
+  const rows = [];
+  shown.forEach(function (i, n) {
     const S = EGH_ST[i.st] || EGH_ST.on;
-    return e('div', { class: 'egh-row is-' + i.st }, [e('span', { class: 'egh-row-n' }, fmtNum(n + 1)), e('span', { class: 'egh-row-m' }, [e('b', {}, i.t), i.s ? e('small', {}, i.s) : null]),
-      e('span', { class: 'egh-row-a' }, [DS.badge(S[0], S[1]), i.act || null])]);
+    if (so === 'grp' || so === 'def') { if (i.grp && i.grp !== lastGrp) rows.push(e('div', { class: 'egh-grp' }, i.grp)); lastGrp = i.grp || lastGrp; }
+    const kids = [e('span', { class: 'egh-row-n' }, fmtNum(n + 1)), e('span', { class: 'egh-row-m' }, [e('b', {}, i.t), i.s ? e('small', {}, i.s) : null]),
+      e('span', { class: 'egh-row-a' }, [DS.badge(S[0], S[1]), i.open ? e('span', { class: 'egh-row-go' }, [i.cta || 'تعديل', frag(ui('caret-left', 14))]) : null])];
+    rows.push(i.open ? e('button', { type: 'button', class: 'egh-row is-' + i.st + ' is-click', 'data-live-ok': '', 'aria-label': (i.cta || 'تعديل') + ' — ' + i.t, onClick: function () { openIt({ id: String(i.id) }); } }, kids)
+      : e('div', { class: 'egh-row is-' + i.st }, kids));
   });
-  const edit = g.edit ? (function () { try { return g.edit(); } catch (err) { return DS.note('warn', 'تعذّر عرض المحرّر', (err && err.message) || ''); } })() : null;
+  const adds = (g.add || []).map(function (a) { return eg9Btn(a[1], { cls: 'is-pri', ic: 'plus', on: function () { openIt({ add: a[0] }); } }); });
+  /* النافذة */
+  let dr = null;
+  if (EG9.hit && EG9.hit.g === g.k) {
+    const H = EG9.hit, it = H.add ? (g.add || []).filter(function (a) { return a[0] === H.add; }).map(function (a) { return { t: a[1], open: a[2], wide: !!a[3] }; })[0] : g.items.filter(function (i) { return String(i.id) === H.id; })[0];
+    if (!it || !it.open) EG9.hit = null;
+    else {
+      let body; try { body = it.open(); } catch (err) { body = [DS.note('warn', 'تعذّر عرض النافذة', (err && err.message) || '')]; }
+      const close = function () { if (!EG9.hbusy) eghClose(paint); };
+      dr = e('div', { class: 'egh-drb', onClick: function (ev) { if (ev.target === ev.currentTarget) close(); } },
+        e('div', { class: 'egh-dr' + (it.wide ? ' is-wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': it.t, onKeydown: function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } } }, [
+          e('div', { class: 'egh-dr-h' }, [eghTile(g.ic, g.col, 'is-sm'), e('div', { class: 'egh-dr-t' }, [e('small', {}, g.t), e('b', {}, it.t)]),
+            e('button', { type: 'button', class: 'egh-dr-x', 'data-live-ok': '', 'aria-label': 'إغلاق', onClick: close }, frag(ui('x', 18)))]),
+          e('div', { class: 'egh-dr-b' }, (Array.isArray(body) ? body : [body]).filter(Boolean))]));
+      if (EG9.hfocus) { EG9.hfocus = false; setTimeout(function () { const n = document.querySelector('.egh-dr input:not([type=checkbox]):not([disabled]), .egh-dr textarea:not([disabled]), .egh-dr select:not([disabled])') || document.querySelector('.egh-dr-x'); if (n) n.focus(); }, 30); }
+    }
+  }
   return [head(g.t, g.d, e('span', { class: 'egh-head-a' }, [reload, toHub])),
-    e('div', { class: 'egh-crumb' }, [e('button', { type: 'button', class: 'egh-crumb-l', 'data-live-ok': '', onClick: function () { EG9.hs = ''; paint(); } }, 'مركز إعدادات الأهلية'), frag(ui('caret-left', 12)), e('b', {}, g.t)]),
+    e('div', { class: 'egh-crumb' }, [e('button', { type: 'button', class: 'egh-crumb-l', 'data-live-ok': '', onClick: function () { EG9.hs = ''; EG9.hit = null; paint(); } }, 'مركز إعدادات الأهلية'), frag(ui('caret-left', 12)), e('b', {}, g.t)]),
     eghKpis(g.c), bar,
     g.note ? DS.note('info', 'للعلم', g.note) : null,
-    e('section', { class: 'egh-list' }, [e('div', { class: 'egh-list-h' }, [eghTile(g.ic, g.col), e('b', {}, 'العناصر'), e('small', {}, 'يظهر ' + fmtNum(shown.length) + ' من ' + fmtNum(L.length))]),
+    e('section', { class: 'egh-list' }, [e('div', { class: 'egh-list-h' }, [eghTile(g.ic, g.col), e('b', {}, 'العناصر'), e('small', {}, 'يظهر ' + fmtNum(shown.length) + ' من ' + fmtNum(L.length) + (g.items.some(function (i) { return i.open; }) ? ' · اضغط على العنصر لإدارته' : '')),
+        adds.length ? e('span', { class: 'egh-list-a' }, adds) : null]),
       rows.length ? e('div', { class: 'egh-rows' }, rows) : e('small', { class: 'eg9-hint' }, 'لا عناصر تطابق البحث أو التصفية.'),
-      more ? eg9Btn('عرض الكل (' + fmtNum(L.length) + ')', { ic: 'caret-down', on: function () { EG9.hall = true; paint(); } }) : (L.length > N ? eg9Btn('عرض أقل', { ic: 'caret-up', on: function () { EG9.hall = false; paint(); } }) : null),
-      g.link ? e('div', { class: 'eg9-acts' }, [eg9Btn(g.link[0], { ic: 'caret-left', on: g.link[1] })]) : null]),
-    edit ? e('section', { class: 'egh-edit' }, [e('div', { class: 'egh-list-h' }, [eghTile('note-pencil', 'k-orange'), e('b', {}, 'التعديل')]), edit]) : null].filter(Boolean);
+      more ? eg9Btn('عرض الكل (' + fmtNum(L.length) + ')', { ic: 'caret-down', on: function () { EG9.hall = true; paint(); } }) : (L.length > N ? eg9Btn('عرض أقل', { ic: 'caret-up', on: function () { EG9.hall = false; paint(); } }) : null)]),
+    dr].filter(Boolean);
 }
 /* stf_460: «مستندات الأهلية» — عرض السعر · فاتورة المنتج · العقد بمحرّر المستندات نفسه (إظهار وإخفاء ومسميات وإضافات ومعاينة) مفصولةً في مفتاحها eq:
  * لا تأخذ «المشترك» من قوالب المستندات ولا تعطيه، وحفظها هنا وحده (platform_settings: eq). */
@@ -31402,104 +31615,11 @@ function eghEqDocs() {
   EG9.hedq = '';
   return e('div', { class: 'egh-sub' }, [can ? null : cuRO('settings.qtpl'), ADM.eqxEl]);
 }
-/* منتجات الأهلية — إضافة وتعديل وتفعيل/إيقاف (admin_elig_products_save · stf_451) — لا حذف */
-function eghProdEd(D, paint) {
-  const W = EG9.hprod || (EG9.hprod = { n: '', s: '', busy: false }), can = !!(D.sys || D.super);
-  const save = async function (id, name, sec, active) {
-    W.busy = true; paint();
-    try { await eg9Rpc('admin_elig_products_save', { p_id: id, p_name: name, p_section: sec, p_active: active }); if (id == null) { W.n = ''; } eg9Note('حُفظ المنتج', [id == null ? 'أُضيف إلى منتجات الأهلية.' : active ? 'المنتج مفعّل ويظهر في العروض.' : 'المنتج موقوف ولا يظهر في العروض الجديدة.'], 'ok'); }
-    catch (err) { eg9Note('لم يُحفظ', [(err && err.message) || 'تعذّر الحفظ.'], 'warn'); }
-    W.busy = false; eghLoad(paint, true);
-  };
-  const secs = []; (D.products || []).forEach(function (p) { if (p.section && secs.indexOf(p.section) < 0) secs.push(p.section); });
-  const rows = (D.products || []).map(function (p) {
-    return e('div', { class: 'egh-less-i' }, [e('span', {}, [e('b', {}, p.name), e('small', { style: 'display:block;color:var(--t2-muted,#5B6B86)' }, p.section || '—')]),
-      can ? eg9Btn(p.active ? 'إيقاف' : 'تفعيل', { cls: 'is-sm', ic: p.active ? 'x-circle' : 'check-circle', disabled: W.busy, on: function () { save(p.id, p.name, p.section, !p.active); } }) : DS.badge(p.active ? 'مفعّل' : 'موقوف', p.active ? 'ok' : null)]); });
-  if (!can) return e('div', { class: 'egh-less' }, [e('div', { class: 'egh-less-l' }, rows)]);
-  const nm = e('input', { class: 't2-input', type: 'text', maxlength: '120', placeholder: 'اسم المنتج', value: W.n, 'aria-label': 'اسم المنتج', onInput: function (ev) { W.n = ev.target.value; } });
-  const sc = e('input', { class: 't2-input', type: 'text', maxlength: '120', placeholder: 'القسم', value: W.s || secs[0] || '', list: 'egh-psecs', 'aria-label': 'قسم المنتج', onInput: function (ev) { W.s = ev.target.value; } });
-  return e('div', { class: 'egh-less' }, [e('div', { class: 'egh-less-l' }, rows),
-    e('datalist', { id: 'egh-psecs' }, secs.map(function (x) { return e('option', { value: x }); })),
-    e('div', { class: 'egh-less-add' }, [nm, sc, eg9Btn(W.busy ? 'جارٍ الحفظ…' : 'إضافة منتج', { cls: 'is-pri', ic: 'check', disabled: W.busy, on: function () {
-      const n = String(W.n || '').trim(), x = String(W.s || secs[0] || '').trim(); if (n.length < 2 || x.length < 2) { eg9Note('تنبيه', ['اكتب اسم المنتج وقسمه.'], 'warn'); return; } save(null, n, x, true); } })])]);
-}
 /* stf_463: «التسعير» — سياسة الأهلية (epol) وبنودها المالية (elig_fee_items) — admin_elig_pricing_save */
 const EP_KIND = [['manual', 'يدوي — يحدده الموظف في العرض'], ['fixed', 'مبلغ ثابت'], ['pct', 'نسبة من القيمة'], ['step', 'مبلغ لكل شريحة من القيمة']];
 function epFeeTx(x) { const v = Number(x.value) || 0; return x.kind === 'fixed' ? sar(v) : x.kind === 'pct' ? fmtNum(v) + '% من القيمة' : x.kind === 'step' ? 'كل ' + fmtNum(Number(x.step) || 0) + ' ريال = ' + fmtNum(v) + ' ريال' : 'يدوي'; }
-function eghPriceEd(D, paint) {
-  const P = D.pricing || {}, can = !!P.can, W = EG9.hprice || (EG9.hprice = { d: null, f: null, busy: false });
-  if (!W.d) { epSet(P.pol); W.d = ppDraft(EPOL); W.f = (P.fees || []).map(function (x) { return { k: x.k, name: x.name, kind: x.kind, value: String(x.value == null ? '' : Number(x.value)), step: String(Number(x.step) || ''), taxable: x.taxable !== false, active: x.active !== false }; }); }
-  const Dd = W.d, E = Dd.err || (Dd.err = {});
-  const num = function (o, k, ph, lbl) { return e('input', { class: 't2-input', type: 'text', inputmode: 'decimal', dir: 'ltr', value: o[k], placeholder: ph || '', 'aria-label': lbl || ph || k, disabled: can ? null : true, onInput: function (ev) { o[k] = ev.target.value; } }); };
-  const F = function (k, label, input) { const w = DS.editField(label, input); if (E[k]) { w.classList.add('is-missing'); w.appendChild(e('small', { class: 'cu-bd-err' }, E[k])); } return w; };
-  const save = async function () {
-    const E2 = {}, n = function (v) { return Number(v); }, bad = function (v, lo, hi) { return String(v).trim() === '' || isNaN(n(v)) || n(v) < lo || n(v) > hi; };
-    if (bad(Dd.min, 1, 10000000)) E2.min = 'أدخل الحد الأدنى'; if (bad(Dd.max, 1, 10000000)) E2.max = 'أدخل الحد الأعلى'; else if (!E2.min && n(Dd.max) <= n(Dd.min)) E2.max = 'أكبر من الحد الأدنى';
-    if (bad(Dd.step, 50, 100000)) E2.step = 'من 50 فأكثر';
-    ['monthly', 'weekly', 'daily'].forEach(function (k) { if (Dd.fon[k] && bad(Dd.fmax[k], 1, k === 'monthly' ? 120 : 365)) E2['f_' + k] = 'عدد صحيح موجب'; });
-    if (!ppFreqsOf(Dd).length) E2.fon = 'فعّل نوع سداد واحدًا على الأقل';
-    Dd.tiers.forEach(function (t, i) { const last = i === Dd.tiers.length - 1; if (!last && (bad(t[0], 1, 10000000) || (i && n(t[0]) <= n(Dd.tiers[i - 1][0])))) E2['t' + i] = 'حدود تصاعدية'; else if (bad(t[1], 1, 120)) E2['t' + i] = 'عدد الأشهر'; else if (n(t[1]) > n(Dd.fmax.monthly)) E2['t' + i] = 'أكثر من حد الدفعات الشهرية (' + fmtNum(n(Dd.fmax.monthly)) + ')'; });
-    if (bad(Dd.dbr, 5, 90)) E2.dbr = 'نسبة بين 5 و90';
-    W.f.forEach(function (x, i) { if (String(x.name || '').trim().length < 2) E2['x' + i] = 'اكتب اسم البند'; else if (x.kind !== 'manual' && bad(x.value, 0, 10000000)) E2['x' + i] = 'أدخل المبلغ أو النسبة'; else if (x.kind === 'pct' && n(x.value) > 100) E2['x' + i] = 'النسبة حتى 100'; else if (x.kind === 'step' && bad(x.step, 1, 10000000)) E2['x' + i] = 'أدخل حجم الشريحة'; });
-    Dd.err = E2; if (Object.keys(E2).length) { paint(); eg9Note('تنبيه', ['راجع الحقول المظلّلة.'], 'warn'); return; }
-    const c = { min: n(Dd.min), max: n(Dd.max), step: n(Dd.step), tiers: Dd.tiers.map(function (t, i) { return [i === Dd.tiers.length - 1 ? 0 : n(t[0]), n(t[1])]; }), fmax: { monthly: n(Dd.fmax.monthly), weekly: n(Dd.fmax.weekly), daily: n(Dd.fmax.daily) }, fon: Object.assign({}, Dd.fon), dbr: n(Dd.dbr), round: Dd.round || 'ceil' };
-    const fees = W.f.map(function (x) { return { k: x.k || '', name: String(x.name).trim(), kind: x.kind, value: x.kind === 'manual' ? 0 : n(x.value), step: x.kind === 'step' ? n(x.step) : 0, taxable: !!x.taxable, active: !!x.active }; });
-    if (!tqConfirm('حفظ تسعير الأهلية — يسري فورًا على نموذج الأهلية وعروض أسعارها الجديدة، ولا يمس عروض المتجر ولا العروض الصادرة. متابعة؟')) return;
-    W.busy = true; paint();
-    try { await eg9Rpc('admin_elig_pricing_save', { p_pol: c, p_fees: fees }); epSet(c); EQ_RD.st = 'idle'; W.d = null; eg9Note('حُفظ التسعير', ['يسري الآن على نموذج الأهلية وعروض أسعارها الجديدة.'], 'ok'); }
-    catch (err) { eg9Note('لم يُحفظ', [(err && err.message) || 'تعذّر الحفظ.'], 'warn'); }
-    W.busy = false; eghLoad(paint, true);
-  };
-  const tierRows = Dd.tiers.map(function (t, i) {
-    const last = i === Dd.tiers.length - 1;
-    return e('div', { class: 'pp-tier' + (E['t' + i] ? ' is-missing' : '') }, [e('span', { class: 'qt-term-n' }, fmtNum(i + 1)),
-      last ? e('b', { class: 'pp-tier-l' }, Dd.tiers.length > 1 ? 'ما فوق ذلك' : 'كل المبالغ') : DS.editField('أقل من (ريال)', num(t, 0, '5000', 'حد الشريحة ' + (i + 1))),
-      DS.editField('حتى (شهر)', num(t, 1, '12', 'أشهر الشريحة ' + (i + 1))),
-      can && Dd.tiers.length > 1 && !last ? e('button', { type: 'button', class: 'nd-ib is-del', 'aria-label': 'حذف الشريحة ' + fmtNum(i + 1), onClick: function () { Dd.tiers.splice(i, 1); paint(); } }, frag(ui('trash', 16))) : e('span'),
-      E['t' + i] ? e('small', { class: 'cu-bd-err' }, E['t' + i]) : null]); });
-  const feeRows = W.f.map(function (x, i) {
-    const ks = e('select', { class: 't2-input', 'aria-label': 'طريقة حساب ' + (x.name || 'البند'), disabled: can ? null : true, onChange: function (ev) { x.kind = ev.target.value; paint(); } }, EP_KIND.map(function (o) { return e('option', { value: o[0], selected: o[0] === x.kind ? true : null }, o[1]); }));
-    const ck = function (k, lbl) { const b = e('input', { type: 'checkbox', 'aria-label': lbl + ' — ' + (x.name || 'البند'), disabled: can ? null : true }); b.checked = !!x[k]; b.addEventListener('change', function () { x[k] = b.checked; }); return DS.editField(lbl, b); };
-    return e('div', { class: 'egh-fee' + (E['x' + i] ? ' is-missing' : '') }, [
-      DS.editField('اسم البند', e('input', { class: 't2-input', type: 'text', maxlength: '120', value: x.name, 'aria-label': 'اسم البند ' + (i + 1), disabled: can ? null : true, onInput: function (ev) { x.name = ev.target.value; } })),
-      DS.editField('طريقة الحساب', ks),
-      x.kind === 'manual' ? e('small', { class: 'cu-dr-hint' }, 'يكتب الموظف مبلغه في كل عرض') : DS.editField(x.kind === 'pct' ? 'النسبة (%)' : x.kind === 'step' ? 'المبلغ لكل شريحة (ريال)' : 'المبلغ (ريال)', num(x, 'value', '0', 'قيمة ' + (x.name || 'البند'))),
-      x.kind === 'step' ? DS.editField('حجم الشريحة (ريال)', num(x, 'step', '500', 'حجم شريحة ' + (x.name || 'البند'))) : null,
-      ck('taxable', 'خاضع للضريبة'), ck('active', 'مفعّل في العروض'),
-      E['x' + i] ? e('small', { class: 'cu-bd-err' }, E['x' + i]) : null]); });
-  return e('div', { class: 'egh-price' }, [
-    !can ? DS.note('info', 'للقراءة', 'تعديل تسعير الأهلية لمن يملك صلاحية «تعديل إعدادات عروض الأسعار» أو إعدادات النظام.') : null,
-    formSec('1. قيمة الطلب', 'في نموذج الأهلية', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [F('min', 'الحد الأدنى (ريال)', num(Dd, 'min')), F('max', 'الحد الأعلى (ريال)', num(Dd, 'max')), F('step', 'الفاصل بين المبالغ في القائمة (ريال)', num(Dd, 'step')),
-      e('small', { class: 'cu-dr-hint cu-bd-wide' }, 'القائمة تُبنى من هذه الحدود، و«مبلغ مختلف» يُقبل داخلها فقط.')])]),
-    formSec('2. مدة السداد حسب القيمة', 'شرائح', [e('div', { class: 'pp-tiers' }, tierRows), can ? DS.button('إضافة شريحة', { size: 'sm', ui: 'plus', onClick: function () { const L = Dd.tiers, p = L.length > 1 ? Number(L[L.length - 2][0]) || 0 : 0; L.splice(L.length - 1, 0, [String(p + 5000), L[L.length - 1][1]]); paint(); } }) : null]),
-    formSec('3. أنواع السداد وعدد الدفعات', 'في عرض سعر الأهلية', [E.fon ? e('small', { class: 'cu-bd-err' }, E.fon) : null, e('div', { class: 'pp-fq' }, PP_FQ.map(function (f) {
-      const k = e('input', { type: 'checkbox', 'aria-label': 'تفعيل السداد ال' + f[1], disabled: can ? null : true }); k.checked = !!Dd.fon[f[0]]; k.addEventListener('change', function () { Dd.fon[f[0]] = k.checked; paint(); });
-      return e('div', { class: 'pp-fq-r' }, [DS.editField('سداد ' + f[1], k), Dd.fon[f[0]] ? F('f_' + f[0], 'أقصى عدد للدفعات', num(Dd.fmax, f[0])) : e('small', { class: 'cu-dr-hint' }, 'غير متاح')]); }))]),
-    formSec('4. القدرة على السداد', 'في دراسة الطلب', [e('div', { class: 'sys-form is-2 cu-bd-form' }, [F('dbr', 'حد الالتزامات والمصروفات مع الدفعة من الدخل (%)', num(Dd, 'dbr')),
-      e('small', { class: 'cu-dr-hint cu-bd-wide' }, 'إذا تجاوزت الالتزامات والمصروفات مع دفعة الطلب هذا الحد يظهر التنبيه في دراسة الطلب.')])]),
-    formSec('5. البنود المالية في عرض سعر الأهلية', 'البنود الجاهزة', [e('div', { class: 'egh-fees' }, feeRows),
-      can ? DS.button('إضافة بند', { size: 'sm', ui: 'plus', onClick: function () { W.f.push({ k: '', name: '', kind: 'fixed', value: '', step: '', taxable: true, active: true }); paint(); } }) : null,
-      e('small', { class: 'cu-dr-hint' }, 'مثال «فرق البيع»: مبلغ لكل شريحة — كل 500 ريال = 50 ريال. الإيقاف يخفي البند من العروض الجديدة، والعروض الصادرة تبقى كما هي. نسبة الضريبة من إعدادات المنصة.')]),
-    can ? e('div', { class: 't2-pb-actions' }, [eg9Btn(W.busy ? 'جارٍ الحفظ…' : 'حفظ التسعير', { cls: 'is-pri', ic: 'check', disabled: W.busy, on: save }),
-      eg9Btn('تراجع عن التعديلات', { disabled: W.busy, on: function () { W.d = null; paint(); } }),
-      eg9Btn('القيم الافتراضية للسياسة', { disabled: W.busy, on: function () { const f = W.f; W.d = ppDraft(PPOL0); W.f = f; eg9Note('عُبّئت القيم الافتراضية', ['احفظ لتطبيقها.'], 'ok'); paint(); } })]) : null]);
-}
 /* فتح «مركز إعدادات الأهلية» من أي مكان (إعدادات النظام · الروابط القديمة) — على مجموعة بعينها إن طُلبت */
-function eghOpen(k) { EG9.set = true; eg9SS('set', '1'); EG9.hs = k || ''; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); go('other', LP['cu-elig'] ? 'cu-elig' : 'cu-svc'); }
-/* أسباب خفض المبلغ — إضافة وحذف (admin_elig_less_reasons) */
-function eghLessEd(D, paint) {
-  const W = EG9.hless || (EG9.hless = { t: '', busy: false });
-  const run = async function (add, del) {
-    W.busy = true; paint();
-    try { await eg9Rpc('admin_elig_less_reasons', { p_add: add || null, p_del: del || null }); W.t = ''; eg9Note(add ? 'أُضيف السبب' : 'حُذف السبب', [add ? 'يظهر للموظف عند اعتماد مبلغ أقل.' : 'لم يعد يظهر في القائمة — الطلبات السابقة كما هي.'], 'ok'); }
-    catch (err) { eg9Note('لم يُحفظ', [(err && err.message) || 'تعذّر الحفظ.'], 'warn'); }
-    W.busy = false; eghLoad(paint, true);
-  };
-  const inp = e('input', { class: 't2-input', type: 'text', maxlength: '200', placeholder: 'سبب جديد (3 أحرف على الأقل)', value: W.t, 'aria-label': 'سبب جديد', onInput: function (ev) { W.t = ev.target.value; } });
-  return e('div', { class: 'egh-less' }, [
-    e('div', { class: 'egh-less-l' }, (D.less || []).map(function (r) { return e('div', { class: 'egh-less-i' }, [e('span', {}, r.t), eg9Btn('حذف', { cls: 'is-sm', ic: 'x-circle', disabled: W.busy, on: function () { if (tqConfirm('حذف السبب «' + r.t + '» من القائمة؟ لا يمكن التراجع، والطلبات السابقة لا تتأثر.')) run(null, r.id); } })]); })),
-    e('div', { class: 'egh-less-add' }, [inp, eg9Btn(W.busy ? 'جارٍ الحفظ…' : 'إضافة', { cls: 'is-pri', ic: 'check', disabled: W.busy, on: function () { const t = String(W.t || '').trim(); if (t.length < 3) { eg9Note('تنبيه', ['اكتب السبب (3 أحرف على الأقل).'], 'warn'); return; } run(t, null); } })])]);
-}
+function eghOpen(k) { EG9.set = true; eg9SS('set', '1'); EG9.hs = k || ''; EG9.hit = null; EG9.hdd = {}; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); go('other', LP['cu-elig'] ? 'cu-elig' : 'cu-svc'); }
 /* stf_437 · stf_439: إعداد «إنشاء طلب أهلية نيابةً عن العميل» — صلاحية رابط الاستكمال وظهور الطلب في حساب العميل (للمشرف العام وحده) */
 function eg9ObCard(paint) {
 const W = EG9.ob || (EG9.ob = { at: 0, c: null, d: '', v: '', busy: false });
@@ -33201,7 +33321,8 @@ LV_SETP['sys-sig'] = ['sgn'];
 if (TQN) {
   LV_SETS.cr = [function () { return JSON.parse(JSON.stringify(TQN_CR)); }, function (v) { tqnCrSet(v); }];
   try { ICON['sys-cr'] = ['sliders-horizontal', 'navy']; } catch (err) { void err; }
-  lp('sys-cr', 'معايير تقييم العملاء والأهلية', 'sys', 'sys-cr', tqnCrPage);
+  const crHub = function () { setTimeout(function () { eghOpen('criteria'); }, 0); return [clWait('مركز إعدادات الأهلية')]; }; /* stf_470: المعايير تُدار من «مركز إعدادات الأهلية» وحده */
+  lp('sys-cr', 'معايير تقييم العملاء والأهلية', null, 'sys-cr', crHub); try { LIVE_PAGES.admin['sys-cr'] = crHub; } catch (err) { void err; }
 }
 const lvLogPush = Array.prototype.push;
 async function lvSetLoad() {
@@ -40193,7 +40314,7 @@ if (LIVE.on) {
     };
     Object.assign(ICON, { 'sys-settle': ['handshake', 'teal'] });
     lp('sys-settle', 'سداد قيمة المنتج', 'sys', 'sys-settle', sysSettlePage);
-    LIVE_PAGES.admin['sys-settle'] = sysSettlePage; /* v575 */ Object.assign(ICON, { 'sys-jobdocs': ['files', 'teal'] }); const toHub = function () { setTimeout(function () { eghOpen('docs'); }, 0); return [clWait('مركز إعدادات الأهلية')]; }; /* stf_450: المرفقات تُدار من «مركز إعدادات الأهلية» وحده */ lp('sys-jobdocs', 'مرفقات الوظيفة', 'sys', 'sys-jobdocs', toHub); LIVE_PAGES.admin['sys-jobdocs'] = toHub;
+    LIVE_PAGES.admin['sys-settle'] = sysSettlePage; /* v575 */ Object.assign(ICON, { 'sys-jobdocs': ['files', 'teal'] }); const toHub = function () { setTimeout(function () { eghOpen(''); }, 0); return [clWait('مركز إعدادات الأهلية')]; }; /* stf_450: المرفقات تُدار من «مركز إعدادات الأهلية» وحده */ lp('sys-jobdocs', 'مركز إعدادات الأهلية', 'sys', 'sys-jobdocs', toHub); /* stf_470: بطاقة واحدة في إعدادات النظام تفتح المركز */ LIVE_PAGES.admin['sys-jobdocs'] = toHub;
   } catch (err) { void err; }
 }
 /* ═════ v577: «مدة الجلسة» — سياسة الجلسة من الإعدادات (المشرف العام وحده) · stf_145 ═════ */

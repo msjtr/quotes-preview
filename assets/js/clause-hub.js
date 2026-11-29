@@ -358,6 +358,7 @@ window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventD
 function mount(o) {
 var sc = o && o.scope === 'e' ? 'e' : '';
 if (sc !== H.scope) { H.scope = sc; H.sec = ''; H.use = ''; H.q = ''; H.edit = null; H.secEdit = null; applyScope(); }
+if (o && typeof o.sec === 'string' && o.sec !== H.secPin) { H.secPin = o.sec; H.sec = o.sec; H.q = ''; } /* stf_470: فتح قسم بعينه من مركز إعدادات الأهلية */
 if (!R) R = el('div', { class: 'clh', dir: 'rtl' });
 R.classList.toggle('is-elig', sc === 'e');
 draw(); load(false); return R;
