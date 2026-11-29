@@ -5971,3 +5971,15 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgf-sm { display: block; color: var(--t2-muted); font-size: 11.5px; }
 .tq-next .rgf-t td.is-ok { color: #15803D; font-weight: 700; } .tq-next .rgf-t td.is-warn { color: #B45309; font-weight: 700; }
 .tq-next .rgf-t tfoot tr.is-tot td { font-weight: 800; border-top: 2px solid var(--t2-line); background: var(--t2-surface-2, #F6F8F9); }
+/* v1356 (طلب المشرف 29/11): المؤجلون — زرا العرض (القائمة/الملخص المالي) + البحث في سطر، البطاقات فلاتر، سطر أدوات واحد */
+.tq-next .rgr-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--t2-line); border-radius: 16px; background: var(--t2-surface, #fff); }
+.tq-next .rgr-top .rgr-search { flex: 1 1 260px; min-width: 0; }
+.tq-next .rgr-vts { display: inline-flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--t2-surface-2, #F1F4F6); }
+.tq-next .rgr-vt { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; font: 700 14px/1 var(--t2-ff-display); color: var(--t2-muted); cursor: pointer; }
+.tq-next .rgr-vt .rsc-ic { width: 26px; height: 26px; }
+.tq-next .rgr-vt.is-on { background: var(--t2-surface, #fff); color: var(--t2-brand-3, #0B5F66); box-shadow: 0 1px 4px rgba(15, 30, 50, .12); }
+.tq-next .rgr .rmx-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.tq-next .rgr-reset { align-self: flex-end; margin-bottom: 4px; padding: 6px 12px; border: 1px solid var(--t2-line); border-radius: 999px; background: var(--t2-brand-wash, #E8F6F6); color: var(--t2-brand-3, #0B5F66); font: 700 12.5px/1 var(--t2-ff-display); cursor: pointer; }
+.tq-next .rgf-line { margin: 0; padding: 10px 14px; border: 1px solid var(--t2-line); border-radius: 12px; background: var(--t2-surface, #fff); font-size: 13.5px; color: var(--t2-ink-2, #3B4A54); }
+.tq-next .rgf-ks { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+@media (max-width: 640px) { .tq-next .rgr-vts { width: 100%; } .tq-next .rgr-vt { flex: 1; justify-content: center; } }
