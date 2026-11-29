@@ -35994,7 +35994,7 @@ function rgrView(G, x, today) {
         ['الاستحقاق الأصلي', rgrDate(x.orig)], ['موعد المهلة', x.due ? rgrDate(x.due) : 'لم يحدده العميل بعد', x.due ? 'tot' : null], x.paid ? ['تاريخ السداد', rgrDate(x.paid)] : null])]),
       box('المهلة', [rgrRv([['النوع', r.source === 'crq_defer' ? 'تأجيل برسوم (طلب ' + (r.ref_crq || '') + ')' : r.fee != null ? 'مهلة برسوم' : 'مهلة مجانية'],
         ['الطريقة', r.source === 'staff_direct' ? 'تسجيل مباشر بطلب هاتفي' : r.source === 'client' ? 'طلبها العميل من بوابته' : 'رابط للعميل يختار فيه الموعد ويوقّع'],
-        ['أقصى مهلة', rgrDays(r.max_days)], r.link_expires ? ['صلاحية الرابط', 'حتى ' + rmnDT(r.link_expires)] : null, ['أُنشئت', rmnDT(r.created_at) + (r.by_name ? ' · ' + r.by_name : '')],
+        ['أقصى مهلة', rgrDays(r.max_days)], r.link_expires && r.state === 'open' ? ['صلاحية الرابط', 'حتى ' + rmnDT(r.link_expires)] : null, ['أُنشئت', rmnDT(r.created_at) + (r.by_name ? ' · ' + r.by_name : '')],
         r.note ? ['ملاحظة الموظف', r.note] : null])])]),
     r.fee != null ? box('الرسوم', [e('div', { class: 'rgr-c2' }, [rgrRv([[r.fee_label === 'grace' ? 'رسوم المهلة' : 'رسوم الخدمة', rmnSar(r.fee)], ['ضريبة القيمة المضافة 15%', Number(r.vat) > 0 ? rmnSar(r.vat) : 'لا تُضاف'], ['الإجمالي', rmnSar(tot), 'tot']]),
         rgrRv([['اختيار العميل', RGR_FML[r.fee_mode] ? RGR_FML[r.fee_mode] + (r.fee_mode === 'spread' && Array.isArray(r.fee_plan) ? ' على ' + (r.fee_plan.length === 2 ? 'دفعتين' : fmtNum(r.fee_plan.length) + ' دفعات') : '') : 'لم يختر بعد'], ['تظهر للعميل باسم', r.fee_label === 'grace' ? '«رسوم المهلة»' : '«رسوم الخدمة»']])]),
@@ -36004,7 +36004,7 @@ function rgrView(G, x, today) {
         e('div', { class: 'rgr-doc-l' }, [e('b', {}, r.sign_name || x.name || '—'), e('small', {}, SK[r.sign_kind] || r.sign_kind || '—'), e('small', {}, 'وُقّع ' + rmnDT(r.signed_at))])]),
       r.ack_text ? e('blockquote', { class: 'rgr-ack' }, [e('small', {}, 'نص الإقرار الذي وافق عليه العميل'), e('p', {}, r.ack_text)]) : null,
       e('div', { class: 'rgr-c2' }, [rgrRv([['الجهاز', ua ? ua.dev : '—'], ['المتصفح', ua ? ua.br : '—'], ['عنوان IP', r.sign_ip ? e('bdi', { dir: 'ltr' }, r.sign_ip) : '—']]),
-        rgrRv([['الموعد المختار', LS.until ? rgrDate(LS.until) : x.due ? rgrDate(x.due) : '—'], LS.fee_total ? ['الرسوم المعتمدة', rmnSar(LS.fee_total)] : null, ['التحقق', 'رمز لمرة واحدة قبل التوقيع']])]),
+        rgrRv([['الموعد المختار', LS.until ? rgrDate(LS.until) : x.due ? rgrDate(x.due) : '—'], LS.fee_total ? ['الرسوم المعتمدة', rmnSar(LS.fee_total)] : null, ['التحقق', 'رمز لمرة واحدة' + ((/التحقق:\s*([^.،\n]+)/.exec(r.ack_text || '') || [])[1] ? ' عبر ' + (/التحقق:\s*([^.،\n]+)/.exec(r.ack_text || '') || [])[1].trim() : '') + ' قبل التوقيع']])]),
       r.sign_ua ? e('details', { class: 'rgr-tech' }, [e('summary', {}, 'تفاصيل تقنية'), e('code', { dir: 'ltr' }, r.sign_ua)]) : null]
       : [e('p', { class: 'rmn-sm' }, r.state === 'open' ? 'لم يوقّع العميل بعد — الرابط بانتظاره.' : 'لا توقيع.')]),
     r.cancelled_at ? box('الإلغاء', [rgrRv([['أُلغيت', rmnDT(r.cancelled_at), 'warn'], r.cancel_by_name ? ['بواسطة', r.cancel_by_name] : null, r.cancel_reason ? ['السبب', r.cancel_reason] : null])]) : null,
