@@ -11177,3 +11177,15 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-sec{align-items:flex-end}
 .shx-sgl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (max-width:760px){.shx-sgl{grid-template-columns:minmax(0,1fr)}}
+/* v1369: تذييل مستندات الأهلية — أسطر كثيرة تلتفّ بدل أن تخرج من الشريط */
+.dc3.dc3 .d3-fb.is-one.is-wrap{flex-wrap:wrap!important;white-space:normal;height:auto;min-height:44px;padding-top:7px;padding-bottom:7px;line-height:1.7;row-gap:2px}
+.shx-lk-none,.shx-lk-wait{display:none;margin:0;padding:22px 18px;text-align:center;color:#5A6782;font-size:13.5px;line-height:1.8;direction:rtl}
+.shx-lk.is-none iframe,.shx-lk.is-wait iframe{position:absolute;inset:0 auto auto 0;visibility:hidden;pointer-events:none}
+.shx-lk.is-none .shx-lk-none,.shx-lk.is-wait .shx-lk-wait{display:block}
+.eqs-sheet{box-shadow:0 6px 24px rgba(15,27,51,.12)}
+.shx-mn-bn{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#FFF7E6;border-bottom:1px solid #F1DDAE;color:#7A5200;font-size:13px;font-weight:700}
+.shx-mn-bn span{flex:1}
+.shx-mn.is-repl .shx-mn-b{border-color:#C9A24A;box-shadow:0 0 0 3px rgba(201,162,74,.18)}
+.shx-ctl{margin:0;padding:0 22px 0 0;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.8;color:#16233F}
+.shx-ctl b{color:#0B2552}
+.shx-ctpre{margin:0 -22px 4px 0;color:#3E4B66;font-size:13px}
