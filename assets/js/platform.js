@@ -31957,9 +31957,10 @@ function eqsShBody(tab, paint, ro) {
         eqsSw(!!H.issuer.on[k], 'الجهة المُصدِرة في ' + EQ_DOC_NAME[k], function () { H.issuer.on[k] = !H.issuer.on[k]; ch(); }, ro)])); });
     /* الشارة */
     out.push(e('h3', { class: 'eqs-sub' }, 'الشارة'));
-    out.push(eqsRow('نص الشارة', 'تحت العنوان', eqsIn(H.pill.v, 'نص الشارة', function (v) { H.pill.v = v; }, { ro: ro, max: 30, ph: 'نسخة العميل' }), null,
-      e('div', { class: 'eqs-where', role: 'group', 'aria-label': 'تظهر في' }, [e('small', {}, 'تظهر في:')].concat(EQS_K.map(function (k) { const on = !!H.pill.on[k];
-        return e('button', { type: 'button', class: 'eqs-chip' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', onClick: function () { H.pill.on[k] = !on; ch(); } }, [on ? '✓ ' : '', EQ_DOC_NAME[k]]); })))));
+    out.push(e('div', { class: 'eqs-row eqs-pill' }, [e('div', { class: 'eqs-row-h' }, [e('b', {}, 'نص الشارة'), e('small', {}, 'تحت العنوان — مثل «نسخة العميل»')]),
+      e('div', { class: 'eqs-row-f' }, [eqsIn(H.pill.v, 'نص الشارة', function (v) { H.pill.v = v; }, { ro: ro, max: 30, ph: 'نسخة العميل' }),
+        e('div', { class: 'eqs-where', role: 'group', 'aria-label': 'تظهر في' }, [e('small', {}, 'تظهر في:')].concat(EQS_K.map(function (k) { const on = !!H.pill.on[k];
+          return e('button', { type: 'button', class: 'eqs-chip' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', onClick: function () { H.pill.on[k] = !on; ch(); } }, [on ? '✓ ' : '', EQ_DOC_NAME[k]]); })))])]));
     out.push(e('small', { class: 'cu-dr-hint' }, 'رقم المستند وتاريخه وصلاحيته في تبويب «رقم المستند وتاريخه» داخل كل مستند، لأنها تختلف من مستند لآخر.'));
   } else if (tab === 'terms' || tab === 'note') {
     const X = EQS_TX[tab];

@@ -10970,3 +10970,4 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 @media (max-width:600px){.eqs-logo{grid-template-columns:minmax(0,1fr) auto}.eqs-logo-v{grid-column:1/-1;width:100%}}
 .eqs-main .eqs-rows>.eqs-logo,.eqs-main .eqs-rows>.eqs-hdoc,.eqs-main .eqs-rows>.eqs-hsw{grid-column:1/-1}
 .eqs-logo-a .t2-input{max-width:360px}
+.eqs-main .eqs-rows>.eqs-pill{grid-column:1/-1}.eqs-pill .eqs-row-f{display:flex;flex-direction:column;gap:8px}.eqs-pill .t2-input{max-width:360px}
