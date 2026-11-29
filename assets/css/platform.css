@@ -11267,3 +11267,5 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-tab-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:1200px){.shx-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.shx-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* v1373: لوحة القوائم تبقى ظاهرة أثناء التمرير في قائمة طويلة */
+@media (min-width:981px){.shx-pane.is-lib{position:sticky;top:88px;max-height:calc(100vh - 110px)}.shx-pane.is-lib .shx-lib-l{max-height:calc(100vh - 330px)}}
