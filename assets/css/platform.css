@@ -11305,3 +11305,4 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-hint2{margin:8px 12px 0;font-size:12px;color:#5A6782}
 .shx-chip.has-used:not(.is-on){border-color:#9FD2CF;background:#F1FAFA}
 .shx-chip.has-used small{color:#0B6E6E}
+.shx-chip.is-on.has-used small{color:#D9F1F0}
