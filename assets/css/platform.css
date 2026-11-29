@@ -10947,3 +10947,26 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eqs-chip.is-on{background:#E2F3F3;border-color:#9FD2CF;color:#0B6E6E}
 .eqs-chip:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
 .eqs-chip:disabled{cursor:default;opacity:.7}
+/* ═══ v1343: الترويسة الموحّدة لمستندات الأهلية — حجم الشعار وأسطر إضافية في PDF، ومحرّرها في «القوالب المشتركة» ═══ */
+.dc3.dc3 .d3-top.lg-sm .d3-logo{width:112px!important;height:54px!important}
+.dc3.dc3 .d3-top.lg-lg .d3-logo{width:186px!important;height:88px!important}
+.dc3.dc3 .d3-top.lg-xl .d3-logo{width:224px!important;height:106px!important;padding:8px 14px!important}
+.dc3.dc3 .d3-top .d3-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.dc3.dc3 .d3-brand p.d3-hl{font-size:11px;font-weight:600;color:#c9d6ef;margin-top:1px}
+.eqs-logo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:#fff;border:1px solid #E3E8F0;border-radius:12px;padding:12px}
+.eqs-logo.is-off .eqs-logo-v{opacity:.4}
+.eqs-logo-v{display:grid;place-items:center;background:linear-gradient(135deg,#0E1A4F,#147C8E);border-radius:12px;padding:10px;width:150px;height:84px}
+.eqs-logo-v img{background:#fff;border-radius:10px;padding:6px 10px;max-width:100%;max-height:100%;object-fit:contain;box-sizing:border-box}
+.eqs-logo-v.lg-sm img{max-width:70%;max-height:62%}.eqs-logo-v.lg-md img{max-width:86%;max-height:78%}
+.eqs-logo-a{display:flex;flex-direction:column;gap:8px;min-width:0}
+.eqs-logo-b{display:flex;flex-wrap:wrap;gap:6px}
+.eqs-seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.eqs-seg small{color:#5B6B86}
+.eqs-hsw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:13px;color:#3E4B66}
+.eqs-hdoc{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end;background:#fff;border:1px solid #E3E8F0;border-radius:12px;padding:10px 12px}
+.eqs-hdoc>b{align-self:center;font-size:13.5px}
+.eqs-hdoc label{display:flex;flex-direction:column;gap:3px;min-width:0}.eqs-hdoc label small{font-size:11px;color:#5B6B86}
+.eqs-hdoc .t2-input{width:100%}
+@media (max-width:900px){.eqs-hdoc{grid-template-columns:minmax(0,1fr) auto}.eqs-hdoc>b{grid-column:1/-1}.eqs-hdoc label{grid-column:1/-1}}
+@media (max-width:600px){.eqs-logo{grid-template-columns:minmax(0,1fr) auto}.eqs-logo-v{grid-column:1/-1;width:100%}}
+.eqs-main .eqs-rows>.eqs-logo,.eqs-main .eqs-rows>.eqs-hdoc,.eqs-main .eqs-rows>.eqs-hsw{grid-column:1/-1}
+.eqs-logo-a .t2-input{max-width:360px}
