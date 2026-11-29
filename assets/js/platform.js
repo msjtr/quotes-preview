@@ -31461,12 +31461,10 @@ function eghGroups(D, paint) {
       items: ['quote', 'purchase', 'contract'].map(function (k) { const Tp = (typeof ES !== 'undefined' && ES.eq && ES.eq[k]) || null, X = (Tp && Tp.doc) || {};
         return { id: k, t: EQ_DOC_NAME[k] || k, s: (Tp ? 'الإصدار ' + fmtNum(Tp.v || 1) : 'القالب الافتراضي') + ' · مخفي ' + fmtNum((X.hide || []).length) + ' · مضاف ' + fmtNum((X.adds || []).length), st: 'on', wide: true, bare: true, cta: 'فتح القالب',
           open: function () { if (EQS.k !== k && EQS.T && eqsDirty() && !tqConfirm('في «' + EQ_DOC_NAME[EQS.k] + '» تعديلات غير محفوظة — تُترك؟')) { EG9.hit = { g: 'edocs', id: EQS.k }; return eqsPage(EQS.k, paint); } if (EQS.k !== k) { EQS.T = null; EQS.SH = null; } return eqsPage(k, paint); } }; })
-        .concat([{ id: 'shared', t: 'المشترك بين المستندات الثلاثة', s: 'اسم المنشأة · الشعار اللفظي · أسطر التذييل المشتركة — يُعدَّل مرة واحدة', st: (typeof ES !== 'undefined' && ES.eq && ES.eq.shared) ? 'on' : 'warn', wide: true, bare: true, cta: 'فتح', open: function () { return eqsShared(paint); } }]),
-      note: 'منفصلة عن «قوالب المستندات» للمتجر: تعديلها هنا لا يمس مستندًا آخر. التعديل يسري على المستندات الجديدة، والصادرة تبقى كما صدرت.' },
-    { k: 'link', t: 'صفحة رابط الأهلية', d: 'صفحة العميل في رحلة الأهلية: الألوان والنصوص والأزرار والنوافذ', ic: 'squares-four', col: 'cyan',
-      items: [{ id: 'page', t: 'صفحة الرابط (من الموافقة حتى التوقيع والتقييم)', s: 'قالب خاص بالأهلية — منفصل عن التأجيل والتوحيد', st: 'on', wide: true, cta: 'فتح المحرّر',
+        .concat([{ id: 'lp', t: 'صفحة الرابط — الألوان والنصوص والأزرار', s: 'تصميم صفحة العميل في رحلة الأهلية؛ ومحتوى كل مستند فيها يتبع قالبه', st: 'on', wide: true, cta: 'فتح',
           open: function () { if (!(window.CRQS && window.CRQS.lpSettings)) return [DS.note('info', 'صفحة الرابط', 'تُحرَّر من المنصة الجديدة (staff/next).')]; if (!ADM.eljLps) ADM.eljLps = window.CRQS.lpSettings({ key: 'eljlp' }); return [e('div', { class: 'egh-sub' }, [ADM.eljLps])]; } },
-        { id: 'oblink', t: 'رابط التقديم (الطلب المنشأ من تيرا)', s: 'التحقق البشري والرمز ثم نموذج الأهلية', st: 'on', open: info([['الصفحة', 'رابط «تقديم الطلب» 8.16'], ['الخطوات', 'التحقق البشري ← رمز التحقق ← نموذج الأهلية ← الإرسال']], [U.go('ob', 'إعدادات الطلب المنشأ من تيرا')]) }] },
+          { id: 'shared', t: 'المشترك بين المستندات الثلاثة', s: 'اسم المنشأة · الشعار اللفظي · أسطر التذييل المشتركة — يُعدَّل مرة واحدة', st: (typeof ES !== 'undefined' && ES.eq && ES.eq.shared) ? 'on' : 'warn', wide: true, bare: true, cta: 'فتح', open: function () { return eqsShared(paint); } }]),
+      note: 'منفصلة عن «قوالب المستندات» للمتجر: تعديلها هنا لا يمس مستندًا آخر. التعديل يسري على المستندات الجديدة، والصادرة تبقى كما صدرت.' },
     { k: 'docs', t: 'المرفقات المطلوبة', d: 'مرفقات كل حالة وظيفية ومرحلتها وصلاحيتها', ic: 'files', col: 'k-orange',
       items: (D.docs || []).map(function (r) { return { id: r.id, t: r.label || r.dt, s: nm(WORK, r.wt) + ' · ' + (r.req === 'required' ? 'مطلوب' : 'اختياري') + ' · ' + nameOf(ST_OPT, r.stage || 'apply') + (r.days != null ? ' · ' + (Number(r.days) === 0 ? 'بتاريخ اليوم' : 'خلال ' + fmtNum(r.days) + ' يومًا') : '') + ' · حتى ' + fmtNum(r.mb || 5) + ' م.ب',
         st: r.active ? 'on' : 'off', grp: nm(WORK, r.wt), open: docOpen(r) }; }),
@@ -31684,7 +31682,7 @@ function eqsPreview(k, T, SH, focus) {
   setTimeout(fit, 0); setTimeout(fit, 120);
   return box;
 }
-function eqsRefresh() { clearTimeout(EQS.pvT); EQS.pvT = setTimeout(function () { const old = document.querySelector('.eqs-pv'); if (!old || !EQS.T) return; const st = old.scrollTop; const nw = eqsPreview(EQS.k, EQS.T, EQS.SH, EQS.sec || ''); old.replaceWith(nw); setTimeout(function () { nw.scrollTop = st; }, 140); const b = document.querySelector('.eqs-state'); if (b) { const dy = eqsDirty(); b.className = 'eqs-state' + (dy ? ' is-dirty' : ''); b.textContent = dy ? 'تعديلات غير محفوظة' : 'محفوظ'; } const sv = document.querySelector('.eqs-bar .is-pri'); if (sv && !EQS.busy) sv.disabled = !eqsDirty(); }, 260); }
+function eqsRefresh() { clearTimeout(EQS.pvT); EQS.pvT = setTimeout(function () { if (!EQS.T) return; const old = document.querySelector('.eqs-pv'); if (old) { const st = old.scrollTop; const nw = eqsPreview(EQS.k, EQS.T, EQS.SH, EQS.sec || ''); old.replaceWith(nw); setTimeout(function () { nw.scrollTop = st; }, 140); } eqsLinkPush(); const b = document.querySelector('.eqs-state'); if (b) { const dy = eqsDirty(); b.className = 'eqs-state' + (dy ? ' is-dirty' : ''); b.textContent = dy ? 'تعديلات غير محفوظة' : 'محفوظ'; } const sv = document.querySelector('.eqs-bar .is-pri'); if (sv && !EQS.busy) sv.disabled = !eqsDirty(); }, 260); }
 async function eqsSave(paint) {
   if (!cuCan('settings.qtpl')) { snack('لا تملك صلاحية تعديل القوالب'); return; }
   const nx = qtClone((ES && ES.eq) || {}), old = ES.eq; const T = JSON.parse(JSON.stringify(EQS.T)); T.v = (Number(T.v) || 0) + (JSON.stringify(EQS.T) !== EQS.base ? 1 : 0);
@@ -31726,7 +31724,7 @@ function eqsSecBody(k, S, paint, ro) {
   } else if (S.add != null) {
     const a = d.adds[S.add];
     out.push(eqsRow('عنوان القسم', null, eqsIn(a.t || '', 'عنوان القسم', function (v) { a.t = v; }, { ro: ro, max: 60 })));
-    out.push(eqsRow('النص', 'سطر لكل بند — يصير قائمة', eqsIn(a.v || '', 'نص القسم', function (v) { a.v = v; }, { rows: 5, ro: ro })));
+    out.push(eqsLines(a, 'v', 'نص القسم', ro, paint));
     if (!ro) out.push(eg9Btn('حذف القسم', { ic: 'trash', on: function () { if (!tqConfirm('حذف القسم «' + (a.t || '') + '» من ' + EQ_DOC_NAME[k] + '؟')) return; d.adds.splice(S.add, 1); EQS.sec = ''; paint(); } }));
   } else {
     const g = S.g;
@@ -31737,7 +31735,7 @@ function eqsSecBody(k, S, paint, ro) {
       if (EQ_RD.st !== 'ok') { eqReadyLoad(paint); out.push(e('small', { class: 'cu-dr-hint' }, 'جارٍ تحميل البنود المالية…')); }
       (EQ_RD.items || []).forEach(function (r) { out.push(lbl('i_' + r.k, r.name, r.name, 'بند مالي من «التسعير»')); });
     }
-    (g.tx || []).forEach(function (x) { if (x[0] === 'title') return; out.push(eqsRow(x[1], x[2] === 3 ? 'سطر لكل بند — ابدأ السطر بـ ⊘ لإخفائه' : null, eqsIn(d.texts[x[0]] || '', x[1], function (v) { d.texts[x[0]] = v; }, { rows: x[2] === 3 ? 6 : 3, ro: ro }))); });
+    (g.tx || []).forEach(function (x) { if (x[0] === 'title') return; out.push(eqsLines(d.texts, x[0], x[0] === 'terms' ? (k === 'contract' ? 'بنود العقد' : 'الشروط') : x[0] === 'note' ? 'نص التنويه' : x[0] === 'ack' ? 'نص الإقرار' : x[1], ro, paint)); });
     if (g.add === 'kv') {
       out.push(e('h3', { class: 'eqs-sub' }, 'صفوف إضافية'));
       d.adds.forEach(function (a, i) { if (!a || a.at !== 'kv') return; out.push(e('div', { class: 'eqs-kv' }, [eqsIn(a.t || '', 'اسم الصف', function (v) { a.t = v; }, { ph: 'الاسم', ro: ro, max: 40 }), eqsIn(a.v || '', 'قيمة الصف', function (v) { a.v = v; }, { ph: 'القيمة', ro: ro, max: 80 }),
@@ -31748,35 +31746,86 @@ function eqsSecBody(k, S, paint, ro) {
   }
   return out;
 }
+/* v1338: نص من عدة أسطر (الشروط · التنويه · الإقرار) يُدار سطرًا سطرًا — لكل بند مفتاح إظهار (⊘ في أوله = مخفي) وتقديم وتأخير وحذف،
+ * و«من البنود الجاهزة» يضيف من بنود الأهلية (CLHUB.itemsE) في مكانه — لا نافذة. */
+function eqsLines(o, key, label, ro, paint) {
+  const raw = String(o[key] || ''), L = raw ? raw.split('\n') : [], put = function () { o[key] = L.join('\n'); };
+  const PK = EQS.pick || (EQS.pick = {}), pk = PK[key] || (PK[key] = { open: false, q: '' });
+  const rows = L.map(function (ln, i) {
+    const off = ln.charAt(0) === '⊘', txt = off ? ln.slice(1) : ln;
+    const ta = e('textarea', { class: 't2-input eqs-ln-t', rows: '2', 'aria-label': label + ' — البند ' + (i + 1), disabled: ro ? true : null });
+    ta.value = txt; ta.addEventListener('input', function () { L[i] = (off ? '⊘' : '') + ta.value.replace(/\n/g, ' '); put(); eqsRefresh(); });
+    const mv = function (d) { return function () { const j = i + d; if (j < 0 || j >= L.length) return; const t = L[i]; L[i] = L[j]; L[j] = t; put(); paint(); }; };
+    return e('div', { class: 'eqs-ln' + (off ? ' is-off' : '') }, [e('span', { class: 'eqs-ln-n' }, fmtNum(i + 1)), ta,
+      e('div', { class: 'eqs-ln-a' }, [eqsSw(!off, label + ' — البند ' + (i + 1), function () { L[i] = off ? txt : '⊘' + txt; put(); paint(); eqsRefresh(); }, ro),
+        ro ? null : e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تقديم البند ' + (i + 1), disabled: i ? null : true, 'data-live-ok': '', onClick: mv(-1) }, frag(ui('arrow-up', 15))),
+        ro ? null : e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تأخير البند ' + (i + 1), disabled: i < L.length - 1 ? null : true, 'data-live-ok': '', onClick: mv(1) }, frag(ui('arrow-down', 15))),
+        ro ? null : e('button', { type: 'button', class: 'nd-ib is-del', 'aria-label': 'حذف البند ' + (i + 1), 'data-live-ok': '', onClick: function () { L.splice(i, 1); put(); paint(); eqsRefresh(); } }, frag(ui('trash', 15)))])]); });
+  const lib = (window.CLHUB && window.CLHUB.itemsE) || [], have = {}; L.forEach(function (x) { have[String(x).replace(/^⊘/, '').trim()] = 1; });
+  let picker = null;
+  if (pk.open && !ro) {
+    if (!lib.length) { try { if (window.CLHUB && window.CLHUB.reload) window.CLHUB.reload().then(function () { paint(); }); } catch (err) { void err; } }
+    const q = String(pk.q || '').trim(), M = lib.filter(function (c) { return !q || eghHas((c.t || '') + ' ' + (c.g || '') + ' ' + ((c.e || [])[0] || ''), q); });
+    const qi = e('input', { class: 't2-input', type: 'search', id: 'eqs-pq-' + key, placeholder: 'ابحث في بنود الأهلية', 'aria-label': 'ابحث في بنود الأهلية', value: pk.q, onInput: function (ev) { pk.q = ev.target.value; paint(); eghRefocus('eqs-pq-' + key); } });
+    let gl = null; const items = [];
+    M.slice(0, 200).forEach(function (c) { if (c.g !== gl) { gl = c.g; items.push(e('div', { class: 'eqs-pk-g' }, c.g || 'بنود')); }
+      const tx = String((c.e || [])[0] || c.t || '').trim(), added = !!have[tx];
+      items.push(e('div', { class: 'eqs-pk-i' + (added ? ' is-added' : '') }, [e('div', {}, [e('b', {}, c.t || ''), e('small', {}, tx)]),
+        added ? e('span', { class: 'eqs-pk-ok' }, 'مضاف') : eg9Btn('إضافة', { ic: 'plus', on: function () { L.push(tx); put(); paint(); eqsRefresh(); } })])); });
+    picker = e('div', { class: 'eqs-pk' }, [e('div', { class: 'eqs-pk-h' }, [e('b', {}, 'البنود الجاهزة — بنود الأهلية'), eg9Btn('إغلاق', { on: function () { pk.open = false; paint(); } })]), qi,
+      e('div', { class: 'eqs-pk-l' }, lib.length ? (items.length ? items : [e('small', { class: 'cu-dr-hint' }, 'لا بنود تطابق البحث.')]) : [e('small', { class: 'cu-dr-hint' }, 'جارٍ تحميل البنود الجاهزة…')]),
+      e('small', { class: 'cu-dr-hint' }, 'البنود الجاهزة تُدار من «مركز إعدادات الأهلية» ← «بنود الأهلية».')]);
+  }
+  return e('div', { class: 'eqs-lines' }, [e('div', { class: 'eqs-lines-h' }, [e('b', {}, label), e('small', {}, fmtNum(L.filter(function (x) { return x.charAt(0) !== '⊘'; }).length) + ' ظاهر من ' + fmtNum(L.length))]),
+    rows.length ? e('div', { class: 'eqs-lns' }, rows) : e('small', { class: 'cu-dr-hint' }, 'لا بنود بعد.'),
+    ro ? null : e('div', { class: 'eqs-lines-a' }, [eg9Btn('إضافة بند', { ic: 'plus', on: function () { L.push(''); put(); paint(); setTimeout(function () { const t = document.querySelectorAll('.eqs-ln-t'); if (t.length) t[t.length - 1].focus(); }, 30); } }),
+      eg9Btn(pk.open ? 'إخفاء البنود الجاهزة' : 'من البنود الجاهزة', { ic: 'list-checks', on: function () { pk.open = !pk.open; paint(); } })]), picker]);
+}
+/* معاينة الرابط كما يفتحه العميل على جواله — صفحة الرابط الحقيقية (/crq/?preview=1&k=elig) ببيانات تجريبية وإعداد هذا المستند */
+const EQS_LP = { st: '', d: null, f: null, ready: false, bound: false };
+function eqsLinkData(k) {
+  const Q = eqSampleQ(k), c = Q.calc || {}, D = EQS_LP.d || {};
+  const doc = {}; doc[k] = JSON.parse(JSON.stringify(EQS.T.doc));
+  return { ok: true, preview: true, stage: k, no: Q.req_no, kind_t: 'الموافقة على أهلية شراء منتج', page: D.page || {}, ep: {}, pts: null, recv: 'الاستلام من الوكيل', client: Q.customer_name,
+    view: k === 'purchase' ? { prod: Q.product_type } : k === 'contract' ? { prod: Q.product_type, date: lvToday(), can_decide: false, contract_no: 'يصدر عند اعتماد فاتورة المنتج' } : {},
+    rep: { rec: 'eligible', req_amt: c.value, elig_amt: c.value, n: (c.plan || []).length, prod: Q.product_type },
+    qc: { no: Q.quotation_number, prod: Q.product_type, total: c.total, valid_until: Q.valid_until, value: c.value, value_vat: true, vat_rate: c.vat_rate, vat: c.vat, items: (c.items || []).map(function (y) { return Object.assign({ vat: true }, y); }), svc_label: '', plan: c.plan, doc: doc },
+    tpl: D.tpl || {} };
+}
+function eqsLinkPush() { const P = EQS_LP; if (!P.f || !P.ready || !P.f.isConnected || !EQS.T) return; try { P.f.contentWindow.postMessage({ type: 'crq-preview', elj: eqsLinkData(EQS.k) }, location.origin); } catch (err) { void err; } }
+function eqsLink(k, paint) {
+  const P = EQS_LP;
+  if (!P.st) { P.st = 'load'; admRpc('adm_elig_tpl_pv', {}).then(function (j) { P.d = j && j.ok ? j : { page: {}, tpl: {} }; P.st = 'ok'; eqsLinkPush(); }).catch(function () { P.d = { page: {}, tpl: {} }; P.st = 'ok'; eqsLinkPush(); }); }
+  if (!P.bound) { P.bound = true; window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'crq-preview-ready' || !P.f || P.f.contentWindow !== ev.source) return; P.ready = true; eqsLinkPush(); }); }
+  if (!P.f || P.k !== k) { P.k = k; P.ready = false; P.f = e('iframe', { class: 'eqs-lpf', title: 'معاينة الرابط كما يراه العميل على الجوال', src: '/crq/?preview=1&k=elig&r=' + Date.now() }); }
+  else setTimeout(eqsLinkPush, 0);
+  return e('div', { class: 'eqs-phone' }, [P.f]);
+}
 function eqsPage(k, paint) {
   eqsOpen(k);
   const T = EQS.T, ro = !cuCan('settings.qtpl'), SS = eqsSecs(k, T), dy = eqsDirty();
+  if (!EQS.sec || !SS.some(function (x) { return x.id === EQS.sec; })) EQS.sec = SS[0].id;
+  const S = SS.filter(function (x) { return x.id === EQS.sec; })[0], i = SS.indexOf(S), pvm = EQS.pvm || 'pdf';
   const bar = e('div', { class: 'eqs-bar' }, [e('div', { class: 'eqs-bar-t' }, [e('b', {}, EQ_DOC_NAME[k]), e('span', { class: 'eqs-state' + (dy ? ' is-dirty' : '') }, dy ? 'تعديلات غير محفوظة' : 'محفوظ')]),
-    e('div', { class: 'eqs-bar-a' }, [eg9Btn('معاينة PDF', { ic: 'file-pdf', on: function () { try { dcPdf(dcEqDoc(k, eqSampleQ(k), true, { tpl: EQS.T, shared: eqsShFmt(EQS.SH), recv: k === 'purchase' ? 'الاستلام من الوكيل' : '' })); } catch (x) { snack((x && x.message) || 'تعذّرت المعاينة'); } } }),
+    e('div', { class: 'eqs-bar-a' }, [eg9Btn('تنزيل PDF', { ic: 'file-pdf', on: function () { try { dcPdf(dcEqDoc(k, eqSampleQ(k), true, { tpl: EQS.T, shared: eqsShFmt(EQS.SH), recv: k === 'purchase' ? 'الاستلام من الوكيل' : '' })); } catch (x) { snack((x && x.message) || 'تعذّرت المعاينة'); } } }),
       dy && !ro ? eg9Btn('تراجع', { ic: 'arrow-counter-clockwise', on: function () { if (!tqConfirm('التراجع عن كل التعديلات غير المحفوظة؟')) return; EQS.T = JSON.parse(EQS.base); EQS.SH = JSON.parse(EQS.shBase); paint(); } }) : null,
       ro ? null : eg9Btn(EQS.busy ? 'جارٍ الحفظ…' : 'حفظ', { cls: 'is-pri', ic: 'check', disabled: EQS.busy || !dy, on: function () { eqsSave(paint); } })])]);
-  const S = EQS.sec && SS.filter(function (x) { return x.id === EQS.sec; })[0];
-  if (!S) {
-    EQS.sec = '';
-    const cards = SS.map(function (s, i) {
-      const g = s.g, n = g ? (g.k || []).length + (g.tx || []).length : 0, hidN = g ? (g.k || []).filter(function (x) { return T.doc.hide.indexOf(x[0]) >= 0; }).length : 0;
-      const sum = s.id === 'hdr' ? 'العنوان · الجهة المُصدِرة · رقم المستند وتاريخه' : s.id === 'foot' ? 'أسطر التذييل والمشترك' : s.add != null ? 'قسم مضاف' : (g.k || []).map(function (x) { return x[1]; }).concat((g.tx || []).filter(function (x) { return x[0] !== 'title'; }).map(function (x) { return x[1]; })).concat(g.items ? ['البنود المالية'] : []).slice(0, 4).join(' · ') || 'يظهر تلقائيًا';
-      return e('button', { type: 'button', class: 'eqs-card' + (s.off ? ' is-off' : ''), 'data-live-ok': '', 'aria-label': s.t, onClick: function () { EQS.sec = s.id; EQS.scrollHit = true; paint(); try { window.scrollTo({ top: 0 }); } catch (err) { void err; } } }, [
-        e('span', { class: 'eqs-card-n' }, fmtNum(i + 1)), eghTile(s.ic, s.off ? 'k-grey' : 'k-teal'), e('span', { class: 'eqs-card-m' }, [e('b', {}, s.t), e('small', {}, sum)]),
-        e('span', { class: 'eqs-card-st' }, s.off ? 'مخفي' : hidN ? fmtNum(hidN) + ' مخفي من ' + fmtNum(n) : 'ظاهر')]); });
-    return [bar, e('div', { class: 'eqs-home' }, [e('div', { class: 'eqs-home-l' }, [e('p', { class: 'eqs-lead' }, 'اختر القسم لتعديله في صفحته مع معاينته الحقيقية.'), e('div', { class: 'eqs-cards' }, cards),
-      ro ? null : eg9Btn('إضافة قسم نصي', { ic: 'plus', on: function () { T.doc.adds.push({ at: 'sec', t: 'قسم جديد', v: '' }); EQS.sec = 'add:' + (T.doc.adds.length - 1); paint(); } })]),
-      e('div', { class: 'eqs-home-p' }, [e('div', { class: 'eqs-pv-h' }, 'المستند كاملًا كما يصل العميل'), eqsPreview(k, T, EQS.SH, '')])])];
-  }
-  const i = SS.indexOf(S), movable = S.g && !S.fixed, mv = function (dir) { return function () { const L = egElOrd(EQ_EL[k], T.doc).filter(function (g) { return g.c; }), a = L.indexOf(S.g), b = a + dir; if (a < 0 || b < 0 || b >= L.length) return; const t = L[a]; L[a] = L[b]; L[b] = t; T.doc.labels.zz_ord = L.map(egSk).join(','); paint(); }; };
-  return [bar, e('div', { class: 'eqs-sec' }, [
-    e('div', { class: 'eqs-sec-l' }, [
-      e('div', { class: 'eqs-sec-h' }, [eg9Btn('كل الأقسام', { ic: 'caret-right', on: function () { EQS.sec = ''; paint(); } }), eghTile(S.ic, S.off ? 'k-grey' : 'k-teal'), e('div', { class: 'eqs-sec-t' }, [e('small', {}, EQ_DOC_NAME[k] + ' · القسم ' + fmtNum(i + 1) + ' من ' + fmtNum(SS.length)), e('b', {}, S.t)]),
-        movable && !ro ? e('span', { class: 'eqs-mv' }, [e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تقديم القسم', 'data-live-ok': '', onClick: mv(-1) }, frag(ui('arrow-up', 16))), e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تأخير القسم', 'data-live-ok': '', onClick: mv(1) }, frag(ui('arrow-down', 16)))]) : null]),
-      ro ? DS.note('info', 'للاطلاع', 'التعديل لمن يملك صلاحية تعديل القوالب.') : null,
-      e('div', { class: 'eqs-rows' }, eqsSecBody(k, S, paint, ro)),
-      e('div', { class: 'eqs-nav' }, [i > 0 ? eg9Btn('السابق: ' + SS[i - 1].t, { ic: 'caret-right', on: function () { EQS.sec = SS[i - 1].id; EQS.scrollHit = true; paint(); } }) : e('span'), i < SS.length - 1 ? eg9Btn('التالي: ' + SS[i + 1].t, { ic: 'caret-left', on: function () { EQS.sec = SS[i + 1].id; EQS.scrollHit = true; paint(); } }) : e('span')])]),
-    e('div', { class: 'eqs-sec-p' }, [e('div', { class: 'eqs-pv-h' }, 'المعاينة الحقيقية — القسم مُبرَز'), eqsPreview(k, T, EQS.SH, S.id)])])];
+  /* التبويبات: شريط أفقي يُمرَّر */
+  const tabs = e('div', { class: 'eqs-tabs', role: 'tablist', 'aria-label': 'أقسام ' + EQ_DOC_NAME[k] }, SS.map(function (s, j) {
+    const on = s.id === S.id;
+    return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'eqs-tab' + (on ? ' is-on' : '') + (s.off ? ' is-off' : ''), 'data-live-ok': '', onClick: function () { if (!on) { EQS.sec = s.id; EQS.scrollHit = true; paint(); } } },
+      [e('span', { class: 'eqs-tab-n' }, fmtNum(j + 1)), s.t, s.off ? e('em', {}, 'مخفي') : null]); }).concat(ro ? [] : [e('button', { type: 'button', class: 'eqs-tab is-add', 'data-live-ok': '', onClick: function () { T.doc.adds.push({ at: 'sec', t: 'قسم جديد', v: '' }); EQS.sec = 'add:' + (T.doc.adds.length - 1); paint(); } }, '+ قسم نصي')]));
+  setTimeout(function () { const t = document.querySelector('.eqs-tab.is-on'); if (t && t.scrollIntoView) { try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (err) { void err; } } }, 0);
+  const movable = S.g && !S.fixed, mv = function (dir) { return function () { const L = egElOrd(EQ_EL[k], T.doc).filter(function (g) { return g.c; }), a = L.indexOf(S.g), b = a + dir; if (a < 0 || b < 0 || b >= L.length) return; const t = L[a]; L[a] = L[b]; L[b] = t; T.doc.labels.zz_ord = L.map(egSk).join(','); paint(); }; };
+  const head = e('div', { class: 'eqs-sec-h' }, [eghTile(S.ic, S.off ? 'k-grey' : 'k-teal'), e('div', { class: 'eqs-sec-t' }, [e('small', {}, 'القسم ' + fmtNum(i + 1) + ' من ' + fmtNum(SS.length)), e('b', {}, S.t)]),
+    movable && !ro ? e('span', { class: 'eqs-mv' }, [e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تقديم القسم في المستند', 'data-live-ok': '', onClick: mv(-1) }, frag(ui('arrow-up', 16))), e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تأخير القسم في المستند', 'data-live-ok': '', onClick: mv(1) }, frag(ui('arrow-down', 16)))]) : null]);
+  /* المعاينة تحت الإعدادات: PDF أو الرابط على الجوال */
+  const pvTabs = e('div', { class: 'eqs-pvt', role: 'tablist', 'aria-label': 'المعاينة' }, [['pdf', 'المستند PDF'], ['link', 'الرابط على الجوال']].map(function (x) { const on = pvm === x[0]; return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'eqs-pvt-b' + (on ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { if (!on) { EQS.pvm = x[0]; paint(); } } }, x[1]); }));
+  const pv = pvm === 'link' ? [eqsLink(k, paint), e('small', { class: 'cu-dr-hint' }, 'صفحة الرابط الحقيقية ببيانات تجريبية وإعداد هذا المستند — الترويسة والتذييل خاصة بملف PDF.')] : [eqsPreview(k, T, EQS.SH, S.id)];
+  if (pvm === 'link') setTimeout(eqsLinkPush, 300);
+  return [bar, tabs, e('div', { class: 'eqs-main' }, [head, ro ? DS.note('info', 'للاطلاع', 'التعديل لمن يملك صلاحية تعديل القوالب.') : null, e('div', { class: 'eqs-rows' }, eqsSecBody(k, S, paint, ro)),
+    e('div', { class: 'eqs-nav' }, [i > 0 ? eg9Btn('السابق: ' + SS[i - 1].t, { ic: 'caret-right', on: function () { EQS.sec = SS[i - 1].id; EQS.scrollHit = true; paint(); } }) : e('span'), i < SS.length - 1 ? eg9Btn('التالي: ' + SS[i + 1].t, { ic: 'caret-left', on: function () { EQS.sec = SS[i + 1].id; EQS.scrollHit = true; paint(); } }) : e('span')])]),
+    e('div', { class: 'eqs-pvw' }, [e('div', { class: 'eqs-pvw-h' }, [e('b', {}, 'المعاينة'), pvTabs]), e('div', { class: 'eqs-pvw-b' + (pvm === 'link' ? ' is-link' : '') }, pv)])];
 }
 /* المشترك بين المستندات الثلاثة */
 function eqsShared(paint) {
