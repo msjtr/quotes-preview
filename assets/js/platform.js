@@ -31901,10 +31901,11 @@ function eqsCompile() {
 }
 function eqsItems(key, paint, ro) {
   const SH = EQS.SH, L = SH[key], lbl = key === 'terms' ? 'الشرط' : 'سطر التنويه', ch = function () { eqsCompile(); eqsRefresh(); };
+  const KS = EQS_K.filter(function (k) { return (EQ_EL[k] || []).some(function (g) { return g.c === eqsPre(k) + EQS_TX[key].sec; }); }); /* v1352: «يظهر في» للمستندات التي فيها القسم فقط */
   const rows = L.map(function (x, i) {
     const ta = e('textarea', { class: 't2-input eqs-ln-t', rows: '2', 'aria-label': lbl + ' ' + (i + 1), disabled: ro ? true : null }); ta.value = x.t || ''; ta.addEventListener('input', function () { x.t = ta.value.replace(/\n/g, ' '); ch(); });
     const mv = function (dd) { return function () { const j = i + dd; if (j < 0 || j >= L.length) return; const t = L[i]; L[i] = L[j]; L[j] = t; paint(); ch(); }; };
-    return e('div', { class: 'eqs-ln eqs-it' + (x.show === false ? ' is-off' : '') }, [e('span', { class: 'eqs-ln-n' }, fmtNum(i + 1)), e('div', { class: 'eqs-it-m' }, [ta, eqsChips(x.on || (x.on = {}), 'يظهر في', ro, function () { paint(); ch(); })]),
+    return e('div', { class: 'eqs-ln eqs-it' + (x.show === false ? ' is-off' : '') }, [e('span', { class: 'eqs-ln-n' }, fmtNum(i + 1)), e('div', { class: 'eqs-it-m' }, [ta, eqsChips(x.on || (x.on = {}), 'يظهر في', ro, function () { paint(); ch(); }, KS)]),
       e('div', { class: 'eqs-ln-a' }, [eqsSw(x.show !== false, lbl + ' ' + (i + 1), function () { x.show = x.show === false; paint(); ch(); }, ro),
         ro ? null : e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تقديم ' + lbl + ' ' + (i + 1), disabled: i ? null : true, 'data-live-ok': '', onClick: mv(-1) }, frag(ui('arrow-up', 15))),
         ro ? null : e('button', { type: 'button', class: 'nd-ib', 'aria-label': 'تأخير ' + lbl + ' ' + (i + 1), disabled: i < L.length - 1 ? null : true, 'data-live-ok': '', onClick: mv(1) }, frag(ui('arrow-down', 15))),
