@@ -4290,7 +4290,7 @@ function ntStaffAct(x) {
     if (desk && typeof deskOpen === 'function') return ['فتح المراسلة', function () { deskOpen(desk); }];
     /* v655: الإشعار الذي يحمل صفحته يفتحها مباشرة (طلبات تحديث الملف، الطلبات الجديدة…) */
     const pg = x.page || xm.page; if (pg && /^[a-z0-9-]{2,30}$/.test(String(pg))) return ['فتح الصفحة', function () { if (xm.uid || x.uid) { FX.pfc = xm.uid || x.uid; ADM.pfc = xm.uid || x.uid; } go('other', String(pg)); }]; }
-if (x.kind === 'service_request') { const rf = String(x.ref || (x.meta && x.meta.ref) || (x.data && x.data.ref) || ''); return ['فتح الطلب', function () { const r = ((typeof LV_SR !== 'undefined' && LV_SR.all) || []).filter(function (y) { return y && y.req_no === rf; })[0]; ADM.svF = 'all'; ADM.svC = ''; ADM.svFocus = r ? r.id : ''; ADM.svOpen = r ? r.id : ''; go('other', 'cu-svc'); }]; } /* v657: إشعار طلب الخدمة يفتح الطلب نفسه */
+if (x.kind === 'service_request') { const rf = String(x.ref || (x.meta && x.meta.ref) || (x.data && x.data.ref) || ''); return ['فتح الطلب', function () { const r = ((typeof LV_SR !== 'undefined' && LV_SR.all) || []).filter(function (y) { return y && y.req_no === rf; })[0]; ADM.svF = 'all'; ADM.svC = ''; ADM.svFocus = r ? r.id : ''; ADM.svOpen = r ? r.id : ''; go('other', typeof tqnSrPage === 'function' ? tqnSrPage(r ? r.id : '') : 'cu-svc'); }]; } /* v657: إشعار طلب الخدمة يفتح الطلب نفسه — v1365: وطلب الأهلية في صفحته مباشرة بلا صفحة وسيطة */
 if (x.kind === 'transfer_submitted') return ['مراجعة الإيصال', function () { ADM.tiF = 'all'; ADM.tiC = x.uid; FX.trOpen = x.uid; try { LV_PAY.at = 0; } catch (err) { void err; } go('other', 'cu-trin'); }];
 if (x.kind === 'pay_op_request') return ['طلبات الإلغاء والاسترداد', function () { ADM.opF = 'open'; go('other', 'cu-opin'); }];
 if (x.kind === 'pay_failed') return ['عمليات بوابة الدفع', function () { go('other', 'fin-gw'); }];
@@ -17046,6 +17046,7 @@ if (TQN && (tab !== S.tab || (other || '') !== (S.other || ''))) { TQGO.on = tru
   if ((tab === 'elig' || tab === 'qreq') && S.formTab !== tab) { if (S.formTab) resetForm(); S.formTab = tab; }
   S.toast = null;
   if (typeof LVS !== 'undefined' && (tab !== S.tab || other !== S.other)) { LVS.flow = ''; if (['gate', 'code', 'num', 'otp', 'pin'].indexOf(LVS.wa) >= 0) LVS.wa = LVS.waN && LVS.waN.was ? 'on' : ''; S.otpAt = null; S.whoOpen = false; }
+  if (TQN && tab === 'other' && other === 'cu-elig' && (S.tab !== 'other' || S.other !== 'cu-elig')) { try { eg9Enter(); } catch (err) { void err; } } /* v1365: الدخول من القائمة يفتح القائمة لا آخر طلب */
   scrMemSave(); S.tab = tab; S.other = other || ''; S.msg = 'list'; S.miss = []; S.files = []; S.fileErr = ''; draw(); scrMemGo(); }
 window.__teraApp = { keys: function () { return { fin: Object.keys(FIN), acct: Object.keys(ACCT) }; }, role: function () { return S.role; }, go: function (k, o) { go(k, o); }, pay: function (pid, k) { FX.pid = String(pid || ''); go(k || 'payment'); }, pdf: function (o) { return dcPdf(o); }, home: function () { S.out = ''; S.cmd = false; if (typeof showOverlay === 'function') showOverlay(); go('dash'); } };
 const MSTL = { reply: 'بانتظار الرد', open: 'المفتوحة', done: 'المغلقة' };
@@ -21757,7 +21758,7 @@ const SR_F = [['open', 'بانتظار قرار', 'tray'], ['exec', 'بانتظ�
 const srFit = (x, f) => f === 'all' ? true : f === 'mine' ? srAsMine(x) /* v684 */ : f === 'open' ? srOpenSt(x) : f === 'exec' ? (srWaitExec(x) || (x.kind === 'elig' && x.status === 'approved' && !x.executed_at)) /* v689: الأهلية المؤهَّلة قيد العمل (عرض · فاتورة · عقد) */ : f === 'done' ? (x.status === 'approved' && !!x.executed_at) : (x.status === 'rejected' || x.status === 'cancelled');
 /* v709: في staff/next/ — الطلب المالي يُفتح في «الطلبات المالية» وغيره في «طلبات الخدمات» */
 function tqnSrPage(id, pg) {
-  if (TQN && LP['cu-elig'] && (pg === 'cu-elig' || (id && (LV_SR.all || []).some(function (y) { return y && y.id === id && y.kind === 'elig'; })))) { if (id) { eg9Go(id); try { if (window.__teraApp.eligOpen) window.__teraApp.eligOpen(id); } catch (err) { void err; } } return 'cu-elig'; } /* v916: طلب الأهلية يُفتح في صفحته */
+  if (TQN && LP['cu-elig'] && (pg === 'cu-elig' || (id && (LV_SR.all || []).some(function (y) { return y && y.id === id && y.kind === 'elig'; })))) { if (id) { ADM.svOpen = ''; ADM.svFocus = ''; eg9Go(id); try { if (window.__teraApp.eligOpen) window.__teraApp.eligOpen(id); } catch (err) { void err; } } return 'cu-elig'; } /* v916: طلب الأهلية يُفتح في صفحته — v1365: ولا يبقى معلّقًا في «طلبات الخدمات» */
 if (!TQN || !LP['fin-req'] || true) return 'cu-svc'; /* v860: كل الطلبات تُفتح في «طلبات الخدمات» */
   if (pg) return pg;
   const x = id ? (LV_SR.all || []).filter(function (y) { return y && y.id === id; })[0] : null;
@@ -29802,8 +29803,11 @@ const out = [e('div', { class: 'eg9 eg10 egl' }, [head, kpis, e('section', { cla
 return out;
 }
 function eg9Filter(root, q) { q = norm(q || ''); root.querySelectorAll('[data-s]').forEach(function (tr) { tr.hidden = !!q && tr.getAttribute('data-s').indexOf(q) < 0; }); }
-function eg9Go(id) { ADM.egOpen = id || ''; eg9SS('open', id || ''); if (id) { EG9.nw = null; eg9SS('new', ''); } if (id) { EG9.set = false; eg9SS('set', ''); } try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { void err; } }
-function eg9New(paint) { EG9.nw = null; egnSt(); eg9SS('new', '1'); EG9.set = false; eg9SS('set', ''); ADM.egOpen = ''; eg9SS('open', ''); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { void err; } try { if (paint) paint(); else draw(); } catch (err) { void err; } }
+/* v1365: الدخول إلى «طلبات التحقق من الأهلية» من القائمة الجانبية يفتح قائمة الطلبات — لا آخر طلب أو إعداد كان مفتوحًا (كانت تظهر صفحة التحميل ثم صفحة طلب قديم).
+ * من يفتح طلبًا أو الإعدادات عمدًا (eg9Go · eghOpen · eg9New · eligOpen · روابط الإشعارات) يضع EG9.keep فيبقى ما فتحه. */
+function eg9Enter() { if (EG9.keep) { EG9.keep = false; return; } ADM.egOpen = ''; eg9SS('open', ''); eg9SS('openNo', ''); EG9.set = false; eg9SS('set', ''); EG9.hs = ''; EG9.hit = null; EG9.hdd = {}; eg9SS('new', ''); }
+function eg9Go(id) { if (id) EG9.keep = true; ADM.egOpen = id || ''; eg9SS('open', id || ''); if (id) { EG9.nw = null; eg9SS('new', ''); } if (id) { EG9.set = false; eg9SS('set', ''); } try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { void err; } }
+function eg9New(paint) { EG9.keep = true; EG9.nw = null; egnSt(); eg9SS('new', '1'); EG9.set = false; eg9SS('set', ''); ADM.egOpen = ''; eg9SS('open', ''); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { void err; } try { if (paint) paint(); else draw(); } catch (err) { void err; } }
 /* v1278: «إنشاء طلب أهلية جديد» — صفحة داخل طلبات الأهلية بقوالبها: سجل العملاء ← سبب الدخول (يُوثَّق) ← نموذج الطلب نفسه في صفحة العميل ← الإرسال، ثم يعود الموظف إلى طلبات الأهلية */
 const EGN_WHY = ['إنشاء طلب أهلية من تيرا بطلب العميل', 'بطلب من العميل هاتفيًا', 'بطلب من العميل في الفرع', 'استكمال طلب تعذّر على العميل تقديمه'];
 function egnSt() { return EG9.nw || (EG9.nw = { q: '', f: 'all', pg: 0, sel: null, why: EGN_WHY[0], tpl: '1', err: '', busy: false, ld: false }); }
@@ -29892,7 +29896,7 @@ if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر إنش�
 const M = j.msg || {};
 try { sessionStorage.setItem('tera-ob-done', JSON.stringify({ no: j.req_no, wa: M.wa || M.skipped || '', mail: !!M.email, exp: j.exp || null, t: Date.now() })); } catch (er) { void er; }
 EG9.nw = null; eg9SS('new', ''); try { await lvSrLoad(); } catch (er) { void er; }
-const y = (LV_SR.all || []).filter(function (z) { return z && z.req_no === j.req_no; })[0]; if (y) { ADM.egOpen = y.id; eg9SS('open', y.id); } else eg9SS('openNo', j.req_no);
+const y = (LV_SR.all || []).filter(function (z) { return z && z.req_no === j.req_no; })[0]; EG9.keep = true; if (y) { ADM.egOpen = y.id; eg9SS('open', y.id); } else eg9SS('openNo', j.req_no);
 paint();
 } catch (err) { if (err && err.message === 'auth') return; N.busy = false; N.err = (err && err.message) || 'تعذّر إنشاء الطلب.'; paint(); }
 };
@@ -31701,7 +31705,7 @@ function eqsPreview(k, T, SH, focus, opt) {
   const box = e('div', { class: 'eqs-pv' + (part ? ' is-part' : '') }, host);
   const fit = function () { const w = box.clientWidth; if (!w) return; const z = Math.min(1, (w - 8) / 794); host.style.zoom = String(z); const h = host.querySelector('.eqs-hit');
     if (part) { if (!h) { box.style.height = ''; return; } /* v1356: الجزء وحده — نافذة بارتفاعه على موضعه */
-      const hr = host.getBoundingClientRect(), r = h.getBoundingClientRect(); box.style.height = Math.ceil(r.height + 24) + 'px'; box.scrollTop = Math.max(0, r.top - hr.top - 12); return; }
+      const hr = host.getBoundingClientRect(), r = h.getBoundingClientRect(); box.style.height = Math.ceil(r.height + 24) + 'px'; box.scrollTop = Math.max(0, r.top - hr.top - 12); try { shxFix(); } catch (err) { void err; } return; }
     if (h && EQS.scrollHit) { EQS.scrollHit = false; try { box.scrollTop = Math.max(0, h.offsetTop * z - 24); } catch (err) { void err; } } };
   setTimeout(fit, 0); setTimeout(fit, 120);
   return box;
@@ -31845,6 +31849,7 @@ function eqsLpLay() {
   f.style.width = W + 'px'; f.style.height = (part ? H : Math.round(Vh / z)) + 'px'; f.style.transform = 'scale(' + z + ')'; f.style.marginTop = part ? (-R.top * z) + 'px' : '0px';
   w.style.width = Math.ceil(W * z) + 'px'; w.style.height = Math.ceil(part ? R.h * z : Vh) + 'px';
   w.classList.toggle('is-part', part); w.classList.toggle('is-scroll', !part);
+  shxFix();
 }
 function eqsLink(k, paint, o) {
   const P = EQS_LP;
@@ -32097,7 +32102,18 @@ function eqsShBody(tab, paint, ro) {
   }
   return out;
 }
-function eqsShared(paint) {
+/* v1365: تثبيت الموضع — العنصر الذي تعمل عنده يبقى في مكانه على الشاشة بعد إعادة الرسم وبعد أن تكتمل المعاينة (كانت الصفحة تقفز أعلى أو أسفل) */
+function shxAnchor(get) { const el = get(); EQS.anc = el ? { get: get, top: el.getBoundingClientRect().top, until: Date.now() + 1800 } : null; }
+function shxFix() { const A = EQS.anc; if (!A || Date.now() > A.until) return; const el = A.get(); if (!el || !el.isConnected) return; const d = el.getBoundingClientRect().top - A.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+function shxKeep(paint) {
+  return function () {
+    if (!EQS.anc || Date.now() > EQS.anc.until) { const a = document.activeElement, c = a && a.closest ? a.closest('.shx-body > *') : null, L = c ? [].slice.call(document.querySelectorAll('.shx-body > *')) : [], i = c ? L.indexOf(c) : -1;
+      if (i >= 0) shxAnchor(function () { return document.querySelectorAll('.shx-body > *')[i] || null; }); }
+    paint();
+  };
+}
+function eqsShared(paint0) {
+  const paint = shxKeep(paint0);
   EQS_K.forEach(eqsLoadK); if (!EQS.SH) { EQS.SH = eqsShGet(); eqsShInit(); EQS.shBase = JSON.stringify(EQS.SH); }
   if (!EQS.k) eqsOpen('quote');
   const ro = !cuCan('settings.qtpl'), dy = eqsDirty(), tab = EQS.sht && EQS_SHT.some(function (t) { return t[0] === EQS.sht; }) ? EQS.sht : 'hdr', shk = EQS.shk || 'quote', pvm = EQS.pvm || 'pdf';
@@ -32106,10 +32122,12 @@ function eqsShared(paint) {
     e('div', { class: 'eqs-bar-a' }, [dy && !ro ? eg9Btn('تراجع', { ic: 'arrow-counter-clockwise', on: function () { if (!tqConfirm('التراجع عن كل التعديلات غير المحفوظة؟')) return; eqsRevert(); EQS.repl = null; paint(); } }) : null,
       ro ? null : eg9Btn(EQS.busy ? 'جارٍ الحفظ…' : 'حفظ', { cls: 'is-pri', ic: 'check', disabled: EQS.busy || !dy, on: function () { eqsSave(paint); } })])]);
   const tabs = e('nav', { class: 'shx-tabs', role: 'tablist', 'aria-label': 'القوالب المشتركة' }, EQS_SHT.map(function (t) { const on = t[0] === tab;
-    return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'shx-tab' + (on ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { if (!on) { EQS.sht = t[0]; EQS.scrollHit = true; paint(); } } }, [e('span', { class: 'shx-tab-ic', 'aria-hidden': 'true' }, frag(ui(t[2], 18))), e('span', { class: 'shx-tab-t' }, [e('b', {}, t[1]), e('small', {}, t[3])])]); }));
-  setTimeout(function () { const t = document.querySelector('.shx-tab.is-on'); if (t && t.scrollIntoView) { try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (err) { void err; } } }, 0);
+    return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'shx-tab' + (on ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { if (!on) { shxAnchor(function () { return document.querySelector('.shx-tabs'); }); EQS.tabTap = true; EQS.sht = t[0]; EQS.scrollHit = true; paint(); } } }, [e('span', { class: 'shx-tab-ic', 'aria-hidden': 'true' }, frag(ui(t[2], 18))), e('span', { class: 'shx-tab-t' }, [e('b', {}, t[1]), e('small', {}, t[3])])]); }));
+  if (EQS.tabTap) { EQS.tabTap = false; setTimeout(function () { const tb = document.querySelector('.shx-tabs'), t = tb && tb.querySelector('.shx-tab.is-on'); if (tb && t && tb.scrollWidth > tb.clientWidth + 2 && t.scrollIntoView) { try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (err) { void err; } } }, 0); } /* v1365: لا تمرير للصفحة إلا عند اختيار تبويب */
+  [0, 60, 200, 500, 900, 1500].forEach(function (t) { setTimeout(shxFix, t); });
   const focus = tab === 'hdr' ? 'hdr' : tab === 'foot' ? 'foot' : eqsPre(shk) + (tab === 'sign' ? '_c_sign' : tab === 'appr' ? '_c_appr' : EQS_TX[tab] ? EQS_TX[tab].sec : '');
-  const segB = function (L, cur, set, lbl) { return e('div', { class: 'shx-seg', role: 'tablist', 'aria-label': lbl }, L.map(function (x) { const on = cur === x[0]; return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: on ? 'is-on' : '', 'data-live-ok': '', onClick: function () { if (!on) set(x[0]); } }, x[1]); })); };
+  const pvA = function () { shxAnchor(function () { return document.querySelector('.shx-pv-h'); }); };
+  const segB = function (L, cur, set, lbl) { return e('div', { class: 'shx-seg', role: 'tablist', 'aria-label': lbl }, L.map(function (x) { const on = cur === x[0]; return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: on ? 'is-on' : '', 'data-live-ok': '', onClick: function () { if (!on) { pvA(); set(x[0]); } } }, x[1]); })); };
   /* v1356: المعاينة — ملف PDF أو الرابط على الجوال أو الحاسوب، والقسم وحده (افتراضيًا) أو المستند كاملًا */
   const all = !!EQS.pvAll, lf = { hdr: 'hdr', terms: 'terms', note: 'note', foot: 'foot' }[tab] || '';
   EQS.pvf = function () { return eqsPreview(shk, eqsLoadK(shk), EQS.SH, focus, { part: !all }); };
@@ -32117,7 +32135,7 @@ function eqsShared(paint) {
   if (pvm === 'pdf') pv = [EQS.pvf()];
   else if (!all && !lf) pv = [e('p', { class: 'eqs-nohit' }, 'هذا القسم في ملف PDF فقط — صفحة الرابط تعرض قبول العميل برمز التحقق خطوةً مستقلة.')];
   else { EQS.k = shk; EQS.T = eqsLoadK(shk); pv = [eqsLink(shk, paint, { dev: pvm === 'd' ? 'd' : 'm', part: all ? '' : lf })]; }
-  const dsel = e('select', { class: 't2-input shx-pv-doc', 'aria-label': 'المستند في المعاينة', onChange: function (ev) { EQS.shk = ev.target.value; EQS.scrollHit = true; paint(); } }, EQS_K.map(function (k) { return e('option', { value: k, selected: k === shk ? true : null }, EQ_DOC_NAME[k]); }));
+  const dsel = e('select', { class: 't2-input shx-pv-doc', 'aria-label': 'المستند في المعاينة', onChange: function (ev) { pvA(); EQS.shk = ev.target.value; EQS.scrollHit = true; paint(); } }, EQS_K.map(function (k) { return e('option', { value: k, selected: k === shk ? true : null }, EQ_DOC_NAME[k]); }));
   return [bar, tabs, ro ? DS.note('info', 'للاطلاع', 'التعديل لمن يملك صلاحية تعديل القوالب.') : null, e('div', { class: 'shx-body' }, eqsShBody(tab, paint, ro)),
     e('section', { class: 'shx-pv' }, [e('div', { class: 'shx-pv-h' }, [e('b', {}, 'المعاينة'), segB([['pdf', 'ملف PDF'], ['m', 'الرابط — الجوال'], ['d', 'الرابط — الحاسوب']], pvm === 'link' ? 'm' : pvm, function (v) { EQS.pvm = v; paint(); }, 'مكان المعاينة'),
       dsel, segB([['part', 'هذا القسم فقط'], ['all', 'المستند كاملًا']], all ? 'all' : 'part', function (v) { EQS.pvAll = v === 'all'; EQS.scrollHit = true; paint(); }, 'حجم المعاينة')]),
@@ -32156,7 +32174,7 @@ function eghEqDocs() {
 const EP_KIND = [['manual', 'يدوي — يحدده الموظف في العرض'], ['fixed', 'مبلغ ثابت'], ['pct', 'نسبة من القيمة'], ['step', 'مبلغ لكل شريحة من القيمة']];
 function epFeeTx(x) { const v = Number(x.value) || 0; return x.kind === 'fixed' ? sar(v) : x.kind === 'pct' ? fmtNum(v) + '% من القيمة' : x.kind === 'step' ? 'كل ' + fmtNum(Number(x.step) || 0) + ' ريال = ' + fmtNum(v) + ' ريال' : 'يدوي'; }
 /* فتح «مركز إعدادات الأهلية» من أي مكان (إعدادات النظام · الروابط القديمة) — على مجموعة بعينها إن طُلبت */
-function eghOpen(k) { EG9.set = true; eg9SS('set', '1'); EG9.hs = k || ''; EG9.hit = null; EG9.hdd = {}; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); go('other', LP['cu-elig'] ? 'cu-elig' : 'cu-svc'); }
+function eghOpen(k) { EG9.keep = true; EG9.set = true; eg9SS('set', '1'); EG9.hs = k || ''; EG9.hit = null; EG9.hdd = {}; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); go('other', LP['cu-elig'] ? 'cu-elig' : 'cu-svc'); }
 /* stf_437 · stf_439: إعداد «إنشاء طلب أهلية نيابةً عن العميل» — صلاحية رابط الاستكمال وظهور الطلب في حساب العميل (للمشرف العام وحده) */
 function eg9ObCard(paint) {
 const W = EG9.ob || (EG9.ob = { at: 0, c: null, d: '', v: '', busy: false });
@@ -32223,7 +32241,7 @@ if (ADM.egOpen === undefined) ADM.egOpen = eg9SS('open');
 if (!EG9.init) { EG9.init = true; EG9.f = eg9SS('f') || 'all'; EG9.who = eg9SS('who') || 'all'; EG9.set = eg9SS('set') === '1'; EG9.sort = eg9SS('sort') || 'upd'; EG9.per = eg9SS('per') || '2'; EG9.src = eg9SS('src') || 'all'; EG9.pg = 0; }
 return admMount('elig9', 'طلبات التحقق من الأهلية', async function () { if (!LIVE_ADM.at) await liveAdmLoad(); else await lvSrLoad(); return { at: Date.now() }; }, function (D, st, paint) {
 try {
-eg9CrumbHook(paint);
+eg9CrumbHook(paint); EG9.keep = false;
 { const no = eg9SS('openNo'); if (no) { const y = (LV_SR.all || []).filter(function (z) { return z && z.kind === 'elig' && z.req_no === no; })[0]; if (y) { eg9SS('openNo', ''); eg9SS('new', ''); ADM.egOpen = y.id; eg9SS('open', y.id); } } } /* v1278: بعد الإرسال نيابةً عن العميل يفتح الطلب نفسه */
 if (EG9.set) return [e('div', { class: 'eg9' }, eg9Settings(paint))];
 if (eg9SS('new') === '1' && !ADM.egOpen) return egnPage(paint); /* v1278 */
@@ -32284,7 +32302,7 @@ window.__teraApp.eligStage = function (id, t, repaint, onGo) {
     return [e('div', { class: 'eg9 eg10 eg12 eg13 eln-stage', 'data-sr': x.id }, out)];
   } catch (err) { try { console.warn('[eligStage]', t, err && err.message); } catch (y) { void y; } return [DS.note('warn', 'تعذّر عرض هذا القسم', 'أعد تحميل الصفحة.')]; }
 };
-window.__teraApp.eligOpen = function (id, tab) { if (!id) return; const m = EG12_OLD[tab] || (tab ? [tab, ''] : null); try { const x = (LV_SR.all || []).filter(function (y) { return y && y.id === id; })[0]; if (x && m) { const V = eg10V(x); V.tab = m[0]; if (m[1]) V.sub[m[0]] = m[1]; } } catch (err) { void err; } eg9Go(id); };
+window.__teraApp.eligOpen = function (id, tab) { if (!id) return; EG9.keep = true; const m = EG12_OLD[tab] || (tab ? [tab, ''] : null); try { const x = (LV_SR.all || []).filter(function (y) { return y && y.id === id; })[0]; if (x && m) { const V = eg10V(x); V.tab = m[0]; if (m[1]) V.sub[m[0]] = m[1]; } } catch (err) { void err; } eg9Go(id); };
 window.__teraApp.eligQtForm = function (id) { (EG11.qt[id] || (EG11.qt[id] = { form: false, act: '', why: '', note: '' })).form = true; }; /* v1206: معاينة نموذج العرض للمراجعة — الحفظ تحكمه القاعدة */
 window.__teraApp.oldElig = function (id, tab) { window.__teraApp.eligOpen(id, tab); go('other', 'cu-elig'); };
 /* v867: جسر «قوالب المستندات» لصفحة طلبات العقود (crq-staff.js): مواصفة «ملحق تأجيل الدفعة» ونواته، وفتح القالب العام */
