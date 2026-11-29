@@ -9212,6 +9212,7 @@ html:has(.cu-dr[data-r^="desk:"].is-on),html:has(.cu-dr[data-r^="desk:"].is-on) 
 .dc3.dc3 .d3-sigwrap{display:flex;flex-direction:column;gap:12px}
 .sgn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 14px;align-items:end;padding:12px 0;border-bottom:1px solid #eef1f7}.sgn-row>b{grid-column:1/-1;font-size:14px}
 /* v796: العقد الموقّع بالقالب الموحّد */
+.d3-ack{margin:0 0 8px}
 .d3-cfs-p{margin:0 0 8px;font-size:11.5px;line-height:1.9;white-space:pre-line;color:#0b2552}
 .d3-cfs-p.is-st{font-size:10.5px;margin-top:6px}
 .d3-cfs-cl{padding:6px 4px;border-bottom:1px solid #e3e8f1;break-inside:avoid}
@@ -11117,3 +11118,7 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-pick{width:auto;max-width:420px;flex:1 1 240px}
 @media (max-width:760px){.shx-szs,.shx-lib-q{grid-template-columns:minmax(0,1fr)}}
 .shx-pv-h select.shx-pv-doc{width:190px!important;flex:none}
+.shx-tbl-h,.shx-tbl-r{grid-template-columns:110px repeat(3,minmax(0,1fr))}
+.shx-tc{display:flex;align-items:center;gap:6px;min-width:0}.shx-tc .t2-input{flex:1 1 auto;min-width:0}.shx-tc.is-off .t2-input{opacity:.5}
+.shx-tc .eqs-sw span{display:none}
+@media (max-width:760px){.shx-tbl-r{grid-template-columns:minmax(0,1fr)}.shx-tbl-r>b{grid-column:auto}}
