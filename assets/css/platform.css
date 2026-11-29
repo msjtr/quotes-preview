@@ -11189,3 +11189,26 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-ctl{margin:0;padding:0 22px 0 0;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.8;color:#16233F}
 .shx-ctl b{color:#0B2552}
 .shx-ctpre{margin:0 -22px 4px 0;color:#3E4B66;font-size:13px}
+/* v1370: سطر القائمة أهدأ — النص، ثم «يظهر في» (قائمة صغيرة) والإظهار وأيقونات صغيرة */
+.shx-it{padding:8px 10px;gap:8px}
+.shx-it-m{gap:6px}
+.shx-ta{resize:none;min-height:42px;overflow:hidden;border-color:#E3E8F0;background:#fff}
+.shx-it-f{gap:6px 10px}
+.shx-it-a{gap:4px}
+.shx-it-a .shx-btn{min-height:32px;min-width:32px;padding:4px 7px;justify-content:center}
+.shx-mn.is-docs{flex:0 1 auto;max-width:300px;min-width:170px}
+.shx-mn.is-docs .shx-mn-b{min-height:34px;padding:4px 10px;font-size:12.5px;border-radius:10px}
+.shx-mn.is-docs.is-none .shx-mn-b{border-color:#F3C7C2;background:#FFF8F7}
+.shx-mn.is-docs.is-none .shx-mn-t{color:#B42318}
+.shx-mn.is-docs .shx-mn-p{min-width:220px}
+.shx-mn-k.is-box{width:18px;height:18px;border:1.5px solid #AEB9CC;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;margin-top:4px;background:#fff}
+.shx-mn-k.is-box.is-on{background:#0B7A80;border-color:#0B7A80;color:#fff}
+.shx-sec>.shx-fld{flex:1 1 240px}
+.axp-page.axp-page.eqs-sheet::after{display:none}
+.eqs-sheet .d3-wm{display:none}
+.shx-sgl{grid-template-columns:minmax(0,1fr)!important}
+.shx-sgr .shx-it-f{flex-wrap:nowrap}
+.shx-sgr .shx-sg-f{flex-direction:row;align-items:center;gap:10px;max-width:520px}
+.shx-sgr .shx-sg-f>span{flex:0 0 110px;font-size:12.5px;color:#3E4B66}
+.shx-sgr .shx-n{margin-top:6px}
+@media (max-width:640px){.shx-sgr .shx-it-f{flex-wrap:wrap}.shx-sgr .shx-sg-f>span{flex-basis:auto}}
