@@ -31241,7 +31241,7 @@ function eghLoad(paint, force) {
   if (H.busy || (H.at && !force)) return;
   H.busy = true;
   eg9Rpc('admin_elig_hub', {}).then(function (j) { H.d = j; H.err = ''; if (j && j.pricing) { epSet(j.pricing.pol); EPST.st = 'ok'; } }).catch(function (err) { H.err = (err && err.message) || 'تعذّر التحميل.'; })
-    .then(function () { H.busy = false; H.at = Date.now(); try { paint(); } catch (er) { void er; } });
+    .then(function () { H.busy = false; H.at = Date.now(); try { (EG9.hpaintCur || paint)(); } catch (er) { try { console.error('[egh]', er); } catch (x) { void x; } } });
 }
 /* stf_470: كل عنصر في المركز يُدار من صفه — الضغط على الصف يفتح نافذته (تعديل · إيقاف/تفعيل · حذف)، و«إضافة» أعلى القسم.
  * المسودة لكل نافذة في EG9.hdd وتُمسح عند الإغلاق أو الحفظ؛ الحفظ يمر بـ eghRun ثم يُعاد تحميل المركز. */
@@ -31531,6 +31531,7 @@ function eghBar(o) {
 function eghRefocus(id) { setTimeout(function () { const n = document.getElementById(id); if (n && document.activeElement !== n) { n.focus(); try { const L = n.value.length; n.setSelectionRange(L, L); } catch (err) { void err; } } }, 0); }
 const eghHas = function (txt, q) { return !q || String(txt || '').toLowerCase().indexOf(q.toLowerCase()) >= 0; };
 function eg9Settings(paint) {
+  EG9.hpaintCur = paint; /* v1335: التحميل يرسم الصفحة الحالية لا صفحة سابقة غادرها المستخدم */
   eghLoad(paint);
   const H = EG9.hub || {}, D = H.d;
   const back = eg9Btn('طلبات الأهلية', { ic: 'caret-right', cls: 'eg9-back', on: function () { EG9.set = false; eg9SS('set', ''); EG9.hs = ''; EG9.rpEd = null; paint(); } });
@@ -35874,6 +35875,7 @@ function rmnSet(L) {
 /* v1197: مسار الشاشات الفرعية في أعلى الصفحة (شريط المسار وزر «رجوع إلى …») بدل رابط تحت البلاطات — المؤجلون والتخصيص */
 function rmnSub() {
   if (RMN.done) return null;
+  try { if (!document.querySelector('#pv-root .rmn')) return null; } catch (err) { return null; } /* v1335: مسار التذكير لصفحة التذكير وحدها — كان يظهر «العملاء» في مسار كل صفحة */
   const top = function () { try { window.scrollTo(0, 0); } catch (err) { void err; } };
   const G = RMN.gr;
   /* v1318 (طلب المشرف 29/11): المسار كاملًا في كل شاشات المؤجلين — التبويب، والمسودة، والعميل، والمراجعة */
