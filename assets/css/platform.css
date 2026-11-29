@@ -11116,3 +11116,4 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-add{flex-wrap:wrap;gap:8px;align-items:center}
 .shx-pick{width:auto;max-width:420px;flex:1 1 240px}
 @media (max-width:760px){.shx-szs,.shx-lib-q{grid-template-columns:minmax(0,1fr)}}
+.shx-pv-h select.shx-pv-doc{width:190px!important;flex:none}

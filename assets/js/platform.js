@@ -31974,12 +31974,13 @@ function eqsSecBar(suf, paint, ro) {
   const ks = shxKs(suf), defs = {}, TX = EQS_SEC_TX[suf] || ['عنوان القسم', ''];
   ks.forEach(function (k) { const g = (EQ_EL[k] || []).filter(function (x) { return x.c === eqsPre(k) + suf; })[0]; if (g) defs[k] = g.g; });
   const dv = []; ks.forEach(function (k) { if (dv.indexOf(defs[k]) < 0) dv.push(defs[k]); });
-  const defTx = dv.length === 1 ? dv[0] : ks.map(function (k) { return defs[k] + ' في ' + EQ_DOC_NAME[k]; }).join('، ');
+  const main = dv[0], oth = ks.filter(function (k) { return defs[k] !== main; });
+  const defTx = main + (oth.length ? ' (وفي ' + oth.map(function (k) { return EQ_DOC_NAME[k] + ' «' + defs[k] + '»'; }).join('، ') + ')' : ''); /* v1362: نص مختصر */
   const d0 = eqsLoadK(ks[0] || 'quote').doc, cur = String(d0.labels[eqsPre(ks[0] || 'quote') + suf] || '').trim(), names = EQS_SEC_NM[suf] || [];
   EQS.secCu = EQS.secCu || {}; const custom = EQS.secCu[suf] || (cur && names.indexOf(cur) < 0);
   const setAll = function (v) { ks.forEach(function (k) { const d = eqsLoadK(k).doc, id = eqsPre(k) + suf; if (String(v).trim()) d.labels[id] = v; else delete d.labels[id]; }); };
   const sel = e('select', { class: 't2-input', 'aria-label': TX[0], disabled: ro ? true : null, onChange: function (ev) { const v = ev.target.value; if (v === '*') { EQS.secCu[suf] = true; paint(); return; } EQS.secCu[suf] = false; setAll(v); paint(); eqsRefresh(); } },
-    [e('option', { value: '', selected: !cur && !custom ? true : null }, 'كما في كل مستند — ' + defTx)].concat(names.map(function (n) { return e('option', { value: n, selected: !custom && cur === n ? true : null }, n); }), [e('option', { value: '*', selected: custom ? true : null }, 'عنوان آخر…')]));
+    [e('option', { value: '', selected: !cur && !custom ? true : null }, 'تلقائي — ' + defTx)].concat(names.map(function (n) { return e('option', { value: n, selected: !custom && cur === n ? true : null }, n); }), [e('option', { value: '*', selected: custom ? true : null }, 'عنوان آخر…')]));
   const inp = custom ? eqsIn(cur, 'اكتب العنوان', function (v) { setAll(v); }, { ph: 'اكتب العنوان', ro: ro, max: 60 }) : null;
   const on = {}; ks.forEach(function (k) { on[k] = eqsLoadK(k).doc.hide.indexOf(eqsPre(k) + suf) < 0; });
   const docs = shxDocs(on, ro, function () { ks.forEach(function (k) { const d = eqsLoadK(k).doc, id = eqsPre(k) + suf, i = d.hide.indexOf(id); if (on[k] && i >= 0) d.hide.splice(i, 1); if (!on[k] && i < 0) d.hide.push(id); }); paint(); eqsRefresh(); }, ks, 'يظهر القسم في');
