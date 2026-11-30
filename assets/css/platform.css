@@ -11332,3 +11332,47 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eljs-note{font-weight:600}
 .shx-tabs.eqs-dtabs{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
 @media (max-width:760px){.eljs-grid{grid-template-columns:1fr}}
+
+/* v1389: مستندات الأهلية — زر الرجوع · طريقة عرض العناصر (بطاقات / قائمة) · المعاينة بملء الشاشة بالمقاسات الحقيقية */
+.shx-bar-back{flex:0 0 auto}
+.eqs-back{background:#F1F5FA;border-color:#D6DEEA}
+.eqs-back:hover,.eqs-back:focus-visible{border-color:#0E7C70;color:#0E7C70}
+.eqs-vseg button{display:inline-flex;align-items:center;gap:6px}
+.eqs-sec-h .eqs-vseg{margin-inline-start:auto}
+.eljs-vbar .eqs-vseg{margin-inline-start:auto}
+.eljs-vbar .shx-seg button{min-width:0}
+.eqs-vw .eljs-card .shx-card-b{padding:14px}
+/* بطاقات */
+.eqs-vw.is-grid .eqs-rows,.eqs-vw.is-grid .eljs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:stretch}
+.eqs-vw.is-grid .eqs-rows>:not(.eqs-row),.eqs-vw.is-grid .eljs-grid>.is-wide{grid-column:1/-1}
+.eqs-vw.is-grid .eqs-rows>button,.eqs-vw.is-grid .eqs-rows>.eg9-btn{justify-self:start}
+.eqs-vw.is-grid .eqs-row{align-content:start;border-radius:14px;padding:12px 14px;border-color:#E3E8F0;background:#fff;box-shadow:0 1px 2px rgba(15,27,51,.04);transition:border-color .15s,box-shadow .15s}
+.eqs-vw.is-grid .eqs-row:hover,.eqs-vw.is-grid .eqs-row:focus-within{border-color:#9FD3CF;box-shadow:0 6px 18px -10px rgba(14,124,112,.45)}
+.eqs-vw.is-grid .eqs-row.is-off{background:#FAFBFD;border-style:dashed}
+.eqs-vw.is-grid .eqs-row-h b{color:#0B2552}
+/* قائمة */
+.eqs-vw.is-list .eqs-rows,.eqs-vw.is-list .eljs-grid{display:flex;flex-direction:column;gap:0}
+.eqs-vw.is-list .eqs-row{grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;grid-template-areas:"h f a";align-items:center;background:none;border:0;border-bottom:1px dashed #E6EBF2;border-radius:0;padding:10px 2px;box-shadow:none}
+.eqs-vw.is-list .eqs-row:last-child{border-bottom:0}
+.eqs-vw.is-list .eqs-row:not(:has(.eqs-row-f)){grid-template-areas:"h h a"}
+.eqs-vw.is-list .eqs-row.is-off .eqs-row-h b{color:#7C879E}
+.eqs-vw.is-list .eqs-rows>:not(.eqs-row){margin:8px 0}
+@media (max-width:760px){.eqs-vw.is-list .eqs-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h a" "f f"}.eqs-vw.is-grid .eqs-rows,.eqs-vw.is-grid .eljs-grid{grid-template-columns:minmax(0,1fr)}.eqs-sec-h .eqs-vseg{margin-inline-start:0}}
+/* المعاينة بملء الشاشة */
+.eqs-fs{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:#E7ECF3;direction:rtl}
+.eqs-fs-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:#fff;border-bottom:1px solid #DCE3EC;box-shadow:0 4px 14px -10px rgba(15,27,51,.35)}
+.eqs-fs-t{display:flex;flex-direction:column;gap:2px;flex:1 1 260px;min-width:0}
+.eqs-fs-t b{font-size:16px;color:#0B2552}
+.eqs-fs-t small{font-size:12px;color:#5B6B86}
+.eqs-fs-x{display:inline-flex;align-items:center;gap:6px;border:1px solid #D6DEEA;background:#fff;border-radius:10px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;color:#0B2552;cursor:pointer;min-height:36px}
+.eqs-fs-x:hover,.eqs-fs-x:focus-visible{border-color:#B42318;color:#B42318;outline:none}
+.eqs-fs-b{flex:1;overflow:auto;padding:24px 16px 56px;overscroll-behavior:contain}
+.eqs-fs-z{width:max-content;margin:0 auto}
+.eqs-fs-z.is-pdf .eqs-pages{zoom:1}
+.eqs-fs-z.is-pdf .axp-page{margin:0 auto 24px}
+.eqs-fs-dev{background:#fff;overflow:hidden;direction:ltr;box-sizing:content-box;margin:0 auto}
+.eqs-fs-dev iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.eqs-fs-dev.is-m{border:12px solid #0F1B33;border-radius:46px;box-shadow:0 24px 60px -24px rgba(15,27,51,.55)}
+.eqs-fs-dev.is-d{border:1px solid #C9D2DF;border-top:30px solid #DCE3EC;border-radius:12px;box-shadow:0 24px 60px -28px rgba(15,27,51,.5)}
+@media (max-width:760px){.eqs-fs-h{padding:8px 10px}.eqs-fs-h .shx-seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap}.eqs-fs-b{padding:14px 8px 40px}}
+.eqs-fs .d3-wm{display:none}
