@@ -18485,19 +18485,23 @@ const EQ_CLI_BY = {}; EQ_CLI_F.forEach(function (f) { EQ_CLI_BY[f[0]] = f; });
    أيها يظهر في كل مستند وترتيبه (SH.rqF) وعنوان القسم وإظهاره (SH.rqS) واسم الحقل لكل مستند (SH.rqL[kind]) — نفس القائمة في crq/elj.js (RQ_F) */
 const EQ_RQ_G = [['r', 'الطلب'], ['p', 'المنتج'], ['d', 'الاستلام'], ['s', 'ملخص السداد'], ['g', 'الضمانات'], ['x', 'بنود إضافية']]; /* v1399: المنتج والاستلام قسمان */ /* v1398: «بنود إضافية» للبنود التي يضيفها المشرف */
 const EQ_RQ_F = [['req', 'رقم الطلب', 'r', 'ltr'], ['req_at', 'تاريخ الطلب', 'r', 'ltr'], ['svc', 'نوع الخدمة', 'r'],
-  ['prod', 'اسم المنتج', 'p'], ['qty', 'الكمية', 'p'], ['unit', 'سعر الوحدة', 'p'], ['val', 'قيمة المنتج', 'p'], ['alt', 'المنتج البديل عند عدم التوفر', 'p'],
-  ['recv', 'طريقة الاستلام', 'd'], ['agent', 'الوكيل', 'd'], ['agent_ph', 'جوال الوكيل', 'd', 'ltr'],
+  ['prod', 'اسم المنتج', 'p'], ['qty', 'الكمية', 'p'], ['unit', 'سعر الوحدة', 'p'], ['val', 'قيمة المنتج', 'p'], ['alt', 'المنتج البديل عند عدم التوفر', 'p'], ['agent', 'الوكيل', 'p'], ['agent_ph', 'جوال الوكيل', 'p', 'ltr'],
+  ['recv', 'طريقة الاستلام', 'd'], ['recv_place', 'مكان الاستلام', 'd'], ['recv_time', 'موعد الاستلام', 'd'], ['recv_d', 'تفاصيل الاستلام', 'd'], ['recv_note', 'ملاحظة الفريق على الاستلام', 'd'], /* v1401: بنود الاستلام من طريقة الاستلام نفسها (الطريقة — المكان — الموعد) */
   ['total', 'الإجمالي شامل الضريبة', 's'], ['n', 'عدد الدفعات', 's'], ['amt', 'قيمة الدفعة', 's'], ['first', 'أول دفعة', 's', 'ltr'], ['last', 'آخر دفعة', 's', 'ltr'], ['dur', 'مدة السداد', 's'], ['freq', 'دورية السداد', 's'],
   ['guar', 'الضمانات المطلوبة', 'g']]; /* v1396: الضمانات · v1398/v1399: كل معلومة بند مستقل، وما يكرر جدول البنود والضريبة أو خطة الدفع أو الترويسة خرج */ /* v1396: من قرار الأهلية */
 const EQ_RQ_TL = { total: { purchase: 'إجمالي الفاتورة شامل الضريبة', contract: 'قيمة العقد' } }; /* الاسم الأصلي يختلف بين المستندات */
 const EQ_RQ_DEF = { quote: ['req', 'prod', 'val', 'alt', 'agent', 'n', 'amt', 'first', 'last'], purchase: ['req', 'prod', 'recv'], contract: ['prod', 'qty', 'unit', 'total', 'n', 'first', 'last'] };
 const EQ_RQ_BY = {}; EQ_RQ_F.forEach(function (f) { EQ_RQ_BY[f[0]] = f; });
-const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي', agent_ph: '0500000000', recv: 'الاستلام من الوكيل', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027', guar: 'سند لأمر إلكتروني', req_at: '26/11/2026', svc: 'شراء منتج بالتقسيط', dur: '12 شهرًا', freq: 'شهري' };
+const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي', agent_ph: '0500000000', recv_place: 'مقر منصة تيرا', recv_time: 'يُحدَّد موعد الاستلام برسالة بعد توقيع العقد', recv_d: 'يُنسَّق مع فريق تيرا بعد توقيع العقد', recv_note: 'نص ملاحظة الفريق', recv: 'استلام من مقر المنصة', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027', guar: 'سند لأمر إلكتروني', req_at: '26/11/2026', svc: 'شراء منتج بالتقسيط', dur: '12 شهرًا', freq: 'شهري' };
 /* v1398: بنود يضيفها المشرف لبيانات الطلب (SH.rqX: [{ id, t, v, g }]) — مفتاحها x_<id>، وقيمتها نص ثابت يظهر كما كُتب */
 function eqRqXL(SH) { return (SH && Array.isArray(SH.rqX) ? SH.rqX : []).filter(function (x) { return x && x.id && String(x.t || '').trim(); }); }
 function eqRqBy(k, SH) { if (EQ_RQ_BY[k]) return EQ_RQ_BY[k]; if (!/^x_/.test(String(k))) return null; const x = eqRqXL(SH).filter(function (z) { return 'x_' + z.id === k; })[0];
   return x ? [k, String(x.t).trim(), EQ_RQ_G.some(function (g) { return g[0] === x.g; }) ? x.g : 'x', '', String(x.v || '').trim()] : null; }
 function eqRqDef(k, kind, SH) { const f = eqRqBy(k, SH || (typeof EQS !== 'undefined' ? EQS.SH : null)); return (EQ_RQ_TL[k] && EQ_RQ_TL[k][kind]) || (f ? f[1] : k); }
+/* v1401: بنود الاستلام من نص طريقة الاستلام «الطريقة — المكان — الموعد» (elig_recv_text) — والشحن مكانه العنوان الوطني للعميل */
+function eqRecvParts(full, addr) { const P = String(full || '').split(' — ').map(function (t) { return t.trim(); }).filter(Boolean), o = { recv: P[0] || '', recv_place: '', recv_time: '', recv_d: '' }, rest = [];
+  P.slice(1).forEach(function (t) { if (!o.recv_time && /موعد/.test(t)) o.recv_time = t; else if (!o.recv_place && /^(مقر|فرع|إلى العنوان)/.test(t)) o.recv_place = /^إلى العنوان/.test(t) ? (addr || t) : t; else rest.push(t); });
+  o.recv_d = rest.join(' · '); return o; }
 /* v1398: مدة السداد ودوريته من مواعيد الخطة */
 function eqPlanDur(P) { if (!P || !P.length) return ''; const a = String(P[0].due || '').slice(0, 10), b = String(P[P.length - 1].due || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || !/^\d{4}-\d{2}-\d{2}$/.test(b)) return '';
   const m = (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7)) + 1; return m <= 1 ? 'شهر واحد' : m === 2 ? 'شهران' : fmtNum(m) + (m <= 10 ? ' أشهر' : ' شهرًا'); }
@@ -18533,6 +18537,7 @@ function eqRqVals(kind, Q, X, sh) {
     /* v1398 */ req_at: (function () { const t = String((X && X.reqAt) || Q.req_at || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? qDmy(t) : ''; })(), svc: P.length > 1 ? 'شراء منتج بالتقسيط' : (P.length || val ? 'شراء منتج' : ''), /* v1400: نوع الخدمة من الطلب نفسه (كان يقرأ اسم بند الرسوم فيظهر فارغًا) */
     dur: P.length ? eqPlanDur(P) : '', freq: eqPlanFreq(P) };
 }
+function eqRecvAll(x) { const m = (x && x.meta) || {}, JD = (typeof EGJ !== 'undefined' && x && EGJ[x.id] && EGJ[x.id].d) || {}, rs = m.recv_staff || JD.recv_staff || null; return { v: rs ? (rs.value || rs.label || '') : egRecv(x), note: rs ? String(rs.note || '').trim() : '' }; }
 function eqCliVal(key, C) { /* C: { cli: {'block.field': v}, name, req } */
   const f = EQ_CLI_BY[key]; if (!f) return ''; const D = (C && C.cli) || {}, g = function (p) { const v = D[p]; return v == null ? '' : String(v).trim(); }, ty = f[4] || '';
   if (ty === 'req') return String((C && C.req) || '');
@@ -18569,7 +18574,7 @@ function eqPreOf(SH, kind) {
 function eqTermPair(t) { const m = /^([^:：.،]{2,40}):\s+(.+)$/.exec(String(t || '')); return m ? [m[1].trim(), m[2].trim()] : t; } /* v1372: «العنوان: النص» يُعرض بعنوان غامق */
 function eqFootOf(TT, SH) { const L = (SH.foot || []).map(function (x) { return Object.assign({}, x, { sh: 1 }); }); (Array.isArray(TT.footL) ? TT.footL : []).forEach(function (x) { L.splice(Math.min(Number(x.at) || 0, L.length), 0, { v: x.v, show: x.show !== false }); }); const vis = L.filter(function (x) { return x.show !== false && String(x.v || '').trim(); }); const sl = vis.filter(function (x) { return x.fr === 'slogan'; })[0]; const lines = vis.filter(function (x) { return x.fr !== 'slogan'; }).map(function (x) { return String(x.v).trim(); }); return { foot: lines.join(' · '), lines: lines, slogan: sl ? [SH.org, String(sl.v).trim()].filter(Boolean).join(' · ') : '' }; }
 /* عرض تجريبي لمعاينة القالب من الإعدادات (لا يُحفظ ولا يُرسل) */
-function eqSampleQ(kind) { return Object.assign(eqSampleQ0(kind), { cli: EQ_CLI_SAMPLE, guar: EQ_RQ_SAMPLE.guar, req_at: lvToday() }); }
+function eqSampleQ(kind) { return Object.assign(eqSampleQ0(kind), { cli: EQ_CLI_SAMPLE, guar: EQ_RQ_SAMPLE.guar, req_at: lvToday(), __smp: true }); }
 function eqSampleQ0(kind) { const t = lvToday(), y = +t.slice(0, 4), m = +t.slice(5, 7), d = Math.min(28, +t.slice(8, 10)); const plan = []; for (let i = 1; i <= 12; i++) plan.push({ no: i, due: new Date(Date.UTC(y, m - 1 + i, d)).toISOString().slice(0, 10), amount: i < 12 ? 540.83 : 540.87 }); const tm = new Date(Date.UTC(y, m - 1, +t.slice(8, 10) + 1)).toISOString().slice(0, 10); const no = (kind === 'quote' ? 'TS-' : kind === 'purchase' ? 'PI-' : 'TRA-') + t.replace(/-/g, '') + '-000'; return { quotation_number: no, issue_date: t, valid_until: tm, customer_name: 'عميل تجريبي', req_no: 'EL-' + t.replace(/-/g, '') + '-000', product_type: 'iPhone 17 Pro · 256GB', status: 'draft', calc: { value: 4600, vat: 690, vat_rate: 0.15, total: 6490, items: [{ id: 's1', t: 'رسوم معالجة الطلب', amt: 250 }, { id: 's2', t: 'فرق بيع المنتج', amt: 920 }, { id: 's3', t: 'رسوم السند الإلكتروني', amt: 30 }], plan: plan, show: {} } }; }
 /* v850: ترتيب أقسام المستند (أعلى/أسفل) — يُحفظ في labels.zz_ord (مفاتيح الأقسام المختصرة بالترتيب) فلا تغيير في القاعدة */
 const EQDC = {};
@@ -18647,6 +18652,9 @@ function dcEqDoc(kind, Q, draft, X) {
   /* v1388: بيانات الطلب من «القوالب المشتركة» — بطاقة بعد بيانات العميل؛ تحلّ محل «المنتج» و«بيانات العقد» وملخص خطة الدفع */
   const RQ = SH.rqOwn ? eqRqOf(SH, kind) : null;
   if (RQ) { const V = eqRqVals(kind, Q, X, sh);
+    /* v1401: بنود الاستلام — من طريقة الاستلام المعتمدة (أو العيّنة في المعاينة) */
+    if (Q.__smp) ['recv', 'recv_place', 'recv_time', 'recv_d', 'recv_note'].forEach(function (k) { V[k] = V[k] || EQ_RQ_SAMPLE[k]; });
+    else if (X.rcv && X.rcv.v) { const RP = eqRecvParts(X.rcv.v, /^شحن/.test(X.rcv.v) ? eqCliVal('addr', { cli: X.cli || Q.cli || eqCliGet(X.uid || Q.user_id, X.rp) || {} }) : ''); V.recv = V.recv || RP.recv; V.recv_place = RP.recv_place; V.recv_time = RP.recv_time; V.recv_d = RP.recv_d; V.recv_note = X.rcv.note || ''; }
     const R0 = RQ.on ? RQ.keys.map(function (k) { const f = eqRqBy(k, SH), v = /^x_/.test(k) ? f[4] : V[k]; return v ? { g: f[2], row: [RQ.lab(k), v, f[3] === 'ltr'] } : null; }).filter(Boolean) : []; /* القيمة الفارغة لا تظهر */
     if (RQ.on && SH.rqSplit) eqSplitCards(B, R0, EQ_RQ_G, SH.rqSubL, RQ.t, 'box', 'is-rq', kind === 'contract' || !CLI ? adds : []);
     else { const rows = RQ.on ? eqSubRows(R0, EQ_RQ_G, SH.rqSub !== false, SH.rqSubL).concat(kind === 'contract' || !CLI ? adds : []) : [];
@@ -19212,7 +19220,7 @@ function egDocTools(x, c, kind, paint, full) { sgLogLoad(x, paint);
     catch (err) { D.busy = false; D.err = (err && err.message) || 'تعذّر الحفظ.'; paint(); }
   };
   const kids = [full ? null : e('div', { class: 'sys-form is-2 cu-bd-form' }, [DS.editField('إرفاق المستند', canDoc ? DS.select({ value: D.att ? 'pdf' : 'none', options: EQ_ATT, onChange: function (v) { D.att = v === 'pdf'; D.dirty = true; paint(); } }) : e('div', { class: 't2-input cu-bd-ro' }, D.att ? 'إرفاق المستند PDF' : 'بدون إرفاق'))]),
-    e('div', { class: 't2-pb-actions' }, [DS.button('معاينة PDF', { size: 'sm', ui: 'file-pdf', onClick: function () { dcPdf(dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); } }),
+    e('div', { class: 't2-pb-actions' }, [DS.button('معاينة PDF', { size: 'sm', ui: 'file-pdf', onClick: function () { dcPdf(dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); } }),
       canDoc && !full ? DS.button(D.open ? 'إخفاء العناصر' : 'عناصر المستند — إضافة وحذف وإخفاء', { size: 'sm', ui: 'sliders-horizontal', onClick: function () { D.open = !D.open; if (D.open && !D.d) D.d = stlDocNorm(JSON.parse(JSON.stringify((c0.doc && c0.doc[kind]) || eqTplDoc(kind)))); paint(); } }) : null])];
   if (kind === 'quote' && Q && D.open) kids.push((function () { /* v837: صلاحية العرض (تبنيها كتلة TQN) */ const h = e('div', { class: 'eg-valid' }); h.__v = { until: Q.valid_until || '', can: !!canDoc && ['accepted', 'declined', 'expired', 'cancelled'].indexOf(Q.status) < 0, save: function (to) { return eqCall('admin_elig_quote_valid', { p_q: Q.id, p_until: to }).then(function () { Q.valid_until = to; delete EQG[Q.id]; snack('حُدّثت صلاحية عرض السعر.'); paint(); }); } }; return h; })());
   if (D.open && D.d) kids.push(e('div', { class: 'stl-dc' }, eqDocAll(D.d, kind, c0.items || [], function () { D.dirty = true; paint(); }, function () { D.dirty = true; })));
@@ -19795,8 +19803,8 @@ function srdDoc(x, c, kind, paint) {
   const title = (function () { const i = e('input', { class: 'fin', type: 'text', maxlength: '60', disabled: ro, 'aria-label': 'عنوان المستند' }); i.value = d.texts.title || (TP.texts && TP.texts.title) || EQ_DOC_NAME[kind]; i.addEventListener('change', function () { const v = i.value.trim(); if (v.length >= 2) d.texts.title = v; else delete d.texts.title; mark(); }); return i; })();
   const top = e('div', { class: 'fs' }, [e('div', { class: 'fgrid' }, [srdFld('عنوان المستند', title), e('div', { class: 'fld' }, [e('label', {}, 'المصدر'), e('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, [e('span', { class: 'hint' }, own ? 'نسخة هذا العميل — معدّلة من القالب.' : 'من مركز القوالب، وتعديلك هنا لهذا العميل فقط.'),
     ro ? null : srdB('استعادة الافتراضي', { sm: true, link: true }, function () { if (!tqConfirm('استعادة المستند الافتراضي من مركز القوالب لهذا العميل؟')) return; D.d = stlDocNorm(JSON.parse(JSON.stringify(eqTplDoc(kind)))); D.dirty = true; paint(); })])])])]);
-  const spec = (function () { try { return dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now, sgView: U.view }); } catch (err) { return null; } })();
-  const pv = e('div', { class: 'pvcol' }, [e('div', { class: 'hint', style: 'display:flex;gap:6px;align-items:center' }, [srdIc('eye'), 'المعاينة تتحدث مع كل تعديل', e('span', { class: 'sp', style: 'flex:1' }), srdB('معاينة PDF', { sm: true, ic: 'pdf' }, function () { dcPdf(dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); })]), spec ? srdPaper(spec) : e('p', { class: 'hint' }, 'تعذّرت المعاينة.')]);
+  const spec = (function () { try { return dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now, sgView: U.view }); } catch (err) { return null; } })();
+  const pv = e('div', { class: 'pvcol' }, [e('div', { class: 'hint', style: 'display:flex;gap:6px;align-items:center' }, [srdIc('eye'), 'المعاينة تتحدث مع كل تعديل', e('span', { class: 'sp', style: 'flex:1' }), srdB('معاينة PDF', { sm: true, ic: 'pdf' }, function () { dcPdf(dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); })]), spec ? srdPaper(spec) : e('p', { class: 'hint' }, 'تعذّرت المعاينة.')]);
   const bar = D.dirty || D.busy ? e('div', { class: 'bbar' }, [e('div', {}, [srdChip('تعديلات غير محفوظة', 'warn', true), e('span', { class: 'sp' }), srdB('تراجع', {}, function () { D.d = null; D.dirty = false; paint(); }), srdB(D.busy ? 'جارٍ الحفظ…' : 'حفظ ' + EQ_DOC_NAME[kind] + ' لهذا العميل', { pri: true, ic: 'ok', dis: D.busy, live: true }, save)])]) : null;
   return e('div', { class: 'srd-doc' }, [e('div', { class: 'split', 'data-pv': U.pv || 'edit' }, [e('div', { class: 'secs' }, [ro ? e('div', { class: 'lock' }, [srdIc('lock'), 'المستند للعرض فقط — تعديله لصاحب الصلاحية قبل الإرسال.']) : null, top].concat(secs).concat([D.err ? e('p', { class: 'warnp', role: 'alert' }, D.err) : null])), pv]), bar]);
 }
@@ -19811,7 +19819,7 @@ function srdStageHead(x, c, kind, live, J, paint) {
   const st = wtR ? ['أُرسل مع النتيجة — يصله بعد موافقة العميل عليها', 'warn'] : Q ? eqStLabel(Q) : live ? (EGQ_ST[live.status] || [live.status, null]) : null;
   const tone = st ? ({ ok: 'ok', warn: 'warn', danger: 'bad', info: 'info' })[st[1]] || null : null;
   const acts = [];
-  if (Q && kind !== 'result') acts.push(srdB('معاينة PDF', { ic: 'pdf' }, function () { dcPdf(dcEqDoc(kind, Q, ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); }));
+  if (Q && kind !== 'result') acts.push(srdB('معاينة PDF', { ic: 'pdf' }, function () { dcPdf(dcEqDoc(kind, Q, ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), recv: kind === 'quote' ? '' : egRecvInfo(x).now })); }));
   if (kind === 'quote' && J) { const W = c.qa || (c.qa = { mode: '', why: '', note: '' }); const A = eqActs(J, x, W, function (msg) { delete EQG[live.id]; if (msg) snack(msg); W.mode = ''; c.reload(); }, paint); if (A && c.qed) [].slice.call(A.querySelectorAll('button')).forEach(function (b) { if (/^تعديل/.test(String(b.textContent || '').trim())) b.remove(); }); if (A) acts.push(A); }
   if (kind !== 'result' && Q && ['approved', 'sent', 'accepted'].indexOf(Q.status) >= 0) acts.push(srdB('إرسال للعميل', { ic: 'send' }, function () { const sb = document.querySelector('.eg-work[data-sr="' + x.id + '"] .tqn-sndb'); if (sb && !/رجوع/.test(sb.textContent)) { sb.click(); return; } c.tab = 'pv'; paint(); })); /* v854: صفحة الإرسال من طبقة المنصة الجديدة */
   return e('div', { class: 'sh' }, [e('h2', {}, SRD_ST[kind] || ''), st ? srdChip(st[0], tone) : null, e('span', { class: 'sp' }), e('div', { class: 'sh-acts' }, acts)]);
@@ -29990,7 +29998,7 @@ else if (!QJ.J) ed = eg12Wait(QJ.st === 'err' ? 'تعذّرت قراءة الع�
 else if (V.part === 'doc') ed = eg12Srd(srdDoc(x, c, kind, paint));
 else ed = eg12Srd(srdPage(x, c, kind, QJ.live, QJ.J, paint));
 let pv = null;
-if (V.part === 'doc') { let spec = null; if (Q) { try { spec = dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, recv: recv }); } catch (err) { void err; } } pv = spec ? e('div', { class: 'eg12-pv-p srd' }, [srdPaper(spec)]) : eg12Wait(QJ.st === 'err' ? 'تعذّرت قراءة العرض.' : 'جارٍ القراءة…'); }
+if (V.part === 'doc') { let spec = null; if (Q) { try { spec = dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), recv: recv }); } catch (err) { void err; } } pv = spec ? e('div', { class: 'eg12-pv-p srd' }, [srdPaper(spec)]) : eg12Wait(QJ.st === 'err' ? 'تعذّرت قراءة العرض.' : 'جارٍ القراءة…'); }
 else if (V.part === 'msg') pv = kind ? null : eg12Msg(x);
 else pv = eg12PvFrame(x, V.step, V.wide);
 const ctl = e('div', { class: 'eg13-ctl' }, [eg12StepSel(C, function (z) { return z[0] === 'elig' || hasQ; }),
@@ -29998,7 +30006,7 @@ e('div', { class: 'eg13-kinds' }, [eg12Seg(V.part, [['page', 'صفحة الرا�
 if (!pv) return [ctl, e('div', { class: 'eg12-tpl eg13-ed1' }, [ed])];
 const ph = e('div', { class: 'eg13-pvh' }, [e('b', {}, V.part === 'doc' ? 'المستند كما يصدر' + (draft ? ' — مسودة' : '') : V.part === 'msg' ? 'الرسالة كما تصل' : 'المعاينة'),
 V.part === 'page' ? eg12Seg(V.wide ? 'w' : 'm', [['m', 'جوال'], ['w', 'شاشة']], function (v) { V.wide = v === 'w'; paint(); }) : null,
-V.part === 'doc' && Q ? eg9Btn('فتح PDF', { ic: 'file-pdf', on: function () { try { dcPdf(dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, recv: recv })); } catch (err) { eg11Fail(err); } } }) : null]);
+V.part === 'doc' && Q ? eg9Btn('فتح PDF', { ic: 'file-pdf', on: function () { try { dcPdf(dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), recv: recv })); } catch (err) { eg11Fail(err); } } }) : null]);
 return [ctl, e('div', { class: 'eg13-tp' + (V.part === 'page' && V.wide ? ' is-wide' : '') + (V.part === 'doc' ? ' is-doc' : '') }, [e('div', { class: 'eg12-tpl eg13-ed' }, [ed]),
 e('aside', { class: 'eg13-pv', 'aria-label': 'المعاينة' }, [ph, pv, V.part === 'page' ? e('small', { class: 'eg13-live' }, 'تتحدّث بعد كل حفظ — الرابط نفسه الذي يصل العميل') : null])])];
 }
@@ -30620,7 +30628,7 @@ e('aside', { class: 'eg13-qs' }, [eg13Calc({ value: val, fees: 0, vat: pv, total
 function eg12DocFull(x, Q, kind, title) {
 let spec = null, recv = ''; try { recv = egRecvInfo(x).now; } catch (err) { void err; }
 const draft = ['sent', 'accepted'].indexOf(Q.status) < 0;
-try { spec = dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, recv: recv }); } catch (err) { void err; }
+try { spec = dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), recv: recv }); } catch (err) { void err; }
 return e('section', { class: 'eg13-blk eg12-docf' }, [e('div', { class: 'eg13-qhd' }, [e('h4', {}, [frag(ui(kind === 'contract' ? 'handshake' : 'file-text', 17)), e('span', {}, title)]), spec ? eg9Btn('فتح PDF', { ic: 'file-pdf', on: function () { try { dcPdf(spec); } catch (err) { eg11Fail(err); } } }) : null]),
 spec ? e('div', { class: 'eg12-pv-p srd' }, [srdPaper(spec)]) : eg12Wait('تعذّر بناء المستند.')]);
 }
@@ -31582,7 +31590,7 @@ const EQS_LP = { st: '', d: null, f: null, ready: false, bound: false };
 function eqsLinkData(k, focus) {
   const Q = eqSampleQ(k), c = Q.calc || {}, D = EQS_LP.d || {};
   const doc = {}; doc[k] = JSON.parse(JSON.stringify(eqsLoadK(k).doc));
-  return { ok: true, preview: true, stage: k, no: Q.req_no, req_at: lvToday(), kind_t: 'الموافقة على أهلية شراء منتج', page: D.page || {}, ep: {}, pts: null, recv: 'الاستلام من الوكيل', client: Q.customer_name, cli: EQ_CLI_SAMPLE,
+  return { ok: true, preview: true, stage: k, no: Q.req_no, req_at: lvToday(), recv_full: 'استلام من مقر المنصة — مقر منصة تيرا — يُحدَّد موعد الاستلام برسالة بعد توقيع العقد', recv_note: 'نص ملاحظة الفريق', kind_t: 'الموافقة على أهلية شراء منتج', page: D.page || {}, ep: {}, pts: null, recv: 'الاستلام من الوكيل', client: Q.customer_name, cli: EQ_CLI_SAMPLE,
     view: k === 'purchase' ? { prod: Q.product_type } : k === 'contract' ? { prod: Q.product_type, date: lvToday(), can_decide: false, contract_no: 'يصدر عند اعتماد فاتورة المنتج' } : {},
     rep: { rec: 'eligible', req_amt: c.value, elig_amt: c.value, n: (c.plan || []).length, prod: Q.product_type, guar: [{ k: 'bond', t: grLbl('bond') }] },
     qc: { no: Q.quotation_number, prod: Q.product_type, total: c.total, valid_until: Q.valid_until, value: c.value, value_vat: true, vat_rate: c.vat_rate, vat: c.vat, items: (c.items || []).map(function (y) { return Object.assign({ vat: true }, y); }), svc_label: '', plan: c.plan, doc: doc },
