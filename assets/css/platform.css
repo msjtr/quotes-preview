@@ -11376,3 +11376,25 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eqs-fs-dev.is-d{border:1px solid #C9D2DF;border-top:30px solid #DCE3EC;border-radius:12px;box-shadow:0 24px 60px -28px rgba(15,27,51,.5)}
 @media (max-width:760px){.eqs-fs-h{padding:8px 10px}.eqs-fs-h .shx-seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap}.eqs-fs-b{padding:14px 8px 40px}}
 .eqs-fs .d3-wm{display:none}
+
+/* v1390: عناصر مجموعات «مركز إعدادات الأهلية» — بطاقات (شبكي) أو قائمة، ومعاينة العنصر من القائمة */
+.egh-list-h .eqs-vseg{margin-inline-start:8px}
+.egh-rw{display:flex;align-items:stretch;gap:6px;min-width:0}
+.egh-rw>.egh-row{flex:1 1 auto;min-width:0}
+.egh-row-pv{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;border:1px solid #D6DEEA;background:#fff;border-radius:14px;padding:6px 12px;font:inherit;font-size:.8rem;font-weight:800;color:#0B2552;cursor:pointer;min-height:40px}
+.egh-row-pv:hover,.egh-row-pv:focus-visible{border-color:#0E7C70;color:#0E7C70;outline:none;box-shadow:0 0 0 3px rgba(14,124,112,.15)}
+.egh-row-ic{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#0B2552,#0E5E7A);color:#fff}
+.egh-rows.is-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.egh-rows.is-grid>.egh-grp{grid-column:1/-1}
+.egh-rows.is-grid .egh-row{flex-direction:column;align-items:stretch;gap:10px;padding:14px;border-inline-start-width:1px;border-top:4px solid #22A86B;border-radius:18px;height:100%;box-sizing:border-box}
+.egh-rows.is-grid .egh-row.is-off{border-top-color:#94A3B8}
+.egh-rows.is-grid .egh-row.is-warn{border-top-color:#EAB308}
+.egh-rows.is-grid .egh-row-m b{font-size:1rem}
+.egh-rows.is-grid .egh-row-m small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.egh-rows.is-grid .egh-row-a{justify-content:space-between;margin-top:auto;flex-wrap:nowrap}
+.egh-rows.is-grid .egh-rw{flex-direction:column;gap:0}
+.egh-rows.is-grid .egh-rw>.egh-row{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.egh-rows.is-grid .egh-rw>.egh-row-pv{border-top:0;border-radius:0 0 18px 18px;min-height:38px;background:#F6F9FC}
+@media (max-width:640px){.egh-rows.is-grid{grid-template-columns:minmax(0,1fr)}.egh-list-h .eqs-vseg{margin-inline-start:0}}
+.egh-rows.is-grid .egh-row.egh-row{flex-wrap:nowrap}
+.egh-rows.is-grid .egh-row-a.egh-row-a{flex:0 0 auto;width:100%;justify-content:space-between;flex-wrap:nowrap}
