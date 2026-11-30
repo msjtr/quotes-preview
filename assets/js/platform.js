@@ -30892,6 +30892,24 @@ function eghGroups(D, paint) {
     return body.concat([ro ? U.ro('تعديل تسعير الأهلية لمن يملك صلاحية «تعديل إعدادات عروض الأسعار» أو إعدادات النظام.') : null,
       U.acts('حفظ السياسة', ro ? null : function () { polSave(Dd); }, ro ? null : [eg9Btn('القيم الافتراضية', { disabled: !!EG9.hbusy, on: function () { EG9.hdd.pol = Object.assign(ppDraft(PPOL0), { valid: '15' }); paint(); } })])]); }; };
   const FEES = PRC.fees || [];
+  /* stf_492: ترقيم عروض الأهلية — عدّاد خاص منفصل عن عروض الأسعار العامة */
+  const NUM = D.numbering || { prefix: 'TR-EL-', year: true, padding: 4, next: 1, general: 'TR-QT-' };
+  const numFmt = function (o) { const y = new Date().getFullYear(); return String(o.prefix || '') + (o.year ? y + '-' : '') + String(Math.max(1, Math.round(Number(o.next) || 1))).padStart(Math.min(6, Math.max(3, Number(o.padding) || 4)), '0'); };
+  const numOpen = function () {
+    const X = eghDr('enum', function () { return { prefix: NUM.prefix, year: NUM.year !== false, padding: String(NUM.padding || 4), next: String(NUM.next || 1) }; }), ro = !pcan;
+    return [U.info([['الرقم التالي', e('bdi', { dir: 'ltr' }, numFmt(X))], ['عروض الأسعار العامة', e('bdi', { dir: 'ltr' }, String(NUM.general || 'TR-QT-') + '…')]]),
+      U.inp(X, 'prefix', 'البادئة (أحرف إنجليزية كبيرة وأرقام وتنتهي بشرطة)', { max: 20, ro: ro, ph: 'TR-EL-' }), U.ck(X, 'year', 'إضافة السنة بعد البادئة (ويبدأ العدّاد من 1 مع كل سنة)', ro),
+      U.sel(X, 'padding', 'عدد خانات الرقم', [['3', '3 خانات — 001'], ['4', '4 خانات — 0001'], ['5', '5 خانات — 00001'], ['6', '6 خانات — 000001']], { ro: ro }),
+      U.inp(X, 'next', 'الرقم التالي', { num: true, ro: ro }), e('small', { class: 'cu-dr-hint' }, 'العروض الصادرة تبقى بأرقامها، ولا يتكرر رقم مستعمل. رقم العقد هو رقم العرض نفسه.'),
+      ro ? U.ro('تعديل الترقيم لمن يملك صلاحية «تعديل إعدادات عروض الأسعار» أو إعدادات النظام.') : null,
+      U.acts('حفظ الترقيم', ro ? null : function () {
+        X.prefix = String(X.prefix || '').trim().toUpperCase(); if (X.prefix && !/-$/.test(X.prefix)) X.prefix += '-';
+        if (!/^[A-Z][A-Z0-9]{0,5}(-[A-Z0-9]{1,6}){0,2}-$/.test(X.prefix)) { eg9Note('تنبيه', ['البادئة أحرف إنجليزية كبيرة وأرقام مفصولة بشرطة، مثل TR-EL-'], 'warn'); return; }
+        if (X.prefix === String(NUM.general || '')) { eg9Note('تنبيه', ['البادئة مستعملة لعروض الأسعار العامة — اختر بادئة مختلفة.'], 'warn'); return; }
+        const nx = Number(X.next); if (!(nx >= 1 && nx <= 999999 && Math.round(nx) === nx)) { eg9Note('تنبيه', ['الرقم التالي عدد صحيح من 1 إلى 999999.'], 'warn'); return; }
+        if (!tqConfirm('حفظ ترقيم عروض الأهلية — أول عرض جديد يأخذ ' + numFmt(X) + '. متابعة؟')) return;
+        eghRun(paint, async function () { await eg9Rpc('admin_elig_numbering_save', { p: { prefix: X.prefix, year: !!X.year, padding: Number(X.padding), next: nx } }); }, 'حُفظ الترقيم', ['العرض التالي: ' + numFmt(X)]); })];
+  };
   const feeOpen = function (i) { return function () {
     const x0 = i >= 0 ? FEES[i] : null, X = eghDr('fee' + i, function () { return x0 ? { name: x0.name, kind: x0.kind, value: String(Number(x0.value) || ''), step: String(Number(x0.step) || ''), taxable: x0.taxable !== false, active: x0.active !== false } : { name: '', kind: 'fixed', value: '', step: '', taxable: true, active: true }; });
     const ro = !pcan;
@@ -30966,9 +30984,10 @@ function eghGroups(D, paint) {
           { id: 'mix', t: 'الدمج مع سلوك العميل', s: 'من ' + fmtNum(M.lo) + ' إلى ' + fmtNum(M.hi) + ' دفعة · نسب ' + fmtNum(M.a) + ' / ' + fmtNum(M.b) + ' / ' + fmtNum(M.c), st: 'on' }]
           .map(function (i) { return Object.assign(i, { wide: true, cta: 'فتح المعايير', open: crOpen }); }); })(),
       note: 'كل الأرقام في صفحة واحدة تُحفظ معًا، وتُطبَّق فورًا على تقرير العميل وقرار الأهلية وتقرير PDF. حد الالتزامات من الدخل هنا هو المعتمد في دراسة الطلب.' },
-    { k: 'price', t: 'التسعير', d: 'حدود القيمة ومدد السداد وصلاحية العرض والبنود المالية في عرض سعر الأهلية', ic: 'coins', col: 'teal',
+    { k: 'price', t: 'التسعير', d: 'حدود القيمة ومدد السداد وصلاحية العرض وترقيمه والبنود المالية في عرض سعر الأهلية', ic: 'coins', col: 'teal',
       items: [{ id: 'val', t: 'قيمة الطلب', s: fmtNum(Number(EPOL.min)) + ' – ' + fmtNum(Number(EPOL.max)) + ' ريال · الفاصل ' + fmtNum(Number(EPOL.step)), st: PRC.pol ? 'on' : 'warn', grp: 'السياسة', open: polOpen('val') },
         { id: 'tiers', t: 'مدة السداد حسب القيمة', s: ppTiersTxt(EPOL), st: 'on', grp: 'السياسة', open: polOpen('tiers') },
+        { id: 'num', t: 'ترقيم عروض الأهلية', s: 'التالي ' + numFmt(NUM) + ' · منفصل عن عروض الأسعار العامة', st: D.numbering ? 'on' : 'warn', grp: 'السياسة', open: numOpen }, /* stf_492 */
         { id: 'valid', t: 'صلاحية عرض السعر', s: fmtNum(Number(EPOL.valid) || 15) + ' يومًا من الإصدار', st: 'on', grp: 'السياسة', open: polOpen('valid') }, /* stf_491 */
         { id: 'freq', t: 'أنواع السداد وعدد الدفعات', s: ppFreqs(EPOL).map(function (f) { return f[1] + ' حتى ' + fmtNum(EPOL.fmax[f[0]]); }).join(' · ') || '—', st: 'on', grp: 'السياسة', open: polOpen('freq') }]
         .concat(FEES.map(function (x, i) { return { id: 'fee' + i, t: x.name, s: epFeeTx(x) + (x.taxable ? ' · خاضع للضريبة' : ' · غير خاضع للضريبة'), st: x.active ? 'on' : 'off', grp: 'البنود المالية', open: feeOpen(i) }; })),
