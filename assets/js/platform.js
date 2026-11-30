@@ -29528,7 +29528,7 @@ function eg12VSave(id, V) { try { if (V && V.tab) sessionStorage.setItem('tera-e
 function eg12Bind() {
 if (EG12.bound) return; EG12.bound = true;
 const shut = function () { const P = EG12.open; if (!P) return; EG12.open = null; P.V.menu = false; P.V.asg = false; P.paint(); };
-document.addEventListener('mousedown', function (ev) { if (!EG12.open) return; const t = ev.target; if (t && t.closest && t.closest('.eg12-pop,.eg12-pop-t')) return; shut(); }, true);
+document.addEventListener('mousedown', function (ev) { if (!EG12.open) return; const t = ev.target; if (t && t.closest && t.closest('.eg12-pop,.eg12-pop-t')) return; if (onScrollbar(ev)) return; shut(); }, true); /* v1397: شريط التمرير لا يغلق القائمة */
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && EG12.open) shut(); });
 }
 /* القائمة تفتح داخل الشاشة: تنقلب للأعلى إن لم يتسع ما تحتها */
@@ -31932,7 +31932,7 @@ function shxMnClose(focusBtn) {
 }
 function shxMenu(o) {
   if (!EQS.mnBound) { EQS.mnBound = true;
-    document.addEventListener('mousedown', function (ev) { if (!EQS.menu) return; const t = ev.target; if (t && t.closest && t.closest('.shx-mn.is-open')) return; shxMnClose(false); }, true);
+    /* v1397: القائمة لا تُغلق من نفسها عند التمرير أو الضغط خارجها — تُغلق بزر «تم» أو بزرها أو Esc */
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && EQS.menu) { ev.preventDefault(); shxMnClose(true); } }); }
   const root = e('div', { class: 'shx-mn' + (o.cls ? ' ' + o.cls : ''), 'data-mn': o.id });
   const btn = e('button', { type: 'button', class: 'shx-mn-b' + (o.cur ? ' has-v' : ''), 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': (o.lbl || o.ph) + (o.cur ? ': ' + o.cur : ''), disabled: o.ro ? true : null, 'data-live-ok': '',
@@ -31966,7 +31966,8 @@ function shxMenu(o) {
       const go = function () { const v = ni.value.replace(/\s+/g, ' ').trim(); if (!v) { ni.focus(); return; } ni.value = ''; o.add.on(v); if (o.single) shxMnClose(false); else fill(); };
       ni.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
       addRow = e('div', { class: 'shx-mn-a' }, [ni, e('button', { type: 'button', class: 'shx-btn is-pri', 'data-live-ok': '', onClick: go }, [frag(ui('plus', 15)), e('span', {}, o.add.btn || 'إضافة')])]); }
-    const p = e('div', { class: 'shx-mn-p' }, [o.banner ? e('div', { class: 'shx-mn-bn' }, [frag(ui('arrows-left-right', 15)), e('span', {}, o.banner), e('button', { type: 'button', class: 'shx-btn', 'data-live-ok': '', onClick: function () { EQS.repl = null; EQS.replK = ''; shxMnClose(false); if (o.onCancel) o.onCancel(); } }, 'إلغاء')]) : null, o.search === false ? null : e('div', { class: 'shx-mn-s' }, [frag(ui('magnifying-glass', 15)), q]), box, addRow, o.note ? e('small', { class: 'shx-mn-n' }, o.note) : null]);
+    const hd = e('div', { class: 'shx-mn-hd' }, [e('b', {}, o.lbl || o.ph), e('button', { type: 'button', class: 'shx-mn-done', 'data-live-ok': '', 'aria-label': 'إغلاق القائمة', onClick: function () { shxMnClose(true); } }, [frag(ui('check', 14)), e('span', {}, 'تم')])]);
+    const p = e('div', { class: 'shx-mn-p' }, [hd, o.banner ? e('div', { class: 'shx-mn-bn' }, [frag(ui('arrows-left-right', 15)), e('span', {}, o.banner), e('button', { type: 'button', class: 'shx-btn', 'data-live-ok': '', onClick: function () { EQS.repl = null; EQS.replK = ''; shxMnClose(false); if (o.onCancel) o.onCancel(); } }, 'إلغاء')]) : null, o.search === false ? null : e('div', { class: 'shx-mn-s' }, [frag(ui('magnifying-glass', 15)), q]), box, addRow, o.note ? e('small', { class: 'shx-mn-n' }, o.note) : null]);
     box.addEventListener('scroll', function () { if (EQS.menu && EQS.menu.id === o.id) EQS.menu.st = box.scrollTop; }); /* v1374: موضع التمرير يبقى إن أُعيد الرسم */
     root.appendChild(p); fill(); if (EQS.menu && EQS.menu.st) box.scrollTop = EQS.menu.st; if (o.search !== false) setTimeout(function () { try { q.focus({ preventScroll: true }); } catch (err) { q.focus(); } }, 10);
   };
@@ -32179,7 +32180,7 @@ function shxFsFields(FS, k, paint, ro) {
   const has = function (d, key) { return F[d].indexOf(key) >= 0; };
   const putAt = function (d, key) { const ui = U.indexOf(key); for (let j = ui + 1; j < U.length; j++) { const p = F[d].indexOf(U[j]); if (p >= 0) { F[d].splice(p, 0, key); return; } } F[d].push(key); };
   const back = function (key) { KS.forEach(function (d) { const p = F[d].indexOf(key); if (p >= 0) F[d].splice(p, 1); }); re(); };
-  const add = function (key) { KS.forEach(function (d) { if (!has(d, key)) F[d].push(key); }); re(); };
+  const add = function (key) { KS.forEach(function (d) { if (!has(d, key)) F[d].push(key); }); const FO = EQS.fgOpen || (EQS.fgOpen = {}); FO[FS.id + ':' + FS.grpOf(key)] = true; re(); }; /* v1397: يفتح قسم الحقل المضاف */
   /* v1395: الحقول في المستند مجمّعة بأقسامها (البيانات الشخصية · التواصل …) كما تظهر في الجدول — الترتيب داخل القسم، والأقسام نفسها تُرتَّب بأسهمها */
   const GS = []; U.forEach(function (key) { const g = FS.grpOf(key); if (GS.indexOf(g) < 0) GS.push(g); });
   const inG = function (g) { return U.filter(function (key) { return FS.grpOf(key) === g; }); };
@@ -32198,10 +32199,15 @@ function shxFsFields(FS, k, paint, ro) {
     const kids = [e('div', { class: 'shx-cli-r' }, [inp, e('span', { class: 'shx-cli-v', dir: 'auto', title: FS.val(key) || '' }, FS.val(key) || '—')]),
       e('div', { class: 'shx-dr-f' }, [docs, ro ? null : shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(key); }, { cls: 'shx-back', aria: 'إرجاع ' + f[1] + ' إلى ' + FS.libT })])];
     return shxDnRow(FS.id + k + ':' + g, i, L2.length, moveIn(g), kids, ro, ALL && !cnt ? ' is-off' : ''); }; };
-  const rows = GS.map(function (g, gi) { const L2 = inG(g);
-    return e('section', { class: 'shx-fg' }, [e('header', { class: 'shx-fg-h' }, [e('b', {}, gName(g)), e('small', {}, L2.length === 1 ? 'حقل واحد' : L2.length === 2 ? 'حقلان' : fmtNum(L2.length) + (L2.length <= 10 ? ' حقول' : ' حقلًا')),
+  /* v1397: كل قسم بطاقة تُفتح وتُغلق — مغلقة افتراضيًا، ويُفتح قسم الحقل المضاف */
+  const FO = EQS.fgOpen || (EQS.fgOpen = {});
+  const rows = GS.map(function (g, gi) { const L2 = inG(g), ok = FS.id + ':' + g, open = FO[ok] == null ? GS.length === 1 : !!FO[ok];
+    const tg = e('button', { type: 'button', class: 'shx-fg-tg', 'aria-expanded': open ? 'true' : 'false', 'data-live-ok': '', onClick: function () { FO[ok] = !open; re(); } },
+      [frag(ui('caret-down', 15)), e('b', {}, gName(g)), e('small', {}, L2.length === 1 ? 'حقل واحد' : L2.length === 2 ? 'حقلان' : fmtNum(L2.length) + (L2.length <= 10 ? ' حقول' : ' حقلًا')),
+        open ? null : e('span', { class: 'shx-fg-pv' }, L2.map(function (key) { return String((SH[FS.L] || {})[key] || '').trim() || FS.BY[key][1]; }).join(' · '))]);
+    return e('section', { class: 'shx-fg' + (open ? ' is-open' : '') }, [e('header', { class: 'shx-fg-h' }, [tg,
       ro || GS.length < 2 ? null : e('span', { class: 'shx-fg-mv' }, [shxBtn('arrow-up', 'تقديم القسم', function () { moveG(gi, -1); }, { icOnly: true, dis: !gi, aria: 'تقديم قسم ' + gName(g) }), shxBtn('arrow-down', 'تأخير القسم', function () { moveG(gi, 1); }, { icOnly: true, dis: gi >= GS.length - 1, aria: 'تأخير قسم ' + gName(g) })])]),
-      e('div', { class: 'shx-dl' }, L2.map(function (key, i) { return rowOf(g)(key, i, L2); }))]); });
+      open ? e('div', { class: 'shx-dl' }, L2.map(function (key, i) { return rowOf(g)(key, i, L2); })) : null]); });
   const paneDoc = e('section', { class: 'shx-pane is-doc', 'aria-label': FS.libT + ' في ' + nm }, [
     e('header', { class: 'shx-pane-h' }, [e('div', {}, [e('b', {}, 'الحقول في ' + nm), e('small', {}, ' · ' + fmtNum(U.length))])]),
     U.length > 1 && !ro ? e('p', { class: 'shx-hint2' }, 'رتّب الحقول داخل قسمها، والأقسام بأسهمها · القيم تجريبية') : null,

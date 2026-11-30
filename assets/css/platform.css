@@ -11501,3 +11501,18 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .egh-grr-mv .eg9-btn{min-height:30px;min-width:32px;padding:2px 6px}
 .egh-grr-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media (max-width:640px){.eg14-main{grid-column:1/-1}.eg14-g{grid-template-columns:repeat(2,minmax(0,1fr))}.egh-grr-f{grid-template-columns:minmax(0,1fr)}}
+/* v1397: أقسام الحقول بطاقات تُفتح وتُغلق (نفس الهوية) + رأس القائمة المنسدلة بزر «تم» */
+.shx-fg:not(.is-open) .shx-fg-h{border-bottom:0}
+.shx-fg-h{padding:0 0 0 10px}
+.shx-fg-tg{flex:1 1 auto;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:10px 12px;background:none;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.shx-fg-tg:disabled{cursor:default;opacity:1}
+.shx-fg-tg:focus-visible{outline:2px solid #C9A227;outline-offset:-2px;border-radius:10px}
+.shx-fg-tg>svg{flex:0 0 auto;color:#6B7890;transition:transform .18s;transform:rotate(90deg)}
+.shx-fg-tg[aria-expanded="true"]>svg{transform:none}
+.shx-fg-tg:disabled>svg{display:none}
+.shx-fg-pv{flex:1 0 100%;min-width:0;color:#6B7890;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shx-fg-h .shx-fg-mv{flex:0 0 auto}
+.shx-mn-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #E6EBF3;background:#F4F7FC}
+.shx-mn-hd b{font-size:13px;color:#0B2552;font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shx-mn-done{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;min-height:30px;padding:4px 12px;border-radius:999px;border:0;background:#0B2552;color:#fff!important;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.shx-mn-done:hover{background:#163A75}
