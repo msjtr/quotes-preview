@@ -11266,7 +11266,7 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-pv-doc-t{font-weight:800;color:#0B2552;font-size:13px;padding:6px 10px;border-radius:10px;background:#EEF2F7}
 .shx-dl .shx-sg-f{flex:1 1 260px;flex-direction:row;align-items:center;gap:10px;max-width:520px}
 .shx-dl .shx-sg-f>span{flex:0 0 110px;font-size:12.5px;color:#3E4B66}
-.shx-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+.shx-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
 .shx-tab-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:1200px){.shx-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.shx-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
