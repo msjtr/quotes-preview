@@ -31197,66 +31197,54 @@ function eghGroups(D, paint) {
   /* --- نموذج الطلب: كل مرحلة ومن أين تُعدَّل --- */
   const FORM = [['المرحلة 1 · تفاصيل المنتج', 'المنتج وقيمته ومدة السداد وموعد الدفع وطريقة الاستلام', 'price', 'التسعير'], ['المرحلة 2 · معلوماتي الوظيفية', 'من ملف العميل — تُحدَّث من النموذج وتُحفظ في ملفه', '', ''],
     ['المرحلة 2 · المرفقات المطلوبة', 'حسب الحالة الوظيفية للعميل', 'docs', 'المرفقات المطلوبة'], ['المرحلة 2 · معلوماتي المالية', 'الراتب ومصدر الدخل والالتزامات القائمة — من ملف العميل', '', ''],
-    ['المرحلة 2 · مصدر دخل إضافي', 'خاص بالطلب', '', ''], ['المرحلة 2 · المصروفات الشهرية الشخصية', 'خاصة بالطلب ولا تُحفظ في الملف', '', ''], ['المرحلة 2 · الإجمالي الشهري', 'الدخل والالتزامات والمصروفات والصافي — يُحسب تلقائيًا، وحد الالتزامات من «معايير تقييم الأهلية»', 'criteria', 'معايير تقييم الأهلية'],
+    ['المرحلة 2 · مصدر دخل إضافي', 'خاص بالطلب', '', ''], ['المرحلة 2 · المصروفات الشهرية الشخصية', 'خاصة بالطلب ولا تُحفظ في الملف', '', ''], ['المرحلة 2 · الإجمالي الشهري', 'الدخل والالتزامات والمصروفات والصافي — يُحسب تلقائيًا، وحد الالتزامات من «معايير تقييم الأهلية»', 'criteria', 'التقييم والتوصية'],
     ['المرحلة 2 · إيقاف الخدمات', 'خاص بالطلب', '', ''], ['المرحلة 2 · الحساب البنكي لاستلام المبلغ', 'المسجّل أو حساب آخر باسمه أو حساب قريب بالتحقق برمز', '', ''], ['المرحلة 2 · كيف عرفت عنا', 'خاص بالطلب', '', ''],
     ['المرحلة 3 · المراجعة والإرسال', 'قراءة فقط مع «تعديل» لكل قسم ثم الإرسال', '', ''], ['قبل النموذج · الشروط وتذكير التحديث', 'صفحة القبول وشروط الخدمة', 'texts', 'نصوص الخدمة والشروط'], ['حفظ المسودة', 'يحفظ الطلب والموافقة ويكمل العميل من حيث توقف', '', '']];
   const TYPES = [['fix', 'تصحيح حقل', 'يختار الموظف الحقل الذي يصححه العميل']].concat(Object.keys(EG_STAFF).map(function (k) { return [k, EG_STAFF[k], k === 'job_simah' ? 'بتاريخ اليوم · كامل · PDF' : k === 'job_other' ? 'يكتب الموظف اسم المرفق' : 'يطلبه الفريق من العميل']; }));
   const info = function (rows, extra) { return function () { return [U.info(rows)].concat(extra || []).concat([U.acts(null, null)]); }; };
   return [
-    { k: 'gen', t: 'التشغيل العام', d: 'مفاتيح تسري على كل طلبات الأهلية', ic: 'gear-six', col: 'k-teal',
-      items: [swItem('elig_msg_mode', 'رسائل الأهلية للعملاء', live, ['', 'live', 'تُرسل للعملاء مباشرة'], ['', 'preview', 'معاينة — الرسائل محجوزة ولا تصل العملاء'], 'عند «المعاينة» تُحجز رسائل الأهلية ولا تصل العملاء، وتظهر للفريق فقط.'),
-        swItem('elig_hold', 'حجز النتيجة حتى اعتماد عرض السعر', hold, ['', 'on', 'تُحجز نتيجة الأهلية حتى يُجهَّز عرض السعر ويُعتمد'], ['', 'off', 'تصل النتيجة للعميل فور القرار'], 'عند التفعيل لا تصل نتيجة الأهلية للعميل حتى يُعتمد عرض السعر، فتصله النتيجة والعرض معًا.')],
-      note: sup ? null : 'تغيير مفاتيح التشغيل للمشرف العام وحده.' },
-    { k: 'ob', t: 'الطلب المنشأ من تيرا', d: 'رابط التقديم وظهور الطلب وصلاحية الإنشاء', ic: 'user-circle', col: 'k-purple',
-      items: [
+    { k: 'gen', t: 'التشغيل العام', d: 'حجز النتيجة · رابط التقديم وظهور الطلب المنشأ من تيرا', ic: 'gear-six', col: 'k-teal',
+      items: [swItem('elig_hold', 'حجز النتيجة حتى اعتماد عرض السعر', hold, ['', 'on', 'تُحجز نتيجة الأهلية حتى يُجهَّز عرض السعر ويُعتمد'], ['', 'off', 'تصل النتيجة للعميل فور القرار'], 'عند التفعيل لا تصل نتيجة الأهلية للعميل حتى يُعتمد عرض السعر، فتصله النتيجة والعرض معًا.')].map(function (x) { return Object.assign(x, { grp: 'التشغيل' }); })
+        .concat([
         { id: 'days', t: 'صلاحية رابط التقديم', s: fmtNum(obDays) + ' أيام من الإنشاء', st: 'on', open: function () { const X = eghDr('obd', function () { return { v: String(obDays) }; });
           return [U.inp(X, 'v', 'صلاحية الرابط بالأيام (1–30)', { num: true, ro: !sup }), !sup ? U.ro('هذا الإعداد للمشرف العام وحده.') : null, U.acts('حفظ', sup ? function () { const n = Math.round(Number(X.v)); if (!(n >= 1 && n <= 30)) { eg9Note('تنبيه', ['المدة من 1 إلى 30 يومًا.'], 'warn'); return; } obSave(n, obVis); } : null)]; } },
         { id: 'vis', t: 'ظهور الطلب في حساب العميل', s: obVis === 'now' ? 'فور إنشائه' : 'بعد تقديم العميل (المعتمد)', st: 'on', open: function () { const X = eghDr('obv', function () { return { v: obVis }; });
           return [U.sel(X, 'v', 'متى يظهر الطلب للعميل', [['after', 'بعد تقديم العميل (المعتمد)'], ['now', 'فور إنشائه بانتظار تقديمه']], { ro: !sup }), !sup ? U.ro('هذا الإعداد للمشرف العام وحده.') : null, U.acts('حفظ', sup ? function () { obSave(obDays, X.v); } : null)]; } },
         { id: 'perm', t: ob ? ob.label : 'صلاحية إنشاء طلب منشأ من تيرا', s: ob ? 'ممنوحة لـ ' + fmtNum(ob.n) + ' موظف' : '—', st: ob && ob.n > 0 ? 'on' : 'warn',
-          open: info([['الصلاحية', ob ? ob.label : 'elig.on_behalf'], ['ممنوحة لـ', ob ? fmtNum(ob.n) + ' موظف' : '—']], [e('small', { class: 'cu-dr-hint' }, 'منحها وسحبها من «الأدوار والصلاحيات» — للمشرف العام وحده.'), eg9Btn('الأدوار والصلاحيات', { ic: 'caret-left', on: function () { EG9.hit = null; go('other', 'sys-roles'); } })]) }] },
-    { k: 'texts', t: 'نصوص الخدمة والشروط', d: 'صفحة القبول والشروط وتذكير التحديث', ic: 'file-text', col: 'k-blue',
-      items: TX.map(function (f) { const v = T[f[0]]; return { id: f[0], t: f[1], s: v == null || v === '' ? 'فارغ' : String(v).slice(0, 90), st: v == null || v === '' ? 'warn' : 'on', grp: 'النصوص',
-        open: function () { const X = eghDr('tx' + f[0], function () { return { v: v == null ? '' : String(v) }; });
-          return [U.inp(X, 'v', f[1], { rows: f[2] > 1 ? f[2] + 1 : 0, max: f[0] === 'remind_days' ? 3 : 600, num: f[0] === 'remind_days', ro: !sys }), txRo ? U.ro(txRo) : null,
-            U.acts('حفظ', sys ? function () { const x = String(X.v || '').trim(); if (f[0] === 'remind_days' ? !(/^\d{1,3}$/.test(x) && +x >= 1 && +x <= 365) : (x.length < 2 || x.length > 600)) { eg9Note('تنبيه', [f[0] === 'remind_days' ? 'الأيام من 1 إلى 365.' : 'النص من حرفين إلى 600 حرف.'], 'warn'); return; } const pt = {}; pt[f[0]] = x; txSave(pt); } : null)]; } }; })
-        .concat(terms.map(function (x, i) { return { id: 'term' + i, t: 'الشرط ' + fmtNum(i + 1), s: String(x).slice(0, 110), st: 'on', grp: 'الشروط', open: termOpen(i) }; })),
-      add: sys ? [['term', 'إضافة شرط', termOpen(-1)]] : null, note: txRo },
+          open: info([['الصلاحية', ob ? ob.label : 'elig.on_behalf'], ['ممنوحة لـ', ob ? fmtNum(ob.n) + ' موظف' : '—']], [e('small', { class: 'cu-dr-hint' }, 'منحها وسحبها من «الأدوار والصلاحيات» — للمشرف العام وحده.'), eg9Btn('الأدوار والصلاحيات', { ic: 'caret-left', on: function () { EG9.hit = null; go('other', 'sys-roles'); } })]) }].map(function (x) { return Object.assign(x, { grp: 'الطلب المنشأ من تيرا' }); })), /* v1406: «الطلب المنشأ من تيرا» داخل «التشغيل العام» */
+      note: sup ? null : 'تغيير مفاتيح التشغيل للمشرف العام وحده.' },
     { k: 'edocs', t: 'مستندات الأهلية', d: 'عرض السعر · فاتورة المنتج · العقد — تصميم واحد، يُدار قسمًا بقسم بمعاينته الحقيقية', ic: 'file-text', col: 'navy',
       items: ['quote', 'purchase', 'contract'].map(function (k) { const Tp = (typeof ES !== 'undefined' && ES.eq && ES.eq[k]) || null, X = (Tp && Tp.doc) || {};
         return { id: k, grp: 'المستندات', ic: k === 'quote' ? 'receipt' : k === 'purchase' ? 'file-text' : 'handshake', t: EQ_DOC_NAME[k] || k, s: (Tp ? 'الإصدار ' + fmtNum(Tp.v || 1) : 'القالب الافتراضي') + ' · مخفي ' + fmtNum((X.hide || []).length) + ' · مضاف ' + fmtNum((X.adds || []).length), st: 'on', wide: true, bare: true, cta: 'فتح القالب',
           open: function () { return eqsPage(k, paint); } }; })
         .concat([{ id: 'lp', ic: 'link-simple', grp: 'الرابط والمشترك', t: 'صفحة الرابط', s: 'رحلة العميل في الرابط: رمز التحقق · الأهلية · عرض السعر · الفاتورة · العقد والتوقيع · بعد التوقيع · الاعتذار — نصوصها وأزرارها ونوافذها', st: 'on', wide: true, bare: true, cta: 'فتح',
           open: function () { return eljPage(paint); } },
-          { id: 'shared', ic: 'stack', grp: 'الرابط والمشترك', t: 'القوالب المشتركة', s: 'الترويسة · الشروط · التنويه · التذييل · قبول العميل · الاعتماد — كلٌّ في تبويبه، ويُعدَّل مرة واحدة للمستندات الثلاثة', st: (typeof ES !== 'undefined' && ES.eq && ES.eq.shared) ? 'on' : 'warn', wide: true, bare: true, cta: 'فتح', open: function () { return eqsShared(paint); } }]),
+          { id: 'shared', ic: 'stack', grp: 'الرابط والمشترك', t: 'القوالب المشتركة', s: 'الترويسة · الشروط · التنويه · التذييل · قبول العميل · الاعتماد — كلٌّ في تبويبه، ويُعدَّل مرة واحدة للمستندات الثلاثة', st: (typeof ES !== 'undefined' && ES.eq && ES.eq.shared) ? 'on' : 'warn', wide: true, bare: true, cta: 'فتح', open: function () { return eqsShared(paint); } },
+          { id: 'num', t: 'ترقيم عروض الأهلية', s: 'التالي ' + numFmt(NUM) + ' · منفصل عن عروض الأسعار العامة', st: D.numbering ? 'on' : 'warn', grp: 'الترقيم والصلاحية', open: numOpen }, /* v1406: من «التسعير» */
+          { id: 'valid', t: 'صلاحية عرض السعر', s: fmtNum(Number(EPOL.valid) || 15) + ' يومًا من الإصدار', st: 'on', grp: 'الترقيم والصلاحية', open: polOpen('valid') }]),
       pv: function () { eqsFull({ k: 'quote', mode: 'pdf' }); } },
-    { k: 'docs', t: 'المرفقات المطلوبة', d: 'مرفقات كل حالة وظيفية ومرحلتها وصلاحيتها', ic: 'files', col: 'k-orange',
+    { k: 'docs', t: 'المرفقات والمطلوبات', d: 'مرفقات كل حالة وظيفية ومرحلتها وصلاحيتها · وما يطلبه الفريق من العميل', ic: 'files', col: 'k-orange',
       items: (D.docs || []).map(function (r) { return { id: r.id, t: r.label || r.dt, s: nm(WORK, r.wt) + ' · ' + (r.req === 'required' ? 'مطلوب' : 'اختياري') + ' · ' + nameOf(ST_OPT, r.stage || 'apply') + (r.days != null ? ' · ' + (Number(r.days) === 0 ? 'بتاريخ اليوم' : 'خلال ' + fmtNum(r.days) + ' يومًا') : '') + ' · حتى ' + fmtNum(r.mb || 5) + ' م.ب',
-        st: r.active ? 'on' : 'off', grp: nm(WORK, r.wt), open: docOpen(r) }; }),
+        st: r.active ? 'on' : 'off', grp: nm(WORK, r.wt), open: docOpen(r) }; })
+        .concat(TYPES.map(function (x) { return { id: 'ty_' + x[0], grp: 'ما يطلبه الفريق من العميل', t: x[1], s: x[2], st: 'on', cta: 'عرض', open: info([['النوع', x[1]], ['طريقته', x[2]], ['أين يظهر', 'زر «طلب استكمال من العميل» داخل طلب الأهلية']]) }; })), /* v1406: «أنواع المطلوبات» داخل «المرفقات المطلوبة» */
       add: sys ? [['doc', 'إضافة مرفق', docOpen(null)]] : null, note: sys ? null : 'تعديل المرفقات لمن يملك صلاحية إعدادات النظام.' },
     { k: 'clauses', t: 'بنود الأهلية', d: 'الشروط والأحكام في مستندات الأهلية — نسخة خاصة منفصلة عن مكتبة البنود العامة', ic: 'list-checks', col: 'k-teal',
       items: (D.clauses || []).map(function (c) { return { id: c.id, t: c.id + ' · ' + c.name, s: fmtNum(c.act || 0) + ' بند ظاهر من ' + fmtNum(c.n || 0), st: c.hidden ? 'off' : (c.n ? 'on' : 'warn'), wide: true, cta: 'فتح القسم',
         open: function () { return window.CLHUB && window.CLHUB.mount ? [e('div', { class: 'egh-sub egh-clh' }, [window.CLHUB.mount({ scope: 'e', sec: c.id })])] : [DS.note('info', 'مكتبة البنود', 'تُفتح من المنصة الجديدة (staff/next).')]; } }; }),
       add: [['all', 'كل أقسام البنود وإضافة قسم', function () { return window.CLHUB && window.CLHUB.mount ? [e('div', { class: 'egh-sub egh-clh' }, [window.CLHUB.mount({ scope: 'e', sec: '' })])] : []; }, true]],
       note: 'تظهر في «إضافة بند» داخل عرض سعر الأهلية ومستنداتها فقط؛ ولا يمسّها تعديل المكتبة العامة.' },
-    { k: 'criteria', t: 'معايير تقييم الأهلية', d: 'درجة العميل من 100 وقرار الأهلية والتقرير الخارجي (مُلم) وحد الالتزامات من الدخل', ic: 'sliders-horizontal', col: 'navy',
+    { k: 'criteria', t: 'التقييم والتوصية', d: 'درجة العميل في تيرا وحدود القرار · التقرير الائتماني (مُلم) والتوصية وحد الالتزامات', ic: 'sliders-horizontal', col: 'navy',
       items: (function () { const C = typeof TQN_CR !== 'undefined' ? TQN_CR : null; if (!C) return []; const W = C.w || {}, B = C.band || {}, X = C.dbr || {}, M = C.mix || {};
         const crOpen = function () { const w = lvSetReady('معايير تقييم الأهلية'); if (w) return w; return [e('div', { class: 'egh-sub' }, tqnCrPage())]; };
         return [{ id: 'w', t: 'أوزان الدرجة', s: 'السداد ' + fmtNum(W.pay) + ' · الالتزام الحالي ' + fmtNum(W.now) + ' · القانوني ' + fmtNum(W.legal) + ' · السجل ' + fmtNum(W.hist) + ' من 100', st: (W.pay + W.now + W.legal + W.hist) === 100 ? 'on' : 'warn' },
           { id: 'band', t: 'حدود القرار', s: 'منخفض المخاطر من ' + fmtNum(B.low) + ' · متوسط من ' + fmtNum(B.mid) + ' · مرتفع من ' + fmtNum(B.high), st: 'on' },
           { id: 'rule', t: 'قرار الأهلية من الدرجة', s: '«يحتاج متابعة» دون ' + fmtNum((C.rule || {}).watch) + ' · «متعثر» دون ' + fmtNum((C.rule || {}).risk), st: 'on' }]
-          .map(function (i) { return Object.assign(i, { wide: true, cta: 'فتح المعايير', open: crOpen }); }); void X; void M; })(),
-      note: 'درجة العميل في تيرا وقرار الأهلية منها — تُطبَّق فورًا على تقرير العميل وتقرير PDF. التقرير الائتماني الخارجي (مُلم) وحد الالتزامات في «التقرير الائتماني والتوصية».' },
-    /* v1387: «التقرير الائتماني والتوصية» — نظام v784 (قراءة تقرير مُلم ودمجه بتقرير تيرا وحساب المبلغ المستحق) بإعداداته وتجربته في المركز */
-    { k: 'credit', t: 'التقرير الائتماني والتوصية', d: 'قراءة تقرير مُلم (سمة) ودمجه بتقرير تيرا عن العميل، وحساب المبلغ الذي يستحقه', ic: 'shield-check', col: 'gold',
-      items: eghCreditItems(paint),
-      note: 'التوصية استشارية والقرار للإدارة. الملف يُقرأ داخل متصفح الموظف ولا يُرسل لأي جهة. القيم تُحفظ مع «معايير تقييم الأهلية» وتُطبَّق فورًا.' },
+          .map(function (i) { return Object.assign(i, { wide: true, grp: 'درجة العميل في تيرا', cta: 'فتح المعايير', open: crOpen }); }); void X; void M; })().concat(eghCreditItems(paint)), /* v1406: «التقرير الائتماني والتوصية» داخل البطاقة نفسها */
+      note: 'تُطبَّق فورًا على تقرير العميل وتقرير PDF. التوصية استشارية والقرار للإدارة، وملف مُلم يُقرأ داخل متصفح الموظف ولا يُرسل لأي جهة.' },
     { k: 'guar', t: 'الضمانات', d: 'أنواع الضمانات وقواعد تحديدها تلقائيًا في قرار الأهلية', ic: 'lock-key', col: 'navy', items: eghGuarItems(paint) },
-    { k: 'price', t: 'التسعير', d: 'حدود القيمة ومدد السداد وصلاحية العرض وترقيمه والبنود المالية في عرض سعر الأهلية', ic: 'coins', col: 'teal',
+    { k: 'price', t: 'التسعير', d: 'حدود القيمة ومدد السداد وأنواع السداد والبنود المالية في عرض سعر الأهلية', ic: 'coins', col: 'teal',
       items: [{ id: 'val', t: 'قيمة الطلب', s: fmtNum(Number(EPOL.min)) + ' – ' + fmtNum(Number(EPOL.max)) + ' ريال · الفاصل ' + fmtNum(Number(EPOL.step)), st: PRC.pol ? 'on' : 'warn', grp: 'السياسة', open: polOpen('val') },
         { id: 'tiers', t: 'مدة السداد حسب القيمة', s: ppTiersTxt(EPOL), st: 'on', grp: 'السياسة', open: polOpen('tiers') },
-        { id: 'num', t: 'ترقيم عروض الأهلية', s: 'التالي ' + numFmt(NUM) + ' · منفصل عن عروض الأسعار العامة', st: D.numbering ? 'on' : 'warn', grp: 'السياسة', open: numOpen }, /* stf_492 */
-        { id: 'valid', t: 'صلاحية عرض السعر', s: fmtNum(Number(EPOL.valid) || 15) + ' يومًا من الإصدار', st: 'on', grp: 'السياسة', open: polOpen('valid') }, /* stf_491 */
         { id: 'freq', t: 'أنواع السداد وعدد الدفعات', s: ppFreqs(EPOL).map(function (f) { return f[1] + ' حتى ' + fmtNum(EPOL.fmax[f[0]]); }).join(' · ') || '—', st: 'on', grp: 'السياسة', open: polOpen('freq') }]
         .concat(FEES.map(function (x, i) { return { id: 'fee' + i, t: x.name, s: epFeeTx(x) + (x.taxable ? ' · خاضع للضريبة' : ' · غير خاضع للضريبة'), st: x.active ? 'on' : 'off', grp: 'البنود المالية', open: feeOpen(i) }; })),
       add: pcan ? [['fee', 'إضافة بند مالي', feeOpen(-1)]] : null,
@@ -31265,20 +31253,22 @@ function eghGroups(D, paint) {
       items: PR.map(function (p) { const so = storeOf(p.code); return { id: p.id, t: p.name, s: (p.code ? 'من المتجر' + (so ? ' · ' + so.c.t : ' · غير موجود في المتجر الآن') : 'خاص بالأهلية') + (p.note ? ' · ' + p.note : ''), st: p.active ? (p.code && !so ? 'warn' : 'on') : 'off', grp: p.section, open: prOpen(p) }; }),
       add: sys ? [['pick', 'إضافة من منتجات المتجر', prPick, true], ['own', 'منتج خاص بالأهلية', prOpen(null)]] : null,
       note: 'المنتج نفسه مشترك مع المتجر، ولكل جهة إعداداتها: إتاحته في الأهلية وقسمه وترتيبه هنا لا تغيّر المتجر، والعكس.' + (sys ? '' : ' التعديل لمن يملك صلاحية إعدادات النظام.') },
-    { k: 'replies', t: 'الردود الجاهزة', d: 'ردود المراسلة في طلب الأهلية (فهرس 8.5x) وأسباب سحب الطلب من العميل (8.6x)', ic: 'chat-circle-dots', col: 'k-yellow',
-      items: RP.map(function (r) { return { id: r.k, t: r.k + ' · ' + (r.title || '—'), s: nameOf(EG9_CATH, r.cat) || r.cat || '—', st: r.active ? 'on' : 'off', grp: nameOf(EG9_CATH, r.cat) || r.cat, open: rpOpen(r) }; }),
-      add: sup ? [['rp', 'إضافة رد', rpOpen(null)]] : null, note: sup ? null : 'حفظ الردود الجاهزة للمشرف العام.' },
-    { k: 'less', t: 'أسباب خفض المبلغ', d: 'تظهر للموظف عند اعتماد مبلغ أقل من المطلوب', ic: 'coins', col: 'k-brown',
-      items: (D.less || []).map(function (r) { return { id: r.id, t: r.t, s: 'سبب جاهز', st: 'on', open: lessOpen(r), cta: 'عرض' }; }),
-      add: [['less', 'إضافة سبب', lessOpen(null)]] },
+    { k: 'replies', t: 'النصوص الجاهزة', d: 'ردود المراسلة وأسباب سحب الطلب · أسباب خفض المبلغ', ic: 'chat-circle-dots', col: 'k-yellow',
+      items: RP.map(function (r) { return { id: r.k, t: r.k + ' · ' + (r.title || '—'), s: nameOf(EG9_CATH, r.cat) || r.cat || '—', st: r.active ? 'on' : 'off', grp: nameOf(EG9_CATH, r.cat) || r.cat, open: rpOpen(r) }; })
+        .concat((D.less || []).map(function (r) { return { id: 'less_' + r.id, t: r.t, s: 'سبب جاهز', st: 'on', grp: 'أسباب خفض المبلغ', open: lessOpen(r), cta: 'عرض' }; })), /* v1406: «أسباب خفض المبلغ» داخل «النصوص الجاهزة» */
+      add: (sup ? [['rp', 'إضافة رد', rpOpen(null)]] : []).concat([['less', 'إضافة سبب خفض', lessOpen(null)]]), note: sup ? null : 'حفظ الردود الجاهزة للمشرف العام.' },
     { k: 'msgs', t: 'رسائل الأهلية وقوالب واتساب', d: 'الرسائل التي تصل العميل في كل مرحلة وحالة قالبها', ic: 'envelope-simple', col: 'k-green',
-      items: (D.msgs || []).map(function (m) { const wa = String(m.wa || ''); return { id: m.key, t: m.code + ' · ' + m.title, s: (m.state === 'approved' ? 'معتمدة' : 'غير معتمدة') + ' · قالب واتساب: ' + (wa === 'APPROVED' ? 'معتمد' : wa === 'PENDING' ? 'قيد مراجعة Meta' : wa === 'REJECTED' ? 'مرفوض' : wa ? wa : 'لا قالب'),
-        st: m.state === 'approved' && wa === 'APPROVED' ? 'on' : 'warn', wide: true, open: msgOpen(m) }; }),
+      items: [Object.assign(swItem('elig_msg_mode', 'رسائل الأهلية للعملاء', live, ['', 'live', 'تُرسل للعملاء مباشرة'], ['', 'preview', 'معاينة — الرسائل محجوزة ولا تصل العملاء'], 'عند «المعاينة» تُحجز رسائل الأهلية ولا تصل العملاء، وتظهر للفريق فقط.'), { grp: 'الإرسال' })].concat((D.msgs || []).map(function (m) { const wa = String(m.wa || ''); return { id: m.key, t: m.code + ' · ' + m.title, s: (m.state === 'approved' ? 'معتمدة' : 'غير معتمدة') + ' · قالب واتساب: ' + (wa === 'APPROVED' ? 'معتمد' : wa === 'PENDING' ? 'قيد مراجعة Meta' : wa === 'REJECTED' ? 'مرفوض' : wa ? wa : 'لا قالب'),
+        st: m.state === 'approved' && wa === 'APPROVED' ? 'on' : 'warn', wide: true, grp: 'الرسائل', open: msgOpen(m) }; })), /* v1406: مفتاح «رسائل الأهلية للعملاء» هنا (كان في «التشغيل العام») */
       note: 'رسائل القسم 8 مشتركة بين طلبات الأهلية وغيرها — تعديلها يسري على كل الطلبات التي تستخدمها، وقالب واتساب يُعدَّل في مكانه عند Meta بعد الحفظ.' },
-    { k: 'types', t: 'أنواع المطلوبات', d: 'ما يطلبه الفريق من العميل داخل الطلب', ic: 'list-checks', col: 'k-grey',
-      items: TYPES.map(function (x) { return { id: x[0], t: x[1], s: x[2], st: 'on', cta: 'عرض', open: info([['النوع', x[1]], ['طريقته', x[2]], ['أين يظهر', 'زر «طلب استكمال من العميل» داخل طلب الأهلية']], [e('small', { class: 'cu-dr-hint' }, 'أنواع ثابتة في النظام؛ ومرفقات الحالة الوظيفية تُضاف من «المرفقات المطلوبة».'), U.go('docs', 'المرفقات المطلوبة')]) }; }) },
-    { k: 'form', t: 'نموذج طلب الأهلية', d: 'مراحل النموذج وأقسامه كما يراها العميل — ومن أين يُعدَّل كل قسم', ic: 'clipboard-text', col: 'k-blue',
-      items: FORM.map(function (x, i) { return { id: 'f' + i, t: x[0], s: x[1] + (x[3] ? ' · يُعدَّل من «' + x[3] + '»' : ''), st: 'on', cta: x[2] ? 'فتح' : 'عرض', open: info([['القسم', x[0]], ['المحتوى', x[1]], ['يُعدَّل من', x[3] || 'لا إعداد له — بيانات العميل أو الطلب']], x[2] ? [U.go(x[2], 'فتح «' + x[3] + '»')] : null) }; }) },
+    { k: 'form', t: 'نموذج طلب الأهلية', d: 'صفحة القبول وشروط الخدمة وتذكير التحديث · مراحل النموذج', ic: 'clipboard-text', col: 'k-blue',
+      items: (TX.map(function (f) { const v = T[f[0]]; return { id: f[0], t: f[1], s: v == null || v === '' ? 'فارغ' : String(v).slice(0, 90), st: v == null || v === '' ? 'warn' : 'on', grp: 'النصوص',
+        open: function () { const X = eghDr('tx' + f[0], function () { return { v: v == null ? '' : String(v) }; });
+          return [U.inp(X, 'v', f[1], { rows: f[2] > 1 ? f[2] + 1 : 0, max: f[0] === 'remind_days' ? 3 : 600, num: f[0] === 'remind_days', ro: !sys }), txRo ? U.ro(txRo) : null,
+            U.acts('حفظ', sys ? function () { const x = String(X.v || '').trim(); if (f[0] === 'remind_days' ? !(/^\d{1,3}$/.test(x) && +x >= 1 && +x <= 365) : (x.length < 2 || x.length > 600)) { eg9Note('تنبيه', [f[0] === 'remind_days' ? 'الأيام من 1 إلى 365.' : 'النص من حرفين إلى 600 حرف.'], 'warn'); return; } const pt = {}; pt[f[0]] = x; txSave(pt); } : null)]; } }; })
+        .concat(terms.map(function (x, i) { return { id: 'term' + i, t: 'الشرط ' + fmtNum(i + 1), s: String(x).slice(0, 110), st: 'on', grp: 'الشروط', open: termOpen(i) }; }))).map(function (x) { x.grp = x.grp === 'الشروط' ? 'شروط الخدمة' : 'صفحة القبول وتذكير التحديث'; return x; }) /* v1406: «نصوص الخدمة والشروط» داخل «نموذج طلب الأهلية» */
+        .concat(FORM.filter(function (x) { return x[2] !== 'texts'; }).map(function (x, i) { return { id: 'f' + i, grp: 'مراحل النموذج', t: x[0], s: x[1] + (x[3] ? ' · يُعدَّل من «' + x[3] + '»' : ''), st: 'on', cta: x[2] ? 'فتح' : 'عرض', open: info([['القسم', x[0]], ['المحتوى', x[1]], ['يُعدَّل من', x[3] || 'لا إعداد له — بيانات العميل أو الطلب']], x[2] ? [U.go(x[2], 'فتح «' + x[3] + '»')] : null) }; })),
+      add: sys ? [['term', 'إضافة شرط', termOpen(-1)]] : null, note: txRo },
     { k: 'perms', t: 'الصلاحيات', d: 'صلاحيات الفريق في طلبات الأهلية — يمنحها المشرف العام', ic: 'shield-check', col: 'k-char',
       items: (D.perms || []).map(function (p) { return { id: p.key, t: p.label || p.key, s: 'ممنوحة لـ ' + fmtNum(p.n) + ' موظف', st: p.n > 0 ? 'on' : 'warn', cta: 'عرض',
         open: info([['الصلاحية', p.label || p.key], ['الرمز', e('bdi', { dir: 'ltr' }, p.key)], ['ممنوحة لـ', fmtNum(p.n) + ' موظف']], [e('small', { class: 'cu-dr-hint' }, 'المنح والسحب من «الأدوار والصلاحيات» — للمشرف العام وحده.'), eg9Btn('الأدوار والصلاحيات', { ic: 'caret-left', on: function () { EG9.hit = null; go('other', 'sys-roles'); } })]) }; }),
