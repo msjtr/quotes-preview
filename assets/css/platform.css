@@ -11563,3 +11563,25 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-pc-k.is-d{background:#FFFBEB;border-color:#F3DE8A}.shx-pc-k.is-d b{color:#8A6D0B}.shx-pc-k.is-s{background:#E6F5F4;border-color:#A9DCD8}.shx-pc-k.is-s b{color:#0E7C70}
 .shx-pc-f{grid-column:1/-1;margin:0;font-size:12.5px;color:#5A6782;overflow-wrap:anywhere}
 @media (max-width:720px){.shx-pc{grid-template-columns:minmax(0,1fr)}}
+/* v1405: سطر الإجمالي في جدول البنود — النص كان بلون الخلفية الداكنة (قاعدة .dc3.dc3.dc3 .d3-dt td أقوى) فلا يظهر المبلغ */
+.dc3.dc3.dc3 .d3-dt.d3-it tfoot tr.is-gt th,.dc3.dc3.dc3 .d3-dt.d3-it tfoot tr.is-gt td,.d3-dt.d3-it tfoot tr.is-gt th,.d3-dt.d3-it tfoot tr.is-gt td{background:#0f1d4a!important;color:#fff!important;font-weight:900!important}
+.dc3.dc3.dc3 .d3-dt.d3-it tfoot tr.is-gt td,.d3-dt.d3-it tfoot tr.is-gt td{color:#F3D580!important;font-size:13px!important}
+.dc3.dc3.dc3 .d3-dt.d3-it tfoot tr:not(.is-gt) th{color:#0f1d4a!important;background:#f6f8fc!important}
+/* v1405: صفوف القوائم (الشروط · التنويه · الإقرار · التمهيد · التذييل) على الجوال — «يظهر في» ثلاثة أزرار متساوية في سطر واحد، و«إرجاع» أيقونة، والنص لا يخرج */
+.shx-dr.is-flat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+@media (max-width:720px){
+  .shx-pane.is-doc .shx-dk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+  .shx-pane.is-doc .shx-dk>span{display:none}
+  .shx-pane.is-doc .shx-dk-b{justify-content:center;min-width:0;padding:5px 4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shx-pane.is-doc .shx-dr-f{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  .shx-pane.is-doc .shx-dr-f .shx-back{align-self:flex-end}
+  .shx-pane.is-doc .shx-ta{font-size:14px;line-height:1.7}
+}
+/* v1405: أعمدة الجدول وصفوفه في «الجدول المالي» */
+.shx-fcol{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.shx-fix{font-size:11px;font-weight:800;color:#5A6782;background:#EEF2F8;border-radius:999px;padding:3px 10px;justify-self:start}
+.shx-fin-it{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px dashed #D5DCE8;border-radius:12px}
+.shx-fin-st{font-size:12px;color:#5A6782;font-weight:800;margin-bottom:2px}
+.shx-fin-i{display:flex;align-items:center;gap:8px;min-width:0}.shx-fin-i span{font-size:13px;color:#0B2552;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.shx-fin-i.is-off span{color:#7C879E}
+.shx-fin{margin-top:12px}
