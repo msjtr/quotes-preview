@@ -31033,11 +31033,11 @@ function eghGroups(D, paint) {
       add: sys ? [['term', 'إضافة شرط', termOpen(-1)]] : null, note: txRo },
     { k: 'edocs', t: 'مستندات الأهلية', d: 'عرض السعر · فاتورة المنتج · العقد — تصميم واحد، يُدار قسمًا بقسم بمعاينته الحقيقية', ic: 'file-text', col: 'navy',
       items: ['quote', 'purchase', 'contract'].map(function (k) { const Tp = (typeof ES !== 'undefined' && ES.eq && ES.eq[k]) || null, X = (Tp && Tp.doc) || {};
-        return { id: k, ic: k === 'quote' ? 'receipt' : k === 'purchase' ? 'file-text' : 'handshake', t: EQ_DOC_NAME[k] || k, s: (Tp ? 'الإصدار ' + fmtNum(Tp.v || 1) : 'القالب الافتراضي') + ' · مخفي ' + fmtNum((X.hide || []).length) + ' · مضاف ' + fmtNum((X.adds || []).length), st: 'on', wide: true, bare: true, cta: 'فتح القالب',
-          open: function () { return eqsPage(k, paint); }, pv: function () { eqsFull({ k: k, mode: 'pdf' }); } }; })
-        .concat([{ id: 'lp', ic: 'link-simple', pv: function () { eljLoad(function () {}); eqsFull({ lp: true, mode: 'm' }); }, t: 'صفحة الرابط', s: 'رحلة العميل في الرابط: رمز التحقق · الأهلية · عرض السعر · الفاتورة · العقد والتوقيع · بعد التوقيع · الاعتذار — نصوصها وأزرارها ونوافذها', st: 'on', wide: true, bare: true, cta: 'فتح',
+        return { id: k, grp: 'المستندات', ic: k === 'quote' ? 'receipt' : k === 'purchase' ? 'file-text' : 'handshake', t: EQ_DOC_NAME[k] || k, s: (Tp ? 'الإصدار ' + fmtNum(Tp.v || 1) : 'القالب الافتراضي') + ' · مخفي ' + fmtNum((X.hide || []).length) + ' · مضاف ' + fmtNum((X.adds || []).length), st: 'on', wide: true, bare: true, cta: 'فتح القالب',
+          open: function () { return eqsPage(k, paint); } }; })
+        .concat([{ id: 'lp', ic: 'link-simple', grp: 'الرابط والمشترك', t: 'صفحة الرابط', s: 'رحلة العميل في الرابط: رمز التحقق · الأهلية · عرض السعر · الفاتورة · العقد والتوقيع · بعد التوقيع · الاعتذار — نصوصها وأزرارها ونوافذها', st: 'on', wide: true, bare: true, cta: 'فتح',
           open: function () { return eljPage(paint); } },
-          { id: 'shared', ic: 'stack', pv: function () { eqsFull({ k: 'quote', mode: 'pdf' }); }, t: 'القوالب المشتركة', s: 'الترويسة · الشروط · التنويه · التذييل · قبول العميل · الاعتماد — كلٌّ في تبويبه، ويُعدَّل مرة واحدة للمستندات الثلاثة', st: (typeof ES !== 'undefined' && ES.eq && ES.eq.shared) ? 'on' : 'warn', wide: true, bare: true, cta: 'فتح', open: function () { return eqsShared(paint); } }]),
+          { id: 'shared', ic: 'stack', grp: 'الرابط والمشترك', t: 'القوالب المشتركة', s: 'الترويسة · الشروط · التنويه · التذييل · قبول العميل · الاعتماد — كلٌّ في تبويبه، ويُعدَّل مرة واحدة للمستندات الثلاثة', st: (typeof ES !== 'undefined' && ES.eq && ES.eq.shared) ? 'on' : 'warn', wide: true, bare: true, cta: 'فتح', open: function () { return eqsShared(paint); } }]),
       pv: function () { eqsFull({ k: 'quote', mode: 'pdf' }); } },
     { k: 'docs', t: 'المرفقات المطلوبة', d: 'مرفقات كل حالة وظيفية ومرحلتها وصلاحيتها', ic: 'files', col: 'k-orange',
       items: (D.docs || []).map(function (r) { return { id: r.id, t: r.label || r.dt, s: nm(WORK, r.wt) + ' · ' + (r.req === 'required' ? 'مطلوب' : 'اختياري') + ' · ' + nameOf(ST_OPT, r.stage || 'apply') + (r.days != null ? ' · ' + (Number(r.days) === 0 ? 'بتاريخ اليوم' : 'خلال ' + fmtNum(r.days) + ' يومًا') : '') + ' · حتى ' + fmtNum(r.mb || 5) + ' م.ب',
@@ -31142,7 +31142,7 @@ function eg9Settings(paint) {
       q && hit ? e('span', { class: 'egh-card-hit' }, fmtNum(hit) + ' نتيجة مطابقة') : null,
       e('span', { class: 'egh-card-go' }, [(g.add && g.add.length) || g.items.some(function (i) { return i.open && !i.cta; }) ? 'عرض وتعديل' : 'عرض', frag(ui('caret-left', 14))])]);
   });
-  return [head('مركز إعدادات الأهلية', 'كل ما يخص طلبات التحقق من الأهلية — ' + fmtNum(G.length) + ' مجموعات · ' + fmtNum(all.n) + ' عنصرًا', e('span', { class: 'egh-head-a' }, [eg9Btn('معاينة المستندات', { ic: 'arrows-out', title: 'عرض السعر والفاتورة والعقد والرابط كما يراها العميل — بملء الشاشة', on: function () { eqsFull({ k: 'quote', mode: 'pdf' }); } }), reload])), eghKpis(all), bar,
+  return [head('مركز إعدادات الأهلية', 'كل ما يخص طلبات التحقق من الأهلية — ' + fmtNum(G.length) + ' مجموعات · ' + fmtNum(all.n) + ' عنصرًا', reload), eghKpis(all), bar,
     cards.length ? e('div', { class: 'egh-grid' }, cards) : DS.note('info', 'لا نتائج', 'لا توجد مجموعة تطابق البحث أو التصفية.')];
 }
 /* v1390: عناصر المجموعة بطاقات (شبكي — الافتراضي) أو قائمة، ويُحفظ الاختيار على الجهاز */
@@ -31167,17 +31167,23 @@ function eghGroupView(g, head, reload, paint) {
     onQ: function (v) { EG9.hiq = v; EG9.hall = false; paint(); eghRefocus('egh-q1'); }, onF: function (v) { EG9.hif = v; EG9.hall = false; paint(); }, onS: function (v) { EG9.hisort = v; paint(); } });
   const openIt = function (hit) { EG9.hit = Object.assign({ g: g.k }, hit); EG9.hdd = {}; EG9.hfocus = true; EG9.hback = null; paint(); };
   let lastGrp = null;
-  const rows = [];
+  const rows = [], secs = [];
   shown.forEach(function (i, n) {
-    const S = EGH_ST[i.st] || EGH_ST.on;
-    if (so === 'grp' || so === 'def') { if (i.grp && i.grp !== lastGrp) rows.push(e('div', { class: 'egh-grp' }, i.grp)); lastGrp = i.grp || lastGrp; }
-    const kids = [gv === 'grid' ? e('span', { class: 'egh-row-ic' }, frag(ui(i.ic || g.ic, 18))) : e('span', { class: 'egh-row-n' }, fmtNum(n + 1)), e('span', { class: 'egh-row-m' }, [e('b', {}, i.t), i.s ? e('small', {}, i.s) : null]),
-      e('span', { class: 'egh-row-a' }, [DS.badge(S[0], S[1]), i.open ? e('span', { class: 'egh-row-go' }, [i.cta || 'تعديل', frag(ui('caret-left', 14))]) : null])];
-    const main = i.open ? e('button', { type: 'button', class: 'egh-row is-' + i.st + ' is-click', 'data-live-ok': '', 'aria-label': (i.cta || 'تعديل') + ' — ' + i.t, onClick: function () { openIt({ id: String(i.id) }); } }, kids)
+    const S = EGH_ST[i.st] || EGH_ST.on, gk = (so === 'grp' || so === 'def') ? (i.grp || lastGrp || '') : '';
+    if (gv !== 'grid' && (so === 'grp' || so === 'def')) { if (i.grp && i.grp !== lastGrp) rows.push(e('div', { class: 'egh-grp' }, i.grp)); }
+    lastGrp = i.grp || lastGrp;
+    const grid = gv === 'grid';
+    const kids = grid ? [e('span', { class: 'egh-cd-top' }, [e('span', { class: 'egh-row-ic' }, frag(ui(i.ic || g.ic, 22))), DS.badge(S[0], S[1])]), e('span', { class: 'egh-row-m' }, [e('b', {}, i.t), i.s ? e('small', {}, i.s) : null]),
+        i.open ? e('span', { class: 'egh-cd-go' }, [e('span', {}, i.cta || 'تعديل'), frag(ui('caret-left', 14))]) : null]
+      : [e('span', { class: 'egh-row-n' }, fmtNum(n + 1)), e('span', { class: 'egh-row-m' }, [e('b', {}, i.t), i.s ? e('small', {}, i.s) : null]),
+        e('span', { class: 'egh-row-a' }, [DS.badge(S[0], S[1]), i.open ? e('span', { class: 'egh-row-go' }, [i.cta || 'تعديل', frag(ui('caret-left', 14))]) : null])];
+    const el = i.open ? e('button', { type: 'button', class: 'egh-row is-' + i.st + ' is-click', 'data-live-ok': '', 'aria-label': (i.cta || 'تعديل') + ' — ' + i.t, onClick: function () { openIt({ id: String(i.id) }); } }, kids)
       : e('div', { class: 'egh-row is-' + i.st }, kids);
-    /* v1390: معاينة العنصر بملء الشاشة من القائمة مباشرة */
-    rows.push(i.pv ? e('div', { class: 'egh-rw' }, [main, e('button', { type: 'button', class: 'egh-row-pv', 'data-live-ok': '', title: 'معاينة ' + i.t + ' كما يراه العميل', 'aria-label': 'معاينة ' + i.t + ' بملء الشاشة', onClick: function () { i.pv(); } }, [frag(ui('arrows-out', 15)), e('span', {}, 'معاينة')])]) : main);
+    if (!grid) { rows.push(el); return; }
+    /* v1391: البطاقات موزّعة في مجموعات — لكل مجموعة صفها يتوزّع على العرض كله */
+    const last = secs[secs.length - 1]; if (!last || last.g !== gk) secs.push({ g: gk, L: [el] }); else last.L.push(el);
   });
+  if (gv === 'grid') secs.forEach(function (x) { rows.push(e('div', { class: 'egh-gsec' }, [x.g ? e('div', { class: 'egh-gsec-h' }, [e('b', {}, x.g), e('span', {}, fmtNum(x.L.length))]) : null, e('div', { class: 'egh-cards n' + Math.min(x.L.length, 4) }, x.L)])); });
   const adds = (g.add || []).map(function (a) { return eg9Btn(a[1], { cls: 'is-pri', ic: 'plus', on: function () { openIt({ add: a[0] }); } }); });
   /* النافذة */
   let dr = null;
@@ -31203,7 +31209,7 @@ function eghGroupView(g, head, reload, paint) {
       if (EG9.hfocus) { EG9.hfocus = false; setTimeout(function () { const n = document.querySelector('.egh-dr input:not([type=checkbox]):not([disabled]), .egh-dr textarea:not([disabled]), .egh-dr select:not([disabled])') || document.querySelector('.egh-dr-x'); if (n) n.focus(); }, 30); }
     }
   }
-  return [head(g.t, g.d, e('span', { class: 'egh-head-a' }, [g.pv ? eg9Btn('معاينة بملء الشاشة', { ic: 'arrows-out', cls: 'is-pri', title: 'المستندات والرابط كما يراها العميل — بالمقاسات الحقيقية', on: g.pv }) : null, reload, toHub])),
+  return [head(g.t, g.d, e('span', { class: 'egh-head-a' }, [g.pv ? e('button', { type: 'button', class: 'egh-pvi', 'data-live-ok': '', title: 'معاينة المستندات والرابط كما يراها العميل — بملء الشاشة', 'aria-label': 'معاينة بملء الشاشة', onClick: g.pv }, [frag(ui('arrows-out', 18)), e('span', {}, 'معاينة')]) : null, reload, toHub])),
     TQN ? null : e('div', { class: 'egh-crumb' }, [e('button', { type: 'button', class: 'egh-crumb-l', 'data-live-ok': '', onClick: function () { EG9.hs = ''; EG9.hit = null; paint(); } }, 'مركز إعدادات الأهلية'), frag(ui('caret-left', 12)), e('b', {}, g.t)]),
     eghKpis(g.c), bar,
     e('section', { class: 'egh-list' }, [e('div', { class: 'egh-list-h' }, [eghTile(g.ic, g.col), e('b', {}, 'العناصر'), e('small', {}, 'يظهر ' + fmtNum(shown.length) + ' من ' + fmtNum(L.length)),

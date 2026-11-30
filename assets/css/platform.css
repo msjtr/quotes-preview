@@ -11377,24 +11377,35 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 @media (max-width:760px){.eqs-fs-h{padding:8px 10px}.eqs-fs-h .shx-seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap}.eqs-fs-b{padding:14px 8px 40px}}
 .eqs-fs .d3-wm{display:none}
 
-/* v1390: عناصر مجموعات «مركز إعدادات الأهلية» — بطاقات (شبكي) أو قائمة، ومعاينة العنصر من القائمة */
+/* v1391: عناصر مجموعات «مركز إعدادات الأهلية» — بطاقات موزّعة في مجموعات (شبكي) أو قائمة، ومعاينة واحدة بأيقونة في رأس الصفحة */
 .egh-list-h .eqs-vseg{margin-inline-start:8px}
-.egh-rw{display:flex;align-items:stretch;gap:6px;min-width:0}
-.egh-rw>.egh-row{flex:1 1 auto;min-width:0}
-.egh-row-pv{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;border:1px solid #D6DEEA;background:#fff;border-radius:14px;padding:6px 12px;font:inherit;font-size:.8rem;font-weight:800;color:#0B2552;cursor:pointer;min-height:40px}
-.egh-row-pv:hover,.egh-row-pv:focus-visible{border-color:#0E7C70;color:#0E7C70;outline:none;box-shadow:0 0 0 3px rgba(14,124,112,.15)}
-.egh-row-ic{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#0B2552,#0E5E7A);color:#fff}
-.egh-rows.is-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.egh-rows.is-grid>.egh-grp{grid-column:1/-1}
-.egh-rows.is-grid .egh-row{flex-direction:column;align-items:stretch;gap:10px;padding:14px;border-inline-start-width:1px;border-top:4px solid #22A86B;border-radius:18px;height:100%;box-sizing:border-box}
-.egh-rows.is-grid .egh-row.is-off{border-top-color:#94A3B8}
-.egh-rows.is-grid .egh-row.is-warn{border-top-color:#EAB308}
-.egh-rows.is-grid .egh-row-m b{font-size:1rem}
-.egh-rows.is-grid .egh-row-m small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.egh-rows.is-grid .egh-row-a{justify-content:space-between;margin-top:auto;flex-wrap:nowrap}
-.egh-rows.is-grid .egh-rw{flex-direction:column;gap:0}
-.egh-rows.is-grid .egh-rw>.egh-row{border-bottom-left-radius:0;border-bottom-right-radius:0}
-.egh-rows.is-grid .egh-rw>.egh-row-pv{border-top:0;border-radius:0 0 18px 18px;min-height:38px;background:#F6F9FC}
-@media (max-width:640px){.egh-rows.is-grid{grid-template-columns:minmax(0,1fr)}.egh-list-h .eqs-vseg{margin-inline-start:0}}
-.egh-rows.is-grid .egh-row.egh-row{flex-wrap:nowrap}
-.egh-rows.is-grid .egh-row-a.egh-row-a{flex:0 0 auto;width:100%;justify-content:space-between;flex-wrap:nowrap}
+.egh-pvi{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:12px;border:1px solid transparent;background:linear-gradient(135deg,#0B2552,#0E7C70);color:#fff;font:inherit;font-weight:800;font-size:.86rem;cursor:pointer;box-shadow:0 8px 18px -10px rgba(14,124,112,.8);transition:transform .15s,box-shadow .15s}
+.egh-pvi:hover{transform:translateY(-1px);box-shadow:0 12px 24px -10px rgba(14,124,112,.85)}
+.egh-pvi:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.egh-rows.is-grid{display:flex;flex-direction:column;gap:22px}
+.egh-gsec{display:flex;flex-direction:column;gap:12px}
+.egh-gsec-h{display:flex;align-items:center;gap:10px}
+.egh-gsec-h b{font:900 .95rem var(--t2-ff-display,inherit);color:#0B2552;white-space:nowrap}
+.egh-gsec-h span{min-width:24px;height:22px;padding:0 7px;display:inline-grid;place-items:center;border-radius:999px;background:#E6F5F4;color:#0E7C70;font-size:.75rem;font-weight:800}
+.egh-gsec-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#E3E8F0)}
+.egh-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.egh-cards .egh-row{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:18px 18px 14px;margin:0;border:1px solid #E6EBF3;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,27,51,.04),0 14px 30px -24px rgba(11,37,82,.55);overflow:hidden;min-height:170px;text-align:start}
+.egh-cards .egh-row::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#0E7C70,#22A86B)}
+.egh-cards .egh-row.is-warn::before{background:linear-gradient(90deg,#EAB308,#F59E0B)}
+.egh-cards .egh-row.is-off::before{background:#CBD5E1}
+.egh-cards .egh-row.is-warn{background:#fff}
+.egh-cards button.egh-row:hover{transform:translateY(-3px);border-color:#9FD3CF;box-shadow:0 1px 2px rgba(15,27,51,.04),0 20px 36px -22px rgba(14,124,112,.6)}
+.egh-cd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.egh-cards .egh-row-ic{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#0B2552,#0E6E7A);color:#fff;box-shadow:0 8px 16px -10px rgba(11,37,82,.8);transition:transform .15s}
+.egh-cards button.egh-row:hover .egh-row-ic{transform:scale(1.06)}
+.egh-cards .egh-row-m{gap:4px}
+.egh-cards .egh-row-m b{font-size:1.02rem;font-weight:900;color:#0B2552}
+.egh-cards .egh-row-m small{font-size:.8rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.egh-cd-go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px dashed #E6EBF2;font-weight:800;font-size:.82rem;color:#0E7C70}
+.egh-cd-go svg{transition:transform .15s}
+.egh-cards button.egh-row:hover .egh-cd-go svg{transform:translateX(-3px)}
+@media (max-width:640px){.egh-cards{grid-template-columns:minmax(0,1fr)}.egh-cards .egh-row{min-height:0}.egh-list-h .eqs-vseg{margin-inline-start:0}}
+.egh-head-a .egh-pvi,.egh-head-a .egh-pvi span,.egh-head-a .egh-pvi svg{color:#fff!important;fill:currentColor}
+@media (max-width:640px){.egh-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.egh-cards .egh-row{padding:14px 12px 10px;gap:8px;border-radius:16px}.egh-cards .egh-row-ic{width:40px;height:40px;border-radius:12px}.egh-cards .egh-row-m b{font-size:.92rem}.egh-cards .egh-row-m small{font-size:.74rem}.egh-cd-top{flex-direction:column-reverse;align-items:flex-start}.egh-cd-top .t2-badge,.egh-cd-top>span:last-child{font-size:.7rem}}
+@media (max-width:330px){.egh-cards{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.egh-cards>.egh-row:last-child:nth-child(odd){grid-column:1/-1}}
