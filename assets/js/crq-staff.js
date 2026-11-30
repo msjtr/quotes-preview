@@ -1460,7 +1460,7 @@ for (var s of ['consent', 'sign']) { try { var j = await api('GET', '/admin/api/
 SVW = out; return out;
 }
 function lpSettings(o) {
-o = o || {}; var LK = o.key === 'eljlp' ? 'eljlp' : 'crqlp'; /* stf_462: صفحة رابط الأهلية منفصلة (eljlp) — تُحرَّر من «مركز إعدادات الأهلية» */
+o = o || {}; var LK = 'crqlp'; /* v1383: صفحة رابط الأهلية لها محرّرها في «مركز إعدادات الأهلية» — هذا لرابط التأجيل وحده */ /* stf_462: صفحة رابط الأهلية منفصلة (eljlp) — تُحرَّر من «مركز إعدادات الأهلية» */
 var box = el('div', { class: 'crq crq-embed', dir: 'rtl' });
 var S2 = { T: null, err: '', busy: false, dirty: false };
 var paint = function () {
