@@ -18619,8 +18619,11 @@ function dcEqDoc(kind, Q, draft, X) {
   }
   /* ٥ الشروط والأقسام المضافة والتنويه */
   const terms = String(D.texts.terms || '').split('\n').map(function (t) { return t.trim(); }).filter(function (t) { return t && t.charAt(0) !== '⊘'; }); /* v834: البند المخفي (أوله ⊘) لا يظهر في المستند */
-  const ctB = kind === 'contract' ? (SH.ctOwn ? { pre: String(SH.ctPre || '').trim(), cl: [] } : eqCtBase(X)) : { pre: '', cl: [] }; /* v1372: إن أُدير العقد من الشروط فبنوده كلها منها */ /* v1369: العقد = تمهيده وبنوده الأساسية (قالب العقد نفسه الذي في الرابط) ثم البنود المشتركة */
-  if ((terms.length || ctB.cl.length || ctB.pre) && on(pre + '_c_terms')) B.push(d3Card(lb(pre + '_c_terms', kind === 'contract' ? 'بنود العقد' : 'الشروط'), 'shield', [ctB.pre ? e('p', { class: 'd3-p d3-ctpre' }, ctB.pre) : null, d3List(ctB.cl.concat(terms.map(eqTermPair)), 0, false)], 'is-terms'));
+  /* v1377: التمهيد — نصه من «الشروط»، ويظهر في المستندات المختارة (الافتراضي العقد)، ومكانه فوق البنود أو أول المستند */
+  const ctB = kind === 'contract' && !SH.ctOwn ? eqCtBase(X) : { pre: '', cl: [] }, PO = SH.ctPreOn || { contract: true };
+  const preTx = SH.ctOwn ? (PO[kind] ? String(SH.ctPre || '').trim() : '') : ctB.pre, preIn = (SH.ctPrePos || 'terms') !== 'top';
+  if ((terms.length || ctB.cl.length || (preIn && preTx)) && on(pre + '_c_terms')) B.push(d3Card(lb(pre + '_c_terms', kind === 'contract' ? 'بنود العقد' : 'الشروط'), 'shield', [preIn && preTx ? e('p', { class: 'd3-p d3-ctpre' }, preTx) : null, (ctB.cl.length || terms.length) ? d3List(ctB.cl.concat(terms.map(eqTermPair)), 0, false) : null], 'is-terms'));
+  if (!preIn && preTx) { const pc = d3Card('تمهيد', 'doc', [e('p', { class: 'd3-p d3-ctpre' }, preTx)], 'is-ctpre'); let ix = 0; while (ix < B.length && B[ix] && B[ix].classList && B[ix].classList.contains('d3-meta')) ix++; B.splice(ix, 0, pc); }
   D.adds.filter(function (a) { return a && a.at === 'sec' && a.t; }).forEach(function (a) { B.push(d3Card(a.t, 'info', [dcEqTxt(a.v || '')])); });
   if (D.texts.note && srdLines(D.texts.note).some(function (z) { return z.on; }) && on(pre + '_c_note')) B.push(d3Card(lb(pre + '_c_note', 'تنويه'), 'info', [dcEqTxt(D.texts.note)], 'is-note', true));
   if (kind === 'purchase' && TT && on('p_c_sign') && !dcSgRow(kind, Q)) B.push(d3Card(lb('p_c_sign', 'إقرار العميل'), 'pen', [dcEqTxt(D.texts.ack != null ? D.texts.ack : ((TT.doc.texts && TT.doc.texts.ack) || 'أقرّ بصحة البيانات وأوافق على شراء المنتج وخطة الدفع.')), d3KV([['اعتماد العميل برمز التحقق', '..............................'], ['التاريخ', '..............................']])], 'is-sign'));
@@ -31668,7 +31671,7 @@ function eqsShGet() {
 function eqsShFmt(SH) { /* بصيغة eqShared() التي يقرؤها dcEqDoc */
   const L = (SH.foot || []).map(function (x) { return { v: x.v, show: x.show !== false, sh: 1 }; });
   if (SH.slogan && String(SH.slogan.v || '').trim()) L.push({ v: SH.slogan.v, show: SH.slogan.show !== false, fr: 'slogan', sh: 1 });
-  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || '') }; /* v1372: العقد يقرأ بنوده من الشروط */
+  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms' }; /* v1372: العقد يقرأ بنوده من الشروط */
 }
 /* v1343: «الترويسة الموحّدة» — قالب واحد للمستندات الثلاثة في ملف PDF وفي صفحة الرابط: الشعار (صورته وحجمه وإظهاره) · اسم المنشأة · الشعار اللفظي · أسطر إضافية ·
  * العنوان والعنوان بالإنجليزية والجهة المُصدِرة لكل مستند · الشارة — كله في ES.eq.shared.hdr ويُدار من «القوالب المشتركة ← الترويسة» وحدها. */
@@ -31710,7 +31713,7 @@ function eqsPreview(k, T, SH, focus, opt) {
     const d = T.doc, lbOf = function (c, def) { return (d.labels && d.labels[c]) || def; }, P0 = eqsPre(k);
     const g0 = (EQ_EL[k] || []).filter(function (x) { return x.c === focus; })[0], ad = /^add:(\d+)$/.exec(focus || ''), want = ad ? String(((d.adds || [])[+ad[1]] || {}).t || '') : g0 ? lbOf(g0.c, g0.g) : '';
     const match = function (b) { if (!b || !b.classList) return false; const t = String((b.firstChild && b.firstChild.textContent) || '').trim();
-      return !!(want && (t === want || t.indexOf(want) === 0)) || (focus === P0 + '_c_sign' && b.classList.contains('is-sign')) || (focus === P0 + '_c_appr' && b.classList.contains('is-apw')); };
+      return !!(want && (t === want || t.indexOf(want) === 0)) || (focus === P0 + '_c_sign' && b.classList.contains('is-sign')) || (focus === P0 + '_c_appr' && b.classList.contains('is-apw')) || (focus === P0 + '_c_terms' && b.classList.contains('is-ctpre')); };
     const noHit = function () { return e('p', { class: 'eqs-nohit' }, 'هذا القسم لا يظهر في ' + EQ_DOC_NAME[k] + ' الآن — مخفي فيه أو فارغ. فعّله من «يظهر في» أو أضف له نصًا يظهر في ' + EQ_DOC_NAME[k] + '.'); };
     if (part) { /* v1369: «هذا القسم فقط» = القسم كاملًا وحده بتنسيق المستند نفسه (بلا قصّ من صفحات المستند — كان يُقصّ أو يظهر المستند كله) */
       const MK0 = mk(), pg = MK0.page, body = MK0.body; pg.classList.add('eqs-sheet'); pg.style.height = 'auto'; pg.style.minHeight = '0'; if (MK0.pg) MK0.pg.textContent = '1';
@@ -32396,7 +32399,16 @@ function eqsShBody(tab, paint, ro) {
   } else if (tab === 'terms' || tab === 'note' || tab === 'ack' || tab === 'foot') { /* v1372: تصميم واحد لكل القوائم — المستند المختار أعلى الصفحة: بنوده هنا والقوائم بجانبها */
     const k = EQS.shk || 'all';
     if (tab !== 'foot') out.push(eqsSecBar(EQS_TX[tab].sec, paint, ro, tab === 'ack' ? 'يظهر الإقرار داخل قسم «قبول العميل» — عنوانه وإظهاره من تبويب «قبول العميل»' : ''));
-    if (tab === 'terms' && (k === 'contract' || k === 'all')) out.push(shxCard('file-text', 'تمهيد العقد' + (k === 'all' ? ' (في العقد)' : ''), 'فقرة قبل بنود العقد — تظهر في ملف PDF ورابط التوقيع', e('div', { class: 'shx-pre' }, [eqsIn(SH.ctPre || '', 'تمهيد العقد', function (v) { SH.ctPre = v; eqsRefresh(); }, { ro: ro, rows: 3, ph: 'إنه في التاريخ المبيّن أعلاه اتفق الطرفان…' })])));
+    if (tab === 'terms') { /* v1377: التمهيد — النص، وأين يظهر، ومكانه */
+      const PO = SH.ctPreOn || (SH.ctPreOn = { quote: false, purchase: false, contract: true }), pos = SH.ctPrePos || 'terms', anyOn = EQS_K.some(function (x) { return PO[x]; });
+      const docs = e('div', { class: 'shx-dk', role: 'group', 'aria-label': 'يظهر التمهيد في' }, [e('span', {}, 'يظهر في')].concat(EQS_K.map(function (x) { const v = !!PO[x];
+        return e('button', { type: 'button', class: 'shx-dk-b' + (v ? ' is-on' : ''), 'aria-pressed': v ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', onClick: function () { PO[x] = !v; re(); } }, [e('i', { 'aria-hidden': 'true' }, v ? '✓' : ''), EQ_DOC_NAME[x]]); })));
+      const posSeg = e('div', { class: 'shx-seg is-sm', role: 'tablist', 'aria-label': 'مكان التمهيد' }, [['terms', 'فوق البنود'], ['top', 'أول المستند']].map(function (v) { const on = pos === v[0];
+        return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: on ? 'is-on' : '', disabled: ro ? true : null, 'data-live-ok': '', onClick: function () { SH.ctPrePos = v[0]; re(); } }, v[1]); }));
+      out.push(shxCard('file-text', 'التمهيد', 'فقرة تسبق البنود — تختار المستندات التي يظهر فيها ومكانه، في ملف PDF والرابط', e('div', { class: 'shx-pre' + (anyOn ? '' : ' is-off') }, [
+        eqsIn(SH.ctPre || '', 'نص التمهيد', function (v) { SH.ctPre = v; eqsRefresh(); }, { ro: ro, rows: 3, ph: 'إنه في التاريخ المبيّن أعلاه اتفق الطرفان…' }),
+        e('div', { class: 'shx-pre-f' }, [docs, e('div', { class: 'shx-pre-pos' }, [e('span', {}, 'مكانه'), posSeg])])]), [eqsSw(anyOn, 'التمهيد', function () { EQS_K.forEach(function (x) { PO[x] = !anyOn && x === 'contract' ? true : false; }); if (!anyOn) PO.contract = true; re(); }, ro)]));
+    }
     out.push(shxLists(tab, k, paint, ro));
     if (tab === 'foot') out.push(shxCard('identification-card', 'السطر الأخير', 'اسم المنشأة والشعار اللفظي — يُعدَّلان من «الترويسة»', shxRow([SH.org, (SH.slogan || {}).v].filter(Boolean).join(' · ') || '—', null, null,
       [eqsSw(!SH.slogan || SH.slogan.show !== false, 'السطر الأخير في التذييل', function () { SH.slogan = SH.slogan || { v: '' }; SH.slogan.show = SH.slogan.show === false; re(); }, ro)])));

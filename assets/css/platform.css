@@ -11260,6 +11260,9 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-lib-g{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;padding:6px 8px;background:#F4F7FB;border-radius:8px;font-size:12px;color:#3E4B66}
 .shx-lib-g b{color:#0B2552}
 .shx-pre .t2-input{width:100%}
+.shx-pre-f{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px}
+.shx-pre-pos{display:flex;align-items:center;gap:8px}.shx-pre-pos>span{font-size:12.5px;color:#3E4B66;font-weight:700}
+.shx-pre.is-off .t2-input,.shx-pre.is-off .shx-pre-pos{opacity:.5}
 .shx-pv-doc-t{font-weight:800;color:#0B2552;font-size:13px;padding:6px 10px;border-radius:10px;background:#EEF2F7}
 .shx-dl .shx-sg-f{flex:1 1 260px;flex-direction:row;align-items:center;gap:10px;max-width:520px}
 .shx-dl .shx-sg-f>span{flex:0 0 110px;font-size:12.5px;color:#3E4B66}
