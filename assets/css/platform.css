@@ -11315,3 +11315,20 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-cli-r .shx-cli-l{min-height:38px}
 .shx-cli-v{font-size:13px;color:#3E4B66;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:720px){.shx-cli-r{grid-template-columns:1fr}}
+/* v1382: محرّر المستند بتصميم القوالب المشتركة */
+.shx-tabs.eqs-dtabs{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.shx-tab.is-add{border-style:dashed;background:#FBFCFE}
+.eqs-shl2{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 14px;padding:10px 12px;background:#F6F9FC;border:1px solid #E3E8F0;border-radius:12px}
+.eqs-shl2>span{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:700;color:#3E4B66;margin-inline-end:4px}
+.eqs-shl2-b{border:1px solid #D6DEEA;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;color:#0B2552;cursor:pointer;min-height:32px}
+.eqs-shl2-b:hover,.eqs-shl2-b:focus-visible{border-color:#0E7C70;color:#0E7C70}
+.eqs-dsec{padding:14px 16px}
+.eqs-dsec .eqs-sec-h{margin-bottom:12px}
+@media (max-width:760px){.shx-tabs.eqs-dtabs{display:flex}}
+/* v1382: صفحة الرابط — حقول الخطوة في عمودين، والنصوص الطويلة بعرض كامل */
+.eljs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.eljs-grid>.is-wide{grid-column:1/-1}
+.eljs-grid>.eqs-row{margin:0}
+.eljs-note{font-weight:600}
+.shx-tabs.eqs-dtabs{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+@media (max-width:760px){.eljs-grid{grid-template-columns:1fr}}
