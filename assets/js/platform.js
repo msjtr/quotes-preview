@@ -32069,21 +32069,32 @@ function shxFsFields(FS, k, paint, ro) {
   const putAt = function (d, key) { const ui = U.indexOf(key); for (let j = ui + 1; j < U.length; j++) { const p = F[d].indexOf(U[j]); if (p >= 0) { F[d].splice(p, 0, key); return; } } F[d].push(key); };
   const back = function (key) { KS.forEach(function (d) { const p = F[d].indexOf(key); if (p >= 0) F[d].splice(p, 1); }); re(); };
   const add = function (key) { KS.forEach(function (d) { if (!has(d, key)) F[d].push(key); }); re(); };
-  const move = function (a, b) { const t = U.splice(a, 1)[0]; U.splice(b, 0, t); KS.forEach(function (d) { F[d].sort(function (x, y) { return U.indexOf(x) - U.indexOf(y); }); }); re(); };
-  const rows = U.map(function (key, i) { const f = FS.BY[key], ph = FS.ph(key, KS);
+  /* v1395: الحقول في المستند مجمّعة بأقسامها (البيانات الشخصية · التواصل …) كما تظهر في الجدول — الترتيب داخل القسم، والأقسام نفسها تُرتَّب بأسهمها */
+  const GS = []; U.forEach(function (key) { const g = FS.grpOf(key); if (GS.indexOf(g) < 0) GS.push(g); });
+  const inG = function (g) { return U.filter(function (key) { return FS.grpOf(key) === g; }); };
+  const apply = function (order) { U.length = 0; order.forEach(function (key) { U.push(key); }); KS.forEach(function (d) { F[d].sort(function (x, y) { return U.indexOf(x) - U.indexOf(y); }); }); re(); };
+  const flatG = function (gs, g, L2) { const o = []; gs.forEach(function (x) { (x === g && L2 ? L2 : inG(x)).forEach(function (key) { o.push(key); }); }); return o; };
+  const moveIn = function (g) { return function (a, b) { const L2 = inG(g), t = L2.splice(a, 1)[0]; L2.splice(b, 0, t); apply(flatG(GS, g, L2)); }; };
+  const moveG = function (gi, dir) { const j = gi + dir; if (j < 0 || j >= GS.length) return; const gs = GS.slice(), t = gs[gi]; gs[gi] = gs[j]; gs[j] = t; apply(flatG(gs)); };
+  const SL = SH[FS.SUBL] || {}, gName = function (g) { const d = FS.G.filter(function (x) { return x[0] === g; })[0]; return String(SL[g] || '').trim() || (d ? d[1] : ''); };
+  const rowOf = function (g) { return function (key, i, L2) { const f = FS.BY[key], ph = FS.ph(key, KS);
     const inp = e('input', { type: 'text', class: 't2-input shx-cli-l', value: FS.getL(key, KS), placeholder: ph, maxlength: '60', disabled: ro ? true : null, 'aria-label': 'اسم الحقل في المستند: ' + f[1] });
     inp.addEventListener('input', function () { FS.setL(key, KS, inp.value.trim()); eqsRefresh(); });
     const docs = ALL ? e('div', { class: 'shx-dk', role: 'group', 'aria-label': 'يظهر في' }, [e('span', {}, 'يظهر في')].concat(EQS_K.map(function (d) { const on = has(d, key);
       return e('button', { type: 'button', class: 'shx-dk-b' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', title: (on ? 'إخفاء من ' : 'إظهار في ') + EQ_DOC_NAME[d],
         onClick: function () { if (on) F[d].splice(F[d].indexOf(key), 1); else putAt(d, key); re(); } }, [e('i', { 'aria-hidden': 'true' }, on ? '✓' : ''), EQ_DOC_NAME[d]]); }))) : null;
     const cnt = EQS_K.filter(function (d) { return has(d, key); }).length;
-    const kids = [e('div', { class: 'shx-cli-r' }, [inp, e('span', { class: 'shx-cli-v', dir: 'auto' }, FS.val(key) || '—'), e('span', { class: 'shx-src' }, (FS.G.filter(function (g) { return g[0] === f[2]; })[0] || ['', ''])[1])]),
+    const kids = [e('div', { class: 'shx-cli-r' }, [inp, e('span', { class: 'shx-cli-v', dir: 'auto', title: FS.val(key) || '' }, FS.val(key) || '—')]),
       e('div', { class: 'shx-dr-f' }, [docs, ro ? null : shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(key); }, { cls: 'shx-back', aria: 'إرجاع ' + f[1] + ' إلى ' + FS.libT })])];
-    return shxDnRow(FS.id + k, i, U.length, move, kids, ro, ALL && !cnt ? ' is-off' : ''); });
+    return shxDnRow(FS.id + k + ':' + g, i, L2.length, moveIn(g), kids, ro, ALL && !cnt ? ' is-off' : ''); }; };
+  const rows = GS.map(function (g, gi) { const L2 = inG(g);
+    return e('section', { class: 'shx-fg' }, [e('header', { class: 'shx-fg-h' }, [e('b', {}, gName(g)), e('small', {}, L2.length === 1 ? 'حقل واحد' : L2.length === 2 ? 'حقلان' : fmtNum(L2.length) + (L2.length <= 10 ? ' حقول' : ' حقلًا')),
+      ro || GS.length < 2 ? null : e('span', { class: 'shx-fg-mv' }, [shxBtn('arrow-up', 'تقديم القسم', function () { moveG(gi, -1); }, { icOnly: true, dis: !gi, aria: 'تقديم قسم ' + gName(g) }), shxBtn('arrow-down', 'تأخير القسم', function () { moveG(gi, 1); }, { icOnly: true, dis: gi >= GS.length - 1, aria: 'تأخير قسم ' + gName(g) })])]),
+      e('div', { class: 'shx-dl' }, L2.map(function (key, i) { return rowOf(g)(key, i, L2); }))]); });
   const paneDoc = e('section', { class: 'shx-pane is-doc', 'aria-label': FS.libT + ' في ' + nm }, [
     e('header', { class: 'shx-pane-h' }, [e('div', {}, [e('b', {}, 'الحقول في ' + nm), e('small', {}, ' · ' + fmtNum(U.length))])]),
-    U.length > 1 && !ro ? e('p', { class: 'shx-hint2' }, 'رتّبها بالسحب أو الأسهم · غيّر الاسم من خانته · القيم تجريبية') : null,
-    U.length ? e('div', { class: 'shx-dl' }, rows) : e('p', { class: 'shx-empty' }, 'لا حقول في ' + nm + ' — أضف من ' + FS.libT + '.')]);
+    U.length > 1 && !ro ? e('p', { class: 'shx-hint2' }, 'رتّب الحقول داخل قسمها، والأقسام بأسهمها · القيم تجريبية') : null,
+    U.length ? e('div', { class: 'shx-fgs' }, rows) : e('p', { class: 'shx-empty' }, 'لا حقول في ' + nm + ' — أضف من ' + FS.libT + '.')]);
   const q = String(EQS[FS.id + 'q'] || '').trim(), gs = EQS[FS.id + 'g'] || '*';
   const qi = e('input', { class: 't2-input', type: 'search', id: 'shx-lq-' + FS.id, placeholder: 'ابحث في ' + FS.libT, 'aria-label': 'ابحث في ' + FS.libT, value: q, onInput: function (ev) { EQS[FS.id + 'q'] = ev.target.value; paint(); eghRefocus('shx-lq-' + FS.id); } });
   const inAll = function (key) { return KS.every(function (d) { return has(d, key); }); }, posIn = function (key) { return U.indexOf(key); };

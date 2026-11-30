@@ -11441,3 +11441,27 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-subs-l .t2-input{width:100%}
 .shx-subs.is-off .shx-subs-h b{color:#7C879E}
 .dc3.dc3.dc3 .d3-kv tr.is-sec th{background:#E9EFF8!important;color:#0B2552!important;font-weight:900!important;font-size:11px!important;padding:6px 12px!important;border-inline-start:3px solid #C9A227!important;text-align:right}
+
+/* v1395: «الحقول في المستند» مجمّعة بأقسامها — رأس لكل قسم (اسمه وعدده وأسهم ترتيبه)، والنصوص داخل الصف لا تخرج منه في أي عرض */
+.shx-fgs{display:flex;flex-direction:column;gap:12px;padding:10px}
+.shx-fg{border:1px solid #E6EBF3;border-radius:14px;background:#fff;overflow:hidden}
+.shx-fg-h{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#F4F7FC;border-bottom:1px solid #E6EBF3;border-inline-start:3px solid #C9A227}
+.shx-fg-h b{font-size:13px;color:#0B2552;font-weight:900}
+.shx-fg-h small{font-size:11.5px;color:#6B7890}
+.shx-fg-mv{margin-inline-start:auto;display:flex;gap:2px}
+.shx-fg-mv .shx-btn{min-height:28px;min-width:30px;padding:2px 6px;justify-content:center;background:#fff}
+.shx-fg .shx-dl{padding:8px}
+.shx-dr{min-width:0}
+.shx-dr-m{min-width:0;overflow:hidden}
+.shx-dr-m>*{min-width:0;max-width:100%}
+.shx-cli-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%}
+.shx-cli-r .shx-cli-l{width:100%;min-width:0;box-sizing:border-box}
+.shx-cli-v{min-width:0;max-width:100%}
+.shx-dr-f{min-width:0}
+.shx-dr-f .shx-dk{min-width:0;flex:1 1 auto}
+.shx-dr-f .shx-dk-b{white-space:nowrap}
+.shx-hint2{overflow-wrap:anywhere;line-height:1.7}
+.shx-pane-h{flex-wrap:wrap}
+.shx-pane-h>*{min-width:0;overflow-wrap:anywhere}
+@media (max-width:720px){.shx-cli-r{grid-template-columns:minmax(0,1fr)}.shx-cli-v{white-space:normal;overflow-wrap:anywhere}.shx-dr{grid-template-columns:22px minmax(0,1fr) auto;padding:8px 6px;gap:6px}.shx-dr .shx-grip{display:none}.shx-dr-f .shx-back{margin-inline-start:0}}
+@media (max-width:720px){.eqs-bar.shx-bar{position:static;box-shadow:none}.eqs-bar .eqs-bar-a{width:100%}.eqs-bar .eqs-bar-a>*{flex:1 1 auto}}
