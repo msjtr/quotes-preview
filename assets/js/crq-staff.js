@@ -1793,7 +1793,7 @@ if (v && v.free) { var n = 1; while (c.lines.some(function (l) { return l.id ===
 else if (v) { var a = v.calc === 'fixed' ? Number(v.value) || 0 : v.calc === 'pct' && r ? Math.round((Number(r.remain) || 0) * Number(v.value)) / 100 : 0; c.lines.push({ id: v.k, t: v.name, amt: a ? String(a) : '0', vat: v.taxable !== false }); }
 else return;
 upd(true); var ins = R.querySelectorAll('.cr-mgx tr.is-fee'), last = ins[ins.length - 1]; if (last) { var i2 = last.querySelector('input.cr-num'); if (i2) i2.focus(); } } });
-} }); return b; })(), el('small', { class: 'cr-hint', text: 'البنود الجاهزة نفسها في طلبات الأهلية — تُدار من «الإعدادات ← الرسوم والضرائب والعمولات».' })]) : null;
+} }); return b; })(), el('small', { class: 'cr-hint', text: 'البنود الجاهزة لطلبات العقود — تُدار من «الإعدادات ← الرسوم والضرائب والعمولات». وبنود الأهلية منفصلة في «مركز إعدادات الأهلية ← التسعير».' })]) : null;
 var cnt = pl.count != null && pl.count !== '' ? String(pl.count) : String((r && r.plan && r.plan.count) || P.months || 12);
 var st = pl.start || (r && r.plan && r.plan.start) || '';
 /* v953: الدورية بأيقونة والعدد في المربع (بدل القائمة الطويلة)، وتوزيع البنود: على كل الدفعات بالتساوي · على دفعات تختارها · يدويًا */

@@ -310,18 +310,13 @@ function askHist(x) {
       canEd ? el('div', { class: 'eln-acts' }, [el('button', { class: 'eln-btn', onclick: function () { ST.ed[x.id] = { items: cleanItems(h.items), note: h.note || '' }; ST.sub.ask = 'now'; window.scrollTo(0, 0); draw(); } }, ['تعديل وإعادة الإرسال'])]) : null]);
   }))];
 }
-function askWhy() {
+function askWhy() { /* stf_491: أسباب السحب تُدار من «مركز إعدادات الأهلية ← الردود الجاهزة» وحده — هنا للاطلاع */
   var R3 = replies(); if (R3.st !== 'ok') return [card('أسباب السحب', [R3.st === 'err' ? el('p', { class: 'eln-err', text: 'تعذّر القراءة.' }) : wait()])];
-  var all = (R3.v && R3.v.rows) || [], rs = all.filter(function (r) { return r.cat === 'reclaim'; }), sup = !!(R3.v && R3.v.super);
-  var W = ST.why || (ST.why = { t: '', b: '' });
-  var save = function (rows, msg) { act('why', function () { return A().rpc('admin_elig_replies_save', { p_rows: rows }); }, 'حُفظت أسباب السحب', [msg]).then(function () { delete ST.D._; W.t = ''; W.b = ''; }); };
-  var free = function () { for (var n = 61; n < 100; n++) { var k = '8.' + n; if (!all.some(function (r) { return r.k === k; })) return k; } return ''; };
-  return [card('أسباب السحب', [el('p', { class: 'eln-mute', text: 'تظهر في نافذة «سحب الطلب من العميل»، ونصها يصل العميل بعد «السبب:». ' + (sup ? '' : 'التعديل للمشرف العام.') }),
-    el('div', { class: 'eln-rows' }, rs.map(function (r) { return el('div', { class: 'eln-row' }, [el('span', { class: 'eln-dot is-' + (r.active ? 'ok' : 'off'), 'aria-hidden': 'true' }), el('div', { class: 'eln-row-b' }, [el('b', { text: r.title }), el('small', { class: 'eln-mute', text: r.body })]),
-      sup ? el('button', { class: 'eln-btn is-sm', onclick: function () { save([Object.assign({}, r, { active: !r.active })], r.active ? 'أُوقف «' + r.title + '».' : 'فُعّل «' + r.title + '».'); } }, [r.active ? 'إيقاف' : 'تفعيل']) : null]); })),
-    sup ? el('div', { class: 'eln-add' }, [el('b', { text: 'سبب جديد' }), el('div', { class: 'eln-add-g' }, [el('input', { class: 'eln-in', type: 'text', maxlength: '80', placeholder: 'العنوان (يراه الموظف)', value: W.t, oninput: function (e) { W.t = e.target.value; } }),
-      el('input', { class: 'eln-in', type: 'text', maxlength: '300', placeholder: 'النص الذي يصل العميل', value: W.b, oninput: function (e) { W.b = e.target.value; } }),
-      el('button', { class: 'eln-btn', onclick: function () { var k = free(); if (String(W.t).trim().length < 2 || String(W.b).trim().length < 2) { note('تنبيه', ['اكتب العنوان والنص.'], 'bad'); return; } if (!k) { note('تنبيه', ['لا مكان لسبب جديد.'], 'bad'); return; } save([{ k: k, cat: 'reclaim', title: W.t.trim(), body: W.b.trim(), sort: Number(k.split('.')[1]), active: true }], 'أُضيف «' + W.t.trim() + '».'); } }, ['+ إضافة'])])]) : null])];
+  var all = (R3.v && R3.v.rows) || [], rs = all.filter(function (r) { return r.cat === 'reclaim'; });
+  var hub = window.__teraApp && typeof window.__teraApp.eligHub === 'function';
+  return [card('أسباب السحب', [el('p', { class: 'eln-mute', text: 'تظهر في نافذة «سحب الطلب من العميل»، ونصها يصل العميل بعد «السبب:». إضافتها وتعديلها وإيقافها من «مركز إعدادات الأهلية ← الردود الجاهزة».' }),
+    el('div', { class: 'eln-rows' }, rs.map(function (r) { return el('div', { class: 'eln-row' }, [el('span', { class: 'eln-dot is-' + (r.active ? 'ok' : 'off'), 'aria-hidden': 'true' }), el('div', { class: 'eln-row-b' }, [el('b', { text: r.title }), el('small', { class: 'eln-mute', text: r.body })])]); })),
+    hub ? el('div', { class: 'eln-acts' }, [el('button', { class: 'eln-btn', onclick: function () { window.__teraApp.eligHub('replies'); } }, ['إدارتها من مركز إعدادات الأهلية'])]) : null])];
 }
 
 /* ── 7) الروابط والموافقات: مسار الرحلة ── */
