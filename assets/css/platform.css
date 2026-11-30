@@ -11430,3 +11430,14 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-pane.is-lib .shx-lib-in{flex:0 0 auto;width:auto;margin:0 12px 12px}
 @media (min-width:981px){.shx-pane.is-lib .shx-lib-l{flex:1 1 auto;min-height:140px;max-height:none}}
 .shx-pane.is-lib .shx-lib-q{grid-template-columns:minmax(0,1fr)}
+
+/* v1394: العناوين الفرعية داخل جدول «بيانات العميل» و«بيانات الطلب» — بهوية المستند نفسها */
+.dc3.dc3 .d3-kv tr.is-sec th{background:#eaf0f8;color:#0f1d36;font-weight:900;font-size:11px;padding:6px 14px;text-align:right;border-inline-start:3px solid #C9A227}
+.shx-subs{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px dashed #E3E8F0}
+.shx-subs-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shx-subs-h b{font-size:13px;color:#0B2552}
+.shx-subs-h small{font-size:11.5px;color:#6B7890}
+.shx-subs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.shx-subs-l .t2-input{width:100%}
+.shx-subs.is-off .shx-subs-h b{color:#7C879E}
+.dc3.dc3.dc3 .d3-kv tr.is-sec th{background:#E9EFF8!important;color:#0B2552!important;font-weight:900!important;font-size:11px!important;padding:6px 12px!important;border-inline-start:3px solid #C9A227!important;text-align:right}

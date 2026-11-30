@@ -12590,8 +12590,10 @@ function d3ApprWide0(seed, stk, sh) {
 /* جدول بأربعة أعمدة: كل معلومة مقابل قيمتها، والخلية الناقصة مظلّلة */
 function d3KV(pairs, tots) {
   const P = pairs.filter(Boolean), rows = [];
-  for (let i = 0; i < P.length; i += 2) { const a = P[i], b = P[i + 1];
-    rows.push(e('tr', {}, [e('th', {}, a[0]), e('td', { dir: a[2] ? 'ltr' : null, class: a[3] || null, colspan: b ? null : '3' }, a[1])].concat(b ? [e('th', {}, b[0]), e('td', { dir: b[2] ? 'ltr' : null, class: b[3] || null }, b[1])] : []))); } /* v869: بلا خلية فارغة عند الإخفاء */
+  for (let i = 0; i < P.length;) { const a = P[i];
+    if (a.sec != null) { rows.push(e('tr', { class: 'is-sec' }, [e('th', { colspan: '4' }, String(a.sec))])); i++; continue; } /* v1394: عنوان فرعي داخل الجدول */
+    const b = P[i + 1] && P[i + 1].sec == null ? P[i + 1] : null;
+    rows.push(e('tr', {}, [e('th', {}, a[0]), e('td', { dir: a[2] ? 'ltr' : null, class: a[3] || null, colspan: b ? null : '3' }, a[1])].concat(b ? [e('th', {}, b[0]), e('td', { dir: b[2] ? 'ltr' : null, class: b[3] || null }, b[1])] : []))); i += b ? 2 : 1; } /* v869: بلا خلية فارغة عند الإخفاء */
   (tots || []).filter(Boolean).forEach(function (t) { rows.push(e('tr', { class: 'is-tot' + (t[2] ? ' is-' + t[2] : '') }, [e('th', { colspan: '3' }, t[0]), e('td', {}, t[1])])); });
   return e('table', { class: 'd3-kv' }, [e('colgroup', {}, [e('col', { class: 'k' }), e('col', { class: 'v' }), e('col', { class: 'k' }), e('col', { class: 'v' })]), e('tbody', {}, rows)]);
 }
@@ -18488,6 +18490,16 @@ const EQ_RQ_DEF = { quote: ['req', 'prod', 'val', 'alt', 'agent', 'n', 'amt', 'f
 const EQ_RQ_BY = {}; EQ_RQ_F.forEach(function (f) { EQ_RQ_BY[f[0]] = f; });
 const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي · 0500000000', recv: 'الاستلام من الوكيل', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027' };
 function eqRqDef(k, kind) { const f = EQ_RQ_BY[k]; return (EQ_RQ_TL[k] && EQ_RQ_TL[k][kind]) || (f ? f[1] : k); }
+/* v1394: العناوين الفرعية داخل جدول «بيانات العميل» و«بيانات الطلب» — تُجمع الحقول حسب مجموعتها (بترتيب أول ظهور) وعنوان لكل مجموعة؛
+   لا عناوين إن كانت كل الحقول من مجموعة واحدة، أو أُطفئت (SH.cliSub/rqSub = false)، والأسماء من SH.cliSubL/rqSubL */
+function eqSubRows(R, G, on, L) {
+  const flat = function () { return R.map(function (x) { return x.row; }); };
+  if (!on) return flat();
+  const gs = []; R.forEach(function (x) { if (gs.indexOf(x.g) < 0) gs.push(x.g); });
+  if (gs.length < 2) return flat();
+  const out = []; gs.forEach(function (g) { const d = G.filter(function (z) { return z[0] === g; })[0]; out.push({ sec: String((L || {})[g] || '').trim() || (d ? d[1] : '') }); R.forEach(function (x) { if (x.g === g) out.push(x.row); }); });
+  return out;
+}
 function eqRqOf(SH, kind) { const S = (SH && SH.rqS && SH.rqS[kind]) || {}, L = ((SH && SH.rqL) || {})[kind] || {}, K = (((SH && SH.rqF) || {})[kind] || []).filter(function (k) { return EQ_RQ_BY[k]; });
   return { on: S.on !== false, t: String(S.t || '').trim() || 'بيانات الطلب', keys: K, lab: function (k) { return String(L[k] || '').trim() || eqRqDef(k, kind); } }; }
 /* قيم بيانات الطلب للمستند — ما أخفاه الموظف في العرض نفسه (show) لا يظهر */
@@ -18605,12 +18617,12 @@ function dcEqDoc(kind, Q, draft, X) {
   const CLI = SH.cliOwn ? eqCliOf(SH, kind) : null;
   if (CLI) { if (kind === 'contract') data[0] = null;
     const CX = { cli: X.cli || Q.cli || eqCliGet(X.uid || Q.user_id, X.rp) || {}, name: Q.customer_name || '', req: Q.req_no || X.req || '' };
-    const rows = CLI.on ? CLI.keys.map(function (k) { const v = eqCliVal(k, CX); return v ? [CLI.lab(k), v, eqCliLtr(k)] : null; }).filter(Boolean).concat(kind !== 'contract' ? adds : []) : [];
+    const rows = CLI.on ? eqSubRows(CLI.keys.map(function (k) { const v = eqCliVal(k, CX); return v ? { g: EQ_CLI_BY[k][2], row: [CLI.lab(k), v, eqCliLtr(k)] } : null; }).filter(Boolean), EQ_CLI_G, SH.cliSub !== false, SH.cliSubL).concat(kind !== 'contract' ? adds : []) : [];
     if (rows.length) B.push(d3Card(CLI.t, 'user', [d3KV(rows)], 'is-cli')); }
   /* v1388: بيانات الطلب من «القوالب المشتركة» — بطاقة بعد بيانات العميل؛ تحلّ محل «المنتج» و«بيانات العقد» وملخص خطة الدفع */
   const RQ = SH.rqOwn ? eqRqOf(SH, kind) : null;
   if (RQ) { const V = eqRqVals(kind, Q, X, sh);
-    const rows = RQ.on ? RQ.keys.map(function (k) { const v = V[k]; return v ? [RQ.lab(k), v, EQ_RQ_BY[k][3] === 'ltr'] : null; }).filter(Boolean).concat(kind === 'contract' || !CLI ? adds : []) : [];
+    const rows = RQ.on ? eqSubRows(RQ.keys.map(function (k) { const v = V[k]; return v ? { g: EQ_RQ_BY[k][2], row: [RQ.lab(k), v, EQ_RQ_BY[k][3] === 'ltr'] } : null; }).filter(Boolean), EQ_RQ_G, SH.rqSub !== false, SH.rqSubL).concat(kind === 'contract' || !CLI ? adds : []) : [];
     if (rows.length) B.push(d3Card(RQ.t, 'box', [d3KV(rows)], 'is-rq')); }
   const dk = (CLI && kind !== 'contract') || RQ ? [] : data.filter(Boolean).concat(adds);
   if (on(pre + '_c_data') && dk.length) B.push(d3Card(lb(pre + '_c_data', kind === 'contract' ? 'بيانات العقد' : kind === 'quote' ? 'بيانات العرض والعميل' : 'بيانات العميل'), 'user', [d3KV(dk)]));
@@ -31234,7 +31246,7 @@ function eqsShGet() {
 function eqsShFmt(SH) { /* بصيغة eqShared() التي يقرؤها dcEqDoc */
   const L = (SH.foot || []).map(function (x) { return { v: x.v, show: x.show !== false, sh: 1 }; });
   if (SH.slogan && String(SH.slogan.v || '').trim()) L.push({ v: SH.slogan.v, show: SH.slogan.show !== false, fr: 'slogan', sh: 1 });
-  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms', preOwn: !!SH.preOwn, preL: (SH.L && SH.L.pre) || null, preS: SH.preS || null, cliOwn: !!SH.cliOwn, cliF: SH.cliF || null, cliS: SH.cliS || null, cliL: SH.cliL || null, rqOwn: !!SH.rqOwn, rqF: SH.rqF || null, rqS: SH.rqS || null, rqL: SH.rqL || null }; /* v1372: العقد يقرأ بنوده من الشروط */
+  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms', preOwn: !!SH.preOwn, preL: (SH.L && SH.L.pre) || null, preS: SH.preS || null, cliOwn: !!SH.cliOwn, cliF: SH.cliF || null, cliS: SH.cliS || null, cliL: SH.cliL || null, rqOwn: !!SH.rqOwn, rqF: SH.rqF || null, rqS: SH.rqS || null, rqL: SH.rqL || null, cliSub: SH.cliSub !== false, cliSubL: SH.cliSubL || null, rqSub: SH.rqSub !== false, rqSubL: SH.rqSubL || null }; /* v1372: العقد يقرأ بنوده من الشروط */
 }
 /* v1343: «الترويسة الموحّدة» — قالب واحد للمستندات الثلاثة في ملف PDF وفي صفحة الرابط: الشعار (صورته وحجمه وإظهاره) · اسم المنشأة · الشعار اللفظي · أسطر إضافية ·
  * العنوان والعنوان بالإنجليزية والجهة المُصدِرة لكل مستند · الشارة — كله في ES.eq.shared.hdr ويُدار من «القوالب المشتركة ← الترويسة» وحدها. */
@@ -32015,13 +32027,13 @@ function eqsSecBarAll(suf, paint, ro) {
 /* v1388: وصف مجموعتَي الحقول — «بيانات العميل» (اسم الحقل واحد للمستندات) و«بيانات الطلب» (اسم الحقل لكل مستند) */
 function eqsFS(id) {
   const SH = EQS.SH;
-  if (id === 'rq') return { id: 'rq', S: 'rqS', F: 'rqF', def: 'بيانات الطلب', lib: 'sec_c_rq', names: EQS_SEC_NM._c_rq, BY: EQ_RQ_BY, LIST: EQ_RQ_F, G: EQ_RQ_G, libT: 'حقول الطلب',
+  if (id === 'rq') return { id: 'rq', S: 'rqS', F: 'rqF', SUB: 'rqSub', SUBL: 'rqSubL', grpOf: function (key) { return EQ_RQ_BY[key][2]; }, def: 'بيانات الطلب', lib: 'sec_c_rq', names: EQS_SEC_NM._c_rq, BY: EQ_RQ_BY, LIST: EQ_RQ_F, G: EQ_RQ_G, libT: 'حقول الطلب',
     val: function (key) { return EQ_RQ_SAMPLE[key] || ''; },
     ph: function (key, KS) { const d0 = eqRqDef(key, KS[0]); return KS.every(function (d) { return eqRqDef(key, d) === d0; }) ? d0 : 'الاسم الأصلي لكل مستند'; },
     getL: function (key, KS) { const L = SH.rqL || {}, v0 = String((L[KS[0]] || {})[key] || ''); return KS.every(function (d) { return String((L[d] || {})[key] || '') === v0; }) ? v0 : ''; },
     setL: function (key, KS, v) { SH.rqL = SH.rqL || {}; KS.forEach(function (d) { const L = SH.rqL[d] || (SH.rqL[d] = {}); if (v && v !== eqRqDef(key, d)) L[key] = v; else delete L[key]; }); } };
   const C = { cli: EQ_CLI_SAMPLE, name: 'عميل تجريبي' };
-  return { id: 'cli', S: 'cliS', F: 'cliF', def: 'بيانات العميل', lib: 'sec_c_cli', names: EQS_SEC_NM._c_cli, BY: EQ_CLI_BY, LIST: EQ_CLI_F.filter(function (f) { return f[2] !== 'r'; }), G: EQ_CLI_G, libT: 'حقول ملف العميل',
+  return { id: 'cli', S: 'cliS', F: 'cliF', SUB: 'cliSub', SUBL: 'cliSubL', grpOf: function (key) { return EQ_CLI_BY[key][2]; }, def: 'بيانات العميل', lib: 'sec_c_cli', names: EQS_SEC_NM._c_cli, BY: EQ_CLI_BY, LIST: EQ_CLI_F.filter(function (f) { return f[2] !== 'r'; }), G: EQ_CLI_G, libT: 'حقول ملف العميل',
     val: function (key) { return eqCliVal(key, C); }, ph: function (key) { return EQ_CLI_BY[key][1]; },
     getL: function (key) { return String(SH.cliL[key] || ''); }, setL: function (key, KS, v) { const f = EQ_CLI_BY[key]; if (v && v !== f[1]) SH.cliL[key] = v; else delete SH.cliL[key]; } };
 }
@@ -32039,8 +32051,13 @@ function eqsFsBar(FS, paint, ro) {
   const show = ALL ? e('div', { class: 'shx-dk', role: 'group', 'aria-label': 'يظهر قسم ' + FS.def + ' في' }, [e('span', {}, 'يظهر في')].concat(EQS_K.map(function (k) { const v = S(k).on !== false;
       return e('button', { type: 'button', class: 'shx-dk-b' + (v ? ' is-on' : ''), 'aria-pressed': v ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', onClick: function () { S(k).on = !v; re(); } }, [e('i', { 'aria-hidden': 'true' }, v ? '✓' : ''), EQ_DOC_NAME[k]]); })))
     : e('div', { class: 'shx-secbar-sw' }, [eqsSw(S(k0).on !== false, FS.def + ' في ' + EQ_DOC_NAME[k0], function () { S(k0).on = S(k0).on === false; re(); }, ro), e('small', {}, S(k0).on !== false ? 'ظاهر في ' + EQ_DOC_NAME[k0] : 'مخفي من ' + EQ_DOC_NAME[k0])]);
+  /* v1394: العناوين الفرعية داخل الجدول — إظهارها وأسماؤها (للمجموعات المختارة حقولها) */
+  const subOn = SH[FS.SUB] !== false, SL = SH[FS.SUBL] || {}, used = []; KS.forEach(function (d) { (SH[FS.F][d] || []).forEach(function (key) { const g = FS.BY[key] && FS.grpOf(key); if (g && used.indexOf(g) < 0) used.push(g); }); });
+  const subs = e('div', { class: 'shx-subs' + (subOn ? '' : ' is-off') }, [e('div', { class: 'shx-subs-h' }, [eqsSw(subOn, 'العناوين الفرعية داخل الجدول', function () { SH[FS.SUB] = !subOn; re(); }, ro), e('b', {}, 'العناوين الفرعية داخل الجدول'), e('small', {}, used.length > 1 ? 'تظهر عند وجود أكثر من مجموعة' : 'تظهر عندما تختار حقولًا من أكثر من مجموعة')]),
+    subOn && used.length ? e('div', { class: 'shx-subs-l' }, FS.G.filter(function (g) { return used.indexOf(g[0]) >= 0; }).map(function (g) { const inp = e('input', { type: 'text', class: 't2-input', value: String(SL[g[0]] || ''), placeholder: g[1], maxlength: '40', disabled: ro ? true : null, 'aria-label': 'اسم العنوان الفرعي: ' + g[1] });
+      inp.addEventListener('input', function () { const L = SH[FS.SUBL] || (SH[FS.SUBL] = {}), v = inp.value.trim(); if (v && v !== g[1]) L[g[0]] = v; else delete L[g[0]]; eqsRefresh(); }); return inp; })) : null]);
   return e('section', { class: 'shx-secbar' + (!ALL && S(k0).on === false ? ' is-off' : '') }, [e('div', { class: 'shx-secbar-t' }, [e('b', {}, FS.def), e('small', {}, ALL ? 'كل المستندات' : 'في ' + EQ_DOC_NAME[k0])]),
-    e('div', { class: 'shx-fld' }, [e('span', {}, 'العنوان'), menu]), show]);
+    e('div', { class: 'shx-fld' }, [e('span', {}, 'العنوان'), menu]), show, subs]);
 }
 /* v1381: حقول العميل — يسارًا ما في المستند بترتيبه (الاسم قابل للتغيير، والأسهم للترتيب، و«إرجاع للقائمة»)، ويمينًا كل حقول ملف العميل بمجموعاتها */
 function shxCliFields(k, paint, ro) { return shxFsFields(eqsFS('cli'), k, paint, ro); }
