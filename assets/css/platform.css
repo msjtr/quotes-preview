@@ -11416,3 +11416,17 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-empty.is-done{color:#0E7C70;font-weight:800;background:#E6F5F4;border-radius:12px;padding:12px;text-align:center}
 .shx-chip.is-full{opacity:.6}
 .shx-chip.is-full small{color:#0E7C70;font-weight:900}
+
+/* v1393: انضباط لوحة القوائم — لا تداخل: القائمة تملأ ما بقي من اللوحة وتمرَّر داخلها، وزر «المضاف» ثابت أسفلها بمسافة آمنة، والشرائح تلتفّ بدل أن تُقصّ */
+.shx-pane.is-lib{overflow:hidden}
+.shx-pane.is-lib .shx-chips{flex-wrap:wrap;overflow:visible;padding:12px 12px 6px;gap:6px 6px}
+.shx-pane.is-lib .shx-lib-q{padding:6px 12px 10px}
+.shx-pane.is-lib .shx-lib-l{padding:4px 12px 12px;gap:8px;overscroll-behavior:contain}
+.shx-pane.is-lib .shx-lib-i{padding:12px;gap:12px;align-items:center}
+.shx-pane.is-lib .shx-lib-a{flex:0 0 auto}
+.shx-pane.is-lib .shx-lib-m{min-width:0}
+.shx-pane.is-lib .shx-lib-m p{margin:4px 0 0;overflow-wrap:anywhere}
+.shx-pane.is-lib .shx-lib-g{position:sticky;top:0;z-index:1;margin:6px 0 2px}
+.shx-pane.is-lib .shx-lib-in{flex:0 0 auto;width:auto;margin:0 12px 12px}
+@media (min-width:981px){.shx-pane.is-lib .shx-lib-l{flex:1 1 auto;min-height:140px;max-height:none}}
+.shx-pane.is-lib .shx-lib-q{grid-template-columns:minmax(0,1fr)}
