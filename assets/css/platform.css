@@ -11543,3 +11543,12 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-subs-lay{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:8px}
 .shx-subs-lay b{font-size:13px;color:#0B2552;font-weight:900}
 .shx-lay button{min-height:32px}
+/* v1403: «الجدول المالي» و«خطة الدفع» في القوالب المشتركة — بطاقة لكل مستند */
+.shx-fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.shx-fin-c.is-off .shx-card-b{opacity:.6}
+.shx-fin-l{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.shx-fin-r{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid #E6EBF3;border-radius:12px;background:#F9FAFC}
+.shx-fin-r b{font-size:13px;color:#0B2552;font-weight:800}
+.shx-fin-r .t2-input{grid-column:1/-1;width:100%;box-sizing:border-box}
+.shx-fin-r.is-off{background:#fff}.shx-fin-r.is-off b{color:#7C879E}
+.shx-fin .shx-fld .t2-input{width:100%;box-sizing:border-box}

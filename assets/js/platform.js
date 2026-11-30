@@ -18486,21 +18486,28 @@ const EQ_CLI_BY = {}; EQ_CLI_F.forEach(function (f) { EQ_CLI_BY[f[0]] = f; });
 const EQ_RQ_G = [['r', 'الطلب'], ['p', 'المنتج'], ['d', 'الاستلام'], ['s', 'ملخص السداد'], ['g', 'الضمانات'], ['x', 'بنود إضافية']]; /* v1399: المنتج والاستلام قسمان */ /* v1398: «بنود إضافية» للبنود التي يضيفها المشرف */
 const EQ_RQ_F = [['req', 'رقم الطلب', 'r', 'ltr'], ['req_at', 'تاريخ الطلب', 'r', 'ltr'], ['svc', 'نوع الخدمة', 'r'],
   ['prod', 'اسم المنتج', 'p'], ['qty', 'الكمية', 'p'], ['unit', 'سعر الوحدة', 'p'], ['val', 'قيمة المنتج', 'p'], ['alt', 'المنتج البديل عند عدم التوفر', 'p'], ['agent', 'الوكيل', 'p'], ['agent_ph', 'جوال الوكيل', 'p', 'ltr'],
-  ['recv', 'طريقة الاستلام', 'd'], ['recv_place', 'مكان الاستلام', 'd'], ['recv_time', 'موعد الاستلام', 'd'], ['recv_d', 'تفاصيل الاستلام', 'd'], ['recv_note', 'ملاحظة الفريق على الاستلام', 'd'], /* v1401: بنود الاستلام من طريقة الاستلام نفسها (الطريقة — المكان — الموعد) */
+  ['recv', 'طريقة الاستلام', 'd'], ['recv_addr', 'عنوان الشحن', 'd'], ['recv_place', 'مكان الاستلام', 'd'], ['recv_agent', 'وكيل الاستلام', 'd'], ['recv_agent_ph', 'جوال وكيل الاستلام', 'd', 'ltr'], ['recv_to', 'التسليم إلى', 'd'], ['recv_time', 'موعد الاستلام', 'd'], ['recv_d', 'تفاصيل الاستلام', 'd'], ['recv_note', 'ملاحظة الفريق على الاستلام', 'd'], /* v1404: بنود كل طريقة (الشحن: العنوان · المقر: المكان والموعد · التوكيل: الوكيل وجواله · الإلكتروني: التسليم إلى) */ /* v1401: بنود الاستلام من طريقة الاستلام نفسها (الطريقة — المكان — الموعد) */
   ['total', 'الإجمالي شامل الضريبة', 's'], ['n', 'عدد الدفعات', 's'], ['amt', 'قيمة الدفعة', 's'], ['first', 'أول دفعة', 's', 'ltr'], ['last', 'آخر دفعة', 's', 'ltr'], ['dur', 'مدة السداد', 's'], ['freq', 'دورية السداد', 's'],
   ['guar', 'الضمانات المطلوبة', 'g']]; /* v1396: الضمانات · v1398/v1399: كل معلومة بند مستقل، وما يكرر جدول البنود والضريبة أو خطة الدفع أو الترويسة خرج */ /* v1396: من قرار الأهلية */
 const EQ_RQ_TL = { total: { purchase: 'إجمالي الفاتورة شامل الضريبة', contract: 'قيمة العقد' } }; /* الاسم الأصلي يختلف بين المستندات */
 const EQ_RQ_DEF = { quote: ['req', 'prod', 'val', 'alt', 'agent', 'n', 'amt', 'first', 'last'], purchase: ['req', 'prod', 'recv'], contract: ['prod', 'qty', 'unit', 'total', 'n', 'first', 'last'] };
 const EQ_RQ_BY = {}; EQ_RQ_F.forEach(function (f) { EQ_RQ_BY[f[0]] = f; });
-const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي', agent_ph: '0500000000', recv_place: 'مقر منصة تيرا', recv_time: 'يُحدَّد موعد الاستلام برسالة بعد توقيع العقد', recv_d: 'يُنسَّق مع فريق تيرا بعد توقيع العقد', recv_note: 'نص ملاحظة الفريق', recv: 'استلام من مقر المنصة', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027', guar: 'سند لأمر إلكتروني', req_at: '26/11/2026', svc: 'شراء منتج بالتقسيط', dur: '12 شهرًا', freq: 'شهري' };
+const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي', agent_ph: '0500000000', recv_addr: 'منطقة حائل · حائل · العنوان الوطني HAIL1234', recv_agent: 'وكيل تجريبي', recv_agent_ph: '0511111111', recv_to: 'جوالك أو بريدك المسجّل', recv_place: 'مقر منصة تيرا', recv_time: 'يُحدَّد موعد الاستلام برسالة بعد توقيع العقد', recv_d: 'يُنسَّق مع فريق تيرا بعد توقيع العقد', recv_note: 'نص ملاحظة الفريق', recv: 'استلام من مقر المنصة', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027', guar: 'سند لأمر إلكتروني', req_at: '26/11/2026', svc: 'شراء منتج بالتقسيط', dur: '12 شهرًا', freq: 'شهري' };
 /* v1398: بنود يضيفها المشرف لبيانات الطلب (SH.rqX: [{ id, t, v, g }]) — مفتاحها x_<id>، وقيمتها نص ثابت يظهر كما كُتب */
 function eqRqXL(SH) { return (SH && Array.isArray(SH.rqX) ? SH.rqX : []).filter(function (x) { return x && x.id && String(x.t || '').trim(); }); }
 function eqRqBy(k, SH) { if (EQ_RQ_BY[k]) return EQ_RQ_BY[k]; if (!/^x_/.test(String(k))) return null; const x = eqRqXL(SH).filter(function (z) { return 'x_' + z.id === k; })[0];
   return x ? [k, String(x.t).trim(), EQ_RQ_G.some(function (g) { return g[0] === x.g; }) ? x.g : 'x', '', String(x.v || '').trim()] : null; }
 function eqRqDef(k, kind, SH) { const f = eqRqBy(k, SH || (typeof EQS !== 'undefined' ? EQS.SH : null)); return (EQ_RQ_TL[k] && EQ_RQ_TL[k][kind]) || (f ? f[1] : k); }
 /* v1401: بنود الاستلام من نص طريقة الاستلام «الطريقة — المكان — الموعد» (elig_recv_text) — والشحن مكانه العنوان الوطني للعميل */
-function eqRecvParts(full, addr) { const P = String(full || '').split(' — ').map(function (t) { return t.trim(); }).filter(Boolean), o = { recv: P[0] || '', recv_place: '', recv_time: '', recv_d: '' }, rest = [];
-  P.slice(1).forEach(function (t) { if (!o.recv_time && /موعد/.test(t)) o.recv_time = t; else if (!o.recv_place && /^(مقر|فرع|إلى العنوان)/.test(t)) o.recv_place = /^إلى العنوان/.test(t) ? (addr || t) : t; else rest.push(t); });
+function eqRecvParts(full, addr) { const P = String(full || '').split(' — ').map(function (t) { return t.trim(); }).filter(Boolean), ship = /^شحن/.test(P[0] || ''), rest = [];
+  const o = { recv: P[0] || '', recv_addr: '', recv_place: '', recv_agent: '', recv_agent_ph: '', recv_to: '', recv_time: '', recv_d: '' };
+  P.slice(1).forEach(function (t) {
+    if (!o.recv_time && /موعد/.test(t)) o.recv_time = t;
+    else if (/الوكيل\s*:/.test(t)) { const m = t.replace(/^.*?الوكيل\s*:\s*/, '').split(' · '); o.recv_agent = String(m[0] || '').trim(); o.recv_agent_ph = String(m[1] || '').trim(); }
+    else if (!o.recv_place && /^(مقر|فرع)/.test(t)) o.recv_place = t;
+    else if (ship && !o.recv_addr) o.recv_addr = /^إلى العنوان/.test(t) ? (addr || t) : t;
+    else if (!o.recv_to && /(يُرسَل|يرسل) إلى/.test(t)) o.recv_to = t.replace(/^.*?(يُرسَل|يرسل) إلى\s*/, '').replace(/\s*بعد توقيع العقد.*$/, '');
+    else rest.push(t); });
   o.recv_d = rest.join(' · '); return o; }
 /* v1398: مدة السداد ودوريته من مواعيد الخطة */
 function eqPlanDur(P) { if (!P || !P.length) return ''; const a = String(P[0].due || '').slice(0, 10), b = String(P[P.length - 1].due || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || !/^\d{4}-\d{2}-\d{2}$/.test(b)) return '';
@@ -18627,9 +18634,18 @@ const m = /^(.*?)\s*(?:—\s*الكمية\s+([\d,٬]+)\s*×\s*([\d.,٬]+)\s*ر\.
 if (!m) return { n: String(t || ''), q: 0, u: 0 };
 return { n: m[1].trim(), q: Number(String(m[2] || m[4]).replace(/[,٬]/g, '')) || 0, u: Number(String(m[3] || m[5]).replace(/[,٬]/g, '')) || 0 };
 }
+/* v1403: «الجدول المالي» و«خطة الدفع» من القوالب المشتركة (SH.finS · SH.planS) — عنوان كل مستند وإظهاره وسطرا الضريبة والإجمالي وجدول الدفعات؛ تحلّ محلّ إعداد كل مستند */
+const EQ_FIN_DEF = { quote: ['البنود والرسوم', 'الإجمالي شامل الضريبة', 'خطة الدفع'], purchase: ['المنتج والضريبة', 'إجمالي الفاتورة شامل الضريبة', 'خطة الدفع'], contract: ['مكوّنات قيمة العقد', 'قيمة العقد شامل الضريبة', 'جدول الدفعات'] };
+function eqFinApply(D, kind, SH) {
+  if (!SH || !D) return; const pre = kind === 'quote' ? 'q' : kind === 'purchase' ? 'p' : 'c'; D.hide = D.hide || []; D.labels = D.labels || {};
+  const set = function (key, on, t) { const i = D.hide.indexOf(key); if (on && i >= 0) D.hide.splice(i, 1); if (!on && i < 0) D.hide.push(key); t = String(t || '').trim(); if (t) D.labels[key] = t; else delete D.labels[key]; };
+  const F = SH.finOwn && SH.finS && SH.finS[kind]; if (F) { set(pre + '_c_items', F.on !== false, F.t); set(pre + '_t_vat', F.vat !== false, F.vatT); set(pre + '_t_total', F.tot !== false, F.totT); }
+  const PL = SH.planOwn && SH.planS && SH.planS[kind]; if (PL) { set(pre + '_c_plan', PL.on !== false, PL.t); set(pre + '_s_tbl', PL.tbl !== false, ''); }
+}
 function dcEqDoc(kind, Q, draft, X) {
   X = X || {};
   const c = Q.calc || {}, sh = kind === 'contract' || (c.doc && c.doc[kind] && c.doc[kind].labels && c.doc[kind].labels.zz_shm) ? {} : (c.show || {}), TT = (draft || X.tpl || kind !== 'quote') ? Object.assign(eqTpl(kind), X.tpl || {}) : null, SH = X.shared || eqShared(), cd0 = c.doc && c.doc[kind], D = stlDocNorm(JSON.parse(JSON.stringify(cd0 && (cd0.hide || cd0.labels || cd0.texts || cd0.adds) ? cd0 : (TT ? TT.doc : eqTplDoc(kind))))); /* v1219: مستند فيه إعداد الصفحة وحده (page) لا يُسقط نصوص القالب — نفس قاعدة الرابط (elj.js dcfg) */
+  eqFinApply(D, kind, SH); /* v1403 */
   const pre = kind === 'quote' ? 'q' : kind === 'purchase' ? 'p' : 'c', name = EQ_DOC_NAME[kind] || 'المستند';
   const on = function (k) { return D.hide.indexOf(k) < 0; }, lb = function (k, def) { return D.labels[k] || def; };
   const row = function (k, t, v, ltr) { return v !== null && v !== undefined && v !== '' && on(k) ? [lb(k, t), v, ltr] : null; };
@@ -18653,8 +18669,8 @@ function dcEqDoc(kind, Q, draft, X) {
   const RQ = SH.rqOwn ? eqRqOf(SH, kind) : null;
   if (RQ) { const V = eqRqVals(kind, Q, X, sh);
     /* v1401: بنود الاستلام — من طريقة الاستلام المعتمدة (أو العيّنة في المعاينة) */
-    if (Q.__smp) ['recv', 'recv_place', 'recv_time', 'recv_d', 'recv_note'].forEach(function (k) { V[k] = V[k] || EQ_RQ_SAMPLE[k]; });
-    else if (X.rcv && X.rcv.v) { const RP = eqRecvParts(X.rcv.v, /^شحن/.test(X.rcv.v) ? eqCliVal('addr', { cli: X.cli || Q.cli || eqCliGet(X.uid || Q.user_id, X.rp) || {} }) : ''); V.recv = V.recv || RP.recv; V.recv_place = RP.recv_place; V.recv_time = RP.recv_time; V.recv_d = RP.recv_d; V.recv_note = X.rcv.note || ''; }
+    if (Q.__smp) ['recv', 'recv_place', 'recv_time', 'recv_d', 'recv_note', 'recv_addr', 'recv_agent', 'recv_agent_ph', 'recv_to'].forEach(function (k) { V[k] = V[k] || EQ_RQ_SAMPLE[k]; });
+    else if (X.rcv && X.rcv.v) { const RP = eqRecvParts(X.rcv.v, /^شحن/.test(X.rcv.v) ? eqCliVal('addr', { cli: X.cli || Q.cli || eqCliGet(X.uid || Q.user_id, X.rp) || {} }) : ''); V.recv = V.recv || RP.recv; Object.keys(RP).forEach(function (k) { if (k !== 'recv') V[k] = RP[k]; }); V.recv_note = X.rcv.note || ''; }
     const R0 = RQ.on ? RQ.keys.map(function (k) { const f = eqRqBy(k, SH), v = /^x_/.test(k) ? f[4] : V[k]; return v ? { g: f[2], row: [RQ.lab(k), v, f[3] === 'ltr'] } : null; }).filter(Boolean) : []; /* القيمة الفارغة لا تظهر */
     if (RQ.on && SH.rqSplit) eqSplitCards(B, R0, EQ_RQ_G, SH.rqSubL, RQ.t, 'box', 'is-rq', kind === 'contract' || !CLI ? adds : []);
     else { const rows = RQ.on ? eqSubRows(R0, EQ_RQ_G, SH.rqSub !== false, SH.rqSubL).concat(kind === 'contract' || !CLI ? adds : []) : [];
@@ -31391,7 +31407,7 @@ function eqsShGet() {
 function eqsShFmt(SH) { /* بصيغة eqShared() التي يقرؤها dcEqDoc */
   const L = (SH.foot || []).map(function (x) { return { v: x.v, show: x.show !== false, sh: 1 }; });
   if (SH.slogan && String(SH.slogan.v || '').trim()) L.push({ v: SH.slogan.v, show: SH.slogan.show !== false, fr: 'slogan', sh: 1 });
-  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms', preOwn: !!SH.preOwn, preL: (SH.L && SH.L.pre) || null, preS: SH.preS || null, cliOwn: !!SH.cliOwn, cliF: SH.cliF || null, cliS: SH.cliS || null, cliL: SH.cliL || null, rqOwn: !!SH.rqOwn, rqF: SH.rqF || null, rqS: SH.rqS || null, rqL: SH.rqL || null, cliSub: SH.cliSub !== false, cliSubL: SH.cliSubL || null, rqSub: SH.rqSub !== false, rqSubL: SH.rqSubL || null, rqX: Array.isArray(SH.rqX) ? SH.rqX : null, rqSplit: !!SH.rqSplit, cliSplit: !!SH.cliSplit, rqV2: !!SH.rqV2 }; /* v1372: العقد يقرأ بنوده من الشروط */
+  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms', preOwn: !!SH.preOwn, preL: (SH.L && SH.L.pre) || null, preS: SH.preS || null, cliOwn: !!SH.cliOwn, cliF: SH.cliF || null, cliS: SH.cliS || null, cliL: SH.cliL || null, rqOwn: !!SH.rqOwn, rqF: SH.rqF || null, rqS: SH.rqS || null, rqL: SH.rqL || null, cliSub: SH.cliSub !== false, cliSubL: SH.cliSubL || null, rqSub: SH.rqSub !== false, rqSubL: SH.rqSubL || null, rqX: Array.isArray(SH.rqX) ? SH.rqX : null, rqSplit: !!SH.rqSplit, cliSplit: !!SH.cliSplit, rqV2: !!SH.rqV2, finOwn: !!SH.finOwn, finS: SH.finS || null, planOwn: !!SH.planOwn, planS: SH.planS || null }; /* v1372: العقد يقرأ بنوده من الشروط */
 }
 /* v1343: «الترويسة الموحّدة» — قالب واحد للمستندات الثلاثة في ملف PDF وفي صفحة الرابط: الشعار (صورته وحجمه وإظهاره) · اسم المنشأة · الشعار اللفظي · أسطر إضافية ·
  * العنوان والعنوان بالإنجليزية والجهة المُصدِرة لكل مستند · الشارة — كله في ES.eq.shared.hdr ويُدار من «القوالب المشتركة ← الترويسة» وحدها. */
@@ -31417,7 +31433,7 @@ function eqsPre(k) { return k === 'quote' ? 'q' : k === 'purchase' ? 'p' : 'c'; 
 function eqsSecs(k, T) {
   const d = T.doc, EL = egElOrd(EQ_EL[k] || [], d), out = [{ id: 'meta', t: 'رقم المستند وتاريخه', ic: 'hash', fixed: 1 }]; /* v1339: لكل جزء تبويبه — v1343: الترويسة قالب واحد في «القوالب المشتركة» */
   const cliSh = !!(EQS.SH && EQS.SH.cliOwn), rqSh = !!(EQS.SH && EQS.SH.rqOwn); /* v1381: بيانات العميل · v1388: بيانات الطلب — في «القوالب المشتركة» فلا تبويب مكرر هنا */
-  EL.forEach(function (g) { if (!g.c || /_c_(sign|appr|terms|note)$/.test(g.c) || (cliSh && k !== 'contract' && /_c_data$/.test(g.c)) || (rqSh && /_c_prod$|^c_c_data$/.test(g.c))) return; /* v1340: التوقيع والاعتماد في «القوالب المشتركة» */ const sk = egSk(g); out.push({ id: g.c, g: g, t: d.labels[g.c] || g.g, def: g.g, ic: EQS_IC[sk] || 'note-pencil', off: d.hide.indexOf(g.c) >= 0 }); });
+  EL.forEach(function (g) { if (!g.c || /_c_(sign|appr|terms|note)$/.test(g.c) || (cliSh && k !== 'contract' && /_c_data$/.test(g.c)) || (rqSh && /_c_prod$|^c_c_data$/.test(g.c)) || (EQS.SH && EQS.SH.finOwn && /_c_items$/.test(g.c)) || (EQS.SH && EQS.SH.planOwn && /_c_plan$/.test(g.c))) return; /* v1403: الجدول المالي وخطة الدفع في «القوالب المشتركة» */ /* v1340: التوقيع والاعتماد في «القوالب المشتركة» */ const sk = egSk(g); out.push({ id: g.c, g: g, t: d.labels[g.c] || g.g, def: g.g, ic: EQS_IC[sk] || 'note-pencil', off: d.hide.indexOf(g.c) >= 0 }); });
   (d.adds || []).forEach(function (a, i) { if (a && a.at === 'sec') out.push({ id: 'add:' + i, add: i, t: a.t || 'قسم مضاف', ic: EQS_IC.sec }); });
   return out; /* v1340: التذييل في «القوالب المشتركة» */
 }
@@ -31701,13 +31717,13 @@ const ELJ_TABS = [
     ['elj.e_box', 'عنوان بطاقة الأهلية', 't', 'صدرت الموافقة على أهلية شراء منتج', 'الصفحة'], ['elj.e_box_less', 'عنوانها عند مبلغ أقل', 't', 'صدرت الموافقة على أهلية شراء منتج بمبلغ أقل', 'الصفحة'],
     ['elj.e_ack', 'نص مربع الموافقة', 'a', 'اطّلعت على أهلية شراء المنتج وأوافق عليها.', 'الأزرار'], ['elj.e_accept', 'زر الموافقة', 't', 'أوافق على أهلية الشراء', 'الأزرار'],
     ['elj.e_c_title', 'عنوان النافذة', 't', 'الموافقة على أهلية شراء منتج', 'نافذة التأكيد'], ['elj.e_c_text', 'نص النافذة', 'a', 'بعد الموافقة يظهر لك عرض سعر المنتج في الصفحة نفسها.', 'نافذة التأكيد'], ['elj.e_c_ok', 'زر التأكيد', 't', 'أوافق', 'نافذة التأكيد']]],
-  ['q', 'عرض السعر', 'receipt', 'الخطوة 2', 'quote', [['elj.q_title', 'عنوان الخطوة', 't', 'عرض سعر منتج', 'الصفحة'], ['elj.q_ask', 'عنوان «المطلوب منك»', 't', 'الموافقة على عرض سعر منتج', 'الصفحة'], ['elj.q_note', 'سطر «المطلوب منك»', 'a', 'القيمة والتكلفة كاملة وخطة الدفع.', 'الصفحة'],
+  ['q', 'عرض السعر', 'receipt', 'الخطوة 2', 'quote', [['elj.q_ask', 'عنوان «المطلوب منك»', 't', 'الموافقة على عرض سعر منتج', 'الصفحة'], ['elj.q_note', 'سطر «المطلوب منك»', 'a', 'القيمة والتكلفة كاملة وخطة الدفع.', 'الصفحة'],
     ['elj.q_accept', 'زر الموافقة', 't', 'أوافق على عرض السعر', 'الأزرار'],
     ['elj.q_c_title', 'عنوان النافذة', 't', 'الموافقة على عرض سعر منتج', 'نافذة التأكيد'], ['elj.q_c_text', 'نص النافذة', 'a', 'بعد الموافقة تظهر لك فاتورة المنتج في الصفحة نفسها.', 'نافذة التأكيد'], ['elj.q_c_ok', 'زر التأكيد', 't', 'أوافق', 'نافذة التأكيد']]],
-  ['p', 'فاتورة المنتج', 'file-text', 'الخطوة 3', 'purchase', [['elj.inv_title', 'عنوان الخطوة', 't', 'فاتورة المنتج', 'الصفحة'], ['elj.inv_ask', 'عنوان «المطلوب منك»', 't', 'اعتماد فاتورة المنتج', 'الصفحة'], ['elj.inv_note', 'سطر «المطلوب منك»', 'a', 'المنتج وحده: اسمه وقيمته وضريبته.', 'الصفحة'],
+  ['p', 'فاتورة المنتج', 'file-text', 'الخطوة 3', 'purchase', [['elj.inv_ask', 'عنوان «المطلوب منك»', 't', 'اعتماد فاتورة المنتج', 'الصفحة'], ['elj.inv_note', 'سطر «المطلوب منك»', 'a', 'المنتج وحده: اسمه وقيمته وضريبته.', 'الصفحة'],
     ['elj.inv_accept', 'زر الاعتماد', 't', 'أعتمد الفاتورة', 'الأزرار'],
     ['elj.inv_confirm_title', 'عنوان النافذة', 't', 'اعتماد فاتورة المنتج', 'نافذة التأكيد'], ['elj.inv_c_text', 'نص النافذة', 'a', 'بعد الاعتماد يظهر لك عقد بيع المنتج للتوقيع في الصفحة نفسها.', 'نافذة التأكيد'], ['elj.inv_c_ok', 'زر التأكيد', 't', 'أعتمد', 'نافذة التأكيد']]],
-  ['c', 'العقد والتوقيع', 'pencil-simple', 'الخطوة 4', 'contract', [['elj.ct_title', 'عنوان الخطوة', 't', 'عقد بيع منتج', 'الصفحة'], ['elj.ct_ask', 'عنوان «المطلوب منك»', 't', 'توقيع عقد بيع منتج', 'الصفحة'], ['elj.ct_note', 'سطر «المطلوب منك»', 'a', 'العقد يجمع ما سبق كله: أهلية الشراء وعرض السعر والمنتج، ثم بنوده والتوقيع.', 'الصفحة'],
+  ['c', 'العقد والتوقيع', 'pencil-simple', 'الخطوة 4', 'contract', [['elj.ct_ask', 'عنوان «المطلوب منك»', 't', 'توقيع عقد بيع منتج', 'الصفحة'], ['elj.ct_note', 'سطر «المطلوب منك»', 'a', 'العقد يجمع ما سبق كله: أهلية الشراء وعرض السعر والمنتج، ثم بنوده والتوقيع.', 'الصفحة'],
     ['elj.sign_title', 'عنوان خانة التوقيع', 't', 'التوقيع', 'التوقيع'], ['sign.s_draw', 'التوقيع بالرسم', 't', '', 'التوقيع', 'sign.show.m_draw'], ['sign.s_type', 'التوقيع بكتابة الاسم', 't', '', 'التوقيع', 'sign.show.m_type'],
     ['sign.s_upload', 'التوقيع بصورة', 't', '', 'التوقيع', 'sign.show.m_upload'], ['sign.s_name', 'حقل الاسم', 't', '', 'التوقيع'], ['elj.ct_accept', 'زر التوقيع', 't', 'توقيع عقد بيع المنتج', 'الأزرار'],
     ['elj.confirm_title', 'عنوان النافذة', 't', 'تأكيد توقيع عقد بيع المنتج', 'نافذة التأكيد'], ['elj.confirm_note', 'نص النافذة', 'a', 'بتوقيعك يصدر عقد بيع المنتج وتنتهي خطواتك، ويكمل فريق تيرا إجراءاته.', 'نافذة التأكيد'], ['elj.ct_c_ok', 'زر التأكيد', 't', 'تأكيد التوقيع', 'نافذة التأكيد'], ['elj.ct_c_back', 'زر الرجوع', 't', 'تعديل التوقيع', 'نافذة التأكيد']]],
@@ -31849,6 +31865,13 @@ function eqsShInit() {
       SH.rqF[k] = F; SH.rqL[k] = L;
       const secL = String(d.labels[k === 'contract' ? 'c_c_data' : eqsPre(k) + '_c_prod'] || '').trim(); SH.rqS[k] = { on: true, t: secL && secL !== 'بيانات العقد' && secL !== 'المنتج' && secL !== 'المنتج والاستلام' ? secL : undefined }; if (!SH.rqS[k].t) delete SH.rqS[k].t; });
     SH.rqOwn = true; }
+  /* v1403: الجدول المالي وخطة الدفع — يبدآن بما في كل مستند الآن */
+  if (!SH.finOwn || !SH.planOwn) { SH.finS = SH.finS || {}; SH.planS = SH.planS || {};
+    EQS_K.forEach(function (k) { const d = eqsLoadK(k).doc, pre = eqsPre(k), hid = function (id) { return (d.hide || []).indexOf(id) >= 0; }, lb = function (id) { return String((d.labels || {})[id] || '').trim(); };
+      if (!SH.finOwn) SH.finS[k] = { on: !hid(pre + '_c_items'), t: lb(pre + '_c_items'), vat: !hid(pre + '_t_vat'), vatT: lb(pre + '_t_vat'), tot: !hid(pre + '_t_total'), totT: lb(pre + '_t_total') };
+      if (!SH.planOwn) SH.planS[k] = { on: !hid(pre + '_c_plan'), t: lb(pre + '_c_plan'), tbl: !hid(pre + '_s_tbl') }; });
+    SH.finOwn = true; SH.planOwn = true; }
+  EQS_K.forEach(function (k) { if (!SH.finS[k] || typeof SH.finS[k] !== 'object') SH.finS[k] = {}; if (!SH.planS[k] || typeof SH.planS[k] !== 'object') SH.planS[k] = {}; });
   if (!SH.rqV2) { EQS_K.forEach(function (k) { const F = SH.rqF && SH.rqF[k]; if (Array.isArray(F) && F.indexOf('agent') >= 0 && F.indexOf('agent_ph') < 0) F.splice(F.indexOf('agent') + 1, 0, 'agent_ph'); }); SH.rqV2 = true; } /* v1399 */
   EQS_K.forEach(function (k) { if (!Array.isArray(SH.rqF[k])) SH.rqF[k] = EQ_RQ_DEF[k].slice(); if (!SH.rqS[k] || typeof SH.rqS[k] !== 'object') SH.rqS[k] = { on: true }; if (!SH.rqL[k] || typeof SH.rqL[k] !== 'object') SH.rqL[k] = {}; SH.cliF[k] = SH.cliF[k].filter(function (x) { return x !== 'req'; }); });
 }
@@ -31895,7 +31918,7 @@ function eqsLogoFile(f) {
 /* ═════ v1355: «القوالب المشتركة» بتصميم جديد — تبويب لكل موضوع، وبطاقات واضحة، وأزرار بأسمائها، وكل ما فيها يُنقل ويُبدَّل بحرية:
  * الشروط: قائمة المستندات والقوائم الجاهزة جنبًا إلى جنب — الشرط يُضاف من القائمة ويُرجَع إليها ويُستبدل بغيره، ولكل شرط في أي مستند يظهر (والفاتورة منها).
  * التخزين كما هو (ES.eq.shared + نص كل مستند)، فلا يتغير ما يقرؤه ملف PDF والرابط. ═════ */
-const EQS_SHT = [['hdr', 'الترويسة', 'identification-card', 'الشعار والهوية والعنوان'], ['cli', 'بيانات العميل', 'identification-card', 'حقول ملف العميل'], ['rq', 'بيانات الطلب', 'clipboard-text', 'الطلب والمنتج وملخص السداد'], ['pre', 'التمهيد', 'file-text', 'مقدمة المستند'], ['terms', 'الشروط', 'list-checks', 'بنود المستند'], ['note', 'التنويه', 'info', 'ملاحظات آخر المستند'],
+const EQS_SHT = [['hdr', 'الترويسة', 'identification-card', 'الشعار والهوية والعنوان'], ['cli', 'بيانات العميل', 'identification-card', 'حقول ملف العميل'], ['rq', 'بيانات الطلب', 'clipboard-text', 'الطلب والمنتج وملخص السداد'], ['fin', 'الجدول المالي', 'receipt', 'البنود والضريبة والإجمالي'], ['plan', 'خطة الدفع', 'calendar-blank', 'جدول الدفعات'], ['pre', 'التمهيد', 'file-text', 'مقدمة المستند'], ['terms', 'الشروط', 'list-checks', 'بنود المستند'], ['note', 'التنويه', 'info', 'ملاحظات آخر المستند'],
   ['ack', 'الإقرار', 'note-pencil', 'ما يقرّ به العميل'], ['sign', 'قبول العميل', 'pencil-simple', 'بيانات التوثيق'], ['appr', 'الاعتماد', 'seal-check', 'الختم ورمز المستند'], ['foot', 'التذييل', 'list', 'أسفل كل صفحة']]; /* v1372 */
 /* v1356: قوائم جاهزة تُختار من قائمة منسدلة */
 const EQS_SEC_NM = { _c_cli: ['بيانات العميل', 'بيانات المشتري', 'بيانات الطرف الثاني', 'العميل', 'معلومات العميل'], _c_rq: ['بيانات الطلب', 'تفاصيل الطلب', 'بيانات المنتج', 'تفاصيل المنتج', 'بيانات العقد', 'المنتج والاستلام'], _c_pre: ['تمهيد', 'التمهيد', 'مقدمة', 'ديباجة العقد', 'تمهيد العقد'], _c_terms: ['الشروط', 'الشروط والأحكام', 'الشروط العامة', 'بنود العقد', 'الأحكام والشروط'], _c_note: ['تنويه', 'ملاحظة', 'ملاحظات مهمة', 'تنبيه'],
@@ -32391,6 +32414,15 @@ function eqsShBody(tab, paint, ro) {
     out.push(eqsCliBar(paint, ro)); out.push(shxCliFields(EQS.shk || 'all', paint, ro));
   } else if (tab === 'rq') { /* v1388: بيانات الطلب — العنوان والإظهار ثم الحقول (اسم الحقل لكل مستند) */
     out.push(eqsFsBar(eqsFS('rq'), paint, ro)); out.push(shxFsFields(eqsFS('rq'), EQS.shk || 'all', paint, ro));
+  } else if (tab === 'fin' || tab === 'plan') { /* v1403: قسم واحد للمستندات الثلاثة — بطاقة لكل مستند: إظهاره وعنوانه وسطوره */
+    const k0 = EQS.shk || 'all', KS = k0 === 'all' ? EQS_K : [k0], FIN = tab === 'fin';
+    out.push(e('div', { class: 'shx-fin' }, KS.map(function (k) { const O = (FIN ? SH.finS : SH.planS)[k], DF = EQ_FIN_DEF[k], on = O.on !== false;
+      const row = function (key, lbl, tkey, ph) { const v = O[key] !== false; return e('div', { class: 'shx-fin-r' + (v ? '' : ' is-off') }, [eqsSw(v, lbl + ' في ' + EQ_DOC_NAME[k], function () { O[key] = !v; re(); }, ro), e('b', {}, lbl),
+        tkey ? eqsIn(O[tkey] || '', 'اسم ' + lbl, function (x) { O[tkey] = x.trim(); }, { ro: ro || !v, max: 60, ph: ph }) : null]); };
+      return shxCard(FIN ? 'receipt' : 'calendar-blank', EQ_DOC_NAME[k], null, [
+        e('label', { class: 'shx-fld' }, [e('span', {}, 'العنوان'), eqsIn(O.t || '', 'عنوان القسم في ' + EQ_DOC_NAME[k], function (x) { O.t = x.trim(); }, { ro: ro || !on, max: 60, ph: FIN ? DF[0] : DF[2] })]),
+        on ? (FIN ? e('div', { class: 'shx-fin-l' }, [row('vat', 'سطر الضريبة', 'vatT', 'ضريبة القيمة المضافة'), row('tot', 'سطر الإجمالي', 'totT', DF[1])]) : e('div', { class: 'shx-fin-l' }, [row('tbl', 'جدول الدفعات', null, '')])) : null],
+        eqsSw(on, (FIN ? 'الجدول المالي' : 'خطة الدفع') + ' في ' + EQ_DOC_NAME[k], function () { O.on = !on; re(); }, ro), 'shx-fin-c' + (on ? '' : ' is-off')); })));
   } else if (tab === 'pre') { /* v1378: التمهيد تبويب مستقل — العنوان والمكان والإظهار، ثم فقراته من القوائم */
     out.push(eqsPreBar(paint, ro));
     out.push(shxLists('pre', EQS.shk || 'all', paint, ro));
@@ -32448,11 +32480,11 @@ function eqsShared(paint0) {
     return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'shx-tab' + (on ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { if (!on) { shxAnchor(function () { return document.querySelector('.shx-tabs'); }); EQS.tabTap = true; EQS.sht = t[0]; EQS.scrollHit = true; paint(); } } }, [e('span', { class: 'shx-tab-ic', 'aria-hidden': 'true' }, frag(ui(t[2], 18))), e('span', { class: 'shx-tab-t' }, [e('b', {}, t[1]), e('small', {}, t[3])])]); }));
   if (EQS.tabTap) { EQS.tabTap = false; setTimeout(function () { const tb = document.querySelector('.shx-tabs'), t = tb && tb.querySelector('.shx-tab.is-on'); if (tb && t && tb.scrollWidth > tb.clientWidth + 2 && t.scrollIntoView) { try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (err) { void err; } } }, 0); } /* v1365: لا تمرير للصفحة إلا عند اختيار تبويب */
   [0, 60, 200, 500, 900, 1500].forEach(function (t) { setTimeout(shxFix, t); });
-  const focusOf = function (k) { return tab === 'hdr' ? 'hdr' : tab === 'foot' ? 'foot' : eqsPre(k) + (tab === 'sign' || tab === 'ack' ? '_c_sign' : tab === 'appr' ? '_c_appr' : tab === 'pre' ? '_c_pre' : tab === 'cli' ? '_c_cli' : tab === 'rq' ? '_c_rq' : EQS_TX[tab] ? EQS_TX[tab].sec : ''); };
+  const focusOf = function (k) { return tab === 'hdr' ? 'hdr' : tab === 'foot' ? 'foot' : eqsPre(k) + (tab === 'sign' || tab === 'ack' ? '_c_sign' : tab === 'appr' ? '_c_appr' : tab === 'pre' ? '_c_pre' : tab === 'cli' ? '_c_cli' : tab === 'rq' ? '_c_rq' : tab === 'fin' ? '_c_items' : tab === 'plan' ? '_c_plan' : EQS_TX[tab] ? EQS_TX[tab].sec : ''); };
   const pvA = function () { shxAnchor(function () { return document.querySelector('.shx-pv-h'); }); };
   const segB = function (L, cur, set, lbl) { return e('div', { class: 'shx-seg', role: 'tablist', 'aria-label': lbl }, L.map(function (x) { const on = cur === x[0]; return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: on ? 'is-on' : '', 'data-live-ok': '', onClick: function () { if (!on) { pvA(); set(x[0]); } } }, x[1]); })); };
   /* v1374: المعاينة لمستند أو للثلاثة معًا تحت بعض — PDF أو الرابط (جوال · حاسوب)، والقسم وحده أو المستند كاملًا */
-  const all = !!EQS.pvAll, lf = { hdr: 'hdr', cli: 'cli', rq: 'rq', pre: 'pre', terms: 'terms', note: 'note', foot: 'foot', sign: 'sign', ack: 'sign', appr: 'appr' }[tab] || '';
+  const all = !!EQS.pvAll, lf = { hdr: 'hdr', cli: 'cli', rq: 'rq', fin: 'items', plan: 'plan', pre: 'pre', terms: 'terms', note: 'note', foot: 'foot', sign: 'sign', ack: 'sign', appr: 'appr' }[tab] || '';
   const pvk = EQS.pvk && (EQS.pvk === 'all3' || EQS_K.indexOf(EQS.pvk) >= 0) ? EQS.pvk : (shk === 'all' ? 'all3' : shk), PK = pvk === 'all3' ? EQS_K : [pvk];
   const sgv = tab === 'sign' && EQS.sgv !== 'before' ? 'after' : '';
   EQS.pvf = function () { return e('div', { class: 'eqs-pvset' + (PK.length > 1 ? ' is-3' : '') }, PK.map(function (k) { const b = eqsPreview(k, eqsLoadK(k), EQS.SH, focusOf(k), { part: !all, sgv: sgv }); return PK.length > 1 ? e('figure', { class: 'eqs-pvone' }, [e('figcaption', {}, EQ_DOC_NAME[k]), b]) : b; })); };
