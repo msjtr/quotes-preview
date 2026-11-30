@@ -11516,3 +11516,26 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-mn-hd b{font-size:13px;color:#0B2552;font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shx-mn-done{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;min-height:30px;padding:4px 12px;border-radius:999px;border:0;background:#0B2552;color:#fff!important;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .shx-mn-done:hover{background:#163A75}
+/* v1398: «بند جديد» في حقول الطلب — زر مميز في رأس اللوحة ونموذج داخلها، وعلامة «بندك» */
+.shx-pane.is-lib>.shx-pane-h{align-items:center}
+.shx-pane-ht{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.shx-xnew{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:34px;padding:6px 14px;border-radius:999px;border:1.5px dashed #C9A227;background:#FFFBEB;color:#0B2552;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.shx-xnew:hover{background:#FEF3C7}
+.shx-xnew.is-on{border-style:solid;background:#fff;color:#5A6782}
+.shx-xnew:focus-visible{outline:2px solid #C9A227;outline-offset:2px}
+.shx-xf{margin:10px;padding:12px;border:1.5px solid #C9A227;border-radius:14px;background:#FFFDF5;display:flex;flex-direction:column;gap:10px}
+.shx-xf.is-ed{margin:6px 0}
+.shx-xf-h{display:flex;align-items:center;gap:6px;color:#0B2552}.shx-xf-h b{font-size:13.5px;font-weight:900}.shx-xf-h svg{color:#C9A227}
+.shx-xf-f{display:flex;flex-direction:column;gap:5px;min-width:0}.shx-xf-f>span{font-size:12px;color:#5A6782;font-weight:700}
+.shx-xf-f .t2-input{width:100%;box-sizing:border-box}
+.shx-xf-g{display:flex;flex-wrap:wrap;gap:6px}
+.shx-xf-gb{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid #D5DCE8;background:#fff;color:#0B2552;font:inherit;font-size:12.5px;cursor:pointer}
+.shx-xf-gb.is-on{background:#0B2552;border-color:#0B2552;color:#fff}
+.shx-xf-err{color:#B42318;font-size:12px;min-height:0}.shx-xf-err:empty{display:none}
+.shx-xf-a{display:flex;flex-wrap:wrap;gap:8px}
+.shx-xf-a .is-del{margin-inline-start:auto}
+.shx-xf-a .is-del.is-sure{background:#B42318;border-color:#B42318;color:#fff}
+.shx-lib-i.is-x{border-inline-start:3px solid #C9A227}
+.shx-xtag{display:inline-block;font-style:normal;font-size:11px;font-weight:800;color:#8A6D0B;background:#FEF3C7;border-radius:999px;padding:1px 8px;margin-inline-end:6px}
+.shx-lib-a{display:flex;align-items:center;gap:4px}
+@media (max-width:720px){.shx-xf{margin:8px}.shx-xf-a>*{flex:1 1 auto;justify-content:center}.shx-xf-a .is-del{margin-inline-start:0}}

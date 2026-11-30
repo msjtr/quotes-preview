@@ -18483,14 +18483,23 @@ const EQ_CLI_SAMPLE = { 'personal.full_name': 'عميل تجريبي', 'personal
 const EQ_CLI_BY = {}; EQ_CLI_F.forEach(function (f) { EQ_CLI_BY[f[0]] = f; });
 /* v1388: «بيانات الطلب» — ما يتكرر بين عرض السعر والفاتورة والعقد (الطلب · المنتج والاستلام · ملخص السداد) في القوالب المشتركة:
    أيها يظهر في كل مستند وترتيبه (SH.rqF) وعنوان القسم وإظهاره (SH.rqS) واسم الحقل لكل مستند (SH.rqL[kind]) — نفس القائمة في crq/elj.js (RQ_F) */
-const EQ_RQ_G = [['r', 'الطلب'], ['p', 'المنتج والاستلام'], ['s', 'ملخص السداد'], ['g', 'الضمانات']];
-const EQ_RQ_F = [['req', 'رقم الطلب', 'r', 'ltr'], ['prod', 'اسم المنتج', 'p'], ['qty', 'الكمية', 'p'], ['unit', 'سعر الوحدة', 'p'], ['val', 'قيمة المنتج', 'p'], ['alt', 'المنتج البديل عند عدم التوفر', 'p'], ['agent', 'الوكيل', 'p'], ['recv', 'طريقة الاستلام', 'p'],
-  ['total', 'الإجمالي شامل الضريبة', 's'], ['n', 'عدد الدفعات', 's'], ['amt', 'قيمة الدفعة', 's'], ['first', 'أول دفعة', 's', 'ltr'], ['last', 'آخر دفعة', 's', 'ltr'], ['guar', 'الضمانات المطلوبة', 'g']]; /* v1396: من قرار الأهلية */
+const EQ_RQ_G = [['r', 'الطلب'], ['p', 'المنتج والاستلام'], ['s', 'ملخص السداد'], ['g', 'الضمانات'], ['x', 'بنود إضافية']]; /* v1398: «بنود إضافية» للبنود التي يضيفها المشرف */
+const EQ_RQ_F = [['req', 'رقم الطلب', 'r', 'ltr'], ['req_at', 'تاريخ الطلب', 'r', 'ltr'], ['svc', 'نوع الخدمة', 'r'], ['valid', 'صلاحية العرض حتى', 'r', 'ltr'], ['val_vat', 'قيمة المنتج شامل الضريبة', 'p'], ['vat_p', 'ضريبة المنتج', 'p'], ['prod', 'اسم المنتج', 'p'], ['qty', 'الكمية', 'p'], ['unit', 'سعر الوحدة', 'p'], ['val', 'قيمة المنتج', 'p'], ['alt', 'المنتج البديل عند عدم التوفر', 'p'], ['agent', 'الوكيل', 'p'], ['recv', 'طريقة الاستلام', 'p'],
+  ['total', 'الإجمالي شامل الضريبة', 's'], ['n', 'عدد الدفعات', 's'], ['amt', 'قيمة الدفعة', 's'], ['first', 'أول دفعة', 's', 'ltr'], ['last', 'آخر دفعة', 's', 'ltr'], ['sub', 'الإجمالي قبل الضريبة', 's'], ['vat', 'ضريبة القيمة المضافة', 's'], ['lamt', 'قيمة آخر دفعة', 's'], ['dur', 'مدة السداد', 's'], ['freq', 'دورية السداد', 's'], ['guar', 'الضمانات المطلوبة', 'g']]; /* v1398: حقول إضافية للطلب والمنتج والسداد */ /* v1396: من قرار الأهلية */
 const EQ_RQ_TL = { total: { purchase: 'إجمالي الفاتورة شامل الضريبة', contract: 'قيمة العقد' } }; /* الاسم الأصلي يختلف بين المستندات */
 const EQ_RQ_DEF = { quote: ['req', 'prod', 'val', 'alt', 'agent', 'n', 'amt', 'first', 'last'], purchase: ['req', 'prod', 'recv'], contract: ['prod', 'qty', 'unit', 'total', 'n', 'first', 'last'] };
 const EQ_RQ_BY = {}; EQ_RQ_F.forEach(function (f) { EQ_RQ_BY[f[0]] = f; });
-const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي · 0500000000', recv: 'الاستلام من الوكيل', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027', guar: 'سند لأمر إلكتروني' };
-function eqRqDef(k, kind) { const f = EQ_RQ_BY[k]; return (EQ_RQ_TL[k] && EQ_RQ_TL[k][kind]) || (f ? f[1] : k); }
+const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي · 0500000000', recv: 'الاستلام من الوكيل', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027', guar: 'سند لأمر إلكتروني', req_at: '26/11/2026', svc: 'شراء منتج بالتقسيط', valid: '27/11/2026', val_vat: '5,290.00 ر.س', vat_p: '690.00 ر.س', sub: '5,800.00 ر.س', vat: '690.00 ر.س', lamt: '540.87 ر.س', dur: '12 شهرًا', freq: 'شهري' };
+/* v1398: بنود يضيفها المشرف لبيانات الطلب (SH.rqX: [{ id, t, v, g }]) — مفتاحها x_<id>، وقيمتها نص ثابت يظهر كما كُتب */
+function eqRqXL(SH) { return (SH && Array.isArray(SH.rqX) ? SH.rqX : []).filter(function (x) { return x && x.id && String(x.t || '').trim(); }); }
+function eqRqBy(k, SH) { if (EQ_RQ_BY[k]) return EQ_RQ_BY[k]; if (!/^x_/.test(String(k))) return null; const x = eqRqXL(SH).filter(function (z) { return 'x_' + z.id === k; })[0];
+  return x ? [k, String(x.t).trim(), EQ_RQ_G.some(function (g) { return g[0] === x.g; }) ? x.g : 'x', '', String(x.v || '').trim()] : null; }
+function eqRqDef(k, kind, SH) { const f = eqRqBy(k, SH || (typeof EQS !== 'undefined' ? EQS.SH : null)); return (EQ_RQ_TL[k] && EQ_RQ_TL[k][kind]) || (f ? f[1] : k); }
+/* v1398: مدة السداد ودوريته من مواعيد الخطة */
+function eqPlanDur(P) { if (!P || !P.length) return ''; const a = String(P[0].due || '').slice(0, 10), b = String(P[P.length - 1].due || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || !/^\d{4}-\d{2}-\d{2}$/.test(b)) return '';
+  const m = (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7)) + 1; return m <= 1 ? 'شهر واحد' : m === 2 ? 'شهران' : fmtNum(m) + (m <= 10 ? ' أشهر' : ' شهرًا'); }
+function eqPlanFreq(P) { if (!P || P.length < 2) return ''; const d = Math.round((Date.parse(String(P[P.length - 1].due).slice(0, 10)) - Date.parse(String(P[0].due).slice(0, 10))) / 864e5 / (P.length - 1)); if (!(d > 0)) return '';
+  return d >= 26 && d <= 32 ? 'شهري' : d >= 6 && d <= 8 ? 'أسبوعي' : d >= 13 && d <= 16 ? 'كل أسبوعين' : d >= 85 && d <= 95 ? 'ربع سنوي' : 'كل ' + fmtNum(d) + ' يومًا'; }
 /* v1394: العناوين الفرعية داخل جدول «بيانات العميل» و«بيانات الطلب» — تُجمع الحقول حسب مجموعتها (بترتيب أول ظهور) وعنوان لكل مجموعة؛
    لا عناوين إن كانت كل الحقول من مجموعة واحدة، أو أُطفئت (SH.cliSub/rqSub = false)، والأسماء من SH.cliSubL/rqSubL */
 function eqSubRows(R, G, on, L) {
@@ -18501,15 +18510,19 @@ function eqSubRows(R, G, on, L) {
   const out = []; gs.forEach(function (g) { const d = G.filter(function (z) { return z[0] === g; })[0]; out.push({ sec: String((L || {})[g] || '').trim() || (d ? d[1] : '') }); R.forEach(function (x) { if (x.g === g) out.push(x.row); }); });
   return out;
 }
-function eqRqOf(SH, kind) { const S = (SH && SH.rqS && SH.rqS[kind]) || {}, L = ((SH && SH.rqL) || {})[kind] || {}, K = (((SH && SH.rqF) || {})[kind] || []).filter(function (k) { return EQ_RQ_BY[k]; });
-  return { on: S.on !== false, t: String(S.t || '').trim() || 'بيانات الطلب', keys: K, lab: function (k) { return String(L[k] || '').trim() || eqRqDef(k, kind); } }; }
+function eqRqOf(SH, kind) { const S = (SH && SH.rqS && SH.rqS[kind]) || {}, L = ((SH && SH.rqL) || {})[kind] || {}, K = (((SH && SH.rqF) || {})[kind] || []).filter(function (k) { return eqRqBy(k, SH); });
+  return { on: S.on !== false, t: String(S.t || '').trim() || 'بيانات الطلب', keys: K, lab: function (k) { return String(L[k] || '').trim() || eqRqDef(k, kind, SH); } }; }
 /* قيم بيانات الطلب للمستند — ما أخفاه الموظف في العرض نفسه (show) لا يظهر */
 function eqRqVals(kind, Q, X, sh) {
   const c = Q.calc || {}, P = Array.isArray(c.plan) ? c.plan : [], PP = egProdParts(Q.product_type), rt = Number(c.vat_rate) || eqRate(), val = Number(c.value) || 0, pvat = c.value_vat === false ? 0 : qr2(val * rt); sh = sh || {};
   return { req: String(Q.req_no || (X && X.req) || ''), prod: PP.n || '', qty: PP.q ? fmtNum(PP.q) : '', unit: PP.q ? qMoney(PP.u) : '', val: sh.value !== false && val ? qMoney(val) : '',
     alt: c.alt && c.alt_show !== false && sh.alt !== false ? String(c.alt) : '', agent: c.agent_show && c.agent && c.agent.name && sh.agent !== false ? c.agent.name + (c.agent.phone ? ' · ' + c.agent.phone : '') : '', recv: String((X && X.recv) || ''), guar: String((X && X.guar) || Q.guar || ''),
     total: kind === 'purchase' ? (val ? qMoney(qr2(val + pvat)) : '') : (Number(c.total) ? qMoney(c.total) : ''),
-    n: P.length && sh.plan_n !== false ? qTerm(P.length) : '', amt: P.length && sh.plan_amt !== false ? qMoney(P[0].amount) : '', first: P.length && sh.plan_start !== false ? qDmy(P[0].due) : '', last: P.length && sh.plan_end !== false ? qDmy(P[P.length - 1].due) : '' };
+    n: P.length && sh.plan_n !== false ? qTerm(P.length) : '', amt: P.length && sh.plan_amt !== false ? qMoney(P[0].amount) : '', first: P.length && sh.plan_start !== false ? qDmy(P[0].due) : '', last: P.length && sh.plan_end !== false ? qDmy(P[P.length - 1].due) : '',
+    /* v1398 */ req_at: (function () { const t = String((X && X.reqAt) || Q.req_at || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? qDmy(t) : ''; })(), svc: String(c.svc_label || '').trim(),
+    valid: kind === 'quote' && Q.valid_until && sh.valid !== false ? qDmy(String(Q.valid_until).slice(0, 10)) : '', val_vat: val && sh.value !== false ? qMoney(qr2(val + pvat)) : '', vat_p: pvat > 0 && sh.value !== false ? qMoney(pvat) : '',
+    sub: kind === 'purchase' ? (val ? qMoney(val) : '') : (Number(c.total) ? qMoney(qr2(Number(c.total) - (Number(c.vat) || 0))) : ''), vat: kind === 'purchase' ? (pvat > 0 ? qMoney(pvat) : '') : (Number(c.vat) > 0 && sh.vat !== false ? qMoney(c.vat) : ''),
+    lamt: P.length > 1 ? qMoney(P[P.length - 1].amount) : '', dur: P.length ? eqPlanDur(P) : '', freq: eqPlanFreq(P) };
 }
 function eqCliVal(key, C) { /* C: { cli: {'block.field': v}, name, req } */
   const f = EQ_CLI_BY[key]; if (!f) return ''; const D = (C && C.cli) || {}, g = function (p) { const v = D[p]; return v == null ? '' : String(v).trim(); }, ty = f[4] || '';
@@ -18547,7 +18560,7 @@ function eqPreOf(SH, kind) {
 function eqTermPair(t) { const m = /^([^:：.،]{2,40}):\s+(.+)$/.exec(String(t || '')); return m ? [m[1].trim(), m[2].trim()] : t; } /* v1372: «العنوان: النص» يُعرض بعنوان غامق */
 function eqFootOf(TT, SH) { const L = (SH.foot || []).map(function (x) { return Object.assign({}, x, { sh: 1 }); }); (Array.isArray(TT.footL) ? TT.footL : []).forEach(function (x) { L.splice(Math.min(Number(x.at) || 0, L.length), 0, { v: x.v, show: x.show !== false }); }); const vis = L.filter(function (x) { return x.show !== false && String(x.v || '').trim(); }); const sl = vis.filter(function (x) { return x.fr === 'slogan'; })[0]; const lines = vis.filter(function (x) { return x.fr !== 'slogan'; }).map(function (x) { return String(x.v).trim(); }); return { foot: lines.join(' · '), lines: lines, slogan: sl ? [SH.org, String(sl.v).trim()].filter(Boolean).join(' · ') : '' }; }
 /* عرض تجريبي لمعاينة القالب من الإعدادات (لا يُحفظ ولا يُرسل) */
-function eqSampleQ(kind) { return Object.assign(eqSampleQ0(kind), { cli: EQ_CLI_SAMPLE, guar: EQ_RQ_SAMPLE.guar }); }
+function eqSampleQ(kind) { return Object.assign(eqSampleQ0(kind), { cli: EQ_CLI_SAMPLE, guar: EQ_RQ_SAMPLE.guar, req_at: lvToday() }); }
 function eqSampleQ0(kind) { const t = lvToday(), y = +t.slice(0, 4), m = +t.slice(5, 7), d = Math.min(28, +t.slice(8, 10)); const plan = []; for (let i = 1; i <= 12; i++) plan.push({ no: i, due: new Date(Date.UTC(y, m - 1 + i, d)).toISOString().slice(0, 10), amount: i < 12 ? 540.83 : 540.87 }); const tm = new Date(Date.UTC(y, m - 1, +t.slice(8, 10) + 1)).toISOString().slice(0, 10); const no = (kind === 'quote' ? 'TS-' : kind === 'purchase' ? 'PI-' : 'TRA-') + t.replace(/-/g, '') + '-000'; return { quotation_number: no, issue_date: t, valid_until: tm, customer_name: 'عميل تجريبي', req_no: 'EL-' + t.replace(/-/g, '') + '-000', product_type: 'iPhone 17 Pro · 256GB', status: 'draft', calc: { value: 4600, vat: 690, vat_rate: 0.15, total: 6490, items: [{ id: 's1', t: 'رسوم معالجة الطلب', amt: 250 }, { id: 's2', t: 'فرق بيع المنتج', amt: 920 }, { id: 's3', t: 'رسوم السند الإلكتروني', amt: 30 }], plan: plan, show: {} } }; }
 /* v850: ترتيب أقسام المستند (أعلى/أسفل) — يُحفظ في labels.zz_ord (مفاتيح الأقسام المختصرة بالترتيب) فلا تغيير في القاعدة */
 const EQDC = {};
@@ -18623,7 +18636,7 @@ function dcEqDoc(kind, Q, draft, X) {
   /* v1388: بيانات الطلب من «القوالب المشتركة» — بطاقة بعد بيانات العميل؛ تحلّ محل «المنتج» و«بيانات العقد» وملخص خطة الدفع */
   const RQ = SH.rqOwn ? eqRqOf(SH, kind) : null;
   if (RQ) { const V = eqRqVals(kind, Q, X, sh);
-    const rows = RQ.on ? eqSubRows(RQ.keys.map(function (k) { const v = V[k]; return v ? { g: EQ_RQ_BY[k][2], row: [RQ.lab(k), v, EQ_RQ_BY[k][3] === 'ltr'] } : null; }).filter(Boolean), EQ_RQ_G, SH.rqSub !== false, SH.rqSubL).concat(kind === 'contract' || !CLI ? adds : []) : [];
+    const rows = RQ.on ? eqSubRows(RQ.keys.map(function (k) { const f = eqRqBy(k, SH), v = /^x_/.test(k) ? f[4] : V[k]; return v ? { g: f[2], row: [RQ.lab(k), v, f[3] === 'ltr'] } : null; }).filter(Boolean), EQ_RQ_G, SH.rqSub !== false, SH.rqSubL).concat(kind === 'contract' || !CLI ? adds : []) : [];
     if (rows.length) B.push(d3Card(RQ.t, 'box', [d3KV(rows)], 'is-rq')); }
   const dk = (CLI && kind !== 'contract') || RQ ? [] : data.filter(Boolean).concat(adds);
   if (on(pre + '_c_data') && dk.length) B.push(d3Card(lb(pre + '_c_data', kind === 'contract' ? 'بيانات العقد' : kind === 'quote' ? 'بيانات العرض والعميل' : 'بيانات العميل'), 'user', [d3KV(dk)]));
@@ -19186,7 +19199,7 @@ function egDocTools(x, c, kind, paint, full) { sgLogLoad(x, paint);
     catch (err) { D.busy = false; D.err = (err && err.message) || 'تعذّر الحفظ.'; paint(); }
   };
   const kids = [full ? null : e('div', { class: 'sys-form is-2 cu-bd-form' }, [DS.editField('إرفاق المستند', canDoc ? DS.select({ value: D.att ? 'pdf' : 'none', options: EQ_ATT, onChange: function (v) { D.att = v === 'pdf'; D.dirty = true; paint(); } }) : e('div', { class: 't2-input cu-bd-ro' }, D.att ? 'إرفاق المستند PDF' : 'بدون إرفاق'))]),
-    e('div', { class: 't2-pb-actions' }, [DS.button('معاينة PDF', { size: 'sm', ui: 'file-pdf', onClick: function () { dcPdf(dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); } }),
+    e('div', { class: 't2-pb-actions' }, [DS.button('معاينة PDF', { size: 'sm', ui: 'file-pdf', onClick: function () { dcPdf(dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); } }),
       canDoc && !full ? DS.button(D.open ? 'إخفاء العناصر' : 'عناصر المستند — إضافة وحذف وإخفاء', { size: 'sm', ui: 'sliders-horizontal', onClick: function () { D.open = !D.open; if (D.open && !D.d) D.d = stlDocNorm(JSON.parse(JSON.stringify((c0.doc && c0.doc[kind]) || eqTplDoc(kind)))); paint(); } }) : null])];
   if (kind === 'quote' && Q && D.open) kids.push((function () { /* v837: صلاحية العرض (تبنيها كتلة TQN) */ const h = e('div', { class: 'eg-valid' }); h.__v = { until: Q.valid_until || '', can: !!canDoc && ['accepted', 'declined', 'expired', 'cancelled'].indexOf(Q.status) < 0, save: function (to) { return eqCall('admin_elig_quote_valid', { p_q: Q.id, p_until: to }).then(function () { Q.valid_until = to; delete EQG[Q.id]; snack('حُدّثت صلاحية عرض السعر.'); paint(); }); } }; return h; })());
   if (D.open && D.d) kids.push(e('div', { class: 'stl-dc' }, eqDocAll(D.d, kind, c0.items || [], function () { D.dirty = true; paint(); }, function () { D.dirty = true; })));
@@ -19769,8 +19782,8 @@ function srdDoc(x, c, kind, paint) {
   const title = (function () { const i = e('input', { class: 'fin', type: 'text', maxlength: '60', disabled: ro, 'aria-label': 'عنوان المستند' }); i.value = d.texts.title || (TP.texts && TP.texts.title) || EQ_DOC_NAME[kind]; i.addEventListener('change', function () { const v = i.value.trim(); if (v.length >= 2) d.texts.title = v; else delete d.texts.title; mark(); }); return i; })();
   const top = e('div', { class: 'fs' }, [e('div', { class: 'fgrid' }, [srdFld('عنوان المستند', title), e('div', { class: 'fld' }, [e('label', {}, 'المصدر'), e('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, [e('span', { class: 'hint' }, own ? 'نسخة هذا العميل — معدّلة من القالب.' : 'من مركز القوالب، وتعديلك هنا لهذا العميل فقط.'),
     ro ? null : srdB('استعادة الافتراضي', { sm: true, link: true }, function () { if (!tqConfirm('استعادة المستند الافتراضي من مركز القوالب لهذا العميل؟')) return; D.d = stlDocNorm(JSON.parse(JSON.stringify(eqTplDoc(kind)))); D.dirty = true; paint(); })])])])]);
-  const spec = (function () { try { return dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now, sgView: U.view }); } catch (err) { return null; } })();
-  const pv = e('div', { class: 'pvcol' }, [e('div', { class: 'hint', style: 'display:flex;gap:6px;align-items:center' }, [srdIc('eye'), 'المعاينة تتحدث مع كل تعديل', e('span', { class: 'sp', style: 'flex:1' }), srdB('معاينة PDF', { sm: true, ic: 'pdf' }, function () { dcPdf(dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); })]), spec ? srdPaper(spec) : e('p', { class: 'hint' }, 'تعذّرت المعاينة.')]);
+  const spec = (function () { try { return dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now, sgView: U.view }); } catch (err) { return null; } })();
+  const pv = e('div', { class: 'pvcol' }, [e('div', { class: 'hint', style: 'display:flex;gap:6px;align-items:center' }, [srdIc('eye'), 'المعاينة تتحدث مع كل تعديل', e('span', { class: 'sp', style: 'flex:1' }), srdB('معاينة PDF', { sm: true, ic: 'pdf' }, function () { dcPdf(dcEqDoc(kind, cur(), ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rp: paint, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); })]), spec ? srdPaper(spec) : e('p', { class: 'hint' }, 'تعذّرت المعاينة.')]);
   const bar = D.dirty || D.busy ? e('div', { class: 'bbar' }, [e('div', {}, [srdChip('تعديلات غير محفوظة', 'warn', true), e('span', { class: 'sp' }), srdB('تراجع', {}, function () { D.d = null; D.dirty = false; paint(); }), srdB(D.busy ? 'جارٍ الحفظ…' : 'حفظ ' + EQ_DOC_NAME[kind] + ' لهذا العميل', { pri: true, ic: 'ok', dis: D.busy, live: true }, save)])]) : null;
   return e('div', { class: 'srd-doc' }, [e('div', { class: 'split', 'data-pv': U.pv || 'edit' }, [e('div', { class: 'secs' }, [ro ? e('div', { class: 'lock' }, [srdIc('lock'), 'المستند للعرض فقط — تعديله لصاحب الصلاحية قبل الإرسال.']) : null, top].concat(secs).concat([D.err ? e('p', { class: 'warnp', role: 'alert' }, D.err) : null])), pv]), bar]);
 }
@@ -19785,7 +19798,7 @@ function srdStageHead(x, c, kind, live, J, paint) {
   const st = wtR ? ['أُرسل مع النتيجة — يصله بعد موافقة العميل عليها', 'warn'] : Q ? eqStLabel(Q) : live ? (EGQ_ST[live.status] || [live.status, null]) : null;
   const tone = st ? ({ ok: 'ok', warn: 'warn', danger: 'bad', info: 'info' })[st[1]] || null : null;
   const acts = [];
-  if (Q && kind !== 'result') acts.push(srdB('معاينة PDF', { ic: 'pdf' }, function () { dcPdf(dcEqDoc(kind, Q, ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), recv: kind === 'quote' ? '' : egRecvInfo(x).now })); }));
+  if (Q && kind !== 'result') acts.push(srdB('معاينة PDF', { ic: 'pdf' }, function () { dcPdf(dcEqDoc(kind, Q, ['sent', 'accepted'].indexOf(Q.status) < 0, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, recv: kind === 'quote' ? '' : egRecvInfo(x).now })); }));
   if (kind === 'quote' && J) { const W = c.qa || (c.qa = { mode: '', why: '', note: '' }); const A = eqActs(J, x, W, function (msg) { delete EQG[live.id]; if (msg) snack(msg); W.mode = ''; c.reload(); }, paint); if (A && c.qed) [].slice.call(A.querySelectorAll('button')).forEach(function (b) { if (/^تعديل/.test(String(b.textContent || '').trim())) b.remove(); }); if (A) acts.push(A); }
   if (kind !== 'result' && Q && ['approved', 'sent', 'accepted'].indexOf(Q.status) >= 0) acts.push(srdB('إرسال للعميل', { ic: 'send' }, function () { const sb = document.querySelector('.eg-work[data-sr="' + x.id + '"] .tqn-sndb'); if (sb && !/رجوع/.test(sb.textContent)) { sb.click(); return; } c.tab = 'pv'; paint(); })); /* v854: صفحة الإرسال من طبقة المنصة الجديدة */
   return e('div', { class: 'sh' }, [e('h2', {}, SRD_ST[kind] || ''), st ? srdChip(st[0], tone) : null, e('span', { class: 'sp' }), e('div', { class: 'sh-acts' }, acts)]);
@@ -29964,7 +29977,7 @@ else if (!QJ.J) ed = eg12Wait(QJ.st === 'err' ? 'تعذّرت قراءة الع�
 else if (V.part === 'doc') ed = eg12Srd(srdDoc(x, c, kind, paint));
 else ed = eg12Srd(srdPage(x, c, kind, QJ.live, QJ.J, paint));
 let pv = null;
-if (V.part === 'doc') { let spec = null; if (Q) { try { spec = dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), recv: recv }); } catch (err) { void err; } } pv = spec ? e('div', { class: 'eg12-pv-p srd' }, [srdPaper(spec)]) : eg12Wait(QJ.st === 'err' ? 'تعذّرت قراءة العرض.' : 'جارٍ القراءة…'); }
+if (V.part === 'doc') { let spec = null; if (Q) { try { spec = dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, recv: recv }); } catch (err) { void err; } } pv = spec ? e('div', { class: 'eg12-pv-p srd' }, [srdPaper(spec)]) : eg12Wait(QJ.st === 'err' ? 'تعذّرت قراءة العرض.' : 'جارٍ القراءة…'); }
 else if (V.part === 'msg') pv = kind ? null : eg12Msg(x);
 else pv = eg12PvFrame(x, V.step, V.wide);
 const ctl = e('div', { class: 'eg13-ctl' }, [eg12StepSel(C, function (z) { return z[0] === 'elig' || hasQ; }),
@@ -29972,7 +29985,7 @@ e('div', { class: 'eg13-kinds' }, [eg12Seg(V.part, [['page', 'صفحة الرا�
 if (!pv) return [ctl, e('div', { class: 'eg12-tpl eg13-ed1' }, [ed])];
 const ph = e('div', { class: 'eg13-pvh' }, [e('b', {}, V.part === 'doc' ? 'المستند كما يصدر' + (draft ? ' — مسودة' : '') : V.part === 'msg' ? 'الرسالة كما تصل' : 'المعاينة'),
 V.part === 'page' ? eg12Seg(V.wide ? 'w' : 'm', [['m', 'جوال'], ['w', 'شاشة']], function (v) { V.wide = v === 'w'; paint(); }) : null,
-V.part === 'doc' && Q ? eg9Btn('فتح PDF', { ic: 'file-pdf', on: function () { try { dcPdf(dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), recv: recv })); } catch (err) { eg11Fail(err); } } }) : null]);
+V.part === 'doc' && Q ? eg9Btn('فتح PDF', { ic: 'file-pdf', on: function () { try { dcPdf(dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, recv: recv })); } catch (err) { eg11Fail(err); } } }) : null]);
 return [ctl, e('div', { class: 'eg13-tp' + (V.part === 'page' && V.wide ? ' is-wide' : '') + (V.part === 'doc' ? ' is-doc' : '') }, [e('div', { class: 'eg12-tpl eg13-ed' }, [ed]),
 e('aside', { class: 'eg13-pv', 'aria-label': 'المعاينة' }, [ph, pv, V.part === 'page' ? e('small', { class: 'eg13-live' }, 'تتحدّث بعد كل حفظ — الرابط نفسه الذي يصل العميل') : null])])];
 }
@@ -30594,7 +30607,7 @@ e('aside', { class: 'eg13-qs' }, [eg13Calc({ value: val, fees: 0, vat: pv, total
 function eg12DocFull(x, Q, kind, title) {
 let spec = null, recv = ''; try { recv = egRecvInfo(x).now; } catch (err) { void err; }
 const draft = ['sent', 'accepted'].indexOf(Q.status) < 0;
-try { spec = dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), recv: recv }); } catch (err) { void err; }
+try { spec = dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, recv: recv }); } catch (err) { void err; }
 return e('section', { class: 'eg13-blk eg12-docf' }, [e('div', { class: 'eg13-qhd' }, [e('h4', {}, [frag(ui(kind === 'contract' ? 'handshake' : 'file-text', 17)), e('span', {}, title)]), spec ? eg9Btn('فتح PDF', { ic: 'file-pdf', on: function () { try { dcPdf(spec); } catch (err) { eg11Fail(err); } } }) : null]),
 spec ? e('div', { class: 'eg12-pv-p srd' }, [srdPaper(spec)]) : eg12Wait('تعذّر بناء المستند.')]);
 }
@@ -31357,7 +31370,7 @@ function eqsShGet() {
 function eqsShFmt(SH) { /* بصيغة eqShared() التي يقرؤها dcEqDoc */
   const L = (SH.foot || []).map(function (x) { return { v: x.v, show: x.show !== false, sh: 1 }; });
   if (SH.slogan && String(SH.slogan.v || '').trim()) L.push({ v: SH.slogan.v, show: SH.slogan.show !== false, fr: 'slogan', sh: 1 });
-  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms', preOwn: !!SH.preOwn, preL: (SH.L && SH.L.pre) || null, preS: SH.preS || null, cliOwn: !!SH.cliOwn, cliF: SH.cliF || null, cliS: SH.cliS || null, cliL: SH.cliL || null, rqOwn: !!SH.rqOwn, rqF: SH.rqF || null, rqS: SH.rqS || null, rqL: SH.rqL || null, cliSub: SH.cliSub !== false, cliSubL: SH.cliSubL || null, rqSub: SH.rqSub !== false, rqSubL: SH.rqSubL || null }; /* v1372: العقد يقرأ بنوده من الشروط */
+  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms', preOwn: !!SH.preOwn, preL: (SH.L && SH.L.pre) || null, preS: SH.preS || null, cliOwn: !!SH.cliOwn, cliF: SH.cliF || null, cliS: SH.cliS || null, cliL: SH.cliL || null, rqOwn: !!SH.rqOwn, rqF: SH.rqF || null, rqS: SH.rqS || null, rqL: SH.rqL || null, cliSub: SH.cliSub !== false, cliSubL: SH.cliSubL || null, rqSub: SH.rqSub !== false, rqSubL: SH.rqSubL || null, rqX: Array.isArray(SH.rqX) ? SH.rqX : null }; /* v1372: العقد يقرأ بنوده من الشروط */
 }
 /* v1343: «الترويسة الموحّدة» — قالب واحد للمستندات الثلاثة في ملف PDF وفي صفحة الرابط: الشعار (صورته وحجمه وإظهاره) · اسم المنشأة · الشعار اللفظي · أسطر إضافية ·
  * العنوان والعنوان بالإنجليزية والجهة المُصدِرة لكل مستند · الشارة — كله في ES.eq.shared.hdr ويُدار من «القوالب المشتركة ← الترويسة» وحدها. */
@@ -31556,7 +31569,7 @@ const EQS_LP = { st: '', d: null, f: null, ready: false, bound: false };
 function eqsLinkData(k, focus) {
   const Q = eqSampleQ(k), c = Q.calc || {}, D = EQS_LP.d || {};
   const doc = {}; doc[k] = JSON.parse(JSON.stringify(eqsLoadK(k).doc));
-  return { ok: true, preview: true, stage: k, no: Q.req_no, kind_t: 'الموافقة على أهلية شراء منتج', page: D.page || {}, ep: {}, pts: null, recv: 'الاستلام من الوكيل', client: Q.customer_name, cli: EQ_CLI_SAMPLE,
+  return { ok: true, preview: true, stage: k, no: Q.req_no, req_at: lvToday(), kind_t: 'الموافقة على أهلية شراء منتج', page: D.page || {}, ep: {}, pts: null, recv: 'الاستلام من الوكيل', client: Q.customer_name, cli: EQ_CLI_SAMPLE,
     view: k === 'purchase' ? { prod: Q.product_type } : k === 'contract' ? { prod: Q.product_type, date: lvToday(), can_decide: false, contract_no: 'يصدر عند اعتماد فاتورة المنتج' } : {},
     rep: { rec: 'eligible', req_amt: c.value, elig_amt: c.value, n: (c.plan || []).length, prod: Q.product_type, guar: [{ k: 'bond', t: grLbl('bond') }] },
     qc: { no: Q.quotation_number, prod: Q.product_type, total: c.total, valid_until: Q.valid_until, value: c.value, value_vat: true, vat_rate: c.vat_rate, vat: c.vat, items: (c.items || []).map(function (y) { return Object.assign({ vat: true }, y); }), svc_label: '', plan: c.plan, doc: doc },
@@ -32139,11 +32152,12 @@ function eqsSecBarAll(suf, paint, ro) {
 /* v1388: وصف مجموعتَي الحقول — «بيانات العميل» (اسم الحقل واحد للمستندات) و«بيانات الطلب» (اسم الحقل لكل مستند) */
 function eqsFS(id) {
   const SH = EQS.SH;
-  if (id === 'rq') return { id: 'rq', S: 'rqS', F: 'rqF', SUB: 'rqSub', SUBL: 'rqSubL', grpOf: function (key) { return EQ_RQ_BY[key][2]; }, def: 'بيانات الطلب', lib: 'sec_c_rq', names: EQS_SEC_NM._c_rq, BY: EQ_RQ_BY, LIST: EQ_RQ_F, G: EQ_RQ_G, libT: 'حقول الطلب',
-    val: function (key) { return EQ_RQ_SAMPLE[key] || ''; },
-    ph: function (key, KS) { const d0 = eqRqDef(key, KS[0]); return KS.every(function (d) { return eqRqDef(key, d) === d0; }) ? d0 : 'الاسم الأصلي لكل مستند'; },
+  if (id === 'rq') { const XL = eqRqXL(SH).map(function (x) { return eqRqBy('x_' + x.id, SH); }), BY = Object.assign({}, EQ_RQ_BY); XL.forEach(function (f) { BY[f[0]] = f; }); /* v1398: + بنود المشرف */
+    return { id: 'rq', S: 'rqS', F: 'rqF', SUB: 'rqSub', SUBL: 'rqSubL', grpOf: function (key) { return BY[key] ? BY[key][2] : ((eqRqBy(key, SH) || [])[2] || 'x'); }, def: 'بيانات الطلب', lib: 'sec_c_rq', names: EQS_SEC_NM._c_rq, BY: BY, LIST: EQ_RQ_F.concat(XL), G: EQ_RQ_G, libT: 'حقول الطلب', xAdd: true,
+    val: function (key) { return /^x_/.test(key) ? ((BY[key] && BY[key][4]) || '') : (EQ_RQ_SAMPLE[key] || ''); },
+    ph: function (key, KS) { const d0 = eqRqDef(key, KS[0], SH); return KS.every(function (d) { return eqRqDef(key, d, SH) === d0; }) ? d0 : 'الاسم الأصلي لكل مستند'; },
     getL: function (key, KS) { const L = SH.rqL || {}, v0 = String((L[KS[0]] || {})[key] || ''); return KS.every(function (d) { return String((L[d] || {})[key] || '') === v0; }) ? v0 : ''; },
-    setL: function (key, KS, v) { SH.rqL = SH.rqL || {}; KS.forEach(function (d) { const L = SH.rqL[d] || (SH.rqL[d] = {}); if (v && v !== eqRqDef(key, d)) L[key] = v; else delete L[key]; }); } };
+    setL: function (key, KS, v) { SH.rqL = SH.rqL || {}; KS.forEach(function (d) { const L = SH.rqL[d] || (SH.rqL[d] = {}); if (v && v !== eqRqDef(key, d, SH)) L[key] = v; else delete L[key]; }); } }; }
   const C = { cli: EQ_CLI_SAMPLE, name: 'عميل تجريبي' };
   return { id: 'cli', S: 'cliS', F: 'cliF', SUB: 'cliSub', SUBL: 'cliSubL', grpOf: function (key) { return EQ_CLI_BY[key][2]; }, def: 'بيانات العميل', lib: 'sec_c_cli', names: EQS_SEC_NM._c_cli, BY: EQ_CLI_BY, LIST: EQ_CLI_F.filter(function (f) { return f[2] !== 'r'; }), G: EQ_CLI_G, libT: 'حقول ملف العميل',
     val: function (key) { return eqCliVal(key, C); }, ph: function (key) { return EQ_CLI_BY[key][1]; },
@@ -32173,10 +32187,38 @@ function eqsFsBar(FS, paint, ro) {
 }
 /* v1381: حقول العميل — يسارًا ما في المستند بترتيبه (الاسم قابل للتغيير، والأسهم للترتيب، و«إرجاع للقائمة»)، ويمينًا كل حقول ملف العميل بمجموعاتها */
 function shxCliFields(k, paint, ro) { return shxFsFields(eqsFS('cli'), k, paint, ro); }
+/* v1398: نموذج بند الطلب الذي يضيفه المشرف — اسمه وقيمته وقسمه؛ وفي التعديل حذفه بتأكيد */
+function shxRqXForm(FS, key, paint, add) {
+  const SH = EQS.SH, L = Array.isArray(SH.rqX) ? SH.rqX : (SH.rqX = []), x = key ? L.filter(function (z) { return 'x_' + z.id === key; })[0] : null;
+  const D = EQS.rqXD && EQS.rqXD.k === (key || '') ? EQS.rqXD : (EQS.rqXD = { k: key || '', t: x ? x.t : '', v: x ? x.v : '', g: x ? (x.g || 'x') : 'x', del: false });
+  const err = e('small', { class: 'shx-xf-err', role: 'alert' });
+  const t = e('input', { type: 'text', class: 't2-input', id: 'shx-xf-t', value: D.t, maxlength: '60', placeholder: 'مثال: رقم الفاتورة الضريبية', 'aria-label': 'اسم البند', onInput: function (ev) { D.t = ev.target.value; err.textContent = ''; } });
+  const v = e('input', { type: 'text', class: 't2-input', value: D.v, maxlength: '200', placeholder: 'النص كما يظهر في المستند', 'aria-label': 'قيمة البند', onInput: function (ev) { D.v = ev.target.value; err.textContent = ''; } });
+  const seg = e('div', { class: 'shx-xf-g', role: 'radiogroup', 'aria-label': 'قسم البند' }, EQ_RQ_G.map(function (g) { const on = D.g === g[0];
+    return e('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: 'shx-xf-gb' + (on ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { D.g = g[0]; paint(); } }, g[1]); }));
+  const done = function () { EQS.rqXD = null; EQS.rqXNew = false; EQS.rqXEd = null; };
+  const save = function () { const tt = String(D.t || '').replace(/\s+/g, ' ').trim(), vv = String(D.v || '').replace(/\s+/g, ' ').trim();
+    if (!tt) { err.textContent = 'اكتب اسم البند.'; t.focus(); return; } if (!vv) { err.textContent = 'اكتب قيمة البند.'; v.focus(); return; }
+    if (FS.LIST.some(function (f) { return f[1] === tt && f[0] !== key; })) { err.textContent = 'يوجد حقل بهذا الاسم.'; t.focus(); return; }
+    if (x) { x.t = tt; x.v = vv; x.g = D.g; done(); paint(); eqsRefresh(); return; }
+    const id = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); L.push({ id: id, t: tt, v: vv, g: D.g }); done(); add('x_' + id); };
+  const del = function () { if (!D.del) { D.del = true; paint(); return; } const i = L.indexOf(x); if (i >= 0) L.splice(i, 1);
+    EQS_K.forEach(function (d) { if (SH.rqF && Array.isArray(SH.rqF[d])) SH.rqF[d] = SH.rqF[d].filter(function (z) { return z !== key; }); if (SH.rqL && SH.rqL[d]) delete SH.rqL[d][key]; }); done(); paint(); eqsRefresh(); };
+  const scr = !!EQS.rqXScr; EQS.rqXScr = false;
+  setTimeout(function () { const el = document.getElementById('shx-xf-t'); if (!el) return; if (scr) { try { el.closest('.shx-xf').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (er) { void er; } }
+    if ((scr || (!key && !el.value)) && document.activeElement !== el) try { el.focus({ preventScroll: true }); } catch (er) { void er; } }, 30);
+  return e('div', { class: 'shx-xf' + (key ? ' is-ed' : '') }, [
+    e('div', { class: 'shx-xf-h' }, [frag(ui(key ? 'pencil-simple' : 'plus', 16)), e('b', {}, key ? 'تعديل البند' : 'بند جديد في بيانات الطلب')]),
+    e('label', { class: 'shx-xf-f' }, [e('span', {}, 'اسم البند'), t]), e('label', { class: 'shx-xf-f' }, [e('span', {}, 'القيمة'), v]),
+    e('div', { class: 'shx-xf-f' }, [e('span', {}, 'القسم'), seg]), err,
+    e('div', { class: 'shx-xf-a' }, [e('button', { type: 'button', class: 'shx-btn is-pri', 'data-live-ok': '', onClick: save }, [frag(ui('check', 15)), e('span', {}, key ? 'حفظ التعديل' : 'إضافة البند')]),
+      e('button', { type: 'button', class: 'shx-btn', 'data-live-ok': '', onClick: function () { done(); paint(); } }, 'إلغاء'),
+      key ? e('button', { type: 'button', class: 'shx-btn is-del' + (D.del ? ' is-sure' : ''), 'data-live-ok': '', onClick: del }, [frag(ui('trash', 15)), e('span', {}, D.del ? 'تأكيد الحذف' : 'حذف')]) : null])]);
+}
 function shxFsFields(FS, k, paint, ro) {
   const SH = EQS.SH, F = SH[FS.F], ALL = k === 'all', KS = ALL ? EQS_K : [k], nm = ALL ? 'كل المستندات' : EQ_DOC_NAME[k], re = function () { paint(); eqsRefresh(); };
   /* الاتحاد بترتيب أول ظهور */
-  const U = []; KS.forEach(function (d) { let prev = -1; F[d].forEach(function (key) { let i = U.indexOf(key); if (i < 0) { i = prev + 1; U.splice(i, 0, key); } prev = i; }); });
+  const U = []; KS.forEach(function (d) { F[d] = F[d].filter(function (key) { return FS.BY[key]; }); let prev = -1; F[d].forEach(function (key) { let i = U.indexOf(key); if (i < 0) { i = prev + 1; U.splice(i, 0, key); } prev = i; }); });
   const has = function (d, key) { return F[d].indexOf(key) >= 0; };
   const putAt = function (d, key) { const ui = U.indexOf(key); for (let j = ui + 1; j < U.length; j++) { const p = F[d].indexOf(U[j]); if (p >= 0) { F[d].splice(p, 0, key); return; } } F[d].push(key); };
   const back = function (key) { KS.forEach(function (d) { const p = F[d].indexOf(key); if (p >= 0) F[d].splice(p, 1); }); re(); };
@@ -32197,7 +32239,7 @@ function shxFsFields(FS, k, paint, ro) {
         onClick: function () { if (on) F[d].splice(F[d].indexOf(key), 1); else putAt(d, key); re(); } }, [e('i', { 'aria-hidden': 'true' }, on ? '✓' : ''), EQ_DOC_NAME[d]]); }))) : null;
     const cnt = EQS_K.filter(function (d) { return has(d, key); }).length;
     const kids = [e('div', { class: 'shx-cli-r' }, [inp, e('span', { class: 'shx-cli-v', dir: 'auto', title: FS.val(key) || '' }, FS.val(key) || '—')]),
-      e('div', { class: 'shx-dr-f' }, [docs, ro ? null : shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(key); }, { cls: 'shx-back', aria: 'إرجاع ' + f[1] + ' إلى ' + FS.libT })])];
+      e('div', { class: 'shx-dr-f' }, [docs, !ro && FS.xAdd && /^x_/.test(key) ? shxBtn('pencil-simple', 'تعديل البند', function () { EQS.rqXEd = key; EQS.rqXNew = false; EQS.rqXScr = true; paint(); }, { cls: 'shx-back', aria: 'تعديل ' + f[1] }) : null, ro ? null : shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(key); }, { cls: 'shx-back', aria: 'إرجاع ' + f[1] + ' إلى ' + FS.libT })])];
     return shxDnRow(FS.id + k + ':' + g, i, L2.length, moveIn(g), kids, ro, ALL && !cnt ? ' is-off' : ''); }; };
   /* v1397: كل قسم بطاقة تُفتح وتُغلق — مغلقة افتراضيًا، ويُفتح قسم الحقل المضاف */
   const FO = EQS.fgOpen || (EQS.fgOpen = {});
@@ -32215,7 +32257,7 @@ function shxFsFields(FS, k, paint, ro) {
   const q = String(EQS[FS.id + 'q'] || '').trim(), gs = EQS[FS.id + 'g'] || '*';
   const qi = e('input', { class: 't2-input', type: 'search', id: 'shx-lq-' + FS.id, placeholder: 'ابحث في ' + FS.libT, 'aria-label': 'ابحث في ' + FS.libT, value: q, onInput: function (ev) { EQS[FS.id + 'q'] = ev.target.value; paint(); eghRefocus('shx-lq-' + FS.id); } });
   const inAll = function (key) { return KS.every(function (d) { return has(d, key); }); }, posIn = function (key) { return U.indexOf(key); };
-  const chips = e('div', { class: 'shx-chips', role: 'tablist', 'aria-label': 'مجموعات ' + FS.libT }, [['*', 'الكل']].concat(FS.G).map(function (g) {
+  const chips = e('div', { class: 'shx-chips', role: 'tablist', 'aria-label': 'مجموعات ' + FS.libT }, [['*', 'الكل']].concat(FS.G.filter(function (g) { return FS.LIST.some(function (f) { return f[2] === g[0]; }); })).map(function (g) {
     const L = FS.LIST.filter(function (f) { return g[0] === '*' || f[2] === g[0]; }), used = L.filter(function (f) { return posIn(f[0]) >= 0; }).length, on = gs === g[0];
     return e('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'shx-chip' + (on ? ' is-on' : '') + (used ? ' has-used' : '') + (used === L.length ? ' is-full' : ''), title: 'متبقي ' + (L.length - used) + ' من ' + L.length, 'data-live-ok': '', onClick: function () { EQS[FS.id + 'g'] = g[0]; paint(); } }, [g[1], e('small', {}, used === L.length ? '✓' : fmtNum(L.length - used))]); }));
   const items = [], LIN = EQS.libIn || (EQS.libIn = {}), openIn = !!LIN[FS.id]; let nIn = 0; /* v1392: المختار ينزل من القائمة — المتبقي أولًا، والمضاف مطويّ في آخرها */
@@ -32227,11 +32269,16 @@ function shxFsFields(FS, k, paint, ro) {
     it.forEach(function (f) { const at = posIn(f[0]), hs = at >= 0;
       const act = ro ? (hs ? e('span', { class: 'shx-tag is-in' }, 'في ' + nm) : null) : hs ? shxBtn('arrow-counter-clockwise', 'إرجاع للقائمة', function () { back(f[0]); }, { cls: 'shx-back', aria: 'إرجاع ' + f[1] + ' من ' + nm })
         : shxBtn('plus', 'أضف', function () { add(f[0]); }, { cls: 'is-pri', aria: 'أضف ' + f[1] + ' إلى ' + nm });
-      items.push(e('div', { class: 'shx-lib-i' + (hs ? ' is-in' : '') }, [e('div', { class: 'shx-lib-m' }, [hs ? e('em', { class: 'shx-in' }, (ALL ? 'مضاف' : 'في ' + nm) + ' · ' + fmtNum(at + 1)) : null, e('b', {}, f[1]), e('p', { dir: 'auto' }, 'مثال: ' + (FS.val(f[0]) || '—'))]), e('div', { class: 'shx-lib-a' }, [act])])); });
+      const isX = FS.xAdd && /^x_/.test(f[0]);
+      items.push(e('div', { class: 'shx-lib-i' + (hs ? ' is-in' : '') + (isX ? ' is-x' : '') }, [e('div', { class: 'shx-lib-m' }, [hs ? e('em', { class: 'shx-in' }, (ALL ? 'مضاف' : 'في ' + nm) + ' · ' + fmtNum(at + 1)) : null, isX ? e('em', { class: 'shx-xtag' }, 'بندك') : null, e('b', {}, f[1]), e('p', { dir: 'auto' }, (isX ? '' : 'مثال: ') + (FS.val(f[0]) || '—'))]),
+        e('div', { class: 'shx-lib-a' }, [isX && !ro ? shxBtn('pencil-simple', 'تعديل', function () { EQS.rqXEd = f[0]; EQS.rqXNew = false; EQS.rqXScr = true; paint(); }, { icOnly: true, aria: 'تعديل ' + f[1] }) : null, act])])); });
   });
   const tgl = nIn ? e('button', { type: 'button', class: 'shx-lib-in', 'aria-expanded': openIn ? 'true' : 'false', 'data-live-ok': '', onClick: function () { LIN[FS.id] = !openIn; paint(); } },
     [frag(ui(openIn ? 'caret-up' : 'caret-down', 14)), openIn ? 'إخفاء المضاف' : 'المضاف إلى ' + nm + ' (' + fmtNum(nIn) + ')']) : null;
-  const paneLib = e('section', { class: 'shx-pane is-lib', 'aria-label': FS.libT }, [e('header', { class: 'shx-pane-h' }, [e('b', {}, FS.libT), e('small', {}, ALL ? '«أضف» للمستندات الثلاثة' : '«أضف» إلى ' + nm)]),
+  /* v1398: «بند جديد» — زر مستقل في رأس حقول الطلب يفتح نموذجًا داخل اللوحة نفسها (لا نوافذ) */
+  const xNew = FS.xAdd && !ro ? e('button', { type: 'button', class: 'shx-xnew' + (EQS.rqXNew ? ' is-on' : ''), 'aria-expanded': EQS.rqXNew ? 'true' : 'false', 'data-live-ok': '', onClick: function () { EQS.rqXNew = !EQS.rqXNew; EQS.rqXEd = null; paint(); } }, [frag(ui(EQS.rqXNew ? 'x' : 'plus', 15)), e('span', {}, EQS.rqXNew ? 'إغلاق' : 'بند جديد')]) : null;
+  const paneLib = e('section', { class: 'shx-pane is-lib', 'aria-label': FS.libT }, [e('header', { class: 'shx-pane-h' }, [e('div', { class: 'shx-pane-ht' }, [e('b', {}, FS.libT), e('small', {}, ALL ? '«أضف» للمستندات الثلاثة' : '«أضف» إلى ' + nm)]), xNew]),
+    FS.xAdd && !ro && (EQS.rqXNew || (EQS.rqXEd && FS.BY[EQS.rqXEd])) ? shxRqXForm(FS, EQS.rqXNew ? null : EQS.rqXEd, paint, add) : null,
     chips, e('div', { class: 'shx-lib-q' }, [qi]), e('div', { class: 'shx-lib-l' }, items.length ? items : [e('p', { class: 'shx-empty' + (nIn && !q ? ' is-done' : '') }, q ? 'لا حقل بهذا الاسم.' : 'كل حقول هذه المجموعة مضافة ✓')]), tgl]);
   return e('div', { class: 'shx-panes' }, [paneDoc, paneLib]);
 }
