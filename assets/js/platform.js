@@ -18530,7 +18530,7 @@ function eqRqVals(kind, Q, X, sh) {
     alt: c.alt && c.alt_show !== false && sh.alt !== false ? String(c.alt) : '', agent: c.agent_show && c.agent && c.agent.name && sh.agent !== false ? String(c.agent.name) : '', agent_ph: c.agent_show && c.agent && c.agent.phone && sh.agent !== false ? String(c.agent.phone) : '', recv: String((X && X.recv) || ''), guar: String((X && X.guar) || Q.guar || ''),
     total: kind === 'purchase' ? (val ? qMoney(qr2(val + pvat)) : '') : (Number(c.total) ? qMoney(c.total) : ''),
     n: P.length && sh.plan_n !== false ? qTerm(P.length) : '', amt: P.length && sh.plan_amt !== false ? qMoney(P[0].amount) : '', first: P.length && sh.plan_start !== false ? qDmy(P[0].due) : '', last: P.length && sh.plan_end !== false ? qDmy(P[P.length - 1].due) : '',
-    /* v1398 */ req_at: (function () { const t = String((X && X.reqAt) || Q.req_at || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? qDmy(t) : ''; })(), svc: String(c.svc_label || '').trim(),
+    /* v1398 */ req_at: (function () { const t = String((X && X.reqAt) || Q.req_at || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? qDmy(t) : ''; })(), svc: P.length > 1 ? 'شراء منتج بالتقسيط' : (P.length || val ? 'شراء منتج' : ''), /* v1400: نوع الخدمة من الطلب نفسه (كان يقرأ اسم بند الرسوم فيظهر فارغًا) */
     dur: P.length ? eqPlanDur(P) : '', freq: eqPlanFreq(P) };
 }
 function eqCliVal(key, C) { /* C: { cli: {'block.field': v}, name, req } */
