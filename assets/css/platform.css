@@ -11552,3 +11552,14 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-fin-r .t2-input{grid-column:1/-1;width:100%;box-sizing:border-box}
 .shx-fin-r.is-off{background:#fff}.shx-fin-r.is-off b{color:#7C879E}
 .shx-fin .shx-fld .t2-input{width:100%;box-sizing:border-box}
+/* v1404: حاسبة النقاط في «بيانات الطلب» */
+.shx-pcard{margin-top:14px}
+.shx-pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.shx-pc-i{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shx-pc-f1{display:flex;flex-direction:column;gap:5px;min-width:0}.shx-pc-f1>span{font-size:12px;color:#5A6782;font-weight:700}
+.shx-pc-in{display:flex;align-items:center;gap:6px}.shx-pc-in .t2-input{flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box;font-weight:800}.shx-pc-in em{font-style:normal;font-size:12px;color:#5A6782;flex:none}
+.shx-pc-o{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.shx-pc-k{border:1px solid #E6EBF3;border-radius:12px;padding:9px 12px;background:#F9FAFC;min-width:0}.shx-pc-k small{display:block;font-size:11.5px;color:#5A6782}.shx-pc-k b{font-size:15px;color:#0B2552;font-weight:900}
+.shx-pc-k.is-d{background:#FFFBEB;border-color:#F3DE8A}.shx-pc-k.is-d b{color:#8A6D0B}.shx-pc-k.is-s{background:#E6F5F4;border-color:#A9DCD8}.shx-pc-k.is-s b{color:#0E7C70}
+.shx-pc-f{grid-column:1/-1;margin:0;font-size:12.5px;color:#5A6782;overflow-wrap:anywhere}
+@media (max-width:720px){.shx-pc{grid-template-columns:minmax(0,1fr)}}

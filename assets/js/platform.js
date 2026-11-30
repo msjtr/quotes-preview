@@ -18483,16 +18483,17 @@ const EQ_CLI_SAMPLE = { 'personal.full_name': 'عميل تجريبي', 'personal
 const EQ_CLI_BY = {}; EQ_CLI_F.forEach(function (f) { EQ_CLI_BY[f[0]] = f; });
 /* v1388: «بيانات الطلب» — ما يتكرر بين عرض السعر والفاتورة والعقد (الطلب · المنتج والاستلام · ملخص السداد) في القوالب المشتركة:
    أيها يظهر في كل مستند وترتيبه (SH.rqF) وعنوان القسم وإظهاره (SH.rqS) واسم الحقل لكل مستند (SH.rqL[kind]) — نفس القائمة في crq/elj.js (RQ_F) */
-const EQ_RQ_G = [['r', 'الطلب'], ['p', 'المنتج'], ['d', 'الاستلام'], ['s', 'ملخص السداد'], ['g', 'الضمانات'], ['x', 'بنود إضافية']]; /* v1399: المنتج والاستلام قسمان */ /* v1398: «بنود إضافية» للبنود التي يضيفها المشرف */
+const EQ_RQ_G = [['r', 'الطلب'], ['p', 'المنتج'], ['d', 'الاستلام'], ['s', 'ملخص السداد'], ['k', 'استبدال النقاط'], ['g', 'الضمانات'], ['x', 'بنود إضافية']]; /* v1404: استبدال النقاط · v1399: المنتج والاستلام قسمان */ /* v1398: «بنود إضافية» للبنود التي يضيفها المشرف */
 const EQ_RQ_F = [['req', 'رقم الطلب', 'r', 'ltr'], ['req_at', 'تاريخ الطلب', 'r', 'ltr'], ['svc', 'نوع الخدمة', 'r'],
   ['prod', 'اسم المنتج', 'p'], ['qty', 'الكمية', 'p'], ['unit', 'سعر الوحدة', 'p'], ['val', 'قيمة المنتج', 'p'], ['alt', 'المنتج البديل عند عدم التوفر', 'p'], ['agent', 'الوكيل', 'p'], ['agent_ph', 'جوال الوكيل', 'p', 'ltr'],
   ['recv', 'طريقة الاستلام', 'd'], ['recv_addr', 'عنوان الشحن', 'd'], ['recv_place', 'مكان الاستلام', 'd'], ['recv_agent', 'وكيل الاستلام', 'd'], ['recv_agent_ph', 'جوال وكيل الاستلام', 'd', 'ltr'], ['recv_to', 'التسليم إلى', 'd'], ['recv_time', 'موعد الاستلام', 'd'], ['recv_d', 'تفاصيل الاستلام', 'd'], ['recv_note', 'ملاحظة الفريق على الاستلام', 'd'], /* v1404: بنود كل طريقة (الشحن: العنوان · المقر: المكان والموعد · التوكيل: الوكيل وجواله · الإلكتروني: التسليم إلى) */ /* v1401: بنود الاستلام من طريقة الاستلام نفسها (الطريقة — المكان — الموعد) */
   ['total', 'الإجمالي شامل الضريبة', 's'], ['n', 'عدد الدفعات', 's'], ['amt', 'قيمة الدفعة', 's'], ['first', 'أول دفعة', 's', 'ltr'], ['last', 'آخر دفعة', 's', 'ltr'], ['dur', 'مدة السداد', 's'], ['freq', 'دورية السداد', 's'],
+  ['tier', 'بطاقة العضوية', 'k'], ['pts', 'النقاط المستبدلة', 'k'], ['disc', 'خصم النقاط', 'k'], ['pcalc', 'طريقة حساب الخصم', 'k'], /* v1404: تظهر فقط إن استبدل العميل نقاطًا */
   ['guar', 'الضمانات المطلوبة', 'g']]; /* v1396: الضمانات · v1398/v1399: كل معلومة بند مستقل، وما يكرر جدول البنود والضريبة أو خطة الدفع أو الترويسة خرج */ /* v1396: من قرار الأهلية */
 const EQ_RQ_TL = { total: { purchase: 'إجمالي الفاتورة شامل الضريبة', contract: 'قيمة العقد' } }; /* الاسم الأصلي يختلف بين المستندات */
 const EQ_RQ_DEF = { quote: ['req', 'prod', 'val', 'alt', 'agent', 'n', 'amt', 'first', 'last'], purchase: ['req', 'prod', 'recv'], contract: ['prod', 'qty', 'unit', 'total', 'n', 'first', 'last'] };
 const EQ_RQ_BY = {}; EQ_RQ_F.forEach(function (f) { EQ_RQ_BY[f[0]] = f; });
-const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي', agent_ph: '0500000000', recv_addr: 'منطقة حائل · حائل · العنوان الوطني HAIL1234', recv_agent: 'وكيل تجريبي', recv_agent_ph: '0511111111', recv_to: 'جوالك أو بريدك المسجّل', recv_place: 'مقر منصة تيرا', recv_time: 'يُحدَّد موعد الاستلام برسالة بعد توقيع العقد', recv_d: 'يُنسَّق مع فريق تيرا بعد توقيع العقد', recv_note: 'نص ملاحظة الفريق', recv: 'استلام من مقر المنصة', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027', guar: 'سند لأمر إلكتروني', req_at: '26/11/2026', svc: 'شراء منتج بالتقسيط', dur: '12 شهرًا', freq: 'شهري' };
+const EQ_RQ_SAMPLE = { req: 'SR-261126-000', prod: 'iPhone 17 Pro · 256GB', qty: '1', unit: '4,600.00 ر.س', val: '4,600.00 ر.س', alt: 'iPhone 17 · 256GB', agent: 'وكيل تجريبي', agent_ph: '0500000000', recv_addr: 'منطقة حائل · حائل · العنوان الوطني HAIL1234', recv_agent: 'وكيل تجريبي', recv_agent_ph: '0511111111', recv_to: 'جوالك أو بريدك المسجّل', recv_place: 'مقر منصة تيرا', recv_time: 'يُحدَّد موعد الاستلام برسالة بعد توقيع العقد', recv_d: 'يُنسَّق مع فريق تيرا بعد توقيع العقد', recv_note: 'نص ملاحظة الفريق', recv: 'استلام من مقر المنصة', total: '6,490.00 ر.س', n: '12 دفعة', amt: '540.83 ر.س', first: '01/01/2027', last: '01/12/2027', guar: 'سند لأمر إلكتروني', req_at: '26/11/2026', svc: 'شراء منتج بالتقسيط', dur: '12 شهرًا', freq: 'شهري', tier: 'بلس', pts: '1,000 نقطة', disc: '50.00 ر.س', pcalc: '1,000 نقطة × 25.00 ر.س لكل 500 نقطة = 50.00 ر.س' };
 /* v1398: بنود يضيفها المشرف لبيانات الطلب (SH.rqX: [{ id, t, v, g }]) — مفتاحها x_<id>، وقيمتها نص ثابت يظهر كما كُتب */
 function eqRqXL(SH) { return (SH && Array.isArray(SH.rqX) ? SH.rqX : []).filter(function (x) { return x && x.id && String(x.t || '').trim(); }); }
 function eqRqBy(k, SH) { if (EQ_RQ_BY[k]) return EQ_RQ_BY[k]; if (!/^x_/.test(String(k))) return null; const x = eqRqXL(SH).filter(function (z) { return 'x_' + z.id === k; })[0];
@@ -18542,8 +18543,12 @@ function eqRqVals(kind, Q, X, sh) {
     total: kind === 'purchase' ? (val ? qMoney(qr2(val + pvat)) : '') : (Number(c.total) ? qMoney(c.total) : ''),
     n: P.length && sh.plan_n !== false ? qTerm(P.length) : '', amt: P.length && sh.plan_amt !== false ? qMoney(P[0].amount) : '', first: P.length && sh.plan_start !== false ? qDmy(P[0].due) : '', last: P.length && sh.plan_end !== false ? qDmy(P[P.length - 1].due) : '',
     /* v1398 */ req_at: (function () { const t = String((X && X.reqAt) || Q.req_at || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? qDmy(t) : ''; })(), svc: P.length > 1 ? 'شراء منتج بالتقسيط' : (P.length || val ? 'شراء منتج' : ''), /* v1400: نوع الخدمة من الطلب نفسه (كان يقرأ اسم بند الرسوم فيظهر فارغًا) */
-    dur: P.length ? eqPlanDur(P) : '', freq: eqPlanFreq(P) };
+    dur: P.length ? eqPlanDur(P) : '', freq: eqPlanFreq(P), tier: '', pts: '', disc: '', pcalc: '' };
 }
+/* v1404: بنود «استبدال النقاط» — من خصم البطاقة المطبَّق على العرض (calc.disc)، ولا شيء إن لم يستبدل العميل */
+function eqPtsVals(c) { const d = c && c.disc, a = d ? Number(d.amount) || 0 : 0, p = d ? Number(d.points) || 0 : 0; if (!(a > 0 && p > 0)) return null;
+  const r = Math.round(a / p * 500 * 100) / 100, T = { plus: 'بلس', premium: 'بريميوم', elite: 'إيليت' };
+  return { tier: d.tier ? (T[d.tier] || String(d.tier)) : '', pts: fmtNum(p) + ' نقطة', disc: qMoney(a), pcalc: fmtNum(p) + ' نقطة × ' + qMoney(r) + ' لكل 500 نقطة = ' + qMoney(a) }; }
 function eqRecvAll(x) { const m = (x && x.meta) || {}, JD = (typeof EGJ !== 'undefined' && x && EGJ[x.id] && EGJ[x.id].d) || {}, rs = m.recv_staff || JD.recv_staff || null; return { v: rs ? (rs.value || rs.label || '') : egRecv(x), note: rs ? String(rs.note || '').trim() : '' }; }
 function eqCliVal(key, C) { /* C: { cli: {'block.field': v}, name, req } */
   const f = EQ_CLI_BY[key]; if (!f) return ''; const D = (C && C.cli) || {}, g = function (p) { const v = D[p]; return v == null ? '' : String(v).trim(); }, ty = f[4] || '';
@@ -18669,6 +18674,7 @@ function dcEqDoc(kind, Q, draft, X) {
   const RQ = SH.rqOwn ? eqRqOf(SH, kind) : null;
   if (RQ) { const V = eqRqVals(kind, Q, X, sh);
     /* v1401: بنود الاستلام — من طريقة الاستلام المعتمدة (أو العيّنة في المعاينة) */
+    const PV = eqPtsVals(Q.calc); if (PV) Object.keys(PV).forEach(function (k) { V[k] = PV[k]; }); else if (Q.__smp) ['tier', 'pts', 'disc', 'pcalc'].forEach(function (k) { V[k] = EQ_RQ_SAMPLE[k]; }); /* v1404 */
     if (Q.__smp) ['recv', 'recv_place', 'recv_time', 'recv_d', 'recv_note', 'recv_addr', 'recv_agent', 'recv_agent_ph', 'recv_to'].forEach(function (k) { V[k] = V[k] || EQ_RQ_SAMPLE[k]; });
     else if (X.rcv && X.rcv.v) { const RP = eqRecvParts(X.rcv.v, /^شحن/.test(X.rcv.v) ? eqCliVal('addr', { cli: X.cli || Q.cli || eqCliGet(X.uid || Q.user_id, X.rp) || {} }) : ''); V.recv = V.recv || RP.recv; Object.keys(RP).forEach(function (k) { if (k !== 'recv') V[k] = RP[k]; }); V.recv_note = X.rcv.note || ''; }
     const R0 = RQ.on ? RQ.keys.map(function (k) { const f = eqRqBy(k, SH), v = /^x_/.test(k) ? f[4] : V[k]; return v ? { g: f[2], row: [RQ.lab(k), v, f[3] === 'ltr'] } : null; }).filter(Boolean) : []; /* القيمة الفارغة لا تظهر */
@@ -31606,7 +31612,7 @@ const EQS_LP = { st: '', d: null, f: null, ready: false, bound: false };
 function eqsLinkData(k, focus) {
   const Q = eqSampleQ(k), c = Q.calc || {}, D = EQS_LP.d || {};
   const doc = {}; doc[k] = JSON.parse(JSON.stringify(eqsLoadK(k).doc));
-  return { ok: true, preview: true, stage: k, no: Q.req_no, req_at: lvToday(), recv_full: 'استلام من مقر المنصة — مقر منصة تيرا — يُحدَّد موعد الاستلام برسالة بعد توقيع العقد', recv_note: 'نص ملاحظة الفريق', kind_t: 'الموافقة على أهلية شراء منتج', page: D.page || {}, ep: {}, pts: null, recv: 'الاستلام من الوكيل', client: Q.customer_name, cli: EQ_CLI_SAMPLE,
+  return { ok: true, preview: true, stage: k, no: Q.req_no, req_at: lvToday(), recv_full: 'استلام من مقر المنصة — مقر منصة تيرا — يُحدَّد موعد الاستلام برسالة بعد توقيع العقد', recv_note: 'نص ملاحظة الفريق', kind_t: 'الموافقة على أهلية شراء منتج', page: D.page || {}, ep: {}, pts: k === 'quote' ? { tier: 'plus', balance: 3200, max: 3200, min: 500, per_500: 25, ok: true } : null, /* v1404: بطاقة الاستبدال في المعاينة */ recv: 'الاستلام من الوكيل', client: Q.customer_name, cli: EQ_CLI_SAMPLE,
     view: k === 'purchase' ? { prod: Q.product_type } : k === 'contract' ? { prod: Q.product_type, date: lvToday(), can_decide: false, contract_no: 'يصدر عند اعتماد فاتورة المنتج' } : {},
     rep: { rec: 'eligible', req_amt: c.value, elig_amt: c.value, n: (c.plan || []).length, prod: Q.product_type, guar: [{ k: 'bond', t: grLbl('bond') }] },
     qc: { no: Q.quotation_number, prod: Q.product_type, total: c.total, valid_until: Q.valid_until, value: c.value, value_vat: true, vat_rate: c.vat_rate, vat: c.vat, items: (c.items || []).map(function (y) { return Object.assign({ vat: true }, y); }), svc_label: '', plan: c.plan, doc: doc },
@@ -32235,6 +32241,18 @@ function eqsFsBar(FS, paint, ro) {
 }
 /* v1381: حقول العميل — يسارًا ما في المستند بترتيبه (الاسم قابل للتغيير، والأسهم للترتيب، و«إرجاع للقائمة»)، ويمينًا كل حقول ملف العميل بمجموعاتها */
 function shxCliFields(k, paint, ro) { return shxFsFields(eqsFS('cli'), k, paint, ro); }
+/* v1404: «حاسبة النقاط» — تجربة الحسبة نفسها التي يراها العميل في الرابط (كل 500 نقطة = قيمة البطاقة) ولا تحفظ شيئًا */
+function shxPtsCalc() {
+  const C = EQS.ptc || (EQS.ptc = { p: '1000', r: '25', v: '4600', vat: String(Math.round(eqRate() * 100)) });
+  const num = function (v) { return Number(String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d.]/g, '')) || 0; };
+  const out = e('div', { class: 'shx-pc-o' });
+  const calc = function () { const p = Math.floor(num(C.p)), r = num(C.r), v = num(C.v), t = num(C.vat) / 100, d = Math.min(v, Math.round(p * r / 500 * 100) / 100), v2 = Math.round((v - d) * 100) / 100, x1 = Math.round(v * t * 100) / 100, x2 = Math.round(v2 * t * 100) / 100;
+    out.innerHTML = ''; [['الخصم', qMoney(d), 'is-d'], ['قيمة المنتج بعد الخصم', qMoney(v2)], ['الضريبة بعد الخصم', qMoney(x2)], ['التوفير مع الضريبة', qMoney(Math.round((v + x1 - v2 - x2) * 100) / 100), 'is-s']].forEach(function (z) { out.appendChild(e('div', { class: 'shx-pc-k ' + (z[2] || '') }, [e('small', {}, z[0]), e('b', {}, z[1])])); });
+    out.appendChild(e('p', { class: 'shx-pc-f' }, fmtNum(p) + ' نقطة × ' + qMoney(r) + ' لكل 500 نقطة = ' + qMoney(d))); };
+  const fld = function (k, lbl, suf) { const i = e('input', { class: 't2-input', type: 'text', inputmode: 'decimal', dir: 'ltr', value: C[k], 'aria-label': lbl }); i.addEventListener('input', function () { C[k] = i.value; calc(); }); return e('label', { class: 'shx-pc-f1' }, [e('span', {}, lbl), e('div', { class: 'shx-pc-in' }, [i, e('em', {}, suf)])]); };
+  calc();
+  return shxCard('coins', 'حاسبة النقاط', 'للتجربة فقط', [e('div', { class: 'shx-pc' }, [e('div', { class: 'shx-pc-i' }, [fld('p', 'النقاط', 'نقطة'), fld('r', 'قيمة كل 500 نقطة', 'ر.س'), fld('v', 'قيمة المنتج', 'ر.س'), fld('vat', 'الضريبة', '٪')]), out])], null, 'shx-pcard');
+}
 /* v1398: نموذج بند الطلب الذي يضيفه المشرف — اسمه وقيمته وقسمه؛ وفي التعديل حذفه بتأكيد */
 function shxRqXForm(FS, key, paint, add) {
   const SH = EQS.SH, L = Array.isArray(SH.rqX) ? SH.rqX : (SH.rqX = []), x = key ? L.filter(function (z) { return 'x_' + z.id === key; })[0] : null;
@@ -32413,7 +32431,7 @@ function eqsShBody(tab, paint, ro) {
   } else if (tab === 'cli') { /* v1381: بيانات العميل — العنوان والإظهار ثم الحقول */
     out.push(eqsCliBar(paint, ro)); out.push(shxCliFields(EQS.shk || 'all', paint, ro));
   } else if (tab === 'rq') { /* v1388: بيانات الطلب — العنوان والإظهار ثم الحقول (اسم الحقل لكل مستند) */
-    out.push(eqsFsBar(eqsFS('rq'), paint, ro)); out.push(shxFsFields(eqsFS('rq'), EQS.shk || 'all', paint, ro));
+    out.push(eqsFsBar(eqsFS('rq'), paint, ro)); out.push(shxFsFields(eqsFS('rq'), EQS.shk || 'all', paint, ro)); out.push(shxPtsCalc()); /* v1404 */
   } else if (tab === 'fin' || tab === 'plan') { /* v1403: قسم واحد للمستندات الثلاثة — بطاقة لكل مستند: إظهاره وعنوانه وسطوره */
     const k0 = EQS.shk || 'all', KS = k0 === 'all' ? EQS_K : [k0], FIN = tab === 'fin';
     out.push(e('div', { class: 'shx-fin' }, KS.map(function (k) { const O = (FIN ? SH.finS : SH.planS)[k], DF = EQ_FIN_DEF[k], on = O.on !== false;
