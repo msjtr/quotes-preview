@@ -11409,3 +11409,10 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 @media (max-width:640px){.egh-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.egh-cards .egh-row{padding:14px 12px 10px;gap:8px;border-radius:16px}.egh-cards .egh-row-ic{width:40px;height:40px;border-radius:12px}.egh-cards .egh-row-m b{font-size:.92rem}.egh-cards .egh-row-m small{font-size:.74rem}.egh-cd-top{flex-direction:column-reverse;align-items:flex-start}.egh-cd-top .t2-badge,.egh-cd-top>span:last-child{font-size:.7rem}}
 @media (max-width:330px){.egh-cards{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.egh-cards>.egh-row:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* v1392: لوحات الاختيار في «القوالب المشتركة» — المختار ينزل من القائمة، والمتبقي أولًا، والمضاف مطويّ في آخرها */
+.shx-lib-in{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:9px 12px;border:1px dashed #C9D6E4;border-radius:12px;background:#F6F9FC;font:inherit;font-size:12.5px;font-weight:800;color:#3E4B66;cursor:pointer}
+.shx-lib-in:hover,.shx-lib-in:focus-visible{border-color:#0E7C70;color:#0E7C70;outline:none}
+.shx-empty.is-done{color:#0E7C70;font-weight:800;background:#E6F5F4;border-radius:12px;padding:12px;text-align:center}
+.shx-chip.is-full{opacity:.6}
+.shx-chip.is-full small{color:#0E7C70;font-weight:900}
