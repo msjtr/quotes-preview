@@ -18641,6 +18641,14 @@ return { n: m[1].trim(), q: Number(String(m[2] || m[4]).replace(/[,٬]/g, '')) |
 }
 /* v1403: «الجدول المالي» و«خطة الدفع» من القوالب المشتركة (SH.finS · SH.planS) — عنوان كل مستند وإظهاره وسطرا الضريبة والإجمالي وجدول الدفعات؛ تحلّ محلّ إعداد كل مستند */
 const EQ_FIN_COLS = [['n', 'البند'], ['q', 'العدد'], ['u', 'سعر الوحدة'], ['a', 'المبلغ'], ['v', 'الضريبة']];
+const EQ_PLAN_COLS = [['n', 'الدفعة'], ['d', 'موعد الدفع'], ['a', 'قيمة الدفعة'], ['r', 'المتبقي بعدها']]; /* v1410: أعمدة جدول الدفعات — الدفعة والقيمة دائمًا، والمتبقي مخفي افتراضيًا */
+function eqPlanCols(SH) { const C = (SH && SH.planCols) || {}; return EQ_PLAN_COLS.map(function (x, i) { const o = C[x[0]] || {}; return { k: x[0], on: i === 0 || i === 2 || (x[0] === 'r' ? o.on === true : o.on !== false), t: String(o.t || '').trim() || x[1] }; }); }
+function eqPlanTbl(P, SH, kind, cls) { /* v1410: جدول الدفعات بأعمدته المختارة وسطر المجموع */
+  const PC = eqPlanCols(SH).filter(function (x) { return x.on; }), PL = (SH && SH.planOwn && SH.planS && SH.planS[kind]) || {}, tot = P.reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0); let acc = 0;
+  const cell = function (k, p, i) { if (k === 'n') return e('th', {}, fmtNum(p.no || i + 1)); if (k === 'd') return e('td', {}, qDmy(p.due)); if (k === 'a') return e('td', {}, qMoney(p.amount)); acc += Number(p.amount) || 0; return e('td', {}, qMoney(Math.max(0, Math.round((tot - acc) * 100) / 100))); };
+  const sum = PL.sum === true ? e('tfoot', {}, e('tr', { class: 'is-gt' }, [e('th', { colspan: String(PC.length - 1 - (PC[PC.length - 1].k === 'r' ? 1 : 0)) }, String(PL.sumT || '').trim() || 'مجموع الدفعات'), e('td', {}, qMoney(tot))].concat(PC[PC.length - 1].k === 'r' ? [e('td', {}, '')] : []))) : null;
+  return e('table', { class: cls || 'd3-dt d3-pl' }, [e('thead', {}, e('tr', {}, PC.map(function (x) { return e('th', {}, x.t); }))), e('tbody', {}, P.map(function (p, i) { return e('tr', {}, PC.map(function (x) { return cell(x.k, p, i); })); })), sum]);
+}
 function eqFinCols(SH) { const C = (SH && SH.finCols) || {}; return EQ_FIN_COLS.map(function (x, i) { const o = C[x[0]] || {}; return { k: x[0], on: i === 0 || i === 3 || o.on !== false, t: String(o.t || '').trim() || x[1] }; }); } /* v1405: البند والمبلغ دائمًا */
 const EQ_FIN_DEF = { quote: ['البنود والرسوم', 'الإجمالي شامل الضريبة', 'خطة الدفع'], purchase: ['المنتج والضريبة', 'إجمالي الفاتورة شامل الضريبة', 'خطة الدفع'], contract: ['مكوّنات قيمة العقد', 'قيمة العقد شامل الضريبة', 'جدول الدفعات'] };
 function eqFinApply(D, kind, SH) {
@@ -18720,7 +18728,7 @@ function dcEqDoc(kind, Q, draft, X) {
       sh.plan_start !== false && on('q_s_start') ? [lb('q_s_start', 'أول دفعة'), qDmy(P[0].due), true] : null, sh.plan_end !== false && on('q_s_end') ? [lb('q_s_end', 'آخر دفعة'), qDmy(P[P.length - 1].due), true] : null].filter(Boolean) : []; /* v1211: بترتيب القراءة */
     const tbl = kind === 'contract' ? on('c_s_tbl') : (kind === 'quote' ? sh.plan_tbl !== false && on('q_s_tbl') : on('p_s_tbl'));
     if (pk.length || tbl) B.push(d3Card(lb(pre + '_c_plan', kind === 'contract' ? 'جدول الدفعات' : 'خطة الدفع'), 'cal', [pk.length ? d3KV(pk) : null,
-      tbl ? e('table', { class: 'd3-dt d3-pl' }, [e('thead', {}, e('tr', {}, ['الدفعة', 'موعد الدفع', 'قيمة الدفعة'].map(function (h) { return e('th', {}, h); }))), e('tbody', {}, P.map(function (p, i) { return e('tr', {}, [e('th', {}, fmtNum(p.no || i + 1)), e('td', {}, qDmy(p.due)), e('td', {}, qMoney(p.amount))]); }))]) : null])); /* v1211: جدول واحد متسلسل (كان عمودين متجاورين) */
+      tbl ? eqPlanTbl(P, SH, kind) : null])); /* v1410: أعمدة الجدول وسطر المجموع من «خطة الدفع» */ /* v1211: جدول واحد متسلسل (كان عمودين متجاورين) */
   }
   /* ٥ الشروط والأقسام المضافة والتنويه */
   const terms = String(D.texts.terms || '').split('\n').map(function (t) { return t.trim(); }).filter(function (t) { return t && t.charAt(0) !== '⊘'; }); /* v834: البند المخفي (أوله ⊘) لا يظهر في المستند */
@@ -31416,7 +31424,7 @@ function eqsShGet() {
 function eqsShFmt(SH) { /* بصيغة eqShared() التي يقرؤها dcEqDoc */
   const L = (SH.foot || []).map(function (x) { return { v: x.v, show: x.show !== false, sh: 1 }; });
   if (SH.slogan && String(SH.slogan.v || '').trim()) L.push({ v: SH.slogan.v, show: SH.slogan.show !== false, fr: 'slogan', sh: 1 });
-  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms', preOwn: !!SH.preOwn, preL: (SH.L && SH.L.pre) || null, preS: SH.preS || null, cliOwn: !!SH.cliOwn, cliF: SH.cliF || null, cliS: SH.cliS || null, cliL: SH.cliL || null, rqOwn: !!SH.rqOwn, rqF: SH.rqF || null, rqS: SH.rqS || null, rqL: SH.rqL || null, cliSub: SH.cliSub !== false, cliSubL: SH.cliSubL || null, rqSub: SH.rqSub !== false, rqSubL: SH.rqSubL || null, rqX: Array.isArray(SH.rqX) ? SH.rqX : null, rqSplit: !!SH.rqSplit, cliSplit: !!SH.cliSplit, rqV2: !!SH.rqV2, finOwn: !!SH.finOwn, finS: SH.finS || null, finCols: SH.finCols || null, planOwn: !!SH.planOwn, planS: SH.planS || null }; /* v1372: العقد يقرأ بنوده من الشروط */
+  return { org: SH.org || QT0.org, foot: L, hdr: SH.hdr || null, sloganV: SH.slogan ? String(SH.slogan.v || '') : '', ctOwn: !!SH.ctOwn, ctPre: String(SH.ctPre || ''), ctPreOn: SH.ctPreOn || null, ctPrePos: SH.ctPrePos || 'terms', preOwn: !!SH.preOwn, preL: (SH.L && SH.L.pre) || null, preS: SH.preS || null, cliOwn: !!SH.cliOwn, cliF: SH.cliF || null, cliS: SH.cliS || null, cliL: SH.cliL || null, rqOwn: !!SH.rqOwn, rqF: SH.rqF || null, rqS: SH.rqS || null, rqL: SH.rqL || null, cliSub: SH.cliSub !== false, cliSubL: SH.cliSubL || null, rqSub: SH.rqSub !== false, rqSubL: SH.rqSubL || null, rqX: Array.isArray(SH.rqX) ? SH.rqX : null, rqSplit: !!SH.rqSplit, cliSplit: !!SH.cliSplit, rqV2: !!SH.rqV2, finOwn: !!SH.finOwn, finS: SH.finS || null, finCols: SH.finCols || null, planCols: SH.planCols || null, planOwn: !!SH.planOwn, planS: SH.planS || null }; /* v1372: العقد يقرأ بنوده من الشروط */
 }
 /* v1343: «الترويسة الموحّدة» — قالب واحد للمستندات الثلاثة في ملف PDF وفي صفحة الرابط: الشعار (صورته وحجمه وإظهاره) · اسم المنشأة · الشعار اللفظي · أسطر إضافية ·
  * العنوان والعنوان بالإنجليزية والجهة المُصدِرة لكل مستند · الشارة — كله في ES.eq.shared.hdr ويُدار من «القوالب المشتركة ← الترويسة» وحدها. */
@@ -32444,23 +32452,28 @@ function eqsShBody(tab, paint, ro) {
     out.push(eqsCliBar(paint, ro)); out.push(shxCliFields(EQS.shk || 'all', paint, ro));
   } else if (tab === 'rq') { /* v1388: بيانات الطلب — العنوان والإظهار ثم الحقول (اسم الحقل لكل مستند) */
     out.push(eqsFsBar(eqsFS('rq'), paint, ro)); out.push(shxFsFields(eqsFS('rq'), EQS.shk || 'all', paint, ro)); out.push(shxPtsCalc()); /* v1404 */
-  } else if (tab === 'fin' || tab === 'plan') { /* v1403: قسم واحد للمستندات الثلاثة — بطاقة لكل مستند: إظهاره وعنوانه وسطوره · v1405: أعمدة الجدول وصف المنتج والبنود */
-    const k0 = EQS.shk || 'all', KS = k0 === 'all' ? EQS_K : [k0], FIN = tab === 'fin';
-    if (FIN) { if (EQ_RD.st === 'idle') eqReadyLoad(paint);
-      const C = SH.finCols || (SH.finCols = {}), FC = eqFinCols(SH);
-      out.push(shxCard('list', 'أعمدة الجدول', 'للمستندات الثلاثة — البند والمبلغ دائمًا', e('div', { class: 'shx-fcol' }, EQ_FIN_COLS.map(function (x, i) { const o = C[x[0]] || (C[x[0]] = {}), fixed = i === 0 || i === 3, v = FC[i].on;
-        return e('div', { class: 'shx-fin-r' + (v ? '' : ' is-off') }, [fixed ? e('span', { class: 'shx-fix' }, 'دائمًا') : eqsSw(v, 'عمود ' + x[1], function () { o.on = !v; re(); }, ro), e('b', {}, x[1]), eqsIn(o.t || '', 'اسم عمود ' + x[1], function (t) { o.t = t.trim(); }, { ro: ro || !v, max: 30, ph: x[1] })]); }))));
-    }
+  } else if (tab === 'fin' || tab === 'plan') { /* v1403: قسم واحد للمستندات الثلاثة · v1405: أعمدة الجدول وصف المنتج والبنود · v1410: «إظهار القسم» أعلى الصفحة (بدل زر رأس كل بطاقة) وأعمدة جدول الدفعات وسطر مجموعها */
+    const k0 = EQS.shk || 'all', KS = k0 === 'all' ? EQS_K : [k0], FIN = tab === 'fin', SS = FIN ? SH.finS : SH.planS, NM = FIN ? 'الجدول المالي' : 'خطة الدفع';
+    const colsCard = function (ttl, DEF, key, fixed, offDef) { const C = SH[key] || (SH[key] = {});
+      return shxCard('list', ttl, 'للمستندات الثلاثة', e('div', { class: 'shx-fcol' }, DEF.map(function (x, i) { const o = C[x[0]] || (C[x[0]] = {}), fx = fixed.indexOf(i) >= 0, v = fx || (offDef.indexOf(x[0]) >= 0 ? o.on === true : o.on !== false);
+        return e('div', { class: 'shx-fin-r' + (v ? '' : ' is-off') }, [fx ? e('span', { class: 'shx-fix' }, 'دائمًا') : eqsSw(v, 'عمود ' + x[1], function () { o.on = !v; re(); }, ro), e('b', {}, x[1]), eqsIn(o.t || '', 'اسم عمود ' + x[1], function (t) { o.t = t.trim(); }, { ro: ro || !v, max: 30, ph: x[1] })]); }))); };
+    out.push(shxCard('eye', 'إظهار القسم', null, k0 === 'all'
+      ? e('div', { class: 'shx-dk', role: 'group', 'aria-label': 'يظهر قسم ' + NM + ' في' }, [e('span', {}, 'يظهر في')].concat(EQS_K.map(function (k) { const v = SS[k].on !== false;
+        return e('button', { type: 'button', class: 'shx-dk-b' + (v ? ' is-on' : ''), 'aria-pressed': v ? 'true' : 'false', disabled: ro ? true : null, 'data-live-ok': '', onClick: function () { SS[k].on = !v; re(); } }, [e('i', { 'aria-hidden': 'true' }, v ? '✓' : ''), EQ_DOC_NAME[k]]); })))
+      : e('div', { class: 'shx-secbar-sw' }, [eqsSw(SS[k0].on !== false, NM + ' في ' + EQ_DOC_NAME[k0], function () { SS[k0].on = SS[k0].on === false; re(); }, ro), e('small', {}, SS[k0].on !== false ? 'ظاهر في ' + EQ_DOC_NAME[k0] : 'مخفي من ' + EQ_DOC_NAME[k0])]), null, 'shx-fin-show'));
+    if (FIN) { if (EQ_RD.st === 'idle') eqReadyLoad(paint); out.push(colsCard('أعمدة الجدول', EQ_FIN_COLS, 'finCols', [0, 3], [])); }
+    else out.push(colsCard('أعمدة جدول الدفعات', EQ_PLAN_COLS, 'planCols', [0, 2], ['r']));
     const IT = (EQ_RD.items || []).map(function (r) { return [r.k, r.name]; }); if (!IT.length) (eqSampleQ0('quote').calc.items || []).forEach(function (y) { IT.push([y.id, y.t]); }); IT.push(['svc', EQ_SVC + ' (المجمّعة)']);
-    out.push(e('div', { class: 'shx-fin' }, KS.map(function (k) { const O = (FIN ? SH.finS : SH.planS)[k], DF = EQ_FIN_DEF[k], on = O.on !== false;
-      const row = function (key, lbl, tkey, ph) { const v = O[key] !== false; return e('div', { class: 'shx-fin-r' + (v ? '' : ' is-off') }, [eqsSw(v, lbl + ' في ' + EQ_DOC_NAME[k], function () { O[key] = !v; re(); }, ro), e('b', {}, lbl),
+    out.push(e('div', { class: 'shx-fin' }, KS.map(function (k) { const O = SS[k], DF = EQ_FIN_DEF[k], on = O.on !== false;
+      const row = function (key, lbl, tkey, ph, offDef) { const v = offDef ? O[key] === true : O[key] !== false; return e('div', { class: 'shx-fin-r' + (v ? '' : ' is-off') }, [eqsSw(v, lbl + ' في ' + EQ_DOC_NAME[k], function () { O[key] = !v; re(); }, ro), e('b', {}, lbl),
         tkey ? eqsIn(O[tkey] || '', 'اسم ' + lbl, function (x) { O[tkey] = x.trim(); }, { ro: ro || !v, max: 60, ph: ph }) : null]); };
       const itRows = FIN ? e('div', { class: 'shx-fin-it' }, [e('small', { class: 'shx-fin-st' }, 'صفوف الجدول')].concat([(function () { const v = O.prod !== false; return e('div', { class: 'shx-fin-i' + (v ? '' : ' is-off') }, [eqsSw(v, 'صف المنتج في ' + EQ_DOC_NAME[k], function () { O.prod = !v; re(); }, ro), e('span', {}, 'المنتج')]); })()])
         .concat(IT.map(function (x) { const I = O.it || (O.it = {}), v = I[x[0]] != null ? !!I[x[0]] : k !== 'purchase'; return e('div', { class: 'shx-fin-i' + (v ? '' : ' is-off') }, [eqsSw(v, x[1] + ' في ' + EQ_DOC_NAME[k], function () { I[x[0]] = !v; re(); }, ro), e('span', {}, x[1])]); }))) : null;
-      return shxCard(FIN ? 'receipt' : 'calendar-blank', EQ_DOC_NAME[k], null, [
-        e('label', { class: 'shx-fld' }, [e('span', {}, 'العنوان'), eqsIn(O.t || '', 'عنوان القسم في ' + EQ_DOC_NAME[k], function (x) { O.t = x.trim(); }, { ro: ro || !on, max: 60, ph: FIN ? DF[0] : DF[2] })]),
-        on ? (FIN ? e('div', { class: 'shx-fin-l' }, [itRows, row('sub', 'سطر المجموع قبل الضريبة', 'subT', 'المجموع قبل الضريبة'), row('vat', 'سطر الضريبة', 'vatT', 'ضريبة القيمة المضافة'), row('tot', 'سطر الإجمالي', 'totT', DF[1])]) : e('div', { class: 'shx-fin-l' }, [row('tbl', 'جدول الدفعات', null, '')])) : null],
-        eqsSw(on, (FIN ? 'الجدول المالي' : 'خطة الدفع') + ' في ' + EQ_DOC_NAME[k], function () { O.on = !on; re(); }, ro), 'shx-fin-c' + (on ? '' : ' is-off')); })));
+      return shxCard(FIN ? 'receipt' : 'calendar-blank', EQ_DOC_NAME[k], on ? null : 'القسم مخفي في هذا المستند', on ? [
+        e('label', { class: 'shx-fld' }, [e('span', {}, 'العنوان'), eqsIn(O.t || '', 'عنوان القسم في ' + EQ_DOC_NAME[k], function (x) { O.t = x.trim(); }, { ro: ro, max: 60, ph: FIN ? DF[0] : DF[2] })]),
+        FIN ? e('div', { class: 'shx-fin-l' }, [itRows, row('sub', 'سطر المجموع قبل الضريبة', 'subT', 'المجموع قبل الضريبة'), row('vat', 'سطر الضريبة', 'vatT', 'ضريبة القيمة المضافة'), row('tot', 'سطر الإجمالي', 'totT', DF[1])])
+          : e('div', { class: 'shx-fin-l' }, [row('tbl', 'جدول الدفعات', null, ''), row('sum', 'سطر مجموع الدفعات', 'sumT', 'مجموع الدفعات', true), e('p', { class: 'shx-fin-note' }, 'عدد الدفعات وقيمتها وأول دفعة وآخر دفعة والمدة: من «بيانات الطلب ← ملخص السداد».')])] : null,
+        null, 'shx-fin-c' + (on ? '' : ' is-off')); })));
   } else if (tab === 'pre') { /* v1378: التمهيد تبويب مستقل — العنوان والمكان والإظهار، ثم فقراته من القوائم */
     out.push(eqsPreBar(paint, ro));
     out.push(shxLists('pre', EQS.shk || 'all', paint, ro));
