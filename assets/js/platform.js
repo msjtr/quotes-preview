@@ -30585,6 +30585,7 @@ eg11QtyType(D);
 if (String(D.qn || '').trim().length < 2) { D.err = 'اكتب اسم المنتج.'; paint(); return; }
 if (!eg11QtyOk(D)) { D.err = 'الكمية × سعر الوحدة لا تساوي قيمة المنتج — صحّح أحدها أو اترك الكمية فارغة.'; paint(); return; }
 if (EG9.busy) return; EG9.busy = 'qt'; D.err = ''; paint();
+(function () { const G = (typeof ES !== 'undefined' && ES && ES.eq && ES.eq.shared) || {}, L = String(D.qpage.q_off || '').split(',').map(function (z) { return z.trim(); }).filter(function (z) { return z && z !== 'pts'; }); if (G.ptsOn === false) L.push('pts'); D.qpage.q_off = L.join(','); D.qpage.q_pts_max = G.ptsOn === false ? '' : String(G.ptsMax || '').replace(/[^0-9]/g, ''); D.qpDirty = true; })(); /* v1414: خصم النقاط من «مركز الإعدادات» */
 try {
 const note = String(D.note || '').trim().slice(0, 300) || undefined, pl = eqPayload(D); delete pl.dist;
 const j = !Q ? await eqCall('admin_elig_quote_issue', { p_sr: x.id, p_data: Object.assign(pl, { submit: !!submit, note: note }) })
@@ -32289,6 +32290,15 @@ function eqsFsBar(FS, paint, ro) {
 /* v1381: حقول العميل — يسارًا ما في المستند بترتيبه (الاسم قابل للتغيير، والأسهم للترتيب، و«إرجاع للقائمة»)، ويمينًا كل حقول ملف العميل بمجموعاتها */
 function shxCliFields(k, paint, ro) { return shxFsFields(eqsFS('cli'), k, paint, ro); }
 /* v1404: «حاسبة النقاط» — تجربة الحسبة نفسها التي يراها العميل في الرابط (كل 500 نقطة = قيمة البطاقة) ولا تحفظ شيئًا */
+/* v1414: خصم النقاط في عرض السعر — متاح أو غير متاح، والحد الأعلى للنقاط (فارغ = رصيد العميل كاملًا). يُكتب في كل عرض عند حفظه (q_off · q_pts_max) */
+function shxPtsSet(paint, ro) {
+  const SH = EQS.SH, on = SH.ptsOn !== false, re = function () { paint(); eqsRefresh(); };
+  const mx = e('input', { class: 't2-input', type: 'text', inputmode: 'numeric', dir: 'ltr', value: SH.ptsMax || '', placeholder: 'فارغ = رصيد العميل كاملًا', 'aria-label': 'الحد الأعلى للنقاط', disabled: ro || !on ? true : null });
+  mx.addEventListener('input', function () { mx.value = mx.value.replace(/[^0-9]/g, '').slice(0, 9); SH.ptsMax = mx.value; eqsRefresh(); });
+  return shxCard('star', 'خصم النقاط في عرض السعر', 'يطبَّق على كل عرض عند حفظه', e('div', { class: 'shx-ptset' }, [
+    e('div', { class: 'shx-fin-r' + (on ? '' : ' is-off') }, [eqsSw(on, 'خصم النقاط في عرض السعر', function () { SH.ptsOn = !on; re(); }, ro), e('b', {}, on ? 'متاح للعميل' : 'غير متاح')]),
+    e('label', { class: 'shx-fld' }, [e('span', {}, 'الحد الأعلى للنقاط'), mx])]));
+}
 function shxPtsCalc() {
   const C = EQS.ptc || (EQS.ptc = { p: '1000', r: '25', v: '4600', vat: String(Math.round(eqRate() * 100)) });
   const num = function (v) { return Number(String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d.]/g, '')) || 0; };
@@ -32484,7 +32494,7 @@ function eqsShBody(tab, paint, ro) {
   } else if (tab === 'cli') { /* v1381: بيانات العميل — العنوان والإظهار ثم الحقول */
     out.push(eqsCliBar(paint, ro)); out.push(shxCliFields(EQS.shk || 'all', paint, ro));
   } else if (tab === 'rq') { /* v1388: بيانات الطلب — العنوان والإظهار ثم الحقول (اسم الحقل لكل مستند) */
-    out.push(eqsFsBar(eqsFS('rq'), paint, ro)); out.push(shxFsFields(eqsFS('rq'), EQS.shk || 'all', paint, ro)); out.push(shxPtsCalc()); /* v1404 */
+    out.push(eqsFsBar(eqsFS('rq'), paint, ro)); out.push(shxFsFields(eqsFS('rq'), EQS.shk || 'all', paint, ro)); out.push(shxPtsSet(paint, ro)); out.push(shxPtsCalc()); /* v1404 · v1414: إعداد خصم النقاط */
   } else if (tab === 'fin' || tab === 'plan') { /* v1403: قسم واحد للمستندات الثلاثة · v1405: أعمدة الجدول وصف المنتج والبنود · v1410: «إظهار القسم» أعلى الصفحة (بدل زر رأس كل بطاقة) وأعمدة جدول الدفعات وسطر مجموعها */
     const k0 = EQS.shk || 'all', KS = k0 === 'all' ? EQS_K : [k0], FIN = tab === 'fin', SS = FIN ? SH.finS : SH.planS, NM = FIN ? 'الجدول المالي' : 'خطة الدفع';
     const colsCard = function (ttl, DEF, key, fixed, offDef) { const C = SH[key] || (SH[key] = {});

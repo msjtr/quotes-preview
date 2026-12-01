@@ -11669,3 +11669,4 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-gr-b:focus-visible{outline:none;box-shadow:var(--t2-ring)}
 .eg15-msg{max-width:none}
 @media (max-width:700px){.eg13-f .eg12-g4{grid-template-columns:1fr 1fr}}
+.shx-ptset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}.shx-ptset .shx-fld .t2-input{width:100%;box-sizing:border-box}@media (max-width:700px){.shx-ptset{grid-template-columns:1fr}}
