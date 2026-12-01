@@ -29713,7 +29713,7 @@ return e('section', { class: 'eg12-hd eg13-hd' }, [
 e('div', { class: 'eg12-hd-r' }, [e('span', { class: 'eg12-av', 'aria-hidden': 'true' }, String(nm).trim().charAt(0) || '؟'),
 e('div', { class: 'eg12-id' }, [e('small', {}, ['أهلية شراء منتج · ', e('bdi', { dir: 'ltr' }, x.req_no || ''), ' · أُرسل ', e('bdi', { dir: 'ltr' }, eg10Dt(x.created_at))]), e('h2', {}, nm)]),
 e('div', { class: 'eg12-hd-a' }, [e('span', { class: 'eg9-pill eg12-st is-' + (st[1] || 'off') }, st[0]), eg9Btn('ملف العميل', { ic: 'user-circle', cls: 'eg13-cl', on: function () { eg12Cl(x); } }), menu])]),
-e('div', { class: 'eg12-chips' }, chips), path, e('div', { class: 'eg13-asg2' }, [egAsgLine(x, C.paint)])]); /* v1256: سطر الإسناد نفسه في الصفحة */
+e('div', { class: 'eg12-chips' }, chips), path]); /* v1418: الإسناد في بطاقة القائمة فقط — لا يتكرر داخل صفحة الطلب */
 }
 /* ═══ v1256: الإسناد — سطر خاص في البطاقة وصفحة الطلب: الحالة · مسار (طلب الإسناد · الموافقة · الإسناد · الاستلام) · الإجراء حسب الصلاحية · السجل بالوقت (stf_431) ═══ */
 const EGAS = { m: {}, q: {}, busy: false, P: null, open: '', rf: [], act: '' };
@@ -30111,7 +30111,7 @@ const kName = function (kd, i) { const z = CTADM_K.filter(function (y) { return 
 const S = [];
 S.push({ k: 'sign', t: 'توقيع العميل على العقد', s: sg ? 'وقّعه من الرابط · ' + eg10Dt(sg.at) : 'بانتظار العميل في الرابط', ok: !!sg });
 S.push({ k: 'fin', t: 'العقد النهائي', s: fin && fin.sent_ok ? 'أُرسل للعميل' + (ctNo ? ' · ' + ctNo : '') : sg ? 'ارفعه وأرسله للعميل' : 'بعد توقيع العميل', ok: !!(fin && fin.sent_ok), /* v1412: العقد النهائي هنا (كان في تبويب «عقد بيع منتج») */
-  body: cid && sg ? function () { const f = cfFinal({ rid: cid, no: ctNo }, { r: { id: cid, user_id: x.user_id } }); return f ? e('div', { class: 'eg13-fin' }, [f]) : eg12Wait('جارٍ القراءة…'); } : null });
+  body: cid && sg ? function () { const f = cfFinal({ rid: cid, no: ctNo }, { r: { id: cid, user_id: x.user_id } }); if (!f) return eg12Wait('جارٍ القراءة…'); /* v1418: لا تكرار «العقد النهائي» — عنوان الخطوة يكفي */ try { const h = f.querySelector(':scope > .t2-sec-h'); if (h) h.remove(); f.classList.remove('is-closed'); f.querySelectorAll('.cu-mgr-doc-t > b').forEach(function (b) { if (String(b.textContent).trim() === 'العقد النهائي') b.textContent = 'ملف العقد'; }); } catch (err) { void err; } return e('div', { class: 'eg13-fin' }, [f]); } : null });
 if (pay) S.push({ k: 'payout', t: 'التحويل البنكي للعميل', s: pay.ok ? 'سُجّل في «تحويلات تيرا» مرتبطًا بالعقد' : sg ? 'سجّل الحوالة مع إيصالها' : 'بعد توقيع العميل', ok: !!pay.ok, body: !pay.ok && sg && can.m ? function () { return eg13Pay(x, B, cid, A, RF2, paint); } : null });
 S.push({ k: 'req', t: 'الإجراءات المطلوبة', s: !cid ? 'بعد صدور العقد' : !A && !CTADM.at ? 'جارٍ القراءة…' : oth.length ? fmtNum(oth.filter(function (i) { return i.ok; }).length) + ' من ' + fmtNum(oth.length) + ' منجزة' : 'لا إجراءات إضافية', ok: !!cid && (CTADM.at > 0 || !!A) && oth.every(function (i) { return i.ok; }), body: cid ? function () { return eg13Tasks(x, cid, oth, items, can, V, rpc, RF2, paint, kName, sg); } : null });
 S.push({ k: 'close', t: 'تم التنفيذ وإغلاق الإجراءات', s: x.executed_at ? 'نُفّذ ' + eg10Dt(x.executed_at) : ready ? 'جاهز — كل المطلوب منجز' : 'بعد اكتمال ما سبق', ok: !!x.executed_at,
@@ -30573,6 +30573,7 @@ paint();
 });
 return sel;
 }
+function eg11NOver(x, D) { const nR = Number((((x.meta || {}).report) || {}).n) || 0; return nR > 0 && Number(D.n || 1) > nR; }
 function eg11QtForm(x, Q, can, T, paint, part) {
 const key = 'eq11:' + (Q ? Q.id : x.id), D = CUD[key] || (CUD[key] = Q ? eqSeed(Q) : eqSeedNew(x));
 const rr = function () { paint(); };
@@ -30600,6 +30601,7 @@ const j = !Q ? await eqCall('admin_elig_quote_issue', { p_sr: x.id, p_data: Obje
 const qid = (j && j.id) || (Q && Q.id);
 /* v929: يُحفظ خصم البطاقة وحده فوق نصوص الصفحة الحالية — لا يرجع تعديلات «صفحة العميل» */
 if (D.qpDirty && qid) { try { const base = (Q && Q.calc && Q.calc.doc && Q.calc.doc.quote) || {}, pg = Object.assign({}, eg11QtPage(Q), { q_off: D.qpage.q_off || '', q_pts_max: D.qpage.q_pts_max || '' }); await eqCall('admin_elig_quote_doc_save', { p_q: qid, p_kind: 'quote', p_doc: Object.assign({}, base, { page: (function () { const o = {}; Object.keys(pg).forEach(function (k) { const v = String(pg[k] == null ? '' : pg[k]).trim(); if (v) o[k] = v; }); return o; })() }), p_attach: null }); /* v1216: كان eqQpClean يحذف q_off وq_pts_max (ليسا في EQ_QP) فيرجع «متاح» */ } catch (e2) { eg9Note('تنبيه', ['حُفظ العرض، وتعذّر حفظ إعداد خصم البطاقة — أعد الحفظ.'], 'warn'); } }
+if (qid && eg11NOver(x, D)) { try { await eqCall('admin_elig_quote_n_flag', { p_q: qid }); } catch (err) { void err; } } /* v1418: الخيار «ب» — يُسجَّل في سجل الطلب */
 delete CUD[key]; T.form = false; eg11QtReload(x, qid);
 await eg11After(x, !Q ? (submit ? 'صدر العرض وأُحيل للاعتماد' : 'حُفظ العرض مسودة') : appr ? 'حُفظ التعديل' : submit ? 'حُفظ العرض وأُحيل للاعتماد' : 'حُفظت المسودة', [(j && j.quotation_number ? 'العرض ' + j.quotation_number + ' — ' : '') + (submit || appr ? 'يظهر للمعتمِد هنا: «اعتماد العرض» أو «إعادة للمُعِدّ».' : 'أكمله ثم «حفظ وإحالة للاعتماد».')]);
 paint();
@@ -30614,7 +30616,16 @@ const rdRows = RD.map(function (r) { const on = D.lines.some(function (l) { retu
   return e('label', { class: 'eg13-it' + (on ? ' is-on' : '') }, [(function () { const c = e('input', { type: 'checkbox', 'aria-label': 'احتساب ' + r.name }); c.checked = on; c.addEventListener('change', function () { togRd(r); }); return c; })(),
     e('span', { class: 'eg13-it-t' }, [e('b', {}, r.name), e('small', {}, ruleOf(r) + (r.taxable === false ? ' · غير خاضع للضريبة' : ''))]),
     on && man ? eg11In(l.amt, function (v) { l.amt = v; l.man = true; }, { num: true, ph: '0.00', label: 'مبلغ ' + r.name, change: function () { paint(); } }) : e('b', { class: 'eg13-it-a', dir: 'ltr' }, on ? (Number(l && l.amt) > 0 ? eg10N(l.amt, 2) : '0.00') : '—')]); });
-const xtra = D.lines.filter(function (l) { return !RD.some(function (r) { return r.k === l.id; }) && Number(l.amt) > 0; }); /* بنود قديمة خارج الإعدادات — تبقى كما حُفظت */
+const xtra = D.lines.filter(function (l) { return l.cfg && !RD.some(function (r) { return r.k === l.id; }) && Number(l.amt) > 0; }); /* بنود قديمة خارج الإعدادات — تبقى كما حُفظت */
+/* v1418: بنود يضيفها الموظف لهذا العرض (c_N): المسمّى والمبلغ والضريبة وحذف */
+const cust = D.lines.filter(function (l) { return !l.cfg && /^c_\d{1,3}$/.test(String(l.id)); });
+const custRows = cust.map(function (l) { return e('div', { class: 'eg13-it is-on is-c' }, [
+  eg11In(l.t, function (v) { l.t = v; }, { max: '60', ph: 'مسمّى البند', label: 'مسمّى البند', change: function () { paint(); } }),
+  eg11In(l.amt, function (v) { l.amt = v; l.man = true; }, { num: true, ph: '0.00', label: 'مبلغ البند', change: function () { paint(); } }),
+  eg11Sel(l.vat ? 'yes' : 'no', [['yes', 'خاضع للضريبة'], ['no', 'غير خاضع']], function (v) { l.vat = v === 'yes'; paint(); }, { label: 'ضريبة البند' }),
+  e('button', { type: 'button', class: 'eg13-it-x', 'aria-label': 'حذف البند', 'data-live-ok': '', onClick: function () { const i = D.lines.indexOf(l); if (i >= 0) D.lines.splice(i, 1); D.hide = (D.hide || []).filter(function (k) { return k !== l.id; }); paint(); } }, frag(ui('trash', 16)))]); });
+const addIt = e('button', { type: 'button', class: 'eg13-it-add', 'data-live-ok': '', onClick: function () { let k = 1; while (D.lines.some(function (y) { return y.id === 'c_' + k; })) k++; D.lines.push({ id: 'c_' + k, t: '', amt: '', def: 0, vat: true, cfg: false, man: true, on: true }); paint(); } }, [frag(ui('plus', 16)), e('span', {}, 'إضافة بند')]);
+const nR = Number((((x.meta || {}).report) || {}).n) || 0, nOver = nR > 0 && Number(D.n || 1) > nR;
 const ns = []; for (let n = 1; n <= 36; n++) ns.push([String(n), n === 1 ? 'دفعة واحدة' : fmtNum(n) + ' دفعات']);
 const kids = [R ? e('div', { class: 'eg10-warn' }, 'أُعيد للتعديل' + (R.by_name ? ' — ' + R.by_name : '') + (R.note ? ': ' + R.note : '')) : null];
 const qv = Number(D.qty) || 0, uv = Number(D.unit) || 0;
@@ -30631,8 +30642,9 @@ const mainK = [
       eg9Btn(fmtNum(D.qfix.q2) + ' × = ' + fmtNum(D.qfix.v2), { on: function () { D.value = String(D.qfix.v2); D.qty = String(D.qfix.q2); eqValueCh(D); D.qfix = null; eg11QtyType(D); paint(); } })]) : null,
     qv > 1 && uv > 0 && eg11QtyOk(D) ? e('small', { class: 'eg9-hint' }, ['يظهر للعميل: ', e('b', {}, D.type)]) : null])),
   blk('البنود', 'list', e('div', { class: 'eg13-its' }, (EQ_RD.st === 'load' || EQ_RD.st === 'idle' ? [eg12Wait('جارٍ قراءة البنود من الإعدادات…')] : RD.length ? rdRows : [eg12Wait('لا بنود في الإعدادات.')])
-    .concat(xtra.map(function (l) { return e('div', { class: 'eg13-it is-on is-x' }, [e('span', {}), e('span', { class: 'eg13-it-t' }, [e('b', {}, l.t || 'بند'), e('small', {}, 'من العرض المحفوظ')]), e('b', { class: 'eg13-it-a', dir: 'ltr' }, eg10N(l.amt, 2))]); })))),
-  blk('خطة الدفع', 'calendar-blank', e('div', { class: 'eg12-g2' }, [eg11Fld('عدد الدفعات', eg11Sel(String(D.n || '1'), ns, function (v) { D.n = v; paint(); }, { label: 'عدد الدفعات' })), eg11Fld('تاريخ أول دفعة', eg11In(D.first, function (v) { D.first = v; }, { type: 'date', label: 'أول دفعة', change: function () { paint(); } }))]))];
+    .concat(xtra.map(function (l) { return e('div', { class: 'eg13-it is-on is-x' }, [e('span', {}), e('span', { class: 'eg13-it-t' }, [e('b', {}, l.t || 'بند'), e('small', {}, 'من العرض المحفوظ')]), e('b', { class: 'eg13-it-a', dir: 'ltr' }, eg10N(l.amt, 2))]); }), custRows, [addIt]))),
+  blk('خطة الدفع', 'calendar-blank', e('div', {}, [e('div', { class: 'eg12-g2' }, [eg11Fld('عدد الدفعات', eg11Sel(String(D.n || '1'), ns, function (v) { D.n = v; paint(); }, { label: 'عدد الدفعات' })), eg11Fld('تاريخ أول دفعة', eg11In(D.first, function (v) { D.first = v; }, { type: 'date', label: 'أول دفعة', change: function () { paint(); } }))]),
+    nOver ? e('div', { class: 'eg10-warn eg13-nwarn' }, 'القرار ' + fmtNum(nR) + ' دفعات والعرض ' + fmtNum(Number(D.n)) + ' — يمكنك المتابعة، ويُسجَّل ذلك في سجل الطلب.') : null]))];
 const sumK = [C ? eg13Calc(C, null) : e('small', { class: 'eg9-hint' }, 'أدخل قيمة المنتج تظهر الحسبة.'),
   P0.length ? e('div', { class: 'eg13-inst' }, [e('span', {}, P0.length > 1 ? 'القسط الشهري' : 'دفعة واحدة'), e('b', { dir: 'ltr' }, eg10N(P0[0].amount, 2)), e('small', {}, fmtNum(P0.length) + (P0.length > 2 && P0.length < 11 ? ' دفعات' : ' دفعة') + ' · من ' + P0[0].due + ' إلى ' + P0[P0.length - 1].due)]) : null];
 kids.push(e('div', { class: 'eg13-qg' }, [e('div', { class: 'eg13-qm' }, mainK), e('aside', { class: 'eg13-qs' }, sumK)]));
@@ -30878,7 +30890,10 @@ c.txt = eg9Fill(r.body, V); c.err = ''; paint(); setTimeout(function () { const 
 [e('option', { value: '' }, EG9.rpBusy && !EG9.rp ? 'جارٍ تحميل الردود…' : act.length ? '— اختر ردًا جاهزًا (يُملأ في الرسالة لتراجعه) —' : 'لا ردود جاهزة مفعّلة')].concat(EG9_CAT.map(function (g) {
 const L = act.filter(function (r) { return r.cat === g[0]; }); return L.length ? e('optgroup', { label: g[1] }, L.map(function (r) { return e('option', { value: r.k }, r.k + ' · ' + r.title); })) : null; })));
 const box = srMsgBox(x, RF, 'staff');
-const wrap = e('div', { class: 'eg9-msg' }, [e('div', { class: 'eg9-pick-w' }, [e('label', {}, 'رد جاهز'), pick, warn]), EG9.rpErr ? DS.note('warn', 'الردود الجاهزة', EG9.rpErr) : null, box]);
+const pickW = e('div', { class: 'eg9-pick-w' }, [e('label', {}, 'رد جاهز'), pick, warn]);
+/* v1418: المحادثة أولًا ثم صندوق الكتابة (الرد الجاهز داخله) — بلا عنوان مكرر */
+let chat = false; try { const t0 = box.querySelector(':scope > b'); if (t0) t0.remove(); const thr = box.querySelector(':scope > ol.srm-list') || box.querySelector(':scope > small'); const comp = e('div', { class: 'eg15-comp' }); [].slice.call(box.children).forEach(function (k) { if (k !== thr) comp.appendChild(k); }); if (comp.querySelector('textarea')) comp.insertBefore(pickW, comp.firstChild); if (thr) thr.classList.add('eg15-thr'); box.classList.add('eg15-chat'); if (comp.children.length) box.appendChild(comp); chat = true; } catch (err) { void err; }
+const wrap = e('div', { class: 'eg9-msg' }, [chat ? null : pickW, EG9.rpErr ? DS.note('warn', 'الردود الجاهزة', EG9.rpErr) : null, box]);
 setTimeout(function () { const ta = wrap.querySelector('textarea'); if (ta) { upd(ta.value); ta.addEventListener('input', function () { upd(ta.value); }); } }, 0);
 main = wrap;
 }

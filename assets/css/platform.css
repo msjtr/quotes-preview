@@ -11677,3 +11677,22 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 /* v1417: الجوال — شارة الحالة تحت عنوان القسم بدل أن تضغطه، وحقول المنتج في عرض السعر بعمودين */
 @media (max-width:600px){.eg12-sh{flex-wrap:wrap;row-gap:8px}.eg12-sh>div{flex:1 1 calc(100% - 56px)}.eg12-sh>div~*{margin-inline-start:54px}}
 @container (max-width:620px){.eg12-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.eg12-g4>:first-child{grid-column:1/-1}}
+/* v1418: بنود يضيفها الموظف في عرض السعر · تنبيه الدفعات أكثر من القرار */
+.eg13-it.is-c{grid-template-columns:minmax(0,1fr) 120px 150px 36px;cursor:default}
+.eg13-it.is-c .eg11-in{width:100%}
+.eg13-it-x{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--t2-line);border-radius:10px;background:#fff;color:#B42318;cursor:pointer}
+.eg13-it-x:hover{background:#FEF3F2}
+.eg13-it-add{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 14px;border:1.5px dashed #9CD3CC;border-radius:12px;background:#fff;color:#0E7C70;font:700 13.5px/1 var(--t2-ff,inherit);cursor:pointer}
+.eg13-it-add:hover{background:#F2FAF8}
+.eg13-it-x:focus-visible,.eg13-it-add:focus-visible{outline:none;box-shadow:var(--t2-ring)}
+.eg13-nwarn{margin-top:10px}
+@media (max-width:600px){.eg13-it.is-c{grid-template-columns:minmax(0,1fr) 36px}.eg13-it.is-c>:first-child{grid-column:1/-1}.eg13-it.is-c>:nth-child(2){grid-column:1/-1}.eg13-it.is-c>:nth-child(3){grid-column:1}}
+/* v1418: المراسلات — المحادثة ثم صندوق الكتابة */
+.eg15-chat{gap:12px !important}
+.eg15-chat .eg15-thr{max-height:440px;overflow:auto;padding:2px}
+.eg15-chat > small.eg15-thr{display:block;padding:18px;border:1px dashed var(--t2-line);border-radius:14px;text-align:center;color:var(--t2-muted)}
+.eg15-comp{display:grid;gap:10px;padding:14px;border:1px solid var(--t2-line);border-radius:14px;background:#F8FAFC}
+.eg15-comp .eg9-pick-w{display:grid;gap:6px;padding:0;border:0;background:none}
+.eg15-comp .t2-pb-actions{justify-content:flex-end}
+.eg9-seg.is-mode button{white-space:nowrap}
+.eg13-fin .t2-sec-b,.eg13-fin .t2-sec-b>*{border-top:0 !important;padding-top:0 !important;margin-top:0 !important}
