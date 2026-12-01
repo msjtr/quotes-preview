@@ -30075,6 +30075,20 @@ const EG13_OUT = /^(الاسم|الجوال|البريد الإلكتروني)$/
 const EG13_G = [['work', 'العمل', 'briefcase', /وظيف|المسمى|^الجهة|القطاع|الإدارة التابع|منطقة العمل|الالتحاق|التقاعد|الخدمة|المهنة/],
 ['inc', 'الدخل والالتزامات', 'coins', /الراتب|الدخل|التزام|المصروف|المصاريف|الصافي|البنك المستلم/],
 ['req', 'الطلب', 'storefront', /القيمة الإجمالية|المبلغ|مدة السداد|موعد الدفع|طريقة الاستلام|المنتج|الكمية|السلعة/]];
+/* v1434: «حساب الاستلام والتحقق» — نفس نمط البيانات (لا جدول)، والآيبان سطر كامل بخط أرقام مقسّم كل 4 مع زر نسخ */
+function eg13Bank(x, dl) {
+const m = x.meta || {}, B = m.bank || {}, fl = Array.isArray(x.files) ? x.files : [], AC = { registered: 'حسابه المسجّل في ملفه', own_other: 'حساب آخر باسمه', relative: 'حساب أحد الأقارب' };
+const L = [['حساب الاستلام', AC[m.acct] || '—'], ['التحقق برمز', m.acct === 'registered' ? 'غير مطلوب' : m.verified ? DS.badge('تحقق العميل برمز', 'ok') : DS.badge('غير متحقق', 'danger')]];
+let iban = '';
+if (m.acct === 'registered') { L.push(['البنك', B.bank || '—']); if (B.holder) L.push(['صاحب الحساب', B.holder]); if (B.wallet) L.push(['المحفظة', B.wallet]); iban = String(B.iban || ''); }
+else (Array.isArray(m.rows) ? m.rows : []).forEach(function (r) { const k = String(r[0] || ''), v = String(r[1] || ''); if (!iban && (/آيبان|أيبان|iban/i.test(k) || /^\s*SA[\d\s•*]{10,}$/i.test(v))) iban = v; else L.push([k, lvBidi(v)]); });
+const raw = iban.replace(/\s+/g, '').toUpperCase(), shown = raw.replace(/(.{4})(?=.)/g, '$1 ');
+const ib = raw ? e('div', { class: 'eg13-iban' }, [e('span', { class: 'eg13-iban-k' }, 'الآيبان'), e('bdi', { class: 'eg13-iban-v', dir: 'ltr' }, shown),
+  /[•*]/.test(raw) ? null : e('button', { type: 'button', class: 'eg13-iban-c', title: 'نسخ الآيبان', 'aria-label': 'نسخ الآيبان', 'data-live-ok': '', onClick: function () { try { navigator.clipboard.writeText(raw).then(function () { snack('نُسخ الآيبان.'); }, function () { snack('تعذّر النسخ.'); }); } catch (err) { snack('تعذّر النسخ.'); } } }, eg12Ic('copy', 16))]) : null;
+const warn = m.acct === 'registered' && B.at && Date.now() - new Date(B.at).getTime() < 3 * 864e5 ? e('div', { class: 'eg10-warn' }, 'عُدّل الحساب في ملف العميل خلال آخر 3 أيام — تأكد منه قبل التحويل.') : null;
+const files = fl.length ? e('div', { class: 'eg13-bk-f' }, fl.map(function (f) { return e('div', { class: 'eg13-bk-fi' }, [eg12Ic('file-text', 16), e('span', {}, [e('b', {}, f.k === 'rel_file' ? 'شهادة آيبان المستفيد' : 'شهادة آيبان الحساب الآخر'), e('small', {}, f.name || '')]), eg9Btn('فتح', { ic: 'eye', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/service-requests/' + encodeURIComponent(x.id) + '/file/' + encodeURIComponent(f.k)); return j.url; }, 'مرفق طلب الأهلية'); } })]); })) : null;
+return e('div', { class: 'eg13-bk' }, [dl(L, 'is-2'), ib, warn, files]);
+}
 function eg13Req(C) {
 const x = C.x, B = C.B, k = C.k, paint = C.paint, show = C.show;
 const F = (x.fields || []).filter(function (y) { return y && y[0] && !EG13_OUT.test(String(y[0]).trim()); }), used = {};
@@ -30090,12 +30104,12 @@ const fv = function (L) { return L.map(function (y) { return [y[0], lvBidi(egMon
 const reqL = fv(G.req.filter(function (y) { return !/طريقة الاستلام/.test(y[0]); }));
 reqL.push(['طريقة الاستلام', recv || '—'], ['سجل الالتزام', N.score !== null && N.score !== undefined ? fmtNum(N.score) + (N.cls && typeof AX_CLS !== 'undefined' && AX_CLS[N.cls] ? ' · ' + AX_CLS[N.cls][0] : '') : '—'], ['طلبات أهلية سابقة', fmtNum(prev)]);
 const incL = fv(G.inc); incL.push(['الصافي الشهري', (function (t) { return t === '—' ? t : t + ' ريال'; })(eg10N(N.net)), 1]);
-let ab = null; try { ab = eligAdmBox(x); } catch (err) { void err; }
+let ab = null; try { ab = eg13Bank(x, dl); } catch (err) { try { ab = eligAdmBox(x); } catch (y) { void y; } } /* v1434: حساب الاستلام بنمط بقية البيانات والآيبان سطر كامل */
 if (ab) { try { ab.querySelectorAll('b,h3,h4').forEach(function (h) { if (String(h.textContent || '').trim() === 'حساب الاستلام والتحقق') h.remove(); }); ab.querySelectorAll('td,dd').forEach(function (c) { if (/^\s*SA[\d\s•*]{6,}/i.test(c.textContent || '')) { c.classList.add('is-iban'); c.setAttribute('dir', 'ltr'); if (c.parentNode) c.parentNode.classList.add('is-iban-r'); } }); } catch (err) { void err; } } /* v1425: الآيبان سطر كامل بخط أرقام */
 const out = [blk('بيانات الطلب', 'storefront', dl(reqL, 'is-4')),
 e('div', { class: 'eg13-row2' }, [blk('الدخل والالتزامات', 'coins', dl(incL, 'is-2')), G.work.length ? blk('العمل', 'briefcase', dl(fv(G.work), 'is-2')) : null].filter(Boolean)),
 N.ex !== undefined && Number(N.ex) <= 0 ? e('div', { class: 'eg10-warn' }, 'المصروفات الشخصية صفر — اطلب تصحيحها من العميل.') : null,
-e('div', { class: 'eg13-row2' }, [ab ? blk('حساب الاستلام والتحقق', 'bank', e('div', { class: 'eg13-ab' }, [ab])) : null, rest.length ? blk('بيانات أخرى', 'list', dl(fv(rest), 'is-2')) : null].filter(Boolean)),
+e('div', { class: 'eg13-row2' }, [ab ? blk('حساب الاستلام والتحقق', 'bank', ab.classList && ab.classList.contains('eg13-bk') ? ab : e('div', { class: 'eg13-ab' }, [ab])) : null, rest.length ? blk('بيانات أخرى', 'list', dl(fv(rest), 'is-2')) : null].filter(Boolean)),
 eg11Review(x, B, paint, show, k === 0, { bare: true })];
 return out; /* v1423: الاستلام في شريط الإجراء أعلى الطلب، و«طلب استكمال» في «المراسلات» — لا تكرار هنا */
 }

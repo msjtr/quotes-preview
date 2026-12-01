@@ -11891,3 +11891,22 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg12-pick button.is-rec{border-style:dashed}
 .eg12-pick button.is-rec.is-on{border-style:solid}
 .eg12-pick-rec{position:absolute;top:-9px;inset-inline-end:12px;padding:1px 9px;border-radius:999px;background:#0E7C70;color:#fff;font:800 11px/1.6 var(--t2-ff-display);font-style:normal}
+/* v1434: «الطلب» — كل قيمة في خانة خفيفة موحّدة، وحساب الاستلام بالنمط نفسه، والآيبان سطر كامل لا ينكسر */
+.eg12 .eg13-blk .eg13-dl{gap:10px}
+.eg12 .eg13-blk .eg13-dl>div{padding:10px 12px;border:1px solid #EEF1F6;border-radius:10px;background:#F8FAFC}
+.eg12 .eg13-blk .eg13-dl>div.is-hi{border-color:rgba(14,124,112,.25);background:#EEF8F6}
+.eg12 .eg13-blk .eg13-dl dd{font-size:14.5px}
+.eg12 .eg13-dl.is-4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.eg12 .eg13-row2{align-items:stretch}
+.eg12 .eg13-row2>.eg13-blk{display:flex;flex-direction:column}
+.eg13-bk{display:flex;flex-direction:column;gap:10px}
+.eg13-iban{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(14,124,112,.25);border-radius:12px;background:#EEF8F6}
+.eg13-iban-k{flex:none;font-size:12px;color:var(--t2-muted);font-weight:700}
+.eg13-iban-v{flex:1;min-width:0;font:700 15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.5px;color:var(--t2-navy);text-align:left;direction:ltr;unicode-bidi:isolate;white-space:normal;word-spacing:4px;overflow-wrap:anywhere}
+.eg13-iban-c{flex:none;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--t2-line);border-radius:10px;background:#fff;color:#0E7C70;cursor:pointer}
+.eg13-iban-c:hover{border-color:#0E7C70}
+.eg13-bk-f{display:flex;flex-direction:column;gap:8px}
+.eg13-bk-fi{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--t2-line);border-radius:10px;background:#fff}
+.eg13-bk-fi>span{display:flex;flex-direction:column;min-width:0;margin-inline-end:auto}
+.eg13-bk-fi small{color:var(--t2-muted);font-size:12px;overflow-wrap:anywhere}
+@media (max-width:600px){.eg12 .eg13-dl.is-4,.eg12 .eg13-blk .eg13-dl.is-2{grid-template-columns:repeat(2,minmax(0,1fr))}.eg13-iban{flex-wrap:wrap}.eg13-iban-v{flex-basis:100%;order:3;font-size:14px}}
