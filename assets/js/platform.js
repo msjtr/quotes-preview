@@ -30853,27 +30853,35 @@ function eg15GuarCov(x, amt, amtT, paint) {
   if (g.st === 'err') return sh([e('div', { class: 'eg10-warn' }, 'تعذّر حساب التغطية' + (g.err ? ': ' + g.err : '')), eg9Btn('إعادة المحاولة', { ic: 'arrow-counter-clockwise', on: function () { delete EG15G[x.id]; paint(); } })]);
   const d = g.d, cov = d.state === 'covered', obl = Number(d.obligation) || 0, cvr = Number(d.cover) || 0, gap = Number(d.gap) || 0, mx = Math.max(obl, cvr, 1);
   const mo = function (v) { return e('bdi', { dir: 'ltr' }, eg10N(v, 2)); };
-  const row = function (ic, t, sub, v, cls) { return e('div', { class: 'eg15-cov-r' + (cls ? ' is-' + cls : '') }, [e('span', { class: 'eg15-cov-i', 'aria-hidden': 'true' }, eg12Ic(ic, 14)), e('span', { class: 'eg15-cov-t' }, [t, sub ? e('small', {}, sub) : null]), e('b', {}, mo(v))]); };
+  const row = function (ic, t, sub, v, cls) { return e('div', { class: 'eg15-cov-r' + (cls ? ' is-' + cls : '') }, [e('span', { class: 'eg15-cov-i', 'aria-hidden': 'true' }, eg12Ic(ic, 14)), e('span', { class: 'eg15-cov-t' }, [t, sub ? e('small', {}, sub) : null]), v === null ? e('b', {}, '') : e('b', {}, mo(v))]); };
   const bar = function (t, v, cls) { return e('div', { class: 'eg15-cov-bar is-' + cls }, [e('span', {}, t), e('div', { class: 'eg15-cov-tr' }, [e('i', { style: 'width:' + Math.round(v / mx * 1000) / 10 + '%' })]), e('b', {}, mo(v))]); };
-  /* v1463: كل عقد مفتوح برقمه ومتبقّيه، وملاحظته الداخلية إن وُجدت، وهل له سند قائم */
-  const C = d.contracts || [], on = C.map(function (c) { const rv = c.review && c.review !== 'ok'; return row('file-text', c.no || 'عقد', [fmtNum(c.n) + (c.n > 2 ? ' دفعات متبقية' : ' دفعة متبقية'), c.bond ? ' · له سند قائم' : ' · بلا سند قائم', rv ? ' · عليه ملاحظة داخلية' + ((c.reasons || []).some(function (r) { return /supervisor/.test(r); }) ? ' (بانتظار مراجعة المشرف)' : '') : ''].join(''), c.left, rv ? 'rv' : c.bond ? '' : 'nob'); }).concat([row('plus', 'هذا الطلب', amtT, d.req, 'this')]);
-  const gs = [];
-  /* v1463: السندات القائمة فقط — المرتبطة بعقد مفتوح؛ والباقي (عقده مغلق أو لا عقد مطابق) يُعرض تحت «غير محسوبة» */
-  const BX = (d.bonds || []).filter(function (b) { return !b.counted; });
-  (d.bonds || []).filter(function (b) { return b.counted; }).forEach(function (b) { gs.push(row('seal-check', 'سند لأمر ' + (b.no || ''), (b.status === 'grace' ? 'في المهلة' : 'ساري') + (b.date ? ' · ' + b.date : '') + (b.contract ? ' · للعقد ' + b.contract : ''), b.value)); });
+  const fold = function (t, rows) { return rows.length ? e('details', { class: 'eg15-cov-x' }, [e('summary', {}, [eg12Ic('caret-down', 14), t])].concat(rows)) : null; };
+  /* v1464 (قرار المشرف): العقود كلها بحالتها — المفتوحة تُحسب، والمغلقة تُعرض، وما عليه ملاحظات الإدارة يُميَّز بنصّها */
+  const RSN = { 'decision:transfer_split': 'تحويل سُجّل على أكثر من عقد — ينتظر قرارك', 'decision:request_payments': 'سجل طلب عليه سداد — يُنقل إلى عقد صاحبه', 'decision:closed_remaining': 'عقد مغلق وعليه متبقٍّ', 'decision:closed_all_unpaid': 'عقد مغلق ودفعاته غير مسدّدة', 'decision:split_app_txns': 'عمليات سداد مقسومة — تحتاج مراجعة', 'review:supervisor': 'بانتظار مراجعة المشرف العام' };
+  const A = d.all || [], OPN = A.filter(function (c) { return c.kind === 'contract' && !c.closed; }), NOTED = A.filter(function (c) { return c.review === 'needs_review'; }), CLS = A.filter(function (c) { return c.closed || c.kind !== 'contract'; });
+  const stT = function (c) { return c.kind !== 'contract' ? 'سجل طلب' + (c.status ? ' (' + c.status + ')' : '') : c.closed ? 'مغلق' + (c.close_reason === 'done' ? ' — اكتمل السداد' : '') : 'مفتوح'; };
+  const noteT = function (c) { const R2 = (c.reasons || []).map(function (r) { return RSN[r] || r; }); return R2.concat(c.notes || []).filter(function (v, k, a2) { return a2.indexOf(v) === k; }); };
+  const on = OPN.map(function (c) { const nt = c.review === 'needs_review'; return row(nt ? 'warning' : 'file-text', c.no || 'عقد', fmtNum(c.n_left) + (c.n_left > 2 ? ' دفعات متبقية' : ' دفعة متبقية') + (nt ? ' · عليه ملاحظات الإدارة' : ''), c.left, nt ? 'rv' : ''); }).concat([row('plus', 'هذا الطلب', amtT, d.req, 'this')]);
+  const ctBox = e('div', { class: 'eg15-cov-ct' }, [
+    e('h6', {}, ['عقوده في تيرا', e('small', {}, fmtNum(OPN.length) + ' مفتوح · ' + fmtNum(CLS.length) + ' مغلق' + (NOTED.length ? ' · ' + fmtNum(NOTED.length) + ' عليه ملاحظات الإدارة' : ''))]),
+    NOTED.length ? e('div', { class: 'eg15-cov-nt' }, NOTED.map(function (c) { return e('div', { class: 'eg15-cov-ntc' }, [e('div', { class: 'eg15-cov-ntc-h' }, [eg12Ic('warning', 14), e('b', {}, c.no || '—'), e('em', { class: c.closed || c.kind !== 'contract' ? 'is-c' : 'is-o' }, stT(c)), Number(c.left) > 0 ? e('span', {}, ['متبقٍّ ', mo(c.left)]) : null]), e('ul', {}, noteT(c).map(function (t) { return e('li', {}, t); }))]); })) : e('small', { class: 'eg15-cov-ok' }, 'لا ملاحظات من الإدارة على عقوده.'),
+    fold('كل عقوده (' + fmtNum(A.length) + ')', A.map(function (c) { return row(c.closed || c.kind !== 'contract' ? 'check-circle' : 'file-text', c.no || '—', stT(c) + (c.date ? ' · ' + c.date : '') + (Number(c.left) > 0 ? ' · متبقٍّ ' + eg10N(c.left, 2) : ''), Number(c.total) || 0, c.closed || c.kind !== 'contract' ? 'cl' : ''); }))]);
+  /* السندات بحالتها — لا ربط بعقود: القائم يُحسب، والمنتهي/الملغي/المحال للمحكمة يُعرض ولا يُحسب */
+  const BST = { active: 'قائم', grace: 'في المهلة', done: 'منتهي', closed: 'مغلق', cancelled: 'ملغي', void: 'ملغي', court: 'محال لمحكمة التنفيذ' };
+  const BL = d.bonds || [], BC = BL.filter(function (b) { return b.counted; }), BN = BL.filter(function (b) { return !b.counted; });
+  const gs = BC.map(function (b) { return row('seal-check', 'سند لأمر ' + (b.no || ''), (BST[b.status] || b.status) + (b.date ? ' · ' + b.date : '') + (b.status === 'grace' && b.grace_to ? ' · حتى ' + b.grace_to : ''), b.value); });
   (d.cheques || []).forEach(function (q) { gs.push(row('receipt', 'شيك ' + (q.no || ''), (q.due ? 'يستحق ' + q.due : '') + (q.contract ? ' · عقد ' + q.contract : ''), q.amount)); });
-  (d.dd || []).forEach(function (o) { gs.push(row('credit-card', 'أمر مستديم' + (o.bank ? ' — ' + o.bank : ''), eg10N(o.per, 2) + ' شهريًا حتى ' + (o.end || '—'), o.cap)); });
-  (d.court || []).forEach(function (b) { gs.push(row('warning', 'سند لأمر ' + (b.no || ''), 'في المحكمة — لا يُحسب', b.value, 'mut')); });
-  if (!gs.length) gs.push(e('small', { class: 'eg15-cov-nil' }, 'لا ضمانات قائمة على عقوده المفتوحة.'));
-  if (BX.length) gs.push(e('details', { class: 'eg15-cov-x' }, [e('summary', {}, [eg12Ic('info', 14), 'سندات مسجّلة لا تُحسب (' + fmtNum(BX.length) + ') — ' + eg10N(BX.reduce(function (a2, b) { return a2 + (Number(b.value) || 0); }, 0), 2) + ' ر.س'])].concat(BX.map(function (b) {
-    return row('x-circle', 'سند لأمر ' + (b.no || ''), (b.date ? b.date + ' · ' : '') + (b.contract ? (b.ct_closed ? 'عقده ' + b.contract + ' مغلق' : 'عقده ' + b.contract) : 'لا عقد مطابق في المنصة — راجِع ربطه') + (b.status && b.status !== 'active' && b.status !== 'grace' ? ' · ' + b.status : ''), b.value, 'mut'); }))));
+  (d.dd || []).forEach(function (o) { gs.push(row('credit-card', 'أمر مستديم' + (o.bank ? ' — ' + o.bank : ''), eg10N(o.per, 2) + ' شهريًا حتى ' + (o.end || '—') + (o.contract ? ' · عقد ' + o.contract : ''), o.cap)); });
+  if (!gs.length) gs.push(e('small', { class: 'eg15-cov-nil' }, 'لا ضمانات قائمة في ملف العميل.'));
+  if (BN.length) gs.push(fold('سندات غير قائمة — لا تُحسب (' + fmtNum(BN.length) + ')', BN.map(function (b) { return row('x-circle', 'سند لأمر ' + (b.no || ''), (BST[b.status] || b.status) + (b.date ? ' · ' + b.date : '') + (b.court_no ? ' · قضية ' + b.court_no : ''), b.value, 'mut'); })));
   const lst = function (t, sub, rows, tot, cls) { return e('div', { class: 'eg15-cov-l is-' + cls }, [e('h6', {}, [t, e('small', {}, sub)])].concat(rows, [e('div', { class: 'eg15-cov-tot' }, [e('span', {}, 'المجموع'), e('b', {}, mo(tot))])])); };
   return sh([
     e('div', { class: 'eg15-cov-v is-' + (cov ? 'ok' : d.state === 'partial' ? 'warn' : 'bad') }, [e('span', { class: 'eg15-cov-vi', 'aria-hidden': 'true' }, eg12Ic(cov ? 'check-circle' : 'warning', 20)),
-      e('div', {}, [e('b', {}, cov ? 'الضمانات القائمة تغطي الالتزام' + (cvr - obl > 0.004 ? ' — وتزيد ' + eg10N(cvr - obl, 2) + ' ر.س' : '') : cvr > 0 ? 'الضمانات القائمة لا تكفي — ينقص ' + eg10N(gap, 2) + ' ر.س' : 'لا ضمانات قائمة على عقوده المفتوحة — المطلوب ' + eg10N(obl, 2) + ' ر.س' + (BX.length ? ' (' + fmtNum(BX.length) + ' سندات مسجّلة لعقود مغلقة أو غير مربوطة)' : '')),
-        e('small', {}, 'نسبة التغطية ' + fmtNum(Math.max(0, Math.round(Number(d.pct) || 0))) + '%' + (cov ? ' — لا حاجة لضمان إضافي إلا ما تقرّه القاعدة' : ' — اختر ضمانًا يغطي الفرق من الضمانات أدناه'))])]),
+      e('div', {}, [e('b', {}, cov ? 'الضمانات القائمة تغطي الالتزام' + (cvr - obl > 0.004 ? ' — وتزيد ' + eg10N(cvr - obl, 2) + ' ر.س' : '') : cvr > 0 ? 'الضمانات القائمة لا تكفي — ينقص ' + eg10N(gap, 2) + ' ر.س' : 'لا ضمانات قائمة في ملف العميل — المطلوب ' + eg10N(obl, 2) + ' ر.س'),
+        e('small', {}, 'نسبة التغطية ' + fmtNum(Math.max(0, Math.round(Number(d.pct) || 0))) + '%' + (NOTED.length ? ' · ' + fmtNum(NOTED.length) + ' عقد عليه ملاحظات الإدارة — راجِعها قبل القرار' : ''))])]),
     e('div', { class: 'eg15-cov-bars' }, [bar('على العميل', obl, 'o'), bar('لدى المنصة', cvr, 'c')]),
-    e('div', { class: 'eg15-cov-two' }, [lst('على العميل', 'عقوده المفتوحة + هذا الطلب', on, obl, 'o'), lst('ضماناته القائمة', 'المحسوب في التغطية', gs, cvr, 'c')])]);
+    e('div', { class: 'eg15-cov-two' }, [lst('على العميل', 'عقوده المفتوحة + هذا الطلب', on, obl, 'o'), lst('ضماناته القائمة', 'السندات القائمة · الشيكات · الأمر المستديم', gs, cvr, 'c')]),
+    ctBox]);
 }
 /* v1413: «الضمانات» صفحة مستقلة بعد القرار — من قواعد الإعدادات (grFor)، وتُعدَّل قبل اعتماد القرار (مع المسودة) أو بعده حتى إرسال النتيجة (admin_elig_result_edit) */
 function eg15Guar(C) {

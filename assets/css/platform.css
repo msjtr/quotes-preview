@@ -12352,3 +12352,17 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-cov-x{border-top:1px dashed #E4E7EC}
 .eg15-cov-x summary{display:flex;align-items:center;gap:6px;padding:9px 12px;cursor:pointer;font-size:12px;font-weight:700;color:#667085}
 .eg15-cov-r.is-mut b{text-decoration:line-through;color:#98A2B3}
+/* v1464: عقوده في تيرا وملاحظات الإدارة · السندات بحالتها */
+.eg15-cov-ct{border:1px solid #EEF1F5;border-radius:12px;overflow:hidden}
+.eg15-cov-ct h6{display:flex;justify-content:space-between;align-items:center;margin:0;padding:9px 12px;font-size:13px;font-weight:800;color:var(--t2-navy);background:#F8FAFC}
+.eg15-cov-ct h6 small{font-size:11.5px;font-weight:600;color:#667085}
+.eg15-cov-nt{display:flex;flex-direction:column;gap:8px;padding:10px 12px}
+.eg15-cov-ntc{border:1px solid #FECDCA;border-radius:10px;background:#FEF3F2;padding:8px 10px}
+.eg15-cov-ntc-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#B42318}
+.eg15-cov-ntc-h b{color:var(--t2-navy)}
+.eg15-cov-ntc-h em{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.eg15-cov-ntc-h em.is-c{background:#F2F4F7;color:#475467}.eg15-cov-ntc-h em.is-o{background:#E6F4F1;color:#0E7C70}
+.eg15-cov-ntc-h span{margin-inline-start:auto;font-size:12px;font-weight:700;color:#B42318}
+.eg15-cov-ntc ul{margin:6px 0 0;padding-inline-start:20px;font-size:12px;line-height:1.7;color:#475467}
+.eg15-cov-ok{display:block;padding:10px 12px;color:#067647;font-weight:700;font-size:12.5px}
+.eg15-cov-r.is-cl .eg15-cov-i{background:#F2F4F7;color:#98A2B3}.eg15-cov-r.is-cl b{color:#667085;font-weight:600}
