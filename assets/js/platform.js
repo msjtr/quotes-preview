@@ -2550,7 +2550,7 @@ function tqnExtPanel(x, docs, paint) {
     const R = S.st === 'ok' ? S.R : null, cus = (function () { try { return srName(x.user_id) || ''; } catch (err) { return ''; } })(), X = R ? tqnExtEval(R, { nid: nid, name: cus }) : null, MX = tqnExtMix(r, X, { sal: S.sal, tera: S.tera, mon: S.mon, ob0: N.ob });
     S.out = { r: r, X: X, MX: MX, D: D }; /* v1396: بطاقة التوصية في «قرار الأهلية» تقرأ النتيجة نفسها */
     const pick = e('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true, onChange: function (ev) { const f = ev.target.files && ev.target.files[0]; if (!f) return; tqnExtRun(S, function () { return f.arrayBuffer().then(function (b) { return new Uint8Array(b); }); }, 'local', paint); } });
-    const head = e('div', { class: 'tqn-xp-h' }, [e('div', {}, [e('b', {}, 'التقرير الائتماني الخارجي — مُلم (سمة)'), e('small', {}, TQN && !D ? 'اختياري — لم يُرفق. ارفعه أو حلّل ملفًا من جهازك.' : D ? 'المرفق: ' + (D.name || 'تقرير سمة (ملم)') + ' · ' + ({ uploaded: 'مرفوع', pending: 'بانتظار المراجعة', accepted: 'مقبول', rejected: 'مرفوض' }[D.status] || D.status || '') : 'اختياري — لم يُرفق تقرير مُلم، فالتوصية مبنية على التقييم الداخلي (سلوك العميل في المنصة). إن أُرفق التقرير أو حلّلته من جهازك يُضاف إلى التقييم تلقائيًا.')]),
+    const head = e('div', { class: 'tqn-xp-h' }, [e('div', {}, [e('b', {}, 'التقرير الائتماني الخارجي — مُلم (سمة)'), e('small', {}, TQN && !D ? (S.src === 'local' && S.st === 'ok' ? 'حُلّل ملف من جهازك — لا يُحفظ في الطلب.' : 'اختياري — لم يُرفق. ارفعه أو حلّل ملفًا من جهازك.') : D ? 'المرفق: ' + (D.name || 'تقرير سمة (ملم)') + ' · ' + ({ uploaded: 'مرفوع', pending: 'بانتظار المراجعة', accepted: 'مقبول', rejected: 'مرفوض' }[D.status] || D.status || '') : 'اختياري — لم يُرفق تقرير مُلم، فالتوصية مبنية على التقييم الداخلي (سلوك العميل في المنصة). إن أُرفق التقرير أو حلّلته من جهازك يُضاف إلى التقييم تلقائيًا.')]),
       e('div', { class: 'tqn-xp-a' }, [D ? DS.button('إعادة التحليل', { size: 'sm', onClick: function () { S.src = ''; S.did = ''; paint(); } }) : null, DS.button('تحليل ملف من جهازك', { size: 'sm', ui: 'file-pdf', onClick: function () { pick.click(); } }), pick])]);
     const body = [];
     if (S.st === 'busy') body.push(e('p', { class: 'tqn-xp-busy' }, 'جارٍ قراءة التقرير داخل المتصفح…'));
@@ -30530,7 +30530,7 @@ if (cr && cr.querySelector) {
   const cap = cr.querySelector('.tqn-cap2'), rec = cr.querySelector('.tqn-rec');
   ana = e('section', { class: 'eg13-blk eg15-da' }, [e('h4', {}, [eg12Ic('chart-bar', 17), e('span', {}, 'القدرة على السداد والتوصية')]), cap, rec].filter(Boolean));
   const has = cr.querySelector('.tqn-xp-v,.tqn-xp-ks,.tqn-sc-l');
-  ext = e('details', { class: 'eg13-blk eg15-dx', open: has ? '' : null }, [e('summary', {}, [eg12Ic('file-pdf', 17), e('span', {}, 'التقرير الائتماني الخارجي — سمة'), e('small', {}, has ? 'مُحلَّل' : 'اختياري — غير مرفق')]), cr]);
+  ext = e('details', { class: 'eg13-blk eg15-dx', open: has ? '' : null }, [e('summary', {}, [eg12Ic('file-pdf', 17), e('span', {}, 'التقرير الائتماني الخارجي — سمة'), e('small', { class: has ? 'is-ok' : '' }, has ? 'مُحلَّل' : 'اختياري — غير مرفق')]), cr]);
 }
 return [sum, ana, cmp, dc, ext].filter(Boolean);
 }

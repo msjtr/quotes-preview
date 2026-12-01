@@ -12022,3 +12022,8 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-ct tr.is-chg{background:#FFFCF5}.eg15-ct tr.is-chg td:nth-child(3) b{color:#B54708}
 .eg15-ct-s{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .is-same .eg15-ct-s{background:#ECFDF3;color:#067647}.is-chg .eg15-ct-s{background:#FEF0C7;color:#B54708}.is-new .eg15-ct-s{background:#E0F2FE;color:#0369A1}
+/* v1440: الأرقام لا تنكسر داخل المربعات */
+.tqn-tl-b b,.eg15-sm b{white-space:nowrap}
+.tqn-tl-b em{line-height:1.5}
+.eg15-dx>summary small.is-ok{color:#067647}
+@media (max-width:1100px){.tqn-tls{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
