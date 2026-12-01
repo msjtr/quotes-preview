@@ -2526,8 +2526,8 @@ function tqnExtMix(r, X, nums) {
   const bh = []; let hold = false;
   /* v1446: الدفعة المسدَّد جزء منها لا تُعدّ تعثّرًا — «بتحفظ» بالمتبقّي الفعلي؛ «غير مؤهل حاليًا» لدفعة متأخرة لم يُسدَّد منها شيء أو تأخر أكثر من 60 يومًا */
   const lateFull = Number(nums.lateFull) || 0, lateDays = Number(nums.lateDays) || 0;
-  if ((lateN > 0 || lateAmt > 0) && (lateFull > 0 || lateDays > 60)) { elig = 'no'; bh.push('عليه متأخر في تيرا لم يُسدَّد: ' + sar(lateAmt) + (lateDays ? ' منذ ' + fmtNum(lateDays) + ' يومًا' : '') + ' — يسدّده أولًا'); }
-  else if (lateN > 0 || lateAmt > 0) { if (elig && elig !== 'no') hold = true; bh.push('متبقٍّ متأخر من دفعة سدّد جزءًا منها: ' + sar(lateAmt)); }
+  if ((lateN > 0 || lateAmt > 0) && lateFull > 0) { elig = 'no'; bh.push('عليه دفعة متأخرة في تيرا لم يُسدَّد منها شيء: ' + sar(lateAmt) + (lateDays ? ' منذ ' + fmtNum(lateDays) + ' يومًا' : '') + ' — يسدّدها أولًا'); }
+  else if (lateN > 0 || lateAmt > 0) { if (elig && elig !== 'no') hold = true; bh.push('سدّد جزءًا من دفعة متأخرة — المتبقّي ' + sar(lateAmt) + (lateDays ? ' منذ ' + fmtNum(lateDays) + ' يومًا' : '')); } /* v1447: السداد الجزئي «بتحفظ» مهما طال */
   else if (r && r.any && r.score < TQN_CR.rule.risk) { elig = 'no'; bh.push('سلوكه في السداد مع تيرا ' + fmtNum(r.score) + '/100 — مخاطر مرتفعة'); }
   else if (r && r.any && r.cls !== 'ok' && elig && elig !== 'no') { hold = true; bh.push('سلوكه في السداد مع تيرا ' + fmtNum(r.score) + '/100 — يحتاج متابعة'); }
   const notes = [];
