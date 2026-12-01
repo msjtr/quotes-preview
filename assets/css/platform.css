@@ -11910,3 +11910,62 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-bk-fi>span{display:flex;flex-direction:column;min-width:0;margin-inline-end:auto}
 .eg13-bk-fi small{color:var(--t2-muted);font-size:12px;overflow-wrap:anywhere}
 @media (max-width:600px){.eg12 .eg13-dl.is-4,.eg12 .eg13-blk .eg13-dl.is-2{grid-template-columns:repeat(2,minmax(0,1fr))}.eg13-iban{flex-wrap:wrap}.eg13-iban-v{flex-basis:100%;order:3;font-size:14px}}
+/* ── v1435 ── */
+.eg15-pre{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border:1px dashed #E9C46A;border-radius:12px;background:#FFFBEB;color:#8A5A00;font-weight:700;font-size:13px}
+/* القرار: القدرة على السداد مربعات بأيقونات ومصدر كل رقم */
+.tqn-cap2{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.tqn-cap2-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tqn-cap2-in label{display:flex;flex-direction:column;gap:4px}
+.tqn-cap2-in small{font-size:12px;color:var(--t2-muted);font-weight:700}
+.tqn-cap2-in input{min-height:40px;padding:6px 12px;border:1px solid var(--t2-line);border-radius:10px;font:700 15px var(--t2-ff-display);text-align:center}
+.tqn-tls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tqn-tl{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #E6EBF2;border-radius:12px;background:#fff}
+.tqn-tl-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#EEF2F8;color:#1E3A6E}
+.tqn-tl-b{display:flex;flex-direction:column;gap:1px;min-width:0}
+.tqn-tl-b small{font-size:12px;color:var(--t2-muted)}
+.tqn-tl-b b{font:800 17px/1.4 var(--t2-ff-display);color:var(--t2-navy)}
+.tqn-tl-b em{font-style:normal;font-size:11.5px;color:#64748B}
+.tqn-tl.is-ok{border-color:rgba(14,124,112,.3);background:#F1FAF8}.tqn-tl.is-ok .tqn-tl-i{background:#0E7C70;color:#fff}.tqn-tl.is-ok b{color:#0E7C70}
+.tqn-tl.is-bad{border-color:#FECDCA;background:#FEF3F2}.tqn-tl.is-bad .tqn-tl-i{background:#B42318;color:#fff}.tqn-tl.is-bad b{color:#B42318}
+.tqn-rec{display:flex;align-items:center;gap:12px;margin:4px 0 0;padding:14px;border-radius:14px;border:1px solid rgba(14,124,112,.3);background:#EEF8F6}
+.tqn-rec-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#0E7C70;color:#fff}
+.tqn-rec-b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tqn-rec-b small{font-size:12px;color:var(--t2-muted);font-weight:700}
+.tqn-rec-b b{font:800 17px/1.4 var(--t2-ff-display);color:#0E7C70}
+.tqn-rec-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tqn-rec-c span{padding:2px 10px;border-radius:999px;background:#fff;border:1px solid #E6EBF2;font-size:12px;font-weight:700;color:var(--t2-navy)}
+.tqn-rec-c span.is-why{border-color:#E9C46A;background:#FFFBEB;color:#8A5A00}
+.tqn-rec.is-bad,.tqn-rec.is-danger{border-color:#FECDCA;background:#FEF3F2}.tqn-rec.is-bad .tqn-rec-i,.tqn-rec.is-danger .tqn-rec-i{background:#B42318}.tqn-rec.is-bad b,.tqn-rec.is-danger b{color:#B42318}
+.tqn-rec.is-warn,.tqn-rec.is-watch{border-color:#E9C46A;background:#FFFBEB}.tqn-rec.is-warn .tqn-rec-i,.tqn-rec.is-watch .tqn-rec-i{background:#B45309}.tqn-rec.is-warn b,.tqn-rec.is-watch b{color:#8A5A00}
+@media (max-width:700px){.tqn-tls{grid-template-columns:repeat(2,minmax(0,1fr))}.tqn-cap2-in{grid-template-columns:1fr 1fr 1fr;gap:6px}}
+/* المراسلات: أربع أدوات واضحة */
+.eg15-mt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.eg15-mt-c{display:flex;align-items:center;gap:10px;padding:12px;border:1.5px solid var(--t2-line);border-radius:14px;background:#fff;text-align:start;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
+.eg15-mt-c:hover:not(:disabled){border-color:#9FB3C8}
+.eg15-mt-c:disabled{opacity:.5;cursor:not-allowed}
+.eg15-mt-i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#EEF2F8;color:#1E3A6E}
+.eg15-mt-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.eg15-mt-t b{font:800 14px/1.4 var(--t2-ff-display);color:var(--t2-navy)}
+.eg15-mt-t small{font-size:12px;color:var(--t2-muted);line-height:1.5}
+.eg15-mt-c.is-msg .eg15-mt-i{background:#E6F4F1;color:#0E7C70}
+.eg15-mt-c.is-note .eg15-mt-i{background:#FFF8E1;color:#B45309}
+.eg15-mt-c.is-fix .eg15-mt-i{background:#EEF0FF;color:#4F46E5}
+.eg15-mt-c.is-ntf .eg15-mt-i{background:#FDF2F8;color:#BE185D}
+.eg15-mt-c.is-on{box-shadow:0 0 0 3px rgba(14,124,112,.12)}
+.eg15-mt-c.is-on.is-msg{border-color:#0E7C70}.eg15-mt-c.is-on.is-note{border-color:#B45309}.eg15-mt-c.is-on.is-fix{border-color:#4F46E5}.eg15-mt-c.is-on.is-ntf{border-color:#BE185D}
+.eg15-ntf{display:flex;flex-direction:column;gap:8px;padding:16px;border:1.5px solid #F5C2DA;border-radius:14px;background:#fff}
+.eg15-ntf-r{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:#F8FAFC}
+.eg15-ntf-r span{color:var(--t2-muted);font-size:13px}.eg15-ntf-r b{color:var(--t2-navy);font-size:14px;text-align:end}
+.eg15-ntf-a{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}.eg15-ntf-a small{color:var(--t2-muted);font-size:12px}
+@media (max-width:900px){.eg15-mt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* السجل: لون لكل نوع حدث + دليل الألوان */
+.eg13-log-k{flex-wrap:wrap;gap:6px !important}
+.eg13-lk{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid transparent}
+.eg13-log-w{font-weight:800}.eg13-log-w.is-cli{color:#0E7C70}.eg13-log-w.is-team{color:#1E3A6E}
+.eg13-log-d li>i{background:var(--lc-bg) !important;color:var(--lc) !important}
+.eg13-log-d li>div{border-inline-start:3px solid var(--lc);padding-inline-start:10px}
+.is-c-bad{--lc:#B42318;--lc-bg:#FEE4E2}.is-c-ok{--lc:#067647;--lc-bg:#DCFAE6}.is-c-rcv{--lc:#4338CA;--lc-bg:#E0E7FF}.is-c-sub{--lc:#0E7C70;--lc-bg:#D5F1EC}
+.is-c-up{--lc:#B45309;--lc-bg:#FEF0C7}.is-c-open{--lc:#0369A1;--lc-bg:#E0F2FE}.is-c-new{--lc:#475467;--lc-bg:#EAECF0}.is-c-dec{--lc:#7C3AED;--lc-bg:#EDE9FE}
+.is-c-qt{--lc:#C2410C;--lc-bg:#FFEDD5}.is-c-sign{--lc:#BE185D;--lc-bg:#FCE7F3}.is-c-msg{--lc:#1D4ED8;--lc-bg:#DBEAFE}.is-c-ntf{--lc:#A16207;--lc-bg:#FEF9C3}
+.is-c-asg{--lc:#334155;--lc-bg:#E2E8F0}.is-c-exe{--lc:#15803D;--lc-bg:#DCFCE7}.is-c-etc{--lc:#64748B;--lc-bg:#F1F5F9}
+.eg13-lk{color:var(--lc);background:var(--lc-bg)}
