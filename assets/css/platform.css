@@ -12094,3 +12094,17 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-dx-b .tqn-xp-dl{margin:0 !important}
 @media (max-width:1000px){.eg15-dx-b .tqn-xp-ks{grid-template-columns:repeat(3,minmax(0,1fr))}.eg15-dx-b .tqn-sc-l{grid-template-columns:1fr}}
 .eg15-fg-b>.eg11-seg,.eg15-fg-b>.eg12-seg,.eg15-fg-b>[role=group]{align-self:flex-start;width:auto !important}
+/* ── v1444: تقرير سمة بجداول + التعديلات وسومًا ── */
+.eg15-sim{display:flex;flex-direction:column;gap:14px;margin:4px 0 14px}
+.eg15-sh{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.eg15-sh>div{padding:10px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #EEF1F6;min-width:0}
+.eg15-sh small{display:block;font-size:11.5px;color:var(--t2-muted)}.eg15-sh b{display:block;font-size:14px;color:var(--t2-navy);overflow-wrap:anywhere}
+.eg15-st>h5{display:flex;align-items:center;gap:6px;margin:0 0 8px;font:800 14px var(--t2-ff-display);color:var(--t2-navy)}
+.eg15-st>h5 small{margin-inline-start:auto;font-size:12px;color:var(--t2-muted);font-weight:600}
+.eg15-st .eg15-ct th[scope=row]{white-space:normal;color:var(--t2-navy);font-weight:700;max-width:340px}
+.eg15-st .eg15-ct tr.is-bad{background:#FEF3F2}.eg15-st .eg15-ct tr.is-warn{background:#FFFCF5}
+.eg15-sc{display:inline-flex;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;background:#F2F4F7;color:#475467}
+.eg15-sc.is-ok{background:#ECFDF3;color:#067647}.eg15-sc.is-warn{background:#FEF0C7;color:#B54708}.eg15-sc.is-bad{background:#FEE4E2;color:#B42318}
+.eg15-mod button{display:inline-grid;place-items:center;width:20px;height:20px;margin-inline-start:2px;border:0;border-radius:50%;background:rgba(14,124,112,.12);color:#0E7C70;cursor:pointer}
+.eg15-mod.is-auto{border-color:#B9E6FE;background:#F0F9FF;color:#0369A1}
+.eg15-cv-p{font-style:normal;color:#98A2B3;font-weight:600}
