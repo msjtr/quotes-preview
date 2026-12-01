@@ -12108,3 +12108,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-mod button{display:inline-grid;place-items:center;width:20px;height:20px;margin-inline-start:2px;border:0;border-radius:50%;background:rgba(14,124,112,.12);color:#0E7C70;cursor:pointer}
 .eg15-mod.is-auto{border-color:#B9E6FE;background:#F0F9FF;color:#0369A1}
 .eg15-cv-p{font-style:normal;color:#98A2B3;font-weight:600}
+/* v1445: «غير مؤهل حاليًا» بالأحمر */
+.tqn-rec.is-risk{border-color:#FECDCA;background:#FEF3F2}.tqn-rec.is-risk .tqn-rec-i{background:#B42318}.tqn-rec.is-risk .tqn-rec-tt b{color:#B42318}
+.tqn-rec.is-risk .tqn-rec-c span.is-why{border-color:#FECDCA;background:#fff;color:#B42318}
