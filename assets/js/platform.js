@@ -24324,7 +24324,7 @@ const TLT0 = {
   org: 'منصة تيرا للخدمات المتكاملة', title: 'خطاب رسمي', en: 'OFFICIAL LETTER',
   fonts: { body: 'IBM Plex Sans Arabic', head: 'Cairo', size: 14.5, lh: 1.9 }, myFonts: [],
   foot: [{ k: 'addr', l: 'العنوان', v: 'حائل — المملكة العربية السعودية', on: true }, { k: 'phone', l: 'الهاتف', v: '0597771565', on: true }, { k: 'mail', l: 'البريد', v: 'support@tera-services.com.sa', on: true },
-    { k: 'web', l: 'الموقع', v: 'tera-services.com.sa', on: true }, { k: 'cr', l: 'السجل التجاري', v: '', on: false }, { k: 'vat', l: 'الرقم الضريبي', v: '', on: false }],
+    { k: 'web', l: 'الموقع', v: 'staging.tera-services.com.sa', on: true } /* v1431: موقع المنصة الحالي */, { k: 'cr', l: 'السجل التجاري', v: '', on: false }, { k: 'vat', l: 'الرقم الضريبي', v: '', on: false }],
   greet: ['السلام عليكم ورحمة الله وبركاته،', 'تحية طيبة وبعد،', 'بعد التحية،'],
   close: ['وتقبلوا خالص التحية والتقدير،', 'شاكرين لكم حسن تعاونكم،', 'والله ولي التوفيق،'],
   sign: { n: 'محمد صالح جميعان الشمري', t: 'المشرف العام' }, show: { hijri: true, qr: true, seal: true } };

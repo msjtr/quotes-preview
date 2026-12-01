@@ -11884,3 +11884,5 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-log-d li:not(:last-child):after{top:38px !important;inset-inline-start:calc(56px + 10px + 14px) !important;width:2px !important}
 .eg13-log-d li>div{padding-top:4px}
 @media (max-width:600px){.eg13-log-d li{grid-template-columns:44px 28px minmax(0,1fr) !important}.eg13-log-d li:not(:last-child):after{inset-inline-start:calc(44px + 8px + 13px) !important}}
+/* v1431: تذييل الخطاب — العنوان سطر كامل، وتحته الهاتف والبريد والموقع */
+.dc3.dc3 .d3-fb.is-tlf .tlf-c>span:first-child{flex-basis:100%;text-align:center}
