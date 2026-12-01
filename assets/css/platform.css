@@ -11670,3 +11670,7 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-msg{max-width:none}
 @media (max-width:700px){.eg13-f .eg12-g4{grid-template-columns:1fr 1fr}}
 .shx-ptset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}.shx-ptset .shx-fld .t2-input{width:100%;box-sizing:border-box}@media (max-width:700px){.shx-ptset{grid-template-columns:1fr}}
+/* v1416: مراجعة على بيانات حقيقية — المراسلات بعمود واحد حين لا جانب، والمعاينة والإرسال عمود واحد في الشاشات المتوسطة، والضمانات المقفلة غير المختارة أخفت */
+.eg9-grid.is-msg.is-solo{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1180px){.eg13-snd{grid-template-columns:minmax(0,1fr)}.eg13-snd-s{position:static}}
+.eg15-gr-b[disabled]:not(.is-on){opacity:.5}
