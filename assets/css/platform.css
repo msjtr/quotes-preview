@@ -12113,3 +12113,48 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .tqn-rec.is-risk .tqn-rec-c span.is-why{border-color:#FECDCA;background:#fff;color:#B42318}
 /* v1448: شارة الدخل الإضافي في مربع الدخل */
 .tqn-tl-x{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px;border-radius:999px;background:#EEF4FF;color:#3538CD;font-size:11.5px;font-weight:800;white-space:nowrap}
+/* v1449: القدرة على السداد — ثلاث بطاقات بصفوف أيقونات · التوصية ببطاقات حالة · المقارنة عمودية */
+.tqn-c3s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tqn-c3{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #E6EBF2;border-radius:14px;background:#fff;min-width:0}
+.tqn-c3-h{display:flex;align-items:center;gap:8px}
+.tqn-c3-h small{font-size:13px;font-weight:800;color:var(--t2-navy)}
+.tqn-c3-i,.tqn-rw-i,.tqn-rb-i{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;border-radius:10px;background:#EEF4FB;color:#1F4E79}
+.tqn-c3-i{width:34px;height:34px}
+.tqn-c3-i::before,.tqn-c3-i::after,.tqn-rw-i::before,.tqn-rw-i::after,.tqn-rb-i::before,.tqn-rb-i::after{content:none !important;display:none !important}
+.tqn-c3-v{font:800 22px/1.2 var(--t2-ff-display);color:var(--t2-navy)}
+.tqn-c3.is-ok .tqn-c3-v{color:#0E7C70}.tqn-c3.is-bad .tqn-c3-v{color:#B42318}
+.tqn-c3.is-ok{border-color:rgba(14,124,112,.35)}.tqn-c3.is-bad{border-color:#FECDCA}
+.tqn-c3-r{display:flex;flex-direction:column;gap:6px;border-top:1px dashed #E6EBF2;padding-top:8px}
+.tqn-rw{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
+.tqn-rw-i{width:26px;height:26px;border-radius:8px;background:#F4F6FA;color:#667085}
+.tqn-rw-t{flex:1;min-width:0;color:#475467;font-weight:600}
+.tqn-rw b{flex:none;font-weight:800;color:var(--t2-navy);white-space:nowrap}
+.tqn-rw.is-x .tqn-rw-i{background:#ECFDF3;color:#067647}.tqn-rw.is-x b{color:#067647}
+.tqn-rw.is-tot{margin-top:2px;padding:6px 8px;border-radius:10px;background:#F4F6FA}.tqn-rw.is-tot .tqn-rw-t{font-weight:800;color:var(--t2-navy)}
+.tqn-rw.is-bad .tqn-rw-i{background:#FEF3F2;color:#B42318}.tqn-rw.is-bad b{color:#B42318}
+.tqn-rw.is-ok .tqn-rw-i{background:#ECFDF3;color:#067647}.tqn-rw.is-ok b{color:#067647}
+.tqn-gauge{position:relative;display:flex;height:10px;border-radius:999px;background:#EEF1F5;overflow:visible;margin:2px 0 6px}
+.tqn-gauge i{display:block;height:100%}
+.tqn-gauge i.is-now{background:#1F4E79;border-radius:999px 0 0 999px}
+[dir="rtl"] .tqn-gauge i.is-now{border-radius:0 999px 999px 0}
+.tqn-gauge i.is-add{background:#0E7C70;opacity:.75}.tqn-gauge i.is-add.is-bad{background:#B42318}
+.tqn-gauge em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#B54708;border-radius:2px}
+.tqn-rec{flex-direction:column;align-items:stretch}
+.tqn-rec-top{display:flex;align-items:center;gap:12px}
+.tqn-rec-top .tqn-rec-tt b{font:800 18px/1.4 var(--t2-ff-display)}
+.tqn-rbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tqn-rb{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #E6EBF2;min-width:0}
+.tqn-rb-i{width:36px;height:36px}
+.tqn-rb>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.tqn-rb small{font-size:12px;font-weight:700;color:#667085}
+.tqn-rec .tqn-rb b{font:800 16px/1.3 var(--t2-ff-display);color:var(--t2-navy)}
+.tqn-rb em{font-style:normal;font-size:12px;color:#667085}
+.tqn-rb.is-ok .tqn-rb-i{background:#ECFDF3;color:#067647}.tqn-rec .tqn-rb.is-ok b{color:#067647}
+.tqn-rb.is-warn .tqn-rb-i{background:#FFFAEB;color:#B54708}.tqn-rec .tqn-rb.is-warn b{color:#B54708}
+.tqn-rb.is-bad .tqn-rb-i{background:#FEF3F2;color:#B42318}.tqn-rec .tqn-rb.is-bad b{color:#B42318}
+.tqn-rec-why{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tqn-rec-why li{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:#475467}
+.tqn-rec-why li svg{flex:none;margin-top:2px;color:#B54708}
+.eg15-cv-r{grid-template-columns:1fr !important;justify-items:stretch;gap:4px !important}
+.eg15-cv-a{justify-self:center;line-height:0}
+@media (max-width:900px){.tqn-c3s,.tqn-rbs{grid-template-columns:1fr}}
