@@ -11761,3 +11761,7 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 /* v1420: المعاينة والإرسال — المسار أعلى ثم المعاينة بعرض الصفحة (عمود واحد دائمًا) */
 .eg13-snd{grid-template-columns:minmax(0,1fr) !important}
 .eg13-snd-s{position:static !important}
+/* v1421: مسار الإرسال سطر واحد دائمًا (تمرير أفقي عند الضيق) */
+@media (min-width:701px){.eg12 .eg13-snd .eg12-tl:not(.is-row){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}
+.eg12 .eg13-snd .eg12-tl:not(.is-row):before{min-width:100%}
+.eg12 .eg13-snd .eg12-tl:not(.is-row) small{overflow-wrap:anywhere}}
