@@ -29773,7 +29773,7 @@ const EG12_STG = [['req', ''], ['dec', ''], ['qt', ''], ['snd', ''], ['snd', '']
 const EG12_VW = { fix: ['msg', ''], msg: ['msg', ''], grt: ['grt', ''], ct: ['adm', ''], inv: ['snd', ''], req: ['req', ''], log: ['log', ''], pv: ['snd', ''], tpl: ['snd', ''], lnk: ['snd', ''] };
 const EG12_OLD = { docs: ['req', ''], fix: ['req', ''], rep: ['dec', ''], res: ['dec', ''], qt: ['qt', ''], apv: ['qt', ''], inv: ['snd', ''], ct: ['adm', ''], pv: ['snd', ''], snd: ['snd', ''], adm: ['adm', ''], log: ['log', ''], data: ['req', ''] };
 /* الخطوات الأربع للرابط: المفتاح · الاسم · الأيقونة · نوع المستند (لا PDF لخطوة الأهلية) */
-const EG12_STEPS = [['elig', 'أهلية شراء منتج', 'seal-check', ''], ['quote', 'عرض سعر منتج', 'receipt', 'quote'], ['guar', 'الضمانات', 'shield-check', ''], ['purchase', 'فاتورة المنتج', 'file-text', 'purchase'], ['contract', 'عقد بيع منتج', 'handshake', 'contract']];
+const EG12_STEPS = [['elig', 'أهلية شراء منتج', 'seal-check', ''], ['quote', 'عرض سعر منتج', 'receipt', 'quote'], ['guar', 'الضمانات', 'shield-check', ''], ['purchase', 'فاتورة المنتج', 'file-text', 'purchase'], ['contract', 'عقد بيع منتج', 'handshake', 'contract'], ['done', 'التقييم', 'star', '']]; /* stf_513: معاينة شاشة التقييم بعد التوقيع */
 function eg10V(x) { const M = EG9.v12 || (EG9.v12 = {}); return M[x.id] || (M[x.id] = Object.assign({ tab: '', sub: {}, menu: false, asg: false, fix: false, step: '', part: 'page', wide: false }, eg12VLoad(x.id))); }
 /* v1223: التبويب المفتوح لكل طلب يبقى بعد تحديث الصفحة (لا يرجع لعرض السعر قبل اكتمال تحميل الحالة) */
 function eg12VLoad(id) { try { const o = JSON.parse(sessionStorage.getItem('tera-eg12v:' + id) || 'null'); return o && typeof o.tab === 'string' ? { tab: o.tab, sub: o.sub && typeof o.sub === 'object' ? o.sub : {} } : {}; } catch (err) { return {}; } }
@@ -30252,7 +30252,7 @@ if (!V.step || (V.step !== 'elig' && !hasQ) || (V.step === 'guar' && !egGuarTxt(
 const st = EG12_STEPS.filter(function (z) { return z[0] === V.step; })[0], kind = st[3];
 if (V.part !== 'page' && V.part !== 'doc' && V.part !== 'msg') V.part = 'page';
 if (!kind && V.part === 'doc') V.part = 'page';
-if (kind && V.part === 'msg') V.part = 'page'; /* v1221: رسالة واحدة تحمل الرابط (خطوة الأهلية) */
+if ((kind || V.step === 'done') && V.part === 'msg') V.part = 'page'; /* v1221: رسالة واحدة تحمل الرابط (خطوة الأهلية) */
 const Q = QJ.J ? QJ.J.q : null, draft = Q ? ['sent', 'accepted'].indexOf(Q.status) < 0 : true;
 let recv = ''; try { recv = kind === 'quote' ? '' : egRecvInfo(x).now; } catch (err) { void err; }
 const specOf = function () { return dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), recv: recv }); };
@@ -30261,7 +30261,7 @@ if (V.part === 'doc') { let spec = null; if (Q) { try { spec = specOf(); } catch
 else if (V.part === 'msg') pv = eg12Msg(x);
 else pv = eg12PvFrame(x, V.step, V.wide);
 const bar = e('div', { class: 'eg13-pvbar' }, [eg12StepSel(C, function (z) { return z[0] === 'elig' || hasQ; }),
-e('div', { class: 'eg13-pvbar-r' }, [eg12Seg(V.part, [['page', 'الرابط'], ['doc', 'PDF', !kind], ['msg', 'الرسالة', !!kind]], function (v) { V.part = v; paint(); }),
+e('div', { class: 'eg13-pvbar-r' }, [eg12Seg(V.part, [['page', 'الرابط'], ['doc', 'PDF', !kind], ['msg', 'الرسالة', !!kind || V.step === 'done']], function (v) { V.part = v; paint(); }),
 V.part === 'page' ? eg12Seg(V.wide ? 'w' : 'm', [['m', 'جوال'], ['w', 'شاشة']], function (v) { V.wide = v === 'w'; paint(); }) : null,
 V.part === 'doc' && Q ? eg9Btn('فتح PDF', { ic: 'file-pdf', on: function () { try { dcPdf(specOf()); } catch (err) { eg11Fail(err); } } }) : null])]);
 return e('section', { class: 'eg13-blk eg13-pvc' }, [e('h4', {}, [eg12Ic('eye', 17), e('span', {}, 'المعاينة العامة — كما يصل العميل'), draft && V.part === 'doc' ? e('small', { class: 'eg13-tag-s' }, 'مسودة') : null]), bar,
