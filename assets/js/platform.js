@@ -2498,9 +2498,15 @@ function tqnExtEval(R, ctx) {
 /* v1444: أقساط عقود العميل القائمة في تيرا ومتأخراتها — من سجل التزامه */
 function eg15TeraOb(r) {
   if (!r || !r.CT) return {};
-  const today = iso(T0); let ob = 0, late = 0, ln = 0, n = 0;
-  r.CT.forEach(function (c) { if (/^(done|merged|clrem)$/.test(String(c.k || ''))) return; const P = c.pays || []; const nx = P.filter(function (p) { return !p.ok && p.due >= today; })[0]; if (nx) { ob += Number(nx.amt) || Number(c.inst) || 0; n++; } P.forEach(function (p) { if (!p.ok && p.due < today) { late += Number(p.amt) || 0; ln++; } }); });
-  return { teraOb: Math.round(ob * 100) / 100, teraN: n, lateAmt: Math.round(late * 100) / 100, lateN: ln };
+  const today = iso(T0); let ob = 0, late = 0, ln = 0, n = 0, part = 0, full = 0, ld = 0;
+  /* v1446: المتأخر = المتبقّي الفعلي بعد السداد الجزئي (odAmt من سجل الدفعات) لا قيمة الدفعة كاملة */
+  r.CT.forEach(function (c) { if (/^(done|merged|clrem)$/.test(String(c.k || ''))) return;
+    const LP = (c.live && c.live.payments ? c.live.payments : []).filter(function (p) { return !p.deferTo; });
+    const nx = LP.filter(function (p) { return !settled(p) && iso(p.due) >= today; })[0];
+    if (nx) { ob += Math.max(0, (Number(nx.amount) || 0) - (Number(nx.paid) || 0)) || Number(c.inst) || 0; n++; }
+    else { const p2 = (c.pays || []).filter(function (p) { return !p.ok && p.due >= today; })[0]; if (p2) { ob += Number(p2.amt) || Number(c.inst) || 0; n++; } }
+    if (Number(c.odAmt) > 0.005) { late += Number(c.odAmt); ln += Number(c.odN) || 1; LP.forEach(function (p) { if (!settled(p) && iso(p.due) < today) { if ((Number(p.paid) || 0) > 0.005) part++; else full++; } }); ld = Math.max(ld, Number(c.ld) || 0); } });
+  return { teraOb: Math.round(ob * 100) / 100, teraN: n, lateAmt: Math.round(late * 100) / 100, lateN: ln, latePart: part, lateFull: full, lateDays: ld };
 }
 function tqnExtMix(r, X, nums) {
   /* v788: قرار المشرف العام — الأهلية بنسبة الالتزامات من إجمالي الدخل: فوق الحد (60%) «غير مؤهل»، ودونه «مؤهل» بالمتبقي حتى الحد
@@ -2518,7 +2524,10 @@ function tqnExtMix(r, X, nums) {
   if (sal > 0) elig = dbrNow > D.max || maxInst <= 0 ? 'no' : !tera || tera <= maxInst ? 'full' : 'part';
   /* v1444: سلوكه في تيرا يدخل التوصية — متأخر قائم أو سلوك عالي المخاطر = غير مؤهل حاليًا · سلوك يحتاج متابعة = مؤهل بتحفظ */
   const bh = []; let hold = false;
-  if (lateN > 0 || lateAmt > 0) { elig = 'no'; bh.push('عليه متأخرات قائمة في تيرا: ' + fmtNum(lateN) + ' دفعة بمبلغ ' + sar(lateAmt) + ' — يسدّدها أولًا'); }
+  /* v1446: الدفعة المسدَّد جزء منها لا تُعدّ تعثّرًا — «بتحفظ» بالمتبقّي الفعلي؛ «غير مؤهل حاليًا» لدفعة متأخرة لم يُسدَّد منها شيء أو تأخر أكثر من 60 يومًا */
+  const lateFull = Number(nums.lateFull) || 0, lateDays = Number(nums.lateDays) || 0;
+  if ((lateN > 0 || lateAmt > 0) && (lateFull > 0 || lateDays > 60)) { elig = 'no'; bh.push('عليه متأخر في تيرا لم يُسدَّد: ' + sar(lateAmt) + (lateDays ? ' منذ ' + fmtNum(lateDays) + ' يومًا' : '') + ' — يسدّده أولًا'); }
+  else if (lateN > 0 || lateAmt > 0) { if (elig && elig !== 'no') hold = true; bh.push('متبقٍّ متأخر من دفعة سدّد جزءًا منها: ' + sar(lateAmt)); }
   else if (r && r.any && r.score < TQN_CR.rule.risk) { elig = 'no'; bh.push('سلوكه في السداد مع تيرا ' + fmtNum(r.score) + '/100 — مخاطر مرتفعة'); }
   else if (r && r.any && r.cls !== 'ok' && elig && elig !== 'no') { hold = true; bh.push('سلوكه في السداد مع تيرا ' + fmtNum(r.score) + '/100 — يحتاج متابعة'); }
   const notes = [];
