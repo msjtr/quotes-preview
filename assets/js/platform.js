@@ -30921,7 +30921,7 @@ function eg15GuarRecv(x, paint) {
       e('div', { class: 'eg15-gv-s', role: 'group', 'aria-label': 'حالة ' + (g.t || g.k) }, EG15R_ST.map(function (o) { const on = o[0] === st; return e('button', { type: 'button', class: 'is-' + o[0] + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: EG9.busy ? true : null, 'data-live-ok': '', onClick: function () { set(g.k, o[0]); } }, [frag(ui(o[2], 15)), o[1]]); })), nt]); });
   const head = dec ? ['x', 'اعتذر العميل عن الضمانات وأُغلق الطلب' + (dec.reason ? ': ' + dec.reason : '')] : ack ? ['ok', 'أقرّ العميل بالضمانات من الرابط · ' + eg10Dt(ack.at)] : ['wait', 'لم يقرّ العميل بعد — تظهر له في الرابط بعد قبول عرض السعر'];
   return e('section', { class: 'eg15-gvw' }, [e('h5', {}, [eg12Ic('shield-check', 16), e('span', {}, 'تسليم الضمانات واعتمادها')]), e('div', { class: 'eg15-gv-a is-' + head[0] }, head[1]),
-    e('div', { class: 'eg15-gv-l' }, rows), e('div', { class: 'eg15-gv-lk' + (allOk ? ' is-ok' : '') }, [frag(ui(allOk ? 'check-circle' : 'lock-key', 15)), e('span', {}, allOk ? 'اعتُمدت الضمانات كلها — العقد مفتوح للتوقيع في الرابط.' : 'العقد مقفل في رابط العميل حتى تُعتمد كل الضمانات.')])]);
+    e('div', { class: 'eg15-gv-l' }, rows), e('div', { class: 'eg15-gv-lk' + (allOk ? ' is-ok' : '') }, [frag(ui(allOk ? 'check-circle' : 'lock-key', 15)), e('span', {}, allOk ? 'اعتُمدت الضمانات كلها.' : 'التوقيع غير مقفل — يسلّم العميل الضمانات خلال المهلة بعد إقراره، وتُعتمد هنا.')])]);
 }
 function eg15Guar(C) {
 const x = C.x, paint = C.paint, R = (x.meta || {}).report || null, W = eg11RepW(x), resEd = egResEd(x), open = ['submitted', 'in_review'].indexOf(x.status) >= 0;
@@ -31633,11 +31633,11 @@ function eghGuarItems(paint) {
   const GRP_F = [['title', 'عنوان الصفحة', 'الضمانات المطلوبة', 0], ['ask', 'المطلوب من العميل (رأس الصفحة)', 'الإقرار بالضمانات المطلوبة', 0], ['note', 'سطر توضيحي تحت المطلوب', 'ضع العلامة على كل ضمان، ثم أقرّ بها.', 0],
     ['intro', 'المقدّمة', 'لإتمام شراء المنتج بالتقسيط نحتاج الضمانات التالية. اطّلع على كل ضمان وضع العلامة على الإقرار به.', 3], ['ack', 'إقرار كل ضمان — {t} اسم الضمان · {amt} قيمة العقد', 'أتعهد بتقديم {t} لصالح منصة تيرا ضمانًا لسداد قيمة العقد.', 2],
     ['ack_all', 'الإقرار العام فوق زر الموافقة — {days} المدة', 'اطّلعت على الضمانات المطلوبة وأتعهد بتسليمها خلال المدة المحددة.', 2], ['btn', 'نص زر الموافقة', 'أقرّ بالضمانات', 0],
-    ['c_title', 'عنوان نافذة التأكيد', 'تأكيد الإقرار بالضمانات', 0], ['c_text', 'نص نافذة التأكيد', 'بعد الإقرار تظهر لك فاتورة المنتج، ويُفتح العقد للتوقيع بعد استلام فريق تيرا ضماناتك واعتمادها.', 2], ['c_ok', 'زر التأكيد', 'أقرّ', 0],
-    ['st_title', 'عنوان «حالة ضماناتك» بعد الإقرار', 'حالة ضماناتك', 0], ['lock_t', 'عنوان قفل العقد', 'العقد بانتظار اعتماد ضماناتك', 0], ['lock', 'رسالة قفل العقد', 'يُفتح عقد بيع المنتج للتوقيع فور استلام فريق تيرا ضماناتك واعتمادها، ونبلغك بذلك.', 2]];
+    ['c_title', 'عنوان نافذة التأكيد', 'تأكيد الإقرار بالضمانات', 0], ['c_text', 'نص نافذة التأكيد', 'بعد الإقرار تظهر لك فاتورة المنتج ثم العقد للتوقيع، وتسلّم ضماناتك لفريق تيرا خلال {days} أيام من إقرارك.', 2], ['c_ok', 'زر التأكيد', 'أقرّ', 0],
+    ['st_title', 'عنوان «حالة ضماناتك» بعد الإقرار', 'حالة ضماناتك', 0], ['lock', 'سطر المهلة تحت «حالة ضماناتك»', 'سلّم ضماناتك لفريق تيرا خلال المهلة، ويتابع الفريق استلامها واعتمادها.', 2]];
   const page = function () {
     const U = eghUi(paint), X = eghDr('gr:pg', function () { const P = GR.pg || {}, o = { on: P.on !== false, vals: P.vals !== false, days: P.days || '3' }; GRP_F.forEach(function (f) { o[f[0]] = P[f[0]] || ''; }); return o; });
-    return [e('small', { class: 'cu-dr-hint' }, 'تظهر للعميل بعد قبول عرض السعر إن كان في قراره ضمانات: يقرّ بكل ضمان على حدة، ثم يُقفل العقد حتى تعتمد الضمانات من «الضمانات» في الطلب. الحقل الفارغ = النص الافتراضي.'),
+    return [e('small', { class: 'cu-dr-hint' }, 'تظهر للعميل بعد قبول عرض السعر إن كان في قراره ضمانات: يقرّ بكل ضمان على حدة، ويكمل الفاتورة والعقد، ويسلّمها خلال المهلة وتُعتمد من «الضمانات» في الطلب. الحقل الفارغ = النص الافتراضي.'),
       U.ck(X, 'on', 'تفعيل صفحة الضمانات في الرابط'), U.ck(X, 'vals', 'إظهار قيمة العقد في الصفحة'), U.inp(X, 'days', 'مدة تسليم الضمانات (أيام)', { num: true, max: 3, ph: '3' })]
       .concat(GRP_F.map(function (f) { return U.inp(X, f[0], f[1], { ph: f[2], rows: f[3] || null, max: f[3] ? 600 : 120 }); }))
       .concat([U.acts('حفظ', function () { const v = JSON.parse(JSON.stringify(GR)), P = { on: !!X.on, vals: !!X.vals }; const d = Math.round(Number(String(X.days || '').replace(/[^\d]/g, '')) || 0); P.days = String(d >= 1 && d <= 60 ? d : 3);
@@ -31647,7 +31647,7 @@ function eghGuarItems(paint) {
   const rS = GR.rules.map(function (r) { return (r.less ? 'بمبلغ أقل' : r.max ? 'حتى ' + fmtNum(r.max) : 'أي مبلغ') + ': ' + r.k.map(grLbl).join(' + '); }).join(' · ');
   return [{ id: 'types', t: 'أنواع الضمانات', s: on.length ? on.map(function (k) { return GR.t[k[0]].t; }).join(' · ') : 'كلها موقوفة', st: on.length ? 'on' : 'warn', ic: 'lock-key', grp: 'الضمانات', open: types },
     { id: 'rules', t: 'قواعد الضمانات', s: rS, st: 'on', ic: 'seal-check', grp: 'الضمانات', open: rules },
-    { id: 'page', t: 'صفحة الضمانات في الرابط', s: (GR.pg && GR.pg.on === false) ? 'موقوفة — لا تظهر للعميل' : 'مفعّلة · المدة ' + fmtNum(Number((GR.pg && GR.pg.days) || 3)) + ' أيام · العقد مقفل حتى اعتمادها', st: GR.pg && GR.pg.on === false ? 'warn' : 'on', ic: 'shield-check', grp: 'الضمانات', open: page }];
+    { id: 'page', t: 'صفحة الضمانات في الرابط', s: (GR.pg && GR.pg.on === false) ? 'موقوفة — لا تظهر للعميل' : 'مفعّلة · مهلة التسليم ' + fmtNum(Number((GR.pg && GR.pg.days) || 3)) + ' أيام بعد الإقرار', st: GR.pg && GR.pg.on === false ? 'warn' : 'on', ic: 'shield-check', grp: 'الضمانات', open: page }];
 }
 function eghUi(paint) {
   const U = {};
