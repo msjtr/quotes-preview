@@ -11745,3 +11745,19 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-pvbar .eg12-dsel button.is-on{border-bottom-color:var(--t2-brand,#0E7C70) !important;color:var(--t2-navy) !important}
 .eg13-pvbar-r{flex:1 1 100%;justify-content:space-between}
 .eg13-act-n.is-warn b{color:#8A5A00}.eg13-act-n.is-ok b{color:#0E7C70}.eg13-act-n.is-bad b,.eg13-act-n.is-danger b{color:#B42318}
+/* v1420: «الإرسال وموافقات العميل» مسار أفقي في الشاشة العريضة — بدل عمود طويل بفراغ */
+@media (min-width:701px){
+.eg12 .eg13-snd .eg12-tl:not(.is-row){display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:0;padding:0}
+.eg12 .eg13-snd .eg12-tl:not(.is-row):before{left:0;right:0;top:9px;bottom:auto;width:auto;height:2px}
+.eg12 .eg13-snd .eg12-tl:not(.is-row) li{padding:28px 8px 4px;text-align:center}
+.eg12 .eg13-snd .eg12-tl:not(.is-row) li:before{right:50%;top:2px;transform:translateX(50%)}
+.eg12 .eg13-snd .eg12-tl:not(.is-row) b{font-size:13px}
+.eg12 .eg13-snd .eg12-tl:not(.is-row) small{font-size:11.5px}
+}
+/* v1420: المراسلات بلا بطاقة داخل بطاقة، ومفتاح «رسالة/ملاحظة» مضغوط */
+.eg15-msg .eg9-card.is-msgc{border:0 !important;box-shadow:none !important;padding:0 !important;background:none !important}
+.eg15-msg .eg9-seg.is-mode{display:inline-flex !important;width:auto !important;align-self:flex-start;margin-bottom:12px}
+.eg15-msg .eg9-card.is-msgc>*{min-width:0}
+/* v1420: المعاينة والإرسال — المسار أعلى ثم المعاينة بعرض الصفحة (عمود واحد دائمًا) */
+.eg13-snd{grid-template-columns:minmax(0,1fr) !important}
+.eg13-snd-s{position:static !important}
