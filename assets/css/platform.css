@@ -11599,3 +11599,39 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .shx-pane.is-lib .shx-lib-in{position:relative;z-index:5;box-shadow:0 -10px 12px -8px rgba(11,37,82,.18);margin-top:6px}
 .shx-pane.is-lib>.shx-xf{flex:0 0 auto}
 .shx-pane.is-lib .shx-xf textarea.t2-input{width:100%;box-sizing:border-box;resize:vertical;min-height:72px}
+/* v1412: «المعاينة والإرسال» — الإرسال والموافقات جانبًا، والمعاينة العامة بعرض الصفحة (بلا محرّرات) */
+.eg13-snd{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+.eg13-snd-s{position:sticky;top:calc(var(--eg12-top,76px) + 16px);min-width:0}
+.eg13-snd-m{min-width:0}
+.eg13-snd .eg12-lnk .eg12-foot{position:static;box-shadow:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--t2-line);background:none}
+.eg13-snd .eg12-lnk .eg12-foot .eg9-btn{flex:1 1 auto;justify-content:center}
+.eg13-pvc{display:flex;flex-direction:column;gap:14px}
+.eg13-pvc>h4 .eg13-tag-s{margin-inline-start:6px;padding:2px 8px;border-radius:999px;background:#FFF4E0;color:#8A5A00;font-size:11.5px;font-weight:800}
+.eg13-pvbar{display:flex;flex-direction:column;gap:10px}
+.eg13-pvbar .eg12-dsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.eg13-pvbar .eg12-dsel button{justify-content:center;min-height:42px;padding:0 8px;font-size:13px}
+.eg13-pvbar-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.eg13-pvw{display:flex;justify-content:center;padding:16px;border-radius:16px;background:#E9EDF4;min-width:0}
+.eg13-pvw .eg12-pvf{width:100%;max-width:400px;height:720px}
+.eg13-pvw.is-wide .eg12-pvf{max-width:none;height:780px}
+.eg13-pvw.is-doc{display:block;padding:0;background:none}
+.eg13-pvw .eg12-empty{width:100%}
+@media (max-width:1100px){.eg13-snd{grid-template-columns:300px minmax(0,1fr)}}
+@media (max-width:900px){.eg13-snd{grid-template-columns:minmax(0,1fr)}.eg13-snd-s{position:static}.eg13-pvbar .eg12-dsel{grid-template-columns:repeat(2,minmax(0,1fr))}.eg13-pvw{padding:10px}.eg13-pvw .eg12-pvf{height:640px;border-width:6px;border-radius:26px}}
+.eg13-snd .eg12-lnk{display:flex;flex-direction:column;gap:10px;min-width:0}
+.eg13-snd .eg12-lnk .eg13-p{white-space:normal;overflow-wrap:anywhere;font-size:12.5px;color:var(--t2-muted)}
+.eg13-snd .eg12-lnk .eg12-foot{margin:6px 0 0 !important;padding:12px 0 0 !important;border-radius:0}
+.eg13-snd .eg12-lnk .eg12-foot-n{flex:1 1 100%}
+.eg13-snd .eg12-lnk{white-space:normal}
+.eg13-pvw.is-doc .eg12-pv-p>.srd-paper{max-width:780px !important}
+/* v1412: خمس مراحل — آخر مرحلة بلا خط بعدها */
+.eg13-st:nth-child(7):after{display:block}
+.eg13-st:nth-child(5):after{display:none}
+.eg13-pld{border:1px solid var(--t2-line);border-radius:12px;background:#fff}
+.eg13-pld>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:800;font-size:13px;color:var(--t2-navy,#0B2552)}
+.eg13-pld>summary::-webkit-details-marker{display:none}
+.eg13-pld>summary::before{content:"";width:7px;height:7px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-end:4px;transition:transform .15s}
+.eg13-pld[open]>summary::before{transform:rotate(-135deg)}
+.eg13-pld>.eg12-tw{margin:0 10px 10px}
+.eg11-tbl td bdi{white-space:nowrap}
+@media (min-width:901px){.egl-trk8.egl-trk7:not(.egl-trk4){grid-template-columns:repeat(5,minmax(0,1fr))}} /* v1412: خمس مراحل */
