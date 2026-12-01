@@ -12192,3 +12192,24 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-dd-l button.is-oth{border-top:1px dashed #E4E7EC;border-radius:0 0 8px 8px;color:#1F4E79;font-weight:700}
 .eg15-mod-o{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.eg15-mod-o .eg11-in{flex:1;min-width:180px}
 .eg15-dd{width:100%;min-width:240px}.eg15-dd-l{max-height:360px}.eg15-dd-l button{padding:7px 10px}
+/* v1451: بطاقة تيرا بعقودها · بطاقة النسبة بعرض كامل · السداد الجزئي كهرماني لا أحمر */
+.tqn-cap2 .tqn-c3s+.tqn-c3.is-wide{margin-top:12px}
+.tqn-c3.is-tera{border-top-color:#0E7C70}.tqn-c3.is-tera .tqn-c3-i{background:#E6F4F1;color:#0E7C70}.tqn-c3.is-tera .tqn-c3-v{color:#0E7C70}
+.tqn-rw.is-ct .tqn-rw-i{background:#E6F4F1;color:#0E7C70}.tqn-rw.is-ct .tqn-rw-t{font-size:12.5px}
+.tqn-rw.is-ttera{background:#E6F4F1}.tqn-rw.is-ttera .tqn-rw-i{background:#0E7C70;color:#fff}.tqn-rw.is-ttera b{color:#0E7C70}.tqn-rw.is-ttera .tqn-rw-t{font-weight:800;color:var(--t2-navy)}
+.tqn-rw.is-part{background:#FFFAEB;border-radius:10px;padding:6px 8px}.tqn-rw.is-part .tqn-rw-i{background:#F79009;color:#fff}.tqn-rw.is-part b{color:#B54708}
+.tqn-rw.is-exp .tqn-rw-i{background:#FDF2FA;color:#C11574}
+.tqn-c3.is-wide .tqn-c3-h{flex-wrap:wrap;gap:10px}
+.tqn-c3.is-wide .tqn-c3-v{margin-inline-start:auto;font-size:30px}
+.tqn-c3-f{font-style:normal;font-size:12px;color:#667085;flex-basis:100%;text-align:end}
+.tqn-c3-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.tqn-c3-g .tqn-rw-t{white-space:nowrap}
+.tqn-c3-g .tqn-rw{padding:8px 10px;border:1px solid #EEF1F5;border-radius:10px;background:#fff}
+.tqn-c3-g .tqn-rw.is-tobl{background:#FFFAEB;border-color:#FEDF89}
+/* v1451: قالب القائمة والتقويم داخل شاشات الأهلية بعرض الحقل */
+.eg11-cb{display:inline-block;min-width:150px;vertical-align:middle}.eg11-dp{display:block;width:100%;min-width:0}
+.eg11-fld .eg11-cb,.eg11-col .eg11-cb,.eg12-g2 .eg11-cb{display:block;width:100%}
+.eg11-cb.up-egl-per{width:auto;min-width:150px}.eg11-cb.up-egl-per .t2-cb-btn{min-height:36px;padding-block:4px}
+.eg11-cb.up-egl-asg-sel{display:block;width:100%}
+.eg11-col>.eg11-cb,.eg11-fld>.eg11-cb,.eg11-fld>.eg11-dp{width:100%}
+.eg11-cb .t2-cb-pop{min-width:260px}

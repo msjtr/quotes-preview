@@ -814,6 +814,8 @@ document.addEventListener('click', function (ev) {
   if (OPEN && ok && !inOpen(ev.target)) closeCombo();
 }, true);
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeCombo(); });
+/* v1451 (طلب المشرف): على الويب تُغلق القائمة والتقويم إذا مرّر المستخدم الصفحة بعجلة الفأرة خارجها — والتمرير داخل القائمة نفسها لا يغلقها */
+document.addEventListener('wheel', function (ev) { if (!OPEN || TOUCH || (OPEN.pop && OPEN.pop.classList.contains('is-sheet'))) return; if (inOpen(ev.target)) return; closeCombo(); }, { passive: true, capture: true });
 function sheetHost(box) { const dev = box.closest('.pv-dev'); if (dev) return dev; if (TOUCH || window.innerWidth <= 640) { let h = document.getElementById('t2-shost'); if (!h) { h = document.createElement('div'); h.id = 't2-shost'; document.body.appendChild(h); } const t = box.closest('.t2'); h.className = (t ? t.className : 't2') + ' t2-shost'; return h; } return null; }
 function closeCombo() {
   if (!OPEN) return;
@@ -2498,15 +2500,17 @@ function tqnExtEval(R, ctx) {
 /* v1444: أقساط عقود العميل القائمة في تيرا ومتأخراتها — من سجل التزامه */
 function eg15TeraOb(r) {
   if (!r || !r.CT) return {};
-  const today = iso(T0); let ob = 0, late = 0, ln = 0, n = 0, part = 0, full = 0, ld = 0;
+  const today = iso(T0), L = []; let ob = 0, late = 0, ln = 0, n = 0, part = 0, full = 0, ld = 0;
   /* v1446: المتأخر = المتبقّي الفعلي بعد السداد الجزئي (odAmt من سجل الدفعات) لا قيمة الدفعة كاملة */
   r.CT.forEach(function (c) { if (/^(done|merged|clrem)$/.test(String(c.k || ''))) return;
     const LP = (c.live && c.live.payments ? c.live.payments : []).filter(function (p) { return !p.deferTo; });
     const nx = LP.filter(function (p) { return !settled(p) && iso(p.due) >= today; })[0];
-    if (nx) { ob += Math.max(0, (Number(nx.amount) || 0) - (Number(nx.paid) || 0)) || Number(c.inst) || 0; n++; }
-    else { const p2 = (c.pays || []).filter(function (p) { return !p.ok && p.due >= today; })[0]; if (p2) { ob += Number(p2.amt) || Number(c.inst) || 0; n++; } }
-    if (Number(c.odAmt) > 0.005) { late += Number(c.odAmt); ln += Number(c.odN) || 1; LP.forEach(function (p) { if (!settled(p) && iso(p.due) < today) { if ((Number(p.paid) || 0) > 0.005) part++; else full++; } }); ld = Math.max(ld, Number(c.ld) || 0); } });
-  return { teraOb: Math.round(ob * 100) / 100, teraN: n, lateAmt: Math.round(late * 100) / 100, lateN: ln, latePart: part, lateFull: full, lateDays: ld };
+    let a1 = 0;
+    if (nx) a1 = Math.max(0, (Number(nx.amount) || 0) - (Number(nx.paid) || 0)) || Number(c.inst) || 0;
+    else { const p2 = (c.pays || []).filter(function (p) { return !p.ok && p.due >= today; })[0]; if (p2) a1 = Number(p2.amt) || Number(c.inst) || 0; }
+    let cp = 0, cf = 0; if (Number(c.odAmt) > 0.005) { late += Number(c.odAmt); ln += Number(c.odN) || 1; LP.forEach(function (p) { if (!settled(p) && iso(p.due) < today) { if ((Number(p.paid) || 0) > 0.005) cp++; else cf++; } }); part += cp; full += cf; ld = Math.max(ld, Number(c.ld) || 0); }
+    if (a1 || Number(c.odAmt) > 0.005) { ob += a1; if (a1) n++; L.push({ no: c.no || '', prod: c.product || '', inst: Math.round(a1 * 100) / 100, rn: Number(c.rn) || 0, od: Math.round((Number(c.odAmt) || 0) * 100) / 100, odKind: cf ? 'full' : cp ? 'part' : '' }); } });
+  return { teraOb: Math.round(ob * 100) / 100, teraN: n, teraL: L, lateAmt: Math.round(late * 100) / 100, lateN: ln, latePart: part, lateFull: full, lateDays: ld }; /* v1451: قائمة العقود القائمة */
 }
 function tqnExtMix(r, X, nums) {
   /* v788: قرار المشرف العام — الأهلية بنسبة الالتزامات من إجمالي الدخل: فوق الحد (60%) «غير مؤهل»، ودونه «مؤهل» بالمتبقي حتى الحد
@@ -2517,7 +2521,8 @@ function tqnExtMix(r, X, nums) {
   const score = eS === null ? iS : iS === null ? eS : Math.round((eS * ew + iS * (100 - ew)) / 100);
   const sal = Number(nums.sal) || 0, tera = Number(nums.tera) || 0, mon = Number(nums.mon) || 0;
   const teraOb = Number(nums.teraOb) || 0, lateAmt = Number(nums.lateAmt) || 0, lateN = Number(nums.lateN) || 0;
-  const ob = (X && X.valid ? X.instNow : (Number(nums.ob0) || 0)) + teraOb; /* v785 · v786: بلا تقرير صالح → الالتزامات المُصرَّح بها في الطلب · v1444: + أقساط عقوده القائمة في تيرا */
+  const exp = Number(nums.exp) || 0, obExt = X && X.valid ? X.instNow : (Number(nums.ob0) || 0);
+  const ob = obExt + exp + teraOb; /* v1451: + المصروفات الشهرية التي سجّلها العميل */ /* v785 · v786: بلا تقرير صالح → الالتزامات المُصرَّح بها في الطلب · v1444: + أقساط عقوده القائمة في تيرا */
   const dbrNow = sal > 0 ? Math.round(ob / sal * 1000) / 10 : null, dbr = sal > 0 ? Math.round((ob + tera) / sal * 1000) / 10 : null;
   const maxInst = sal > 0 ? Math.max(0, Math.floor(sal * D.max / 100 - ob)) : null, maxAmt = maxInst !== null && mon > 0 ? maxInst * mon : null;
   let elig = null; /* null = لا دخل · no = غير مؤهل · full = مؤهل بالمطلوب · part = مؤهل بمبلغ أقل */
@@ -2527,7 +2532,7 @@ function tqnExtMix(r, X, nums) {
   /* v1446: الدفعة المسدَّد جزء منها لا تُعدّ تعثّرًا — «بتحفظ» بالمتبقّي الفعلي؛ «غير مؤهل حاليًا» لدفعة متأخرة لم يُسدَّد منها شيء أو تأخر أكثر من 60 يومًا */
   const lateFull = Number(nums.lateFull) || 0, lateDays = Number(nums.lateDays) || 0;
   if ((lateN > 0 || lateAmt > 0) && lateFull > 0) { elig = 'no'; bh.push('عليه دفعة متأخرة في تيرا لم يُسدَّد منها شيء: ' + sar(lateAmt) + (lateDays ? ' منذ ' + fmtNum(lateDays) + ' يومًا' : '') + ' — يسدّدها أولًا'); }
-  else if (lateN > 0 || lateAmt > 0) { if (elig && elig !== 'no') hold = true; bh.push('سدّد جزءًا من دفعة متأخرة — المتبقّي ' + sar(lateAmt) + (lateDays ? ' منذ ' + fmtNum(lateDays) + ' يومًا' : '')); } /* v1447: السداد الجزئي «بتحفظ» مهما طال */
+  else if (lateN > 0 || lateAmt > 0) { if (elig && elig !== 'no') hold = true; bh.push('سداد جزئي لدفعة سابقة في تيرا — المتبقّي منها ' + sar(lateAmt) + (lateDays ? ' منذ ' + fmtNum(lateDays) + ' يومًا' : '')); } /* v1447: السداد الجزئي «بتحفظ» مهما طال */
   else if (r && r.any && r.score < TQN_CR.rule.risk) { elig = 'no'; bh.push('سلوكه في السداد مع تيرا ' + fmtNum(r.score) + '/100 — مخاطر مرتفعة'); }
   else if (r && r.any && r.cls !== 'ok' && elig && elig !== 'no') { hold = true; bh.push('سلوكه في السداد مع تيرا ' + fmtNum(r.score) + '/100 — يحتاج متابعة'); }
   const notes = [];
@@ -2535,7 +2540,7 @@ function tqnExtMix(r, X, nums) {
   if (r && r.any && r.cls !== 'ok') notes.push.apply(notes, (r.why || []).map(function (w) { return 'في المنصة: ' + w; }));
   const cls = elig === 'no' ? 'risk' : notes.length || elig === 'part' || hold ? 'watch' : 'ok';
   const why = (elig === 'no' && dbrNow !== null && (dbrNow > D.max || maxInst <= 0) ? ['الالتزامات ' + fmtNum(dbrNow) + '% من إجمالي الدخل — أعلى من ' + fmtNum(D.max) + '%'] : []).concat(bh);
-  return { teraOb: teraOb, lateAmt: lateAmt, lateN: lateN, hold: hold, ew: ew, due: due, score: score, cls: cls, elig: elig, why: why, notes: notes, dbr: dbr, dbrNow: dbrNow, maxInst: maxInst, maxAmt: maxAmt, ob: ob, tera: tera, sal: sal, mon: mon };
+  return { teraOb: teraOb, obExt: obExt, exp: exp, lateFull: lateFull, lateDays: lateDays, lateAmt: lateAmt, lateN: lateN, hold: hold, ew: ew, due: due, score: score, cls: cls, elig: elig, why: why, notes: notes, dbr: dbr, dbrNow: dbrNow, maxInst: maxInst, maxAmt: maxAmt, ob: ob, tera: tera, sal: sal, mon: mon };
 }
 /* v784: «التقرير الائتماني الخارجي» في طلب الأهلية (تبويب التقرير والقرار) — التقرير المرفق (من العميل «تقرير سمة (ملم)» أو ملف يختاره الموظف)،
    والبيانات المستخرجة، ومكوّنات الدرجة الخارجية، والقدرة على السداد، وسلوك العميل في المنصة، والتوصية المدمجة — والقرار النهائي للإدارة */
@@ -2599,7 +2604,7 @@ function tqnExtPanel(x, docs, paint) {
     if (!S.nidAt && x.user_id) { S.nidAt = 1; try { admClients('/reg/' + encodeURIComponent(x.user_id)).then(function (j) { const B = (j && j.profile && j.profile.blocks) || {}; let v = ''; Object.keys(B).forEach(function (k) { (Array.isArray(B[k]) ? B[k] : []).forEach(function (f) { if (!v && f && /(^|\.)(national_id|iqama_no|id_number)$/.test(String(f.key || ''))) { let z = ''; try { z = clVal(f); } catch (y) { z = f.value; } v = String(z || f.value || '').replace(/\D/g, ''); } }); }); S.nid = v; S.nidAt = 2; if (v) paint(); }).catch(function () { S.nidAt = 2; }); } catch (err) { S.nidAt = 2; } }
     const nid = egFv(x, /رقم الهوية|الهوية الوطنية|رقم الإقامة|السجل المدني/) || S.nid || '';
     let r = null; try { r = x.user_id ? axRep(x.user_id) : null; } catch (err) { r = null; }
-    const R = S.st === 'ok' ? S.R : null, cus = (function () { try { return srName(x.user_id) || ''; } catch (err) { return ''; } })(), X = R ? tqnExtEval(R, { nid: nid, name: cus }) : null, MX = tqnExtMix(r, X, Object.assign({ sal: S.sal, tera: S.tera, mon: S.mon, ob0: N.ob }, TQN ? eg15TeraOb(r) : {}));
+    const R = S.st === 'ok' ? S.R : null, cus = (function () { try { return srName(x.user_id) || ''; } catch (err) { return ''; } })(), X = R ? tqnExtEval(R, { nid: nid, name: cus }) : null, MX = tqnExtMix(r, X, Object.assign({ sal: S.sal, tera: S.tera, mon: S.mon, ob0: N.ob, exp: TQN ? N.ex : 0 }, TQN ? eg15TeraOb(r) : {}));
     S.out = { r: r, X: X, MX: MX, D: D }; /* v1396: بطاقة التوصية في «قرار الأهلية» تقرأ النتيجة نفسها */
     const pick = e('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true, onChange: function (ev) { const f = ev.target.files && ev.target.files[0]; if (!f) return; tqnExtRun(S, function () { return f.arrayBuffer().then(function (b) { return new Uint8Array(b); }); }, 'local', paint); } });
     const head = e('div', { class: 'tqn-xp-h' }, [e('div', {}, [e('b', {}, 'التقرير الائتماني الخارجي — مُلم (سمة)'), e('small', {}, TQN && !D ? (S.src === 'saved' && S.st === 'ok' ? 'تحليل محفوظ في الطلب' : S.src === 'local' && S.st === 'ok' ? 'حُلّل ملف من جهازك — جارٍ حفظ التحليل…' : 'اختياري — لم يُرفق. ارفعه أو حلّل ملفًا من جهازك.') : D ? 'المرفق: ' + (D.name || 'تقرير سمة (ملم)') + ' · ' + ({ uploaded: 'مرفوع', pending: 'بانتظار المراجعة', accepted: 'مقبول', rejected: 'مرفوض' }[D.status] || D.status || '') : 'اختياري — لم يُرفق تقرير مُلم، فالتوصية مبنية على التقييم الداخلي (سلوك العميل في المنصة). إن أُرفق التقرير أو حلّلته من جهازك يُضاف إلى التقييم تلقائيًا.')]),
@@ -2639,24 +2644,33 @@ function tqnExtPanel(x, docs, paint) {
       const card = function (ic, t, big, tone, rows) { return e('div', { class: 'tqn-c3' + (tone ? ' is-' + tone : '') }, [e('div', { class: 'tqn-c3-h' }, [e('span', { class: 'tqn-c3-i', 'aria-hidden': 'true' }, frag(ui(ic, 18))), e('small', {}, t)]), e('b', { class: 'tqn-c3-v' }, big), e('div', { class: 'tqn-c3-r' }, rows.filter(Boolean))]); };
       const base = Number(egNum(egFv(x, /^الراتب المودع|^الراتب الأساسي/))) || 0, oth = Number(egNum(egFv(x, /^الدخل الآخر الشهري/))) || 0;
       const sal0 = Math.max(0, (Number(S.sal) || 0) - oth) || base;
-      const obReq = X && X.valid ? 0 : (Number(N.ob) || 0), obSim = X && X.valid ? (X.instNow || 0) : 0;
+      const TO = eg15TeraOb(r), TL = TO.teraL || [], obX = MX.obExt || 0, exp = MX.exp || 0, ext = obX + exp;
       const pct = MX.dbrNow === null ? 0 : Math.min(100, MX.dbrNow), pctA = MX.dbr === null ? 0 : Math.min(100, MX.dbr);
+      const lateRow = MX.lateAmt ? (MX.lateFull ? rw('x-circle', 'دفعة سابقة لم يُسدَّد منها شيء', sar(MX.lateAmt), 'bad') : rw('hourglass-medium', 'سداد جزئي لدفعة سابقة — المتبقّي', sar(MX.lateAmt), 'part')) : null;
+      /* v1451: أربع بطاقات — الدخل · الالتزامات في تيرا (كل عقد بقسطه) · الالتزامات الخارجية والمصروفات (كما سجّلها العميل أو من سمة) · ثم نسبة الالتزام بعرض كامل */
       body.push(e('div', { class: 'tqn-cap2' }, [e('div', { class: 'tqn-c3s' }, [
         card('wallet', 'الدخل الشهري', S.sal ? sar(Number(S.sal)) : '—', 'inc', [
           rw('briefcase', 'الراتب', sal0 ? sar(sal0) : '—', 'sal'),
           rw('plus', 'الدخل الإضافي', oth ? sar(oth) : 'لا يوجد', oth ? 'x' : 'x0'),
           rw('wallet', 'المجموع', S.sal ? sar(Number(S.sal)) : '—', 'tot is-tinc')]),
-        card('receipt', 'الالتزامات الشهرية', MX.ob ? sar(MX.ob) : 'لا التزامات', 'obl', [
-          X && X.valid ? rw('file-pdf', 'التزامات أخرى (تقرير سمة)', obSim ? sar(obSim) : 'لا يوجد', 'oth') : rw('file-text', 'التزامات أخرى (من الطلب)', obReq ? sar(obReq) : 'لا يوجد', 'oth'),
-          rw('storefront', 'أقساط عقوده في تيرا', MX.teraOb ? sar(MX.teraOb) : 'لا يوجد', 'tera'),
-          rw('receipt', 'المجموع', sar(MX.ob || 0), 'tot is-tobl'),
-          MX.lateAmt ? rw('warning', 'متأخر غير مسدَّد في تيرا', sar(MX.lateAmt), 'bad') : null]),
-        card('chart-bar', 'نسبة الالتزام من الدخل', MX.dbrNow === null ? '—' : fmtNum(MX.dbrNow) + '%', 'dbr' + (MX.dbrNow === null ? '' : MX.dbrNow > lim ? ' is-bad' : ' is-ok'), [
+        card('storefront', 'الالتزامات في تيرا' + (TL.length ? ' — ' + fmtNum(TL.length) + (TL.length > 2 ? ' عقود' : TL.length === 2 ? ' عقدان' : ' عقد') : ''), sar(MX.teraOb || 0), 'tera', [
+          TL.length ? null : rw('check-circle', 'لا عقود قائمة', '—', 'x0'),
+          ...TL.map(function (c) { return rw('file-text', (c.no || 'عقد') + (c.rn ? ' · متبقٍّ ' + fmtNum(c.rn) + ' دفعة' : ''), c.inst ? sar(c.inst) + ' / شهر' : 'لا قسط قادم', 'ct'); }),
+          TL.length ? rw('storefront', 'مجموع أقساط تيرا الشهرية', sar(MX.teraOb || 0), 'tot is-ttera') : null,
+          lateRow]),
+        card('receipt', 'الالتزامات الخارجية والمصروفات', sar(ext), 'obl', [
+          X && X.valid ? rw('file-pdf', 'أقساط خارجية (تقرير سمة)', obX ? sar(obX) : 'لا يوجد', 'oth') : rw('file-text', 'التزامات خارجية (سجّلها العميل)', obX ? sar(obX) : 'لا يوجد', obX ? 'oth' : 'x0'),
+          rw('coins', 'المصروفات الشهرية (سجّلها العميل)', exp ? sar(exp) : 'لا يوجد', exp ? 'exp' : 'x0'),
+          rw('receipt', 'المجموع', sar(ext), 'tot is-tobl')])]),
+        e('div', { class: 'tqn-c3 is-wide is-dbr' + (MX.dbrNow === null ? '' : MX.dbrNow > lim ? ' is-bad' : ' is-ok') }, [
+          e('div', { class: 'tqn-c3-h' }, [e('span', { class: 'tqn-c3-i', 'aria-hidden': 'true' }, frag(ui('chart-bar', 18))), e('small', {}, 'نسبة الالتزام من الدخل'), e('b', { class: 'tqn-c3-v' }, MX.dbrNow === null ? '—' : fmtNum(MX.dbrNow) + '%'), e('em', { class: 'tqn-c3-f' }, sar(MX.ob || 0) + ' ÷ ' + (S.sal ? sar(Number(S.sal)) : '—'))]),
           e('div', { class: 'tqn-gauge', role: 'img', 'aria-label': 'النسبة الآن ' + fmtNum(MX.dbrNow || 0) + '% وبعد القسط ' + fmtNum(MX.dbr || 0) + '% والحد ' + fmtNum(lim) + '%' }, [e('i', { class: 'is-now', style: 'width:' + pct + '%' }), MX.tera ? e('i', { class: 'is-add' + (okAfter === false ? ' is-bad' : ''), style: 'width:' + Math.max(0, pctA - pct) + '%' }) : null, e('em', { style: 'inset-inline-start:' + lim + '%' })]),
-          rw('flag', 'الحد المسموح', fmtNum(lim) + '%', 'lim'),
-          MX.maxInst !== null ? rw('coins', 'يتسع لقسط حتى', sar(MX.maxInst), 'cap') : null,
-          MX.tera ? rw('calendar-check', 'قسط هذا الطلب', sar(MX.tera), 'inst') : null,
-          MX.tera && MX.dbr !== null ? rw(okAfter ? 'check-circle' : 'x-circle', 'النسبة بعده', fmtNum(MX.dbr) + '% — ' + (okAfter ? 'ضمن الحد' : 'فوق الحد'), okAfter ? 'ok' : 'bad') : null])])]));
+          e('div', { class: 'tqn-c3-g' }, [
+            rw('receipt', 'مجموع الالتزامات', sar(MX.ob || 0), 'tobl'),
+            rw('flag', 'الحد المسموح', fmtNum(lim) + '%', 'lim'),
+            MX.maxInst !== null ? rw('coins', 'يتسع لقسط حتى', sar(MX.maxInst), 'cap') : null,
+            MX.tera ? rw('calendar-check', 'قسط هذا الطلب', sar(MX.tera), 'inst') : null,
+            MX.tera && MX.dbr !== null ? rw(okAfter ? 'check-circle' : 'x-circle', 'النسبة بعده', fmtNum(MX.dbr) + '% — ' + (okAfter ? 'ضمن الحد' : 'فوق الحد'), okAfter ? 'ok' : 'bad') : null])])]));
     } else
     body.push(e('div', { class: 'tqn-xp-cap' }, [e('b', {}, 'الأهلية والقدرة على السداد'),
       e('label', {}, ['إجمالي الدخل الشهري ', inp('sal', 'من الطلب أو أدخله')]), e('label', {}, ['قسط تيرا المطلوب ', inp('tera', 'القيمة ÷ المدة')]), e('label', {}, ['مدة السداد (شهر) ', inp('mon', 'من الطلب')]),
@@ -2687,7 +2701,7 @@ function tqnExtPanel(x, docs, paint) {
         e('div', { class: 'tqn-rbs' }, [
           bt('star', 'سلوكه في السداد مع تيرا', r && r.any ? fmtNum(r.score) + ' / 100' : 'لا سداد سابق', r && r.any ? AX_CLS[r.cls][0] : 'عميل جديد', rT),
           bt('file-pdf', 'تقرير سمة', X && X.valid ? fmtNum(X.score) + ' / 100' : R ? 'غير مطابق' : 'غير مرفق', X && X.valid ? (R.band || '') : 'اختياري', X && X.valid ? (X.score >= 65 ? 'ok' : X.score >= 50 ? 'warn' : 'bad') : ''),
-          bt('warning', 'متأخرات في تيرا', MX.lateAmt ? sar(MX.lateAmt) : 'لا متأخرات', MX.lateAmt ? (MX.lateN ? fmtNum(MX.lateN) + ' دفعة' : '') : 'منتظم', MX.lateAmt ? (MX.elig === 'no' ? 'bad' : 'warn') : 'ok')]),
+          bt(MX.lateAmt && !MX.lateFull ? 'hourglass-medium' : 'warning', 'الدفعات السابقة في تيرا', !MX.lateAmt ? 'منتظم' : MX.lateFull ? 'متأخر لم يُسدَّد' : 'سداد جزئي', !MX.lateAmt ? 'لا مبالغ متبقية' : 'المتبقّي ' + sar(MX.lateAmt) + (MX.lateDays ? ' · منذ ' + fmtNum(MX.lateDays) + ' يومًا' : ''), !MX.lateAmt ? 'ok' : MX.lateFull ? 'bad' : 'warn')]),
         MX.why.length ? e('ul', { class: 'tqn-rec-why' }, MX.why.map(function (w) { return e('li', {}, [frag(ui('info', 14)), w]); })) : null]));
     }
     else
@@ -29759,7 +29773,7 @@ function eg12VSave(id, V) { try { if (V && V.tab) sessionStorage.setItem('tera-e
 function eg12Bind() {
 if (EG12.bound) return; EG12.bound = true;
 const shut = function () { const P = EG12.open; if (!P) return; EG12.open = null; P.V.menu = false; P.V.asg = false; P.paint(); };
-document.addEventListener('mousedown', function (ev) { if (!EG12.open) return; const t = ev.target; if (t && t.closest && t.closest('.eg12-pop,.eg12-pop-t')) return; if (onScrollbar(ev)) return; shut(); }, true); /* v1397: شريط التمرير لا يغلق القائمة */
+document.addEventListener('mousedown', function (ev) { if (!EG12.open) return; const t = ev.target; if (t && t.closest && t.closest('.eg12-pop,.eg12-pop-t,.t2-cb-pop,.t2-cb-bd,.t2-dp-pop')) return; if (onScrollbar(ev)) return; shut(); }, true); /* v1451: نافذة قائمة القالب لا تغلق المنبثقة */ /* v1397: شريط التمرير لا يغلق القائمة */
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && EG12.open) shut(); });
 }
 /* القائمة تفتح داخل الشاشة: تنقلب للأعلى إن لم يتسع ما تحتها */
@@ -30452,8 +30466,8 @@ return [[B.rec === 'not_eligible' ? '—' : eg10N(B.elig), 'المؤهَّل ل�
 }
 /* ═══ v927→v929: محتوى الأقسام — يُعرض داخل تبويبات صفحة الطلب (eg12) ═══ */
 const EG11 = { rep: {}, qt: {}, qs: {}, job: {}, doc: {} };
-function eg11In(val, on, o) { o = o || {}; const i = e('input', { class: 'eg11-in', type: o.type || 'text', inputmode: o.num ? 'decimal' : null, dir: o.num || o.type === 'date' ? 'ltr' : null, maxlength: o.max || null, placeholder: o.ph || null, 'aria-label': o.label || null }); i.value = val === null || val === undefined ? '' : String(val); i.addEventListener('input', function () { on(i.value); }); if (o.change) i.addEventListener('change', function () { o.change(i.value); }); return i; }
-function eg11Sel(val, opts, on, o) { o = o || {}; const s = e('select', { class: 'eg11-in', 'aria-label': o.label || null }, (o.ph ? [e('option', { value: '' }, o.ph)] : []).concat(opts.map(function (p) { return e('option', { value: p[0] }, p[1]); }))); s.value = val === null || val === undefined ? '' : String(val); s.addEventListener('change', function () { on(s.value); }); return s; }
+function eg11In(val, on, o) { o = o || {}; if (o.type === 'date') { const d = datePick({ value: val || '', min: o.min, max: o.max, title: o.label, onChange: function (v) { on(v); if (o.change) o.change(v); } }); d.classList.add('eg11-dp'); return d; } /* v1451: تقويم المنصة بدل تقويم المتصفح */ const i = e('input', { class: 'eg11-in', type: o.type || 'text', inputmode: o.num ? 'decimal' : null, dir: o.num || o.type === 'date' ? 'ltr' : null, maxlength: o.max || null, placeholder: o.ph || null, 'aria-label': o.label || null }); i.value = val === null || val === undefined ? '' : String(val); i.addEventListener('input', function () { on(i.value); }); if (o.change) i.addEventListener('change', function () { o.change(i.value); }); return i; }
+function eg11Sel(val, opts, on, o) { o = o || {}; const L = (opts || []).filter(function (p) { return p && p[0] !== ''; }), ph = o.ph || ((opts || []).filter(function (p) { return p && p[0] === ''; })[0] || [])[1] || 'اختر'; const b = combo({ value: val === null || val === undefined ? '' : String(val), options: L, ph: ph, title: o.label || o.title || ph.replace(/^[+—\s]+|[—\s]+$/g, ''), search: L.length > 7, onChange: function (v) { on(v); } }); b.classList.add('eg11-cb'); return b; } /* v1451: قالب القائمة الموحّد بدل قائمة المتصفح */
 function eg11Ta(val, on, o) { o = o || {}; const t = e('textarea', { class: 'eg11-in is-ta', rows: o.rows || '2', maxlength: o.max || '600', placeholder: o.ph || null, 'aria-label': o.label || null }); t.value = val || ''; t.addEventListener('input', function () { on(t.value); }); return t; }
 function eg11Fld(label, ctl, note) { return e('div', { class: 'eg11-fld' }, [e('label', {}, [label, note ? e('em', {}, ' — ' + note) : null]), ctl]); }
 function eg11Seg(val, opts, on) { return e('div', { class: 'eg11-seg', role: 'group' }, opts.map(function (p) { return e('button', { type: 'button', class: p[0] === val ? 'is-on' : '', 'aria-pressed': p[0] === val ? 'true' : 'false', 'data-live-ok': '', onClick: function () { on(p[0]); } }, p[1]); })); }
@@ -30692,18 +30706,27 @@ if (W.rec) notes.push(eg15Pre('رأي الفريق', IN, EG15_TEAM[W.rec] || EG1
 if (notes.length) out.push(grp('ملاحظات داخلية', 'lock-key', [e('div', { class: 'eg12-g2' }, notes)]));
 return out;
 }
-/* v1450: قائمة منسدلة خاصة بالقرار — لا تُغلق بحركة الفأرة ولا بإعادة الرسم؛ تُغلق باختيار أو بنقرة خارجها أو Esc */
-const EG15DD = { k: '' };
-function eg15DdClose() { EG15DD.k = ''; document.querySelectorAll('.eg15-dd.is-open').forEach(function (d) { d.classList.remove('is-open'); const b = d.querySelector('.eg15-dd-b'); if (b) b.setAttribute('aria-expanded', 'false'); }); }
-document.addEventListener('pointerdown', function (ev) { if (EG15DD.k && !(ev.target.closest && ev.target.closest('.eg15-dd.is-open'))) eg15DdClose(); }, true);
-document.addEventListener('keydown', function (ev) { if (EG15DD.k && ev.key === 'Escape') eg15DdClose(); });
-function eg15Dd(key, val, opts, on, o) {
-  o = o || {}; const cur = opts.filter(function (p) { return String(p[0]) === String(val); })[0], open = EG15DD.k === key;
-  const w = e('div', { class: 'eg15-dd' + (open ? ' is-open' : '') });
-  const b = e('button', { type: 'button', class: 'eg15-dd-b eg11-in' + (cur ? '' : ' is-ph'), 'aria-haspopup': 'listbox', 'aria-expanded': open ? 'true' : 'false', 'aria-label': o.label || null, 'data-live-ok': '', onMousedown: function (ev) { ev.preventDefault(); }, onClick: function () { const was = w.classList.contains('is-open'); eg15DdClose(); if (!was) { EG15DD.k = key; w.classList.add('is-open'); b.setAttribute('aria-expanded', 'true'); const s2 = w.querySelector('.is-sel'); if (s2) s2.scrollIntoView({ block: 'nearest' }); } } }, [e('span', {}, cur ? cur[1] : (o.ph || '— اختر —')), eg12Ic('caret-down', 14)]);
-  const L = e('div', { class: 'eg15-dd-l', role: 'listbox' }, opts.map(function (p) { const sel = cur && p === cur; return e('button', { type: 'button', role: 'option', 'aria-selected': sel ? 'true' : 'false', class: (sel ? 'is-sel' : '') + (p[0] === '__other' ? ' is-oth' : ''), 'data-live-ok': '', onMousedown: function (ev) { ev.preventDefault(); }, onClick: function () { eg15DdClose(); on(p[0]); } }, [p[0] === '__other' ? eg12Ic('pencil-simple', 13) : sel ? eg12Ic('check', 13) : null, p[1]]); }));
-  w.appendChild(b); w.appendChild(L); return w;
+/* v1451: كل قوائم طلب الأهلية بقالب المنصة الموحّد (combo · t2-cb): بحث، ونافذة على الويب ولوحة سفلية على الجوال، وتُغلق بنقرة خارجها أو Esc */
+function eg15Dd(key, val, opts, on, o) { void key; return eg11Sel(val, opts, on, o); }
+/* v1451: أي قائمة متصفح (select) داخل شاشات طلبات الأهلية وقائمتها ومركز إعداداتها تُحوَّل تلقائيًا إلى قالب المنصة — والقائمة الأصلية تبقى مخفية تحمل القيمة وحدث change */
+function eg15Up(sel) {
+  if (!sel || sel.__up || sel.multiple || sel.classList.contains('t2-dp-sel') || (sel.closest && sel.closest('.t2-cb,.t2-dp-pop,.t2-dpw'))) return;
+  sel.__up = 1;
+  const opts = Array.prototype.map.call(sel.options, function (op) { return [op.value, op.textContent]; });
+  const ph = (opts.filter(function (p) { return p[0] === ''; })[0] || [])[1] || 'اختر';
+  const L = opts.filter(function (p) { return p[0] !== ''; });
+  const cb = combo({ value: sel.value, options: L, ph: ph, title: sel.getAttribute('aria-label') || ph.replace(/^[+—\s]+|[—…\s]+$/g, ''), search: L.length > 7, onChange: function (v) { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); sel.dispatchEvent(new Event('input', { bubbles: true })); } });
+  cb.classList.add('eg11-cb'); sel.className.split(/\s+/).filter(function (c) { return c && c !== 'eg11-in' && c !== 't2-input'; }).forEach(function (c) { cb.classList.add('up-' + c); }); if (sel.disabled) { const bb = cb.querySelector('button'); if (bb) bb.disabled = true; }
+  if (sel.hidden) cb.hidden = true;
+  sel.replaceWith(cb); cb.appendChild(sel); sel.hidden = true; sel.tabIndex = -1;
 }
+const EG15_UP_IN = '[class*="eg9"],[class*="eg1"],[class*="egl-"],[class*="egh"],.tqn-xp';
+(function () { try {
+  const scan = function (n) { if (!n || n.nodeType !== 1) return; const L = n.tagName === 'SELECT' ? [n] : n.querySelectorAll ? n.querySelectorAll('select') : []; Array.prototype.forEach.call(L, function (sl) { if (sl.closest && sl.closest(EG15_UP_IN)) eg15Up(sl); }); };
+  const mo = new MutationObserver(function (M) { M.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, scan); }); });
+  const go = function () { if (document.body) { mo.observe(document.body, { childList: true, subtree: true }); scan(document.body); } };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+} catch (err) { void err; } })();
 /* v1435: قوائم جاهزة لرأي الفريق وسبب عدم الأهلية — مع «أخرى» يكتبها الموظف */
 const EG15_TEAM = { /* v1437: بنود رأي الفريق حسب نتيجة الأهلية المختارة */
   eligible: ['ملفه جيد — يُعتمد بالمبلغ المطلوب', 'يُعتمد مع ضمانات إضافية', 'يُعتمد بعد التحقق من الراتب', 'عميل منتظم في السداد سابقًا'],
