@@ -11886,3 +11886,8 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 @media (max-width:600px){.eg13-log-d li{grid-template-columns:44px 28px minmax(0,1fr) !important}.eg13-log-d li:not(:last-child):after{inset-inline-start:calc(44px + 8px + 13px) !important}}
 /* v1431: تذييل الخطاب — العنوان سطر كامل، وتحته الهاتف والبريد والموقع */
 .dc3.dc3 .d3-fb.is-tlf .tlf-c>span:first-child{flex-basis:100%;text-align:center}
+/* v1432: «نتيجة الأهلية» — التوصية مختارة مسبقًا بعلامة «موصى به» */
+.eg12-pick button{position:relative}
+.eg12-pick button.is-rec{border-style:dashed}
+.eg12-pick button.is-rec.is-on{border-style:solid}
+.eg12-pick-rec{position:absolute;top:-9px;inset-inline-end:12px;padding:1px 9px;border-radius:999px;background:#0E7C70;color:#fff;font:800 11px/1.6 var(--t2-ff-display);font-style:normal}
