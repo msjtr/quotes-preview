@@ -12111,3 +12111,5 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 /* v1445: «غير مؤهل حاليًا» بالأحمر */
 .tqn-rec.is-risk{border-color:#FECDCA;background:#FEF3F2}.tqn-rec.is-risk .tqn-rec-i{background:#B42318}.tqn-rec.is-risk .tqn-rec-tt b{color:#B42318}
 .tqn-rec.is-risk .tqn-rec-c span.is-why{border-color:#FECDCA;background:#fff;color:#B42318}
+/* v1448: شارة الدخل الإضافي في مربع الدخل */
+.tqn-tl-x{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px;border-radius:999px;background:#EEF4FF;color:#3538CD;font-size:11.5px;font-weight:800;white-space:nowrap}

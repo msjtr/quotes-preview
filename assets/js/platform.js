@@ -2638,7 +2638,11 @@ function tqnExtPanel(x, docs, paint) {
       const okAfter = MX.dbr !== null && MX.tera ? MX.dbr <= lim : null;
       body.push(e('div', { class: 'tqn-cap2' }, [
         e('div', { class: 'tqn-tls' }, [
-          tl('wallet', 'الدخل الشهري', S.sal ? sar(Number(S.sal)) : '—', salSrc),
+          (function () { /* v1448: الدخل مفصّلًا — الراتب + الدخل الإضافي بشارة */
+            const t = tl('wallet', 'الدخل الشهري', S.sal ? sar(Number(S.sal)) : '—', salSrc);
+            const base = Number(egNum(egFv(x, /^الراتب المودع|^الراتب الأساسي|^إجمالي الدخل الشهري$/))) || 0, oth = Number(egNum(egFv(x, /^الدخل الآخر الشهري/))) || 0;
+            if (oth > 0) { const b = t.querySelector('.tqn-tl-b'); if (b) b.appendChild(e('span', { class: 'tqn-tl-x', title: egFv(x, /^مصادر دخل أخرى/) || '' }, [frag(ui('plus', 12)), 'منه دخل إضافي ' + sar(oth) + (base ? ' · راتب ' + sar(base) : '')])); t.classList.add('has-x'); }
+            return t; })(),
           tl('receipt', 'الالتزامات الشهرية', MX.ob ? sar(MX.ob) : '—', obSrc),
           tl('chart-bar', 'نسبة الالتزام', MX.dbrNow === null ? '—' : fmtNum(MX.dbrNow) + '%', 'الحد ' + fmtNum(lim) + '%' + (MX.maxInst !== null ? ' — يتسع لقسط حتى ' + sar(MX.maxInst) : ''), MX.dbrNow === null ? '' : MX.dbrNow > lim ? 'bad' : ''),
           tl('calendar-check', 'قسط تيرا', MX.tera ? sar(MX.tera) : '—', okAfter === null ? 'المطلوب ÷ المدة' : 'النسبة بعده ' + fmtNum(MX.dbr) + '% — ' + (okAfter ? 'ضمن الحد' : 'فوق الحد'), okAfter === null ? '' : okAfter ? 'ok' : 'bad')]),
