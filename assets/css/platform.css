@@ -12202,8 +12202,8 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .tqn-c3.is-wide .tqn-c3-h{flex-wrap:wrap;gap:10px}
 .tqn-c3.is-wide .tqn-c3-v{margin-inline-start:auto;font-size:30px}
 .tqn-c3-f{font-style:normal;font-size:12px;color:#667085;flex-basis:100%;text-align:end}
-.tqn-c3-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
-.tqn-c3-g .tqn-rw-t{white-space:nowrap}
+.tqn-c3-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
+.tqn-c3-g .tqn-rw-t{white-space:normal}
 .tqn-c3-g .tqn-rw{padding:8px 10px;border:1px solid #EEF1F5;border-radius:10px;background:#fff}
 .tqn-c3-g .tqn-rw.is-tobl{background:#FFFAEB;border-color:#FEDF89}
 /* v1451: قالب القائمة والتقويم داخل شاشات الأهلية بعرض الحقل */
