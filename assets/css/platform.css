@@ -12027,3 +12027,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .tqn-tl-b em{line-height:1.5}
 .eg15-dx>summary small.is-ok{color:#067647}
 @media (max-width:1100px){.tqn-tls{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+/* v1441: النص الطويل في «بيانات الطلب» يلتف — لا يخرج عن الصفحة */
+.eg15-sm b{white-space:normal !important}
+.eg15-sm>div{min-width:0}
