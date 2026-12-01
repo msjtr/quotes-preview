@@ -29597,7 +29597,7 @@ const EG12_T = [['req', 'الطلب', 'tray'], ['dec', 'القرار', 'seal-che
 ['msg', 'المراسلات', 'chat-circle-dots'], ['log', 'السجل', 'clock-counter-clockwise']];
 const EG12_NSTG = 6;
 const EG12_STG = [['req', ''], ['dec', ''], ['qt', ''], ['snd', ''], ['snd', ''], ['adm', ''], ['adm', ''], ['adm', '']];
-const EG12_VW = { fix: ['req', ''], msg: ['msg', ''], grt: ['grt', ''], ct: ['adm', ''], inv: ['snd', ''], req: ['req', ''], log: ['log', ''], pv: ['snd', ''], tpl: ['snd', ''], lnk: ['snd', ''] };
+const EG12_VW = { fix: ['msg', ''], msg: ['msg', ''], grt: ['grt', ''], ct: ['adm', ''], inv: ['snd', ''], req: ['req', ''], log: ['log', ''], pv: ['snd', ''], tpl: ['snd', ''], lnk: ['snd', ''] };
 const EG12_OLD = { docs: ['req', ''], fix: ['req', ''], rep: ['dec', ''], res: ['dec', ''], qt: ['qt', ''], apv: ['qt', ''], inv: ['snd', ''], ct: ['adm', ''], pv: ['snd', ''], snd: ['snd', ''], adm: ['adm', ''], log: ['log', ''], data: ['req', ''] };
 /* الخطوات الأربع للرابط: المفتاح · الاسم · الأيقونة · نوع المستند (لا PDF لخطوة الأهلية) */
 const EG12_STEPS = [['elig', 'أهلية شراء منتج', 'seal-check', ''], ['quote', 'عرض سعر منتج', 'receipt', 'quote'], ['purchase', 'فاتورة المنتج', 'file-text', 'purchase'], ['contract', 'عقد بيع منتج', 'handshake', 'contract']];
@@ -29705,7 +29705,7 @@ if (!dead && x.status === 'submitted') {
   btns.push(eg9Btn('رفض الطلب', { cls: 'eg13-rej', ic: 'x-circle', on: rej }));
 } else if (!dead && x.status === 'in_review') {
   btns.push(eg11Main('إصدار القرار', { ic: 'seal-check', on: function () { C.go('dec', ''); } }));
-  btns.push(eg9Btn('طلب استكمال', { ic: 'clipboard-text', on: function () { C.go('req', ''); setTimeout(function () { C.show(null, 'fix'); }, 30); } }));
+  btns.push(eg9Btn('طلب استكمال', { ic: 'clipboard-text', on: function () { C.show(null, 'fix'); } }));
 } else if (!dead && B && B.q && B.q.st === 'pending_approval') {
   btns.push(eg11Main('اعتماد عرض السعر', { ic: 'seal-check', on: function () { C.go('qt', ''); } }));
 } else if (!dead && nx && nx !== '—' && nx !== 'مكتمل') {
@@ -29982,7 +29982,7 @@ nav, e('div', { class: 'eg12-bd', role: subs ? 'tabpanel' : null }, (Array.isArr
 function eg12Body(t, s, C) {
 const x = C.x, B = C.B, k = C.k, paint = C.paint, show = C.show, RF = C.RF, NX = C.NX;
 if (t === 'req') return eg13Req(C);
-if (t === 'dec') return [eg11Decision(x, B, paint, show, k === 1)];
+if (t === 'dec') return [eg13Credit(x, paint), eg11Decision(x, B, paint, show, k === 1)];
 if (t === 'qt') return [eg11Quote(x, B, paint, show, k === 2)];
 if (t === 'snd') return eg13Snd(C);
 if (t === 'adm') return eg12Adm(C);
@@ -30036,8 +30036,7 @@ e('div', { class: 'eg13-row2' }, [blk('الدخل والالتزامات', 'coin
 N.ex !== undefined && Number(N.ex) <= 0 ? e('div', { class: 'eg10-warn' }, 'المصروفات الشخصية صفر — اطلب تصحيحها من العميل.') : null,
 e('div', { class: 'eg13-row2' }, [ab ? blk('حساب الاستلام والتحقق', 'bank', e('div', { class: 'eg13-ab' }, [ab])) : null, rest.length ? blk('بيانات أخرى', 'list', dl(fv(rest), 'is-2')) : null].filter(Boolean)),
 eg11Review(x, B, paint, show, k === 0, { bare: true })];
-if (C.V.fix && C.open) out.push(eg12Fix(C));
-return out;
+return out; /* v1423: الاستلام في شريط الإجراء أعلى الطلب، و«طلب استكمال» في «المراسلات» — لا تكرار هنا */
 }
 /* مختار الخطوة — مشترك بين «القوالب والنصوص» و«المعاينة» */
 function eg12StepSel(C, can) {
@@ -30215,7 +30214,12 @@ m.forEach(function (n) { eg12Strip(n, ['المطلوب من العميل', 'كل
   const g = n && n.classList && n.classList.contains('is-msg') ? n : (n && n.querySelector ? n.querySelector('.eg9-grid.is-msg') : null); if (!g) return; /* v1416 */
   const sd = g.querySelector(':scope > .eg9-mside'); if (sd && !String(sd.textContent || '').trim()) sd.remove(); if (!g.querySelector(':scope > .eg9-mside')) g.classList.add('is-solo');
   const h = g.querySelector('.is-msgc > .eg9-card-h'); if (h) h.remove(); });
-return e('div', { class: 'eg12-col eg15-msg' }, m);
+const canFix = C.open && ['submitted', 'in_review', 'approved'].indexOf(x.status) >= 0; /* v1423: «طلب استكمال» من أدوات المراسلات */
+const fixOn = !!(C.V.fix && C.open), waitFix = (function () { try { return eg9Fix(x); } catch (err) { return null; } })();
+const tools = e('div', { class: 'eg15-tools' }, [
+  e('div', { class: 'eg15-tools-t' }, [e('b', {}, 'أدوات التواصل'), e('small', {}, waitFix ? 'طلب استكمال مفتوح عند العميل' : 'رسالة · ملاحظة داخلية · طلب استكمال')]),
+  canFix && !fixOn ? eg9Btn(waitFix ? 'عرض طلب الاستكمال' : 'طلب استكمال من العميل', { ic: 'clipboard-text', cls: 'is-pri', on: function () { C.V.fix = true; paint(); } }) : null]);
+return e('div', { class: 'eg12-col eg15-msg' }, [tools, fixOn ? eg12Fix(C) : null].concat(m));
 }
 function eg12LogTab(C) { /* v1413: السجل وحده — الأحداث ونسخ عرض السعر */
 const x = C.x, B = C.B, paint = C.paint;
@@ -30309,6 +30313,7 @@ o.bare ? null : eg11Tiles([['سجل الالتزام', N.score !== null && N.sco
 e('h4', { class: 'eg11-h' }, [o.bare ? frag(ui('file-text', 17)) : null, 'المستندات ', O.rules.length ? e('span', { class: 'eg9-pill is-' + (O.acc === O.rules.length ? 'ok' : 'warn') }, fmtNum(O.acc) + ' من ' + fmtNum(O.rules.length) + ' مقبول') : null]),
 O.S.st === 'load' && !O.J ? e('small', { class: 'eg9-hint' }, 'جارٍ قراءة مستندات العميل…') : !O.J ? e('div', { class: 'eg10-warn' }, 'تعذّرت قراءة مستندات العميل.') : O.rules.length ? e('div', { class: 'eg11-list' }, rows) : e('small', { class: 'eg9-hint' }, 'لا مستندات مطلوبة لحالته الوظيفية.')];
 const RCV = !EGAS.P || EGAS.P.assign || x.assigned_to === srAsMe(); /* v1256: الموظف لا يستلم إلا طلبًا مسنَدًا إليه (stf_431) */
+if (o.bare) return e('section', { class: 'eg13-blk eg13-docs' }, kids.filter(Boolean)); /* v1423 */
 if (now && x.status === 'submitted' && !RCV) kids.push(eg11Acts([eg11Main('اطلب إسناده لي أولًا', { ic: 'users-three', on: function () { EGAS.open = x.id; egAsgDrop(x.id); paint(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { void err; } } })]));
 if (now && x.status === 'submitted' && RCV) kids.push(eg11Acts([eg11Main(EG9.busy === 'admin_sr_decide' ? 'جارٍ الاستلام…' : 'استلام الطلب وبدء القرار', { ic: 'tray', disabled: !!EG9.busy, on: function () { eg9Do('admin_sr_decide', { p_id: x.id, p_act: 'review', p_note: null }, 'تم استلام الطلب', ['الطلب ' + x.req_no + ' الآن «قيد المراجعة».', 'وصل العميلَ: «استلمنا طلبك وهو قيد المراجعة».'], paint, null, function () { eg9BdDrop(x.id); egAsgDrop(x.id); }); } }), eg9Btn('طلب استكمال من العميل', { ic: 'clipboard-text', on: function () { show(null, 'fix'); } })]));
 else if (eg9IsOpen(x) && ['submitted', 'in_review'].indexOf(x.status) >= 0) kids.push(eg11Acts([eg9Btn('طلب استكمال من العميل', { ic: 'clipboard-text', on: function () { show(null, 'fix'); } })]));
@@ -30457,7 +30462,7 @@ function eg14Card(x, W, paint) {
       tile('shield-check', 'تقرير سمة', R.sim[0], R.sim[2], R.sim[1])]),
     R.why.length ? e('div', { class: 'eg14-why' }, R.why.map(function (w) { return e('span', {}, w); })) : null,
     e('button', { type: 'button', class: 'eg14-how', 'aria-expanded': open ? 'true' : 'false', 'data-live-ok': '', onClick: function () { H[x.id] = !open; paint(); } }, [frag(ui(open ? 'caret-up' : 'caret-down', 14)), open ? 'إخفاء الحسبة' : 'كيف حُسبت؟']),
-    open && R.panel ? e('div', { class: 'eg14-panel' }, R.panel) : null]);
+    open ? e('div', { class: 'eg14-panel' }, [e('small', { class: 'eg9-hint' }, 'التفاصيل في «التقرير الائتماني» أعلى الصفحة: درجة تيرا · مُلم إن وُجد · الالتزامات من الدخل.')]) : null]);
 }
 function eg14Guar(x, W, paint) {
   const okRec = W.rec === 'eligible' || W.rec === 'eligible_less'; if (!okRec) return null;
@@ -30485,6 +30490,12 @@ if (edit) kids.push(eg12Foot(eg11Acts([eg11Main(EG9.busy === 'rep' ? 'جارٍ�
   changed ? eg9Btn('الرجوع للقاعدة', { ic: 'arrow-counter-clockwise', on: function () { W.guar = null; paint(); } }) : null]), open ? 'تُحفظ مع مسودة القرار، وتُعتمد معه.' : 'التعديل متاح حتى إرسال النتيجة للعميل.'));
 else kids.push(e('small', { class: 'eg9-hint' }, egResWhy(x) || 'لا تعديل بعد إرسال النتيجة للعميل.'));
 return eg9Card('الضمانات', 'shield-star', kids.filter(Boolean));
+}
+/* v1423: «التقرير الائتماني» ظاهر دائمًا في «القرار» — رفع ملف مُلم (سمة) وقراءته ونتيجته، قبل القرار وبعده */
+function eg13Credit(x, paint) {
+if (!TQN) return null;
+let P = null; try { P = tqnExtPanel(x, eg11DocsOf(x, paint).docs, paint); } catch (err) { P = null; }
+return e('section', { class: 'eg13-blk eg13-cr', 'aria-label': 'التقرير الائتماني' }, [P || e('small', { class: 'eg9-hint' }, 'تعذّر عرض التقرير الآن.')]); /* عنوانه داخل اللوحة نفسها — لا تكرار */
 }
 function eg11Decision(x, B, paint, show, now) {
 const R = (x.meta || {}).report || null, W = eg11RepW(x), resEd = egResEd(x), decided = x.status === 'approved' || x.status === 'rejected';
