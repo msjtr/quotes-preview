@@ -29764,7 +29764,7 @@ if (!dead && x.status === 'submitted') {
   btns.push(eg9Btn('رفض الطلب', { cls: 'eg13-rej', ic: 'x-circle', on: rej }));
 } else if (!dead && x.status === 'in_review') {
   if (C.tab !== 'dec') btns.push(eg11Main('إصدار القرار', { ic: 'seal-check', on: function () { C.go('dec', ''); } })); /* v1428: لا زر يكرر التبويب المفتوح */
-  if (C.tab !== 'msg' && C.tab !== 'dec') btns.push(eg9Btn('طلب استكمال', { ic: 'clipboard-text', on: function () { C.show(null, 'fix'); } }));
+  /* v1433: «طلب استكمال» مكانه «المراسلات» وحدها — لا يتكرر في رأس الطلب */
 } else if (!dead && B && B.q && B.q.st === 'pending_approval') {
   if (C.tab !== 'qt') btns.push(eg11Main('اعتماد عرض السعر', { ic: 'seal-check', on: function () { C.go('qt', ''); } }));
 } else if (!dead && nx && nx !== '—' && nx !== 'مكتمل') {
@@ -30043,7 +30043,7 @@ nav, e('div', { class: 'eg12-bd', role: subs ? 'tabpanel' : null }, (Array.isArr
 function eg12Body(t, s, C) {
 const x = C.x, B = C.B, k = C.k, paint = C.paint, show = C.show, RF = C.RF, NX = C.NX;
 if (t === 'req') return eg13Req(C);
-if (t === 'dec') { const dc = eg11Decision(x, B, paint, show, k === 1); try { const h = dc && dc.querySelector && dc.querySelector(':scope > .eg9-card-h'); if (h) h.remove(); if (dc && dc.classList) dc.classList.add('eg13-decc'); } catch (err) { void err; } const cr = eg13Credit(x, paint); try { const bar = dc && dc.querySelector && dc.querySelector('.eg14.is-bar'), ban = cr && cr.querySelector && cr.querySelector('.tqn-sc-d'); if (bar && ban) { const bt = bar.querySelector('.eg9-btn'), am = bar.querySelector('.eg14-amt'); ban.classList.add('eg13-recb'); if (bt) ban.appendChild(e('div', { class: 'eg13-recb-a' }, [am ? e('small', {}, ['تُطبَّق في النتيجة: ', am.textContent.replace(/\s+/g, ' ').trim()]) : null, bt])); bar.remove(); } } catch (err) { void err; } /* v1430: التوصية مرة واحدة — زر تطبيقها داخل شريط التوصية في التقرير */ return [cr, dc]; } /* v1428: بلا عنوان «قرار الأهلية» مكرر تحت «القرار» */
+if (t === 'dec') { const dc = eg11Decision(x, B, paint, show, k === 1); try { const h = dc && dc.querySelector && dc.querySelector(':scope > .eg9-card-h'); if (h) h.remove(); if (dc && dc.classList) dc.classList.add('eg13-decc'); } catch (err) { void err; } const cr = eg13Credit(x, paint); return [cr, dc]; } /* v1428: بلا عنوان «قرار الأهلية» مكرر تحت «القرار» */
 if (t === 'qt') return [eg11Quote(x, B, paint, show, k === 2)];
 if (t === 'snd') return eg13Snd(C);
 if (t === 'adm') return eg12Adm(C);
