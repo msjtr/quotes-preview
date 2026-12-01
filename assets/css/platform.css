@@ -12282,3 +12282,4 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-ct-r b{font:700 12.5px var(--t2-ff-display);color:var(--t2-navy);min-width:64px;text-align:end}
 .eg13-ct-r.is-h{background:#F8FAFC}.eg13-ct-r.is-h span,.eg13-ct-r.is-h b{font:700 11px inherit;color:#667085}
 .eg12-g4:has(.eg15-mn){grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+.eg15-mn{grid-template-columns:minmax(0,1fr) 118px !important}.eg15-mn-c.is-h .eg11-in{min-width:28px}
