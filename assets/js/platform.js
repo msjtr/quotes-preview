@@ -31057,7 +31057,7 @@ const mainK = [
     D.qfix ? e('div', { class: 'eg10-warn' }, ['القيمة لا تنقسم على سعر الوحدة — اختر: ',
       eg9Btn(fmtNum(D.qfix.q) + ' × = ' + fmtNum(D.qfix.v), { on: function () { D.value = String(D.qfix.v); D.qty = String(D.qfix.q); eqValueCh(D); D.qfix = null; eg11QtyType(D); paint(); } }), ' ',
       eg9Btn(fmtNum(D.qfix.q2) + ' × = ' + fmtNum(D.qfix.v2), { on: function () { D.value = String(D.qfix.v2); D.qty = String(D.qfix.q2); eqValueCh(D); D.qfix = null; eg11QtyType(D); paint(); } })]) : null,
-    qv > 1 && uv > 0 && eg11QtyOk(D) ? e('small', { class: 'eg9-hint' }, ['يظهر للعميل: ', e('b', {}, D.type)]) : null])),
+    null])), /* v1456: ما يظهر للعميل في الملخص الجانبي صفوفًا — لا سطر طويل هنا */
   blk('البنود', 'list', e('div', { class: 'eg13-its' }, (EQ_RD.st === 'load' || EQ_RD.st === 'idle' ? [eg12Wait('جارٍ قراءة البنود من الإعدادات…')] : RD.length ? rdRows : [eg12Wait('لا بنود في الإعدادات.')])
     .concat(xtra.map(function (l) { return e('div', { class: 'eg13-it is-on is-x' }, [e('span', {}), e('span', { class: 'eg13-it-t' }, [e('b', {}, l.t || 'بند'), e('small', {}, 'من العرض المحفوظ')]), e('b', { class: 'eg13-it-a', dir: 'ltr' }, eg10N(l.amt, 2))]); }), custRows, [addIt, mrgFld]))),
   blk('خطة الدفع', 'calendar-blank', e('div', {}, [e('div', { class: 'eg12-g2' }, [eg11Fld('عدد الدفعات', eg11Sel(String(D.n || '1'), ns, function (v) { D.n = v; paint(); }, { label: 'عدد الدفعات' })), eg11Fld('تاريخ أول دفعة', eg11In(D.first, function (v) { D.first = v; }, { type: 'date', label: 'أول دفعة', change: function () { paint(); } }))]),
@@ -31080,9 +31080,9 @@ const sepL = LV.filter(function (l) { return !isHid(l); }), mrgL = LV.filter(fun
 const PTS = String((D.qpage && D.qpage.q_off) || '').split(',').map(function (z) { return z.trim(); });
 const sumK = [C ? eg13Calc(C, null) : e('small', { class: 'eg9-hint' }, 'أدخل قيمة المنتج تظهر الحسبة.'),
   sec('list', 'تفصيل البنود (لك)', LV.length ? LV.map(function (l) { return sr(l.t || 'بند', e('bdi', { dir: 'ltr' }, eg10N(l.amt, 2)), '', (l.vat ? 'خاضع للضريبة' : 'غير خاضع') + ' · ' + (isHid(l) ? 'مدمج في «' + svcL + '»' : 'بند مستقل') + (l.man && l.cfg && RD.some(function (r) { return r.k === l.id && (r.kind === 'pct' || r.kind === 'step' || r.kind === 'fixed') && Math.abs(eqReadyAmt(r, D.value) - (Number(l.amt) || 0)) > 0.005; }) ? ' · معدَّل عن المحسوب' : '')); }) : [e('small', { class: 'eg9-hint' }, 'لا بنود محتسبة.')]),
-  C ? sec('eye', 'ما يظهر للعميل في العرض', [sr(String(D.type || D.qn || 'المنتج'), e('bdi', { dir: 'ltr' }, eg10N(D.value, 2)))]
+  C ? sec('eye', 'ما يظهر للعميل في العرض', (function () { const PPc = egProdParts(D.type || D.qn || ''); /* v1456: كما في رابط العميل — اسم المنتج · الكمية · سعر الوحدة · قيمة المنتج صفوفًا */ return [sr('اسم المنتج', PPc.n || '—'), PPc.q ? sr('الكمية', fmtNum(PPc.q)) : null, PPc.q ? sr('سعر الوحدة', e('bdi', { dir: 'ltr' }, eg10N(PPc.u, 2))) : null, sr('قيمة المنتج', e('bdi', { dir: 'ltr' }, eg10N(D.value, 2)))]; })().filter(Boolean)
     .concat(sepL.map(function (l) { return sr(l.t || 'بند', e('bdi', { dir: 'ltr' }, eg10N(l.amt, 2))); }))
-    .concat(mrgL.length ? [sr(svcL, e('bdi', { dir: 'ltr' }, eg10N(mrgS, 2)), 'm', (mrgL.length === 1 ? 'بند واحد مدمج' : mrgL.length === 2 ? 'بندان مدمجان' : fmtNum(mrgL.length) + ' بنود مدمجة') + ' في سطر واحد')] : [])
+    .concat(mrgL.length ? [sr(svcL, e('bdi', { dir: 'ltr' }, eg10N(mrgS, 2)))] : []) /* v1456: سطر الدمج كما يراه العميل — اسمه ومبلغه فقط */
     .concat([sr('ضريبة القيمة المضافة', e('bdi', { dir: 'ltr' }, eg10N(C.vat, 2))), sr('الإجمالي', e('bdi', { dir: 'ltr' }, eg10N(C.total, 2)), 'tt')])) : null,
   P0.length ? sec('calendar-blank', 'خطة الدفع', [sr('عدد الدفعات', P0.length > 1 ? fmtNum(P0.length) + ' دفعات' : 'دفعة واحدة'), sr(P0.length > 1 ? 'القسط الشهري' : 'قيمة الدفعة', e('bdi', { dir: 'ltr' }, eg10N(P0[0].amount, 2)), 'k'),
     sr(P0.length > 1 ? 'أول دفعة' : 'تاريخ الدفعة', e('bdi', { dir: 'ltr' }, P0[0].due || '—')), P0.length > 1 ? sr('آخر دفعة', e('bdi', { dir: 'ltr' }, P0[P0.length - 1].due || '—')) : null]) : null,
