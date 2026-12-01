@@ -12158,3 +12158,37 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-cv-r{grid-template-columns:1fr !important;justify-items:stretch;gap:4px !important}
 .eg15-cv-a{justify-self:center;line-height:0}
 @media (max-width:900px){.tqn-c3s,.tqn-rbs{grid-template-columns:1fr}}
+/* v1450: ألوان مميِّزة لبطاقات القدرة على السداد وصفوفها */
+.tqn-c3{border-top-width:4px !important}
+.tqn-c3.is-inc{border-top-color:#067647}.tqn-c3.is-inc .tqn-c3-i{background:#ECFDF3;color:#067647}.tqn-c3.is-inc .tqn-c3-v{color:#067647}
+.tqn-c3.is-obl{border-top-color:#B54708}.tqn-c3.is-obl .tqn-c3-i{background:#FFFAEB;color:#B54708}.tqn-c3.is-obl .tqn-c3-v{color:#B54708}
+.tqn-c3.is-dbr{border-top-color:#1F4E79}.tqn-c3.is-dbr .tqn-c3-i{background:#EEF4FB;color:#1F4E79}
+.tqn-c3.is-dbr.is-ok{border-top-color:#0E7C70;background:linear-gradient(180deg,#F0FAF8 0,#fff 90px)}.tqn-c3.is-dbr.is-ok .tqn-c3-i{background:#0E7C70;color:#fff}
+.tqn-c3.is-dbr.is-bad{border-top-color:#B42318;background:linear-gradient(180deg,#FEF3F2 0,#fff 90px)}.tqn-c3.is-dbr.is-bad .tqn-c3-i{background:#B42318;color:#fff}
+.tqn-c3.is-dbr .tqn-c3-v{font-size:28px}
+.tqn-rw.is-sal .tqn-rw-i{background:#EEF4FB;color:#1F4E79}
+.tqn-rw.is-x .tqn-rw-i{background:#067647;color:#fff}
+.tqn-rw.is-x0 .tqn-rw-i{background:#F4F6FA;color:#98A2B3}.tqn-rw.is-x0 b{color:#98A2B3;font-weight:600}
+.tqn-rw.is-tinc{background:#ECFDF3}.tqn-rw.is-tinc .tqn-rw-i{background:#067647;color:#fff}.tqn-rw.is-tinc b{color:#067647}
+.tqn-rw.is-oth .tqn-rw-i{background:#F4F3FF;color:#5925DC}
+.tqn-rw.is-tera .tqn-rw-i{background:#E6F4F1;color:#0E7C70}
+.tqn-rw.is-tobl{background:#FFFAEB}.tqn-rw.is-tobl .tqn-rw-i{background:#B54708;color:#fff}.tqn-rw.is-tobl b{color:#B54708}
+.tqn-rw.is-bad .tqn-rw-i{background:#B42318;color:#fff}
+.tqn-rw.is-lim .tqn-rw-i{background:#FFFAEB;color:#B54708}
+.tqn-rw.is-cap .tqn-rw-i{background:#E6F4F1;color:#0E7C70}.tqn-rw.is-cap b{color:#0E7C70}
+.tqn-rw.is-inst .tqn-rw-i{background:#EEF4FB;color:#1F4E79}.tqn-rw.is-inst b{color:#1F4E79}
+.tqn-rw.is-ok .tqn-rw-i{background:#067647;color:#fff}
+/* v1450: القائمة المنسدلة الخاصة بالقرار */
+.eg15-dd{position:relative;min-width:0}
+.eg15-dd-b{display:flex !important;align-items:center;justify-content:space-between;gap:8px;width:100%;cursor:pointer;text-align:start;background:#fff}
+.eg15-dd-b>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eg15-dd-b.is-ph>span{color:#98A2B3}
+.eg15-dd.is-open .eg15-dd-b{border-color:#0E7C70;box-shadow:0 0 0 3px rgba(14,124,112,.15)}
+.eg15-dd-l{display:none;position:absolute;z-index:60;inset-inline:0;top:calc(100% + 4px);max-height:280px;overflow:auto;padding:4px;border:1px solid #D0D5DD;border-radius:12px;background:#fff;box-shadow:0 12px 28px rgba(16,24,40,.16)}
+.eg15-dd.is-open .eg15-dd-l{display:flex;flex-direction:column;gap:2px}
+.eg15-dd-l button{display:flex;align-items:center;gap:6px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;font:600 13px/1.5 inherit;color:#344054;text-align:start;cursor:pointer}
+.eg15-dd-l button:hover,.eg15-dd-l button:focus-visible{background:#F2F4F7}
+.eg15-dd-l button.is-sel{background:#E6F4F1;color:#0E7C70;font-weight:800}
+.eg15-dd-l button.is-oth{border-top:1px dashed #E4E7EC;border-radius:0 0 8px 8px;color:#1F4E79;font-weight:700}
+.eg15-mod-o{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.eg15-mod-o .eg11-in{flex:1;min-width:180px}
+.eg15-dd{width:100%;min-width:240px}.eg15-dd-l{max-height:360px}.eg15-dd-l button{padding:7px 10px}

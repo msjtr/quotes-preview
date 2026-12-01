@@ -2642,20 +2642,20 @@ function tqnExtPanel(x, docs, paint) {
       const obReq = X && X.valid ? 0 : (Number(N.ob) || 0), obSim = X && X.valid ? (X.instNow || 0) : 0;
       const pct = MX.dbrNow === null ? 0 : Math.min(100, MX.dbrNow), pctA = MX.dbr === null ? 0 : Math.min(100, MX.dbr);
       body.push(e('div', { class: 'tqn-cap2' }, [e('div', { class: 'tqn-c3s' }, [
-        card('wallet', 'الدخل الشهري', S.sal ? sar(Number(S.sal)) : '—', '', [
-          rw('briefcase', 'الراتب', sal0 ? sar(sal0) : '—'),
-          rw('plus', 'الدخل الإضافي', oth ? sar(oth) : 'لا يوجد', oth ? 'x' : ''),
-          rw('wallet', 'المجموع', S.sal ? sar(Number(S.sal)) : '—', 'tot')]),
-        card('receipt', 'الالتزامات الشهرية', MX.ob ? sar(MX.ob) : 'لا التزامات', '', [
-          X && X.valid ? rw('file-pdf', 'التزامات أخرى (تقرير سمة)', obSim ? sar(obSim) : 'لا يوجد') : rw('file-text', 'التزامات أخرى (من الطلب)', obReq ? sar(obReq) : 'لا يوجد'),
-          rw('storefront', 'أقساط عقوده في تيرا', MX.teraOb ? sar(MX.teraOb) : 'لا يوجد'),
-          rw('receipt', 'المجموع', sar(MX.ob || 0), 'tot'),
+        card('wallet', 'الدخل الشهري', S.sal ? sar(Number(S.sal)) : '—', 'inc', [
+          rw('briefcase', 'الراتب', sal0 ? sar(sal0) : '—', 'sal'),
+          rw('plus', 'الدخل الإضافي', oth ? sar(oth) : 'لا يوجد', oth ? 'x' : 'x0'),
+          rw('wallet', 'المجموع', S.sal ? sar(Number(S.sal)) : '—', 'tot is-tinc')]),
+        card('receipt', 'الالتزامات الشهرية', MX.ob ? sar(MX.ob) : 'لا التزامات', 'obl', [
+          X && X.valid ? rw('file-pdf', 'التزامات أخرى (تقرير سمة)', obSim ? sar(obSim) : 'لا يوجد', 'oth') : rw('file-text', 'التزامات أخرى (من الطلب)', obReq ? sar(obReq) : 'لا يوجد', 'oth'),
+          rw('storefront', 'أقساط عقوده في تيرا', MX.teraOb ? sar(MX.teraOb) : 'لا يوجد', 'tera'),
+          rw('receipt', 'المجموع', sar(MX.ob || 0), 'tot is-tobl'),
           MX.lateAmt ? rw('warning', 'متأخر غير مسدَّد في تيرا', sar(MX.lateAmt), 'bad') : null]),
-        card('chart-bar', 'نسبة الالتزام من الدخل', MX.dbrNow === null ? '—' : fmtNum(MX.dbrNow) + '%', MX.dbrNow === null ? '' : MX.dbrNow > lim ? 'bad' : 'ok', [
+        card('chart-bar', 'نسبة الالتزام من الدخل', MX.dbrNow === null ? '—' : fmtNum(MX.dbrNow) + '%', 'dbr' + (MX.dbrNow === null ? '' : MX.dbrNow > lim ? ' is-bad' : ' is-ok'), [
           e('div', { class: 'tqn-gauge', role: 'img', 'aria-label': 'النسبة الآن ' + fmtNum(MX.dbrNow || 0) + '% وبعد القسط ' + fmtNum(MX.dbr || 0) + '% والحد ' + fmtNum(lim) + '%' }, [e('i', { class: 'is-now', style: 'width:' + pct + '%' }), MX.tera ? e('i', { class: 'is-add' + (okAfter === false ? ' is-bad' : ''), style: 'width:' + Math.max(0, pctA - pct) + '%' }) : null, e('em', { style: 'inset-inline-start:' + lim + '%' })]),
-          rw('flag', 'الحد المسموح', fmtNum(lim) + '%'),
-          MX.maxInst !== null ? rw('coins', 'يتسع لقسط حتى', sar(MX.maxInst)) : null,
-          MX.tera ? rw('calendar-check', 'قسط هذا الطلب', sar(MX.tera)) : null,
+          rw('flag', 'الحد المسموح', fmtNum(lim) + '%', 'lim'),
+          MX.maxInst !== null ? rw('coins', 'يتسع لقسط حتى', sar(MX.maxInst), 'cap') : null,
+          MX.tera ? rw('calendar-check', 'قسط هذا الطلب', sar(MX.tera), 'inst') : null,
           MX.tera && MX.dbr !== null ? rw(okAfter ? 'check-circle' : 'x-circle', 'النسبة بعده', fmtNum(MX.dbr) + '% — ' + (okAfter ? 'ضمن الحد' : 'فوق الحد'), okAfter ? 'ok' : 'bad') : null])])]));
     } else
     body.push(e('div', { class: 'tqn-xp-cap' }, [e('b', {}, 'الأهلية والقدرة على السداد'),
@@ -30662,7 +30662,8 @@ if (W.rec === 'eligible') { /* v1443: «مؤهَّل» كما طلب، أو «م
       const nN = Number(egNum(W.n)) || 0, auto = mon && nN && nN !== mon ? 'عدد الدفعات ' + fmtNum(nN) + ' بدل ' + fmtNum(mon) : '';
       const left = EG15_MOD.filter(function (m) { return MD.indexOf(m) < 0; });
       return eg11Fld('ما الذي عُدّل', e('div', { class: 'eg11-col' }, [
-        left.length ? eg11Sel('', [['', '+ أضف تعديلًا من القائمة']].concat(left.map(function (m) { return [m, m]; })), function (v) { if (v) { MD.push(v); paint(); } }, { label: 'أضف تعديلًا' }) : null,
+        eg15Dd('mod', '', left.map(function (m) { return [m, m]; }).concat([['__other', 'أخرى — أكتبها']]), function (v) { if (v === '__other') { W.modOth = true; } else if (v) { MD.push(v); } paint(); }, { label: 'أضف تعديلًا', ph: '+ أضف تعديلًا من القائمة' }),
+        W.modOth ? e('div', { class: 'eg15-mod-o' }, [eg11In(W.modOthT, function (v) { W.modOthT = v; }, { ph: 'اكتب التعديل كما يصل العميل', max: '120' }), DS.button('إضافة', { size: 'sm', tone: 'primary', ui: 'plus', onClick: function () { const t = String(W.modOthT || '').trim(); if (t && MD.indexOf(t) < 0) MD.push(t); W.modOth = false; W.modOthT = ''; paint(); } }), DS.button('إلغاء', { size: 'sm', onClick: function () { W.modOth = false; W.modOthT = ''; paint(); } })]) : null,
         auto || MD.length ? e('div', { class: 'eg15-mods' }, (auto ? [e('span', { class: 'eg15-mod is-auto' }, [eg12Ic('calendar-check', 14), auto])] : []).concat(MD.map(function (m) { return e('span', { class: 'eg15-mod is-on' }, [m, e('button', { type: 'button', 'aria-label': 'إزالة ' + m, 'data-live-ok': '', onClick: function () { MD.splice(MD.indexOf(m), 1); paint(); } }, eg12Ic('x', 13))]); }))) : e('small', { class: 'eg9-hint' }, 'غيّر عدد الدفعات أعلاه أو أضف تعديلًا من القائمة.')]), CL);
     })() : null,
     W.modOn ? eg15Pre('تفصيل التعديل (اختياري)', CL, EG15_MODD, W, 'modTxt', 'modTxtO', paint) : null,
@@ -30674,12 +30675,12 @@ if (less) out.push(grp('المبلغ والدفعات', 'coins', [e('div', { cla
   e('div', { class: 'eg12-g2' }, [eg15Pre('سبب خفض المبلغ', W.ls === false ? IN : CL, (o.LR || []).map(function (r) { return r.t; }), W, 'lr', 'lrO', paint),
   eg11Fld('ظهور السبب للعميل', eg11Seg(W.ls === false ? 'no' : 'yes', [['yes', 'يظهر له'], ['no', 'مخفي عنه']], function (v) { W.ls = v === 'yes'; paint(); }))])]));
 if (ok) out.push(grp('الاستلام والمنتج', 'truck', [e('div', { class: 'eg12-g2' }, [
-  eg11Fld('طريقة الاستلام', eg11Sel(W.rv || '__client', o.rv, function (v) { W.rv = v; W.rvSet = true; paint(); }), CL),
+  eg11Fld('طريقة الاستلام', eg15Dd('rv', W.rv || '__client', o.rv, function (v) { W.rv = v; W.rvSet = true; paint(); }), CL),
   (function () { /* v1444: المنتج قائمة واحدة من كل الأقسام، ويُملأ مسبقًا من الطلب */
     const rows = EGP.rows || [], opts = rows.map(function (r) { return [r.section + '|' + r.name, r.name + ' — ' + r.section]; });
     if (!W.prodInit && EGP.rows) { W.prodInit = true; if (!W.prod && !W.otherTxt) { const rp = String(egFv(x, /^المنتج|السلعة/) || ((x.meta || {}).report || {}).prod || '').trim(), hit = rows.filter(function (r) { return r.name === rp; })[0]; if (hit) { W.sec = hit.section; W.prod = hit.name; } else if (rp) { W.sec = '__other'; W.prod = '__other'; W.otherTxt = rp; } } }
     const cur = W.sec && W.sec !== '__other' && W.prod && W.prod !== '__other' ? W.sec + '|' + W.prod : W.sec === '__other' || W.prod === '__other' ? '__other' : '';
-    return eg11Fld('المنتج', eg11Sel(cur, opts.concat([['__other', 'أخرى — غير موجود في القائمة']]), function (v) { if (v === '__other') { W.sec = '__other'; W.prod = '__other'; } else { const p2 = String(v).split('|'); W.sec = p2[0]; W.prod = p2.slice(1).join('|'); } paint(); }, { ph: EGP.rows ? '— اختر المنتج —' : 'جارٍ التحميل…' }), CL);
+    return eg11Fld('المنتج', eg15Dd('prod', cur, opts.concat([['__other', 'أخرى — غير موجود في القائمة']]), function (v) { if (v === '__other') { W.sec = '__other'; W.prod = '__other'; } else { const p2 = String(v).split('|'); W.sec = p2[0]; W.prod = p2.slice(1).join('|'); } paint(); }, { ph: EGP.rows ? '— اختر المنتج —' : 'جارٍ التحميل…' }), CL);
   })(),
   W.sec === '__other' || W.prod === '__other' ? eg11Fld('اسم المنتج', eg11In(W.otherTxt, function (v) { W.otherTxt = v; }, { ph: 'كما يظهر للعميل', max: '120' }), CL) : null,
   W.rv && W.rv !== '__client' ? eg11Fld('سبب تغيير طريقة الاستلام', eg11In(W.rn, function (v) { W.rn = v; }, { max: '300' }), CL) : null])]));
@@ -30691,6 +30692,18 @@ if (W.rec) notes.push(eg15Pre('رأي الفريق', IN, EG15_TEAM[W.rec] || EG1
 if (notes.length) out.push(grp('ملاحظات داخلية', 'lock-key', [e('div', { class: 'eg12-g2' }, notes)]));
 return out;
 }
+/* v1450: قائمة منسدلة خاصة بالقرار — لا تُغلق بحركة الفأرة ولا بإعادة الرسم؛ تُغلق باختيار أو بنقرة خارجها أو Esc */
+const EG15DD = { k: '' };
+function eg15DdClose() { EG15DD.k = ''; document.querySelectorAll('.eg15-dd.is-open').forEach(function (d) { d.classList.remove('is-open'); const b = d.querySelector('.eg15-dd-b'); if (b) b.setAttribute('aria-expanded', 'false'); }); }
+document.addEventListener('pointerdown', function (ev) { if (EG15DD.k && !(ev.target.closest && ev.target.closest('.eg15-dd.is-open'))) eg15DdClose(); }, true);
+document.addEventListener('keydown', function (ev) { if (EG15DD.k && ev.key === 'Escape') eg15DdClose(); });
+function eg15Dd(key, val, opts, on, o) {
+  o = o || {}; const cur = opts.filter(function (p) { return String(p[0]) === String(val); })[0], open = EG15DD.k === key;
+  const w = e('div', { class: 'eg15-dd' + (open ? ' is-open' : '') });
+  const b = e('button', { type: 'button', class: 'eg15-dd-b eg11-in' + (cur ? '' : ' is-ph'), 'aria-haspopup': 'listbox', 'aria-expanded': open ? 'true' : 'false', 'aria-label': o.label || null, 'data-live-ok': '', onMousedown: function (ev) { ev.preventDefault(); }, onClick: function () { const was = w.classList.contains('is-open'); eg15DdClose(); if (!was) { EG15DD.k = key; w.classList.add('is-open'); b.setAttribute('aria-expanded', 'true'); const s2 = w.querySelector('.is-sel'); if (s2) s2.scrollIntoView({ block: 'nearest' }); } } }, [e('span', {}, cur ? cur[1] : (o.ph || '— اختر —')), eg12Ic('caret-down', 14)]);
+  const L = e('div', { class: 'eg15-dd-l', role: 'listbox' }, opts.map(function (p) { const sel = cur && p === cur; return e('button', { type: 'button', role: 'option', 'aria-selected': sel ? 'true' : 'false', class: (sel ? 'is-sel' : '') + (p[0] === '__other' ? ' is-oth' : ''), 'data-live-ok': '', onMousedown: function (ev) { ev.preventDefault(); }, onClick: function () { eg15DdClose(); on(p[0]); } }, [p[0] === '__other' ? eg12Ic('pencil-simple', 13) : sel ? eg12Ic('check', 13) : null, p[1]]); }));
+  w.appendChild(b); w.appendChild(L); return w;
+}
 /* v1435: قوائم جاهزة لرأي الفريق وسبب عدم الأهلية — مع «أخرى» يكتبها الموظف */
 const EG15_TEAM = { /* v1437: بنود رأي الفريق حسب نتيجة الأهلية المختارة */
   eligible: ['ملفه جيد — يُعتمد بالمبلغ المطلوب', 'يُعتمد مع ضمانات إضافية', 'يُعتمد بعد التحقق من الراتب', 'عميل منتظم في السداد سابقًا'],
@@ -30700,7 +30713,7 @@ const EG15_TEAM = { /* v1437: بنود رأي الفريق حسب نتيجة ا�
 const EG15_NO = ['نسبة الالتزامات أعلى من الحد المسموح', 'تعثّر أو متأخرات في التقرير الائتماني', 'الدخل لا يغطي القسط المطلوب', 'المستندات غير مكتملة أو غير واضحة', 'تاريخ سداد سابق غير منتظم في تيرا'];
 function eg15Pre(lbl, hint, L, W, key, okey, paint) {
 const v = String(W[key] || ''), inL = L.indexOf(v) >= 0, sel = W[okey] || (v && !inL) ? '__other' : v;
-return eg11Fld(lbl, e('div', { class: 'eg11-col' }, [eg11Sel(sel, L.map(function (t) { return [t, t]; }).concat([['__other', 'أخرى — أكتبها']]), function (nv) { if (nv === '__other') { W[okey] = true; if (inL) W[key] = ''; } else { W[okey] = false; W[key] = nv; } paint(); }, { ph: '— اختر —' }),
+return eg11Fld(lbl, e('div', { class: 'eg11-col' }, [eg15Dd('pre:' + key, sel, L.map(function (t) { return [t, t]; }).concat([['__other', 'أخرى — أكتبها']]), function (nv) { if (nv === '__other') { W[okey] = true; if (inL) W[key] = ''; } else { W[okey] = false; W[key] = nv; } paint(); }, { ph: '— اختر —' }),
   sel === '__other' ? eg11Ta(v, function (t) { W[key] = t; }, { ph: 'اكتب هنا…', rows: '2', max: '400' }) : null]), hint);
 }
 function eg12Pick(val, opts, on, rk) { return e('div', { class: 'eg12-pick', role: 'radiogroup', 'aria-label': 'نتيجة الأهلية' }, opts.map(function (p) { const sel = p[0] === val; return e('button', { type: 'button', role: 'radio', class: (sel ? 'is-on' : '') + (rk && p[0] === rk[0] ? ' is-rec' : ''), title: rk && p[0] === rk[0] ? 'موصى به' : null, 'aria-checked': sel ? 'true' : 'false', 'data-live-ok': '', onClick: function () { on(p[0]); } }, [e('span', { class: 'eg12-pick-ic', 'aria-hidden': 'true' }, frag(ui(p[3], 18))), e('span', {}, [e('b', {}, p[1]), e('small', {}, rk && p[0] === rk[0] && rk[1] ? rk[1] : p[2])]), rk && p[0] === rk[0] ? e('em', { class: 'eg12-pick-rec' }, 'موصى به') : null]); })); }
@@ -30817,7 +30830,7 @@ const R = (x.meta || {}).report || null, W = eg11RepW(x), resEd = egResEd(x), de
 if (decided && !(resEd && W.edit)) {
 const ok = x.status === 'approved';
 return eg9Card('قرار الأهلية', 'seal-check', [eg11Tiles([['القرار', R ? (EG_REC[R.rec] || R.rec) : ok ? 'مؤهَّل' : 'غير مؤهَّل', 1], ok ? ['المبلغ المؤهَّل', eg10N(R && R.elig_amt)] : null, ok ? ['المطلوب', eg10N(R && R.req_amt)] : null, ok ? ['عدد الدفعات', (function () { const QF = eg11QFull(x, B, paint), nQ = QF && QF.calc && Array.isArray(QF.calc.plan) ? QF.calc.plan.length : 0, nR = R && R.n ? Number(R.n) : 0; return nQ ? fmtNum(nQ) + (nR && nR !== nQ ? ' (القرار ' + fmtNum(nR) + ')' : '') : nR ? fmtNum(nR) : '—'; })()] : null]),
-eg9Kv([ok ? ['المنتج', (R && R.prod) || '—'] : null, R && R.less_reason ? ['سبب خفض المبلغ', R.less_reason + (R.less_show === false ? ' (مخفي عن العميل)' : ' (ظاهر للعميل)')] : null, !ok && x.decision_note ? ['السبب (وصل العميل)', x.decision_note] : null, R && R.note ? ['رأي الفريق (داخلي)', R.note] : null, x.decided_at ? ['تاريخ القرار', eg10Dt(x.decided_at)] : null]),
+eg9Kv([ok ? ['المنتج', (R && R.prod) || '—'] : null, R && R.less_reason ? ['سبب خفض المبلغ', R.less_reason + (R.less_show === false ? ' (مخفي عن العميل)' : ' (ظاهر للعميل)')] : null, R && R.mod ? ['ما عُدّل في طلبه', R.mod + (R.mod_show === false ? ' (داخلي — لا يظهر للعميل)' : ' (ظاهر للعميل)')] : null, !ok && x.decision_note ? ['السبب (وصل العميل)', x.decision_note] : null, R && R.note ? ['رأي الفريق (داخلي)', R.note] : null, x.decided_at ? ['تاريخ القرار', eg10Dt(x.decided_at)] : null]),
 eg12Foot(resEd ? eg11Acts([eg9Btn('تعديل النتيجة قبل إرسالها', { cls: 'is-pri is-main', ic: 'note-pencil', on: function () { W.edit = true; paint(); } })]) : null, resEd ? 'التعديل متاح حتى يصل الرابط للعميل، وكل تعديل يُسجَّل.' : 'لا تُعدَّل النتيجة بعد وصول الرابط للعميل.')]);
 }
 if (!now && !decided) return eg9Card('قرار الأهلية', 'seal-check', [e('div', { class: 'eg12-empty' }, [frag(ui('info', 20)), e('span', {}, 'يُعتمد القرار بعد استلام الطلب ومراجعة مستنداته.')])]);
@@ -32171,6 +32184,7 @@ const ELJ_TABS = [
     ['verify.wa', 'زر واتساب', 't', '', 'الأزرار'], ['verify.mail', 'زر البريد', 't', '', 'الأزرار'], ['verify.code', 'نص إدخال الرمز', 't', '', 'الأزرار'], ['verify.btn', 'زر التحقق', 't', '', 'الأزرار'], ['verify.other', 'زر تغيير الوسيلة', 't', '', 'الأزرار']]],
   ['e', 'الأهلية', 'check-circle', 'الخطوة 1', 'elig', [['elj.e_h', 'عنوان الخطوة', 't', 'أهلية شراء منتج', 'الصفحة'], ['elj.e_title', 'عنوان «المطلوب منك»', 't', 'الموافقة على أهلية شراء منتج', 'الصفحة'], ['elj.e_note', 'سطر «المطلوب منك»', 'a', 'الموافقة لا تُلزمك بالشراء حتى توقيع عقد بيع المنتج.', 'الصفحة'],
     ['elj.e_box', 'عنوان بطاقة الأهلية', 't', 'صدرت الموافقة على أهلية شراء منتج', 'الصفحة'], ['elj.e_box_less', 'عنوانها عند مبلغ أقل', 't', 'صدرت الموافقة على أهلية شراء منتج بمبلغ أقل', 'الصفحة'],
+    ['elj.e_box_mod', 'عنوانها عند «مؤهَّل مع تعديل»', 't', 'صدرت الموافقة على أهلية شراء منتج مع تعديل على طلبك', 'الصفحة'], ['elj.e_mod', 'عنوان سطر التعديل', 't', 'ما عُدّل في طلبك', 'الصفحة'], /* v1450 */
     ['elj.e_ack', 'نص مربع الموافقة', 'a', 'اطّلعت على أهلية شراء المنتج وأوافق عليها.', 'الأزرار'], ['elj.e_accept', 'زر الموافقة', 't', 'أوافق على أهلية الشراء', 'الأزرار'],
     ['elj.e_c_title', 'عنوان النافذة', 't', 'الموافقة على أهلية شراء منتج', 'نافذة التأكيد'], ['elj.e_c_text', 'نص النافذة', 'a', 'بعد الموافقة يظهر لك عرض سعر المنتج في الصفحة نفسها.', 'نافذة التأكيد'], ['elj.e_c_ok', 'زر التأكيد', 't', 'أوافق', 'نافذة التأكيد']]],
   ['q', 'عرض السعر', 'receipt', 'الخطوة 2', 'quote', [['elj.q_ask', 'عنوان «المطلوب منك»', 't', 'الموافقة على عرض سعر منتج', 'الصفحة'], ['elj.q_note', 'سطر «المطلوب منك»', 'a', 'القيمة والتكلفة كاملة وخطة الدفع.', 'الصفحة'],
