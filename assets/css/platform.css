@@ -12300,3 +12300,17 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-ci-g span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dashed #F2F4F7;font-size:11.5px}
 .eg13-ci-g small{color:#667085;font-weight:600}
 .eg13-ci-g b{font:700 12px var(--t2-ff-display);color:var(--t2-navy);white-space:nowrap}
+/* v1461: الحسبة الحية مثبّتة في شريط الحفظ */
+.eg13-live{display:flex;align-items:stretch;gap:6px;flex:1 1 420px;justify-content:flex-end;flex-wrap:wrap}
+.eg13-live-i{display:grid;place-items:center;width:38px;border-radius:10px;background:#E6F4F1;color:#0E7C70;flex:none}
+.eg13-live-c{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 12px;border:1px solid #EAECF0;border-radius:10px;background:#F8FAFC;min-width:96px}
+.eg13-live-c small{font-size:11px;font-weight:700;color:#667085;white-space:nowrap}
+.eg13-live-c b{font:800 14px var(--t2-ff-display);color:var(--t2-navy);white-space:nowrap}
+.eg13-live-c.is-tot{background:var(--t2-navy,#0B1F3A);border-color:var(--t2-navy,#0B1F3A);min-width:150px}
+.eg13-live-c.is-tot small{color:#C9D3E6}.eg13-live-c.is-tot b{color:#fff;font-size:17px}
+.eg13-live.is-empty{opacity:.55}
+.eg13-live.is-pulse .eg13-live-c.is-tot{animation:eg13Pulse .5s ease}
+@keyframes eg13Pulse{0%{box-shadow:0 0 0 0 rgba(14,124,112,.55)}100%{box-shadow:0 0 0 8px rgba(14,124,112,0)}}
+@media (prefers-reduced-motion:reduce){.eg13-live.is-pulse .eg13-live-c.is-tot{animation:none}}
+@media (max-width:700px){.eg13-live{flex-basis:100%;justify-content:stretch}.eg13-live-c{flex:1 1 40%}.eg13-live-i{display:none}}
+.eg13-live-i::before,.eg13-live-i::after,.eg15-mn-i::before,.eg15-mn-i::after{content:none !important;display:none !important}

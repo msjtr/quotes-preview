@@ -31121,10 +31121,19 @@ const sumK = [C ? null : e('small', { class: 'eg9-hint' }, 'أدخل قيمة ا
 kids.push(e('div', { class: 'eg13-qg' }, [e('div', { class: 'eg13-qm' }, mainK), e('aside', { class: 'eg13-qs' }, sumK)]));
 void isOn;
 kids.push(eg11Err(D.err));
+/* v1461 (طلب المشرف): الإجمالي شامل الضريبة مثبّت في شريط الحفظ ويتحدّث أثناء الكتابة — بلا صعود ونزول */
+const liveV = {}, liveC = function (k, t, cls) { liveV[k] = e('b', { dir: 'ltr' }, '—'); return e('span', { class: 'eg13-live-c' + (cls ? ' is-' + cls : '') }, [e('small', {}, t), liveV[k]]); };
+const live = e('div', { class: 'eg13-live', role: 'status', 'aria-live': 'polite', 'aria-label': 'الحسبة الحية' }, [e('span', { class: 'eg13-live-i', 'aria-hidden': 'true' }, frag(ui('receipt', 16))),
+  liveC('sub', 'قبل الضريبة'), liveC('vat', 'الضريبة (' + fmtNum(Math.round(eqRate() * 100)) + '%)'), liveC('tot', 'الإجمالي شامل الضريبة', 'tot'), liveC('inst', 'قيمة الدفعة')]);
+const updLive = function () { let L2 = null; try { L2 = Number(D.value) > 0 ? eqLocal(D) : null; } catch (err) { L2 = null; } const set = function (k, v) { if (liveV[k]) liveV[k].textContent = v === null ? '—' : eg10N(v, 2); };
+  set('sub', L2 ? qr2(L2.value + L2.fees) : null); set('vat', L2 ? L2.vat : null); set('tot', L2 ? L2.total : null); set('inst', L2 && L2.plan && L2.plan[0] ? Number(L2.plan[0].amount) : null); live.classList.toggle('is-empty', !L2); live.classList.remove('is-pulse'); void live.offsetWidth; live.classList.add('is-pulse'); };
+updLive();
 kids.push(eg12Foot(eg11Acts(draftish ? [eg11Main(EG9.busy === 'qt' ? 'جارٍ الحفظ…' : !Q ? 'إصدار العرض وإحالته للاعتماد' : 'حفظ وإحالة للاعتماد', { ic: 'paper-plane-tilt', disabled: !!EG9.busy || !C, on: function () { save(true); } }), eg9Btn('حفظ مسودة', { ic: 'download-simple', disabled: !!EG9.busy || !C, on: function () { save(false); } }), Q && T.form ? eg9Btn('تجاهل التغييرات', { on: function () { delete CUD[key]; T.form = false; paint(); } }) : null]
 : [eg11Main(EG9.busy === 'qt' ? 'جارٍ الحفظ…' : 'حفظ التعديل', { ic: 'download-simple', disabled: !!EG9.busy || !C, on: function () { save(false); } }), eg9Btn('تجاهل التغييرات', { on: function () { delete CUD[key]; T.form = false; paint(); } })]),
-draftish ? 'المستند كاملًا يظهر في «المعاينة والإرسال».' : 'تعديل العرض قبل اعتماده — يبقى بانتظار الاعتماد.'));
-return eg9Card('عرض سعر منتج', 'receipt', kids.filter(Boolean));
+null, live));
+const qCard = eg9Card('عرض سعر منتج', 'receipt', kids.filter(Boolean));
+['input', 'change'].forEach(function (t) { qCard.addEventListener(t, function () { setTimeout(updLive, 0); }); });
+return qCard;
 }
 function eg11QtView(x, B, Q, can, T, paint, show, part) {
 const c = Q.calc || {}, items = (c.items || []).filter(function (y) { return Number(y.amt) > 0; }), fees = items.reduce(function (a, y) { return a + (Number(y.amt) || 0); }, 0), P = Array.isArray(c.plan) ? c.plan : [], d = c.disc || null;
