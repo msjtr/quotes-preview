@@ -12569,7 +12569,7 @@ function d3Mk(o, first) {
       .concat(no ? [e('div', { class: 'd3-chip is-bar' }, [frag(d3Bar(no)), e('small', { dir: 'ltr' }, no)])] : [])));
   }
   const micro = [org, 'TERA INTEGRATED SERVICES PLATFORM', o.meta && o.meta[0] ? o.meta[0][1] : ''].filter(Boolean).join(' · ');
-  const foot = e('footer', { class: 'd3-foot' }, [e('div', { class: 'd3-micro' }, (micro + ' · ').repeat(6)), e('div', { class: 'd3-fb is-one' + (Array.isArray(o.footL) && (o.footL.join(' ').length + String(o.footLast || '').length) > 110 ? ' is-wrap' : '') }, d3FootLine(o.footMin ? [o.meta && o.meta[0] ? o.meta[0][1] : ''] : Array.isArray(o.footL) ? o.footL.concat([o.footLast || '', o.meta && o.meta[0] ? o.meta[0][1] : '']) : [o.auto || o.foot, org, o.slogan0 || 'عالمك بلا حدود', o.meta && o.meta[0] ? o.meta[0][1] : ''], pg) /* v1369: مستندات الأهلية — أسطر التذييل من القوالب المشتركة (كان النص الآلي يحلّ محلّها دائمًا) */)]);
+  const foot = e('footer', { class: 'd3-foot' }, [e('div', { class: 'd3-micro' }, (micro + ' · ').repeat(6)), typeof o.footEl === 'function' ? o.footEl(pg) /* v1429: تذييل خاص بالمستند يُبنى لكل صفحة */ : e('div', { class: 'd3-fb is-one' + (Array.isArray(o.footL) && (o.footL.join(' ').length + String(o.footLast || '').length) > 110 ? ' is-wrap' : '') }, d3FootLine(o.footMin ? [o.meta && o.meta[0] ? o.meta[0][1] : ''] : Array.isArray(o.footL) ? o.footL.concat([o.footLast || '', o.meta && o.meta[0] ? o.meta[0][1] : '']) : [o.auto || o.foot, org, o.slogan0 || 'عالمك بلا حدود', o.meta && o.meta[0] ? o.meta[0][1] : ''], pg) /* v1369: مستندات الأهلية — أسطر التذييل من القوالب المشتركة (كان النص الآلي يحلّ محلّها دائمًا) */)]);
   const page = tblApply(e('div', { class: 'axp-page dc2 dc3' + (o.draft ? ' is-draft' : '') + (o.cls ? ' ' + o.cls : '') }, [top, body, foot, e('div', { class: 'd3-wm', 'aria-hidden': 'true' }, frag(d3WmSvg()))])); /* v793 */
   return { page: page, body: body, pg: pg };
 }
@@ -12870,7 +12870,7 @@ function d3Paginate(host, blocks, mk) {
     if (!b) return;
     if (b.__pb) { if (cur.body.children.length) np(); return; } /* v756: صفحة جديدة يحدّدها الكاتب */
     if (b.d3t) { /* v791: جدول داخل بطاقة موحّدة */
-    const mkD = function (cont) { const tb = e('tbody', {}), cg = e('colgroup', {}); b.w.forEach(function (x) { const c = document.createElement('col'); c.style.width = x; cg.appendChild(c); }); const tbl = e('table', { class: 'd3-dt is-fit' }, [cg, e('thead', {}, e('tr', {}, b.heads.map(function (h, i) { return e('th', { class: b.hc[i] }, h); }))), tb]); return { w: d3Card(b.title + (cont ? ' (تابع)' : ''), b.ic, [tbl], b.cls), tb: tb }; };
+    const mkD = function (cont) { const tb = e('tbody', {}), cg = e('colgroup', {}); b.w.forEach(function (x) { const c = document.createElement('col'); c.style.width = x; cg.appendChild(c); }); const tbl = e('table', { class: 'd3-dt is-fit' }, [cg, e('thead', {}, e('tr', {}, b.heads.map(function (h, i) { return e('th', { class: b.hc[i] }, h); }))), tb]); return { w: d3Card(b.title + (cont ? ' (تابع)' : ''), b.ic, [cont ? null : b.before, tbl], b.cls), tb: tb }; }; /* v1429: فقرة تمهيد قبل الجدول في بطاقته */
     let T = mkD(false); cur.body.appendChild(T.w); if (b.rows[0]) T.tb.appendChild(b.rows[0]);
     if (over() && cur.body.children.length > 1) { T.w.remove(); np(); T = mkD(false); cur.body.appendChild(T.w); if (b.rows[0]) T.tb.appendChild(b.rows[0]); }
     b.rows.slice(1).forEach(function (row) { T.tb.appendChild(row); if (over()) { row.remove(); np(); T = mkD(true); cur.body.appendChild(T.w); T.tb.appendChild(row); } });
@@ -24555,41 +24555,96 @@ function tlTyCss(F) {
 }
 const tlNode = (x) => { if (!x) return document.createTextNode(''); if (x.nodeType) return x; const d = document.createElement('span'); d.innerHTML = String(x); return d; };
 /* ملف PDF بالتصميم الموحّد */
+/* v1429: بنية الخطاب في PDF — كل عنوان (h3) بطاقة بأيقونة، وكل جدول بطاقة بنمط جداول المستندات (رأس يتكرر في «تابع» وتقسيم صفًّا صفًّا فلا يُقصّ صف)،
+   والقوائم المرقّمة بنود بأرقام بارزة، وصفوف الجداول الملوّنة في المحرّر تبقى ملوّنة، والملاحق بعد الاعتماد والتوقيع */
+const tlIcOf = (t) => /ملخص|خلاصة/.test(t) ? 'receipt' : /ملاحظ/.test(t) ? 'info' : /استفسار|أسئلة|سؤال|تساؤل/.test(t) ? 'list' : /نرجو|المطلوب|طلبات|نطلب/.test(t) ? 'shield' : /شهر/.test(t) ? 'cal' : /تحويل/.test(t) ? 'card' : /عمليات|بيان|جرد/.test(t) ? 'receipt' : 'doc';
+const tlTxt = (n) => String((n && n.textContent) || '').replace(/\s+/g, ' ').trim();
+/* فقرة كلها بخط عريض وقصيرة قبل جدول = عنوان بطاقة الجدول */
+function tlLeadOf(w) { const p = w && w.firstChild; if (!p || p.nodeType !== 1 || !/^(P|DIV|H4)$/.test(p.tagName)) return ''; const t = tlTxt(p); if (!t || t.length > 90) return ''; if (p.tagName === 'H4') return t.replace(/[:：]\s*$/, ''); const bs = [].slice.call(p.querySelectorAll('b,strong')); return bs.length && tlTxt({ textContent: bs.map(function (b) { return b.textContent; }).join('') }) === t ? t.replace(/[:：]\s*$/, '') : ''; }
+/* الجدول بنمط جداول المستندات: عرض كل عمود بقدر محتواه، والنص يمينًا والأرقام في المنتصف، وصف الإجمالي، وألوان الصفوف من المحرّر */
+function tlTblBlk(tb, title, ic) {
+  const all = [].slice.call(tb.rows); if (!all.length) return null;
+  const hr = (tb.tHead && tb.tHead.rows[0]) || all[0], heads = [].slice.call(hr.cells).map(tlTxt), n = heads.length;
+  const body = all.filter(function (r) { return r !== hr && !(tb.tHead && r.parentNode === tb.tHead); });
+  const L = heads.map(function (h) { return Math.max(5, h.length + 1); }), A = heads.map(function () { return 0; }), C = heads.map(function () { return 0; });
+  body.forEach(function (r) { if (r.cells.length !== n) return; [].slice.call(r.cells).forEach(function (c, i) { const s = tlTxt(c).length; L[i] = Math.max(L[i], s); A[i] += s; C[i]++; }); });
+  const wv = L.map(function (x) { return Math.min(Math.max(x, 4), 46); }), sum = wv.reduce(function (a, b) { return a + b; }, 0) || 1;
+  const cls = heads.map(function (h, i) { return (A[i] / (C[i] || 1)) > 16 ? 'is-txt' : 'is-num'; });
+  const col = function (st) { const m = /background-color:\s*([^;]+)/i.exec(st || ''); return m ? m[1].trim() : ''; }, fc = function (st) { const m = /(?:^|;)\s*color:\s*([^;]+)/i.exec(st || ''); return m ? m[1].trim() : ''; };
+  const rows = body.map(function (r) {
+    const cells = [].slice.call(r.cells), tot = cells.length && cells.every(function (c) { const t = tlTxt(c); return !t || tlTxt({ textContent: [].map.call(c.querySelectorAll('b,strong'), function (b) { return b.textContent; }).join('') }) === t; }) && cells.some(function (c) { return tlTxt(c); });
+    const bg = col(r.getAttribute('style')), tr = e('tr', { class: [tot ? 'is-tot' : '', bg ? 'is-flag' : ''].filter(Boolean).join(' ') || null, style: bg ? '--fl:' + bg : null });
+    let ci = 0; cells.forEach(function (c) { const span = +(c.getAttribute('colspan') || 1), cbg = col(c.getAttribute('style')), cco = fc(c.getAttribute('style'));
+      const td = e('td', { class: [cls[ci] || 'is-txt', cbg ? 'is-cbg' : '', cco ? 'is-fc' : ''].filter(Boolean).join(' '), colspan: span > 1 ? String(span) : null, style: [cbg ? '--cb:' + cbg : '', cco ? '--fc:' + cco : ''].filter(Boolean).join(';') || null });
+      [].slice.call(c.childNodes).forEach(function (k) { td.appendChild(k.cloneNode(true)); }); tr.appendChild(td); ci += span; });
+    return tr; });
+  if (!rows.length) return null;
+  return { d3t: true, title: title, ic: ic, heads: heads, hc: cls, w: wv.map(function (x) { return (x / sum * 100).toFixed(2) + '%'; }), rows: rows, cls: 'is-tlt' };
+}
+/* نص الخطاب إلى لبنات: بطاقات الأقسام · بطاقات الجداول · فاصل الصفحة */
+function tlBodyBlocks(nodes, first, D) {
+  const out = []; let sec = { t: 'نص الخطاب', ic: 'list', items: [], used: false }, tb = null, olN = 0;
+  const wrap = function (n) { const w = document.createElement('div'); w.appendChild(n.nodeType === 3 ? document.createTextNode(n.nodeValue) : n.cloneNode(true)); return w; };
+  const tgt = function () { return tb ? tb.aft : sec.items; };
+  const card = function () { if (!sec.items.length) return; out.push(d3Card(sec.used ? sec.t + ' (تابع)' : sec.t, sec.ic, [e('div', { class: 'd3-exp tl-flow' }, sec.items)], 'is-tls')); sec.used = true; sec.items = []; };
+  const endTb = function () { if (tb && tb.aft.length) tb.b.after = e('div', { class: 'd3-exp tl-flow is-aft' }, tb.aft); tb = null; };
+  const fin = function () { endTb(); card(); };
+  if (first && D.greet) sec.items.push(e('div', { class: 'tl-greet' }, D.greet));
+  nodes.forEach(function (n) {
+    if (n.nodeType === 3 && !n.nodeValue.trim()) return;
+    const tg = n.nodeType === 1 ? n.tagName : '';
+    if (tg === 'HR' && n.classList.contains('pb')) { fin(); const pb = e('div', {}); pb.__pb = 1; out.push(pb); return; }
+    if (tg === 'H3') { fin(); const t = tlTxt(n); sec = { t: t || 'نص الخطاب', ic: tlIcOf(t), items: [], used: false }; return; }
+    if (tg === 'TABLE') {
+      const T = tgt(), lw = T.length ? T[T.length - 1] : null, lead = tlLeadOf(lw); if (lead) T.pop();
+      let title = lead, before = null;
+      if (!lead) { if (tb) title = tb.b.title + ' (تابع)'; else { title = sec.used ? sec.t + ' (تابع)' : sec.t; if (sec.items.length && !sec.used) { before = e('div', { class: 'd3-exp tl-flow is-bef' }, sec.items); sec.items = []; } sec.used = true; } }
+      endTb(); card();
+      const b = tlTblBlk(n, title, lead ? 'receipt' : sec.ic); if (!b) return; if (before) b.before = before; out.push(b); tb = { b: b, aft: [] }; return; }
+    if (tg === 'OL' || tg === 'UL') { const T = tgt(); [].slice.call(n.children).forEach(function (li) { if (li.tagName !== 'LI') return; olN = tg === 'OL' ? olN + 1 : olN; const d = e('div', { class: 'tl-li' + (tg === 'UL' ? ' is-ul' : '') }, [e('i', { class: 'tlx-n' }, tg === 'OL' ? String(olN) : ''), e('div', {})]); [].slice.call(li.childNodes).forEach(function (k) { d.lastChild.appendChild(k.cloneNode(true)); }); T.push(d); }); if (tg === 'OL') olN = 0; return; }
+    tgt().push(wrap(n));
+  });
+  return { out: out, fin: fin, add: function (el) { tgt().push(el); }, card: card };
+}
 function tlPdfO() {
   const C = tlCollect(), D = C.doc, T = tlTpl(), F = T.fonts || TLT.fonts, to = D.to || {}, sh = D.show || {};
   [F.body, F.head].forEach(tlLoadFont); tlTyCss(F);
   const sfx = to.s && to.s !== '—' ? ' ' + to.s : '', nm = (to.t ? to.t + ' / ' : '') + (to.n || '—') + sfx;
   const kv = [['الجهة', nm], to.d ? ['الإدارة أو القسم', to.d] : null, to.c ? ['المدينة', to.c] : null].filter(Boolean);
   const html = tlSan(D.body), box = document.createElement('div'); box.innerHTML = html;
-  const segs = [[]]; [].slice.call(box.childNodes).forEach(function (n) { if (n.nodeType === 1 && n.tagName === 'HR' && n.classList.contains('pb')) { segs.push([]); return; } if (n.nodeType === 3 && !n.nodeValue.trim()) return; segs[segs.length - 1].push(n); });
-  const wrap = function (n) { const w = document.createElement('div'); w.appendChild(n.nodeType === 3 ? document.createTextNode(n.nodeValue) : n); return w; };
-  const B = [d3Card('المرسل إليه', 'user', [d3Rows(kv)]), d3Card('الموضوع', 'info', [e('p', { class: 'tl-subj' }, C.subject || '—')])];
+  /* v1429: المرسل إليه بعمودين محاذيين (التسمية بعرض ثابت والقيمة بجانبها) بدل توزيعهما على طرفي السطر */
+  const B = [d3Card('المرسل إليه', 'user', [e('div', { class: 'tl-to' }, kv.map(function (x) { return e('div', {}, [e('span', {}, x[0]), e('b', {}, x[1])]); }))], 'is-tlto'), d3Card('الموضوع', 'info', [e('p', { class: 'tl-subj' }, C.subject || '—')])];
   const atts = String(D.atts || '').split('·').map(function (s) { return s.trim(); }).filter(Boolean);
-  segs.forEach(function (sg, i) {
-    const items = []; if (i === 0 && D.greet) items.push(e('div', {}, D.greet));
-    sg.forEach(function (n) { items.push(wrap(n)); });
-    if (i === segs.length - 1) { if (D.close) items.push(e('div', {}, D.close)); if (atts.length) items.push(e('div', { class: 'tl-atl' }, 'المرفقات: ' + atts.map(function (a, k) { return (k + 1) + '. ' + a; }).join('  ·  '))); }
-    if (i > 0) { const pb = e('div', {}); pb.__pb = 1; B.push(pb); }
-    B.push(d3Card(i ? 'نص الخطاب (تابع)' : 'نص الخطاب', 'list', [e('div', { class: 'd3-exp tl-flow' }, items.length ? items : [e('div', {}, '—')])]));
-  });
+  /* الملاحق: من أول عنوان يبدأ بـ«ملحق» (ومعه فاصل الصفحة قبله) — تأتي بعد الختام والاعتماد */
+  const nodes = [].slice.call(box.childNodes).filter(function (n) { return !(n.nodeType === 3 && !n.nodeValue.trim()); });
+  let ax = nodes.findIndex(function (n) { return n.nodeType === 1 && n.tagName === 'H3' && /^\s*ملحق/.test(n.textContent); });
+  if (ax > 0 && nodes[ax - 1].nodeType === 1 && nodes[ax - 1].tagName === 'HR') ax--;
+  const main = ax >= 0 ? nodes.slice(0, ax) : nodes, apx = ax >= 0 ? nodes.slice(ax) : [];
+  const M = tlBodyBlocks(main, true, D);
+  if (D.close) M.add(e('div', { class: 'tl-close' }, D.close));
+  if (atts.length) M.add(e('div', { class: 'tl-atl' }, 'المرفقات: ' + atts.map(function (a, k) { return (k + 1) + '. ' + a; }).join('  ·  ')));
+  M.fin(); M.out.forEach(function (b) { B.push(b); });
   const seed = C.no || 'TL-DRAFT';
   const ap = d3ApprWide(seed, 'tl', { a_qr: sh.qr === false ? false : undefined, a_bar: C.no && sh.bar !== false ? undefined : false, a_seal: sh.seal === false ? false : undefined });
-  const row = ap.querySelector('.d3-apw'), sg2 = Object.assign({}, D.sign || TLT.sign || {}); if (!sg2.img && C.status === 'issued') { const tc = SGN.docs && SGN.docs.tl; const sx = (tc && tc.uid && SIGS.list.filter(function (s) { return s.user_id === tc.uid; })[0]) || d3SigFor(sg2.n); if (sx) sg2.img = sx.img; } /* v793: التوقيع المعتمد للمسؤول في الخطاب الصادر */
+  const row = ap.querySelector('.d3-apw'), sg2 = Object.assign({}, D.sign || TLT.sign || {}); if (!sg2.img) { const tc = SGN.docs && SGN.docs.tl; const sx = (tc && tc.uid && SIGS.list.filter(function (s) { return s.user_id === tc.uid; })[0]) || d3SigFor(sg2.n); if (sx) sg2.img = sx.img; } /* v793 · v1429: التوقيع المعتمد للمسؤول يظهر في المسودة أيضًا (مع علامة «مسودة») */
   if (row) { /* v791: الاعتماد — اسم المسؤول وصفته · التوقيع · «تم الاعتماد» بالتاريخ والوقت، ثم الرمز والباركود والختم */ const iss = C.status === 'issued', at = iss && C.issued_at ? d3At(C.issued_at) : '';
     const who = e('div', { class: 'd3-who' }, [e('div', { class: 'd3-who-n' }, [e('small', {}, 'اسم المسؤول'), e('b', {}, sg2.n || '—'), sg2.t ? e('span', {}, sg2.t) : null]),
       sh.sig === false || (SGN.docs && SGN.docs.tl && SGN.docs.tl.on === false) ? null : e('div', { class: 'd3-who-s' }, [e('small', {}, 'التوقيع'), sg2.img ? e('img', { src: sg2.img, alt: 'التوقيع' }) : e('i', { class: 'd3-sigln' })]),
       e('div', { class: 'd3-who-ok' + (iss ? '' : ' is-wait') }, [e('i', {}, iss ? '✓' : '…'), e('div', {}, [e('b', {}, iss ? 'تم الاعتماد' : 'بانتظار الاعتماد'), at ? e('span', {}, at) : null])])]);
     row.parentNode.insertBefore(who, row); }
   B.push(ap);
-  const footI = (T.foot || []).filter(function (f) { return f.on && String(f.v).trim(); }); /* v777: بنود التذييل عناصر مستقلة محاذاة لا سطر نصي ينكسر */
-  const foot = footI.length ? e('span', { class: 'tl-fi' }, footI.map(function (f) { return e('span', {}, [e('em', {}, f.l + ':'), ' ', e('bdi', {}, String(f.v))]); })) : '';
+  if (apx.length) { const X = tlBodyBlocks(apx, false, D); X.fin(); X.out.forEach(function (b) { B.push(b); }); }
+  /* v1429: التذييل في كل صفحة — سطر بيانات التواصل بمسافات ثابتة، وتحته المنشأة والرقم والصفحة (كان عنصرًا واحدًا ينتقل إلى الصفحة الأخيرة ويخرج عن عرضها) */
+  const footI = (T.foot || []).filter(function (f) { return f.on && String(f.v).trim(); });
+  const org = T.org || TLT.org, slog = (typeof QT0 !== 'undefined' && QT0.slogan) || 'عالمك بلا حدود', no = C.no || 'يُعطى عند الإصدار';
+  const footEl = function (pg) { return e('div', { class: 'd3-fb is-tlf' }, [footI.length ? e('div', { class: 'tlf-c' }, footI.map(function (f) { return e('span', {}, [e('em', {}, f.l), e('bdi', {}, String(f.v))]); })) : null, e('div', { class: 'tlf-m' }, d3FootLine([org, slog, no], pg))]); };
   const fams = [F.body, F.head].concat((html.match(/font-family:\s*([^;"]+)/g) || []).map(function (m) { return m.replace(/font-family:\s*/, '').split(',')[0].replace(/['"]/g, '').trim(); })).concat((html.match(/face="([^"]+)"/g) || []).map(function (m) { return m.slice(6, -1).split(',')[0].trim(); }));
   const uf = fams.filter(function (f, i) { return f && fams.indexOf(f) === i; });
-  return { label: 'الخطاب الرسمي', dsn: 2, lk: 'tl', cls: 'is-tl', title: T.title || 'خطاب رسمي', en: T.en || 'OFFICIAL LETTER', org: T.org || TLT.org, issuer: '', slogan0: (typeof QT0 !== 'undefined' && QT0.slogan) || '',
+  return { label: 'الخطاب الرسمي', dsn: 2, lk: 'tl', cls: 'is-tl', title: T.title || 'خطاب رسمي', en: T.en || 'OFFICIAL LETTER', org: org, issuer: '', slogan0: (typeof QT0 !== 'undefined' && QT0.slogan) || '',
     pill: C.status === 'issued' ? 'صادر' : 'مسودة', draft: C.status !== 'issued', hdr: {}, nobar: !C.no,
-    meta: [['رقم الخطاب', C.no || 'يُعطى عند الإصدار'], ['التاريخ', tlDateTxt(D.date, sh.hijri !== false), false], ['المرسل إليه', to.n || '—', false]],
+    meta: [['رقم الخطاب', C.no || 'يُعطى عند الإصدار'], ['التاريخ', tlDateTxt(D.date, sh.hijri !== false), false]] /* v1429: المرسل إليه في بطاقته وحدها — لا يتكرر في رأس الصفحة */,
     meta3: atts.length ? [['المرفقات', fmtNum(atts.length) + (atts.length === 1 ? ' مرفق' : ' مرفقات'), false]] : [],
-    auto: foot, foot: foot, slogan: '', blocks: B, stk: null, fname: 'خطاب-رسمي-' + (C.no || 'مسودة') + '.pdf', aud: C.no ? 'تنزيل خطاب رسمي PDF — ' + C.no : null,
+    auto: '', foot: '', footEl: footEl, slogan: '', blocks: B, stk: null, fname: 'خطاب-رسمي-' + (C.no || 'مسودة') + '.pdf', aud: C.no ? 'تنزيل خطاب رسمي PDF — ' + C.no : null,
     fontCSS: function () { return tlFontCSS(uf); } };
 }
 function tlPdf() { try { dcPdf(tlPdfO()); } catch (err) { try { console.error('[tl]', err); } catch (x) { void x; } snack('تعذّرت المعاينة — ' + ((err && err.message) || '')); } }
