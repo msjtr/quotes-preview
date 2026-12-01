@@ -31091,8 +31091,7 @@ const sec = function (ic, t, rows) { return e('section', { class: 'eg13-ss' }, [
 const LV = D.lines.filter(function (l) { return Number(l.amt) > 0 && (l.cfg || String(l.t || '').trim().length >= 2); });
 const sepL = LV.filter(function (l) { return !isHid(l); }), mrgL = LV.filter(function (l) { return isHid(l); }), mrgS = mrgL.reduce(function (a, l) { return a + (Number(l.amt) || 0); }, 0);
 const PTS = String((D.qpage && D.qpage.q_off) || '').split(',').map(function (z) { return z.trim(); });
-const sumK = [C ? eg13Calc(C, null) : e('small', { class: 'eg9-hint' }, 'أدخل قيمة المنتج تظهر الحسبة.'),
-  sec('list', 'تفصيل البنود (لك)', LV.length ? LV.map(function (l) { return sr(l.t || 'بند', e('bdi', { dir: 'ltr' }, eg10N(l.amt, 2)), '', (l.vat ? 'خاضع للضريبة' : 'غير خاضع') + ' · ' + (isHid(l) ? 'مدمج في «' + svcL + '»' : 'بند مستقل') + (l.man && l.cfg && RD.some(function (r) { return r.k === l.id && (r.kind === 'pct' || r.kind === 'step' || r.kind === 'fixed') && Math.abs(eqReadyAmt(r, D.value) - (Number(l.amt) || 0)) > 0.005; }) ? ' · معدَّل عن المحسوب' : '')); }) : [e('small', { class: 'eg9-hint' }, 'لا بنود محتسبة.')]),
+const sumK = [C ? null : e('small', { class: 'eg9-hint' }, 'أدخل قيمة المنتج تظهر الحسبة.'), /* v1459: لا حسبة مكررة — «ما يظهر للعميل» فيه القيمة والضريبة والإجمالي مرة واحدة */
   C ? (function () { /* v1457 (طلب المشرف): «ما يظهر للعميل» بنفس قالب الرابط (elj.js quoteView · docItems · docPlan) — نفس العناوين والترتيب والتسميات */
     const PPc = egProdParts(D.type || D.qn || ''), rt = Number(C.vat_rate) || eqRate(), pct = fmtNum(Math.round(rt * 100)) + '%', pvx = D.pvat !== false ? qr2(Number(D.value) * rt) : 0;
     const CL = (Array.isArray(C.items) ? C.items : []).filter(function (y) { return Number(y.amt) > 0; });
@@ -31111,6 +31110,7 @@ const sumK = [C ? eg13Calc(C, null) : e('small', { class: 'eg9-hint' }, 'أدخ�
       P0.length ? sr('عدد الدفعات', fmtNum(P0.length) + (P0.length > 2 ? ' دفعات' : ' دفعة')) : null, P0.length ? sr('قيمة الدفعة', mo(P0[0].amount), 'k') : null,
       P0.length ? sr('أول دفعة', e('bdi', { dir: 'ltr' }, dmy(P0[0].due))) : null, P0.length > 1 ? sr('آخر دفعة', e('bdi', { dir: 'ltr' }, dmy(P0[P0.length - 1].due))) : null].filter(Boolean))]);
   })() : null,
+  sec('list', 'تفصيل البنود (لك)', LV.length ? LV.map(function (l) { return sr(l.t || 'بند', e('bdi', { dir: 'ltr' }, eg10N(l.amt, 2)), '', (l.vat ? 'خاضع للضريبة' : 'غير خاضع') + ' · ' + (isHid(l) ? 'مدمج في «' + svcL + '»' : 'بند مستقل') + (l.man && l.cfg && RD.some(function (r) { return r.k === l.id && (r.kind === 'pct' || r.kind === 'step' || r.kind === 'fixed') && Math.abs(eqReadyAmt(r, D.value) - (Number(l.amt) || 0)) > 0.005; }) ? ' · معدَّل عن المحسوب' : '')); }) : [e('small', { class: 'eg9-hint' }, 'لا بنود محتسبة.')]),
   sec('star', 'النقاط', [sr('منح النقاط على العقد', PTS.indexOf('earn') >= 0 ? 'لا يمنح' : 'يمنح'), sr('خصم النقاط للعميل', PTS.indexOf('pts') >= 0 ? 'غير مسموح' : 'مسموح')])];
 kids.push(e('div', { class: 'eg13-qg' }, [e('div', { class: 'eg13-qm' }, mainK), e('aside', { class: 'eg13-qs' }, sumK)]));
 void isOn;

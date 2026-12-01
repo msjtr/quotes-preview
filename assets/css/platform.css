@@ -12283,3 +12283,9 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-ct-r.is-h{background:#F8FAFC}.eg13-ct-r.is-h span,.eg13-ct-r.is-h b{font:700 11px inherit;color:#667085}
 .eg12-g4:has(.eg15-mn){grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 .eg15-mn{grid-template-columns:minmax(0,1fr) 118px !important}.eg15-mn-c.is-h .eg11-in{min-width:28px}
+/* v1459: حقل الريال والهللة — مسافة آمنة: الأيقونة ثم الرقم ثم الوحدة، بفواصل ثابتة */
+.eg15-mn{grid-template-columns:minmax(0,1fr) 140px !important;gap:8px}
+.eg15-mn-c{display:grid !important;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:0 10px !important}
+.eg15-mn-c .eg11-in{width:100%;padding:0 4px !important;text-align:center !important;letter-spacing:.5px}
+.eg15-mn-c.is-r .eg11-in{text-align:end !important}
+.eg15-mn-c em{padding-inline-start:8px;border-inline-start:1px solid #EAECF0;line-height:24px}
