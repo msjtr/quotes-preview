@@ -11635,3 +11635,37 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-pld>.eg12-tw{margin:0 10px 10px}
 .eg11-tbl td bdi{white-space:nowrap}
 @media (min-width:901px){.egl-trk8.egl-trk7:not(.egl-trk4){grid-template-columns:repeat(5,minmax(0,1fr))}} /* v1412: خمس مراحل */
+/* v1413: ست مراحل (القرار · الضمانات منفصلتان) + أداتان (المراسلات · السجل) */
+.eg13-st:nth-child(5):after{display:block}
+.eg13-st:nth-child(6):after{display:none}
+@media (min-width:901px){.egl-trk8.egl-trk7:not(.egl-trk4){grid-template-columns:repeat(6,minmax(0,1fr))}}
+.eg13-dl.is-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:600px){.eg13-dl.is-3{grid-template-columns:1fr 1fr}}
+/* عرض السعر حسبة: المنتج · البنود من الإعدادات · خطة الدفع — والحسبة جانبًا */
+.eg13-f{display:flex;flex-direction:column;gap:12px}
+.eg13-its{display:flex;flex-direction:column;gap:8px}
+.eg13-it{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--t2-line);border-radius:12px;background:#fff;cursor:pointer}
+.eg13-it.is-on{border-color:#9CD3CC;background:#F2FAF8}
+.eg13-it.is-x{cursor:default;background:#FAFBFD}
+.eg13-it input[type=checkbox]{width:18px;height:18px;accent-color:#0E7C70;margin:0}
+.eg13-it-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.eg13-it-t b{font-size:13.5px;color:var(--t2-navy)}
+.eg13-it-t small{font-size:11.5px;color:var(--t2-muted)}
+.eg13-it-a{font-size:14px;color:var(--t2-navy);white-space:nowrap}
+.eg13-it .eg11-in{width:120px}
+.eg13-inst{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:#F2FAF8;border:1px solid #CFE9E4}
+.eg13-inst span{font-size:12.5px;color:var(--t2-muted);font-weight:700}
+.eg13-inst b{font-size:17px;color:#0E7C70;grid-row:span 2;align-self:center}
+.eg13-inst small{font-size:11.5px;color:var(--t2-muted)}
+/* الضمانات */
+.eg15-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0 4px}
+.eg15-gr-b{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border:1.5px solid var(--t2-line);border-radius:14px;background:#fff;font:inherit;text-align:start;cursor:pointer;color:var(--t2-navy)}
+.eg15-gr-b>span:last-child{display:flex;flex-direction:column;gap:2px}
+.eg15-gr-b b{font-size:14px}.eg15-gr-b small{font-size:11.5px;color:var(--t2-muted)}
+.eg15-gr-i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1.5px solid #C9D3E1;color:#fff;flex:0 0 auto}
+.eg15-gr-b.is-on{border-color:#0E7C70;background:#F2FAF8}
+.eg15-gr-b.is-on .eg15-gr-i{background:#0E7C70;border-color:#0E7C70}
+.eg15-gr-b[disabled]{cursor:default;opacity:.85}
+.eg15-gr-b:focus-visible{outline:none;box-shadow:var(--t2-ring)}
+.eg15-msg{max-width:none}
+@media (max-width:700px){.eg13-f .eg12-g4{grid-template-columns:1fr 1fr}}
