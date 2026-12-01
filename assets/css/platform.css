@@ -11786,3 +11786,12 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-sug{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 14px;border:1px dashed #9CD3CC;border-radius:12px;background:#F2FAF8;font-size:13px;color:var(--t2-navy)}
 .eg13-sug>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .eg13-sug .t2-ui-ic{color:#0E7C70}
+/* v1425: حساب الاستلام — صفوف نظيفة، والآيبان سطر كامل بخط أرقام بلا قصّ */
+.eg13-ab table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--t2-line);border-radius:12px;overflow:hidden}
+.eg13-ab th,.eg13-ab td{padding:10px 14px !important;border:0 !important;border-bottom:1px solid #EEF1F6 !important;text-align:start;vertical-align:middle}
+.eg13-ab tr:last-child>*{border-bottom:0 !important}
+.eg13-ab th{width:38%;background:#F6F8FB !important;color:var(--t2-muted) !important;font-weight:700;font-size:12.5px}
+.eg13-ab td{color:var(--t2-navy);font-weight:700;font-size:13.5px}
+.eg13-ab td.is-iban{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.4px;white-space:nowrap !important;word-break:normal !important;overflow-wrap:normal !important;text-align:left;direction:ltr;unicode-bidi:plaintext}
+@media (max-width:1100px){.eg13-ab tr.is-iban-r{display:grid}.eg13-ab tr.is-iban-r>th{width:auto;border-bottom:0 !important;padding-bottom:2px !important}.eg13-ab tr.is-iban-r>td{background:#fff}}
+.eg15-tools-a{display:flex;flex-wrap:wrap;gap:8px}
