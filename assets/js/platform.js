@@ -30547,8 +30547,38 @@ const R = (x.fields || []).filter(function (f) { return f && f[0] && KEY.test(St
 const nChg = R.filter(function (r) { return r.st !== 'same'; }).length;
 const sum = e('div', { class: 'eg15-cmp-s is-' + (nChg ? 'chg' : 'same') }, nChg ? 'تغيّر ' + fmtNum(nChg) + ' من ' + fmtNum(R.length) + ' — المتغيّر أولًا' : 'لا تغيير — بياناته كما في طلبه السابق');
 const L = R.slice().sort(function (a, b) { const o = { chg: 0, new: 1, same: 2 }; return o[a.st] - o[b.st]; });
-return e('section', { class: 'eg13-blk eg15-cmp' }, [ttl, sum, e('div', { class: 'eg15-cmp-l' }, L.map(function (r) {
-  return e('div', { class: 'eg15-cmp-r is-' + r.st }, [e('span', { class: 'eg15-cmp-k' }, r.k), r.st === 'chg' ? e('span', { class: 'eg15-cmp-v' }, [e('s', {}, lvBidi(egMonths(String(r.old)))), ' ← ', e('b', {}, lvBidi(egMonths(String(r.now))))]) : e('b', { class: 'eg15-cmp-v' }, lvBidi(egMonths(String(r.now)))), e('em', {}, r.st === 'chg' ? 'تغيّر' : r.st === 'new' ? 'جديد' : 'نفسه')]); }))]);
+const cell = function (v) { return v === null || v === undefined || v === '' ? '—' : lvBidi(egMonths(String(v))); };
+return e('section', { class: 'eg13-blk eg15-cmp' }, [ttl, sum, e('div', { class: 'eg15-ct-w' }, e('table', { class: 'eg15-ct' }, [
+  e('thead', {}, e('tr', {}, [e('th', { scope: 'col' }, 'البيان'), e('th', { scope: 'col' }, 'الطلب السابق'), e('th', { scope: 'col' }, 'الطلب الحالي'), e('th', { scope: 'col' }, 'الحالة')])),
+  e('tbody', {}, L.map(function (r) { return e('tr', { class: 'is-' + r.st }, [e('th', { scope: 'row' }, r.k), e('td', {}, cell(r.old)), e('td', {}, e('b', {}, cell(r.now))), e('td', {}, e('span', { class: 'eg15-ct-s' }, [eg12Ic(r.st === 'same' ? 'check-circle' : r.st === 'chg' ? 'warning' : 'plus', 14), r.st === 'same' ? 'لم يتغيّر' : r.st === 'chg' ? 'تغيّر' : 'جديد']))]); }))]))]); /* v1439: مقابلة جنبًا إلى جنب */
+}
+/* v1439: نموذج القرار حسب النتيجة — كل نتيجة حقولها فقط، وكل حقل موسوم: يصل العميل أو داخلي */
+const EG15_OVR = ['دخل إضافي موثّق', 'ضمانات إضافية تغطي الفرق', 'عميل منتظم السداد في تيرا', 'تقرير سمة أحدث يوضح وضعه', 'قرار المشرف العام'];
+function eg15DecForm(x, W, paint, o) {
+const CL = 'يصل العميل', IN = 'داخلي — لا يصل العميل', ok = W.rec === 'eligible' || W.rec === 'eligible_less', less = W.rec === 'eligible_less';
+const mon = Number(egNum(egFv(x, /^مدة السداد/))) || 0, req = Number(o.req) || 0;
+if (W.rec === 'eligible') { W.amt = String(req || W.amt || ''); if (mon) W.n = String(mon); }
+const grp = function (t, ic, kids) { return e('section', { class: 'eg15-fg' }, [e('h5', {}, [eg12Ic(ic, 16), t]), e('div', { class: 'eg15-fg-b' }, kids)]); };
+const out = [];
+if (W.rec === 'eligible') out.push(grp('المبلغ والدفعات', 'coins', [e('div', { class: 'eg15-fix' }, [e('span', {}, ['المبلغ ', e('b', {}, sar(req))]), e('span', {}, ['الدفعات ', e('b', {}, mon ? fmtNum(mon) : (W.n || '—'))]), e('small', {}, 'كما طلب العميل')])]));
+if (less) out.push(grp('المبلغ والدفعات', 'coins', [e('div', { class: 'eg12-g2' }, [
+  eg11Fld('المبلغ المؤهَّل', eg11In(W.amt, function (v) { W.amt = v; }, { num: true, ph: 'أقل من ' + fmtNum(req), change: function () { paint(); } }), 'المطلوب ' + sar(req)),
+  eg11Fld('عدد الدفعات', eg11In(W.n, function (v) { W.n = v; }, { num: true, ph: mon ? String(mon) : '12', change: function () { paint(); } }))]),
+  e('div', { class: 'eg12-g2' }, [eg15Pre('سبب خفض المبلغ', W.ls === false ? IN : CL, (o.LR || []).map(function (r) { return r.t; }), W, 'lr', 'lrO', paint),
+  eg11Fld('ظهور السبب للعميل', eg11Seg(W.ls === false ? 'no' : 'yes', [['yes', 'يظهر له'], ['no', 'مخفي عنه']], function (v) { W.ls = v === 'yes'; paint(); }))])]));
+if (ok) out.push(grp('الاستلام والمنتج', 'truck', [e('div', { class: 'eg12-g2' }, [
+  eg11Fld('طريقة الاستلام', eg11Sel(W.rv || '__client', o.rv, function (v) { W.rv = v; W.rvSet = true; paint(); }), CL),
+  eg11Fld('قسم المنتج', eg11Sel(W.sec, o.secs.map(function (s2) { return [s2, s2]; }).concat([['__other', 'أخرى (غير موجود)']]), function (v) { W.sec = v; W.prod = ''; paint(); }, { ph: EGP.rows ? '— اختر القسم —' : 'جارٍ التحميل…' })),
+  W.sec && W.sec !== '__other' ? eg11Fld('المنتج', eg11Sel(W.prod, o.prods.concat([['__other', 'أخرى (غير موجود)']]), function (v) { W.prod = v; paint(); }, { ph: '— اختر المنتج —' }), CL) : eg11Fld('المنتج', eg11In(W.otherTxt, function (v) { W.otherTxt = v; }, { ph: 'اكتب المنتج', max: '120' }), CL),
+  W.prod === '__other' ? eg11Fld('المنتج (أخرى)', eg11In(W.otherTxt, function (v) { W.otherTxt = v; }, { ph: 'اكتب المنتج', max: '120' }), CL) : null,
+  W.rv && W.rv !== '__client' ? eg11Fld('سبب تغيير طريقة الاستلام', eg11In(W.rn, function (v) { W.rn = v; }, { max: '300' }), CL) : null])]));
+if (W.rec === 'not_eligible') out.push(grp('سبب عدم الأهلية', 'x-circle', [eg15Pre('السبب', CL, EG15_NO, W, 'why', 'whyO', paint)]));
+const notes = [];
+let diff = false; try { diff = eg14Diff(x, W); } catch (err) { void err; }
+if (diff) notes.push(eg15Pre('سبب مخالفة التوصية', IN, EG15_OVR, W, 'ovr', 'ovrO', paint));
+if (W.rec) notes.push(eg15Pre('رأي الفريق', IN, EG15_TEAM[W.rec] || EG15_TEAM[''], W, 'note', 'teamO', paint));
+if (notes.length) out.push(grp('ملاحظات داخلية', 'lock-key', [e('div', { class: 'eg12-g2' }, notes)]));
+return out;
 }
 /* v1435: قوائم جاهزة لرأي الفريق وسبب عدم الأهلية — مع «أخرى» يكتبها الموظف */
 const EG15_TEAM = { /* v1437: بنود رأي الفريق حسب نتيجة الأهلية المختارة */
@@ -30697,7 +30727,7 @@ wait ? e('div', { class: 'eg12-info' }, [frag(ui('info', 17)), e('span', {}, 'ط
 TQN ? null : (function () { try { return eg14Card(x, W, paint); } catch (err) { try { console.warn('[eg14]', err); } catch (y) { void y; } return null; } })(),
 e('h4', { class: 'eg11-h' }, 'نتيجة الأهلية'),
 eg12Pick(W.rec, recs, function (v) { if (TQN && W.note && Object.keys(EG15_TEAM).some(function (k) { return EG15_TEAM[k].indexOf(W.note) >= 0; }) && (EG15_TEAM[v] || []).indexOf(W.note) < 0) W.note = ''; W.rec = v; if (v === 'eligible' && !W.amt && req) W.amt = String(req); if (TQN && v === RK.rec && (v === 'eligible' || v === 'eligible_less')) { W.amt = String(RK.amt || W.amt || ''); if (RK.n) W.n = String(RK.n); } W.err = ''; paint(); }, TQN && RK.rec ? [RK.rec, RK.rec !== 'not_eligible' && RK.amt ? eg10N(RK.amt) + ' ريال' + (RK.n ? ' · ' + fmtNum(RK.n) + (RK.n > 2 && RK.n < 11 ? ' دفعات' : ' دفعة') : '') : ''] : null),
-okRec ? e('div', { class: 'eg12-g2' }, [TQN ? null : eg11Fld('المبلغ المطلوب', e('div', { class: 'eg11-in is-ro', dir: 'ltr' }, eg10N(req)), 'من العميل'),
+TQN ? eg15DecForm(x, W, paint, { req: req, rv: rv, secs: secs, prods: prods, LR: LR }) : [okRec ? e('div', { class: 'eg12-g2' }, [TQN ? null : eg11Fld('المبلغ المطلوب', e('div', { class: 'eg11-in is-ro', dir: 'ltr' }, eg10N(req)), 'من العميل'),
 eg11Fld('المبلغ المؤهَّل' + (W.rec === 'eligible_less' ? ' (أقل من ' + fmtNum(req) + ')' : ''), eg11In(W.amt, function (v) { W.amt = v; }, { num: true, ph: 'بالريال', change: function () { paint(); } })),
 eg11Fld('عدد الدفعات', eg11In(W.n, function (v) { W.n = v; }, { num: true, ph: 'مثال: 12', change: function () { paint(); } })),
 eg11Fld('طريقة الاستلام', eg11Sel(W.rv || '__client', rv, function (v) { W.rv = v; W.rvSet = true; paint(); })),
@@ -30712,7 +30742,7 @@ eg11Fld('ظهور السبب للعميل', eg11Seg(W.ls === false ? 'no' : 'yes
 W.rec === 'not_eligible' ? (TQN ? eg15Pre('سبب عدم الأهلية', 'يصل العميل مع النتيجة', EG15_NO, W, 'why', 'whyO', paint) : eg11Fld('سبب عدم الأهلية', eg11Ta(W.why, function (v) { W.why = v; }, { ph: 'يصل العميل مع النتيجة', max: '400' }), 'يصل العميل')) : null,
 eg14Diff(x, W) ? eg11Fld('سبب مخالفة التوصية', eg11In(W.ovr, function (v) { W.ovr = v; }, { ph: 'مثال: راتب إضافي موثّق', max: '300' }), 'داخلي') : null,
 W.rec === 'need_docs' ? e('small', { class: 'eg9-hint' }, 'بعد الحفظ يُفتح «طلب استكمال من العميل» لتحدد المطلوب منه.') : null,
-TQN ? eg15Pre('رأي الفريق', 'داخلي — لا يظهر للعميل', EG15_TEAM[W.rec] || EG15_TEAM[''], W, 'note', 'teamO', paint) : eg11Fld('رأي الفريق', eg11Ta(W.note, function (v) { W.note = v; }, { ph: 'اكتب ملاحظة الفريق…', rows: '3' }), 'داخلي — لا يظهر للعميل'),
+TQN ? eg15Pre('رأي الفريق', 'داخلي — لا يظهر للعميل', EG15_TEAM[W.rec] || EG15_TEAM[''], W, 'note', 'teamO', paint) : eg11Fld('رأي الفريق', eg11Ta(W.note, function (v) { W.note = v; }, { ph: 'اكتب ملاحظة الفريق…', rows: '3' }), 'داخلي — لا يظهر للعميل'),],
 eg11Err(W.err),
 eg12Foot(eg11Acts([eg11Main(EG9.busy === 'rep' ? 'جارٍ…' : resEd ? 'حفظ النتيجة المعدّلة' : W.rec === 'need_docs' ? 'حفظ وطلب المستندات' : 'اعتماد القرار', { disabled: !!EG9.busy, on: function () { eg11RepSave(x, W, paint, show, true); } }),
 resEd ? eg9Btn('إلغاء التعديل', { on: function () { EG11.rep[x.id] = null; paint(); } }) : eg9Btn('حفظ مسودة', { ic: 'download-simple', disabled: !!EG9.busy, on: function () { eg11RepSave(x, W, paint, show, false); } }),

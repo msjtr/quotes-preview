@@ -12005,3 +12005,20 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-dx .tqn-xp{border:0;box-shadow:none;padding:0;margin:0}
 .tqn-rec-c span{display:inline-flex;align-items:center;gap:5px}
 .eg15-ds,.eg15-da{margin-bottom:12px}
+/* ── v1439: نموذج القرار حسب النتيجة + المقارنة جنبًا إلى جنب ── */
+.eg15-fg{margin:12px 0 0;padding:14px;border:1px solid #E6EBF2;border-radius:14px;background:#fff}
+.eg15-fg>h5{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:800 14px var(--t2-ff-display);color:var(--t2-navy)}
+.eg15-fg-b{display:flex;flex-direction:column;gap:10px}
+.eg15-fix{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px;border-radius:10px;background:#F1FAF8;border:1px solid rgba(14,124,112,.25)}
+.eg15-fix span{color:var(--t2-muted);font-size:13px}.eg15-fix b{color:var(--t2-navy);font-size:16px;margin-inline-start:4px}
+.eg15-fix small{margin-inline-start:auto;color:#0E7C70;font-weight:800;font-size:12px}
+.eg15-ct-w{overflow-x:auto;border:1px solid #E6EBF2;border-radius:12px}
+.eg15-ct{width:100%;border-collapse:collapse;font-size:13px}
+.eg15-ct th,.eg15-ct td{padding:9px 12px;text-align:start;border-bottom:1px solid #EEF1F6;vertical-align:middle}
+.eg15-ct thead th{background:#F8FAFC;color:var(--t2-muted);font-size:12px;font-weight:800}
+.eg15-ct tbody th{color:var(--t2-muted);font-weight:700;white-space:nowrap}
+.eg15-ct td:nth-child(2){color:#667085}.eg15-ct td b{color:var(--t2-navy)}
+.eg15-ct tr:last-child>*{border-bottom:0}
+.eg15-ct tr.is-chg{background:#FFFCF5}.eg15-ct tr.is-chg td:nth-child(3) b{color:#B54708}
+.eg15-ct-s{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.is-same .eg15-ct-s{background:#ECFDF3;color:#067647}.is-chg .eg15-ct-s{background:#FEF0C7;color:#B54708}.is-new .eg15-ct-s{background:#E0F2FE;color:#0369A1}
