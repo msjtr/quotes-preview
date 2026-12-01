@@ -12366,3 +12366,19 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-cov-ntc ul{margin:6px 0 0;padding-inline-start:20px;font-size:12px;line-height:1.7;color:#475467}
 .eg15-cov-ok{display:block;padding:10px 12px;color:#067647;font-weight:700;font-size:12.5px}
 .eg15-cov-r.is-cl .eg15-cov-i{background:#F2F4F7;color:#98A2B3}.eg15-cov-r.is-cl b{color:#667085;font-weight:600}
+/* stf_512: تسليم الضمانات واعتمادها — حالة كل ضمان وملاحظة للعميل، والعقد مقفل في الرابط حتى اعتمادها */
+.eg15-gvw{display:grid;gap:10px;border:1px solid #D9E1EE;border-radius:14px;padding:12px;background:#fff}
+.eg15-gvw h5{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:800;color:var(--t2-navy)}
+.eg15-gv-a{font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 10px;background:#F4F7FC;color:#2B4170}
+.eg15-gv-a.is-ok{background:#E3F6EE;color:#0E7C70}.eg15-gv-a.is-x{background:#FDECEC;color:#B42318}.eg15-gv-a.is-wait{background:#FFF6E0;color:#8A5A00}
+.eg15-gv-l{display:grid;gap:8px}
+.eg15-gv{display:grid;gap:8px;border:1px solid #E4E8F1;border-inline-start:4px solid #C9A227;border-radius:12px;padding:10px}
+.eg15-gv.is-recv{border-inline-start-color:#20408F}.eg15-gv.is-ok{border-inline-start-color:#0E7C70;background:#F7FCFB}.eg15-gv.is-bad{border-inline-start-color:#B42318;background:#FFF8F7}
+.eg15-gv-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.eg15-gv-h b{color:var(--t2-navy);font-size:13.5px}.eg15-gv-h small{color:#667085;font-size:11.5px}
+.eg15-gv-s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.eg15-gv-s button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;border:1.5px solid #D5DCE8;background:#fff;border-radius:10px;font:inherit;font-size:12.5px;font-weight:800;color:#2B4170;cursor:pointer;padding:0 6px;white-space:nowrap}
+.eg15-gv-s button.is-on.is-wait{border-color:#C9A227;background:#FFF6E0;color:#8A5A00}.eg15-gv-s button.is-on.is-recv{border-color:#20408F;background:#EAF0FB;color:#20408F}
+.eg15-gv-s button.is-on.is-ok{border-color:#0E7C70;background:#0E7C70;color:#fff}.eg15-gv-s button.is-on.is-bad{border-color:#B42318;background:#B42318;color:#fff}
+.eg15-gv-s button:disabled{opacity:.6;cursor:default}
+.eg15-gv-lk{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#8A5A00}.eg15-gv-lk.is-ok{color:#0E7C70}
+@media (max-width:520px){.eg15-gv-s{grid-template-columns:repeat(2,minmax(0,1fr))}}

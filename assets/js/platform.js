@@ -29773,7 +29773,7 @@ const EG12_STG = [['req', ''], ['dec', ''], ['qt', ''], ['snd', ''], ['snd', '']
 const EG12_VW = { fix: ['msg', ''], msg: ['msg', ''], grt: ['grt', ''], ct: ['adm', ''], inv: ['snd', ''], req: ['req', ''], log: ['log', ''], pv: ['snd', ''], tpl: ['snd', ''], lnk: ['snd', ''] };
 const EG12_OLD = { docs: ['req', ''], fix: ['req', ''], rep: ['dec', ''], res: ['dec', ''], qt: ['qt', ''], apv: ['qt', ''], inv: ['snd', ''], ct: ['adm', ''], pv: ['snd', ''], snd: ['snd', ''], adm: ['adm', ''], log: ['log', ''], data: ['req', ''] };
 /* الخطوات الأربع للرابط: المفتاح · الاسم · الأيقونة · نوع المستند (لا PDF لخطوة الأهلية) */
-const EG12_STEPS = [['elig', 'أهلية شراء منتج', 'seal-check', ''], ['quote', 'عرض سعر منتج', 'receipt', 'quote'], ['purchase', 'فاتورة المنتج', 'file-text', 'purchase'], ['contract', 'عقد بيع منتج', 'handshake', 'contract']];
+const EG12_STEPS = [['elig', 'أهلية شراء منتج', 'seal-check', ''], ['quote', 'عرض سعر منتج', 'receipt', 'quote'], ['guar', 'الضمانات', 'shield-check', ''], ['purchase', 'فاتورة المنتج', 'file-text', 'purchase'], ['contract', 'عقد بيع منتج', 'handshake', 'contract']];
 function eg10V(x) { const M = EG9.v12 || (EG9.v12 = {}); return M[x.id] || (M[x.id] = Object.assign({ tab: '', sub: {}, menu: false, asg: false, fix: false, step: '', part: 'page', wide: false }, eg12VLoad(x.id))); }
 /* v1223: التبويب المفتوح لكل طلب يبقى بعد تحديث الصفحة (لا يرجع لعرض السعر قبل اكتمال تحميل الحالة) */
 function eg12VLoad(id) { try { const o = JSON.parse(sessionStorage.getItem('tera-eg12v:' + id) || 'null'); return o && typeof o.tab === 'string' ? { tab: o.tab, sub: o.sub && typeof o.sub === 'object' ? o.sub : {} } : {}; } catch (err) { return {}; } }
@@ -30232,7 +30232,7 @@ return out; /* v1423: الاستلام في شريط الإجراء أعلى ا�
 /* مختار الخطوة — مشترك بين «القوالب والنصوص» و«المعاينة» */
 function eg12StepSel(C, can) {
 const V = C.V;
-return e('div', { class: 'eg12-dsel', role: 'group', 'aria-label': 'الخطوة' }, EG12_STEPS.map(function (st) {
+return e('div', { class: 'eg12-dsel', role: 'group', 'aria-label': 'الخطوة' }, EG12_STEPS.filter(function (st) { return st[0] !== 'guar' || egGuarTxt(C.x); }).map(function (st) { /* stf_512: خطوة الضمانات حين يكون في القرار ضمانات */
 const ok = can(st), on = V.step === st[0];
 return e('button', { type: 'button', class: on ? 'is-on' : '', 'aria-pressed': on ? 'true' : 'false', disabled: ok ? null : true, title: ok ? null : 'يتاح بعد إعداد عرض السعر', 'data-live-ok': '', onClick: function () { V.step = st[0]; C.paint(); } }, [eg12Ic(st[2], 16), st[1]]);
 }));
@@ -30248,7 +30248,7 @@ return { S: S, live: live, J: G ? G.j : null, st: G ? G.st : '' };
 function eg13Pv(C) {
 const x = C.x, V = C.V, paint = C.paint;
 const QJ = eg12QJ(x, paint), hasQ = !!QJ.live;
-if (!V.step || (V.step !== 'elig' && !hasQ)) V.step = hasQ && C.k >= 2 ? 'quote' : 'elig';
+if (!V.step || (V.step !== 'elig' && !hasQ) || (V.step === 'guar' && !egGuarTxt(x))) V.step = hasQ && C.k >= 2 ? 'quote' : 'elig';
 const st = EG12_STEPS.filter(function (z) { return z[0] === V.step; })[0], kind = st[3];
 if (V.part !== 'page' && V.part !== 'doc' && V.part !== 'msg') V.part = 'page';
 if (!kind && V.part === 'doc') V.part = 'page';
@@ -30772,6 +30772,7 @@ function grSet(v) {
   GR_K.forEach(function (k) { const d = GR0.t[k[0]], x = (src.t || {})[k[0]] || {}; T[k[0]] = { on: x.on !== false, t: String(x.t || '').trim() || d.t }; });
   const R = Array.isArray(src.rules) ? src.rules.filter(function (r) { return r && Array.isArray(r.k); }).map(function (r) { return { less: !!r.less, max: Math.max(0, Number(r.max) || 0), k: r.k.filter(function (k) { return GR0.t[k]; }) }; }) : null;
   GR.t = T; GR.rules = R && R.length ? R : JSON.parse(JSON.stringify(GR0.rules));
+  GR.pg = src.pg && typeof src.pg === 'object' ? JSON.parse(JSON.stringify(src.pg)) : {}; /* stf_512: صفحة الضمانات في رابط العميل */
 }
 function grFor(rec, amt) {
   if (rec !== 'eligible' && rec !== 'eligible_less') return [];
@@ -30884,6 +30885,26 @@ function eg15GuarCov(x, amt, amtT, paint) {
     ctBox]);
 }
 /* v1413: «الضمانات» صفحة مستقلة بعد القرار — من قواعد الإعدادات (grFor)، وتُعدَّل قبل اعتماد القرار (مع المسودة) أو بعده حتى إرسال النتيجة (admin_elig_result_edit) */
+/* stf_512: تسليم الضمانات — حالة كل ضمان (بانتظار · استُلم · معتمد · مرفوض) وملاحظة تظهر للعميل في الرابط؛ العقد مقفل في الرابط حتى تُعتمد كلها */
+const EG15R = {};
+const EG15R_ST = [['wait', 'بانتظار', 'clock'], ['recv', 'استُلم', 'tray'], ['ok', 'معتمد', 'check-circle'], ['bad', 'مرفوض', 'x-circle']];
+function eg15GuarRecv(x, paint) {
+  const R = (x.meta || {}).report || {}, L = Array.isArray(R.guar) ? R.guar : [];
+  if (x.status !== 'approved' || !L.length) return null;
+  const M = x.meta || {}, GS = M.guar_st || {}, ack = M.guar_ack || null, dec = M.guar_declined || null;
+  const allOk = L.every(function (g) { return (GS[g.k] || {}).st === 'ok'; });
+  const set = function (k, st) { if (EG9.busy) return; const nt = (EG15R[x.id + ':' + k] != null ? EG15R[x.id + ':' + k] : ((GS[k] || {}).note || '')); EG9.busy = 'g:' + k; paint();
+    admRpc('admin_elig_guar_set', { p_sr: x.id, p_k: k, p_st: st, p_note: nt }).then(function (r) { if (!r || r.ok === false) throw new Error(r && r.error === 'no_permission' ? 'تحتاج صلاحية إدارة العملاء.' : 'تعذّر حفظ حالة الضمان.');
+      x.meta = x.meta || {}; x.meta.guar_st = Object.assign({}, x.meta.guar_st || {}); ((r.guar && r.guar.list) || []).forEach(function (y) { if (y.at) x.meta.guar_st[y.k] = { st: y.st, note: y.note, at: y.at }; }); delete EG15R[x.id + ':' + k]; })
+      .catch(eg11Fail).then(function () { EG9.busy = ''; paint(); }); };
+  const rows = L.map(function (g) { const c = GS[g.k] || {}, st = c.st || 'wait', key = x.id + ':' + g.k;
+    const nt = e('input', { class: 't2-input', type: 'text', maxlength: '300', placeholder: 'ملاحظة تظهر للعميل (اختياري)', 'aria-label': 'ملاحظة للعميل', onInput: function (ev) { EG15R[key] = ev.target.value; } }); nt.value = EG15R[key] != null ? EG15R[key] : (c.note || '');
+    return e('div', { class: 'eg15-gv is-' + st }, [e('div', { class: 'eg15-gv-h' }, [e('b', {}, g.t || grLbl(g.k)), e('small', {}, c.at ? 'آخر تحديث ' + eg10Dt(c.at) : 'لم يُسجَّل تسليمه')]),
+      e('div', { class: 'eg15-gv-s', role: 'group', 'aria-label': 'حالة ' + (g.t || g.k) }, EG15R_ST.map(function (o) { const on = o[0] === st; return e('button', { type: 'button', class: 'is-' + o[0] + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: EG9.busy ? true : null, 'data-live-ok': '', onClick: function () { set(g.k, o[0]); } }, [frag(ui(o[2], 15)), o[1]]); })), nt]); });
+  const head = dec ? ['x', 'اعتذر العميل عن الضمانات وأُغلق الطلب' + (dec.reason ? ': ' + dec.reason : '')] : ack ? ['ok', 'أقرّ العميل بالضمانات من الرابط · ' + eg10Dt(ack.at)] : ['wait', 'لم يقرّ العميل بعد — تظهر له في الرابط بعد قبول عرض السعر'];
+  return e('section', { class: 'eg15-gvw' }, [e('h5', {}, [eg12Ic('shield-check', 16), e('span', {}, 'تسليم الضمانات واعتمادها')]), e('div', { class: 'eg15-gv-a is-' + head[0] }, head[1]),
+    e('div', { class: 'eg15-gv-l' }, rows), e('div', { class: 'eg15-gv-lk' + (allOk ? ' is-ok' : '') }, [frag(ui(allOk ? 'check-circle' : 'lock-key', 15)), e('span', {}, allOk ? 'اعتُمدت الضمانات كلها — العقد مفتوح للتوقيع في الرابط.' : 'العقد مقفل في رابط العميل حتى تُعتمد كل الضمانات.')])]);
+}
 function eg15Guar(C) {
 const x = C.x, paint = C.paint, R = (x.meta || {}).report || null, W = eg11RepW(x), resEd = egResEd(x), open = ['submitted', 'in_review'].indexOf(x.status) >= 0;
 if (x.status === 'rejected' || (R && R.rec === 'not_eligible')) return eg9Card('الضمانات', 'shield-star', [eg12Wait('الطلب غير مؤهَّل — لا ضمانات.')]);
@@ -30897,7 +30918,7 @@ const chips = e('div', { class: 'eg15-gr' }, on.map(function (k) { const sel = c
   return e('button', { type: 'button', class: 'eg15-gr-b' + (sel ? ' is-on' : ''), 'aria-pressed': sel ? 'true' : 'false', disabled: edit ? null : true, 'data-live-ok': '', onClick: function () { const L = cur.slice(), i = L.indexOf(k[0]); if (i >= 0) L.splice(i, 1); else L.push(k[0]); W.guar = L; paint(); } },
     [e('span', { class: 'eg15-gr-i', 'aria-hidden': 'true' }, sel ? eg12Ic('check', 15) : null), e('span', {}, [e('b', {}, grLbl(k[0])), e('small', {}, auto.indexOf(k[0]) >= 0 ? 'من القاعدة' : 'إضافة')])]); }));
 const qB = C.B && C.B.q, covAmt = qB && Number(qB.total) > 0 ? Number(qB.total) : Number(egNum(W.amt)) || 0, covT = qB && Number(qB.total) > 0 ? 'عرض السعر شامل الضريبة' + (qB.no ? ' · ' + qB.no : '') : 'المبلغ المؤهَّل';
-const kids = [eg13Dl([['المبلغ المؤهَّل', eg10N(egNum(W.amt))], ['النتيجة', EG_REC[W.rec] || W.rec], ['المقترح من القواعد', auto.length ? auto.map(grLbl).join('، ') : 'لا ضمانات']], 'is-3'), eg15GuarCov(x, covAmt, covT, paint), chips,
+const kids = [eg13Dl([['المبلغ المؤهَّل', eg10N(egNum(W.amt))], ['النتيجة', EG_REC[W.rec] || W.rec], ['المقترح من القواعد', auto.length ? auto.map(grLbl).join('، ') : 'لا ضمانات']], 'is-3'), eg15GuarRecv(x, paint), eg15GuarCov(x, covAmt, covT, paint), chips,
   changed ? e('div', { class: 'eg12-info' }, [frag(ui('info', 17)), e('span', {}, 'عُدّلت عن القاعدة — تظهر للعميل كما اخترتها.')]) : null, eg11Err(W.err)];
 if (edit) kids.push(eg12Foot(eg11Acts([eg11Main(EG9.busy === 'rep' ? 'جارٍ…' : 'حفظ الضمانات', { ic: 'check-circle', disabled: !!EG9.busy, on: function () { eg11RepSave(x, W, paint, C.show, false); } }),
   changed ? eg9Btn('الرجوع للقاعدة', { ic: 'arrow-counter-clockwise', on: function () { W.guar = null; paint(); } }) : null]), open ? 'تُحفظ مع مسودة القرار، وتُعتمد معه.' : 'التعديل متاح حتى إرسال النتيجة للعميل.'));
@@ -31591,10 +31612,24 @@ function eghGuarItems(paint) {
       e('div', { class: 'egh-dr-acts' }, [eg9Btn('إضافة قاعدة', { ic: 'plus', on: function () { L.push({ less: false, max: 0, k: ['bond'] }); paint(); } })]),
       eghUi(paint).acts('حفظ', function () { if (L.some(function (r) { return !r.k.length; })) { eg9Note('تنبيه', ['اختر ضمانًا واحدًا على الأقل في كل قاعدة.'], 'warn'); return; } const v = JSON.parse(JSON.stringify(GR)); v.rules = JSON.parse(JSON.stringify(L)); save(v, 'عدّل قواعد الضمانات', 'حُفظت قواعد الضمانات'); })];
   };
+  const GRP_F = [['title', 'عنوان الصفحة', 'الضمانات المطلوبة', 0], ['ask', 'المطلوب من العميل (رأس الصفحة)', 'الإقرار بالضمانات المطلوبة', 0], ['note', 'سطر توضيحي تحت المطلوب', 'ضع العلامة على كل ضمان، ثم أقرّ بها.', 0],
+    ['intro', 'المقدّمة', 'لإتمام شراء المنتج بالتقسيط نحتاج الضمانات التالية. اطّلع على كل ضمان وضع العلامة على الإقرار به.', 3], ['ack', 'إقرار كل ضمان — {t} اسم الضمان · {amt} قيمة العقد', 'أتعهد بتقديم {t} لصالح منصة تيرا ضمانًا لسداد قيمة العقد.', 2],
+    ['ack_all', 'الإقرار العام فوق زر الموافقة — {days} المدة', 'اطّلعت على الضمانات المطلوبة وأتعهد بتسليمها خلال المدة المحددة.', 2], ['btn', 'نص زر الموافقة', 'أقرّ بالضمانات', 0],
+    ['c_title', 'عنوان نافذة التأكيد', 'تأكيد الإقرار بالضمانات', 0], ['c_text', 'نص نافذة التأكيد', 'بعد الإقرار تظهر لك فاتورة المنتج، ويُفتح العقد للتوقيع بعد استلام فريق تيرا ضماناتك واعتمادها.', 2], ['c_ok', 'زر التأكيد', 'أقرّ', 0],
+    ['st_title', 'عنوان «حالة ضماناتك» بعد الإقرار', 'حالة ضماناتك', 0], ['lock_t', 'عنوان قفل العقد', 'العقد بانتظار اعتماد ضماناتك', 0], ['lock', 'رسالة قفل العقد', 'يُفتح عقد بيع المنتج للتوقيع فور استلام فريق تيرا ضماناتك واعتمادها، ونبلغك بذلك.', 2]];
+  const page = function () {
+    const U = eghUi(paint), X = eghDr('gr:pg', function () { const P = GR.pg || {}, o = { on: P.on !== false, vals: P.vals !== false, days: P.days || '3' }; GRP_F.forEach(function (f) { o[f[0]] = P[f[0]] || ''; }); return o; });
+    return [e('small', { class: 'cu-dr-hint' }, 'تظهر للعميل بعد قبول عرض السعر إن كان في قراره ضمانات: يقرّ بكل ضمان على حدة، ثم يُقفل العقد حتى تعتمد الضمانات من «الضمانات» في الطلب. الحقل الفارغ = النص الافتراضي.'),
+      U.ck(X, 'on', 'تفعيل صفحة الضمانات في الرابط'), U.ck(X, 'vals', 'إظهار قيمة العقد في الصفحة'), U.inp(X, 'days', 'مدة تسليم الضمانات (أيام)', { num: true, max: 3, ph: '3' })]
+      .concat(GRP_F.map(function (f) { return U.inp(X, f[0], f[1], { ph: f[2], rows: f[3] || null, max: f[3] ? 600 : 120 }); }))
+      .concat([U.acts('حفظ', function () { const v = JSON.parse(JSON.stringify(GR)), P = { on: !!X.on, vals: !!X.vals }; const d = Math.round(Number(String(X.days || '').replace(/[^\d]/g, '')) || 0); P.days = String(d >= 1 && d <= 60 ? d : 3);
+        GRP_F.forEach(function (f) { const t = String(X[f[0]] || '').trim(); if (t) P[f[0]] = t; }); v.pg = P; save(v, 'عدّل صفحة الضمانات في الرابط', 'حُفظت صفحة الضمانات'); })]);
+  };
   const on = GR_K.filter(function (k) { return GR.t[k[0]].on; });
   const rS = GR.rules.map(function (r) { return (r.less ? 'بمبلغ أقل' : r.max ? 'حتى ' + fmtNum(r.max) : 'أي مبلغ') + ': ' + r.k.map(grLbl).join(' + '); }).join(' · ');
   return [{ id: 'types', t: 'أنواع الضمانات', s: on.length ? on.map(function (k) { return GR.t[k[0]].t; }).join(' · ') : 'كلها موقوفة', st: on.length ? 'on' : 'warn', ic: 'lock-key', grp: 'الضمانات', open: types },
-    { id: 'rules', t: 'قواعد الضمانات', s: rS, st: 'on', ic: 'seal-check', grp: 'الضمانات', open: rules }];
+    { id: 'rules', t: 'قواعد الضمانات', s: rS, st: 'on', ic: 'seal-check', grp: 'الضمانات', open: rules },
+    { id: 'page', t: 'صفحة الضمانات في الرابط', s: (GR.pg && GR.pg.on === false) ? 'موقوفة — لا تظهر للعميل' : 'مفعّلة · المدة ' + fmtNum(Number((GR.pg && GR.pg.days) || 3)) + ' أيام · العقد مقفل حتى اعتمادها', st: GR.pg && GR.pg.on === false ? 'warn' : 'on', ic: 'shield-check', grp: 'الضمانات', open: page }];
 }
 function eghUi(paint) {
   const U = {};
