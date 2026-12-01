@@ -12245,3 +12245,23 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-sr.is-tt{background:var(--t2-navy)}.eg13-sr.is-tt span,.eg13-sr.is-tt b{color:#fff;font-weight:800}
 .eg12-plan-r{border:1px solid var(--t2-line);border-radius:12px;overflow:hidden;margin-bottom:10px}
 @media (max-width:900px){.eg13-it2-c{grid-template-columns:1fr}}
+/* v1454: صفوف بطاقة النسبة — مسافة آمنة بين النص والقيمة، وكل أيقونة بلونها · المتأخر برقم الدفعة والعقد · أيقونة التقويم بلون المنصة */
+.tqn-rw{column-gap:10px}
+.tqn-rw-t{display:flex;flex-direction:column;gap:1px}
+.tqn-rw-t small{font-size:11px;font-weight:500;color:#667085;line-height:1.4}
+.tqn-c3-g .tqn-rw{align-items:flex-start;padding:10px 12px}
+.tqn-c3-g .tqn-rw b{padding-inline-start:8px;align-self:center}
+.tqn-c3-g .tqn-rw.is-lim{background:#FFFAEB;border-color:#FEDF89}.tqn-rw.is-lim .tqn-rw-i{background:#F79009;color:#fff}.tqn-rw.is-lim b{color:#B54708}
+.tqn-c3-g .tqn-rw.is-tobl .tqn-rw-i{background:#B54708;color:#fff}
+.tqn-c3-g .tqn-rw.is-cap{background:#F0FAF8;border-color:#B7E2DA}.tqn-rw.is-cap .tqn-rw-i{background:#0E7C70;color:#fff}
+.tqn-c3-g .tqn-rw.is-inst{background:#EEF4FB;border-color:#C7D7EA}.tqn-rw.is-inst .tqn-rw-i{background:#1F4E79;color:#fff}
+.tqn-rw.is-left .tqn-rw-i{background:#7A5AF8;color:#fff}.tqn-c3-g .tqn-rw.is-left{background:#F4F3FF;border-color:#D9D6FE}.tqn-rw.is-left b{color:#5925DC}
+.tqn-c3-g .tqn-rw.is-ok{background:#ECFDF3;border-color:#ABEFC6}
+.tqn-c3-g .tqn-rw.is-bad{background:#FEF3F2;border-color:#FECDCA}
+.tqn-rw-late{align-items:flex-start;padding:8px 10px;border-radius:10px}
+.tqn-rw-late.is-bad{background:#FEF3F2}
+.tqn-rw-late b{align-self:center;white-space:nowrap}
+.tqn-rw-go{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;color:#1F4E79;font:700 11px inherit;text-decoration:underline;cursor:pointer}
+.t2.t2 .t2-input.t2-dp .t2-dp-i{color:#0E7C70}
+.tqn-c3-g{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+@media (max-width:900px){.tqn-c3-g{grid-template-columns:1fr !important}}
