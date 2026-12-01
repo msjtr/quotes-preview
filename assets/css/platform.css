@@ -12265,3 +12265,20 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .t2.t2 .t2-input.t2-dp .t2-dp-i{color:#0E7C70}
 .tqn-c3-g{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
 @media (max-width:900px){.tqn-c3-g{grid-template-columns:1fr !important}}
+/* v1457: المبلغ ريال + هللة · «ما يظهر للعميل» بقالب الرابط */
+.eg15-mn{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px}
+.eg15-mn-c{display:flex;align-items:center;gap:6px;min-width:0;padding:0 8px;border:1px solid var(--t2-line,#D0D5DD);border-radius:10px;background:#fff;min-height:44px}
+.eg15-mn-c:focus-within{border-color:#0E7C70;box-shadow:0 0 0 3px rgba(14,124,112,.15)}
+.eg15-mn-c .eg11-in{flex:1;min-width:0;border:0 !important;box-shadow:none !important;padding:0 !important;min-height:40px;background:none;font:700 15px var(--t2-ff-display);text-align:end}
+.eg15-mn-c em{font-style:normal;font-size:11.5px;font-weight:700;color:#667085}
+.eg15-mn-i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px}
+.eg15-mn-c.is-r .eg15-mn-i{background:#E6F4F1;color:#0E7C70}
+.eg15-mn-c.is-h .eg15-mn-i{background:#FFFAEB;color:#B54708}
+.eg13-ss h6{margin:0;padding:8px 14px 4px;font-size:12px;font-weight:800;color:#0E7C70;background:#fff}
+.eg13-ct{margin:0 10px 6px;border:1px solid #EEF1F5;border-radius:10px;overflow:hidden}
+.eg13-ct-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid #F2F4F7;font-size:12.5px}
+.eg13-ct-r:last-child{border-bottom:0}
+.eg13-ct-r span{min-width:0;color:var(--t2-ink-2)}
+.eg13-ct-r b{font:700 12.5px var(--t2-ff-display);color:var(--t2-navy);min-width:64px;text-align:end}
+.eg13-ct-r.is-h{background:#F8FAFC}.eg13-ct-r.is-h span,.eg13-ct-r.is-h b{font:700 11px inherit;color:#667085}
+.eg12-g4:has(.eg15-mn){grid-template-columns:repeat(2,minmax(0,1fr)) !important}
