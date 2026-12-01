@@ -11836,3 +11836,51 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .dc3.dc3.dc3 .d3-card.is-tlt .d3-dt tbody tr.is-tot td{background:#EEF2FA!important;color:#0b2552!important;font-weight:800!important;border-top:2px solid #C99A2E!important}
 /* v1429: صفحة المستند تقصّ ما يخرج عنها (عبارة «معاينة — قبل الإرسال» المائلة كانت تمدّ عرض الصفحة إلى 1049px فتُصغَّر الطباعة وتخرج المقاسات عن A4) */
 .axp-page.dc3{overflow:hidden}
+/* ── v1430: مراجعة الشاشات الداخلية للطلب ── */
+/* القرار: التوصية مرة واحدة وزرها داخلها */
+.eg13-recb{display:flex !important;flex-direction:column;gap:4px}
+.eg13-recb-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;padding-top:10px;border-top:1px dashed rgba(14,124,112,.3)}
+.eg13-recb-a small{font-size:12.5px;color:var(--t2-navy);font-weight:700;margin-inline-end:auto}
+.eg12-pick{grid-template-columns:repeat(auto-fit,minmax(190px,1fr)) !important}
+/* المراسلات: صندوق كتابة واحد — النص ثم شريط أدوات (رد جاهز · طلب مرفق · إرسال) */
+.eg15-comp{gap:0 !important;padding:0 !important;background:#fff !important;overflow:hidden;border:1.5px solid var(--t2-line) !important;transition:border-color .15s}
+.eg15-comp:focus-within{border-color:var(--t2-brand,#0E7C70) !important;box-shadow:0 0 0 3px rgba(14,124,112,.1)}
+.eg15-comp .srm-f-txt{margin:0;padding:0}
+.eg15-comp .srm-f-txt>.t2-field-k{display:none}
+.eg15-comp .srm-f-txt textarea{display:block;width:100%;min-height:92px;margin:0;padding:14px 16px;border:0 !important;border-radius:0;box-shadow:none !important;background:transparent;resize:vertical;font-size:14px;line-height:1.75}
+.eg15-comp .srm-ask{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px 14px;border-top:1px dashed #E9C46A;background:#FFFBEB}
+.eg15-comp .srm-ask .t2-field{margin:0}
+.eg15-comp .srm-bar{display:flex !important;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:10px 12px;border-top:1px solid var(--t2-line);background:#F8FAFC;justify-content:flex-start !important}
+.eg15-comp .srm-bar>:last-child{margin-inline-start:auto}
+.eg15-comp .srm-bar .eg9-pick-w.is-bar{display:flex;flex-direction:row;align-items:center;gap:6px;padding:0;border:0;background:none}
+.eg15-comp .srm-bar .eg9-pick-w.is-bar .gx-pick{min-height:34px;padding:6px 12px;border-radius:10px;font-size:13px}
+.eg15-comp .srm-bar .eg9-vars{font-size:12px;color:#B45309}
+.eg15-comp .srm-bar button.is-on{border-color:#E9C46A;background:#FFF8E1;color:#8A5A00}
+.eg15-comp .srm-bar-h{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#8A5A00;font-weight:700}
+.eg15-comp.is-note{border-color:#E9C46A !important}
+.eg15-comp.is-note .srm-bar{background:#FFFBEB}
+.eg15-comp>.cu-err{display:block;padding:8px 14px 0}
+@media (max-width:700px){.eg15-comp .srm-ask{grid-template-columns:1fr}}
+/* الإدارة والتنفيذ: الإجراءات صفوف بحالة وزر «تعبئة» */
+.eg13-tl2{display:flex;flex-direction:column;gap:8px}
+.eg13-tr{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--t2-line);border-radius:12px;background:#fff}
+.eg13-tr.is-on{border-color:var(--t2-brand,#0E7C70);box-shadow:0 0 0 3px rgba(14,124,112,.1)}
+.eg13-tr.is-ok{background:var(--t2-ok-wash,#EAF7F4)}
+.eg13-tr-i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#FFF8E1;color:#B45309}
+.eg13-tr.is-ok .eg13-tr-i{background:#0E7C70;color:#fff}
+.eg13-tr-t{display:flex;flex-direction:column;gap:2px;min-width:0;margin-inline-end:auto}
+.eg13-tr-t b{font:800 14px var(--t2-ff-display);color:var(--t2-navy)}
+.eg13-tr-t small{font-size:12px;color:var(--t2-muted)}
+.eg13-tr .eg13-tagx{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--t2-line);border-radius:10px;background:#fff;color:#B42318;cursor:pointer}
+.eg13-tr .eg13-tagx:hover{border-color:#B42318;background:#FEF3F2}
+.eg13-tl2>.eg13-tform{margin:-2px 0 4px;padding:14px;border:1px solid var(--t2-brand,#0E7C70);border-top:0;border-radius:0 0 12px 12px;background:#F8FAFC}
+.eg13-tl2>.eg13-tagadd{align-self:flex-start}
+/* السجل: أيقونة لكل نوع حدث */
+.eg13-log-d li{grid-template-columns:56px 30px minmax(0,1fr) !important}
+.eg13-log-d li>i{display:grid !important;place-items:center;width:30px !important;height:30px !important;margin:0 !important;border-radius:50% !important;background:#EEF2F8 !important;color:#1E3A6E;box-shadow:0 0 0 3px #fff !important}
+.eg13-log-d li.is-cli>i{background:#E3F3EF !important;color:#0E7C70}
+.eg13-log-d li.is-ok>i{background:#0E7C70 !important;color:#fff}
+.eg13-log-d li.is-bad>i{background:#FEE4E2 !important;color:#B42318}
+.eg13-log-d li:not(:last-child):after{top:38px !important;inset-inline-start:calc(56px + 10px + 14px) !important;width:2px !important}
+.eg13-log-d li>div{padding-top:4px}
+@media (max-width:600px){.eg13-log-d li{grid-template-columns:44px 28px minmax(0,1fr) !important}.eg13-log-d li:not(:last-child):after{inset-inline-start:calc(44px + 8px + 13px) !important}}

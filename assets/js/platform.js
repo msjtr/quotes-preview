@@ -21332,19 +21332,23 @@ function reqMsgBox(kind, x, RF, who) {
   })) : e('small', { class: 'cu-dr-hint' }, c.busy ? 'جارٍ التحميل…' : (staff ? 'لا رسائل بعد — راسل ' + K.who + ' أو اطلب منه مرفقًا إضافيًا.' : 'لا رسائل بعد — راسل فريق تيرا عن طلبك من هنا.'));
   const ta = e('textarea', { class: 't2-input', rows: '2', maxlength: '1000', placeholder: staff ? 'رسالة إلى ' + K.who + ' — تظهر في حسابه' : 'رسالتك لفريق تيرا', onInput: function (ev) { c.txt = ev.target.value; } });
   ta.value = c.txt || '';
-  const form = [DS.editField(staff ? 'رسالة إلى ' + K.who : 'رسالتك', ta)];
+  const tf = DS.editField(staff ? 'رسالة إلى ' + K.who : 'رسالتك', ta); tf.classList.add('srm-f-txt');
+  const form = [tf];
+  if (staff && !TQN) form.push(DS.editField('نوع الرسالة', DS.select({ value: c.ask ? 'yes' : 'no', options: [['no', 'رسالة فقط'], ['yes', 'رسالة مع طلب مرفق إضافي']], onChange: function (v) { c.ask = v === 'yes'; rep(); } })));
   if (staff) {
-    form.push(DS.editField('نوع الرسالة', DS.select({ value: c.ask ? 'yes' : 'no', options: [['no', 'رسالة فقط'], ['yes', 'رسالة مع طلب مرفق إضافي']], onChange: function (v) { c.ask = v === 'yes'; rep(); } })));
     if (c.ask) {
       const li = e('input', { class: 't2-input', type: 'text', maxlength: '80', placeholder: 'اسم المرفق — مثال: تعريف بالراتب', onInput: function (ev) { c.lbl = ev.target.value; } });
       li.value = c.lbl || '';
-      form.push(DS.editField('المرفق المطلوب', li),
+      const af = [DS.editField('المرفق المطلوب', li),
         DS.editField('نوع الملف', DS.select({ value: c.t, options: SRM_T, onChange: function (v) { c.t = v; rep(); } })),
-        DS.editField('الحجم الأقصى', DS.select({ value: c.mb, options: SRM_MB, onChange: function (v) { c.mb = v; rep(); } })));
+        DS.editField('الحجم الأقصى', DS.select({ value: c.mb, options: SRM_MB, onChange: function (v) { c.mb = v; rep(); } }))];
+      if (TQN) form.push(e('div', { class: 'srm-ask' }, af)); else form.push.apply(form, af);
     }
   }
   if (c.err) form.push(e('span', { class: 'cu-err', role: 'alert' }, c.err));
-  form.push(e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(c.busy ? 'جارٍ الإرسال…' : 'إرسال', { size: 'sm', tone: 'primary', ui: 'paper-plane-tilt', disabled: c.busy, onClick: send }))]));
+  const askT = staff && TQN ? liveOk(DS.button(c.ask ? 'بدون طلب مرفق' : 'طلب مرفق من العميل', { size: 'sm', ui: c.ask ? 'x' : 'paperclip', onClick: function () { c.ask = !c.ask; rep(); } })) : null; /* v1430: زر بدل قائمة «نوع الرسالة» */
+  if (askT && c.ask) askT.classList.add('is-on');
+  form.push(e('div', { class: 't2-pb-actions srm-bar' }, [askT, liveOk(DS.button(c.busy ? 'جارٍ الإرسال…' : 'إرسال', { size: 'sm', tone: 'primary', ui: 'paper-plane-tilt', disabled: c.busy, onClick: send }))]));
   const closed = kind === 'sr' ? (!staff && x.status === 'cancelled') : (x.status === 'approved' || x.status === 'rejected');
   return e('section', { class: 'sr-msg', style: 'display:grid;gap:10px' }, [e('b', {}, K.title + (c.rows.length ? ' (' + fmtNum(c.rows.length) + ')' : '')), list]
     .concat(closed ? [e('small', { class: 'cu-dr-hint' }, kind === 'sr' ? 'الطلب ملغى — لا يمكن الرد.' : 'صدر القرار في طلب التوثيق — المراسلة للاطلاع.')] : form));
@@ -30017,14 +30021,15 @@ let sub = V.sub[t]; if (subs && !subs.some(function (s) { return s[0] === sub; }
 const T = EG12_T.filter(function (z) { return z[0] === t; })[0];
 let hsub = '', pill = null;
 const q = B && B.q;
-if (t === 'req') { hsub = (x.origin === 'staff' ? 'منشأ من تيرا' : 'مباشر') + ' · ' + eg10Dt(x.created_at); pill = x.status === 'submitted' ? ['جديد', 'warn'] : ['استُلم', 'ok']; }
-else if (t === 'dec') { const R = (x.meta || {}).report; hsub = x.decided_at ? 'صدر ' + eg10Dt(x.decided_at) : 'لم يصدر بعد'; pill = R && EG10_REC[R.rec] && (x.status === 'approved' || x.status === 'rejected') ? [EG10_REC[R.rec], x.status === 'rejected' ? 'danger' : 'ok'] : x.status === 'rejected' ? ['غير مؤهَّل', 'danger'] : ['لم يصدر', 'off']; }
+if (t === 'req') { hsub = 'بيانات العميل ومستنداته كما قدّمها'; pill = x.status === 'submitted' ? ['جديد', 'warn'] : ['استُلم', 'ok']; }
+else if (t === 'dec') { const R = (x.meta || {}).report; hsub = x.decided_at ? 'صدر ' + eg10Dt(x.decided_at) : 'التقرير الائتماني ثم نتيجة الأهلية'; pill = R && EG10_REC[R.rec] && (x.status === 'approved' || x.status === 'rejected') ? [EG10_REC[R.rec], x.status === 'rejected' ? 'danger' : 'ok'] : x.status === 'rejected' ? ['غير مؤهَّل', 'danger'] : ['لم يصدر', 'off']; }
 else if (t === 'qt') { const S = EG11.qs[x.id], lv = S && eg11Live(S.rows), G = lv ? eqGet(lv.id, paint) : null, Q = G && G.j ? G.j.q : null; hsub = Q ? [Q.quotation_number || '', Q.prepared_by_name ? 'أعدّه ' + Q.prepared_by_name : ''].filter(Boolean).join(' · ') : x.status === 'approved' ? 'لم يُعدّ بعد' : 'يُعدّ بعد قرار «مؤهَّل»'; if (Q) { let s2 = null; try { s2 = eqStLabel(Q); } catch (err) { void err; } pill = s2 || [Q.status, 'info']; } }
 else if (t === 'snd') { const L = B && B.link; hsub = 'كما يصل العميل — ثم رابط واحد برمز تحقق واحد' + (L && L.exp ? ' · صالح حتى ' + iso(new Date(L.exp)) : ''); pill = B && B.dec ? ['اعتذر', 'danger'] : L ? ['أُرسل', 'ok'] : ['لم يُرسل', 'off']; }
 else if (t === 'adm') { hsub = x.executed_at ? 'نُفّذ ' + eg10Dt(x.executed_at) : 'بعد توقيع العميل'; pill = k >= 7 ? ['مكتمل', 'ok'] : k === 6 ? ['النقاط بانتظار الاعتماد', 'warn'] : k === 5 ? ['الخطوة الحالية', 'warn'] : ['لم يحن بعد', 'off']; }
 else if (t === 'grt') { const g = egGuarTxt(x); hsub = 'ما يقدّمه العميل ضمانًا للعقد — من قواعد الإعدادات، وتُعدَّل هنا قبل إرسال النتيجة'; pill = x.status === 'rejected' ? ['لا ضمانات', 'off'] : g ? ['محدّدة', 'ok'] : egGuarAuto(x).length ? ['من القاعدة', 'ok'] : ['لم تُحدَّد', 'off']; }
 else if (t === 'msg') hsub = 'المحادثة مع العميل والملاحظات الداخلية';
 else hsub = 'كل أحداث الطلب ونسخ عرض السعر';
+if (TQN) pill = null; /* v1430: حالة الخطوة في شريط المراحل أعلاه — لا تكرار في رأس القسم */
 const nav = subs ? e('div', { class: 'eg12-sub', role: 'tablist', 'aria-label': 'أعمال ' + T[1] }, subs.map(function (s) {
 const on = s[0] === sub;
 return e('button', { type: 'button', role: 'tab', class: on ? 'is-on' : '', 'aria-selected': on ? 'true' : 'false', 'data-live-ok': '', onClick: function () { V.sub[t] = s[0]; paint(); } }, [eg12Ic(s[2], 16), e('span', {}, s[1])]);
@@ -30038,7 +30043,7 @@ nav, e('div', { class: 'eg12-bd', role: subs ? 'tabpanel' : null }, (Array.isArr
 function eg12Body(t, s, C) {
 const x = C.x, B = C.B, k = C.k, paint = C.paint, show = C.show, RF = C.RF, NX = C.NX;
 if (t === 'req') return eg13Req(C);
-if (t === 'dec') { const dc = eg11Decision(x, B, paint, show, k === 1); try { const h = dc && dc.querySelector && dc.querySelector(':scope > .eg9-card-h'); if (h) h.remove(); if (dc && dc.classList) dc.classList.add('eg13-decc'); } catch (err) { void err; } return [eg13Credit(x, paint), dc]; } /* v1428: بلا عنوان «قرار الأهلية» مكرر تحت «القرار» */
+if (t === 'dec') { const dc = eg11Decision(x, B, paint, show, k === 1); try { const h = dc && dc.querySelector && dc.querySelector(':scope > .eg9-card-h'); if (h) h.remove(); if (dc && dc.classList) dc.classList.add('eg13-decc'); } catch (err) { void err; } const cr = eg13Credit(x, paint); try { const bar = dc && dc.querySelector && dc.querySelector('.eg14.is-bar'), ban = cr && cr.querySelector && cr.querySelector('.tqn-sc-d'); if (bar && ban) { const bt = bar.querySelector('.eg9-btn'), am = bar.querySelector('.eg14-amt'); ban.classList.add('eg13-recb'); if (bt) ban.appendChild(e('div', { class: 'eg13-recb-a' }, [am ? e('small', {}, ['تُطبَّق في النتيجة: ', am.textContent.replace(/\s+/g, ' ').trim()]) : null, bt])); bar.remove(); } } catch (err) { void err; } /* v1430: التوصية مرة واحدة — زر تطبيقها داخل شريط التوصية في التقرير */ return [cr, dc]; } /* v1428: بلا عنوان «قرار الأهلية» مكرر تحت «القرار» */
 if (t === 'qt') return [eg11Quote(x, B, paint, show, k === 2)];
 if (t === 'snd') return eg13Snd(C);
 if (t === 'adm') return eg12Adm(C);
@@ -30240,11 +30245,14 @@ return e('div', { class: 'eg13-pay' }, [flds, pv ? e('aside', { class: 'srd eg13
 function eg13Tasks(x, cid, oth, items, can, V, rpc, RF2, paint, kName, sg) {
 const left = CTADM_K.filter(function (z) { return z[0] !== 'payout' || !items.some(function (i) { return i.kind === 'payout'; }); }).filter(function (z) { return !items.some(function (i) { return i.kind === z[0]; }); });
 const selK = V.admItem && oth.some(function (i) { return i.kind === V.admItem && !i.ok; }) ? V.admItem : '';
-const tags = e('div', { class: 'eg13-tags' }, oth.map(function (i) {
+/* v1430: كل إجراء صف واضح — اسمه وحالته وزر «تعبئة» صريح (بدل وسم يُضغط) */
+const tags = e('div', { class: 'eg13-tl2' }, oth.map(function (i) {
 const on = i.kind === selK;
-return e('span', { class: 'eg13-tag' + (i.ok ? ' is-ok' : '') + (on ? ' is-on' : '') }, [
-e('button', { type: 'button', class: 'eg13-tagb', disabled: i.ok || !sg ? true : null, title: i.ok ? 'منجز' : sg ? 'تعبئته هنا' : 'بعد توقيع العميل', 'data-live-ok': '', onClick: function () { V.admItem = on ? '' : i.kind; paint(); } }, [i.ok ? eg12Ic('check', 14) : null, kName(i.kind, i)]),
-!i.ok && can.m ? e('button', { type: 'button', class: 'eg13-tagx', 'aria-label': 'إزالة من المطلوب', title: 'إزالة من المطلوب', 'data-live-ok': '', onClick: function () { if (!tqConfirm('إزالة «' + kName(i.kind, i) + '» من الإجراءات المطلوبة؟')) return; rpc('admin_contract_admin_set', { p_kind: i.kind, p_required: false }, 'أُزيل الإجراء', ['«' + kName(i.kind, i) + '» لم يعد مطلوبًا لهذا العقد.']); } }, '×') : null]);
+return e('div', { class: 'eg13-tr' + (i.ok ? ' is-ok' : '') + (on ? ' is-on' : '') }, [
+e('span', { class: 'eg13-tr-i', 'aria-hidden': 'true' }, eg12Ic(i.ok ? 'check-circle' : 'hourglass-medium', 18)),
+e('div', { class: 'eg13-tr-t' }, [e('b', {}, kName(i.kind, i)), e('small', {}, i.ok ? 'منجز' : sg ? 'بانتظار التعبئة' : 'بعد توقيع العميل')]),
+!i.ok && sg ? eg9Btn(on ? 'إغلاق' : 'تعبئة', { ic: on ? 'x' : 'pencil-simple', cls: on ? '' : 'is-pri', on: function () { V.admItem = on ? '' : i.kind; paint(); } }) : null,
+!i.ok && can.m ? e('button', { type: 'button', class: 'eg13-tagx', 'aria-label': 'إزالة من المطلوب', title: 'إزالة من المطلوب', 'data-live-ok': '', onClick: function () { if (!tqConfirm('إزالة «' + kName(i.kind, i) + '» من الإجراءات المطلوبة؟')) return; rpc('admin_contract_admin_set', { p_kind: i.kind, p_required: false }, 'أُزيل الإجراء', ['«' + kName(i.kind, i) + '» لم يعد مطلوبًا لهذا العقد.']); } }, eg12Ic('trash', 16)) : null]);
 }).concat(can.m && left.length ? [e('div', { class: 'eg13-tagadd' }, eg11Sel('', [['', '+ إضافة إجراء']].concat(left.map(function (z) { return [z[0], z[1]]; })), function (v) { if (!v) return; rpc('admin_contract_admin_set', { p_kind: v, p_required: true }, 'أُضيف الإجراء', ['«' + kName(v) + '» صار مطلوبًا لهذا العقد.']); }, { label: 'إضافة إجراء مطلوب' }))] : []));
 /* v1424: المقترح من «الضمانات» وطريقة الاستلام — بضغطة واحدة بدل الاختيار واحدًا واحدًا */
 const sug = (function () { const R = ((x.meta || {}).report) || {}; let g = Array.isArray(R.guar) && R.guar.length ? R.guar.map(function (z) { return z && z.k ? z.k : z; }) : []; if (!g.length) { try { g = egGuarAuto(x); } catch (err) { g = []; } } g = g.map(function (z) { return typeof z === 'object' && z ? z.k : z; }); let rv = ''; try { rv = egRecvInfo(x).now || ''; } catch (err) { void err; } if (/توكيل|تحويل|نقد|حساب/.test(rv)) g.push('payout'); return g.filter(function (k, i, A) { return A.indexOf(k) === i && left.some(function (z) { return z[0] === k; }); }); })();
@@ -30262,7 +30270,8 @@ const pk = selK === 'cheque' ? 'ck' : 'dd', W2 = cfSt(kk + ':w', {}), A = CTADM.
 const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(axPlanNew(), { cid: x.user_id, ct: A.contract_no || '' })); if (!D.ct && A.contract_no) D.ct = A.contract_no;
 form = e('div', { class: 'eg13-pf' }, [axPlanFields(pk, D, paint, true), cfErr(W2), eg12Foot(eg11Acts([eg11Main(W2.busy ? 'جارٍ التسجيل…' : (pk === 'ck' ? 'تسجيل الشيكات' : 'تسجيل الأمر المستديم'), { ic: 'check-circle', disabled: !!W2.busy, on: function () { D.cid = x.user_id; cfPlanSave(pk, D, W2, RF2, null, pk === 'ck' ? 'سُجّلت الشيكات في «الشيكات».' : 'سُجّل الأمر المستديم في «الأوامر المستديمة».', function () { delete CF_ST[kk]; V.admItem = ''; }); } })]))]);
 } else form = e('div', { class: 'eg13-pf' }, [e('p', { class: 'eg13-p' }, 'يُعبَّأ هذا الإجراء في ملف العميل مرتبطًا بالعقد، ثم يظهر هنا «منجز» تلقائيًا.'), eg11Acts([eg9Btn('تعبئته في ملف العميل', { ic: 'user-circle', on: function () { ctAdmGo({ user_id: x.user_id, contract_no: (CTADM.rows[cid] || {}).contract_no || '', name: (CTADM.rows[cid] || {}).name || '' }); } })])]);
-kids.push(e('div', { class: 'eg13-tform' }, [e('h5', {}, kName(selK)), form]));
+const tfm = e('div', { class: 'eg13-tform' }, [form]), rw = tags.querySelector('.eg13-tr.is-on'); /* v1430: النموذج تحت صفّه مباشرة */
+if (rw && rw.parentNode) rw.parentNode.insertBefore(tfm, rw.nextSibling); else kids.push(tfm);
 }
 return e('div', { class: 'eg13-stb' }, kids);
 }
@@ -30912,6 +30921,8 @@ kids.push(e('div', { class: 'eg9-acts' }, [eg9Btn('مراسلة العميل', {
 return eg9Card(B && B.dec ? 'أُغلق الطلب — اعتذر العميل' : 'أُغلق الطلب', 'x-circle', kids, { cls: 'is-warn', tag: e('small', { class: 'eg9-card-n' }, 'لا إجراء مطلوب') });
 }
 /* سجل واحد مقروء: سجل الطلب نفسه بعد التنظيف (بلا إدخالات خام ولا مكرّرة) + فتح الرابط */
+/* v1430: أيقونة لكل نوع حدث في السجل */
+function eg13LogK(t) { t = String(t || ''); const M = [[/^رُفض|رفض|اعتذر|غير مؤهَّل|ألغ/, 'x-circle', 'bad'], [/^قُبل|قبله|مقبول|اعتمد|اعتُمد/, 'seal-check', 'ok'], [/^استلم|استلام/, 'tray', 'ok'], [/^قدّم|أرسله/, 'check-circle', 'ok'], [/أرفق|رفع/, 'upload-simple', 'n'], [/^فتح/, 'eye', 'n'], [/^أنشأه|^أُنشئ/, 'plus', 'n'], [/نتيجة|القرار/, 'gavel', 'n'], [/عرض السعر|العرض/, 'file-text', 'n'], [/وقّع|توقيع|العقد/, 'note-pencil', 'n'], [/رسالة|راسل|استكمال/, 'chat-circle-dots', 'n'], [/أُبلغ|إشعار/, 'bell', 'n'], [/أُسند|إسناد|حُوّل|سُحب/, 'users', 'n'], [/نُفّذ|تنفيذ|النقاط/, 'list-checks', 'ok']]; for (let i = 0; i < M.length; i++) if (M[i][0].test(t)) return [M[i][1], M[i][2]]; return ['clock', 'n']; }
 function eg13LogList(U) {
 const dayF = function (d) { try { return new Date(d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (err) { return String(d).slice(0, 10); } };
 const hm = function (d) { const t = new Date(d); return isNaN(t) ? '' : String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'); };
@@ -30924,12 +30935,13 @@ const days = []; G.forEach(function (g) { const d = dk(g.at), last = days[days.l
 const tone = function (w) { return w === 'العميل' ? 'cli' : 'team'; };
 return e('section', { class: 'eg13-log' }, [e('div', { class: 'eg13-log-k' }, [e('span', { class: 'is-cli' }, 'العميل'), e('span', { class: 'is-team' }, 'فريق تيرا'), e('small', {}, (function (n) { return n === 1 ? 'حدث واحد' : n === 2 ? 'حدثان' : n <= 10 ? fmtNum(n) + ' أحداث' : fmtNum(n) + ' حدثًا'; })(R.length))]),
   e('div', { class: 'eg13-log-b' }, days.map(function (D) { return e('div', { class: 'eg13-log-d' }, [e('h5', {}, dayF(D.at)), e('ol', {}, D.L.map(function (g) {
-    return e('li', { class: 'is-' + tone(g.who) }, [e('time', { dir: 'ltr' }, hm(g.at)), e('i', { 'aria-hidden': 'true' }), e('div', {}, [e('b', {}, [lvBidi(g.t), g.n > 1 ? e('span', { class: 'eg13-log-n' }, '×' + fmtNum(g.n)) : null]), e('small', {}, g.who + (g.n > 1 ? ' · أول مرة ' + hm(g.from) : ''))])]); }))]); }))]);
+    return e('li', { class: 'is-' + tone(g.who) + ' is-' + eg13LogK(g.t)[1] }, [e('time', { dir: 'ltr' }, hm(g.at)), e('i', { 'aria-hidden': 'true' }, eg12Ic(eg13LogK(g.t)[0], 15)), e('div', {}, [e('b', {}, [lvBidi(g.t), g.n > 1 ? e('span', { class: 'eg13-log-n' }, '×' + fmtNum(g.n)) : null]), e('small', {}, g.who + (g.n > 1 ? ' · أول مرة ' + hm(g.from) : ''))])]); }))]); }))]);
 }
 function eg10Log(x, B, paint, full, show) {
 const fix = function (t) { t = String(t || ''); if (B && B.rec === 'eligible_less' && /^صدرت نتيجة الأهلية: مؤهَّل$/.test(t.trim())) return 'صدرت نتيجة الأهلية: مؤهَّل بمبلغ أقل · ' + eg10N(B.elig) + ' من ' + eg10N(B.req); return t; };
 const ev = [];
 (x.log || []).forEach(function (l) { const t = fix(l && l.t); if (!t || /one_link|^\{|\bnull\b/.test(t)) return; const tm = /^(استلم|صدرت|أُرسلت|اعتمد الفريق|أعدّ|أصدر|أنشأه|أُنشئ|سُحب|أعاد الفريق|أُبلغ)/.test(t); ev.push([l.at, t, tm ? (l.by_name && l.by !== x.user_id ? l.by_name : 'فريق تيرا') : l.by && l.by === x.user_id ? 'العميل' : (l.by_name || (l.by === x.user_id ? 'العميل' : 'فريق تيرا'))]); });
+if (full) { try { const t0 = new Date(x.created_at).getTime() - 864e5; eg11DocsOf(x, paint).docs.forEach(function (d) { const lb = d.label || 'مستند'; if (d.uploaded_at && new Date(d.uploaded_at).getTime() >= t0) ev.push([d.uploaded_at, 'أرفق العميل «' + lb + '»', 'العميل']); if (d.reviewed_at && (d.status === 'accepted' || d.status === 'rejected') && new Date(d.reviewed_at).getTime() >= t0) ev.push([d.reviewed_at, (d.status === 'accepted' ? 'قُبل مستند «' : 'رُفض مستند «') + lb + '»' + (d.status === 'rejected' && d.reject_reason ? ' — ' + d.reject_reason : ''), 'فريق تيرا']); }); } catch (err) { void err; } } /* v1430: قبول المستندات ورفضها ورفعها في السجل */
 if (B && B.link && B.link.open) ev.push([B.link.open, 'فتح العميل الرابط وتحقق' + (B.link.fac ? ' (' + (/wa|whats/i.test(B.link.fac) ? 'رمز واتساب' : /mail/i.test(B.link.fac) ? 'رمز البريد' : B.link.fac) + ')' : ''), 'العميل']);
 ev.sort(function (a, b) { return new Date(b[0]) - new Date(a[0]); });
 const seen = {}, U = ev.filter(function (r) { const key = r[1].slice(0, 40) + '|' + String(r[0]).slice(0, 16); if (seen[key]) return false; seen[key] = 1; return true; });
@@ -31011,7 +31023,7 @@ const L = act.filter(function (r) { return r.cat === g[0]; }); return L.length ?
 const box = srMsgBox(x, RF, 'staff');
 const pickW = e('div', { class: 'eg9-pick-w' }, [e('label', {}, 'رد جاهز'), pick, warn]);
 /* v1418: المحادثة أولًا ثم صندوق الكتابة (الرد الجاهز داخله) — بلا عنوان مكرر */
-let chat = false; try { const t0 = box.querySelector(':scope > b'); if (t0) t0.remove(); const thr = box.querySelector(':scope > ol.srm-list') || box.querySelector(':scope > small'); const comp = e('div', { class: 'eg15-comp' }); [].slice.call(box.children).forEach(function (k) { if (k !== thr) comp.appendChild(k); }); if (comp.querySelector('textarea')) comp.insertBefore(pickW, comp.firstChild); if (thr) thr.classList.add('eg15-thr'); box.classList.add('eg15-chat'); if (comp.children.length) box.appendChild(comp); chat = true; } catch (err) { void err; }
+let chat = false; try { const t0 = box.querySelector(':scope > b'); if (t0) t0.remove(); const thr = box.querySelector(':scope > ol.srm-list') || box.querySelector(':scope > small'); const comp = e('div', { class: 'eg15-comp' }); [].slice.call(box.children).forEach(function (k) { if (k !== thr) comp.appendChild(k); }); if (comp.querySelector('textarea')) { const bar = comp.querySelector('.srm-bar'); if (bar) { const lb = pickW.querySelector('label'); if (lb) lb.remove(); pickW.classList.add('is-bar'); bar.insertBefore(pickW, bar.firstChild); } else comp.insertBefore(pickW, comp.firstChild); } if (thr) thr.classList.add('eg15-thr'); box.classList.add('eg15-chat'); if (comp.children.length) box.appendChild(comp); chat = true; } catch (err) { void err; }
 const wrap = e('div', { class: 'eg9-msg' }, [chat ? null : pickW, EG9.rpErr ? DS.note('warn', 'الردود الجاهزة', EG9.rpErr) : null, box]);
 setTimeout(function () { const ta = wrap.querySelector('textarea'); if (ta) { upd(ta.value); ta.addEventListener('input', function () { upd(ta.value); }); } }, 0);
 main = wrap;
@@ -31036,8 +31048,8 @@ return e('div', { class: 'eg9-notes' }, [
 N.rows && N.rows.length ? e('ol', { class: 'eg9-nl' }, N.rows.map(function (r) { return e('li', {}, [e('small', {}, [frag(ui('lock-key', 12)), ' ملاحظة داخلية · ', r.me ? 'أنت' : (r.by || 'فريق تيرا'), ' · ', eg9When(r.at)]), e('p', {}, String(r.body))]); }))
 : e('small', { class: 'eg9-hint' }, N.busy ? 'جارٍ التحميل…' : 'لا ملاحظات داخلية بعد.'),
 N.err ? DS.note('warn', 'الملاحظات الداخلية', N.err) : null,
-DS.editField('ملاحظة داخلية', ta),
-e('div', { class: 'eg9-acts' }, [eg9Btn(N.sending ? 'جارٍ الحفظ…' : 'حفظ الملاحظة', { cls: 'is-note', ic: 'lock-key', disabled: N.sending, on: send })])]);
+TQN ? e('div', { class: 'eg15-comp is-note' }, [(function () { const f = DS.editField('ملاحظة داخلية', ta); f.classList.add('srm-f-txt'); return f; })(), e('div', { class: 't2-pb-actions srm-bar' }, [e('small', { class: 'srm-bar-h' }, [frag(ui('lock-key', 13)), ' للفريق وحده — لا تصل العميل']), eg9Btn(N.sending ? 'جارٍ الحفظ…' : 'حفظ الملاحظة', { cls: 'is-note', ic: 'lock-key', disabled: N.sending, on: send })])]) : DS.editField('ملاحظة داخلية', ta),
+TQN ? null : e('div', { class: 'eg9-acts' }, [eg9Btn(N.sending ? 'جارٍ الحفظ…' : 'حفظ الملاحظة', { cls: 'is-note', ic: 'lock-key', disabled: N.sending, on: send })])]);
 }
 function eg9MsgSide(x, RF, paint) {
 const fx = (x.meta || {}).fix, cc = EGW[x.id], J = cc && cc.job && cc.job.ok ? cc.job : null, docs = J ? (J.docs || []) : [];
