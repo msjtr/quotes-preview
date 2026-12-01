@@ -30855,17 +30855,22 @@ function eg15GuarCov(x, amt, amtT, paint) {
   const mo = function (v) { return e('bdi', { dir: 'ltr' }, eg10N(v, 2)); };
   const row = function (ic, t, sub, v, cls) { return e('div', { class: 'eg15-cov-r' + (cls ? ' is-' + cls : '') }, [e('span', { class: 'eg15-cov-i', 'aria-hidden': 'true' }, eg12Ic(ic, 14)), e('span', { class: 'eg15-cov-t' }, [t, sub ? e('small', {}, sub) : null]), e('b', {}, mo(v))]); };
   const bar = function (t, v, cls) { return e('div', { class: 'eg15-cov-bar is-' + cls }, [e('span', {}, t), e('div', { class: 'eg15-cov-tr' }, [e('i', { style: 'width:' + Math.round(v / mx * 1000) / 10 + '%' })]), e('b', {}, mo(v))]); };
-  const C = d.contracts || [], on = C.map(function (c) { return row('file-text', c.no || 'عقد', fmtNum(c.n) + (c.n > 2 ? ' دفعات متبقية' : ' دفعة متبقية'), c.left); }).concat([row('plus', 'هذا الطلب', amtT, d.req, 'this')]);
+  /* v1463: كل عقد مفتوح برقمه ومتبقّيه، وملاحظته الداخلية إن وُجدت، وهل له سند قائم */
+  const C = d.contracts || [], on = C.map(function (c) { const rv = c.review && c.review !== 'ok'; return row('file-text', c.no || 'عقد', [fmtNum(c.n) + (c.n > 2 ? ' دفعات متبقية' : ' دفعة متبقية'), c.bond ? ' · له سند قائم' : ' · بلا سند قائم', rv ? ' · عليه ملاحظة داخلية' + ((c.reasons || []).some(function (r) { return /supervisor/.test(r); }) ? ' (بانتظار مراجعة المشرف)' : '') : ''].join(''), c.left, rv ? 'rv' : c.bond ? '' : 'nob'); }).concat([row('plus', 'هذا الطلب', amtT, d.req, 'this')]);
   const gs = [];
-  (d.bonds || []).forEach(function (b) { gs.push(row('seal-check', 'سند لأمر ' + (b.no || ''), (b.status === 'grace' ? 'في المهلة' : 'ساري') + (b.date ? ' · ' + b.date : ''), b.value)); });
+  /* v1463: السندات القائمة فقط — المرتبطة بعقد مفتوح؛ والباقي (عقده مغلق أو لا عقد مطابق) يُعرض تحت «غير محسوبة» */
+  const BX = (d.bonds || []).filter(function (b) { return !b.counted; });
+  (d.bonds || []).filter(function (b) { return b.counted; }).forEach(function (b) { gs.push(row('seal-check', 'سند لأمر ' + (b.no || ''), (b.status === 'grace' ? 'في المهلة' : 'ساري') + (b.date ? ' · ' + b.date : '') + (b.contract ? ' · للعقد ' + b.contract : ''), b.value)); });
   (d.cheques || []).forEach(function (q) { gs.push(row('receipt', 'شيك ' + (q.no || ''), (q.due ? 'يستحق ' + q.due : '') + (q.contract ? ' · عقد ' + q.contract : ''), q.amount)); });
   (d.dd || []).forEach(function (o) { gs.push(row('credit-card', 'أمر مستديم' + (o.bank ? ' — ' + o.bank : ''), eg10N(o.per, 2) + ' شهريًا حتى ' + (o.end || '—'), o.cap)); });
   (d.court || []).forEach(function (b) { gs.push(row('warning', 'سند لأمر ' + (b.no || ''), 'في المحكمة — لا يُحسب', b.value, 'mut')); });
-  if (!gs.length) gs.push(e('small', { class: 'eg9-hint' }, 'لا ضمانات مسجّلة في ملف العميل.'));
+  if (!gs.length) gs.push(e('small', { class: 'eg15-cov-nil' }, 'لا ضمانات قائمة على عقوده المفتوحة.'));
+  if (BX.length) gs.push(e('details', { class: 'eg15-cov-x' }, [e('summary', {}, [eg12Ic('info', 14), 'سندات مسجّلة لا تُحسب (' + fmtNum(BX.length) + ') — ' + eg10N(BX.reduce(function (a2, b) { return a2 + (Number(b.value) || 0); }, 0), 2) + ' ر.س'])].concat(BX.map(function (b) {
+    return row('x-circle', 'سند لأمر ' + (b.no || ''), (b.date ? b.date + ' · ' : '') + (b.contract ? (b.ct_closed ? 'عقده ' + b.contract + ' مغلق' : 'عقده ' + b.contract) : 'لا عقد مطابق في المنصة — راجِع ربطه') + (b.status && b.status !== 'active' && b.status !== 'grace' ? ' · ' + b.status : ''), b.value, 'mut'); }))));
   const lst = function (t, sub, rows, tot, cls) { return e('div', { class: 'eg15-cov-l is-' + cls }, [e('h6', {}, [t, e('small', {}, sub)])].concat(rows, [e('div', { class: 'eg15-cov-tot' }, [e('span', {}, 'المجموع'), e('b', {}, mo(tot))])])); };
   return sh([
     e('div', { class: 'eg15-cov-v is-' + (cov ? 'ok' : d.state === 'partial' ? 'warn' : 'bad') }, [e('span', { class: 'eg15-cov-vi', 'aria-hidden': 'true' }, eg12Ic(cov ? 'check-circle' : 'warning', 20)),
-      e('div', {}, [e('b', {}, cov ? 'الضمانات القائمة تغطي الالتزام' + (cvr - obl > 0.004 ? ' — وتزيد ' + eg10N(cvr - obl, 2) + ' ر.س' : '') : cvr > 0 ? 'الضمانات القائمة لا تكفي — ينقص ' + eg10N(gap, 2) + ' ر.س' : 'لا ضمانات قائمة في ملف العميل — المطلوب ' + eg10N(obl, 2) + ' ر.س'),
+      e('div', {}, [e('b', {}, cov ? 'الضمانات القائمة تغطي الالتزام' + (cvr - obl > 0.004 ? ' — وتزيد ' + eg10N(cvr - obl, 2) + ' ر.س' : '') : cvr > 0 ? 'الضمانات القائمة لا تكفي — ينقص ' + eg10N(gap, 2) + ' ر.س' : 'لا ضمانات قائمة على عقوده المفتوحة — المطلوب ' + eg10N(obl, 2) + ' ر.س' + (BX.length ? ' (' + fmtNum(BX.length) + ' سندات مسجّلة لعقود مغلقة أو غير مربوطة)' : '')),
         e('small', {}, 'نسبة التغطية ' + fmtNum(Math.max(0, Math.round(Number(d.pct) || 0))) + '%' + (cov ? ' — لا حاجة لضمان إضافي إلا ما تقرّه القاعدة' : ' — اختر ضمانًا يغطي الفرق من الضمانات أدناه'))])]),
     e('div', { class: 'eg15-cov-bars' }, [bar('على العميل', obl, 'o'), bar('لدى المنصة', cvr, 'c')]),
     e('div', { class: 'eg15-cov-two' }, [lst('على العميل', 'عقوده المفتوحة + هذا الطلب', on, obl, 'o'), lst('ضماناته القائمة', 'المحسوب في التغطية', gs, cvr, 'c')])]);
