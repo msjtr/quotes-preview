@@ -11674,3 +11674,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg9-grid.is-msg.is-solo{grid-template-columns:minmax(0,1fr)}
 @media (max-width:1180px){.eg13-snd{grid-template-columns:minmax(0,1fr)}.eg13-snd-s{position:static}}
 .eg15-gr-b[disabled]:not(.is-on){opacity:.5}
+/* v1417: الجوال — شارة الحالة تحت عنوان القسم بدل أن تضغطه، وحقول المنتج في عرض السعر بعمودين */
+@media (max-width:600px){.eg12-sh{flex-wrap:wrap;row-gap:8px}.eg12-sh>div{flex:1 1 calc(100% - 56px)}.eg12-sh>div~*{margin-inline-start:54px}}
+@container (max-width:620px){.eg12-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.eg12-g4>:first-child{grid-column:1/-1}}
