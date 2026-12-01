@@ -30920,7 +30920,11 @@ function eg15GuarRecv(x, paint) {
     return e('div', { class: 'eg15-gv is-' + st }, [e('div', { class: 'eg15-gv-h' }, [e('b', {}, g.t || grLbl(g.k)), e('small', {}, c.at ? 'آخر تحديث ' + eg10Dt(c.at) : 'لم يُسجَّل تسليمه')]),
       e('div', { class: 'eg15-gv-s', role: 'group', 'aria-label': 'حالة ' + (g.t || g.k) }, EG15R_ST.map(function (o) { const on = o[0] === st; return e('button', { type: 'button', class: 'is-' + o[0] + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: EG9.busy ? true : null, 'data-live-ok': '', onClick: function () { set(g.k, o[0]); } }, [frag(ui(o[2], 15)), o[1]]); })), nt]); });
   const head = dec ? ['x', 'اعتذر العميل عن الضمانات وأُغلق الطلب' + (dec.reason ? ': ' + dec.reason : '')] : ack ? ['ok', 'أقرّ العميل بالضمانات من الرابط · ' + eg10Dt(ack.at)] : ['wait', 'لم يقرّ العميل بعد — تظهر له في الرابط بعد قبول عرض السعر'];
-  return e('section', { class: 'eg15-gvw' }, [e('h5', {}, [eg12Ic('shield-check', 16), e('span', {}, 'تسليم الضمانات واعتمادها')]), e('div', { class: 'eg15-gv-a is-' + head[0] }, head[1]),
+  /* stf_519: مهلة التسليم — لا تقفل العميل؛ بعد انقضائها تنبيه للفريق ليذكّر العميل أو يغلق العقد يدويًا */
+  let due = null; if (ack && ack.at && !dec && !allOk) { const dd = Number((GR.pg && GR.pg.days) || 3) || 3, dt = new Date(new Date(ack.at).getTime() + dd * 864e5), left = Math.ceil((dt.getTime() - Date.now()) / 864e5), late = M.guar_late || left <= 0;
+    due = late ? e('div', { class: 'eg15-gv-a is-x', role: 'alert' }, 'انتهت مهلة التسليم (' + eg10Dt(dt.toISOString()) + ') ولم تُعتمد الضمانات — ذكّر العميل من المراسلات أو أغلق العقد يدويًا. الرحلة لا تتوقف عند العميل.')
+      : e('div', { class: 'eg15-gv-a is-wait' }, 'مهلة التسليم حتى ' + eg10Dt(dt.toISOString()) + ' · متبقٍّ ' + fmtNum(left) + (left === 1 ? ' يوم' : left === 2 ? ' يومان' : left <= 10 ? ' أيام' : ' يومًا') + ' — يصلك تنبيه عند انقضائها.'); }
+  return e('section', { class: 'eg15-gvw' }, [e('h5', {}, [eg12Ic('shield-check', 16), e('span', {}, 'تسليم الضمانات واعتمادها')]), e('div', { class: 'eg15-gv-a is-' + head[0] }, head[1]), due,
     e('div', { class: 'eg15-gv-l' }, rows), e('div', { class: 'eg15-gv-lk' + (allOk ? ' is-ok' : '') }, [frag(ui(allOk ? 'check-circle' : 'lock-key', 15)), e('span', {}, allOk ? 'اعتُمدت الضمانات كلها.' : 'التوقيع غير مقفل — يسلّم العميل الضمانات خلال المهلة بعد إقراره، وتُعتمد هنا.')])]);
 }
 function eg15Guar(C) {
