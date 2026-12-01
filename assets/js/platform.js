@@ -9471,8 +9471,8 @@ function cuAdmxRegister() {
 }
 /* ===================== v181 — إجراءات الإدارة: الاستقطاع البنكي (أمر مستديم) · الحوالات الصادرة · الشيكات ===================== */
 /* داخلي — لا يظهر للعميل نهائيًا. القوائم (البنوك · المحافظ · حسابات المنصة) تُدار من الإعدادات وقت الربط */
-const AX_BANKS = ['البنك الأهلي السعودي', 'مصرف الراجحي', 'بنك الرياض', 'البنك السعودي الأول', 'البنك السعودي الفرنسي', 'البنك العربي الوطني', 'بنك البلاد', 'بنك الجزيرة', 'مصرف الإنماء', 'البنك السعودي للاستثمار', 'بنك الخليج الدولي – السعودية', 'بنك STC', 'البنك السعودي الرقمي (D360)', 'بنك فيجن'];
-const AX_WALLETS = ['STC Bank (stc pay)', 'urpay', 'Barq', 'Mobily Pay', 'Alinma Pay', 'Friendi Pay', 'Tweeq'];
+const AX_BANKS = ['البنك الأهلي السعودي', 'مصرف الراجحي', 'بنك الرياض', 'البنك السعودي الأول', 'البنك السعودي الفرنسي', 'البنك العربي الوطني', 'بنك البلاد', 'بنك الجزيرة', 'مصرف الإنماء', 'البنك السعودي للاستثمار', 'بنك الخليج الدولي – السعودية', 'إس تي سي بنك', 'بنك دال 360', 'بنك فيجن']; /* v1468 (المشرف العام): الأسماء بالعربي — نفس القائمة في elj.js */
+const AX_WALLETS = ['إس تي سي بنك', 'يور باي', 'برق', 'موبايلي باي', 'الإنماء باي', 'فريندي باي', 'طويق', 'تقمو']; /* v1468: بالعربي + تقمو */
 const AX_EST = 'محمد صالح جميعان الشمري لإدارة وتنشيط المبيعات';
 /* حسابات المنصة — تظهر مقنّعة في العيّنة (الرابط مشارَك)، وتُحفظ كاملة في إعدادات المنصة */
 const AX_ACCTS = [['a1', 'SA70', '0088'], ['a2', 'SA17', '5029'], ['a3', 'SA49', '3677'], ['a4', 'SA69', '8679'], ['a5', 'SA98', '8836']];
@@ -19480,7 +19480,7 @@ function egMsgPane(x, c, kind, live, Q, paint) {
   const V0 = egMsgVars(x, kind, live, Q), V = /^(req_|sr_)/.test(key || '') ? Object.assign({}, V0, { product: V0.product8, note: key === 'sr_rejected' ? V0.note8 : V0.note }) : V0, fill = egMsgFill(V);
   const W = c.msg || (c.msg = {}), ck = key + ':' + x.id + ':' + (Q ? Q.id + ':' + (Q.total || '') : '');
   const kids = [e('div', { class: 'eg-hd' }, [e('b', {}, 'الرسالة كما تصل العميل'), DS.badge('قالب Meta المعتمد — لا يُعدَّل', 'ok')])];
-  if (kind === 'result') kids.push(e('div', { class: 'eg12-info' }, [frag(ui('info', 17)), e('span', {}, 'رسالة واحدة تحمل الرابط الواحد — يمرّ العميل فيه بالأهلية ثم العرض ثم الفاتورة ثم العقد، ولا تُرسل رسالة لكل خطوة.')])); /* v1221 */
+  if (kind === 'result') kids.push(e('div', { class: 'eg12-info' }, [frag(ui('info', 17)), e('span', {}, 'رسالة واحدة (واتساب والبريد والمنصة) تحمل الرابط الواحد — يفتحه العميل ← التحقق البشري ← رمز التحقق على جواله أو بريده ← يكمل الأهلية ثم العرض ثم الضمانات ثم الفاتورة ثم العقد، ولا تُرسل رسالة لكل خطوة.')])); /* v1221 */
   if (MSGC.at === -1 && !MSGC.rows) kids.push(CF_EMPTY('جارٍ قراءة «قوالب الرسائل»…'));
   else if (!key) kids.push(DS.note('info', 'لا رسالة لهذه الخطوة', 'يمرّ العميل بها داخل الرابط الواحد الذي وصله مع نتيجة الأهلية.')); /* stf_436 */
   else if (!row && kind === 'contract') kids.push(egCtMsg(x, Q));
@@ -19501,7 +19501,9 @@ function egMsgPane(x, c, kind, live, Q, paint) {
         e('small', { class: 'cu-dr-hint' }, 'المتغيرات معبّأة من هذا الطلب. نص الرسالة لكل العملاء يُعدَّل من «قوالب الرسائل».')]),
       e('div', { class: 'eg-msg2-p' }, [e('small', { class: 'cu-dr-hint' }, 'واتساب كما يصل العميل'),
         W.err ? DS.note('warn', 'تعذّرت المعاينة من الخادم', W.err) : !P ? CF_EMPTY('جارٍ تجهيز المعاينة…')
-          : e('div', { class: 'comm-wa sc-wa' }, [scWaMsg({ img: wa.header === 'image' ? wa.img : '', text: (wa.header === 'document' ? '📄 ' + (wa.doc || 'مستند PDF') + '\n\n' : '') + (wa.text || ''), buttons: wa.button ? [wa.button] : [] })])])]));
+          : e('div', { class: 'comm-wa sc-wa' }, [scWaMsg({ img: wa.header === 'image' ? wa.img : '', text: (wa.header === 'document' ? '📄 ' + (wa.doc || 'مستند PDF') + '\n\n' : '') + (wa.text || ''), buttons: wa.button ? [wa.button] : [] })]),
+        P && P.email ? e('small', { class: 'cu-dr-hint', style: 'margin-top:12px;display:block' }, 'البريد الإلكتروني كما يصل العميل' + (P.email.subject ? ' — ' + P.email.subject : '')) : null,
+        P && P.email ? (P.email.html ? e('iframe', { class: 'eg-msg-mail', title: 'معاينة البريد', sandbox: '', srcdoc: P.email.html }) : DS.note('warn', 'البريد', P.email.error || 'تعذّرت معاينة البريد.')) : null])]));
   }
   kids.push(e('div', { class: 't2-pb-actions' }, [egPvBtn(x, kind, paint)]));
   return e('div', { class: 'sr-stl' }, kids);
@@ -29787,7 +29789,7 @@ const EG12_STG = [['req', ''], ['dec', ''], ['qt', ''], ['snd', ''], ['snd', '']
 const EG12_VW = { fix: ['msg', ''], msg: ['msg', ''], grt: ['grt', ''], ct: ['adm', ''], inv: ['snd', ''], req: ['req', ''], log: ['log', ''], pv: ['snd', ''], tpl: ['snd', ''], lnk: ['snd', ''] };
 const EG12_OLD = { docs: ['req', ''], fix: ['req', ''], rep: ['dec', ''], res: ['dec', ''], qt: ['qt', ''], apv: ['qt', ''], inv: ['snd', ''], ct: ['adm', ''], pv: ['snd', ''], snd: ['snd', ''], adm: ['adm', ''], log: ['log', ''], data: ['req', ''] };
 /* الخطوات الأربع للرابط: المفتاح · الاسم · الأيقونة · نوع المستند (لا PDF لخطوة الأهلية) */
-const EG12_STEPS = [['elig', 'أهلية شراء منتج', 'seal-check', ''], ['quote', 'عرض سعر منتج', 'receipt', 'quote'], ['guar', 'الضمانات', 'shield-check', ''], ['purchase', 'فاتورة المنتج', 'file-text', 'purchase'], ['contract', 'عقد بيع منتج', 'handshake', 'contract'], ['done', 'التقييم', 'star', '']]; /* stf_513: معاينة شاشة التقييم بعد التوقيع */
+const EG12_STEPS = [['verify', 'الدخول والتحقق', 'shield-check', ''], ['elig', 'أهلية شراء منتج', 'seal-check', ''], ['quote', 'عرض سعر منتج', 'receipt', 'quote'], ['guar', 'الضمانات', 'shield-check', ''], ['purchase', 'فاتورة المنتج', 'file-text', 'purchase'], ['contract', 'عقد بيع منتج', 'handshake', 'contract'], ['done', 'التقييم', 'star', '']]; /* stf_513: معاينة شاشة التقييم بعد التوقيع */
 function eg10V(x) { const M = EG9.v12 || (EG9.v12 = {}); return M[x.id] || (M[x.id] = Object.assign({ tab: '', sub: {}, menu: false, asg: false, fix: false, step: '', part: 'page', wide: false }, eg12VLoad(x.id))); }
 /* v1223: التبويب المفتوح لكل طلب يبقى بعد تحديث الصفحة (لا يرجع لعرض السعر قبل اكتمال تحميل الحالة) */
 function eg12VLoad(id) { try { const o = JSON.parse(sessionStorage.getItem('tera-eg12v:' + id) || 'null'); return o && typeof o.tab === 'string' ? { tab: o.tab, sub: o.sub && typeof o.sub === 'object' ? o.sub : {} } : {}; } catch (err) { return {}; } }
@@ -30215,7 +30217,9 @@ else (Array.isArray(m.rows) ? m.rows : []).forEach(function (r) { const k = Stri
 const raw = iban.replace(/\s+/g, '').toUpperCase(), shown = raw.replace(/(.{4})(?=.)/g, '$1 ');
 const ib = raw ? e('div', { class: 'eg13-iban' }, [e('span', { class: 'eg13-iban-k' }, 'الآيبان'), e('bdi', { class: 'eg13-iban-v', dir: 'ltr' }, shown),
   /[•*]/.test(raw) ? null : e('button', { type: 'button', class: 'eg13-iban-c', title: 'نسخ الآيبان', 'aria-label': 'نسخ الآيبان', 'data-live-ok': '', onClick: function () { try { navigator.clipboard.writeText(raw).then(function () { snack('نُسخ الآيبان.'); }, function () { snack('تعذّر النسخ.'); }); } catch (err) { snack('تعذّر النسخ.'); } } }, eg12Ic('copy', 16))]) : null;
-const warn = m.acct === 'registered' && B.at && Date.now() - new Date(B.at).getTime() < 3 * 864e5 ? e('div', { class: 'eg10-warn' }, 'عُدّل الحساب في ملف العميل خلال آخر 3 أيام — تأكد منه قبل التحويل.') : null;
+const warn = m.pay_ok && m.pay_ok.mode && m.pay_ok.mode !== 'keep' ? e('div', { class: 'eg10-warn' }, 'غيّر العميل الحساب من رابط العقد (' + ({ registered: 'حسابه المسجّل', own_other: 'حساب آخر باسمه', relative: 'حساب أحد الأقارب' }[m.pay_ok.mode] || m.pay_ok.mode) + ') · ' + eg10Dt(m.pay_ok.at) + ' — راجع المرفق ومطابقة الاسم والآيبان، وتواصل معه إن لم تتطابق.')
+  : m.pay_ok ? e('div', { class: 'eg12-info' }, [frag(ui('check-circle', 16)), e('span', {}, 'اعتمد العميل هذا الحساب في رابط العقد · ' + eg10Dt(m.pay_ok.at))])
+  : m.acct === 'registered' && B.at && Date.now() - new Date(B.at).getTime() < 3 * 864e5 ? e('div', { class: 'eg10-warn' }, 'عُدّل الحساب في ملف العميل خلال آخر 3 أيام — تأكد منه قبل التحويل.') : null; /* v1468 */
 const files = fl.length ? e('div', { class: 'eg13-bk-f' }, fl.map(function (f) { return e('div', { class: 'eg13-bk-fi' }, [eg12Ic('file-text', 16), e('span', {}, [e('b', {}, f.k === 'rel_file' ? 'شهادة آيبان المستفيد' : 'شهادة آيبان الحساب الآخر'), e('small', {}, f.name || '')]), eg9Btn('فتح', { ic: 'files', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/service-requests/' + encodeURIComponent(x.id) + '/file/' + encodeURIComponent(f.k)); return j.url; }, 'مرفق طلب الأهلية'); } })]); })) : null;
 return e('div', { class: 'eg13-bk' }, [dl(L, 'is-2'), ib, warn, files]);
 }
@@ -30262,20 +30266,20 @@ return { S: S, live: live, J: G ? G.j : null, st: G ? G.st : '' };
 function eg13Pv(C) {
 const x = C.x, V = C.V, paint = C.paint;
 const QJ = eg12QJ(x, paint), hasQ = !!QJ.live;
-if (!V.step || (V.step !== 'elig' && !hasQ) || (V.step === 'guar' && !egGuarTxt(x))) V.step = hasQ && C.k >= 2 ? 'quote' : 'elig';
+if (!V.step || (V.step !== 'elig' && V.step !== 'verify' && !hasQ) || (V.step === 'guar' && !egGuarTxt(x))) V.step = hasQ && C.k >= 2 ? 'quote' : 'elig';
 const st = EG12_STEPS.filter(function (z) { return z[0] === V.step; })[0], kind = st[3];
 if (V.part !== 'page' && V.part !== 'doc' && V.part !== 'msg') V.part = 'page';
 if (!kind && V.part === 'doc') V.part = 'page';
-if ((kind || V.step === 'done') && V.part === 'msg') V.part = 'page'; /* v1221: رسالة واحدة تحمل الرابط (خطوة الأهلية) */
+if ((kind || V.step === 'done' || V.step === 'guar') && V.part === 'msg') V.part = 'page'; /* v1221: رسالة واحدة تحمل الرابط (خطوة الأهلية) */
 const Q = QJ.J ? QJ.J.q : null, draft = Q ? ['sent', 'accepted'].indexOf(Q.status) < 0 : true;
 let recv = ''; try { recv = kind === 'quote' ? '' : egRecvInfo(x).now; } catch (err) { void err; }
 const specOf = function () { return dcEqDoc(kind, Q, draft, { uid: x && x.user_id, guar: egGuarTxt(x), pay: egPayOf(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), recv: recv }); };
 let pv = null;
 if (V.part === 'doc') { let spec = null; if (Q) { try { spec = specOf(); } catch (err) { void err; } } pv = spec ? e('div', { class: 'eg12-pv-p srd' }, [srdPaper(spec)]) : eg12Wait(QJ.st === 'err' ? 'تعذّرت قراءة العرض.' : 'جارٍ القراءة…'); }
-else if (V.part === 'msg') pv = eg12Msg(x);
+else if (V.part === 'msg') { const MC = EG12.msgc || (EG12.msgc = {}); pv = egMsgPane(x, MC[x.id] || (MC[x.id] = {}), 'result', QJ.live, Q, paint); } /* v1468: الرسالة كما تصل (واتساب + البريد) */
 else pv = eg12PvFrame(x, V.step, V.wide);
-const bar = e('div', { class: 'eg13-pvbar' }, [eg12StepSel(C, function (z) { return z[0] === 'elig' || hasQ; }),
-e('div', { class: 'eg13-pvbar-r' }, [eg12Seg(V.part, [['page', 'الرابط'], ['doc', 'PDF', !kind], ['msg', 'الرسالة', !!kind || V.step === 'done']], function (v) { V.part = v; paint(); }),
+const bar = e('div', { class: 'eg13-pvbar' }, [eg12StepSel(C, function (z) { return z[0] === 'elig' || z[0] === 'verify' || hasQ; }),
+e('div', { class: 'eg13-pvbar-r' }, [eg12Seg(V.part, [['page', 'الرابط'], ['doc', 'PDF', !kind], ['msg', 'الرسالة', !!kind || V.step === 'done' || V.step === 'guar']], function (v) { V.part = v; paint(); }),
 V.part === 'page' ? eg12Seg(V.wide ? 'w' : 'm', [['m', 'جوال'], ['w', 'شاشة']], function (v) { V.wide = v === 'w'; paint(); }) : null,
 V.part === 'doc' && Q ? eg9Btn('فتح PDF', { ic: 'file-pdf', on: function () { try { dcPdf(specOf()); } catch (err) { eg11Fail(err); } } }) : null])]);
 return e('section', { class: 'eg13-blk eg13-pvc' }, [e('h4', {}, [eg12Ic('eye', 17), e('span', {}, 'المعاينة العامة — كما يصل العميل'), draft && V.part === 'doc' ? e('small', { class: 'eg13-tag-s' }, 'مسودة') : null]), bar,
@@ -30300,7 +30304,7 @@ if (!EG12.pvBound) { EG12.pvBound = true; window.addEventListener('message', fun
 return f;
 }
 function eg12PvPush() { const P = EG12.pvf; if (!P || !P.ready || !P.f.isConnected) return; const S = (EG12.pvd || {})[P.K]; if (!S || !S.d || S.d.ok === false) return;
-let d = S.d; try { const id = String(P.K).split(':')[0], ep = EG12.ep && EG12.ep[id]; if (ep && ep.dirty && /:elig$/.test(P.K)) d = Object.assign({}, S.d, { ep: Object.assign({}, S.d.ep || {}, ep.v) }); } catch (err) { void err; } /* v1140: المعاينة بما لم يُحفظ بعد */
+let d = S.d; if (/:verify$/.test(P.K)) d = Object.assign({}, d, { stage: 'verify' }); /* v1468 */ try { const id = String(P.K).split(':')[0], ep = EG12.ep && EG12.ep[id]; if (ep && ep.dirty && /:elig$/.test(P.K)) d = Object.assign({}, S.d, { ep: Object.assign({}, S.d.ep || {}, ep.v) }); } catch (err) { void err; } /* v1140: المعاينة بما لم يُحفظ بعد */
 try { P.f.contentWindow.postMessage({ type: 'crq-preview', elj: d }, location.origin); } catch (err) { void err; } }
 /* «الرابط وموافقات العميل»: خط زمني واحد — الإرسال ثم فتح الرابط ثم كل خطوة بقرار العميل */
 function eg12Lnk(C) {
@@ -32383,7 +32387,11 @@ const ELJ_TABS = [
     ['elj.inv_accept', 'زر الاعتماد', 't', 'أعتمد الفاتورة', 'الأزرار'],
     ['elj.inv_confirm_title', 'عنوان النافذة', 't', 'اعتماد فاتورة المنتج', 'نافذة التأكيد'], ['elj.inv_c_text', 'نص النافذة', 'a', 'بعد الاعتماد يظهر لك عقد بيع المنتج للتوقيع في الصفحة نفسها.', 'نافذة التأكيد'], ['elj.inv_c_ok', 'زر التأكيد', 't', 'أعتمد', 'نافذة التأكيد']]],
   ['c', 'العقد والتوقيع', 'pencil-simple', 'الخطوة 4', 'contract', [['elj.ct_ask', 'عنوان «المطلوب منك»', 't', 'توقيع عقد بيع منتج', 'الصفحة'], ['elj.ct_note', 'سطر «المطلوب منك»', 'a', 'العقد يجمع ما سبق كله: أهلية الشراء وعرض السعر والمنتج، ثم بنوده والتوقيع.', 'الصفحة'],
-    ['elj.pay_t', 'عنوان «حساب استلام المبلغ»', 't', 'حساب استلام المبلغ', 'حساب الاستلام'], ['elj.pay_note', 'سطر تحت العنوان', 'a', 'هذا الحساب كما سجّلته في طلبك، وإليه يُحوَّل المبلغ. راجعه قبل التوقيع.', 'حساب الاستلام'], ['elj.pay_ack', 'إقرار حساب الاستلام', 'a', 'أقرّ بأن هذا الحساب هو الحساب المعتمد لاستلام المبلغ كما سجّلته في طلبي، وأن التحويل إليه يُعد استلامًا مني، ولا يُغيَّر إلا بطلب موثّق.', 'حساب الاستلام'],
+    ['elj.pay_t', 'عنوان «الحساب المعتمد للتعامل»', 't', 'الحساب المعتمد للتعامل', 'الحساب المعتمد'], ['elj.pay_note', 'سطر تحت العنوان', 'a', 'هذا الحساب كما سجّلته في طلبك.', 'الحساب المعتمد'], ['elj.pay_q', 'السؤال', 't', 'هل تعتمد هذا الحساب للتعامل معنا؟', 'الحساب المعتمد'],
+    ['elj.pay_ack', 'الإقرار العام (نعم أو حسابه المسجّل)', 'a', 'أقرّ بأن هذا الحساب هو الحساب المعتمد للتعامل بيني وبين منصة تيرا في كل ما يخص هذا الطلب، بما في ذلك أي استرجاع أو مستحقات، وأن أي تعامل معه يُعد تعاملًا معي، ولا يُغيَّر إلا بطلب موثّق.', 'الحساب المعتمد'],
+    ['elj.pay_resp', 'إقرار المسؤولية (حساب يضيفه العميل)', 'a', 'أقرّ بأنني أضفت هذا الحساب بنفسي وعلى مسؤوليتي، وأن بياناته صحيحة، وأتحمّل وحدي أي خطأ أو ضرر ينتج عنه، وأعتمده للتعامل بيني وبين منصة تيرا في كل ما يخص هذا الطلب.', 'الحساب المعتمد'],
+    ['elj.pay_fc', 'شروط المرفق (سطر لكل شرط)', 'a', 'يظهر فيه اسم صاحب الحساب (المحوَّل له) كاملًا.\nيظهر فيه رقم الآيبان كاملًا.\nالاسم والآيبان مطابقان لما أدخلته أعلاه.', 'الحساب المعتمد'], ['elj.pay_mis', 'تنبيه عدم المطابقة', 'a', 'إن لم تكن البيانات مطابقة، سيتواصل معك فريق تيرا لإبلاغك بذلك وبالقرار المتخذ.', 'الحساب المعتمد'],
+    ['elj.dc_ok', 'شارة الخطوة المكتملة', 't', 'مكتملة · تم الاطلاع والموافقة', 'الحساب المعتمد'],
     ['elj.sign_title', 'عنوان خانة التوقيع', 't', 'التوقيع', 'التوقيع'], ['sign.s_draw', 'التوقيع بالرسم', 't', '', 'التوقيع', 'sign.show.m_draw'], ['sign.s_type', 'التوقيع بكتابة الاسم', 't', '', 'التوقيع', 'sign.show.m_type'],
     ['sign.s_upload', 'التوقيع بصورة', 't', '', 'التوقيع', 'sign.show.m_upload'], ['sign.s_name', 'حقل الاسم', 't', '', 'التوقيع'], ['elj.ct_accept', 'زر التوقيع', 't', 'توقيع عقد بيع المنتج', 'الأزرار'],
     ['elj.confirm_title', 'عنوان النافذة', 't', 'تأكيد توقيع عقد بيع المنتج', 'نافذة التأكيد'], ['elj.confirm_note', 'نص النافذة', 'a', 'بتوقيعك يصدر عقد بيع المنتج وتنتهي خطواتك، ويكمل فريق تيرا إجراءاته.', 'نافذة التأكيد'], ['elj.ct_c_ok', 'زر التأكيد', 't', 'تأكيد التوقيع', 'نافذة التأكيد'], ['elj.ct_c_back', 'زر الرجوع', 't', 'تعديل التوقيع', 'نافذة التأكيد']]],

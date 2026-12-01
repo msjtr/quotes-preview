@@ -12382,3 +12382,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg15-gv-s button:disabled{opacity:.6;cursor:default}
 .eg15-gv-lk{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#8A5A00}.eg15-gv-lk.is-ok{color:#0E7C70}
 @media (max-width:520px){.eg15-gv-s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v1468: معاينة البريد كما يصل العميل */
+.eg-msg-mail{width:100%;height:620px;border:1px solid #E4E8F1;border-radius:12px;background:#fff;margin-top:6px}
