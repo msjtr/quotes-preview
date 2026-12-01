@@ -30843,6 +30843,33 @@ function eg14Guar(x, W, paint) {
     return e('button', { type: 'button', class: 'eg14-gr-b' + (sel ? ' is-on' : ''), 'aria-pressed': sel ? 'true' : 'false', 'data-live-ok': '', onClick: function () { const L = cur.slice(), i = L.indexOf(k[0]); if (i >= 0) L.splice(i, 1); else L.push(k[0]); W.guar = L; paint(); } }, [e('i', {}, sel ? '✓' : ''), grLbl(k[0])]); })),
     W.guar && W.guar.slice().sort().join(',') !== auto.slice().sort().join(',') ? 'عُدّلت عن القاعدة' : 'من قواعد الضمانات');
 }
+/* v1462 (طلب المشرف): تغطية الضمانات في «الضمانات» — ضمانات العميل القائمة في ملفه (السندات لأمر · الشيكات · الأمر المستديم) وقيمتها، مقابل ما عليه (عقوده المفتوحة + هذا الطلب)، وهل تكفي (admin_elig_guar · stf_509) */
+const EG15G = {};
+function eg15GuarCov(x, amt, amtT, paint) {
+  const k = x.id + '|' + (Number(amt) || 0), G = EG15G[x.id];
+  if (!G || G.k !== k) { EG15G[x.id] = { k: k, st: 'load' }; admRpc('admin_elig_guar', { p_sr: x.id, p_amt: Number(amt) || 0 }).then(function (j) { const g = EG15G[x.id]; if (!g || g.k !== k) return; if (j && j.ok) { g.st = 'ok'; g.d = j; } else { g.st = 'err'; g.err = (j && (j.message || j.error)) || ''; } paint(); }, function (err) { const g = EG15G[x.id]; if (g && g.k === k) { g.st = 'err'; g.err = (err && err.message) || ''; paint(); } }); }
+  const g = EG15G[x.id], sh = function (kids) { return e('section', { class: 'eg15-cov' }, [e('h5', {}, [eg12Ic('shield-check', 16), 'تغطية الضمانات', e('small', {}, 'ضمانات العميل القائمة في ملفه مقابل ما عليه')])].concat(kids)); };
+  if (!g || g.st === 'load') return sh([eg12Wait('جارٍ حساب التغطية من ملف العميل…')]);
+  if (g.st === 'err') return sh([e('div', { class: 'eg10-warn' }, 'تعذّر حساب التغطية' + (g.err ? ': ' + g.err : '')), eg9Btn('إعادة المحاولة', { ic: 'arrow-counter-clockwise', on: function () { delete EG15G[x.id]; paint(); } })]);
+  const d = g.d, cov = d.state === 'covered', obl = Number(d.obligation) || 0, cvr = Number(d.cover) || 0, gap = Number(d.gap) || 0, mx = Math.max(obl, cvr, 1);
+  const mo = function (v) { return e('bdi', { dir: 'ltr' }, eg10N(v, 2)); };
+  const row = function (ic, t, sub, v, cls) { return e('div', { class: 'eg15-cov-r' + (cls ? ' is-' + cls : '') }, [e('span', { class: 'eg15-cov-i', 'aria-hidden': 'true' }, eg12Ic(ic, 14)), e('span', { class: 'eg15-cov-t' }, [t, sub ? e('small', {}, sub) : null]), e('b', {}, mo(v))]); };
+  const bar = function (t, v, cls) { return e('div', { class: 'eg15-cov-bar is-' + cls }, [e('span', {}, t), e('div', { class: 'eg15-cov-tr' }, [e('i', { style: 'width:' + Math.round(v / mx * 1000) / 10 + '%' })]), e('b', {}, mo(v))]); };
+  const C = d.contracts || [], on = C.map(function (c) { return row('file-text', c.no || 'عقد', fmtNum(c.n) + (c.n > 2 ? ' دفعات متبقية' : ' دفعة متبقية'), c.left); }).concat([row('plus', 'هذا الطلب', amtT, d.req, 'this')]);
+  const gs = [];
+  (d.bonds || []).forEach(function (b) { gs.push(row('seal-check', 'سند لأمر ' + (b.no || ''), (b.status === 'grace' ? 'في المهلة' : 'ساري') + (b.date ? ' · ' + b.date : ''), b.value)); });
+  (d.cheques || []).forEach(function (q) { gs.push(row('receipt', 'شيك ' + (q.no || ''), (q.due ? 'يستحق ' + q.due : '') + (q.contract ? ' · عقد ' + q.contract : ''), q.amount)); });
+  (d.dd || []).forEach(function (o) { gs.push(row('credit-card', 'أمر مستديم' + (o.bank ? ' — ' + o.bank : ''), eg10N(o.per, 2) + ' شهريًا حتى ' + (o.end || '—'), o.cap)); });
+  (d.court || []).forEach(function (b) { gs.push(row('warning', 'سند لأمر ' + (b.no || ''), 'في المحكمة — لا يُحسب', b.value, 'mut')); });
+  if (!gs.length) gs.push(e('small', { class: 'eg9-hint' }, 'لا ضمانات مسجّلة في ملف العميل.'));
+  const lst = function (t, sub, rows, tot, cls) { return e('div', { class: 'eg15-cov-l is-' + cls }, [e('h6', {}, [t, e('small', {}, sub)])].concat(rows, [e('div', { class: 'eg15-cov-tot' }, [e('span', {}, 'المجموع'), e('b', {}, mo(tot))])])); };
+  return sh([
+    e('div', { class: 'eg15-cov-v is-' + (cov ? 'ok' : d.state === 'partial' ? 'warn' : 'bad') }, [e('span', { class: 'eg15-cov-vi', 'aria-hidden': 'true' }, eg12Ic(cov ? 'check-circle' : 'warning', 20)),
+      e('div', {}, [e('b', {}, cov ? 'الضمانات القائمة تغطي الالتزام' + (cvr - obl > 0.004 ? ' — وتزيد ' + eg10N(cvr - obl, 2) + ' ر.س' : '') : cvr > 0 ? 'الضمانات القائمة لا تكفي — ينقص ' + eg10N(gap, 2) + ' ر.س' : 'لا ضمانات قائمة في ملف العميل — المطلوب ' + eg10N(obl, 2) + ' ر.س'),
+        e('small', {}, 'نسبة التغطية ' + fmtNum(Math.max(0, Math.round(Number(d.pct) || 0))) + '%' + (cov ? ' — لا حاجة لضمان إضافي إلا ما تقرّه القاعدة' : ' — اختر ضمانًا يغطي الفرق من الضمانات أدناه'))])]),
+    e('div', { class: 'eg15-cov-bars' }, [bar('على العميل', obl, 'o'), bar('لدى المنصة', cvr, 'c')]),
+    e('div', { class: 'eg15-cov-two' }, [lst('على العميل', 'عقوده المفتوحة + هذا الطلب', on, obl, 'o'), lst('ضماناته القائمة', 'المحسوب في التغطية', gs, cvr, 'c')])]);
+}
 /* v1413: «الضمانات» صفحة مستقلة بعد القرار — من قواعد الإعدادات (grFor)، وتُعدَّل قبل اعتماد القرار (مع المسودة) أو بعده حتى إرسال النتيجة (admin_elig_result_edit) */
 function eg15Guar(C) {
 const x = C.x, paint = C.paint, R = (x.meta || {}).report || null, W = eg11RepW(x), resEd = egResEd(x), open = ['submitted', 'in_review'].indexOf(x.status) >= 0;
@@ -30856,7 +30883,8 @@ const changed = W.guar && W.guar.slice().sort().join(',') !== auto.slice().sort(
 const chips = e('div', { class: 'eg15-gr' }, on.map(function (k) { const sel = cur.indexOf(k[0]) >= 0;
   return e('button', { type: 'button', class: 'eg15-gr-b' + (sel ? ' is-on' : ''), 'aria-pressed': sel ? 'true' : 'false', disabled: edit ? null : true, 'data-live-ok': '', onClick: function () { const L = cur.slice(), i = L.indexOf(k[0]); if (i >= 0) L.splice(i, 1); else L.push(k[0]); W.guar = L; paint(); } },
     [e('span', { class: 'eg15-gr-i', 'aria-hidden': 'true' }, sel ? eg12Ic('check', 15) : null), e('span', {}, [e('b', {}, grLbl(k[0])), e('small', {}, auto.indexOf(k[0]) >= 0 ? 'من القاعدة' : 'إضافة')])]); }));
-const kids = [eg13Dl([['المبلغ المؤهَّل', eg10N(egNum(W.amt))], ['النتيجة', EG_REC[W.rec] || W.rec], ['المقترح من القواعد', auto.length ? auto.map(grLbl).join('، ') : 'لا ضمانات']], 'is-3'), chips,
+const qB = C.B && C.B.q, covAmt = qB && Number(qB.total) > 0 ? Number(qB.total) : Number(egNum(W.amt)) || 0, covT = qB && Number(qB.total) > 0 ? 'عرض السعر شامل الضريبة' + (qB.no ? ' · ' + qB.no : '') : 'المبلغ المؤهَّل';
+const kids = [eg13Dl([['المبلغ المؤهَّل', eg10N(egNum(W.amt))], ['النتيجة', EG_REC[W.rec] || W.rec], ['المقترح من القواعد', auto.length ? auto.map(grLbl).join('، ') : 'لا ضمانات']], 'is-3'), eg15GuarCov(x, covAmt, covT, paint), chips,
   changed ? e('div', { class: 'eg12-info' }, [frag(ui('info', 17)), e('span', {}, 'عُدّلت عن القاعدة — تظهر للعميل كما اخترتها.')]) : null, eg11Err(W.err)];
 if (edit) kids.push(eg12Foot(eg11Acts([eg11Main(EG9.busy === 'rep' ? 'جارٍ…' : 'حفظ الضمانات', { ic: 'check-circle', disabled: !!EG9.busy, on: function () { eg11RepSave(x, W, paint, C.show, false); } }),
   changed ? eg9Btn('الرجوع للقاعدة', { ic: 'arrow-counter-clockwise', on: function () { W.guar = null; paint(); } }) : null]), open ? 'تُحفظ مع مسودة القرار، وتُعتمد معه.' : 'التعديل متاح حتى إرسال النتيجة للعميل.'));
