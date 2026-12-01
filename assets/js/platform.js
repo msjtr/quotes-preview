@@ -31102,7 +31102,13 @@ const sumK = [C ? null : e('small', { class: 'eg9-hint' }, 'أدخل قيمة ا
     return e('section', { class: 'eg13-ss is-cl' }, [e('h5', {}, [frag(ui('eye', 15)), 'ما يظهر للعميل في العرض']), e('div', { class: 'eg13-ss-b' }, [
       e('h6', {}, 'المنتج'), sr('اسم المنتج', PPc.n || '—'), PPc.q ? sr('الكمية', fmtNum(PPc.q)) : null, PPc.q ? sr('سعر الوحدة', mo(PPc.u)) : null, sr('قيمة المنتج', mo(D.value)),
       e('h6', {}, 'البنود والرسوم'),
-      e('div', { class: 'eg13-ct' }, [tr('البند', 'المبلغ', 'الضريبة', 'h'), tr(PPc.n || 'المنتج', mo(D.value), mo(pvx))].concat(CL.map(function (y) { return tr(y.t || svcL, mo(y.amt), mo(y.tax || 0)); }))),
+      (function () { /* v1460: جدول البنود بأعمدة الرابط نفسها (القوالب المشتركة ← الجدول المالي): البند · العدد · سعر الوحدة · المبلغ · الضريبة — كل بند بطاقة كعرض الجوال */
+        const FC = eqFinCols((typeof ES !== 'undefined' && ES && ES.eq && ES.eq.shared) || {}), on = function (i) { return FC[i] && FC[i].on; };
+        const card = function (nm, q, u, a, t) { return e('div', { class: 'eg13-ci' }, [e('b', { class: 'eg13-ci-n' }, nm), e('div', { class: 'eg13-ci-g' }, [
+          on(1) ? e('span', {}, [e('small', {}, FC[1].t), e('b', {}, fmtNum(q))]) : null, on(2) ? e('span', {}, [e('small', {}, FC[2].t), e('b', {}, mo(u))]) : null,
+          on(3) ? e('span', {}, [e('small', {}, FC[3].t), e('b', {}, mo(a))]) : null, on(4) ? e('span', {}, [e('small', {}, FC[4].t), e('b', {}, t > 0.004 ? mo(t) : 'غير خاضع')]) : null].filter(Boolean))]); };
+        return e('div', { class: 'eg13-cis' }, [card(PPc.n || 'المنتج', PPc.q || 1, PPc.q ? PPc.u : Number(D.value), Number(D.value), pvx)].concat(CL.map(function (y) { return card(y.t || svcL, 1, Number(y.amt), Number(y.amt), Number(y.tax) || 0); })));
+      })(),
       CL.length ? sr('المجموع قبل الضريبة', mo(sub)) : null,
       Number(C.vat) > 0.004 ? sr('ضريبة القيمة المضافة (' + pct + ')', mo(C.vat)) : null,
       sr('الإجمالي شامل الضريبة', mo(C.total), 'tt'),
