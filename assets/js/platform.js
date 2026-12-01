@@ -41513,6 +41513,7 @@ function sysSessionPage() {
         fld('إغلاق التبويب أو المتصفح دون تسجيل خروج', sel('leave_s'), def('leave_s') + ' — العودة قبلها تُبقي الجلسة')])]),
       DS.panel('الحماية', null, [e('div', { class: 'sys-form is-2 cu-bd-form' }, [
         fld('جلسة واحدة لكل حساب (الدخول من جهاز آخر ينهي السابقة)', yn('single_session'), 'الافتراضي: نعم'),
+        fld('جلسة المشرف العام دائمة (لا تنتهي بالخمول أو الانقطاع — حسابك وحده)', yn('super_keep'), 'الافتراضي: نعم — بقية الحسابات على المدد أعلاه'), /* v1415 · stf_497 */
         fld('ربط الجلسة بدولة الدخول', yn('country_bind'), 'الافتراضي: نعم — استخدامها من دولة أخرى ينهيها'),
         fld('تحديد الموقع شرط لاستمرار الجلسة', yn('location_required'), 'الافتراضي: نعم'),
         V.location_required === false ? null : fld('مهلة الموقع المتوقف قبل الإنهاء', sel('location_grace_s'), def('location_grace_s'))].filter(Boolean))]),
