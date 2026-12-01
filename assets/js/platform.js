@@ -29704,15 +29704,16 @@ if (!dead && x.status === 'submitted') {
     : eg11Main('اطلب إسناده لي', { ic: 'users-three', on: function () { EGAS.open = x.id; egAsgDrop(x.id); paint(); } }));
   btns.push(eg9Btn('رفض الطلب', { cls: 'eg13-rej', ic: 'x-circle', on: rej }));
 } else if (!dead && x.status === 'in_review') {
-  btns.push(eg11Main('إصدار القرار', { ic: 'seal-check', on: function () { C.go('dec', ''); } }));
-  btns.push(eg9Btn('طلب استكمال', { ic: 'clipboard-text', on: function () { C.show(null, 'fix'); } }));
+  if (C.tab !== 'dec') btns.push(eg11Main('إصدار القرار', { ic: 'seal-check', on: function () { C.go('dec', ''); } })); /* v1428: لا زر يكرر التبويب المفتوح */
+  if (C.tab !== 'msg' && C.tab !== 'dec') btns.push(eg9Btn('طلب استكمال', { ic: 'clipboard-text', on: function () { C.show(null, 'fix'); } }));
 } else if (!dead && B && B.q && B.q.st === 'pending_approval') {
-  btns.push(eg11Main('اعتماد عرض السعر', { ic: 'seal-check', on: function () { C.go('qt', ''); } }));
+  if (C.tab !== 'qt') btns.push(eg11Main('اعتماد عرض السعر', { ic: 'seal-check', on: function () { C.go('qt', ''); } }));
 } else if (!dead && nx && nx !== '—' && nx !== 'مكتمل') {
   const tb = (EG12_STG[k] || [])[0];
   if (tb && tb !== C.tab) btns.push(eg11Main(nx, { ic: 'arrow-left', on: function () { C.go(tb, ''); } }));
 }
-const who = e('span', { class: 'eg13-who' + (asg === 'غير مسنَد' ? ' is-none' : '') }, [eg12Ic('user-circle', 16), e('span', {}, [e('small', {}, 'المسؤول'), e('b', {}, asg || '—')])]);
+const rcv = x.status !== 'submitted' && asg && asg !== 'غير مسنَد'; /* v1428: «استلمه فلان» بعد الاستلام */
+const who = e('span', { class: 'eg13-who' + (asg === 'غير مسنَد' ? ' is-none' : ' is-ok') }, [eg12Ic(rcv ? 'seal-check' : 'user-circle', 16), e('span', {}, [e('small', {}, rcv ? 'استلمه' : 'المسؤول'), e('b', {}, String(asg || '—').replace(/^(مسنَد إلى|مسند إلى)\s*/, ''))])]);
 return e('div', { class: 'eg13-act' }, [
   e('div', { class: 'eg13-act-n is-' + ((st && st[1]) || 'off') }, [e('small', {}, 'الحالة'), e('b', {}, (st && st[0]) || nx || '—')]),
   e('div', { class: 'eg13-act-b' }, btns),
@@ -29725,7 +29726,7 @@ const chips = [];
 if (B && B.prod) { const PPh = egProdParts(B.prod); chips.push(e('span', { class: 'eg12-chip' }, [eg12Ic('storefront', 16), 'المنتج: ', e('b', {}, PPh.n)])); if (PPh.q) chips.push(e('span', { class: 'eg12-chip' }, ['الكمية: ', e('b', {}, fmtNum(PPh.q) + ' × ' + qr2(PPh.u).toFixed(2))])); }
 (function (S) { chips.unshift(e('span', { class: 'eg12-chip egl-src is-' + S.k, title: 'أُنشئ ' + eg10Dt(S.at) }, [frag(ui(S.ic, 14)), 'المصدر: ', e('b', {}, S.t)])); })(egSrc(x)); /* v1272 */
 eg10Kp(x, B).forEach(function (p) { if (p[0] === '—') return; chips.push(e('span', { class: 'eg12-chip' }, [p[1] + ': ', e('b', {}, /[؀-ۿ]/.test(String(p[0])) ? p[0] : e('bdi', { dir: 'ltr' }, p[0]))])); });
-const asg = x.assigned_to ? (x.assigned_to === me ? 'أنت' : srAsName(x.assigned_to)) : (srAsOpen(x) ? 'غير مسنَد' : '—');
+const asg = x.assigned_to ? ((srAs().by[x.assigned_to] && srAs().by[x.assigned_to].name) || (x.assigned_to === me ? 'أنت' : srAsName(x.assigned_to))) : (srAsOpen(x) ? 'غير مسنَد' : '—'); /* v1428: الاسم دائمًا */
 const ch = (B && B.ch) || {}, q = B && B.q, cs = eg10Cs(B), a = B && B.acc;
 const note = function (t) { return eg12Note(t, C); }; /* v1251: نص المرحلة من دالة واحدة تشترك فيها بطاقة القائمة */
 const path = e('nav', { class: 'eg13-path' + (dead ? ' is-dead' : ''), 'aria-label': 'مراحل الطلب وأقسامه', style: eglRows(EG12_NSTG) }, EG12_T.map(function (t, i) {
@@ -29982,7 +29983,7 @@ nav, e('div', { class: 'eg12-bd', role: subs ? 'tabpanel' : null }, (Array.isArr
 function eg12Body(t, s, C) {
 const x = C.x, B = C.B, k = C.k, paint = C.paint, show = C.show, RF = C.RF, NX = C.NX;
 if (t === 'req') return eg13Req(C);
-if (t === 'dec') return [eg13Credit(x, paint), eg11Decision(x, B, paint, show, k === 1)];
+if (t === 'dec') { const dc = eg11Decision(x, B, paint, show, k === 1); try { const h = dc && dc.querySelector && dc.querySelector(':scope > .eg9-card-h'); if (h) h.remove(); if (dc && dc.classList) dc.classList.add('eg13-decc'); } catch (err) { void err; } return [eg13Credit(x, paint), dc]; } /* v1428: بلا عنوان «قرار الأهلية» مكرر تحت «القرار» */
 if (t === 'qt') return [eg11Quote(x, B, paint, show, k === 2)];
 if (t === 'snd') return eg13Snd(C);
 if (t === 'adm') return eg12Adm(C);
@@ -30462,6 +30463,7 @@ function eg14Card(x, W, paint) {
     e('b', {}, recT),
     R.rec && R.rec !== 'not_eligible' ? e('div', { class: 'eg14-amt' }, [e('bdi', { dir: 'ltr' }, eg10N(R.amt)), e('small', {}, ' ريال' + (R.n ? ' · ' + fmtNum(R.n) + (R.n > 2 && R.n < 11 ? ' دفعات' : ' دفعة') + (R.inst ? ' · القسط ' + eg10N(R.inst) : '') : ''))]) : null,
     R.rec ? eg9Btn(W.rec === R.rec && !eg14Diff(x, W) ? 'مطبَّقة ✓' : 'استخدم التوصية', { cls: 'is-pri', ic: 'check', disabled: W.rec === R.rec && !eg14Diff(x, W), on: use }) : null]);
+  if (TQN) return e('section', { class: 'eg14 is-bar', 'aria-label': 'التوصية' }, [main]); /* v1428: الأرقام في «التقرير الائتماني» أعلاه — هنا التوصية وزر تطبيقها فقط */
   return e('section', { class: 'eg14', 'aria-label': 'التوصية' }, [
     e('div', { class: 'eg14-g' }, [main,
       tile('user-circle', 'درجة العميل', R.score === null || R.score === undefined ? '—' : fmtNum(R.score) + ' / 100', 'المخاطرة ' + R.risk[0], R.risk[1]),

@@ -11795,3 +11795,9 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-ab td.is-iban{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.4px;white-space:nowrap !important;word-break:normal !important;overflow-wrap:normal !important;text-align:left;direction:ltr;unicode-bidi:plaintext}
 @media (max-width:1100px){.eg13-ab tr.is-iban-r{display:grid}.eg13-ab tr.is-iban-r>th{width:auto;border-bottom:0 !important;padding-bottom:2px !important}.eg13-ab tr.is-iban-r>td{background:#fff}}
 .eg15-tools-a{display:flex;flex-wrap:wrap;gap:8px}
+/* v1428: التوصية شريطًا واحدًا تحت التقرير الائتماني */
+.eg14.is-bar{margin:0 0 4px}
+.eg14.is-bar .eg14-main{display:flex !important;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;border-radius:14px}
+.eg14.is-bar .eg14-main>b{font-size:15px}
+.eg14.is-bar .eg14-main>.eg9-btn{margin-inline-start:auto}
+.eg13-decc{border:0 !important;box-shadow:none !important;padding:0 !important;background:none !important}
