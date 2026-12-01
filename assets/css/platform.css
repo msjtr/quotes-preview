@@ -11592,3 +11592,10 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .dc3.dc3.dc3 .d3-dt.d3-pl tfoot tr.is-gt th,.dc3.dc3.dc3 .d3-dt.d3-pl tfoot tr.is-gt td,.d3-dt.d3-pl tfoot tr.is-gt th,.d3-dt.d3-pl tfoot tr.is-gt td{background:#0f1d4a!important;color:#fff!important;font-weight:900!important;text-align:center}
 .dc3.dc3.dc3 .d3-dt.d3-pl tfoot tr.is-gt td,.d3-dt.d3-pl tfoot tr.is-gt td{color:#F3D580!important}
 .shx-fin-c.is-off{align-self:start}.shx-fin-c.is-off .shx-card-b:empty{display:none}
+/* v1411: تداخل التمرير في لوحة القوائم/الحقول — عنوان المجموعة اللاصق فوق البطاقات بلا فجوة، والمضاف مفصول عن القائمة */
+.shx-pane.is-lib .shx-lib-l{padding-top:0}
+.shx-pane.is-lib .shx-lib-g{z-index:4;margin:0;top:0;background:#EEF3F9;box-shadow:0 -8px 0 #fff,0 4px 8px -6px rgba(11,37,82,.25)}
+.shx-pane.is-lib .shx-lib-i{position:relative;z-index:0}
+.shx-pane.is-lib .shx-lib-in{position:relative;z-index:5;box-shadow:0 -10px 12px -8px rgba(11,37,82,.18);margin-top:6px}
+.shx-pane.is-lib>.shx-xf{flex:0 0 auto}
+.shx-pane.is-lib .shx-xf textarea.t2-input{width:100%;box-sizing:border-box;resize:vertical;min-height:72px}

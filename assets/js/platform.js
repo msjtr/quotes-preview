@@ -32139,7 +32139,7 @@ function shxLists(kind, k, paint, ro) {
     return drag ? shxDnRow('ls-' + kind + k, i, U.length, move, kids, ro, cls) : e('div', { class: 'shx-dr is-flat' + cls }, [e('span', { class: 'shx-n', title: 'ترتيبه في المستند' }, fmtNum(i + 1)), e('div', { class: 'shx-dr-m' }, kids)]);
   };
   let body;
-  if (!U.length) body = e('p', { class: 'shx-empty' }, 'لا ' + W.one + ' في ' + nm + ' — أضف من القوائم أو اكتب.');
+  if (!U.length) body = e('p', { class: 'shx-empty' }, 'لا ' + W.one + ' في ' + nm + ' — أضف من القوائم.');
   else if (view === 'ord') body = e('div', { class: 'shx-dl' }, U.map(function (u, i) { return row(u, i, true); }));
   else { const G = [], gi = {}; U.forEach(function (u, i) { if (gi[u.g] == null) { gi[u.g] = G.length; G.push({ g: u.g, r: [] }); } G[gi[u.g]].r.push(row(u, i, false)); });
     const FO = EQS.fgOpen || (EQS.fgOpen = {}); /* v1405: كل قائمة بطاقة تُفتح وتُغلق (كما في الحقول) */
@@ -32152,14 +32152,14 @@ function shxLists(kind, k, paint, ro) {
   const paneDoc = e('section', { class: 'shx-pane is-doc', 'aria-label': W.many + ' في ' + nm }, [
     e('header', { class: 'shx-pane-h' }, [e('div', {}, [e('b', {}, W.many + ' في ' + nm), e('small', {}, ' · ' + fmtNum(U.length))]), vseg]),
     view === 'ord' && U.length > 1 && !ro ? e('p', { class: 'shx-hint2' }, 'اسحب الصف أو استخدم الأسهم لترتيبه في المستند') : null,
-    body, ro ? null : e('div', { class: 'shx-pane-f' }, [shxBtn('plus', 'كتابة ' + W.one + ' ' + (W.nw || 'جديد') + (ALL ? ' (للمستندات الثلاثة)' : ''), add)])]);
+    body]); /* v1411: «جديد» في رأس القوائم (كحقول الطلب) */ void add;
   const pos = {}; U.forEach(function (u, i) { pos[u.n] = i; });
   return e('div', { class: 'shx-panes' }, [paneDoc, shxLibPane(kind, k, paint, ro, function (t) { return pos[norm(t)]; },
     function (t, g) { KS.forEach(function (d) { LL[d].push({ t: t, src: g }); }); const FO = EQS.fgOpen || (EQS.fgOpen = {}); FO['ls:' + kind + ':' + g] = true; ch(); }, back, nm)]);
 }
 /* لوحة القوائم: شرائح لكل قائمة («الكل» بعناوين المجموعات) وبحث — «أضف» أو «إرجاع للقائمة» */
 function shxLibPane(kind, k, paint, ro, posOf, put, back, nm) {
-  const G = eqsTxLib(kind), q = String((EQS.lq && EQS.lq[kind]) || '').trim(), gSel = (EQS.lg && EQS.lg[kind]) || (kind === 'pre' && k !== 'all' && G.some(function (g) { return g.g === 'صيغ التمهيد — ' + EQ_DOC_NAME[k]; }) ? 'صيغ التمهيد — ' + EQ_DOC_NAME[k] : kind === 'pre' && G.some(function (g) { return g.g === 'صيغ التمهيد — عامة'; }) ? 'صيغ التمهيد — عامة' : (G[0] ? G[0].g : ''));
+  const G = eqsTxLib(kind), q = String((EQS.lq && EQS.lq[kind]) || '').trim(), gSel = (EQS.lg && EQS.lg[kind]) || '*'; /* v1411: «الكل» أولًا كما في حقول الطلب */
   const norm = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); };
   const shown = q ? G.map(function (g) { return { g: g.g, items: g.items.filter(function (it) { return eghHas(it.t + ' ' + (it.sub || '') + ' ' + g.g, q); }) }; }).filter(function (g) { return g.items.length; })
     : G.filter(function (g) { return gSel === '*' || g.g === gSel; });
@@ -32188,8 +32188,18 @@ function shxLibPane(kind, k, paint, ro, posOf, put, back, nm) {
   const nIn = done.length || shown.reduce(function (a, g) { return a + used(g); }, 0);
   const tgl = nIn ? e('button', { type: 'button', class: 'shx-lib-in', 'aria-expanded': openIn ? 'true' : 'false', 'data-live-ok': '', onClick: function () { LIN['tx' + kind] = !openIn; paint(); } },
     [frag(ui(openIn ? 'caret-up' : 'caret-down', 14)), openIn ? 'إخفاء المضاف' : 'المضاف إلى ' + nm + ' (' + fmtNum(nIn) + ')']) : null;
+  /* v1411: «جديد» في رأس القوائم ونموذجه داخل اللوحة — نفس طريقة «بند جديد» في حقول الطلب */
+  const W = EQS_LW[kind] || { one: 'بند' }, NW = EQS.lxNew === kind, nwT = (W.one === 'فقرة' ? 'فقرة جديدة' : W.one + ' جديد');
+  const xNew = ro ? null : e('button', { type: 'button', class: 'shx-xnew' + (NW ? ' is-on' : ''), 'aria-expanded': NW ? 'true' : 'false', 'data-live-ok': '', onClick: function () { EQS.lxNew = NW ? '' : kind; EQS.lxD = ''; paint(); } }, [frag(ui(NW ? 'x' : 'plus', 15)), e('span', {}, NW ? 'إغلاق' : nwT)]);
+  const xForm = NW && !ro ? (function () { const err = e('small', { class: 'shx-xf-err', role: 'alert' });
+    const ta = e('textarea', { class: 't2-input', id: 'shx-lx-t', rows: '3', maxlength: '600', placeholder: 'النص كما يظهر في المستند', 'aria-label': 'نص ' + nwT, onInput: function (ev) { EQS.lxD = ev.target.value; err.textContent = ''; } }); ta.value = EQS.lxD || '';
+    setTimeout(function () { const el = document.getElementById('shx-lx-t'); if (el && document.activeElement !== el && !el.value) try { el.focus({ preventScroll: true }); } catch (er) { void er; } }, 30);
+    const save = function () { const t = String(EQS.lxD || '').replace(/\s+/g, ' ').trim(); if (!t) { err.textContent = 'اكتب النص.'; ta.focus(); return; } if (posOf(t) != null) { err.textContent = 'موجود في ' + nm + '.'; ta.focus(); return; }
+      eqsLibAdd(kind, t); EQS.lxNew = ''; EQS.lxD = ''; put(t, 'خياراتك المضافة'); };
+    return e('div', { class: 'shx-xf' }, [e('div', { class: 'shx-xf-h' }, [frag(ui('plus', 16)), e('b', {}, nwT)]), e('label', { class: 'shx-xf-f' }, [e('span', {}, 'النص'), ta]), err,
+      e('div', { class: 'shx-xf-a' }, [shxBtn('plus', 'أضف إلى ' + nm, save, { cls: 'is-pri' }), shxBtn('x', 'إلغاء', function () { EQS.lxNew = ''; EQS.lxD = ''; paint(); })])]); })() : null;
   return e('section', { class: 'shx-pane is-lib', 'aria-label': 'القوائم' }, [
-    e('header', { class: 'shx-pane-h' }, [e('b', {}, 'القوائم'), e('small', {}, k === 'all' ? '«أضف» للمستندات الثلاثة' : 'اختر قائمة أو ابحث')]),
+    e('header', { class: 'shx-pane-h' }, [e('div', { class: 'shx-pane-ht' }, [e('b', {}, 'القوائم'), e('small', {}, k === 'all' ? '«أضف» للمستندات الثلاثة' : '«أضف» إلى ' + nm)]), xNew]), xForm,
     chips, e('div', { class: 'shx-lib-q' }, [qi]),
     e('div', { class: 'shx-lib-l' }, items.length ? items : [e('p', { class: 'shx-empty' + (nIn && !q ? ' is-done' : '') }, q ? 'لا نتائج.' : nIn ? 'كل ما في هذه القائمة مضاف ✓' : 'القائمة فارغة.')]), tgl]);
 }
