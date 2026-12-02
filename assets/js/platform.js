@@ -30312,7 +30312,13 @@ const x = C.x, B = C.B, k = C.k, paint = C.paint, L = B && B.link, ch = (B && B.
 const rows = [];
 rows.push([L ? 'd' : k === 3 ? 'o' : '', 'أُرسل الرابط', L ? 'واتساب · البريد · الحساب — ' + eg10Dt(L.at) : qok ? 'جاهز للإرسال' : 'بعد اعتماد عرض السعر']);
 rows.push([L && L.open ? 'd' : L ? 'o' : '', 'فتح الرابط وتحقق', L && L.open ? eg10Dt(L.open) + (L.fac ? ' · ' + (/wa|whats/i.test(L.fac) ? 'رمز واتساب' : /mail/i.test(L.fac) ? 'رمز البريد' : L.fac) : '') : L ? 'لم يفتحه بعد' : '—']);
-EG10_CS.forEach(function (s, i) { const c = ch[s[0]], ok = c && c.d === 'accept', no = c && c.d === 'decline'; rows.push([ok ? 'd' : no ? 'x' : i === n && L && L.open ? 'o' : '', s[1], ok ? s[2] + ' · ' + eg10Dt(c.at) : no ? 'اعتذر · ' + eg10Dt(c.at) : i === n && L ? (c && c.open ? 'يطّلع الآن · لم يقرّر' : 'بانتظاره') : '—']); });
+/* v1476: مرحلتا «الضمانات» (بعد العرض) و«الحساب المعتمد» (قبل توقيع العقد) كما يمر بهما العميل في الرابط */
+const XM = (x && x.meta) || {}, gAck = XM.guar_ack || null, gDec = XM.guar_declined || null, pOk = XM.pay_ok || null;
+const PM = { keep: 'اعتمد الحساب المسجّل في طلبه', registered: 'اختار حسابه المسجّل في ملفه', own_other: 'أضاف حسابًا آخر باسمه', relative: 'أضاف حساب أحد أقاربه' };
+EG10_CS.forEach(function (s, i) { const c = ch[s[0]], ok = c && c.d === 'accept', no = c && c.d === 'decline';
+  if (s[0] === 'contract') rows.push([pOk ? 'd' : ch.purchase && ch.purchase.d === 'accept' && L && L.open ? 'o' : '', 'الحساب المعتمد', pOk ? (PM[pOk.mode] || 'اعتمد الحساب') + ' · ' + eg10Dt(pOk.at) : ch.purchase && ch.purchase.d === 'accept' && L ? 'بانتظاره' : '—']);
+  rows.push([ok ? 'd' : no ? 'x' : i === n && L && L.open ? 'o' : '', s[1], ok ? s[2] + ' · ' + eg10Dt(c.at) : no ? 'اعتذر · ' + eg10Dt(c.at) : i === n && L ? (c && c.open ? 'يطّلع الآن · لم يقرّر' : 'بانتظاره') : '—']);
+  if (s[0] === 'quote' && egGuarTxt(x)) rows.push([gAck ? 'd' : gDec ? 'x' : ok && L && L.open ? 'o' : '', 'الضمانات', gAck ? 'أقرّ بها · ' + eg10Dt(gAck.at) : gDec ? 'اعتذر · ' + eg10Dt(gDec.at) : ok && L ? 'بانتظاره' : '—']); });
 rows.push([k >= 5 ? 'd' : '', 'التقييم', k >= 5 ? 'داخل الرابط بعد التوقيع' : '—']);
 const tl = e('ol', { class: 'eg12-tl' }, rows.map(function (r) { return e('li', { class: r[0] ? 'is-' + r[0] : '' }, [e('b', {}, r[1]), e('small', {}, r[2])]); }));
 const busy = !!EG9.busy, acts = [];
