@@ -37629,7 +37629,7 @@ function rgrMaxTx(N, y, base) {
   return rgrDays(N.max) + ' — آخر موعد يختاره العميل ' + rgrDate(rgrAdd(base, N.max)) + (late ? ' (تُحسب من اليوم لأن الدفعة متأخرة)' : ' (تُحسب من تاريخ استحقاق الدفعة)');
 }
 /* v1306 (stf_448): مسودات المهلة — حفظ بلا إرسال، وفتح للمراجعة والاعتماد */
-function rgrDraftCfg(N) { return { kind: N.kind === 'fee' ? 'fee' : 'free', mode: N.mode, max: N.max, hrs: N.hrs, fee: N.fee, vat: N.vat !== false, lbl: N.lbl || 'svc', until: N.until || '', note: N.note || '' }; }
+function rgrDraftCfg(N) { return { kind: N.kind === 'fee' ? 'fee' : 'free', mode: N.ext ? 'link' : N.mode, max: N.max, hrs: N.hrs, fee: N.fee, vat: N.vat !== false, lbl: N.lbl || 'svc', until: N.until || '', note: N.note || '', ext: N.ext ? { id: N.ext.id, ref: N.ext.ref, until: N.ext.until, no: N.ext.no } : undefined }; }
 async function rgrDraftSave(N) {
   if (!N.pid) return;
   RM.busy = true; RM.err = ''; rmnPaint();
@@ -37649,7 +37649,7 @@ async function rgrDraftDel(id, close) {
 function rgrDraftOpen(G, d) {
   const c = d.cfg || {};
   G.n = { q: '', f: 'all', uid: d.uid, pid: d.pid, did: d.id, max: Number(c.max) || 7, mode: c.mode === 'direct' ? 'direct' : 'link', until: c.until || '', note: c.note || '', step: 2, hrs: Number(c.hrs) || 3, hx: [3, 24, 48].indexOf(Number(c.hrs)) >= 0 ? '' : String(c.hrs || ''),
-    mx: [7, 10, 15].indexOf(Number(c.max)) >= 0 ? '' : String(c.max || ''), kind: c.kind === 'fee' ? 'fee' : 'free', fee: c.fee || '', vat: c.vat !== false, lbl: c.lbl || 'svc', pv: null, pvk: '' };
+    mx: [7, 10, 15].indexOf(Number(c.max)) >= 0 ? '' : String(c.max || ''), kind: c.kind === 'fee' ? 'fee' : 'free', fee: c.fee || '', vat: c.vat !== false, lbl: c.lbl || 'svc', pv: null, pvk: '', ext: c.ext && c.ext.id ? { id: c.ext.id, ref: c.ext.ref, until: c.ext.until, no: Number(c.ext.no) || 1 } : null };
   RM.err = ''; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; }
 }
 /* v1350 (stf_482 · طلب المشرف 29/11): «الملخص المالي» للمؤجلين — بطاقات، مقارنة الأشهر، جدول، تصدير */
@@ -37726,9 +37726,10 @@ function rgrDrafts(G, q) {
 function rgrDraftCard(G, d) {
   const c = d.cfg || {}, ask = RM.ask === 'gdd' + d.id;
     return e('article', { class: 'rgr-draft' }, [
-      e('header', { class: 'rgr-ch' }, [e('span', { class: 'rvi-ns-av', 'aria-hidden': 'true' }, String(d.name || '؟').trim().charAt(0)), e('span', { class: 'rgr-cn' }, [e('b', {}, d.name || '—'), d.tera_id ? e('small', {}, ltr(d.tera_id)) : null]), d.paid ? rmnPill('سُدّدت الدفعة', 'ok') : rmnPill('مسودة', 'info')]),
+      e('header', { class: 'rgr-ch' }, [e('span', { class: 'rvi-ns-av', 'aria-hidden': 'true' }, String(d.name || '؟').trim().charAt(0)), e('span', { class: 'rgr-cn' }, [e('b', {}, d.name || '—'), d.tera_id ? e('small', {}, ltr(d.tera_id)) : null]), d.paid ? rmnPill('سُدّدت الدفعة', 'ok') : rmnPill(c.ext ? 'مسودة تمديد' : 'مسودة', 'info')]),
       rgrRv([['العقد', ltr(d.contract_no || '—')], ['الدفعة', 'الدفعة ' + fmtNum(d.seq || 0) + (d.n ? ' من ' + fmtNum(d.n) : '') + ' · ' + rmnSar(d.left)],
-        ['نوع المهلة', c.kind === 'fee' ? 'برسوم — ' + (c.vat !== false ? rmnSar(rgrR2(Number(c.fee) * 1.15)) + ' شاملة الضريبة' : rmnSar(c.fee) + ' بلا ضريبة') : 'مجانية'],
+        c.ext ? ['التمديد', 'رقم ' + fmtNum(c.ext.no || 1) + ' للمهلة ' + (c.ext.ref || '')] : null,
+        [c.ext ? 'نوع التمديد' : 'نوع المهلة', c.kind === 'fee' ? 'برسوم — ' + (c.vat !== false ? rmnSar(rgrR2(Number(c.fee) * 1.15)) + ' شاملة الضريبة' : rmnSar(c.fee) + ' بلا ضريبة') : 'مجانية'],
         ['الطريقة', c.mode === 'direct' ? 'تسجيل مباشر' : 'رابط للعميل · أقصى ' + rgrDays(c.max) + ' · صلاحية ' + rgrHrs(c.hrs)],
         ['حُفظت', rmnDT(d.at) + (d.by_name ? ' · ' + d.by_name : '')]]),
       e('div', { class: 'rmn-acts' }, ask ? [liveOk(DS.button('تأكيد حذف المسودة', { size: 'sm', tone: 'danger', disabled: RM.busy, onClick: function () { RM.ask = ''; rgrDraftDel(d.id, false); } })), DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } })]
@@ -37786,7 +37787,7 @@ function rgrNew(L, G) {
         e('div', { class: 'rgr-pv' }, [e('div', { class: 'rgr-pv-h' }, [e('b', {}, 'رسالة واتساب'), e('small', {}, 'تصل أيضًا بالبريد والإشعارات')]), rgrWa(N, y)]),
         N.mode === 'link' ? e('div', { class: 'rgr-pv' }, [e('div', { class: 'rgr-pv-h' }, [e('b', {}, 'رابط العميل'), e('small', {}, 'تنقّل فيه كما يفعل العميل')]), rgrLinkPv(N, y)]) : null])]),
       e('div', { class: 'rmn-acts rgr-bar-a' }, [liveOk(DS.button(EX ? ((G.L.perms || {}).approve ? 'إرسال رابط التمديد' : 'إرسال للاعتماد') : N.mode === 'link' ? (N.did ? 'اعتماد وإرسال الرابط' : 'إرسال الرابط') : (N.did ? 'اعتماد وتسجيل المهلة' : 'تسجيل المهلة'), { tone: 'primary', disabled: RM.busy || wait, onClick: go })),
-        EX ? null : liveOk(DS.button('حفظ المسودة', { ui: 'floppy-disk', disabled: RM.busy, onClick: function () { rgrDraftSave(N); } })),
+        liveOk(DS.button('حفظ المسودة', { ui: 'floppy-disk', disabled: RM.busy, onClick: function () { rgrDraftSave(N); } })),
         DS.button('تعديل', { ui: 'pencil-simple', onClick: function () { N.step = 1; rmnPaint(); } })])])];
   }
   /* v1171 · v1195: قائمة مساعدة بالاسم ورقم العقد — المنتظمة (أقرب دفعة قادمة في كل عقد) والمتأخرة والمتعثرة، وإعدادات الدفعة المختارة تحتها مباشرة */
@@ -37853,7 +37854,8 @@ function rgrNew(L, G) {
       e('header', { class: 'rgr-hd' }, [e('span', { class: 'rvi-ns-av', 'aria-hidden': 'true' }, String(x.name || '؟').trim().charAt(0)),
         e('span', { class: 'rgr-hd-t' }, [e('b', {}, x.name || '—'), e('small', {}, ['العقد ', ltr(y.contract_no), ' · الدفعة ', fmtNum(y.seq), y.n ? ' من ' + fmtNum(y.n) : '', ' · الاستحقاق الأصلي ', rgrDate(y.due_date)])]),
         Number(y.late) > 0 ? rmnPill('متأخرة ' + rgrDays(y.late), 'warn') : null, e('span', { class: 'rgr-hd-a' }, [e('small', {}, 'المبلغ'), e('b', {}, rmnSar(y.left))])]),
-      opts(), e('div', { class: 'rmn-acts' }, [DS.button('مراجعة', { tone: 'primary', disabled: !ready, onClick: function () { N.step = 2; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } } }), DS.button('إلغاء', { onClick: back })])])];
+      opts(), e('div', { class: 'rmn-acts' }, [DS.button('مراجعة', { tone: 'primary', disabled: !ready, onClick: function () { N.step = 2; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } } }),
+        liveOk(DS.button('حفظ المسودة', { ui: 'floppy-disk', disabled: RM.busy || !mxOk, onClick: function () { rgrDraftSave(N); } })), DS.button('إلغاء', { onClick: back })])])];
   }
   return [e('div', { class: 'rov rgr' }, [
     rmxHd('مهلة جديدة', 'اختر الدفعة — منتظمة أو متأخرة أو متعثرة — ثم حدّد إعداداتها. مهلة واحدة لكل دفعة (مجانية أو برسوم)، وتاريخ الاستحقاق في العقد لا يتغيّر.'),
