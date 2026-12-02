@@ -12410,3 +12410,22 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg14-lnk{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.eg14-lnk>span{font-size:13px;color:var(--t2-ink,#0A1F44)}
 .eg14-ro{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed #f1d9a6;border-radius:12px;background:#fffaf0}
 @media (max-width:640px){.eg14-tab{flex:1 1 calc(50% - 8px)}.eg14-tab-t b,.eg14-tab-t small{white-space:normal}}
+/* v1482: تبويبات «الإدارة والتنفيذ» — شريط رأس بالتقدّم + بطاقات تبويب بأيقونات */
+.eg14-nav{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
+.eg14-navh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.eg14-navh>b{font:800 16px/1.3 var(--t2-ff-display);color:var(--t2-ink,#0A1F44)}
+.eg14-prog{flex:1;min-width:180px;display:flex;flex-direction:column;gap:4px}
+.eg14-prog i{display:block;height:6px;border-radius:99px;background:var(--t2-brand,#0E7C70);max-width:100%;box-shadow:0 0 0 0 transparent}
+.eg14-prog{position:relative}.eg14-prog:before{content:"";position:absolute;top:0;right:0;left:0;height:6px;border-radius:99px;background:#e8eef5}
+.eg14-prog i{position:relative;z-index:1}.eg14-prog small{font-size:12px;color:var(--t2-muted)}
+.eg14-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;padding:12px;border:1px dashed var(--t2-brand,#0E7C70);border-radius:12px;background:var(--t2-ok-wash)}
+.eg14-add .eg11-acts,.eg14-add .cu-err,.eg14-add [role=alert]{grid-column:1/-1}
+.eg14-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:0;padding:0;border:0}
+.eg14-tab{position:relative;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--t2-line);border-radius:12px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.eg14-tab-i{width:32px;height:32px;border-radius:10px;border:0;background:#f1f5f9;color:var(--t2-muted)}
+.eg14-tab.is-ok .eg14-tab-i{background:var(--t2-brand,#0E7C70);color:#fff}
+.eg14-tab.is-on{border-color:var(--t2-brand,#0E7C70);background:#fff;box-shadow:0 0 0 3px var(--t2-ok-wash)}
+.eg14-tab.is-on:after{content:"";position:absolute;bottom:-1px;right:14px;left:14px;height:3px;border-radius:3px 3px 0 0;background:var(--t2-brand,#0E7C70)}
+.eg14-tab-t b{font-size:13.5px;white-space:normal;line-height:1.35}.eg14-tab-t small{white-space:normal}
+.eg14-pane{padding:16px 18px;border-radius:14px}
+@media (max-width:640px){.eg14-add{grid-template-columns:1fr}.eg14-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
