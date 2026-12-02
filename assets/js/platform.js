@@ -37525,10 +37525,10 @@ function rgrPv(N) {
 }
 /* v1250: معاينة حية لرسالة واتساب في المراجعة — من القالب والمتغيرات الحقيقية كما تصل العميل (لا إرسال) */
 function rgrWa(N, y) {
-  const f = N.kind === 'fee' ? rgrFee(N) : null, k = [y.pid, N.mode, N.max, f || 0, N.vat === false ? 0 : 1, N.lbl || 'svc', N.until || ''].join(':');
+  const f = N.kind === 'fee' ? rgrFee(N) : null, k = [y.pid, N.mode, N.max, f || 0, N.vat === false ? 0 : 1, N.lbl || 'svc', N.until || '', N.ext ? N.ext.no : 0].join(':');
   if (N.wak !== k) {
     N.wak = k; N.wa = 'loading';
-    clPost('/admin/api/reminders/grace/wa-preview', { pid: y.pid, mode: N.mode, max: N.max, fee: f || undefined, vat: N.vat !== false, label: N.lbl || 'svc', until: N.mode === 'direct' ? N.until : undefined })
+    clPost('/admin/api/reminders/grace/wa-preview', { pid: y.pid, mode: N.mode, max: N.max, fee: f || undefined, vat: N.vat !== false, label: N.lbl || 'svc', until: N.mode === 'direct' ? N.until : undefined, ext: N.ext ? { no: N.ext.no, until: N.ext.until } : undefined })
       .then(function (j) { if (N.wak !== k) return; N.wa = j && j.ok ? j : { fail: (j && j.message) || 'تعذّرت المعاينة.' }; rmnPaint(); })
       .catch(function () { if (N.wak === k) { N.wa = { fail: 'تعذّرت المعاينة.' }; rmnPaint(); } });
   }
@@ -37543,6 +37543,7 @@ function rgrWa(N, y) {
       w.img ? e('img', { class: 'rgr-wa-img', src: w.img, alt: 'صورة الرسالة' }) : null,
       e('div', { class: 'rgr-wa-txt' }, txt), e('div', { class: 'rgr-wa-tm' }, now),
       w.button ? e('div', { class: 'rgr-wa-btn' }, [frag(ui('arrow-square-out', 14)), w.button]) : null])]),
+    W.app && W.app.text ? e('details', { class: 'rgr-wa-alt' }, [e('summary', {}, 'نص التطبيق والبريد والإشعار'), e('div', {}, [W.app.title ? e('b', {}, W.app.title) : null].concat(String(W.app.text).split('\n').filter(Boolean).map(function (l) { return e('p', {}, l); })))]) : null,
     e('small', { class: 'rmn-sm' }, ['قالب واتساب: ', ltr(w.template || '—'), ' · رقم المهلة يظهر بعد الإرسال'])]);
 }
 function rgrPlanT(P) {
