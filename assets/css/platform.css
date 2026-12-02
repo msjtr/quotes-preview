@@ -12385,3 +12385,10 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 
 /* v1468: معاينة البريد كما يصل العميل */
 .eg-msg-mail{width:100%;height:620px;border:1px solid #E4E8F1;border-radius:12px;background:#fff;margin-top:6px}
+
+/* v1477: النقاط المعلّقة في «العضويات والنقاط» */
+.cu-pend{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #f1d9a6;background:#fffaf0;border-radius:12px;margin:0 0 12px}
+.cu-pend-ic{display:inline-flex;width:36px;height:36px;border-radius:10px;align-items:center;justify-content:center;background:#fdf0d5;color:#b7791f;flex:none}
+.cu-pend-t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.cu-pend-t b{font-size:14px;color:#0A1F44}.cu-pend-t small{color:#6b7280;font-size:12px}
+.cu-pend-f{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media (max-width:600px){.cu-pend{flex-wrap:wrap}.cu-pend .t2-btn{width:100%}}
