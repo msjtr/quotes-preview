@@ -41135,6 +41135,7 @@ function cxAnswer(x) {
   /* لوحة العميل: «استبانة بانتظارك» أعلى اللوحة، ورابط الدعوة ?survey=… يفتحها مباشرة */
   const dash1 = dashPage; let urlDone = false;
   dashPage = function () { const out = [].concat(dash1.apply(this, arguments) || []); try { if (S.role === 'client' && LIVE.me) { const b = cxClientBanner(); if (b) out.unshift(b);
+    if (!urlDone && /[?&]go=points(&|$)/.test(location.search || '')) { urlDone = true; setTimeout(function () { go('other', 'mem-points'); }, 300); } /* stf_523: زر «نقاطي» في رسالتي النقاط يفتح صفحة «نقاطي» مباشرة */
     if (!urlDone) { urlDone = true; const m = /[?&]survey=([A-Z0-9-]+)/i.exec(location.search || ''); if (m) { const x = (cxMine().open || []).filter(function (y) { return y.no === m[1].toUpperCase(); })[0]; if (x) setTimeout(function () { cxAnswer(x); }, 400); else if ((cxMine().done || []).length) setTimeout(function () { snack('أجبت عن هذه الاستبانة من قبل — شكرًا لك.'); }, 400); } } } } catch (err) { void err; } return out; };
 } catch (err) { void err; } })();
 
