@@ -6061,3 +6061,7 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-wa-alt p { margin: 2px 0; font-size: 13px; line-height: 1.7; }
 /* v1506: سطر التمديد في جدول الملخص المالي */
 .tq-next .rgf-t .rgf-ext { display: block; color: #8A5A00; font-weight: 700; }
+/* v1518 (stf_556): «مسحوبة» — بنفسجي واضح، غير «ملغاة» */
+.tq-next .rmn-pill.is-wd { background: #F3E8FF; color: #6B21A8; }
+.tq-next .rgr-alert.is-wd { background: #F5EDFF; color: #5B1A8F; border-inline-start: 3px solid #9333EA; }
+.tq-next .rgr-wd-a { display: inline-flex; flex-wrap: wrap; gap: 6px; }

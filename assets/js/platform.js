@@ -37303,10 +37303,10 @@ function rmnOvTab(L) {
 /* ═════ v1147: «مهلة السداد» — مهلة مجانية قصيرة لدفعة واحدة (stf_395 · grace.js) ═════
    العميل يطلبها من صفحة سداد دفعته (رابط التذكير)، أو يرسل له الموظف رابطها، أو يسجّلها الموظف مباشرة.
    التذكير يُعاد على موعد المهلة حتى نهايتها، ثم على الاستحقاق الأصلي (لا يتغيّر تاريخ العقد). */
-const RGR_TABS = { all: 'الكل', active: 'سارية', soon: 'تستحق خلال 7 أيام', open: 'بانتظار العميل', broken: 'لم يلتزم', ended: 'المنتهية', drafts: 'المسودات', pending: 'بانتظار الاعتماد', ext: 'التمديدات', fin: 'الملخص المالي' };
-const RGR_ST = { active: ['سارية', 'ok'], open: ['بانتظار العميل', 'info'], expired: ['انتهت صلاحية الرابط', 'warn'], kept: ['سدّد في المهلة', 'ok'], paid_late: ['سدّد بعد المهلة', 'warn'], broken: ['لم يُلتزم بها', 'danger'], cancelled: ['ملغاة', ''], pending: ['بانتظار الاعتماد', 'warn'], extended: ['مُدّدت', 'info'] };
+const RGR_TABS = { all: 'الكل', active: 'سارية', soon: 'تستحق خلال 7 أيام', open: 'بانتظار العميل', broken: 'لم يلتزم', ended: 'المنتهية', drafts: 'المسودات', pending: 'بانتظار الاعتماد', ext: 'التمديدات', wd: 'المسحوبة', fin: 'الملخص المالي' };
+const RGR_ST = { active: ['سارية', 'ok'], open: ['بانتظار العميل', 'info'], expired: ['انتهت صلاحية الرابط', 'warn'], kept: ['سدّد في المهلة', 'ok'], paid_late: ['سدّد بعد المهلة', 'warn'], broken: ['لم يُلتزم بها', 'danger'], cancelled: ['ملغاة', ''], pending: ['بانتظار الاعتماد', 'warn'], extended: ['مُدّدت', 'info'], withdrawn: ['مسحوبة', 'wd'] };
 const RGR_SRC = { client: 'طلبها العميل من صفحة السداد', staff_link: 'رابط من الموظف', staff_direct: 'سجّلها الموظف مباشرة', crq_defer: 'تأجيل منفّذ بطلب العميل' };
-const RGR_EV = { crq_defer: 'نُقل التأجيل المنفّذ إلى المؤجلين', rated: 'قيّم العميل الخدمة من الرابط', requested: 'طلب العميل المهلة', signed: 'وقّع العميل واعتمد المهلة', link: 'أنشأ الموظف رابط المهلة', direct: 'سجّل الموظف المهلة مباشرة', replaced: 'استُبدل الرابط برابط أحدث', cancelled: 'أُلغيت المهلة', ext: 'أنشأ الموظف تمديد المهلة وأُرسل الرابط', ext_req: 'جُهّز تمديد المهلة وأُرسل للاعتماد', approved: 'اعتُمد التمديد وأُرسل الرابط', rejected: 'رُفض التمديد', extended: 'مُدّدت بمهلة إضافية', ext_made: 'أُنشئ تمديد لهذه المهلة' };
+const RGR_EV = { withdrawn: 'سحب الموظف الرابط قبل توقيع العميل — بانتظار قراره', crq_defer: 'نُقل التأجيل المنفّذ إلى المؤجلين', rated: 'قيّم العميل الخدمة من الرابط', requested: 'طلب العميل المهلة', signed: 'وقّع العميل واعتمد المهلة', link: 'أنشأ الموظف رابط المهلة', direct: 'سجّل الموظف المهلة مباشرة', replaced: 'استُبدل الرابط برابط أحدث', cancelled: 'أُلغيت المهلة', ext: 'أنشأ الموظف تمديد المهلة وأُرسل الرابط', ext_req: 'جُهّز تمديد المهلة وأُرسل للاعتماد', approved: 'اعتُمد التمديد وأُرسل الرابط', rejected: 'رُفض التمديد', extended: 'مُدّدت بمهلة إضافية', ext_made: 'أُنشئ تمديد لهذه المهلة' };
 function rgrHrs(h) { h = Number(h) || 0; return h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h <= 10 ? fmtNum(h) + ' ساعات' : fmtNum(h) + ' ساعة'; }
 function rgrDays(n) { n = Number(n) || 0; return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n <= 10 ? fmtNum(n) + ' أيام' : fmtNum(n) + ' يومًا'; }
 function rgrAdd(d, n) { const x = new Date(String(d).slice(0, 10) + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); }
@@ -37340,6 +37340,7 @@ function rgrItems(G) {
 }
 function rgrLeft(it, today) {
   if (it.status === 'cancelled') return ['أُلغيت المهلة', ''];
+  if (it.status === 'withdrawn') return ['سُحب الرابط قبل توقيع العميل — بانتظار قرارك: تعديل وإعادة الإرسال، أو حفظ المسودة، أو إلغاء نهائي', 'wd']; /* v1518 */
   if (it.status === 'pending') return ['تمديد بانتظار اعتماد صاحب الصلاحية — لم يصل العميل شيء بعد', 'warn'];
   if (it.status === 'extended') return ['انتهت دون سداد ومُدّدت بمهلة إضافية' + (it.cref ? ' ' + it.cref : ''), 'info'];
   if (it.status === 'expired') return ['انتهت صلاحية الرابط ولم يُكمل العميل', 'warn'];
@@ -37369,7 +37370,7 @@ function rmnGrace(L) {
   const FL = { all: function () { return true; }, active: function (x) { return x.status === 'active'; }, soon: function (x) { if (x.status !== 'active') return false; const d = dd(x); return d >= 0 && d <= 7; },
     open: function (x) { return x.status === 'open' || x.status === 'expired'; }, broken: function (x) { return x.status === 'broken' || x.status === 'paid_late'; },
     ended: function (x) { return x.status === 'kept' || x.status === 'cancelled' || x.status === 'extended'; }, pending: function (x) { return x.status === 'pending'; }, drafts: function () { return false; },
-    ext: function (x) { return x.ext > 0 && x.status !== 'cancelled'; } };
+    ext: function (x) { return x.ext > 0 && x.status !== 'cancelled'; }, wd: function (x) { return x.status === 'withdrawn'; } };
   if (!FL[G.f]) G.f = 'all';
   const AK = all.filter(kindOk), cnt = function (k) { return AK.filter(FL[k]).length; }, amtOf = function (k) { return AK.filter(FL[k]).reduce(function (t, x) { return t + (Number(x.amt) || 0); }, 0); };
   const pick = function (k) { return function () { G.f = G.f === k ? 'all' : k; if (G.pg) G.pg.p = 0; RM.ask = ''; rmnPaint(); }; };
@@ -37379,13 +37380,14 @@ function rmnGrace(L) {
     { t: 'بانتظار العميل', n: cnt('open'), s: 'روابط لم يوقّعها', ic: 'paper-plane-tilt', c: 'blue', on: G.f === 'open', go: pick('open') },
     { t: 'لم يلتزم', n: cnt('broken'), s: 'انتهى موعده بلا سداد', ic: 'warning', c: 'red', tone: cnt('broken') ? 'danger' : '', on: G.f === 'broken', go: pick('broken') },
     { t: 'التمديدات', n: cnt('ext'), s: 'مهلة إضافية بعد انتهاء المهلة', ic: 'arrows-clockwise', c: 'saffron', on: G.f === 'ext', go: pick('ext') },
+    { t: 'المسحوبة', n: cnt('wd'), s: 'سُحب رابطها — بانتظار قرارك', ic: 'link-break', c: 'purple', tone: cnt('wd') ? 'warn' : '', on: G.f === 'wd', go: pick('wd') },
     { t: 'المسودات', n: ND, s: 'محفوظة بلا إرسال', ic: 'floppy-disk', c: 'blue', on: G.f === 'drafts', go: pick('drafts') },
     { t: 'المنتهية', n: cnt('ended'), s: 'سُدّدت أو أُلغيت أو مُدّدت', ic: 'check-circle', c: 'green', on: G.f === 'ended', go: pick('ended') }]);
   /* v1493 (stf_536): تمديدات بانتظار الاعتماد — شريط تنبيه يُضغط فيعرضها */
   const nP = cnt('pending'), ap = !!(G.L.perms && G.L.perms.approve);
   const pend = VIEW === 'list' && nP && G.f !== 'pending' ? e('button', { type: 'button', class: 'rgr-pend', onClick: pick('pending') }, [e('b', {}, fmtNum(nP) + (nP === 1 ? ' تمديد بانتظار الاعتماد' : nP === 2 ? ' تمديدان بانتظار الاعتماد' : ' تمديدات بانتظار الاعتماد')), e('small', {}, ap ? 'راجعها واعتمدها لتصل العملاء' : 'بانتظار صاحب صلاحية الاعتماد'), e('span', {}, 'عرض')]) : null;
   const ff = FL[G.f], q = String(G.q || '').trim().toLowerCase();
-  const rank = { draft: -1, pending: -0.5, active: 0, open: 1, expired: 2, broken: 3, paid_late: 4, kept: 5, extended: 5.5, cancelled: 6 };
+  const rank = { draft: -1, withdrawn: -0.7, pending: -0.5, active: 0, open: 1, expired: 2, broken: 3, paid_late: 4, kept: 5, extended: 5.5, cancelled: 6 };
   const ts = function (x) { return String(x.at || ''); }, du = function (x) { return String(x.due || '9999'); };
   const DR = G.f === 'all' && K !== 'free' && K !== 'fee' ? ((G.L && G.L.drafts) || []).map(function (d) { return { k: 'draft', id: 'd' + d.id, d: d, name: d.name, tera: d.tera_id, contract: d.contract_no, amt: d.left, due: null, at: d.at, status: 'draft', ref: '' }; }) : [];
   const kindSel = e('label', { class: 'rgr-fl' }, [e('small', {}, 'النوع'), DS.select({ search: false, value: K, options: [['all', 'الكل'], ['free', 'مجانية'], ['fee', 'برسوم'], ['ext', 'التمديدات']], onChange: function (v) { G.kind = v; if (G.pg) G.pg.p = 0; rmnPaint(); } })]);
@@ -37415,8 +37417,9 @@ function rmnGrace(L) {
         /* v1250: سحب الرابط مباشرة من البطاقة — للرابط المفتوح الذي لم يوقّعه العميل */
         x.status === 'open' ? liveOk(DS.button(RM.ask === 'gwd' + x.id ? 'تأكيد سحب الرابط' : 'سحب الرابط', { tone: 'danger', size: 'sm', ui: 'link-break', disabled: RM.busy, onClick: function () {
           if (RM.ask !== 'gwd' + x.id) { RM.ask = 'gwd' + x.id; rmnPaint(); return; }
-          rgrAct('/admin/api/reminders/grace/' + encodeURIComponent(x.id) + '/cancel', { reason: 'سحب الرابط قبل توقيع العميل' }, function () { return { tone: 'ok', ic: 'check-circle', t: 'سُحب رابط المهلة ' + (x.ref || ''), s: 'الرابط لم يعد يعمل عند العميل، وتذكير الدفعة مستمر على موعدها.', to: 'grace' }; });
+          rgrAct('/admin/api/reminders/grace/' + encodeURIComponent(x.id) + '/withdraw', {}, function () { return { tone: 'ok', ic: 'check-circle', t: 'سُحب رابط المهلة ' + (x.ref || ''), s: 'الرابط لم يعد يعمل عند العميل، وتذكير الدفعة مستمر على موعدها. تجدها في «المسحوبة» بانتظار قرارك.', to: 'grace' }; });
         } })) : null,
+        x.status === 'withdrawn' ? rgrWdActs(G, x) : null,
         RM.ask === 'gwd' + x.id ? DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } }) : null,
         DS.button('التفاصيل', { size: 'sm', onClick: function () { G.v = x.id; RM.ask = ''; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } } })])])]);
   })) : e('p', { class: 'rmn-sm rsc-empty' }, G.f === 'all' && !q && K === 'all' ? 'لا مؤجلين الآن.' : 'لا نتائج بهذا التصنيف.');
@@ -37530,12 +37533,13 @@ function rgrView(G, x, today) {
       e('span', { class: 'rgr-hd-a' }, [e('small', {}, x.due ? 'موعد المهلة' : 'الحالة'), e('b', {}, x.due ? rgrDate(x.due) : 'لم يحدد العميل الموعد')])]),
     e('div', { class: 'rgr-hbox-f' }, [e('div', { class: 'rgr-alert is-' + (lf[1] || 'mute') }, lf[0]),
     x.status === 'broken' ? e('div', { class: 'rgr-hbox-a' }, [liveOk(DS.button('تمديد المهلة', { tone: 'primary', size: 'sm', ui: 'clock-clockwise', disabled: RM.busy, onClick: extGo }))]) : null,
+    x.status === 'withdrawn' ? e('div', { class: 'rgr-hbox-a' }, [rgrWdActs(G, x)]) : null, /* v1518 */
     r.state === 'pending' ? e('div', { class: 'rgr-hbox-a' }, AP ? [liveOk(DS.button('اعتماد وإرسال الرابط', { tone: 'primary', size: 'sm', disabled: RM.busy, onClick: decide(true) })),
       liveOk(DS.button(RM.ask === 'grj' + r.id ? 'تأكيد الرفض' : 'رفض', { tone: 'danger', size: 'sm', disabled: RM.busy, onClick: decide(false) })), RM.ask === 'grj' + r.id ? DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } }) : null]
       : [e('small', { class: 'rmn-sm' }, 'بانتظار اعتماد صاحب الصلاحية')]) : null,
     can ? e('div', { class: 'rgr-hbox-a' }, [liveOk(DS.button(RM.ask === 'gcx' + r.id ? (r.state === 'open' ? 'تأكيد سحب الرابط' : r.state === 'pending' ? 'تأكيد سحب الطلب' : 'تأكيد إلغاء المهلة') : (r.state === 'open' ? 'سحب الرابط' : r.state === 'pending' ? 'سحب طلب التمديد' : 'إلغاء المهلة'), { tone: 'danger', size: 'sm', disabled: RM.busy, onClick: function () {
       if (RM.ask !== 'gcx' + r.id) { RM.ask = 'gcx' + r.id; rmnPaint(); return; }
-      rgrAct('/admin/api/reminders/grace/' + encodeURIComponent(r.id) + '/cancel', r.state === 'open' ? { reason: 'سحب الرابط قبل توقيع العميل' } : {}, function () { return { tone: 'ok', ic: 'check-circle', t: (r.state === 'open' ? 'سُحب رابط المهلة ' : 'أُلغيت المهلة ') + r.ref_no, s: 'عاد تذكير الدفعة على استحقاقها الأصلي (' + rgrDate(r.orig_due) + ').', to: 'grace' }; });
+      rgrAct('/admin/api/reminders/grace/' + encodeURIComponent(r.id) + (r.state === 'active' ? '/cancel' : '/withdraw'), {}, function () { return { tone: 'ok', ic: 'check-circle', t: (r.state === 'open' ? 'سُحب رابط المهلة ' : r.state === 'pending' ? 'سُحب طلب التمديد ' : 'أُلغيت المهلة ') + r.ref_no, s: r.state === 'active' ? 'عاد تذكير الدفعة على استحقاقها الأصلي (' + rgrDate(r.orig_due) + ').' : 'تجدها في «المسحوبة» بانتظار قرارك: تعديل وإعادة الإرسال، أو حفظ المسودة، أو إلغاء نهائي.', to: 'grace' }; }); /* v1518: السحب «مسحوبة» لا «ملغاة» */
     } })), RM.ask === 'gcx' + r.id ? DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } }) : null]) : null])]),
     e('div', { class: 'rgr-c2' }, [
       box('الدفعة', [rgrRv([['العقد', ltr(x.contract || '—')], ['الدفعة', fmtNum(x.seq) + (x.n ? ' من ' + fmtNum(x.n) : '')], ['المبلغ الحالي', x.amt != null ? rmnSar(x.amt) : '—'],
@@ -37705,7 +37709,9 @@ async function rgrDraftSave(N) {
   RM.busy = true; RM.err = ''; rmnPaint();
   try { const j = await clPost('/admin/api/reminders/grace/drafts', { pid: N.pid, cfg: rgrDraftCfg(N) });
     if (!j || !j.ok) throw new Error((j && j.message) || 'تعذّر حفظ المسودة.');
-    N.did = j.id; RMN.gsv = { t: j.replaced ? 'حُدّثت المسودة' : 'حُفظت المسودة', at: Date.now() }; rgrLoad(true);
+    N.did = j.id; RMN.gsv = { t: j.replaced ? 'حُدّثت المسودة' : 'حُفظت المسودة', at: Date.now() };
+    if (N.wd && N.wd.id) { await clPost('/admin/api/reminders/grace/' + encodeURIComponent(N.wd.id) + '/cancel', { reason: 'حُوّلت إلى مسودة بعد السحب' }).catch(function () { return null; }); N.wd = null; } /* v1518: المسحوبة تصير مسودة */
+    rgrLoad(true);
   } catch (err) { RM.err = (err && err.message) || 'تعذّر حفظ المسودة.'; }
   RM.busy = false; rmnPaint();
 }
@@ -37727,7 +37733,7 @@ function rgrMh(n) { n = Number(n) || 0; return n === 1 ? 'مهلة واحدة' :
 function rgrFinRow(x) {
   const P = Array.isArray(x.plan) ? x.plan : [], selfAdd = P.filter(function (z) { return z.self; }).reduce(function (t, z) { return t + Number(z.add || 0); }, 0);
   const tot = x.fee_total != null ? Number(x.fee_total) : 0, got = Number(x.got) || 0, live = x.status === 'active' || x.status === 'open';
-  return { x: x, principal: rgrR2(Number(x.amount || 0) - selfAdd), tot: tot, got: rgrR2(got), rest: rgrR2(Math.max(0, tot - got)), live: live, full: x.fee_mode === 'same' || x.fee_mode === 'next', split: x.fee_mode === 'spread', cancelled: x.status === 'cancelled' };
+  return { x: x, principal: rgrR2(Number(x.amount || 0) - selfAdd), tot: tot, got: rgrR2(got), rest: rgrR2(Math.max(0, tot - got)), live: live, full: x.fee_mode === 'same' || x.fee_mode === 'next', split: x.fee_mode === 'spread', cancelled: x.status === 'cancelled' || x.status === 'withdrawn' }; /* v1518: المسحوبة لا تُحسب حتى يُقرَّر فيها */
 }
 function rgrCsv(name, H, R) {
   const esc = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -37807,6 +37813,27 @@ function rgrDraftCard(G, d) {
       e('div', { class: 'rmn-acts' }, ask ? [liveOk(DS.button('تأكيد حذف المسودة', { size: 'sm', tone: 'danger', disabled: RM.busy, onClick: function () { RM.ask = ''; rgrDraftDel(d.id, false); } })), DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } })]
         : [liveOk(DS.button('مراجعة واعتماد', { size: 'sm', tone: 'primary', disabled: RM.busy || d.paid, onClick: function () { rgrDraftOpen(G, d); } })), liveOk(DS.button('حذف', { size: 'sm', disabled: RM.busy, onClick: function () { RM.ask = 'gdd' + d.id; rmnPaint(); } }))])]);
 }
+/* v1518 (stf_556 · طلب المشرف 2/12): المسحوبة — تعديل وإعادة الإرسال · حفظ المسودة · إلغاء نهائي */
+function rgrWdEdit(G, x) {
+  const r = x.r || {};
+  const cfg = { kind: r.fee != null ? 'fee' : 'free', mode: 'link', max: Number(r.max_days) || 7, hrs: Number(r.link_hours) || 3, fee: r.fee != null ? String(r.fee) : '', vat: r.fee == null || Number(r.vat) > 0,
+    lbl: r.fee_label === 'grace' ? 'grace' : 'svc', until: '', note: r.note || '', ext: Number(r.ext_no) > 0 && r.parent_id ? { id: r.parent_id, ref: r.parent_ref || '', until: r.parent_until || null, no: Number(r.ext_no) || 1 } : null };
+  G.v = null; RM.ask = ''; rgrDraftOpen(G, { id: null, uid: r.user_id, pid: r.payment_id, cfg: cfg });
+  G.n.step = 1; G.n.wd = { id: r.id, ref: r.ref_no }; rmnPaint();
+}
+function rgrWdActs(G, x) {
+  const k = 'gwx' + x.id;
+  return e('span', { class: 'rgr-wd-a' }, [
+    liveOk(DS.button('تعديل', { tone: 'primary', size: 'sm', ui: 'pencil-simple', disabled: RM.busy, onClick: function () { rgrWdEdit(G, x); } })),
+    liveOk(DS.button('حفظ المسودة', { size: 'sm', ui: 'floppy-disk', disabled: RM.busy, onClick: function () {
+      rgrAct('/admin/api/reminders/grace/' + encodeURIComponent(x.id) + '/to-draft', {}, function () { return { tone: 'ok', ic: 'check-circle', t: 'حُفظت مسودة من ' + (x.ref || ''), s: 'تجدها في «المسودات» — راجعها وأرسلها متى شئت.', to: 'grace' }; });
+    } })),
+    liveOk(DS.button(RM.ask === k ? 'تأكيد الإلغاء النهائي' : 'إلغاء نهائي', { tone: 'danger', size: 'sm', ui: 'x-circle', disabled: RM.busy, onClick: function () {
+      if (RM.ask !== k) { RM.ask = k; rmnPaint(); return; }
+      rgrAct('/admin/api/reminders/grace/' + encodeURIComponent(x.id) + '/cancel', { reason: 'إلغاء نهائي بعد سحب الرابط' }, function () { return { tone: 'ok', ic: 'check-circle', t: 'أُلغيت نهائيًا ' + (x.ref || ''), s: 'لا رابط ولا مهلة على هذه الدفعة الآن، وتذكيرها مستمر على موعدها.', to: 'grace' }; });
+    } })),
+    RM.ask === k ? DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } }) : null]);
+}
 /* v1506 (طلب المشرف 2/12): حذف المسودة من داخلها — في نموذج المهلة/التمديد وفي المراجعة */
 function rgrDelD(N) {
   if (!N || !N.did) return [];
@@ -37847,7 +37874,7 @@ function rgrNew(L, G) {
     return [e('div', { class: 'rov rgr rgr-rvp' }, [
       rgrSaved(), RM.err ? DS.note('warn', RM.err) : null,
       N.did ? DS.note('info', 'مسودة محفوظة', 'راجعها ثم اعتمدها — لا يصل العميل شيء قبل الاعتماد.') : null,
-      EX ? rgrExtNote(EX) : null,
+      EX ? rgrExtNote(EX) : null, N.wd ? DS.note('info', 'تعديل رابط مسحوب ' + (N.wd.ref || ''), 'عند الإرسال يُستبدل الرابط المسحوب بالجديد، وعند حفظ المسودة تنتقل إليها.') : null, 
       e('header', { class: 'rgr-hd' }, [e('span', { class: 'rvi-ns-av', 'aria-hidden': 'true' }, String(x.name || '؟').trim().charAt(0)),
         e('span', { class: 'rgr-hd-t' }, [e('b', {}, x.name || '—'), e('small', {}, ['العقد ', ltr(y.contract_no), ' · الدفعة ', fmtNum(y.seq), y.n ? ' من ' + fmtNum(y.n) : '', ' · تستحق ', rgrDate(y.due_date)])]),
         Number(y.late) > 0 ? rmnPill('متأخرة ' + rgrDays(y.late), 'warn') : rmnPill('منتظمة', 'ok'), e('span', { class: 'rgr-hd-a' }, [e('small', {}, 'المبلغ'), e('b', {}, rmnSar(y.left))])]),
@@ -37928,7 +37955,7 @@ function rgrNew(L, G) {
   if (EX) {
     if (!y) return [e('div', { class: 'rov rgr' }, [rmxHd('تمديد المهلة', ''), DS.note('warn', 'الدفعة غير متاحة للتمديد', 'ربما سُدّدت أو لم يكتمل تحميل بيانات العميل.'), DS.button('رجوع', { onClick: back })])];
     return [e('div', { class: 'rov rgr' }, [rmxHd('تمديد المهلة', 'مهلة إضافية للدفعة بعد انتهاء مهلتها دون سداد — تُحسب أيامها من اليوم، ويختار العميل موعده ويوقّع.'),
-      rgrSaved(), RM.err ? DS.note('warn', RM.err) : null, rgrExtNote(EX),
+      rgrSaved(), RM.err ? DS.note('warn', RM.err) : null, rgrExtNote(EX), N.wd ? DS.note('info', 'تعديل رابط مسحوب ' + (N.wd.ref || ''), 'عند الإرسال يُستبدل الرابط المسحوب بالجديد، وعند حفظ المسودة تنتقل إليها.') : null, 
       e('header', { class: 'rgr-hd' }, [e('span', { class: 'rvi-ns-av', 'aria-hidden': 'true' }, String(x.name || '؟').trim().charAt(0)),
         e('span', { class: 'rgr-hd-t' }, [e('b', {}, x.name || '—'), e('small', {}, ['العقد ', ltr(y.contract_no), ' · الدفعة ', fmtNum(y.seq), y.n ? ' من ' + fmtNum(y.n) : '', ' · الاستحقاق الأصلي ', rgrDate(y.due_date)])]),
         Number(y.late) > 0 ? rmnPill('متأخرة ' + rgrDays(y.late), 'warn') : null, e('span', { class: 'rgr-hd-a' }, [e('small', {}, 'المبلغ'), e('b', {}, rmnSar(y.left))])]),
