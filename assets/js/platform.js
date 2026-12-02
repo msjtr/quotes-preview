@@ -29209,7 +29209,7 @@ function lvNewFields(kind, D, rerun, o) {
     D.err ? e('span', { class: 'cu-err', role: 'alert' }, D.err) : null];
 }
 const lvNewD = (kind, cid) => kind === 'bd' ? { cid: cid || '', ct: '', no: '', val: '', date: iso(T0), note: '', file: null, err: '', busy: false } : { cid: cid || '', ct: '', amt: '', date: iso(T0), acct: AX_ACCTS[0][0], own: 'yes', iban: '', holder: '', note: '', file: null, err: '', busy: false };
-const lvPoBody = (D) => { const acct = AX_ACCTS.filter(function (a) { return a[0] === D.acct; })[0], w = D.tk === 'wallet'; return { contract_id: D.unl ? '' : D.ct, unlinked: D.unl ? '1' : '', amount: D.amt, date: D.date, from_bank: 'مصرف الراجحي', from_last4: acct ? acct[2] : '', to_iban: D.own === 'no' ? String(D.iban || '').replace(/\s+/g, '').toUpperCase() : '', to_type: D.src && D.src !== 'other' ? D.src : '', to_rel: D.src === 'rel' ? (D.rel || '') : '', to_holder: D.own === 'no' ? D.holder : '', reason: D.note,
+const lvPoBody = (D) => { const acct = AX_ACCTS.filter(function (a) { return a[0] === D.acct; })[0], w = D.tk === 'wallet'; return { contract_id: D.unl ? '' : D.ct, unlinked: D.unl ? '1' : '', amount: D.amt, date: D.date, from_bank: 'مصرف الراجحي', from_last4: acct ? acct[2] : '', to_iban: D.own === 'no' ? String(D.iban || '').replace(/\s+/g, '').toUpperCase() : '', to_type: D.src && D.src !== 'other' ? D.src : '', to_rel: D.src === 'rel' ? (D.rel || '') : '', to_acct_no: D.src && D.src !== 'client' ? String(D.acn || '').replace(/\D/g, '') : '', to_holder: D.own === 'no' ? D.holder : '', reason: D.note,
   to_kind: D.own === 'no' && D.tk ? D.tk : '', to_bank: D.own === 'no' ? (D.tb || '') : '', to_wallet: D.own === 'no' && w ? String(D.tw || '').replace(/\s+/g, '') : '' }; }; /* stf_524: وجهة الحوالة بنك أو محفظة · الربط بالعقد اختياري */
 const lvPoCheck = (D) => !D.ct ? 'اختر العقد المرتبط.' : !(Number(D.amt) > 0) ? 'أدخل المبلغ المحوَّل.' : D.own === 'no' && D.tk === 'wallet' ? (!/^05\d{8}$/.test(String(D.tw || '').replace(/\s+/g, '')) || !String(D.holder).trim() ? 'أدخل رقم المحفظة واسم صاحبها.' : '') : D.own === 'no' && (!/^SA\d{22}$/.test(String(D.iban).replace(/\s+/g, '').toUpperCase()) || !String(D.holder).trim()) ? 'أدخل آيبانًا صحيحًا واسم صاحب الحساب.' : ''; /* stf_524: المحفظة برقمها */
 async function lvNewSave(kind, D, rerun, done) {
@@ -30512,7 +30512,7 @@ const lab = p.to_type === 'rel' ? 'حساب أحد الأقارب' + (kin ? ' ('
 const to = !viaClient ? [lab, p.to_type ? (w ? 'محفظة' : 'حساب بنكي') : '', p.to_bank || '', p.to_holder || ''].filter(Boolean).join(' · ') : ['حساب العميل المعتمد', PO.pay_m || '', PO.pay_bank || PO.pay_wallet || '', PO.pay_holder || ''].filter(Boolean).join(' · ');
 if (viaClient && PO.pay_iban) p = Object.assign({}, p, { to_iban: PO.pay_iban });
 return e('div', { class: 'eg14-sum' }, [DS.fields([['المبلغ المحوَّل', eg10N(p.amount, 2) + ' ر.س'], ['تاريخ التحويل', p.date ? ltr(String(p.date).slice(0, 10)) : '—'], ['إلى', to],
-  p.to_iban ? ['الآيبان', ltr(ib(p.to_iban))] : null, p.to_wallet ? ['رقم المحفظة', ltr(p.to_wallet)] : null, ['من حساب المنصة', 'مصرف الراجحي' + (p.from_last4 ? ' · •••• ' + p.from_last4 : '')], ['مرتبط بالعقد', ctNo || 'نعم'], p.reason ? ['ملاحظة', p.reason] : null, ['الإيصال', p.file_id ? 'مرفق' : 'لم يُرفق']].filter(Boolean)),
+  p.to_iban ? ['الآيبان', ltr(ib(p.to_iban))] : null, p.to_acct_no ? ['رقم الحساب', ltr(p.to_acct_no)] : null, p.to_wallet ? ['رقم المحفظة', ltr(p.to_wallet)] : null, ['من حساب المنصة', 'مصرف الراجحي' + (p.from_last4 ? ' · •••• ' + p.from_last4 : '')], ['مرتبط بالعقد', ctNo || 'نعم'], p.reason ? ['ملاحظة', p.reason] : null, ['الإيصال', p.file_id ? 'مرفق' : 'لم يُرفق']].filter(Boolean)),
   eg11Acts([p.file_id ? eg9Btn('عرض الإيصال', { ic: 'eye', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(p.file_id)); return j.url; }, 'إيصال التحويل'); } }) : null, eg9Btn('تعديل الحوالة', { ic: 'pencil-simple', on: onEdit }), rm || null])]);
 }
 /* التنفيذ والإغلاق: الموظف المسند يسجّل «تم التنفيذ» → المسؤول الذي أسند الطلب (أو المشرف العام) يغلق · إعادة الفتح بسبب من قائمة */
@@ -30555,7 +30555,7 @@ const hasClient = !!(PO.pay_iban || PO.pay_wallet || PO.pay_bank || PO.pay_phone
 const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(lvNewD('tr', x.user_id), { ct: cid, own: 'no', src: hasClient ? 'client' : 'own', unl: false, tk: 'bank', rel: '' })); D.cid = x.user_id; D.ct = cid;
 if (!D.init) { D.init = true; if (!hasClient && D.src === 'client') D.src = 'own';
   if (ed) { D.amt = String(ed.amount || ''); D.date = String(ed.date || '').slice(0, 10) || D.date; const ac = AX_ACCTS.filter(function (z) { return z[2] === ed.from_last4; })[0]; if (ac) D.acct = ac[0];
-    D.tk = ed.to_kind || (ed.to_wallet ? 'wallet' : 'bank'); D.tb = ed.to_bank || ''; D.iban = ed.to_iban || ''; D.tw = ed.to_wallet || ''; D.holder = ed.to_holder || ''; D.note = ed.reason || ''; D.rel = ed.to_rel || ''; D.unl = false;
+    D.tk = ed.to_kind || (ed.to_wallet ? 'wallet' : 'bank'); D.tb = ed.to_bank || ''; D.iban = ed.to_iban || ''; D.tw = ed.to_wallet || ''; D.holder = ed.to_holder || ''; D.note = ed.reason || ''; D.rel = ed.to_rel || ''; D.acn = ed.to_acct_no || ''; D.unl = false;
     /* v1486: حوالة إلى حساب العميل المعتمد تُفتح كما هي — لا تظهر «حساب آخر» مملوءًا ببياناته */
     const same = !(ed.to_iban || ed.to_wallet) || (ed.to_iban && ib(ed.to_iban) === ib(PO.pay_iban)) || (ed.to_wallet && ph(ed.to_wallet) === ph(PO.pay_phone));
     D.src = ed.to_type || (same && hasClient ? 'client' : String(ed.to_holder || '').trim() === String(cname).trim() ? 'own' : 'rel'); }
@@ -30569,7 +30569,7 @@ const card = D.src === 'client' ? e('div', { class: 'eg14-acc is-on' }, [e('smal
   e('b', {}, [PO.pay_m || 'حساب بنكي', PO.pay_bank || PO.pay_wallet || '', PO.pay_holder || ''].filter(Boolean).join(' · ')),
   PO.pay_iban ? e('div', { class: 'eg14-iban', dir: 'ltr' }, PO.pay_iban) : null, PO.pay_phone ? e('div', { dir: 'ltr' }, PO.pay_phone) : null]) : null;
 /* v1486: «حساب آخر للعميل» يظهر اسمه فقط · «حساب أحد الأقارب» بحقول المستفيد نفسها في طلب الأهلية (REL_KIN · REL_M · AX_BANKS · AX_WALLETS) */
-const pick = function (v) { if (v === D.src) return; if (v === 'client') useClient(); else { D.src = v; D.tk = 'bank'; D.tb = ''; D.iban = ''; D.tw = ''; D.rel = ''; D.holder = v === 'own' ? cname : ''; } D.err = ''; paint(); };
+const pick = function (v) { if (v === D.src) return; if (v === 'client') useClient(); else { D.src = v; D.tk = 'bank'; D.tb = ''; D.iban = ''; D.tw = ''; D.rel = ''; D.acn = ''; D.holder = v === 'own' ? cname : ''; } D.err = ''; paint(); };
 const flds = [
   eg11Fld('التحويل إلى', eg11Seg(D.src, [['client', 'حساب العميل المعتمد', !hasClient], ['own', 'حساب آخر للعميل'], ['rel', 'حساب أحد الأقارب']].filter(function (z) { return !z[2]; }), pick)),
   !hasClient && D.src !== 'client' ? DS.note('warn', 'لا حساب معتمد في الطلب', 'أدخل الحساب المحوَّل إليه هنا.') : null,
@@ -30583,7 +30583,8 @@ const flds = [
       eg11Fld('نوع الوسيلة', eg11Sel(D.tk || 'bank', REL_M, function (v) { D.tk = v; D.tb = ''; D.err = ''; paint(); }, { label: 'نوع الوسيلة' })),
       eg11Fld(w ? 'المحفظة الإلكترونية' : 'البنك', eg11Sel(D.tb || '', [['', w ? 'اختر المحفظة' : 'اختر البنك']].concat((w ? AX_WALLETS : AX_BANKS).map(function (b) { return [b, b]; })), function (v) { D.tb = v; D.err = ''; paint(); }, { label: w ? 'المحفظة' : 'البنك' })),
       w ? eg11Fld('رقم الجوال المرتبط بالمحفظة', eg11In(D.tw, function (v) { D.tw = v; D.err = ''; }, { ph: '05xxxxxxxx', label: 'رقم الجوال المرتبط بالمحفظة' })) : null,
-      eg11Fld('رقم الآيبان', eg11In(D.iban, function (v) { D.iban = v; D.err = ''; }, { ph: 'SA00 0000 0000 0000 0000 0000', label: 'رقم الآيبان' }), w ? 'اختياري' : null)])]) : null,
+      eg11Fld('رقم الآيبان', eg11In(D.iban, function (v) { D.iban = v; D.err = ''; }, { ph: 'SA00 0000 0000 0000 0000 0000', label: 'رقم الآيبان' }), w ? 'اختياري' : null),
+      eg11Fld('رقم الحساب', eg11In(D.acn, function (v) { D.acn = v; D.err = ''; }, { ph: 'رقم الحساب لدى البنك', label: 'رقم الحساب' }), 'اختياري')])]) : null, /* v1488: رقم الحساب المحلي بجانب الآيبان */
   e('div', { class: 'eg12-g2' }, [eg11Fld('المبلغ المحوَّل (ر.س)', eg11In(D.amt, function (v) { D.amt = v; D.err = ''; }, { num: true, ph: '0.00', label: 'المبلغ المحوَّل', change: function () { paint(); } }), 'قيمة المنتج بلا ربح'),
     eg11Fld('تاريخ التحويل', datePick({ value: D.date, max: iso(T0), onChange: function (v) { D.date = v; paint(); } })),
     eg11Fld('من حساب المنصة', eg11Sel(D.acct, AX_ACCTS.map(function (a) { return [a[0], 'مصرف الراجحي · •••• ' + a[2]]; }), function (v) { D.acct = v; paint(); }, { label: 'من حساب المنصة' }))]),
@@ -30597,6 +30598,7 @@ const check = function () {
   if (!D.tb) return w ? 'اختر المحفظة.' : 'اختر البنك.';
   if (w) { if (!/^05\d{8}$/.test(ph(D.tw))) return 'أدخل رقم الجوال المرتبط بالمحفظة (05 ثم 8 أرقام).'; if (ib(D.iban) && !/^SA\d{22}$/.test(ib(D.iban))) return 'الآيبان SA ثم 22 رقمًا.'; }
   else if (!/^SA\d{22}$/.test(ib(D.iban))) return 'الآيبان SA ثم 22 رقمًا.';
+  if (D.src !== 'client' && String(D.acn || '').trim() && !/^\d{6,24}$/.test(String(D.acn).replace(/[\s-]+/g, ''))) return 'رقم الحساب أرقام فقط (6 إلى 24 رقمًا).';
   if (!String(D.holder || '').trim()) return 'اسم صاحب الحساب مطلوب.';
   return '';
 };
