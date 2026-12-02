@@ -6065,3 +6065,7 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rmn-pill.is-wd { background: #F3E8FF; color: #6B21A8; }
 .tq-next .rgr-alert.is-wd { background: #F5EDFF; color: #5B1A8F; border-inline-start: 3px solid #9333EA; }
 .tq-next .rgr-wd-a { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+/* v1524: أزرار قرار «المسحوبة» في صف كامل فوق المرجع */
+.tq-next .rgr-cf:has(.rgr-wd-a) { flex-direction: column; align-items: stretch; gap: 8px; }
+.tq-next .rgr-cf:has(.rgr-wd-a) .rgr-cf-a { flex-wrap: wrap; justify-content: flex-start; }
+.tq-next .rgr-cf .rgr-wd-a { flex-basis: 100%; }

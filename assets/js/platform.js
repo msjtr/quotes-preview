@@ -37380,7 +37380,7 @@ function rmnGrace(L) {
     { t: 'بانتظار العميل', n: cnt('open'), s: 'روابط لم يوقّعها', ic: 'paper-plane-tilt', c: 'blue', on: G.f === 'open', go: pick('open') },
     { t: 'لم يلتزم', n: cnt('broken'), s: 'انتهى موعده بلا سداد', ic: 'warning', c: 'red', tone: cnt('broken') ? 'danger' : '', on: G.f === 'broken', go: pick('broken') },
     { t: 'التمديدات', n: cnt('ext'), s: 'مهلة إضافية بعد انتهاء المهلة', ic: 'arrows-clockwise', c: 'saffron', on: G.f === 'ext', go: pick('ext') },
-    { t: 'المسحوبة', n: cnt('wd'), s: 'سُحب رابطها — بانتظار قرارك', ic: 'link-break', c: 'purple', tone: cnt('wd') ? 'warn' : '', on: G.f === 'wd', go: pick('wd') },
+    { t: 'المسحوبة', n: cnt('wd'), s: 'سُحب رابطها — بانتظار قرارك', ic: 'arrow-counter-clockwise', c: 'purple', tone: cnt('wd') ? 'warn' : '', on: G.f === 'wd', go: pick('wd') },
     { t: 'المسودات', n: ND, s: 'محفوظة بلا إرسال', ic: 'floppy-disk', c: 'blue', on: G.f === 'drafts', go: pick('drafts') },
     { t: 'المنتهية', n: cnt('ended'), s: 'سُدّدت أو أُلغيت أو مُدّدت', ic: 'check-circle', c: 'green', on: G.f === 'ended', go: pick('ended') }]);
   /* v1493 (stf_536): تمديدات بانتظار الاعتماد — شريط تنبيه يُضغط فيعرضها */
