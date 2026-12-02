@@ -31286,9 +31286,10 @@ return D;
 function eg11QtyType(D) { const q = Number(D.qty) || 0, u = Number(D.unit) || 0, n = String(D.qn || '').trim(); D.type = q > 1 && u > 0 && Math.abs(qr2(q * u) - qr2(Number(D.value) || 0)) < 0.01 ? n + ' (الكمية ' + q + ' × ' + (qr2(u) % 1 ? qr2(u).toFixed(2) : String(qr2(u))) + ' ر.س)' : n; } /* v1209: أقصر — اسم المنتج في القاعدة حتى 120 حرفًا */
 /* v1208: قيمة المنتج هي الأساس (من قرار الأهلية) — سعر الوحدة يحسب الكمية مباشرة (7000 ÷ 40 = 175)، والكمية تحسب سعر الوحدة؛ وإن لم تنقسم القيمة تظهر أقرب قيمة لاعتمادها */
 function eg11QtyCalc(D, src) { /* v1514: الإجبار — الكمية وسعر الوحدة يُكمّلان دائمًا: إن لم تنقسم القيمة تُرفع قيمة المنتج (لا تُنقص) لتكتمل القطعة أو الكمية، وتظهر ملاحظة بالزيادة */
-const V = Number(D.value) || 0; let q = Number(D.qty) || 0, u = Number(D.unit) || 0; D.qfix = null; D.qnote = null;
+if (src === 'value' || !(Number(D.vbase) > 0)) D.vbase = Number(D.value) || 0; /* القيمة الأساس (من القرار أو ما كتبه الموظف) — الرفع يُحسب منها دائمًا فلا تتراكم الزيادة */
+const V = Number(D.vbase) || 0; let q = Number(D.qty) || 0, u = Number(D.unit) || 0; D.qfix = null; D.qnote = null;
 const up = function (n) { return Math.ceil(n * 100 - 1e-6) / 100; };
-const set = function (nv) { if (Math.abs(nv - V) > 0.004) { D.value = String(nv); eqValueCh(D); D.qnote = { from: V, to: nv, q: q, u: u }; } };
+const set = function (nv) { if (Math.abs(nv - (Number(D.value) || 0)) > 0.004) { D.value = String(nv); eqValueCh(D); } if (Math.abs(nv - V) > 0.004) D.qnote = { from: V, to: nv, q: q, u: u }; };
 if (src === 'unit') {
   if (V > 0 && u > 0) { q = Math.max(1, Math.ceil(V / u - 1e-9)); D.qty = String(q); set(qr2(q * u)); }
 } else if (src === 'qty' || src === 'value') {
