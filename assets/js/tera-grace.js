@@ -38,6 +38,13 @@
   function done(ok, title, text, btn) { paint([card([icon(ok ? 'check' : 'alert', true), el('h1', { class: 'cq-h1', text: title }), el('p', { class: 'cq-muted', text: text }), btn ? el('div', { class: 'cq-btns is-one' }, [btn]) : null], 'cq-done' + (ok ? '' : ' is-off'))], true); }
   /* v1175: المهلة مجانية أو برسوم — الرسوم يحددها فريق تيرا، والعميل يختار طريقة إضافتها */
   function feeTot() { var t = (S.v && S.v.fee_total) || (S.info && S.info.fee_total); return Number(t) || 0; }
+  /* v1493 (stf_536 · طلب المشرف 2/12): تمديد المهلة — مهلة إضافية بعد انتهاء السابقة */
+  function extOf() { return (S.v && S.v.ext) || (S.info && S.info.ext) || null; }
+  function extBox() {
+    var x = extOf(); if (!x) return null;
+    return el('div', { class: 'gr-ext', role: 'note' }, [el('b', { text: 'تمديد مهلة السداد — مهلة إضافية' + (Number(x.no) > 1 ? ' (التمديد رقم ' + x.no + ')' : '') }),
+      el('span', { text: 'انتهت مهلتك السابقة' + (x.ref ? ' ' + x.ref : '') + (x.until_t ? ' في ' + x.until_t : '') + ' ولم تُسدَّد الدفعة، ومنحك فريق تيرا مهلة إضافية. اختر موعدك الجديد ووقّع.' })]);
+  }
   function free() {
     var t = feeTot();
     var nm = (S.v && S.v.fee_name) || (S.info && S.info.fee_name) || 'رسوم الخدمة', vt = S.v ? Number(S.v.vat) > 0 : !!(S.info && S.info.fee_vat);
@@ -117,7 +124,7 @@
   /* ── 1) التحقق برمز ── */
   function verifyPage() {
     var I = S.info || {};
-    var head = [el('div', { class: 'cq-vh' }, [tile('shield', 'nv'), el('h1', { class: 'cq-h1', text: 'طلب مهلة سداد' })]),
+    var head = [el('div', { class: 'cq-vh' }, [tile('shield', 'nv'), el('h1', { class: 'cq-h1', text: I.ext ? 'تمديد مهلة السداد' : 'طلب مهلة سداد' })]), extBox(),
       el('span', { class: 'cq-no', text: 'الدفعة ' + I.seq + (I.n ? ' من ' + I.n : '') + ' · ' + (I.contract_no || '') }),
       el('p', { class: 'cq-muted', text: (I.name ? 'أهلًا ' + I.name + '، ' : '') + 'للحفاظ على خصوصيتك نرسل رمز تحقق إلى وسيلتك المسجلة قبل عرض دفعتك.' }),
       I.link_expires ? el('p', { class: 'gr-note', text: 'الرابط صالح حتى ' + when(I.link_expires) }) : null];
@@ -169,8 +176,8 @@
     }));
     var next = el('button', { type: 'button', class: 'pri', onclick: function () { if (!S.day) { S.err = 'اختر موعد السداد الجديد من المواعيد أعلاه.'; S.errAt = 'day'; form(); return; } if (feeTot() > 0 && !S.fm) { S.err = 'اختر طريقة إضافة رسوم المهلة.'; S.errAt = 'fee'; form(); return; } S.err = ''; S.errAt = ''; S.step = 2; form(); } }, ['التالي: الإقرار والتوقيع']);
     void kv; /* v1326: «دفعتك» صندوق واحد (acctBox) بدل «ملخص حسابك» + «دفعتك» */
-    paint([steps(1), free(), acctBox(v),
-      box('اختر موعد السداد الجديد', 'clock', [days, ferr('day'), el('p', { class: 'gr-note', text: 'بناءً على طلبك: مهلة حتى ' + dayTxt(v.max_days) + '، ومرة واحدة لهذه الدفعة. تاريخ الاستحقاق في العقد لا يتغيّر.' })], 'gd'),
+    paint([steps(1), extBox(), free(), acctBox(v),
+      box('اختر موعد السداد الجديد', 'clock', [days, ferr('day'), el('p', { class: 'gr-note', text: (v.ext ? 'مهلة إضافية حتى ' + dayTxt(v.max_days) + ' تُحسب من اليوم.' : 'بناءً على طلبك: مهلة حتى ' + dayTxt(v.max_days) + '، ومرة واحدة لهذه الدفعة.') + ' تاريخ الاستحقاق في العقد لا يتغيّر.' })], 'gd'),
       feeTot() > 0 ? feeBox(v) : null,
       card([el('div', { class: 'cq-btns is-one' }, [next])])]);
     var f0 = S.errAt ? app.querySelector('.cq-ferr') : null; if (f0 && f0.scrollIntoView) f0.scrollIntoView({ block: 'center' });
@@ -258,7 +265,7 @@
     var en = document.getElementById('cq-en'); if (en) en.textContent = broken ? 'GRACE ENDED' : 'GRACE APPROVED';
     var main = broken
       ? card([icon('alert', true), el('h1', { class: 'cq-h1', text: 'انتهت مهلة هذه الدفعة' }), el('p', { class: 'cq-muted', text: 'انتهت مهلتك يوم ' + day(j.until) + ' ولم تُسدَّد الدفعة. ادفعها الآن.' }), el('div', { class: 'cq-btns is-one' }, [payBtn(j.pay)])], 'cq-done is-off')
-      : card([icon('check', true), el('h1', { class: 'cq-h1', text: 'تم اعتماد مهلة السداد' }),
+      : card([icon('check', true), el('h1', { class: 'cq-h1', text: extOf() ? 'تم اعتماد تمديد المهلة' : 'تم اعتماد مهلة السداد' }),
           el('p', { class: 'cq-muted', text: 'موعد السداد الجديد بناءً على طلبك: ' + day(j.until) + '.' }),
           el('span', { class: 'cq-no', text: 'رقم المرجع ' + (j.ref_no || '') }),
           Number(j.fee_total) > 0 ? el('p', { class: 'cq-muted', text: 'أُضيفت ' + (j.fee_name || 'رسوم الخدمة') + ' ' + money(j.fee_total) + ' ريال ' + (j.fee_mode === 'same' ? 'على هذه الدفعة.' : j.fee_mode === 'next' ? 'على دفعتك القادمة.' : 'مقسّمة بالتساوي على دفعاتك.') }) : null,
