@@ -12429,3 +12429,13 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg14-tab-t b{font-size:13.5px;white-space:normal;line-height:1.35}.eg14-tab-t small{white-space:normal}
 .eg14-pane{padding:16px 18px;border-radius:14px}
 @media (max-width:640px){.eg14-add{grid-template-columns:1fr}.eg14-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* v1486: «الإدارة والتنفيذ» — شريط الحفظ داخل التبويب ثابت في مكانه (لا يغطي ما تحته)، وحقول الوجهة في بطاقة واحدة */
+.eg14-pane .eg12-foot{position:static !important;margin:16px 0 0 !important;padding:14px 0 0 !important;border-radius:0 !important;box-shadow:none !important;background:none !important}
+.eg14-pane .eg13-pay{grid-template-columns:minmax(0,1fr) 280px}
+.eg14-pane .eg13-pf{display:flex;flex-direction:column;gap:14px;min-width:0}
+.eg14-pane .eg11-fld>label em{font-style:normal;font-weight:500;color:var(--t2-muted);font-size:12px}
+.eg14-to{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--t2-line);border-radius:12px;background:#f8fafc}
+.eg14-fix{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--t2-line);border-radius:10px;background:#fff;color:var(--t2-ink,#0A1F44)}
+.eg14-fix b{font-weight:700;font-size:14px}
+.eg14-lnk{padding:10px 12px;border:1px solid var(--t2-line);border-radius:12px;background:#fff;justify-content:space-between}
+@media (max-width:1100px){.eg14-pane .eg13-pay{grid-template-columns:1fr}.eg14-pane .eg13-adpv{position:static}}

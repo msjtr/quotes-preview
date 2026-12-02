@@ -29209,7 +29209,7 @@ function lvNewFields(kind, D, rerun, o) {
     D.err ? e('span', { class: 'cu-err', role: 'alert' }, D.err) : null];
 }
 const lvNewD = (kind, cid) => kind === 'bd' ? { cid: cid || '', ct: '', no: '', val: '', date: iso(T0), note: '', file: null, err: '', busy: false } : { cid: cid || '', ct: '', amt: '', date: iso(T0), acct: AX_ACCTS[0][0], own: 'yes', iban: '', holder: '', note: '', file: null, err: '', busy: false };
-const lvPoBody = (D) => { const acct = AX_ACCTS.filter(function (a) { return a[0] === D.acct; })[0], w = D.tk === 'wallet'; return { contract_id: D.unl ? '' : D.ct, unlinked: D.unl ? '1' : '', amount: D.amt, date: D.date, from_bank: 'مصرف الراجحي', from_last4: acct ? acct[2] : '', to_iban: D.own === 'no' && !w ? String(D.iban || '').replace(/\s+/g, '').toUpperCase() : '', to_holder: D.own === 'no' ? D.holder : '', reason: D.note,
+const lvPoBody = (D) => { const acct = AX_ACCTS.filter(function (a) { return a[0] === D.acct; })[0], w = D.tk === 'wallet'; return { contract_id: D.unl ? '' : D.ct, unlinked: D.unl ? '1' : '', amount: D.amt, date: D.date, from_bank: 'مصرف الراجحي', from_last4: acct ? acct[2] : '', to_iban: D.own === 'no' ? String(D.iban || '').replace(/\s+/g, '').toUpperCase() : '', to_type: D.src && D.src !== 'other' ? D.src : '', to_rel: D.src === 'rel' ? (D.rel || '') : '', to_holder: D.own === 'no' ? D.holder : '', reason: D.note,
   to_kind: D.own === 'no' && D.tk ? D.tk : '', to_bank: D.own === 'no' ? (D.tb || '') : '', to_wallet: D.own === 'no' && w ? String(D.tw || '').replace(/\s+/g, '') : '' }; }; /* stf_524: وجهة الحوالة بنك أو محفظة · الربط بالعقد اختياري */
 const lvPoCheck = (D) => !D.ct ? 'اختر العقد المرتبط.' : !(Number(D.amt) > 0) ? 'أدخل المبلغ المحوَّل.' : D.own === 'no' && D.tk === 'wallet' ? (!/^05\d{8}$/.test(String(D.tw || '').replace(/\s+/g, '')) || !String(D.holder).trim() ? 'أدخل رقم المحفظة واسم صاحبها.' : '') : D.own === 'no' && (!/^SA\d{22}$/.test(String(D.iban).replace(/\s+/g, '').toUpperCase()) || !String(D.holder).trim()) ? 'أدخل آيبانًا صحيحًا واسم صاحب الحساب.' : ''; /* stf_524: المحفظة برقمها */
 async function lvNewSave(kind, D, rerun, done) {
@@ -30367,7 +30367,7 @@ const openK = V.admOpen && S.some(function (z) { return z.k === V.admOpen; }) ? 
 const cur = S.filter(function (z) { return z.k === openK; })[0];
 const nOk2 = items.filter(function (i) { return i.ok; }).length;
 const AD = V.admAdd || (V.admAdd = { on: false, k: '', t: '', err: '' });
-const bar = e('div', { class: 'eg14-nav' }, [e('div', { class: 'eg14-navh' }, [e('b', {}, 'الإدارة والتنفيذ'), items.length ? e('span', { class: 'eg14-prog' }, [e('i', { style: 'width:' + Math.round(nOk2 * 100 / items.length) + '%' }), e('small', {}, fmtNum(nOk2) + ' من ' + fmtNum(items.length) + ' إجراءات منجزة')]) : null,
+const bar = e('div', { class: 'eg14-nav' }, [e('div', { class: 'eg14-navh' }, [e('b', {}, 'إجراءات العقد' + (ctNo ? ' ' + ctNo : '')), /* v1486: لا يتكرر عنوان القسم */ items.length ? e('span', { class: 'eg14-prog' }, [e('i', { style: 'width:' + Math.round(nOk2 * 100 / items.length) + '%' }), e('small', {}, fmtNum(nOk2) + ' من ' + fmtNum(items.length) + ' إجراءات منجزة')]) : null,
     can.m && cid && !x.executed_at ? eg9Btn('إضافة إجراء', { ic: 'plus', on: function () { AD.on = !AD.on; AD.err = ''; paint(); } }) : null]),
   AD.on ? e('div', { class: 'eg14-add' }, [eg11Fld('الإجراء', eg11Sel(AD.k, [['', 'اختر الإجراء']].concat(left.map(function (z) { return [z[0], z[1]]; })).concat([['_x', 'أخرى — أكتب الإجراء']]), function (v) { AD.k = v; AD.err = ''; paint(); }, { label: 'الإجراء' })),
     AD.k === '_x' ? eg11Fld('اسم الإجراء', eg11In(AD.t, function (v) { AD.t = v; AD.err = ''; }, { ph: 'مثال: كفيل غارم', label: 'اسم الإجراء' })) : null, eg11Err(AD.err),
@@ -30411,12 +30411,12 @@ if (i.kind === 'payout') {
   const P = ((A && A.payouts) || []).filter(function (z) { return z.status !== 'void'; }), last = P[P.length - 1];
   if (last && V.poEdit !== last.id) return eg14PoSum(x, last, ctNo, function () { V.poEdit = last.id; paint(); }, rm);
   if (i.ok && !last) return e('div', { class: 'eg14-sum' }, [e('p', { class: 'eg13-p' }, 'منجز.'), rm ? eg11Acts([rm]) : null]);
-  return e('div', {}, [eg13Pay(x, B, cid, A, RF2, paint, last && V.poEdit === last.id ? last : null, V), rm ? eg11Acts([rm]) : null]);
+  const edp = last && V.poEdit === last.id ? last : null; return e('div', {}, [eg13Pay(x, B, cid, A, RF2, paint, edp, V), rm && !edp ? eg11Acts([rm]) : null]);
 }
 const kk = 'ctadm:' + i.kind + ':' + cid; let form = null;
 if (i.kind === 'bond') {
   const bd = ((A && A.bonds) || []).filter(function (b) { return b.contract_id === cid || (i.ref_id && b.id === i.ref_id); })[0];
-  if (i.ok && bd) return eg14BondSum(x, bd, ctNo, V, RF2, paint, rm); /* v1484: التعديل هنا في الطلب نفسه — ينعكس على ملف العميل */
+  if (i.ok && bd) return eg14BondSum(x, bd, ctNo, V, RF2, paint, rm, cid); /* v1484: التعديل هنا في الطلب نفسه — ينعكس على ملف العميل */
   const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(lvNewD('bd', x.user_id), { ct: cid, lnk: '1' })); D.cid = x.user_id; D.ct = cid;
   form = e('div', { class: 'eg13-pf' }, lvNewFields('bd', D, paint, { fixed: true }).concat([eg14Link(!!D.lnk, ctNo, function (v) { D.lnk = v ? '1' : ''; paint(); }),
     eg12Foot(eg11Acts([eg11Main(D.busy ? 'جارٍ التسجيل…' : 'تسجيل السند', { ic: 'check-circle', disabled: !!D.busy, on: function () {
@@ -30462,18 +30462,19 @@ return e('div', { class: 'eg14-sum' }, [DS.fields([['رقم العقد', ltr(ctN
   eg11Acts([eg11Main('عرض العقد الموقّع (PDF)', { ic: 'file-text', disabled: !Q, on: open })])]);
 }
 /* v1484: السند — عرض ملفه وتعديله هنا (الرقم · القيمة · التاريخ · استبدال الملف) عبر /admin/api/bonds/:id نفسه الذي يستخدمه ملف العميل */
-function eg14BondSum(x, bd, ctNo, V, RF2, paint, rm) {
+function eg14BondSum(x, bd, ctNo, V, RF2, paint, rm, cid) {
 const view = bd.file_id ? eg9Btn('عرض ملف السند', { ic: 'eye', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(bd.file_id)); return j.url; }, 'ملف السند ' + (bd.no || '')); } }) : null;
-if (V.bdEdit !== bd.id) return e('div', { class: 'eg14-sum' }, [DS.fields([['رقم السند', ltr(bd.no || '—')], ['القيمة', bd.value != null ? eg10N(bd.value, 2) + ' ر.س' : '—'], ['التاريخ', bd.date ? ltr(String(bd.date).slice(0, 10)) : '—'], ['مرتبط بالعقد', ctNo || 'نعم'], ['الملف', bd.file_id ? 'مرفق' : 'لم يُرفق']]),
+if (V.bdEdit !== bd.id) return e('div', { class: 'eg14-sum' }, [DS.fields([['رقم السند', ltr(bd.no || '—')], ['القيمة', bd.value != null ? eg10N(bd.value, 2) + ' ر.س' : '—'], ['التاريخ', bd.date ? ltr(String(bd.date).slice(0, 10)) : '—'], ['مرتبط بالعقد', bd.contract_id ? (ctNo || 'نعم') : 'لا — مختار لإجراءات هذا العقد فقط'], ['الملف', bd.file_id ? 'مرفق' : 'لم يُرفق']]),
   eg11Acts([view, eg9Btn('تعديل السند', { ic: 'pencil-simple', on: function () { V.bdEdit = bd.id; paint(); } }), rm])]);
-const D = cfSt('eg14bd:' + bd.id, { no: bd.no || '', val: bd.value != null ? String(bd.value) : '', date: String(bd.date || '').slice(0, 10), file: null, err: '', busy: false });
+const lnk0 = !!bd.contract_id;
+const D = cfSt('eg14bd:' + bd.id, { no: bd.no || '', val: bd.value != null ? String(bd.value) : '', date: String(bd.date || '').slice(0, 10), file: null, err: '', busy: false, lnk: lnk0 });
 const save = async function () {
   if (D.busy) return; const no = String(D.no || '').trim(), v = Number(egNum(D.val));
   if (!no) { D.err = 'أدخل رقم السند.'; paint(); return; } if (!(v > 0)) { D.err = 'أدخل قيمة السند.'; paint(); return; } if (!/^\d{4}-\d{2}-\d{2}$/.test(D.date || '')) { D.err = 'اختر تاريخ السند.'; paint(); return; }
   if (D.file && !lvFileOk(D.file)) { D.err = 'الملف PDF أو صورة، حتى 10 ميغابايت.'; paint(); return; }
   if (!tqConfirm('حفظ تعديل السند ' + no + '؟ يظهر التعديل في ملف العميل أيضًا.')) return;
   D.busy = true; D.err = ''; paint();
-  try { const body = { bond_no: no, value: String(v), bond_date: D.date }; if (D.file) Object.assign(body, await liveStaffUpload('bond', x.user_id, D.file));
+  try { const body = { bond_no: no, value: String(v), bond_date: D.date, contract_id: D.lnk ? cid : '' }; /* v1486: الربط بالعقد اختياري في التعديل */ if (D.file) Object.assign(body, await liveStaffUpload('bond', x.user_id, D.file));
     const j = await clPost('/admin/api/bonds/' + encodeURIComponent(bd.id), body); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحفظ.');
     delete CF_ST['eg14bd:' + bd.id]; V.bdEdit = ''; await cfRe(RF2, 'حُفظ تعديل السند ' + no + '.'); }
   catch (err) { D.busy = false; D.err = (err && err.message) || 'تعذّر الحفظ.'; paint(); } };
@@ -30481,6 +30482,7 @@ return e('div', { class: 'eg14-sum' }, [e('div', { class: 'eg12-g2' }, [eg11Fld(
     eg11Fld('تاريخ السند', datePick({ value: D.date, onChange: function (v) { D.date = v; paint(); } }))]),
   eg11Fld('ملف السند', tqAttach({ mb: 10, file: D.file ? { name: D.file.name, size: D.file.size } : (bd.file_id ? { name: 'ملف السند الحالي', note: 'يبقى كما هو ما لم تستبدله' } : null), onPreview: D.file ? eg14View(D.file) : (bd.file_id ? function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(bd.file_id)); return j.url; }, 'ملف السند'); } : null),
     onPick: function (f) { D.file = f || null; D.err = ''; paint(); }, onDelete: D.file ? function () { D.file = null; paint(); } : null }), 'استبداله اختياري — PDF أو صورة حتى 10 م.ب'),
+  eg14Link(!!D.lnk, ctNo, function (v) { D.lnk = v; paint(); }),
   eg11Err(D.err),
   eg12Foot(eg11Acts([eg11Main(D.busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { ic: 'check-circle', disabled: !!D.busy, on: save }), eg9Btn('إلغاء', { on: function () { delete CF_ST['eg14bd:' + bd.id]; V.bdEdit = ''; paint(); } })]), 'يُحفظ على السند نفسه — يظهر التعديل في ملف العميل وسجل السند.')]);
 }
@@ -30503,8 +30505,11 @@ return e('div', { class: 'eg13-pf' }, [axPlanFields(kind, L.D, paint, true), cfE
 /* ملخص الحوالة المسجّلة + «تعديل» */
 function eg14PoSum(x, p, ctNo, onEdit, rm) {
 const w = p.to_kind === 'wallet', ib = function (v) { const r = String(v || '').replace(/\s+/g, '').toUpperCase(); return r ? r.replace(/(.{4})(?=.)/g, '$1 ') : ''; };
-const PO = egPayOf(x) || {}, viaClient = !(p.to_iban || p.to_wallet);
-const to = !viaClient ? [w ? 'محفظة' : 'حساب بنكي', p.to_bank || '', p.to_holder || ''].filter(Boolean).join(' · ') : ['حساب العميل المعتمد', PO.pay_m || '', PO.pay_bank || PO.pay_wallet || '', PO.pay_holder || ''].filter(Boolean).join(' · ');
+const PO = egPayOf(x) || {}, nb = function (v) { return String(v || '').replace(/\s+/g, '').toUpperCase(); };
+const viaClient = p.to_type ? p.to_type === 'client' : (!(p.to_iban || p.to_wallet) || (p.to_iban && nb(p.to_iban) === nb(PO.pay_iban)) || (p.to_wallet && nb(p.to_wallet) === nb(PO.pay_phone)));
+const kin = p.to_rel ? ((REL_KIN.filter(function (k) { return k[0] === p.to_rel; })[0] || [])[1] || '') : '';
+const lab = p.to_type === 'rel' ? 'حساب أحد الأقارب' + (kin ? ' (' + kin + ')' : '') : p.to_type === 'own' ? 'حساب آخر للعميل' : (w ? 'محفظة' : 'حساب بنكي');
+const to = !viaClient ? [lab, p.to_type ? (w ? 'محفظة' : 'حساب بنكي') : '', p.to_bank || '', p.to_holder || ''].filter(Boolean).join(' · ') : ['حساب العميل المعتمد', PO.pay_m || '', PO.pay_bank || PO.pay_wallet || '', PO.pay_holder || ''].filter(Boolean).join(' · ');
 if (viaClient && PO.pay_iban) p = Object.assign({}, p, { to_iban: PO.pay_iban });
 return e('div', { class: 'eg14-sum' }, [DS.fields([['المبلغ المحوَّل', eg10N(p.amount, 2) + ' ر.س'], ['تاريخ التحويل', p.date ? ltr(String(p.date).slice(0, 10)) : '—'], ['إلى', to],
   p.to_iban ? ['الآيبان', ltr(ib(p.to_iban))] : null, p.to_wallet ? ['رقم المحفظة', ltr(p.to_wallet)] : null, ['من حساب المنصة', 'مصرف الراجحي' + (p.from_last4 ? ' · •••• ' + p.from_last4 : '')], ['مرتبط بالعقد', ctNo || 'نعم'], p.reason ? ['ملاحظة', p.reason] : null, ['الإيصال', p.file_id ? 'مرفق' : 'لم يُرفق']].filter(Boolean)),
@@ -30544,45 +30549,60 @@ return e('div', { class: 'eg14-sum' }, kids);
    المبلغ ما استلمه العميل (قيمة المنتج بلا ربح) قابل للتعديل · الإيصال بعرض واستبدال وحذف · الربط بالعقد نعم/لا · وتعديل الحوالة بعد حفظها */
 function eg13Pay(x, B, cid, A, RF2, paint, ed, V) {
 const kk = 'ctadm:payout:' + cid + (ed ? ':' + ed.id : '');
-const PO = egPayOf(x) || {}, ib = function (v) { return String(v || '').replace(/\s+/g, '').toUpperCase(); };
-const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(lvNewD('tr', x.user_id), { ct: cid, own: 'no', src: 'client', unl: false })); D.cid = x.user_id; D.ct = cid;
-if (!D.init) { D.init = true;
+const PO = egPayOf(x) || {}, ib = function (v) { return String(v || '').replace(/\s+/g, '').toUpperCase(); }, ph = function (v) { return String(v || '').replace(/\s+/g, ''); };
+const cname = (A && A.name) || PO.pay_holder || x.full_name || '';
+const hasClient = !!(PO.pay_iban || PO.pay_wallet || PO.pay_bank || PO.pay_phone);
+const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(lvNewD('tr', x.user_id), { ct: cid, own: 'no', src: hasClient ? 'client' : 'own', unl: false, tk: 'bank', rel: '' })); D.cid = x.user_id; D.ct = cid;
+if (!D.init) { D.init = true; if (!hasClient && D.src === 'client') D.src = 'own';
   if (ed) { D.amt = String(ed.amount || ''); D.date = String(ed.date || '').slice(0, 10) || D.date; const ac = AX_ACCTS.filter(function (z) { return z[2] === ed.from_last4; })[0]; if (ac) D.acct = ac[0];
-    D.tk = ed.to_kind || (ed.to_wallet ? 'wallet' : 'bank'); D.tb = ed.to_bank || ''; D.iban = ed.to_iban || ''; D.tw = ed.to_wallet || ''; D.holder = ed.to_holder || ''; D.note = ed.reason || ''; D.src = ed.to_iban || ed.to_wallet ? 'other' : 'client'; }
+    D.tk = ed.to_kind || (ed.to_wallet ? 'wallet' : 'bank'); D.tb = ed.to_bank || ''; D.iban = ed.to_iban || ''; D.tw = ed.to_wallet || ''; D.holder = ed.to_holder || ''; D.note = ed.reason || ''; D.rel = ed.to_rel || ''; D.unl = false;
+    /* v1486: حوالة إلى حساب العميل المعتمد تُفتح كما هي — لا تظهر «حساب آخر» مملوءًا ببياناته */
+    const same = !(ed.to_iban || ed.to_wallet) || (ed.to_iban && ib(ed.to_iban) === ib(PO.pay_iban)) || (ed.to_wallet && ph(ed.to_wallet) === ph(PO.pay_phone));
+    D.src = ed.to_type || (same && hasClient ? 'client' : String(ed.to_holder || '').trim() === String(cname).trim() ? 'own' : 'rel'); }
   else { try { const QF = eg11QFull(x, B, paint), cc = QF && QF.calc; const v = cc ? Number((cc.disc && cc.disc.value_before) || cc.value) : 0; if (v > 0 && !D.amt) D.amt = String(v); } catch (err) { void err; } }
 }
-const useClient = function () { D.src = 'client'; D.tk = PO.pay_m === 'محفظة' ? 'wallet' : 'bank'; D.tb = PO.pay_m === 'محفظة' ? (PO.pay_wallet || '') : (PO.pay_bank || ''); D.iban = ib(PO.pay_iban); D.tw = String(PO.pay_phone || '').replace(/\s+/g, ''); D.holder = PO.pay_holder || ''; };
+const useClient = function () { D.src = 'client'; D.tk = PO.pay_m === 'محفظة' ? 'wallet' : 'bank'; D.tb = PO.pay_m === 'محفظة' ? (PO.pay_wallet || '') : (PO.pay_bank || ''); D.iban = ib(PO.pay_iban); D.tw = ph(PO.pay_phone); D.holder = PO.pay_holder || ''; D.rel = ''; };
 if (D.src === 'client') useClient();
-const hasClient = !!(PO.pay_iban || PO.pay_wallet || PO.pay_bank || PO.pay_phone);
-const busy = !!D.busy, w = D.tk === 'wallet';
-const card = hasClient ? e('div', { class: 'eg14-acc' + (D.src === 'client' ? ' is-on' : '') }, [e('small', {}, 'الحساب الذي اعتمده العميل في العقد' + (PO.pay_acct ? ' · ' + PO.pay_acct : '')),
+if (D.src === 'own') D.holder = cname;
+const busy = !!D.busy, w = D.tk === 'wallet', oth = D.src !== 'client';
+const card = D.src === 'client' ? e('div', { class: 'eg14-acc is-on' }, [e('small', {}, 'الحساب الذي اعتمده العميل في العقد' + (PO.pay_acct ? ' · ' + PO.pay_acct : '')),
   e('b', {}, [PO.pay_m || 'حساب بنكي', PO.pay_bank || PO.pay_wallet || '', PO.pay_holder || ''].filter(Boolean).join(' · ')),
-  PO.pay_iban ? e('div', { class: 'eg14-iban', dir: 'ltr' }, PO.pay_iban) : null, PO.pay_phone ? e('div', { dir: 'ltr' }, PO.pay_phone) : null]) : DS.note('warn', 'لا حساب معتمد في الطلب', 'أدخل الحساب المحوَّل إليه في «حساب آخر».');
-const flds = [card,
-  eg11Fld('التحويل إلى', eg11Seg(D.src, [['client', 'حساب العميل المعتمد', !hasClient], ['other', 'حساب آخر']], function (v) { if (v === 'client') useClient(); else { D.src = 'other'; } D.err = ''; paint(); })),
-  D.src === 'other' ? e('div', { class: 'eg12-g2' }, [
-    eg11Fld('نوع الحساب', eg11Sel(D.tk || 'bank', [['bank', 'حساب بنكي'], ['wallet', 'محفظة']], function (v) { D.tk = v; D.tb = ''; paint(); }, { label: 'نوع الحساب' })),
-    eg11Fld(w ? 'المحفظة' : 'البنك', eg11Sel(D.tb || '', [['', w ? 'اختر المحفظة' : 'اختر البنك']].concat((w ? AX_WALLETS : AX_BANKS).map(function (b) { return [b, b]; })), function (v) { D.tb = v; paint(); }, { label: w ? 'المحفظة' : 'البنك' })),
-    w ? eg11Fld('رقم المحفظة (الجوال)', eg11In(D.tw, function (v) { D.tw = v; D.err = ''; }, { ph: '05xxxxxxxx', label: 'رقم المحفظة' })) : eg11Fld('الآيبان', eg11In(D.iban, function (v) { D.iban = v; D.err = ''; }, { ph: 'SA0000000000000000000000', label: 'الآيبان' })),
-    eg11Fld('اسم صاحب الحساب', eg11In(D.holder, function (v) { D.holder = v; D.err = ''; }, { ph: 'كما في البنك', label: 'اسم صاحب الحساب' }))]) : null,
-  e('div', { class: 'eg12-g2' }, [eg11Fld('المبلغ المحوَّل (ر.س)', eg11In(D.amt, function (v) { D.amt = v; D.err = ''; }, { num: true, ph: '0.00', label: 'المبلغ المحوَّل', change: function () { paint(); } }), 'ما استلمه العميل — قيمة المنتج بلا ربح، قابل للتعديل'),
+  PO.pay_iban ? e('div', { class: 'eg14-iban', dir: 'ltr' }, PO.pay_iban) : null, PO.pay_phone ? e('div', { dir: 'ltr' }, PO.pay_phone) : null]) : null;
+/* v1486: «حساب آخر للعميل» يظهر اسمه فقط · «حساب أحد الأقارب» بحقول المستفيد نفسها في طلب الأهلية (REL_KIN · REL_M · AX_BANKS · AX_WALLETS) */
+const pick = function (v) { if (v === D.src) return; if (v === 'client') useClient(); else { D.src = v; D.tk = 'bank'; D.tb = ''; D.iban = ''; D.tw = ''; D.rel = ''; D.holder = v === 'own' ? cname : ''; } D.err = ''; paint(); };
+const flds = [
+  eg11Fld('التحويل إلى', eg11Seg(D.src, [['client', 'حساب العميل المعتمد', !hasClient], ['own', 'حساب آخر للعميل'], ['rel', 'حساب أحد الأقارب']].filter(function (z) { return !z[2]; }), pick)),
+  !hasClient && D.src !== 'client' ? DS.note('warn', 'لا حساب معتمد في الطلب', 'أدخل الحساب المحوَّل إليه هنا.') : null,
+  card,
+  oth ? e('div', { class: 'eg14-to' }, [
+    e('div', { class: 'eg12-g2' }, D.src === 'own'
+      ? [eg11Fld('صاحب الحساب', e('div', { class: 'eg14-fix' }, [ui('user-circle', 16), e('b', {}, cname || '—')]), 'العميل نفسه')]
+      : [eg11Fld('اسم المستفيد (صاحب الحساب)', eg11In(D.holder, function (v) { D.holder = v; D.err = ''; }, { ph: 'الاسم الرباعي كما في الهوية وشهادة الآيبان', label: 'اسم المستفيد' })),
+         eg11Fld('صلة القرابة', eg11Sel(D.rel || '', [['', 'اختر']].concat(REL_KIN), function (v) { D.rel = v; D.err = ''; paint(); }, { label: 'صلة القرابة' }))]),
+    e('div', { class: 'eg12-g2' }, [
+      eg11Fld('نوع الوسيلة', eg11Sel(D.tk || 'bank', REL_M, function (v) { D.tk = v; D.tb = ''; D.err = ''; paint(); }, { label: 'نوع الوسيلة' })),
+      eg11Fld(w ? 'المحفظة الإلكترونية' : 'البنك', eg11Sel(D.tb || '', [['', w ? 'اختر المحفظة' : 'اختر البنك']].concat((w ? AX_WALLETS : AX_BANKS).map(function (b) { return [b, b]; })), function (v) { D.tb = v; D.err = ''; paint(); }, { label: w ? 'المحفظة' : 'البنك' })),
+      w ? eg11Fld('رقم الجوال المرتبط بالمحفظة', eg11In(D.tw, function (v) { D.tw = v; D.err = ''; }, { ph: '05xxxxxxxx', label: 'رقم الجوال المرتبط بالمحفظة' })) : null,
+      eg11Fld('رقم الآيبان', eg11In(D.iban, function (v) { D.iban = v; D.err = ''; }, { ph: 'SA00 0000 0000 0000 0000 0000', label: 'رقم الآيبان' }), w ? 'اختياري' : null)])]) : null,
+  e('div', { class: 'eg12-g2' }, [eg11Fld('المبلغ المحوَّل (ر.س)', eg11In(D.amt, function (v) { D.amt = v; D.err = ''; }, { num: true, ph: '0.00', label: 'المبلغ المحوَّل', change: function () { paint(); } }), 'قيمة المنتج بلا ربح'),
     eg11Fld('تاريخ التحويل', datePick({ value: D.date, max: iso(T0), onChange: function (v) { D.date = v; paint(); } })),
     eg11Fld('من حساب المنصة', eg11Sel(D.acct, AX_ACCTS.map(function (a) { return [a[0], 'مصرف الراجحي · •••• ' + a[2]]; }), function (v) { D.acct = v; paint(); }, { label: 'من حساب المنصة' }))]),
   eg11Fld('ملاحظة', eg11Ta(D.note, function (v) { D.note = v; }, { ph: 'سبب التحويل أو ملاحظة', max: '400' }), 'اختيارية'),
   ed ? null : e('div', { class: 'eg13-up' }, [eg11Fld('إيصال التحويل', tqAttach({ mb: 10, file: D.file ? { name: D.file.name, size: D.file.size } : null, onPreview: eg14View(D.file), onPick: function (f) { D.file = f || null; D.err = f && !lvFileOk(f) ? 'الملف PDF أو صورة، حتى 10 ميغابايت.' : ''; paint(); }, onDelete: function () { D.file = null; D.err = ''; paint(); } }), 'PDF أو صورة · حتى 10 م.ب')]),
-  ed ? null : eg14Link(!D.unl, (A && A.contract_no) || '', function (v) { D.unl = !v; paint(); }),
+  eg14Link(!D.unl, (A && A.contract_no) || '', function (v) { D.unl = !v; paint(); }), /* v1486: في التسجيل والتعديل */
   eg11Err(D.err)].filter(Boolean);
 const check = function () {
   if (!(Number(egNum(D.amt)) > 0)) return 'أدخل المبلغ المحوَّل.';
-  if (w) { if (!/^05\d{8}$/.test(String(D.tw || '').replace(/\s+/g, ''))) return 'أدخل رقم المحفظة (05 ثم 8 أرقام).'; }
-  else if (!/^SA\d{22}$/.test(ib(D.iban))) return 'الآيبان SA ثم 22 رقمًا.';
-  if (!String(D.holder || '').trim()) return 'اكتب اسم صاحب الحساب.';
+  if (D.src === 'rel') { if (!String(D.holder || '').trim()) return 'اكتب اسم المستفيد (صاحب الحساب).'; if (!D.rel) return 'اختر صلة القرابة.'; }
   if (!D.tb) return w ? 'اختر المحفظة.' : 'اختر البنك.';
+  if (w) { if (!/^05\d{8}$/.test(ph(D.tw))) return 'أدخل رقم الجوال المرتبط بالمحفظة (05 ثم 8 أرقام).'; if (ib(D.iban) && !/^SA\d{22}$/.test(ib(D.iban))) return 'الآيبان SA ثم 22 رقمًا.'; }
+  else if (!/^SA\d{22}$/.test(ib(D.iban))) return 'الآيبان SA ثم 22 رقمًا.';
+  if (!String(D.holder || '').trim()) return 'اسم صاحب الحساب مطلوب.';
   return '';
 };
 const save = ed ? eg11Main(busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { ic: 'check-circle', disabled: busy, on: async function () {
-    const m = check(); if (m) { D.err = m; paint(); return; } if (!tqConfirm('حفظ تعديل الحوالة؟')) return; D.busy = true; paint();
-    try { const j = await admRpc('admin_payout_update', { p_id: ed.id, p_data: Object.assign(lvPoBody(D), { contract_id: cid, why: 'تعديل من «الإدارة والتنفيذ»' }) }); if (j && j.ok === false) throw new Error(ADM_ERR[j.error] || j.message || 'تعذّر الحفظ.'); delete CF_ST[kk]; if (V) V.poEdit = ''; await cfRe(RF2, 'حُفظ تعديل الحوالة.'); }
+    const m = check(); if (m) { D.err = m; paint(); return; } if (!tqConfirm('حفظ تعديل الحوالة' + (D.unl ? ' وفك ربطها بالعقد؟ (يعود الإجراء غير مكتمل)' : '؟'))) return; D.busy = true; paint();
+    try { const j = await admRpc('admin_payout_update', { p_id: ed.id, p_data: Object.assign(lvPoBody(D), { contract_id: D.unl ? '' : cid, unlinked: D.unl ? '1' : '', why: 'تعديل من «الإدارة والتنفيذ»' }) }); if (j && j.ok === false) throw new Error(ADM_ERR[j.error] || j.message || 'تعذّر الحفظ.'); delete CF_ST[kk]; if (V) V.poEdit = ''; await cfRe(RF2, 'حُفظ تعديل الحوالة.'); }
     catch (err) { D.busy = false; D.err = (err && err.message) || 'تعذّر الحفظ.'; paint(); } } })
   : eg11Main(busy ? 'جارٍ التسجيل…' : 'تسجيل التحويل', { ic: 'check-circle', disabled: busy, on: function () {
     const m = check(); if (m) { D.err = m; paint(); return; }
