@@ -30466,7 +30466,7 @@ const PO = egPayOf(x) || {}, ib = function (v) { return String(v || '').replace(
 const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(lvNewD('tr', x.user_id), { ct: cid, own: 'no', src: 'client', unl: false })); D.cid = x.user_id; D.ct = cid;
 if (!D.init) { D.init = true;
   if (ed) { D.amt = String(ed.amount || ''); D.date = String(ed.date || '').slice(0, 10) || D.date; const ac = AX_ACCTS.filter(function (z) { return z[2] === ed.from_last4; })[0]; if (ac) D.acct = ac[0];
-    D.tk = ed.to_kind || (ed.to_wallet ? 'wallet' : 'bank'); D.tb = ed.to_bank || ''; D.iban = ed.to_iban || ''; D.tw = ed.to_wallet || ''; D.holder = ed.to_holder || ''; D.note = ed.reason || ''; D.src = 'other'; }
+    D.tk = ed.to_kind || (ed.to_wallet ? 'wallet' : 'bank'); D.tb = ed.to_bank || ''; D.iban = ed.to_iban || ''; D.tw = ed.to_wallet || ''; D.holder = ed.to_holder || ''; D.note = ed.reason || ''; D.src = ed.to_iban || ed.to_wallet ? 'other' : 'client'; }
   else { try { const QF = eg11QFull(x, B, paint), cc = QF && QF.calc; const v = cc ? Number((cc.disc && cc.disc.value_before) || cc.value) : 0; if (v > 0 && !D.amt) D.amt = String(v); } catch (err) { void err; } }
 }
 const useClient = function () { D.src = 'client'; D.tk = PO.pay_m === 'محفظة' ? 'wallet' : 'bank'; D.tb = PO.pay_m === 'محفظة' ? (PO.pay_wallet || '') : (PO.pay_bank || ''); D.iban = ib(PO.pay_iban); D.tw = String(PO.pay_phone || '').replace(/\s+/g, ''); D.holder = PO.pay_holder || ''; };
