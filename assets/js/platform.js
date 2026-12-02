@@ -30416,20 +30416,17 @@ if (i.kind === 'payout') {
 const kk = 'ctadm:' + i.kind + ':' + cid; let form = null;
 if (i.kind === 'bond') {
   const bd = ((A && A.bonds) || []).filter(function (b) { return b.contract_id === cid || (i.ref_id && b.id === i.ref_id); })[0];
-  if (i.ok && bd) return e('div', { class: 'eg14-sum' }, [DS.fields([['رقم السند', ltr(bd.no || '—')], ['القيمة', bd.value != null ? eg10N(bd.value, 2) + ' ر.س' : '—'], ['التاريخ', bd.date ? ltr(String(bd.date).slice(0, 10)) : '—'], ['مرتبط بالعقد', ctNo || 'نعم']]),
-    eg11Acts([bd.file_id ? eg9Btn('عرض ملف السند', { ic: 'eye', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(bd.file_id)); return j.url; }, 'ملف السند ' + (bd.no || '')); } }) : null,
-      eg9Btn('تعديل في ملف العميل', { ic: 'pencil-simple', on: function () { ctAdmGo({ user_id: x.user_id, contract_no: ctNo, name: (A && A.name) || '' }); } }), rm])]);
+  if (i.ok && bd) return eg14BondSum(x, bd, ctNo, V, RF2, paint, rm); /* v1484: التعديل هنا في الطلب نفسه — ينعكس على ملف العميل */
   const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(lvNewD('bd', x.user_id), { ct: cid, lnk: '1' })); D.cid = x.user_id; D.ct = cid;
   form = e('div', { class: 'eg13-pf' }, lvNewFields('bd', D, paint, { fixed: true }).concat([eg14Link(!!D.lnk, ctNo, function (v) { D.lnk = v ? '1' : ''; paint(); }),
     eg12Foot(eg11Acts([eg11Main(D.busy ? 'جارٍ التسجيل…' : 'تسجيل السند', { ic: 'check-circle', disabled: !!D.busy, on: function () {
     lvNewSave('bd', D, paint, async function (j) { if (j && j.id && D.lnk) { try { await admRpc('admin_contract_admin_bond', { p_contract: cid, p_bond: j.id }); } catch (err) { void err; } } delete CF_ST[kk]; await cfRe(RF2, D.lnk ? 'سُجّل السند واعتُمد لإجراءات هذا العقد.' : 'سُجّل السند في ملف العميل دون ربطه بالعقد.'); }); } }), rm]), D.lnk ? 'يُسجَّل في «السندات» بملف العميل مرتبطًا بالعقد مع ملفه.' : 'يُسجَّل في «السندات» دون ربط — يبقى هذا الإجراء غير مكتمل.')]));
 } else if (i.kind === 'cheque' || i.kind === 'standing_order') {
   if (i.ok) { const pl = ((A && A.plans) || []).filter(function (z) { return z.kind === (i.kind === 'cheque' ? 'ck' : 'dd'); })[0];
-    return e('div', { class: 'eg14-sum' }, [pl ? DS.fields([['الإجمالي', pl.total != null ? eg10N(pl.total, 2) + ' ر.س' : '—'], ['العدد', fmtNum(pl.n || 0)], ['البنك', pl.bank || '—'], ['البداية', pl.start ? ltr(String(pl.start).slice(0, 10)) : '—']]) : e('p', { class: 'eg13-p' }, 'منجز.'),
-      eg11Acts([eg9Btn('تعديل في ملف العميل', { ic: 'pencil-simple', on: function () { ctAdmGo({ user_id: x.user_id, contract_no: ctNo, name: (A && A.name) || '' }); } }), rm])]); }
+    return eg14PlanSum(x, cid, i.kind === 'cheque' ? 'ck' : 'dd', pl, ctNo, V, RF2, paint, rm); } /* v1484: تعديل الشيكات/الأمر المستديم هنا */
   const pk = i.kind === 'cheque' ? 'ck' : 'dd', W2 = cfSt(kk + ':w', {});
   const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(axPlanNew(), { cid: x.user_id, ct: ctNo })); if (!D.ct && ctNo) D.ct = ctNo;
-  form = e('div', { class: 'eg13-pf' }, [axPlanFields(pk, D, paint, true), cfErr(W2), eg12Foot(eg11Acts([eg11Main(W2.busy ? 'جارٍ التسجيل…' : (pk === 'ck' ? 'تسجيل الشيكات' : 'تسجيل الأمر المستديم'), { ic: 'check-circle', disabled: !!W2.busy, on: function () { D.cid = x.user_id; cfPlanSave(pk, D, W2, RF2, null, pk === 'ck' ? 'سُجّلت الشيكات في «الشيكات».' : 'سُجّل الأمر المستديم في «الأوامر المستديمة».', function () { delete CF_ST[kk]; }); } }), rm]))]);
+  form = e('div', { class: 'eg13-pf' }, [axPlanFields(pk, D, paint, true), cfErr(W2), eg12Foot(eg11Acts([eg11Main(W2.busy ? 'جارٍ التسجيل…' : (pk === 'ck' ? 'تسجيل الشيكات' : 'تسجيل الأمر المستديم'), { ic: 'check-circle', disabled: !!W2.busy, on: function () { D.cid = x.user_id; eg14PlanSave(pk, D, W2, RF2, null, cid, pk === 'ck' ? 'سُجّلت الشيكات في «الشيكات».' : 'سُجّل الأمر المستديم في «الأوامر المستديمة».', function () { delete CF_ST[kk]; }); } }), rm]))]);
 } else form = e('div', { class: 'eg13-pf' }, [e('p', { class: 'eg13-p' }, 'يُعبَّأ هذا الإجراء في ملف العميل مرتبطًا بالعقد، ثم يظهر هنا «منجز» تلقائيًا.'), eg11Acts([eg9Btn('تعبئته في ملف العميل', { ic: 'user-circle', on: function () { ctAdmGo({ user_id: x.user_id, contract_no: ctNo, name: (A && A.name) || '' }); } }), rm])]);
 return form;
 }
@@ -30463,6 +30460,45 @@ const open = function () {
 return e('div', { class: 'eg14-sum' }, [DS.fields([['رقم العقد', ltr(ctNo || d.contract_no || '—')], ['وقّعه', g.name || d.client || '—'], ['وقت التوقيع', eg10Dt(g.signed_at)], ['طريقة التوقيع', CF_FIN_M[g.method] || M[g.method] || g.method || '—'], ['التحقق', fac]]),
   e('small', { class: 'cu-dr-hint' }, 'العقد الإلكتروني الموقّع هو النسخة النهائية — يجده العميل في رابطه وحسابه.'),
   eg11Acts([eg11Main('عرض العقد الموقّع (PDF)', { ic: 'file-text', disabled: !Q, on: open })])]);
+}
+/* v1484: السند — عرض ملفه وتعديله هنا (الرقم · القيمة · التاريخ · استبدال الملف) عبر /admin/api/bonds/:id نفسه الذي يستخدمه ملف العميل */
+function eg14BondSum(x, bd, ctNo, V, RF2, paint, rm) {
+const view = bd.file_id ? eg9Btn('عرض ملف السند', { ic: 'eye', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(bd.file_id)); return j.url; }, 'ملف السند ' + (bd.no || '')); } }) : null;
+if (V.bdEdit !== bd.id) return e('div', { class: 'eg14-sum' }, [DS.fields([['رقم السند', ltr(bd.no || '—')], ['القيمة', bd.value != null ? eg10N(bd.value, 2) + ' ر.س' : '—'], ['التاريخ', bd.date ? ltr(String(bd.date).slice(0, 10)) : '—'], ['مرتبط بالعقد', ctNo || 'نعم'], ['الملف', bd.file_id ? 'مرفق' : 'لم يُرفق']]),
+  eg11Acts([view, eg9Btn('تعديل السند', { ic: 'pencil-simple', on: function () { V.bdEdit = bd.id; paint(); } }), rm])]);
+const D = cfSt('eg14bd:' + bd.id, { no: bd.no || '', val: bd.value != null ? String(bd.value) : '', date: String(bd.date || '').slice(0, 10), file: null, err: '', busy: false });
+const save = async function () {
+  if (D.busy) return; const no = String(D.no || '').trim(), v = Number(egNum(D.val));
+  if (!no) { D.err = 'أدخل رقم السند.'; paint(); return; } if (!(v > 0)) { D.err = 'أدخل قيمة السند.'; paint(); return; } if (!/^\d{4}-\d{2}-\d{2}$/.test(D.date || '')) { D.err = 'اختر تاريخ السند.'; paint(); return; }
+  if (D.file && !lvFileOk(D.file)) { D.err = 'الملف PDF أو صورة، حتى 10 ميغابايت.'; paint(); return; }
+  if (!tqConfirm('حفظ تعديل السند ' + no + '؟ يظهر التعديل في ملف العميل أيضًا.')) return;
+  D.busy = true; D.err = ''; paint();
+  try { const body = { bond_no: no, value: String(v), bond_date: D.date }; if (D.file) Object.assign(body, await liveStaffUpload('bond', x.user_id, D.file));
+    const j = await clPost('/admin/api/bonds/' + encodeURIComponent(bd.id), body); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحفظ.');
+    delete CF_ST['eg14bd:' + bd.id]; V.bdEdit = ''; await cfRe(RF2, 'حُفظ تعديل السند ' + no + '.'); }
+  catch (err) { D.busy = false; D.err = (err && err.message) || 'تعذّر الحفظ.'; paint(); } };
+return e('div', { class: 'eg14-sum' }, [e('div', { class: 'eg12-g2' }, [eg11Fld('رقم السند', eg11In(D.no, function (v) { D.no = v; D.err = ''; }, { label: 'رقم السند' })), eg11Fld('القيمة (ر.س)', eg11In(D.val, function (v) { D.val = v; D.err = ''; }, { num: true, label: 'القيمة' })),
+    eg11Fld('تاريخ السند', datePick({ value: D.date, onChange: function (v) { D.date = v; paint(); } }))]),
+  eg11Fld('ملف السند', tqAttach({ mb: 10, file: D.file ? { name: D.file.name, size: D.file.size } : (bd.file_id ? { name: 'ملف السند الحالي', note: 'يبقى كما هو ما لم تستبدله' } : null), onPreview: D.file ? eg14View(D.file) : (bd.file_id ? function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(bd.file_id)); return j.url; }, 'ملف السند'); } : null),
+    onPick: function (f) { D.file = f || null; D.err = ''; paint(); }, onDelete: D.file ? function () { D.file = null; paint(); } : null }), 'استبداله اختياري — PDF أو صورة حتى 10 م.ب'),
+  eg11Err(D.err),
+  eg12Foot(eg11Acts([eg11Main(D.busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { ic: 'check-circle', disabled: !!D.busy, on: save }), eg9Btn('إلغاء', { on: function () { delete CF_ST['eg14bd:' + bd.id]; V.bdEdit = ''; paint(); } })]), 'يُحفظ على السند نفسه — يظهر التعديل في ملف العميل وسجل السند.')]);
+}
+/* v1484: الشيكات/الأمر المستديم — ملخص وتعديل هنا بنموذجها نفسه (admin_plan_save) والعقد ثابت على هذا العقد */
+function eg14PlanSave(kind, D, W, RF2, p, cid, msg, done) {
+D.err = axPlanCheck(kind, D, p ? p.id : null); if (Object.keys(D.err).length) { RF2.paint(); snack('راجع الحقول المظلّلة'); return; }
+cfAct(W, RF2, async function () { const j = await admRpc('admin_plan_save', { p_id: p ? p.id : null, p_data: Object.assign(cfPlanData(D, kind, p), { contract_id: cid }) }); if (j && j.ok === false) throw new Error(j.message || ADM_ERR[j.error] || 'تعذّر الحفظ.'); done(); }, msg);
+}
+function eg14PlanSum(x, cid, kind, pl, ctNo, V, RF2, paint, rm) {
+const K = kind === 'ck' ? 'الشيكات' : 'الأمر المستديم';
+if (!pl) return e('div', { class: 'eg14-sum' }, [e('p', { class: 'eg13-p' }, 'منجز.'), rm ? eg11Acts([rm]) : null]);
+if (V.plEdit !== pl.id) return e('div', { class: 'eg14-sum' }, [DS.fields([['الإجمالي', pl.total != null ? eg10N(pl.total, 2) + ' ر.س' : '—'], ['العدد', fmtNum(pl.n || 0)], ['البنك', pl.bank || '—'], ['البداية', pl.start ? ltr(String(pl.start).slice(0, 10)) : '—'], ['مرتبط بالعقد', ctNo || 'نعم']]),
+  eg11Acts([eg9Btn('تعديل ' + K, { ic: 'pencil-simple', on: function () { V.plEdit = pl.id; paint(); } }), rm])]);
+const L = cfSt('eg14pl:' + pl.id, { st: '', p: null, D: null, W: {} });
+if (!L.st) { L.st = 'load'; liveSb('client_pay_instruments?select=*&id=eq.' + encodeURIComponent(pl.id)).then(function (r) { L.p = (r || [])[0] || null; L.D = L.p ? cfPlanD(L.p) : null; if (L.D) L.D.ct = ctNo; L.st = L.p ? 'ok' : 'err'; paint(); }).catch(function () { L.st = 'err'; paint(); }); }
+if (L.st !== 'ok') return eg12Wait(L.st === 'err' ? 'تعذّرت قراءة ' + K + '.' : 'جارٍ القراءة…');
+return e('div', { class: 'eg13-pf' }, [axPlanFields(kind, L.D, paint, true), cfErr(L.W), eg12Foot(eg11Acts([eg11Main(L.W.busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { ic: 'check-circle', disabled: !!L.W.busy, on: function () { L.D.cid = x.user_id; eg14PlanSave(kind, L.D, L.W, RF2, L.p, cid, 'حُفظ تعديل ' + K + '.', function () { delete CF_ST['eg14pl:' + pl.id]; V.plEdit = ''; }); } }),
+  eg9Btn('إلغاء', { on: function () { delete CF_ST['eg14pl:' + pl.id]; V.plEdit = ''; paint(); } })]), 'يُحفظ على السجل نفسه — يظهر التعديل في ملف العميل.')]);
 }
 /* ملخص الحوالة المسجّلة + «تعديل» */
 function eg14PoSum(x, p, ctNo, onEdit, rm) {
