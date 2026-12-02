@@ -37744,13 +37744,13 @@ function rgrDraftCard(G, d) {
         ['الطريقة', c.mode === 'direct' ? 'تسجيل مباشر' : 'رابط للعميل · أقصى ' + rgrDays(c.max) + ' · صلاحية ' + rgrHrs(c.hrs)],
         ['حُفظت', rmnDT(d.at) + (d.by_name ? ' · ' + d.by_name : '')]]),
       e('div', { class: 'rmn-acts' }, ask ? [liveOk(DS.button('تأكيد حذف المسودة', { size: 'sm', tone: 'danger', disabled: RM.busy, onClick: function () { RM.ask = ''; rgrDraftDel(d.id, false); } })), DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } })]
-        : [liveOk(DS.button('مراجعة واعتماد', { size: 'sm', tone: 'primary', disabled: RM.busy || d.paid, onClick: function () { rgrDraftOpen(G, d); } })), DS.button('حذف', { size: 'sm', disabled: RM.busy, onClick: function () { RM.ask = 'gdd' + d.id; rmnPaint(); } })])]);
+        : [liveOk(DS.button('مراجعة واعتماد', { size: 'sm', tone: 'primary', disabled: RM.busy || d.paid, onClick: function () { rgrDraftOpen(G, d); } })), liveOk(DS.button('حذف', { size: 'sm', disabled: RM.busy, onClick: function () { RM.ask = 'gdd' + d.id; rmnPaint(); } }))])]);
 }
 /* v1506 (طلب المشرف 2/12): حذف المسودة من داخلها — في نموذج المهلة/التمديد وفي المراجعة */
 function rgrDelD(N) {
   if (!N || !N.did) return [];
   if (RM.ask === 'gdn' + N.did) return [liveOk(DS.button('تأكيد حذف المسودة', { tone: 'danger', ui: 'trash', disabled: RM.busy, onClick: function () { RM.ask = ''; rgrDraftDel(N.did, true); } })), DS.button('تراجع', { onClick: function () { RM.ask = ''; rmnPaint(); } })];
-  return [DS.button('حذف المسودة', { tone: 'danger', ui: 'trash', disabled: RM.busy, onClick: function () { RM.ask = 'gdn' + N.did; rmnPaint(); } })];
+  return [liveOk(DS.button('حذف المسودة', { tone: 'danger', ui: 'trash', disabled: RM.busy, onClick: function () { RM.ask = 'gdn' + N.did; rmnPaint(); } }))]; /* v1510: liveOk — وإلا يحجبه حارس الإجراءات */
 }
 function rgrExtNote(EX) {
   return e('div', { class: 'rgr-extn' }, [e('b', {}, 'التمديد رقم ' + fmtNum(EX.no)), e('span', {}, ['المهلة السابقة ', ltr(EX.ref || ''), ' انتهت ', rgrDate(EX.until), ' دون سداد. يصل العميل رابط مكتوب فيه «تمديد مهلة السداد — مهلة إضافية».'])]);
