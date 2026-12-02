@@ -37332,6 +37332,7 @@ function rgrItems(G) {
   const LIVEX = {}; A.forEach(function (x) { if (x.ext && x.pid0 && x.status !== 'cancelled') LIVEX[x.pid0] = x; });
   A.forEach(function (x) {
     if (LIVEX[x.id]) x.hid = true;
+    if (x.status === 'cancelled' && /^حُوّلت إلى مسودة/.test(x.r.cancel_reason || '')) x.hid = true; /* v1528: صارت مسودة — تظهر في «المسودات» لا «ملغاة» */
     if (x.ext) { x.src = 'تمديد رقم ' + fmtNum(x.ext) + (x.kf ? ' · برسوم' : ' · مجاني'); x.how = 'المهلة السابقة ' + (x.pref || '') + (x.r.parent_until ? ' انتهت ' + rgrDate(x.r.parent_until) : '') + ' · ' + x.how; }
   });
   const B = (G.L.deferred || []).map(function (d) { return { k: 'fee', id: 'f' + d.payment_id, d: d, name: d.name, tera: d.tera_id, contract: d.contract_no, seq: d.seq, n: d.n, amt: d.left_amt, orig: null, due: d.due, status: d.status,
@@ -37834,6 +37835,15 @@ function rgrWdActs(G, x) {
     } })),
     RM.ask === k ? DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } }) : null]);
 }
+/* v1528: «إلغاء نهائي» للمسحوبة من داخل تعديلها — في النموذج والمراجعة */
+function rgrWdDel(N) {
+  if (!N || !N.wd || !N.wd.id) return [];
+  const k = 'gwn' + N.wd.id;
+  if (RM.ask === k) return [liveOk(DS.button('تأكيد الإلغاء النهائي', { tone: 'danger', ui: 'x-circle', disabled: RM.busy, onClick: function () { RM.ask = '';
+    rgrAct('/admin/api/reminders/grace/' + encodeURIComponent(N.wd.id) + '/cancel', { reason: 'إلغاء نهائي بعد سحب الرابط' }, function () { return { tone: 'ok', ic: 'check-circle', t: 'أُلغيت نهائيًا ' + (N.wd.ref || ''), s: 'لا رابط ولا مهلة على هذه الدفعة الآن، وتذكيرها مستمر على موعدها.', to: 'grace' }; }); } })),
+    DS.button('تراجع', { onClick: function () { RM.ask = ''; rmnPaint(); } })];
+  return [liveOk(DS.button('إلغاء نهائي', { tone: 'danger', ui: 'x-circle', disabled: RM.busy, onClick: function () { RM.ask = k; rmnPaint(); } }))];
+}
 /* v1506 (طلب المشرف 2/12): حذف المسودة من داخلها — في نموذج المهلة/التمديد وفي المراجعة */
 function rgrDelD(N) {
   if (!N || !N.did) return [];
@@ -37893,7 +37903,7 @@ function rgrNew(L, G) {
         N.mode === 'link' ? e('div', { class: 'rgr-pv' }, [e('div', { class: 'rgr-pv-h' }, [e('b', {}, 'رابط العميل'), e('small', {}, 'تنقّل فيه كما يفعل العميل')]), rgrLinkPv(N, y)]) : null])]),
       e('div', { class: 'rmn-acts rgr-bar-a' }, [liveOk(DS.button(EX ? ((G.L.perms || {}).approve ? 'إرسال رابط التمديد' : 'إرسال للاعتماد') : N.mode === 'link' ? (N.did ? 'اعتماد وإرسال الرابط' : 'إرسال الرابط') : (N.did ? 'اعتماد وتسجيل المهلة' : 'تسجيل المهلة'), { tone: 'primary', disabled: RM.busy || wait, onClick: go })),
         liveOk(DS.button('حفظ المسودة', { ui: 'floppy-disk', disabled: RM.busy, onClick: function () { rgrDraftSave(N); } })),
-        DS.button('تعديل', { ui: 'pencil-simple', onClick: function () { N.step = 1; rmnPaint(); } })].concat(rgrDelD(N)))])];
+        DS.button('تعديل', { ui: 'pencil-simple', onClick: function () { N.step = 1; rmnPaint(); } }), DS.button('إلغاء', { onClick: back })].concat(rgrDelD(N), rgrWdDel(N)))])]; /* v1528: خروج بلا حفظ + إلغاء نهائي للمسحوبة */
   }
   /* v1171 · v1195: قائمة مساعدة بالاسم ورقم العقد — المنتظمة (أقرب دفعة قادمة في كل عقد) والمتأخرة والمتعثرة، وإعدادات الدفعة المختارة تحتها مباشرة */
   const q = String(N.q || '').trim().toLowerCase(), C0 = [];
@@ -37950,7 +37960,7 @@ function rgrNew(L, G) {
       e('span', { class: 'rvi-ns-av', 'aria-hidden': 'true' }, String(o.c.name || '؟').trim().charAt(0)),
       e('span', { class: 'rgr-cand-t' }, [e('b', {}, o.c.name || '—'), e('small', {}, ['العقد ', ltr(p.contract_no || '—'), ' · الدفعة ', fmtNum(p.seq), p.n ? ' من ' + fmtNum(p.n) : '', ' · ', rmnSar(p.left)]), grNc(p.pid)]),
       u ? rmnPill(used[p.pid] ? 'عليها مهلة سارية' : 'رابط بانتظار العميل', 'info') : o.sg === 'reg' ? rmnPill(String(p.due_date).slice(0, 10) === today ? 'منتظمة · تستحق اليوم' : 'منتظمة · تستحق ' + rgrDate(p.due_date), 'ok') : rmnPill(o.df ? 'متعثرة ' + rgrDays(p.late) : 'متأخرة ' + rgrDays(p.late), o.df ? 'danger' : 'warn')]);
-    return on ? e('div', { class: 'rgr-cand-w is-on' }, [head, opts(), e('div', { class: 'rmn-acts' }, [DS.button('مراجعة', { tone: 'primary', disabled: !ready, onClick: function () { N.step = 2; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } } }), liveOk(DS.button('حفظ المسودة', { ui: 'floppy-disk', disabled: RM.busy || !mxOk, onClick: function () { rgrDraftSave(N); } })), DS.button('إلغاء', { onClick: back })].concat(rgrDelD(N)))]) : head;
+    return on ? e('div', { class: 'rgr-cand-w is-on' }, [head, opts(), e('div', { class: 'rmn-acts' }, [DS.button('مراجعة', { tone: 'primary', disabled: !ready, onClick: function () { N.step = 2; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } } }), liveOk(DS.button('حفظ المسودة', { ui: 'floppy-disk', disabled: RM.busy || !mxOk, onClick: function () { rgrDraftSave(N); } })), DS.button('إلغاء', { onClick: back })].concat(rgrDelD(N), rgrWdDel(N)))]) : head;
   })) : e('p', { class: 'rmn-sm rsc-empty' }, C0.length ? 'لا نتائج بهذا البحث أو الفئة.' : 'لا دفعات قائمة الآن.');
   if (EX) {
     if (!y) return [e('div', { class: 'rov rgr' }, [rmxHd('تمديد المهلة', ''), DS.note('warn', 'الدفعة غير متاحة للتمديد', 'ربما سُدّدت أو لم يكتمل تحميل بيانات العميل.'), DS.button('رجوع', { onClick: back })])];
@@ -37960,7 +37970,7 @@ function rgrNew(L, G) {
         e('span', { class: 'rgr-hd-t' }, [e('b', {}, x.name || '—'), e('small', {}, ['العقد ', ltr(y.contract_no), ' · الدفعة ', fmtNum(y.seq), y.n ? ' من ' + fmtNum(y.n) : '', ' · الاستحقاق الأصلي ', rgrDate(y.due_date)])]),
         Number(y.late) > 0 ? rmnPill('متأخرة ' + rgrDays(y.late), 'warn') : null, e('span', { class: 'rgr-hd-a' }, [e('small', {}, 'المبلغ'), e('b', {}, rmnSar(y.left))])]),
       opts(), e('div', { class: 'rmn-acts' }, [DS.button('مراجعة', { tone: 'primary', disabled: !ready, onClick: function () { N.step = 2; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } } }),
-        liveOk(DS.button('حفظ المسودة', { ui: 'floppy-disk', disabled: RM.busy || !mxOk, onClick: function () { rgrDraftSave(N); } })), DS.button('إلغاء', { onClick: back })].concat(rgrDelD(N)))])];
+        liveOk(DS.button('حفظ المسودة', { ui: 'floppy-disk', disabled: RM.busy || !mxOk, onClick: function () { rgrDraftSave(N); } })), DS.button('إلغاء', { onClick: back })].concat(rgrDelD(N), rgrWdDel(N)))])];
   }
   return [e('div', { class: 'rov rgr' }, [
     rmxHd('مهلة جديدة', 'اختر الدفعة — منتظمة أو متأخرة أو متعثرة — ثم حدّد إعداداتها. مهلة واحدة لكل دفعة (مجانية أو برسوم)، وتاريخ الاستحقاق في العقد لا يتغيّر.'),
