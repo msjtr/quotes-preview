@@ -30198,11 +30198,12 @@ function eg12Fix(C) {
 const x = C.x, paint = C.paint;
 const cc = EGW[x.id] || (EGW[x.id] = { at: 0, busy: false, job: null, qs: null, rej: '', why: '', dec: '', tab: '' });
 const W = cc.fix || (cc.fix = { items: [], type: '', key: '', lbl: '', note: '', gnote: '', busy: false, err: '', form: false });
-if (!W.items.length && !W.form) { W.form = true; W.type = W.type || 'doc'; }
+const fxOpen = !!((x.meta || {}).fix && x.meta.fix.open); /* v1512: طلب مفتوح عند العميل — يُعرض كما هو بلا نموذج فارغ، والنموذج يُفتح مرة واحدة فقط لطلب جديد فيُغلق بـ«إلغاء» */
+if (!W.items.length && !W.form && !cc.fixAuto && !fxOpen) { W.form = true; W.type = W.type || 'doc'; } cc.fixAuto = true;
 const jb = eg11Job(x, paint); if (jb.j) { cc.job = jb.j; cc.at = cc.at || Date.now(); }
 cc.reload = cc.reload || function () { eg11Job(x, paint, true); paint(); };
 let fb = null; try { fb = eligFixBox(x, cc, paint); } catch (err) { void err; }
-return eg9Card('طلب استكمال من العميل', 'clipboard-text', [fb || eg12Wait('تعذّر عرض النموذج.'), e('div', { class: 'eg9-acts' }, [eg9Btn('إغلاق', { on: function () { C.V.fix = false; C.V.mm = 'msg'; paint(); } })])], { cls: 'eg11-host eg12-fixc' });
+return eg9Card('طلب استكمال من العميل', 'clipboard-text', [fb || eg12Wait('تعذّر عرض النموذج.'), e('div', { class: 'eg9-acts' }, [eg9Btn('إغلاق', { on: function () { C.V.fix = false; C.V.mm = 'none'; W.form = false; W.items = []; W.err = ''; paint(); } })])], { cls: 'eg11-host eg12-fixc' });
 }
 /* «الطلب»: صفحة واحدة — كل معلومة مرة واحدة (الاسم والجوال والبريد في الرأس و«ملف العميل»)، ثم المستندات والاستكمال */
 const EG13_OUT = /^(الاسم|الجوال|البريد الإلكتروني)$/;
@@ -30657,17 +30658,19 @@ const waitFix = (function () { try { return eg9Fix(x); } catch (err) { return nu
 let MM = V.fix ? 'fix' : V.mm && V.mm !== 'fix' ? V.mm : EG9.mode[x.id] === 'note' ? 'note' : (canFix ? 'fix' : 'msg');
 if (MM === 'msg' && canFix) MM = 'fix'; /* v1490: قبل صدور العقد — الرسالة والمرفق والتصحيح كلها في «طلب من العميل» برابط واحد وقالب واحد (8.04) */
 if ((MM === 'fix' && !canFix) || (MM === 'ntf' && !canNtf)) MM = 'msg';
+if (MM === 'none' && !canFix) MM = 'msg'; /* v1512: «إغلاق» يغلق الأداة فعلًا — تبقى البطاقات وآخر الأحداث */
 EG9.mode[x.id] = MM === 'note' ? 'note' : 'msg'; V.fix = MM === 'fix';
 const T = (canFix ? [['fix', 'clipboard-text', 'طلب من العميل', waitFix ? 'طلب مفتوح عند العميل — اعرضه' : 'رسالة أو سؤال · مرفق · تصحيح — رسالة واحدة برابط', true]] : [['msg', 'chat-circle-dots', 'رسالة للعميل', 'بعد صدور العقد — تصل حسابه وواتساب', true]]).concat([
   ['note', 'lock-key', 'ملاحظة داخلية', 'للفريق فقط — لا تصل العميل', true]]).concat([
   ['ntf', 'bell', 'إشعار بحالة الطلب', 'يُبلغه بحالته الآن بقالبها الجاهز', canNtf]]);
 const cards = e('div', { class: 'eg15-mt', role: 'tablist', 'aria-label': 'أدوات المراسلات' }, T.map(function (t) {
   const on = t[0] === MM;
-  return e('button', { type: 'button', role: 'tab', class: 'eg15-mt-c is-' + t[0] + (on ? ' is-on' : ''), 'aria-selected': on ? 'true' : 'false', disabled: t[4] ? null : true, title: t[4] ? null : 'غير متاح في هذه المرحلة', 'data-live-ok': '', onClick: function () { V.mm = t[0]; V.fix = t[0] === 'fix'; paint(); } },
+  return e('button', { type: 'button', role: 'tab', class: 'eg15-mt-c is-' + t[0] + (on ? ' is-on' : ''), 'aria-selected': on ? 'true' : 'false', disabled: t[4] ? null : true, title: t[4] ? null : 'غير متاح في هذه المرحلة', 'data-live-ok': '', onClick: function () { V.mm = t[0]; V.fix = t[0] === 'fix'; if (t[0] === 'fix' && EGW[x.id]) EGW[x.id].fixAuto = false; paint(); } },
     [e('span', { class: 'eg15-mt-i', 'aria-hidden': 'true' }, eg12Ic(t[1], 20)), e('span', { class: 'eg15-mt-t' }, [e('b', {}, t[2]), e('small', {}, t[4] ? t[3] : 'غير متاح في هذه المرحلة')])]);
 }));
 let body;
-if (MM === 'fix') body = [eg12Fix(C)];
+if (MM === 'none') body = [eg10Log(x, C.B, paint, false, C.show)];
+else if (MM === 'fix') body = [eg12Fix(C)];
 else if (MM === 'ntf') {
   const ST = { in_review: ['قيد المراجعة', '«تم استلام طلبك وهو قيد المراجعة»'], approved: ['مؤهَّل', '«صدرت نتيجة طلبك» مع رابط المتابعة'], rejected: ['غير مؤهَّل', '«نتيجة طلبك» مع السبب'] }[x.status] || ['—', '—'];
   body = [e('section', { class: 'eg15-ntf' }, [
