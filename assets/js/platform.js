@@ -30761,6 +30761,9 @@ return { S: S, J: J, docs: docs, rules: rules, asked: asked, acc: rules.filter(f
 function eg11RejCta(x, O, show, paint) {
 const fx = (x.meta || {}).fix, sent = {}; if (fx && fx.open) ((fx.items) || []).forEach(function (i) { if (i && i.doc_type) sent[i.doc_type] = 1; });
 const P = (O.docs || []).filter(function (d) { return d.status === 'rejected' && !sent[d.doc_type] && O.rules.some(function (r) { return r.doc_type === d.doc_type; }); });
+const SN = Object.keys(sent).filter(function (k) { return O.rules.some(function (r) { return r.doc_type === k; }); });
+if (!P.length && SN.length) { const lb0 = function (k) { const r = O.rules.filter(function (y) { return y.doc_type === k; })[0]; return (r && r.label) || k; }; /* v1511: بعد الإرسال — أين المعاملة الآن */
+  return e('div', { class: 'eg11-rejcta is-sent' }, [e('div', {}, [e('b', {}, 'أُرسل طلب الاستكمال للعميل' + (fx.at ? ' ' + String(fx.at).slice(0, 10) : '') + ' — بانتظار رده'), e('small', {}, SN.map(lb0).join(' · '))])]); }
 if (!P.length || typeof show !== 'function') return null;
 const lb = function (d) { const r = O.rules.filter(function (y) { return y.doc_type === d.doc_type; })[0]; return (r && r.label) || d.label || d.doc_type; };
 return e('div', { class: 'eg11-rejcta' }, [e('div', {}, [e('b', {}, fmtNum(P.length) + (P.length === 1 ? ' مرفق مرفوض لم يُرسل للعميل' : ' مرفقات مرفوضة لم تُرسل للعميل')), e('small', {}, P.map(lb).join(' · '))]),
@@ -30783,10 +30786,13 @@ if (!r || r.ok !== true) { eg9Note('لم يُنفَّذ الإجراء', [(r && 
 W.rej = ''; W.why = ''; eg11Job(x, paint, true);
 eg9Note(verdict === 'accepted' ? 'قُبل المستند' : 'رُفض المستند', [verdict === 'accepted' ? 'سُجّل قبول «' + (d.label || d.name || 'المستند') + '».' : 'سُجّل الرفض ولم يُرسل للعميل. بعد إنهاء المراجعة أرسل كل المرفوضات في «طلب استكمال» واحد برابطه.'], 'ok'); paint(); /* v1490 */
 };
-const DST = { uploaded: ['بانتظار المراجعة', 'warn'], pending: ['بانتظار المراجعة', 'warn'], accepted: ['مقبول', 'ok'], rejected: ['مرفوض — بانتظار إعادة الرفع', 'danger'] };
+const DST = { uploaded: ['بانتظار المراجعة', 'warn'], pending: ['بانتظار المراجعة', 'warn'], accepted: ['مقبول', 'ok'], rejected: ['مرفوض — لم يُرسل للعميل', 'danger'] };
+/* v1511: المرفوض يُعرف مكانه — «لم يُرسل للعميل» حتى يُرسل في طلب استكمال، ثم «أُرسل للعميل — بانتظار رفعه» بتاريخ الإرسال */
+const FXO = (x.meta || {}).fix, FXS = {}; if (FXO && FXO.open) (FXO.items || []).forEach(function (i) { if (i && i.doc_type) FXS[i.doc_type] = 1; });
+const FXD = FXO && FXO.at ? ' ' + String(FXO.at).slice(0, 10) : '';
 const done = ['approved', 'rejected', 'cancelled'].indexOf(x.status) >= 0; /* v936: بعد صدور القرار المستندات للاطلاع — لا «بانتظار المراجعة» على طلب حُسم */
 const rows = O.rules.map(function (r) {
-const d = O.docs.filter(function (y) { return y.doc_type === r.doc_type; })[0], ak = O.asked[r.doc_type], st0 = d ? (DST[d.status] || [d.status, 'info']) : ['لم يرفعه العميل', 'danger'], st = done && (!d || d.status !== 'accepted') ? [d ? 'لم يُراجَع قبل القرار' : 'لم يُرفع قبل القرار', 'off'] : st0;
+const d = O.docs.filter(function (y) { return y.doc_type === r.doc_type; })[0], ak = O.asked[r.doc_type], st0 = d ? (d.status === 'rejected' && FXS[r.doc_type] ? ['مرفوض — أُرسل للعميل' + FXD + ' · بانتظار رفعه', 'warn'] : (DST[d.status] || [d.status, 'info'])) : (FXS[r.doc_type] ? ['أُرسل للعميل' + FXD + ' · بانتظار رفعه', 'warn'] : ['لم يرفعه العميل', 'danger']), st = done && (!d || d.status !== 'accepted') ? [d ? 'لم يُراجَع قبل القرار' : 'لم يُرفع قبل القرار', 'off'] : st0;
 const lbl = r.doc_type === 'job_other' && ak ? 'مرفق آخر: ' + ak.label : (r.label || r.doc_type);
 const acts = [];
 if (d && d.path) acts.push(eg9Btn('عرض', { on: function () { egDocOpen(Object.assign({ label: lbl }, d)); } }));

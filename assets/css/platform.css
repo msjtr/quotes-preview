@@ -12442,3 +12442,4 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 /* v1490: المرفوضات بانتظار الإرسال في طلب استكمال واحد */
 .eg11-rejcta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border:1px solid #f3c7c7;border-radius:12px;background:#fff6f6}
 .eg11-rejcta b{display:block;color:#9b1c1c;font-size:14px}.eg11-rejcta small{display:block;color:var(--t2-muted,#5b6b85);margin-top:2px;line-height:1.6}
+.eg11-rejcta.is-sent{border-color:#f1dfa8;background:#fffaf0}.eg11-rejcta.is-sent b{color:#8a5a00}
