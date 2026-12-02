@@ -19337,7 +19337,7 @@ const SGLOG = {};
 function sgLogLoad(x, paint) {
   if (!x || !x.id || SGLOG['sr:' + x.id]) return; SGLOG['sr:' + x.id] = 'load';
   eqCall('admin_elig_sign_log', { p_sr: x.id }).then(function (j) {
-    ((j && j.rows) || []).forEach(function (r) { const k = (r.purpose === 'purchase' ? 'purchase:' : r.purpose === 'contract' ? 'contract:' : 'quote:') + (r.quotation_id || ''); /* v1482: والعقد */ if (r.decision === 'accept' && r.quotation_id && !SGLOG[k]) SGLOG[k] = r; });
+    ((j && j.rows) || []).forEach(function (r) { const k = (r.purpose === 'purchase' ? 'purchase:' : r.purpose === 'contract' ? 'contract:' : 'quote:') + (r.quotation_id || ''); /* v1482: والعقد */ if (r.decision === 'accept' && r.quotation_id && !SGLOG[k]) SGLOG[k] = r; if (r.decision === 'accept' && r.purpose === 'contract' && !SGLOG['csr:' + x.id]) SGLOG['csr:' + x.id] = r; /* v1483: رابط العقد بلا عرض مرتبط */ });
     SGLOG['sr:' + x.id] = 'ok'; if (paint) paint();
   }).catch(function () { SGLOG['sr:' + x.id] = 'err'; });
 }
@@ -30455,7 +30455,7 @@ if (!g) return e('p', { class: 'eg13-p' }, 'لم يوقّع العميل الع�
 const M = { draw: 'رسم التوقيع', type: 'كتابة الاسم', typed: 'كتابة الاسم', otp: 'رمز تحقق' }, fac = /mail/.test(g.factor || '') ? 'رمز البريد' : /wa|whats/.test(g.factor || '') ? 'رمز واتساب' : (g.factor || '—');
 const open = function () {
   if (!Q) { snack('جارٍ قراءة العقد — أعد المحاولة بعد لحظة.'); return; }
-  const k = 'contract:' + Q.id, o = SGLOG[k] && typeof SGLOG[k] === 'object' ? SGLOG[k] : {};
+  const k = 'contract:' + Q.id, o = SGLOG[k] && typeof SGLOG[k] === 'object' && SGLOG[k].to ? SGLOG[k] : (SGLOG['csr:' + x.id] || {});
   SGLOG[k] = Object.assign({ at: g.signed_at, factor: g.factor, to: o.to || '—', ref: o.ref || String(g.id || '').slice(0, 8).toUpperCase() }, o, { img: /^data:image\//.test(g.image || '') ? g.image : null, typed: g.image ? null : (g.typed_name || g.name || null) });
   let recv = ''; try { recv = egRecvInfo(x).now; } catch (err) { void err; }
   dcPdf(dcEqDoc('contract', Q, false, { uid: x && x.user_id, guar: egGuarTxt(x), pay: egPayOf(x), reqAt: x && x.created_at, rcv: eqRecvAll(x), rp: paint, recv: recv }));
