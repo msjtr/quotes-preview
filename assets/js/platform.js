@@ -30576,7 +30576,7 @@ const flds = [
   card,
   oth ? e('div', { class: 'eg14-to' }, [
     e('div', { class: 'eg12-g2' }, D.src === 'own'
-      ? [eg11Fld('صاحب الحساب', e('div', { class: 'eg14-fix' }, [ui('user-circle', 16), e('b', {}, cname || '—')]), 'العميل نفسه')]
+      ? [eg11Fld('صاحب الحساب', e('div', { class: 'eg14-fix' }, [e('span', { 'aria-hidden': 'true' }, frag(ui('user-circle', 16))), e('b', {}, cname || '—')]), 'العميل نفسه')]
       : [eg11Fld('اسم المستفيد (صاحب الحساب)', eg11In(D.holder, function (v) { D.holder = v; D.err = ''; }, { ph: 'الاسم الرباعي كما في الهوية وشهادة الآيبان', label: 'اسم المستفيد' })),
          eg11Fld('صلة القرابة', eg11Sel(D.rel || '', [['', 'اختر']].concat(REL_KIN), function (v) { D.rel = v; D.err = ''; paint(); }, { label: 'صلة القرابة' }))]),
     e('div', { class: 'eg12-g2' }, [
