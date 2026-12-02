@@ -6069,3 +6069,16 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-cf:has(.rgr-wd-a) { flex-direction: column; align-items: stretch; gap: 8px; }
 .tq-next .rgr-cf:has(.rgr-wd-a) .rgr-cf-a { flex-wrap: wrap; justify-content: flex-start; }
 .tq-next .rgr-cf .rgr-wd-a { flex-basis: 100%; }
+/* v1536: «مسار الدفعة» في مراجعة المهلة/التمديد */
+.tq-next .rgr-hist .rgr-tw { overflow-x: auto; border: 1px solid var(--t2-line); border-radius: 12px; }
+.tq-next .rgr-ht { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tq-next .rgr-ht th { background: var(--t2-surface-2, #F6F8FB); color: var(--t2-mute, #5B6B86); font-weight: 700; text-align: start; padding: 9px 12px; white-space: nowrap; }
+.tq-next .rgr-ht td { padding: 10px 12px; border-top: 1px solid var(--t2-line); vertical-align: top; }
+.tq-next .rgr-ht tr.is-now td { background: #EEF7F5; }
+.tq-next .rgr-hr { display: inline-block; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; line-height: 1.6; }
+.tq-next .rgr-hr.is-danger { background: #FDECEA; color: #B42318; } .tq-next .rgr-hr.is-ok { background: #E6F5F2; color: #0A615A; }
+.tq-next .rgr-hr.is-info { background: #EEF4FF; color: #1F4FA8; } .tq-next .rgr-hr.is-warn { background: #FFF4DC; color: #8A5A00; }
+.tq-next .rgr-hr.is-wd { background: #F3E8FF; color: #6B21A8; } .tq-next .rgr-hr.is-now { background: #0A615A; color: #fff; } .tq-next .rgr-hr.is-mute { background: #EEF1F5; color: #4A5568; }
+.tq-next .rgr-hsum { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #FFF8E6; color: #6B4A00; font-weight: 700; line-height: 1.8; }
+.tq-next .rgr-mx-err { color: #B42318; font-weight: 700; }
+.tq-next .rgr-date { height: 40px; border: 1px solid var(--t2-line); border-radius: 10px; padding: 0 10px; font: inherit; }

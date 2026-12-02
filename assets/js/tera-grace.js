@@ -170,7 +170,11 @@
     var kv = el('table', { class: 'cq-kv' }, [el('tbody', {}, [
       ['العقد', v.contract_no], ['الدفعة', 'الدفعة ' + v.seq + (v.n ? ' من ' + v.n : '')], ['قيمة الدفعة', money(v.left) + ' ريال'], ['تاريخ الاستحقاق', v.due_t]
     ].concat(Number(v.late) > 0 ? [['الحالة', 'متأخرة ' + dayTxt(v.late)]] : []).map(function (r) { return el('tr', {}, [el('th', { text: r[0] }), el('td', {}, [el('bdi', { text: r[1] })])]); }))]);
-    var days = el('div', { class: 'gr-days' + (S.errAt === 'day' ? ' is-err' : ''), role: 'group', 'aria-label': 'المواعيد المتاحة' }, v.days.map(function (d, i) {
+    /* v1536: مهلة طويلة (أكثر من 31 يومًا) — تقويم بين أول وآخر موعد بدل الأزرار */
+    var longD = v.days.length > 31, okD = {}; v.days.forEach(function (d) { okD[d.d] = 1; });
+    var days = longD ? el('label', { class: 'gr-dpick' + (S.errAt === 'day' ? ' is-err' : '') }, [el('small', { text: 'اختر التاريخ بين ' + v.days[0].t + ' و' + v.days[v.days.length - 1].t }),
+      el('input', { type: 'date', min: v.days[0].d, max: v.days[v.days.length - 1].d, value: S.day || '', onchange: function (ev) { var x = ev.target.value; S.day = okD[x] ? x : ''; S.err = S.day ? '' : 'اختر تاريخًا ضمن المدة المتاحة.'; S.errAt = S.day ? '' : 'day'; form(); } })])
+      : el('div', { class: 'gr-days' + (S.errAt === 'day' ? ' is-err' : ''), role: 'group', 'aria-label': 'المواعيد المتاحة' }, v.days.map(function (d, i) {
       return el('button', { type: 'button', class: S.day === d.d ? 'is-on' : '', 'aria-pressed': S.day === d.d ? 'true' : 'false', onclick: function () { S.day = d.d; S.err = ''; S.errAt = ''; form(); } },
         [el('small', { text: d.w }), el('b', { text: d.t }), el('small', { text: 'مهلة ' + dayTxt(i + 1) })]);
     }));
