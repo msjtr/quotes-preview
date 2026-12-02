@@ -12443,3 +12443,22 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg11-rejcta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border:1px solid #f3c7c7;border-radius:12px;background:#fff6f6}
 .eg11-rejcta b{display:block;color:#9b1c1c;font-size:14px}.eg11-rejcta small{display:block;color:var(--t2-muted,#5b6b85);margin-top:2px;line-height:1.6}
 .eg11-rejcta.is-sent{border-color:#f1dfa8;background:#fffaf0}.eg11-rejcta.is-sent b{color:#8a5a00}
+/* v1516: خطة الدفع في عرض السعر — العقود المفتوحة والتوزيع اليدوي */
+.eg16-plan{display:grid;gap:10px;margin-top:10px}
+.eg16-oc{border:1px solid var(--t2-line,#e3e8ef);border-radius:12px;padding:10px 12px;background:#fbfcfe}
+.eg16-oc-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.eg16-oc-h small b{color:#0b2545}
+.eg16-oc-l{display:grid;gap:6px}
+.eg16-oc-i{border:1px solid var(--t2-line,#e3e8ef);border-radius:10px;padding:7px 10px;background:#fff}
+.eg16-oc-i>div{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.eg16-oc-i small{color:#5b6b7f}
+.eg16-tog{display:flex;gap:6px}
+.eg16-tog .eg9-btn{flex:1;justify-content:center}
+.eg16-tog .eg9-btn.is-on{border-color:#0e7c86;color:#0e7c86;background:#e8f6f7;font-weight:700}
+.eg16-pt td,.eg16-pt th{white-space:nowrap}
+.eg16-ac{display:flex;align-items:center;gap:4px}
+.eg16-amt{width:96px;height:32px;padding:0 8px;text-align:left}
+.eg16-amt.is-pin{border-color:#0e7c86;background:#e8f6f7;font-weight:700}
+.eg16-unpin{border:0;background:none;color:#a32d2d;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px}
+.eg16-pt tr.is-pin td{background:#f3fbfb}
+.eg16-ok{border-radius:10px;padding:8px 10px;background:#eaf6ee;color:#1f6b3a;font-weight:600}

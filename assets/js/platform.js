@@ -18524,12 +18524,33 @@ function eqClientLines(lines, hide, rate, label) {
   return out;
 }
 /* v687: ضريبة المنتج اختيارية (pvat) — والضريبة على كل بند يحدّدها الموظف */
+/* v1516 · stf_553: خطة دفع يدوية — تثبيت مبلغ أي دفعة (لا يلزم التتابع)، والمتبقي يُوزَّع بالتساوي على غير المثبّتة (الأخيرة منها تمتص فرق الهللات) */
+function eqManPlan(D, total) {
+  const n = Math.max(1, Math.min(EQ_NMAX(), Number(D.n) || 1)), T = qr2(Number(total) || 0), pins = D.pins || {};
+  const dues = []; for (let i = 0; i < n; i++) dues.push(D.first ? qAddMonths(D.first, i) : '');
+  const pin = {}; let S = 0; Object.keys(pins).forEach(function (k) { const i = Number(k), a = qr2(Number(pins[k]) || 0); if (i >= 1 && i <= n && a > 0) { pin[i] = a; S = qr2(S + a); } });
+  const free = []; for (let i = 1; i <= n; i++) if (!pin[i]) free.push(i);
+  const rem = qr2(T - S); let err = '';
+  const amt = {}; Object.keys(pin).forEach(function (k) { amt[k] = pin[k]; });
+  if (!(T > 0)) err = 'لا إجمالي بعد.';
+  else if (!free.length) { if (Math.abs(rem) > 0.004) err = 'مجموع الدفعات ' + eg10N(S, 2) + ' ولا يساوي الإجمالي ' + eg10N(T, 2) + ' — الفرق ' + eg10N(rem, 2) + '. ألغِ تثبيت دفعة ليُوزَّع عليها الباقي.'; }
+  else if (rem < 0.01 * free.length) err = 'المثبّت ' + eg10N(S, 2) + ' يتجاوز الإجمالي ' + eg10N(T, 2) + ' أو لا يترك للدفعات الأخرى شيئًا.';
+  else { const each = Math.floor(rem / free.length * 100) / 100; free.forEach(function (i, j) { amt[i] = j === free.length - 1 ? qr2(rem - each * (free.length - 1)) : each; }); }
+  const plan = []; for (let i = 1; i <= n; i++) plan.push({ no: i, due: dues[i - 1], amount: qr2(amt[i] || 0), pin: !!pin[i] });
+  return { plan: plan, err: err, sum: qr2(plan.reduce(function (a, y) { return a + y.amount; }, 0)), total: T };
+}
+const EQ_OPC = {}; /* عقود العميل المفتوحة — admin_client_open_plans */
+function eqOpenPlans(uid, paint) {
+  const S = EQ_OPC[uid] || (EQ_OPC[uid] = { st: '', L: [] });
+  if (!S.st && uid) { S.st = 'load'; admRpc('admin_client_open_plans', { p_user: uid }).then(function (j) { S.L = j && j.ok ? (j.contracts || []) : []; S.st = j && j.ok ? 'ok' : 'err'; paint(); }).catch(function () { S.st = 'err'; paint(); }); }
+  return S;
+}
 function eqLocal(D) {
   const rate = eqRate(), val = qr2(Number(D.value) || 0), n = Math.max(1, Math.min(EQ_NMAX(), Number(D.n) || 1));
   const L = D.lines.filter(function (l) { return Number(l.amt) > 0; });
   const fees = qr2(L.reduce(function (a, l) { return a + (Number(l.amt) || 0); }, 0)), taxB = L.reduce(function (a, l) { return a + (l.vat ? (Number(l.amt) || 0) : 0); }, 0);
   const vat = qr2(((D.pvat !== false ? val : 0) + taxB) * rate), total = qr2(val + fees + vat);
-  return { value: val, value_vat: D.pvat !== false, fees: fees, vat: vat, total: total, n: n, vat_rate: rate, plan: eqPlan(D.first, n, total), items: eqClientLines(L, D.hide, rate, D.svcLabel), show: D.show, doc: D.doc, svc_label: D.svcLabel, alt: D.alt, alt_show: D.altShow, agent: { name: D.agent, phone: D.agentPh }, agent_show: D.agentShow };
+  return { value: val, value_vat: D.pvat !== false, fees: fees, vat: vat, total: total, n: n, vat_rate: rate, plan: D.pm === 'man' && !eqManPlan(D, total).err ? eqManPlan(D, total).plan.map(function (y) { return { no: y.no, due: y.due, amount: y.amount }; }) : eqPlan(D.first, n, total), items: eqClientLines(L, D.hide, rate, D.svcLabel), show: D.show, doc: D.doc, svc_label: D.svcLabel, alt: D.alt, alt_show: D.altShow, agent: { name: D.agent, phone: D.agentPh }, agent_show: D.agentShow };
 }
 
 /* ── عناصر المستندات الثلاثة (تسمية · إضافة · إخفاء الأقسام) — ما يُخفى من الأرقام يُضبط مرة واحدة في المحرّر (show) فلا تكرار هنا ── */
@@ -18937,6 +18958,7 @@ function eqSeed(Q) {
     agent: ag.name || '', agentPh: ag.phone || '', agentShow: !!(s.agent_show || cs.agent_show || c0.agent_show), show: Object.assign({}, s.show || c0.show || {}),
     doc: JSON.parse(JSON.stringify(s.doc || c0.doc || {})), attach: Object.assign({}, s.attach || cs.attach || {}),
     dist: { open: false, amount: String(((s.dist || cs.dist || {}).amount) || ''), basis: (s.dist || cs.dist || {}).basis || 'total', modes: Object.assign({}, (s.dist || cs.dist || {}).modes || {}) },
+    pm: s.plan_pins && Object.keys(s.plan_pins).length ? 'man' : 'eq', pins: Object.assign({}, s.plan_pins || {}),
     note: '', err: '', busy: false, rev: Q.rev || cs.rev || null, fromQ: true };
 }
 /* الحمولة: البنود الجاهزة تُرسل كلها (الصفر للتوزيع عليه)، والمضاف بمسمّاه — المستندات والإرفاق لا تُرسل من هنا (تُحفظ في مراحلها) */
@@ -18948,12 +18970,13 @@ function eqPayload(D, more) {
   const p = { v: 2, product_type: String(D.type || '').trim(), value: qr2(Number(D.value) || 0), value_vat: D.pvat !== false, items: items, hide: D.hide.filter(function (k) { return live.some(function (y) { return y.id === k; }); }),
     svc_label: String(D.svcLabel || '').trim().length >= 2 ? String(D.svcLabel).trim() : EQ_SVC, n: Math.max(1, Math.min(EQ_NMAX(), Number(D.n) || 1)), first_due: D.first, show: D.show,
     alt: String(D.alt || '').trim(), alt_show: !!D.altShow, agent: { name: String(D.agent || '').trim(), phone: String(D.agentPh || '').trim() }, agent_show: !!D.agentShow };
+  if (D.pm === 'man') { const M = eqManPlan(D, eqLocal(D).total); p.plan_pins = Object.assign({}, D.pins || {}); if (!M.err) p.plan = M.plan.map(function (y) { return { due: y.due, amount: y.amount }; }); }
   const modes = {}; Object.keys(D.dist.modes || {}).forEach(function (k) { if (D.dist.modes[k] && items.some(function (y) { return y.id === k; })) modes[k] = D.dist.modes[k]; });
   if (Number(D.dist.amount) > 0 && Object.keys(modes).length) p.dist = { amount: Number(D.dist.amount), basis: D.dist.basis || 'total', modes: modes, apply: false };
   return Object.assign(p, more || {});
 }
 /* الحساب من القاعدة (admin_elig_quote_preview) بعد كل تغيير — بمفتاح يمنع التكرار؛ والعرض فوري محليًا حتى يصل */
-function eqKey(p) { return JSON.stringify([p.value, p.value_vat, p.items.filter(function (y) { return y.amt > 0; }), p.hide, p.n, p.first_due, p.svc_label]); }
+function eqKey(p) { return JSON.stringify([p.value, p.value_vat, p.items.filter(function (y) { return y.amt > 0; }), p.hide, p.n, p.first_due, p.svc_label, p.plan || null]); }
 function eqSrv(x, D, rerun) {
   if (!(Number(D.value) > 0)) return;
   const p = eqPayload(D), k = eqKey(p);
@@ -31301,6 +31324,31 @@ eg11QtyType(D);
 function eg11QtyOk(D) { const q = Number(D.qty) || 0, u = Number(D.unit) || 0; return !(q > 1) || (u > 0 && Math.abs(qr2(q * u) - qr2(Number(D.value) || 0)) < 0.01); }
 /* v1209: «إضافة بند» — قائمة البنود الجاهزة (بمبلغها المحسوب من قيمة المنتج) أو بند آخر يُكتب */
 /* v1209: جدول السداد في نموذج العرض نفسه — من معاينة القاعدة (admin_elig_quote_preview) ويتحدث مع كل تعديل */
+/* v1516: خطة الدفع في العرض — بالتساوي أو يدوي (تثبيت أي دفعة والمتبقي على الباقي) مع التزامات العقود المفتوحة في كل شهر */
+function eg11PlanEd(x, D, paint) {
+  const C = eqCalcOf(D), T = Number(C.total) || 0, man = D.pm === 'man', M = man ? eqManPlan(D, T) : null;
+  const P = man ? M.plan : (Array.isArray(C.plan) ? C.plan : []);
+  const O = eqOpenPlans(x.user_id, paint), mon = {};
+  (O.L || []).forEach(function (c) { (c.pays || []).forEach(function (y) { const k = String(y.due || '').slice(0, 7); mon[k] = qr2((mon[k] || 0) + (Number(y.amt) || 0)); }); });
+  const nowK = lvToday().slice(0, 7), cur = (O.L || []).reduce(function (a, c) { return qr2(a + (Number(c.amount) || 0)); }, 0);
+  const ocard = O.st === 'load' ? eg12Wait('جارٍ قراءة العقود المفتوحة…') : (O.L || []).length ? e('div', { class: 'eg16-oc' }, [e('div', { class: 'eg16-oc-h' }, [e('b', {}, 'العقود المفتوحة للعميل'), e('small', {}, ['الالتزام الشهري الآن ', e('b', {}, eg10N(cur, 2))])]),
+    e('div', { class: 'eg16-oc-l' }, O.L.map(function (c) { return e('div', { class: 'eg16-oc-i' }, [e('div', {}, [e('bdi', { dir: 'ltr' }, c.no || '—'), e('span', {}, eg10N(c.amount, 2) + ' / شهر')]), e('small', {}, 'متبقٍ ' + fmtNum(c.rem_n) + ' من ' + fmtNum(c.n) + ' دفعات · آخر دفعة ' + (c.last_due ? qDmy(c.last_due) : '—'))]); }))])
+    : O.st === 'ok' ? e('small', { class: 'eg9-hint' }, 'لا عقود مفتوحة للعميل.') : null;
+  const tog = e('div', { class: 'eg16-tog' }, [eg9Btn('بالتساوي', { cls: man ? '' : 'is-on', on: function () { D.pm = 'eq'; paint(); } }), eg9Btn('توزيع يدوي', { cls: man ? 'is-on' : '', on: function () { D.pm = 'man'; D.pins = D.pins || {}; paint(); } })]);
+  const rows = P.map(function (y, i) {
+    const no = i + 1, k = String(y.due || '').slice(0, 7), oc = mon[k] || 0, pinned = man && !!(D.pins || {})[no];
+    let cell;
+    if (man) { const inp = e('input', { class: 'eg11-in eg16-amt' + (pinned ? ' is-pin' : ''), type: 'text', inputmode: 'decimal', dir: 'ltr', 'aria-label': 'مبلغ الدفعة ' + no }); inp.value = y.amount ? String(y.amount) : '';
+      inp.addEventListener('change', function () { const v = qr2(Number(String(inp.value).replace(/[^0-9.]/g, '')) || 0); D.pins = D.pins || {}; if (v > 0) D.pins[no] = v; else delete D.pins[no]; paint(); });
+      cell = e('div', { class: 'eg16-ac' }, [inp, pinned ? e('button', { type: 'button', class: 'eg16-unpin', 'aria-label': 'إلغاء تثبيت الدفعة ' + no, title: 'إلغاء التثبيت', 'data-live-ok': '', onClick: function () { delete D.pins[no]; paint(); } }, '×') : null]); }
+    else cell = e('bdi', { dir: 'ltr' }, eg10N(y.amount, 2));
+    return e('tr', { class: pinned ? 'is-pin' : '' }, [e('td', {}, fmtNum(no)), e('td', {}, e('bdi', { dir: 'ltr' }, y.due ? qDmy(y.due) : '—')), e('td', {}, cell), e('td', {}, oc ? e('bdi', { dir: 'ltr' }, eg10N(oc, 2)) : '—'), e('td', {}, e('b', {}, e('bdi', { dir: 'ltr' }, eg10N(qr2((Number(y.amount) || 0) + oc), 2))))]);
+  });
+  const tbl = P.length ? e('div', { class: 'eg12-tw' }, e('table', { class: 'eg11-tbl eg16-pt' }, [e('thead', {}, e('tr', {}, ['#', 'الاستحقاق', 'الدفعة', 'العقود المفتوحة', 'على العميل'].map(function (h) { return e('th', { scope: 'col' }, h); }))), e('tbody', {}, rows)])) : null;
+  const sum = man ? (M.err ? e('div', { class: 'eg10-warn' }, M.err) : e('div', { class: 'eg16-ok' }, ['مجموع الخطة ' + eg10N(M.sum, 2) + ' = الإجمالي شامل الضريبة', Object.keys(D.pins || {}).length ? ' · المثبّت ' + fmtNum(Object.keys(D.pins).length) + ' والباقي بالتساوي' : ' · اكتب مبلغ أي دفعة لتثبيتها'])) : null;
+  void nowK;
+  return e('div', { class: 'eg16-plan' }, [ocard, tog, tbl, sum].filter(Boolean));
+}
 function eg11PlanTbl(D) {
 const P = (D.srv && Array.isArray(D.srv.plan)) ? D.srv.plan : [];
 if (!P.length) return e('small', { class: 'eg9-hint' }, Number(D.value) > 0 ? 'يُحسب جدول السداد…' : 'أدخل قيمة المنتج ليظهر جدول السداد.');
@@ -31342,6 +31390,7 @@ if (!C) { D.err = 'أدخل قيمة المنتج.'; paint(); return; }
 eg11QtyType(D);
 if (String(D.qn || '').trim().length < 2) { D.err = 'اكتب اسم المنتج.'; paint(); return; }
 if (!eg11QtyOk(D)) { D.err = 'الكمية × سعر الوحدة لا تساوي قيمة المنتج — صحّح أحدها أو اترك الكمية فارغة.'; paint(); return; }
+if (D.pm === 'man') { const MP = eqManPlan(D, eqLocal(D).total); if (MP.err) { D.err = 'خطة الدفع: ' + MP.err; paint(); return; } }
 if (EG9.busy) return; EG9.busy = 'qt'; D.err = ''; paint();
 (function () { const G = (typeof ES !== 'undefined' && ES && ES.eq && ES.eq.shared) || {}; let L = String(D.qpage.q_off || '').split(',').map(function (z) { return z.trim(); }).filter(Boolean); if (!D.ptsSet) { L = L.filter(function (z) { return z !== 'pts'; }); if (G.ptsOn === false) L.push('pts'); } D.qpage.q_off = L.join(','); D.qpage.q_pts_max = L.indexOf('pts') >= 0 ? '' : String(G.ptsMax || '').replace(/[^0-9]/g, ''); D.qpDirty = true; })(); /* v1414: خصم النقاط من «مركز الإعدادات» — v1431: ما اختاره الموظف في العرض يغلب */
 try {
@@ -31406,7 +31455,7 @@ const mainK = [
   blk('البنود', 'list', e('div', { class: 'eg13-its' }, (EQ_RD.st === 'load' || EQ_RD.st === 'idle' ? [eg12Wait('جارٍ قراءة البنود من الإعدادات…')] : RD.length ? rdRows : [eg12Wait('لا بنود في الإعدادات.')])
     .concat(xtra.map(function (l) { return e('div', { class: 'eg13-it is-on is-x' }, [e('span', {}), e('span', { class: 'eg13-it-t' }, [e('b', {}, l.t || 'بند'), e('small', {}, 'من العرض المحفوظ')]), e('b', { class: 'eg13-it-a', dir: 'ltr' }, eg10N(l.amt, 2))]); }), custRows, [addIt, mrgFld]))),
   blk('خطة الدفع', 'calendar-blank', e('div', {}, [e('div', { class: 'eg12-g2' }, [eg11Fld('عدد الدفعات', eg11Sel(String(D.n || '1'), ns, function (v) { D.n = v; paint(); }, { label: 'عدد الدفعات' })), eg11Fld('تاريخ أول دفعة', eg11In(D.first, function (v) { D.first = v; }, { type: 'date', label: 'أول دفعة', change: function () { paint(); } }))]),
-    nOver ? e('div', { class: 'eg10-warn eg13-nwarn' }, 'القرار ' + fmtNum(nR) + ' دفعات والعرض ' + fmtNum(Number(D.n)) + ' — يمكنك المتابعة، ويُسجَّل ذلك في سجل الطلب.') : null])),
+    nOver ? e('div', { class: 'eg10-warn eg13-nwarn' }, 'القرار ' + fmtNum(nR) + ' دفعات والعرض ' + fmtNum(Number(D.n)) + ' — يمكنك المتابعة، ويُسجَّل ذلك في سجل الطلب.') : null, eg11PlanEd(x, D, paint)])),
   (function () { /* v1431: النقاط في العرض نفسه — منحها على العقد وخصمها للعميل */
     const G = (typeof ES !== 'undefined' && ES && ES.eq && ES.eq.shared) || {};
     const L = function () { return String(D.qpage.q_off || '').split(',').map(function (z) { return z.trim(); }).filter(Boolean); };
