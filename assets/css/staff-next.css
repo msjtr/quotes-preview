@@ -5978,8 +5978,8 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-vt { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; font: 700 14px/1 var(--t2-ff-display); color: var(--t2-muted); cursor: pointer; }
 .tq-next .rgr-vt .rsc-ic { width: 26px; height: 26px; }
 .tq-next .rgr-vt.is-on { background: var(--t2-surface, #fff); color: var(--t2-brand-3, #0B5F66); box-shadow: 0 1px 4px rgba(15, 30, 50, .12); }
-.tq-next .rgr .rmx-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (min-width: 1500px) { .tq-next .rgr .rmx-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.tq-next .rgr .rmx-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* v1506: سبع بطاقات (مع «التمديدات») — 4 + 3 */
+@media (max-width: 1000px) { .tq-next .rgr .rmx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tq-next .rgr-reset { align-self: flex-end; margin-bottom: 4px; padding: 6px 12px; border: 1px solid var(--t2-line); border-radius: 999px; background: var(--t2-brand-wash, #E8F6F6); color: var(--t2-brand-3, #0B5F66); font: 700 12.5px/1 var(--t2-ff-display); cursor: pointer; }
 .tq-next .rgf-line { margin: 0; padding: 10px 14px; border: 1px solid var(--t2-line); border-radius: 12px; background: var(--t2-surface, #fff); font-size: 13.5px; color: var(--t2-ink-2, #3B4A54); }
 .tq-next .rgf-ks { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
@@ -6059,3 +6059,5 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-wa-alt summary { cursor: pointer; font: 700 13px/1.4 var(--t2-ff-display); color: var(--t2-brand-3, #0B5F66); }
 .tq-next .rgr-wa-alt b { display: block; margin: 8px 0 4px; }
 .tq-next .rgr-wa-alt p { margin: 2px 0; font-size: 13px; line-height: 1.7; }
+/* v1506: سطر التمديد في جدول الملخص المالي */
+.tq-next .rgf-t .rgf-ext { display: block; color: #8A5A00; font-weight: 700; }
