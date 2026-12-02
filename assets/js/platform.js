@@ -37330,6 +37330,7 @@ function rgrItems(G) {
     ext: Number(r.ext_no) || 0, pref: r.parent_ref || '', cref: r.child_ref || '', pid0: r.parent_id || '' }; });
   /* v1506 (طلب المشرف 2/12): الدفعة ببطاقة واحدة — المهلة التي لها تمديد قائم (غير ملغى) تختفي من القائمة والعدّادات وتبقى في تفاصيل التمديد؛ وبطاقة التمديد باسمها */
   const LIVEX = {}; A.forEach(function (x) { if (x.ext && x.pid0 && x.status !== 'cancelled') LIVEX[x.pid0] = x; });
+  ((G.L && G.L.drafts) || []).forEach(function (d) { const c = d.cfg || {}; if (c.ext && c.ext.id) LIVEX[c.ext.id] = LIVEX[c.ext.id] || { draft: d }; }); /* v1532: مسودة تمديد تُخفي المهلة الأم — بطاقة واحدة للدفعة */
   A.forEach(function (x) {
     if (LIVEX[x.id]) x.hid = true;
     if (x.status === 'cancelled' && /^حُوّلت إلى مسودة/.test(x.r.cancel_reason || '')) x.hid = true; /* v1528: صارت مسودة — تظهر في «المسودات» لا «ملغاة» */
@@ -37844,6 +37845,21 @@ function rgrWdDel(N) {
     DS.button('تراجع', { onClick: function () { RM.ask = ''; rmnPaint(); } })];
   return [liveOk(DS.button('إلغاء نهائي', { tone: 'danger', ui: 'x-circle', disabled: RM.busy, onClick: function () { RM.ask = k; rmnPaint(); } }))];
 }
+/* v1532 (طلب المشرف 2/12): بيانات الدفعة والعقد (والمهلة السابقة للتمديد) في المراجعة — نفس صناديق الحاسبة */
+function rgrAcctBox(N, y, EX) {
+  if (N.ack !== y.pid) { N.ack = y.pid; N.ac = 'loading';
+    clPost('/admin/api/reminders/grace/info', { pid: y.pid }).then(function (j) { if (N.ack !== y.pid) return; N.ac = j && j.ok ? j : { fail: (j && j.message) || 'تعذّر تحميل بيانات العقد.' }; rmnPaint(); })
+      .catch(function () { if (N.ack === y.pid) { N.ac = { fail: 'تعذّر تحميل بيانات العقد.' }; rmnPaint(); } }); }
+  const v = N.ac;
+  if (!v || v === 'loading') return e('p', { class: 'rmn-sm' }, 'جارٍ التحميل…');
+  if (v.fail) return DS.note('warn', v.fail);
+  const a = v.acct || {};
+  return e('div', { class: 'rgr-c2' }, [
+    e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'الدفعة المختارة'), rgrRv([['الدفعة', fmtNum(v.seq || y.seq) + ' من ' + fmtNum(v.n || a.count || 0)], ['تاريخ الاستحقاق', rgrDate(y.due_date)],
+      Number(y.late) > 0 ? ['الحالة', 'متأخرة ' + rgrDays(y.late), 'warn'] : ['الحالة', 'منتظمة'], ['المبلغ', rmnSar(y.left)]])]),
+    e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'العقد'), rgrRv([['رقم العقد', ltr(v.contract_no || y.contract_no || '—')], ['المتبقي في العقد', rmnSar(a.left)], Number(a.late_n) > 0 ? ['الدفعات المتأخرة', fmtNum(a.late_n), 'warn'] : null])]),
+    EX ? e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'المهلة السابقة'), rgrRv([['المرجع', ltr(EX.ref || '—')], ['انتهت', EX.until ? rgrDate(EX.until) : '—', 'warn'], ['النتيجة', 'لم تُسدَّد'], ['هذا التمديد', 'رقم ' + fmtNum(EX.no)]])]) : null]);
+}
 /* v1506 (طلب المشرف 2/12): حذف المسودة من داخلها — في نموذج المهلة/التمديد وفي المراجعة */
 function rgrDelD(N) {
   if (!N || !N.did) return [];
@@ -37897,7 +37913,7 @@ function rgrNew(L, G) {
         EX && !((G.L.perms || {}).approve) ? ['الاعتماد', 'يُرسل لصاحب الصلاحية أولًا — لا يصل العميل شيء قبل اعتماده'] : null,
         N.mode === 'link' ? ['صلاحية الرابط', rgrHrs(N.hrs) + ' من الإرسال'] : null,
         N.note ? ['ملاحظة داخلية', N.note] : null])]),
-      pv ? sec('الرسوم وطرق إضافتها', 'يختار العميل واحدة منها في الرابط', [rgrCalc(N, y)]) : null,
+      pv ? sec('الرسوم وطرق إضافتها', 'يختار العميل واحدة منها في الرابط', [rgrCalc(N, y)]) : sec('الدفعة والعقد', '', [rgrAcctBox(N, y, EX)]), /* v1532: المراجعة كاملة للمجانية أيضًا */
       sec('المعاينة', 'كما يراها العميل تمامًا — لا يُرسل شيء', [e('div', { class: 'rgr-pvs' }, [
         e('div', { class: 'rgr-pv' }, [e('div', { class: 'rgr-pv-h' }, [e('b', {}, 'رسالة واتساب'), e('small', {}, 'تصل أيضًا بالبريد والإشعارات')]), rgrWa(N, y)]),
         N.mode === 'link' ? e('div', { class: 'rgr-pv' }, [e('div', { class: 'rgr-pv-h' }, [e('b', {}, 'رابط العميل'), e('small', {}, 'تنقّل فيه كما يفعل العميل')]), rgrLinkPv(N, y)]) : null])]),
