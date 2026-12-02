@@ -31285,14 +31285,15 @@ return D;
 }
 function eg11QtyType(D) { const q = Number(D.qty) || 0, u = Number(D.unit) || 0, n = String(D.qn || '').trim(); D.type = q > 1 && u > 0 && Math.abs(qr2(q * u) - qr2(Number(D.value) || 0)) < 0.01 ? n + ' (الكمية ' + q + ' × ' + (qr2(u) % 1 ? qr2(u).toFixed(2) : String(qr2(u))) + ' ر.س)' : n; } /* v1209: أقصر — اسم المنتج في القاعدة حتى 120 حرفًا */
 /* v1208: قيمة المنتج هي الأساس (من قرار الأهلية) — سعر الوحدة يحسب الكمية مباشرة (7000 ÷ 40 = 175)، والكمية تحسب سعر الوحدة؛ وإن لم تنقسم القيمة تظهر أقرب قيمة لاعتمادها */
-function eg11QtyCalc(D, src) {
-const V = Number(D.value) || 0; let q = Number(D.qty) || 0, u = Number(D.unit) || 0; D.qfix = null;
-if (src === 'unit' || src === 'value') {
-if (V > 0 && u > 0) { const r = V / u; q = Math.floor(r + 1e-9); D.qty = q > 0 ? String(q) : ''; if (Math.abs(r - q) > 1e-6) D.qfix = { q: q, v: qr2(q * u), q2: q + 1, v2: qr2((q + 1) * u) }; }
-else if (src === 'value' && V > 0 && q > 0) D.unit = String(qr2(V / q));
-} else if (src === 'qty') {
-if (V > 0 && q > 0) D.unit = String(qr2(V / q));
-else if (q > 0 && u > 0) { D.value = String(qr2(q * u)); eqValueCh(D); }
+function eg11QtyCalc(D, src) { /* v1514: الإجبار — الكمية وسعر الوحدة يُكمّلان دائمًا: إن لم تنقسم القيمة تُرفع قيمة المنتج (لا تُنقص) لتكتمل القطعة أو الكمية، وتظهر ملاحظة بالزيادة */
+const V = Number(D.value) || 0; let q = Number(D.qty) || 0, u = Number(D.unit) || 0; D.qfix = null; D.qnote = null;
+const up = function (n) { return Math.ceil(n * 100 - 1e-6) / 100; };
+const set = function (nv) { if (Math.abs(nv - V) > 0.004) { D.value = String(nv); eqValueCh(D); D.qnote = { from: V, to: nv, q: q, u: u }; } };
+if (src === 'unit') {
+  if (V > 0 && u > 0) { q = Math.max(1, Math.ceil(V / u - 1e-9)); D.qty = String(q); set(qr2(q * u)); }
+} else if (src === 'qty' || src === 'value') {
+  if (V > 0 && q > 0) { u = up(V / q); D.unit = String(u); set(qr2(q * u)); }
+  else if (src === 'qty' && q > 0 && u > 0) { D.value = String(qr2(q * u)); eqValueCh(D); }
 }
 eg11QtyType(D);
 }
@@ -31399,9 +31400,7 @@ const mainK = [
       eg11Fld('سعر الوحدة', eg15Money(D.unit, function (v) { D.unit = v; }, { label: 'سعر الوحدة', change: function () { eg11QtyCalc(D, 'unit'); paint(); } })),
       eg11Fld('قيمة المنتج', eg15Money(D.value, function (v) { D.value = v; }, { label: 'قيمة المنتج', change: function () { eqValueCh(D); eg11QtyCalc(D, 'value'); paint(); } })),
       eg11Fld('ضريبة المنتج', eg11Sel(D.pvat !== false ? 'yes' : 'no', [['yes', fmtNum(Math.round(eqRate() * 100)) + '٪'], ['no', 'بلا ضريبة']], function (v) { D.pvat = v === 'yes'; paint(); }, { label: 'ضريبة المنتج' }))]),
-    D.qfix ? e('div', { class: 'eg10-warn' }, ['القيمة لا تنقسم على سعر الوحدة — اختر: ',
-      eg9Btn(fmtNum(D.qfix.q) + ' × = ' + fmtNum(D.qfix.v), { on: function () { D.value = String(D.qfix.v); D.qty = String(D.qfix.q); eqValueCh(D); D.qfix = null; eg11QtyType(D); paint(); } }), ' ',
-      eg9Btn(fmtNum(D.qfix.q2) + ' × = ' + fmtNum(D.qfix.v2), { on: function () { D.value = String(D.qfix.v2); D.qty = String(D.qfix.q2); eqValueCh(D); D.qfix = null; eg11QtyType(D); paint(); } })]) : null,
+    D.qnote ? e('div', { class: 'eg10-warn' }, 'رُفعت قيمة المنتج من ' + eg10N(D.qnote.from, 2) + ' إلى ' + eg10N(D.qnote.to, 2) + ' ر.س لتكتمل الكمية: ' + fmtNum(D.qnote.q) + ' × ' + eg10N(D.qnote.u, 2) + ' ر.س.') : null,
     null])), /* v1456: ما يظهر للعميل في الملخص الجانبي صفوفًا — لا سطر طويل هنا */
   blk('البنود', 'list', e('div', { class: 'eg13-its' }, (EQ_RD.st === 'load' || EQ_RD.st === 'idle' ? [eg12Wait('جارٍ قراءة البنود من الإعدادات…')] : RD.length ? rdRows : [eg12Wait('لا بنود في الإعدادات.')])
     .concat(xtra.map(function (l) { return e('div', { class: 'eg13-it is-on is-x' }, [e('span', {}), e('span', { class: 'eg13-it-t' }, [e('b', {}, l.t || 'بند'), e('small', {}, 'من العرض المحفوظ')]), e('b', { class: 'eg13-it-a', dir: 'ltr' }, eg10N(l.amt, 2))]); }), custRows, [addIt, mrgFld]))),
