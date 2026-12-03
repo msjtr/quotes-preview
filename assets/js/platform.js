@@ -25802,11 +25802,11 @@ function cfNewBond(id, C, RF) {
 function cfPayout(t, C, RF, kp, ro) {
   const x = t.live || {}, W = cfSt('po:' + x.id, { m: '' }), voidd = t.st === 'void';
   const body = [DS.fields([['المبلغ', SR(t.amt)], ['التاريخ', bdiD(t.date)], ['العقد', t.ct ? ltr(t.ct) : '—'], ['من', e('span', {}, [x.from_bank || '—', x.from_last4 ? ' · ' : null, x.from_last4 ? ltr('•••• ' + x.from_last4) : null])],
-      ['إلى', x.to_iban ? e('span', {}, [ltr(x.to_iban), x.to_holder ? ' · ' + x.to_holder : '']) : 'حساب العميل'], ['الحالة', DS.badge(voidd ? 'ملغاة' : 'منفّذة', voidd ? null : 'ok')], x.reason ? ['الملاحظة', x.reason] : null, voidd && x.void_reason ? ['سبب الإلغاء', x.void_reason] : null]),
+      ['إلى', (x.to_type && x.to_type !== 'client') || x.to_iban || x.to_wallet || x.to_acct_no ? e('span', {}, [[x.to_type === 'rel' ? 'حساب أحد الأقارب' + ((REL_KIN.filter(function (k) { return k[0] === x.to_rel; })[0] || [])[1] ? ' (' + (REL_KIN.filter(function (k) { return k[0] === x.to_rel; })[0])[1] + ')' : '') : 'حساب آخر للعميل', x.to_kind === 'wallet' ? 'محفظة' : 'حساب بنكي', x.to_bank || '', x.to_holder || ''].filter(Boolean).join(' · '), x.to_wallet ? e('div', {}, ['رقم الجوال: ', ltr(x.to_wallet)]) : null, x.to_iban ? e('div', {}, ['الآيبان: ', ltr(x.to_iban)]) : null, x.to_acct_no ? e('div', {}, ['رقم الحساب: ', ltr(x.to_acct_no)]) : null]) : 'حساب العميل'], ['الحالة', DS.badge(voidd ? 'ملغاة' : 'منفّذة', voidd ? null : 'ok')], x.reason ? ['الملاحظة', x.reason] : null, voidd && x.void_reason ? ['سبب الإلغاء', x.void_reason] : null]),
     t.f && t.f.fid ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('الإيصال', { size: 'sm', ui: 'file-pdf', onClick: function () { liveOpenCtFile(t.f.fid, true); } }))]) : CF_EMPTY('لا إيصال مرفق.')];
   if (!voidd && W.m === 'edit') {
     const a0 = AX_ACCTS.filter(function (a) { return a[2] === x.from_last4; })[0];
-    const S = cfSt('poe:' + x.id, { cid: t.cid, ct: x.contract_id || '', amt: String(x.amount || ''), date: x.transfer_date || '', acct: a0 ? a0[0] : AX_ACCTS[0][0], own: x.to_iban ? 'no' : 'yes', iban: x.to_iban || '', holder: x.to_holder || '', note: x.reason || '', why: '', file: null });
+    const S = cfSt('poe:' + x.id, { cid: t.cid, ct: x.contract_id || '', amt: String(x.amount || ''), date: x.transfer_date || '', acct: a0 ? a0[0] : AX_ACCTS[0][0], own: x.to_type ? (x.to_type === 'client' ? 'yes' : 'no') : (x.to_iban || x.to_wallet || x.to_acct_no ? 'no' : 'yes'), src: x.to_type || (x.to_iban || x.to_wallet || x.to_acct_no ? 'own' : 'client'), tk: x.to_kind || (x.to_wallet ? 'wallet' : 'bank'), tb: x.to_bank || '', tw: x.to_wallet || '', rel: x.to_rel || '', acn: x.to_acct_no || '', iban: x.to_iban || '', holder: x.to_holder || '', note: x.reason || '', why: '', file: null }); /* v1540: وجهة الحوالة كاملة في التعديل */
     body.push(e('div', { class: 'cf-form cf-edit' }, lvNewFields('tr', S, RF.paint, { fixed: true, noFile: true }).concat([cfField('سبب التعديل (يُسجَّل)', cfTa(S, 'why')), cfErr(W),
       e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(W.busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { size: 'sm', tone: 'primary', ui: 'check', disabled: W.busy, onClick: function () {
         const m = lvPoCheck(S); if (m) { W.err = m; RF.paint(); return; }
@@ -29224,9 +29224,14 @@ function lvNewFields(kind, D, rerun, o) {
       fld('المبلغ المحوَّل (ر.س)', DS.input({ value: D.amt, numeric: true, placeholder: '0.00', onInput: function (v) { D.amt = v; D.err = ''; } })),
       fld('تاريخ التحويل', datePick({ value: D.date, max: iso(T0), onChange: function (v) { D.date = v; } })),
       fld('من حساب المنصة', DS.select({ value: D.acct, options: AX_ACCTS.map(function (a) { return [a[0], 'مصرف الراجحي · •••• ' + a[2]]; }), onChange: function (v) { D.acct = v; } })),
-      fld('إلى', DS.select({ value: D.own, options: [['yes', 'حساب العميل المسجّل'], ['no', 'حساب آخر نيابةً عن العميل']], onChange: function (v) { D.own = v; D.err = ''; rerun(); } }))].concat(D.own === 'no' ? [
-      fld('آيبان الحساب المستفيد', DS.input({ value: D.iban, dir: 'ltr', placeholder: 'SA0000000000000000000000', onInput: function (v) { D.iban = v; D.err = ''; } })),
-      fld('اسم صاحب الحساب', DS.input({ value: D.holder, placeholder: 'كما في البنك', onInput: function (v) { D.holder = v; D.err = ''; } }))] : []))),
+      fld('إلى', DS.select({ value: lvPoSrc(D), options: [['client', 'حساب العميل المسجّل'], ['own', 'حساب آخر للعميل'], ['rel', 'حساب أحد الأقارب']], onChange: function (v) { lvPoPick(D, v, ((C.filter(function (c) { return c.id === D.cid; })[0]) || {}).name || ''); rerun(); } }))].concat(lvPoSrc(D) === 'client' ? [] : (function () { const w = D.tk === 'wallet'; return [ /* v1540: حقول وجهة الحوالة نفسها في «الإدارة والتنفيذ» (REL_KIN · REL_M · AX_BANKS · AX_WALLETS) */
+      fld(D.src === 'rel' ? 'اسم المستفيد (صاحب الحساب)' : 'صاحب الحساب', DS.input({ value: D.holder, placeholder: 'الاسم الرباعي كما في الهوية وشهادة الآيبان', onInput: function (v) { D.holder = v; D.err = ''; } })),
+      D.src === 'rel' ? fld('صلة القرابة', DS.select({ value: D.rel || '', options: [['', 'اختر']].concat(REL_KIN), onChange: function (v) { D.rel = v; D.err = ''; rerun(); } })) : null,
+      fld('نوع الوسيلة', DS.select({ value: D.tk || 'bank', options: REL_M, onChange: function (v) { D.tk = v; D.tb = ''; D.err = ''; rerun(); } })),
+      fld(w ? 'المحفظة الإلكترونية' : 'البنك', DS.select({ value: D.tb || '', options: [['', w ? 'اختر المحفظة' : 'اختر البنك']].concat((w ? AX_WALLETS : AX_BANKS).map(function (b) { return [b, b]; })), onChange: function (v) { D.tb = v; D.err = ''; rerun(); } })),
+      w ? fld('رقم الجوال المرتبط بالمحفظة', DS.input({ value: D.tw, dir: 'ltr', placeholder: '05xxxxxxxx', onInput: function (v) { D.tw = v; D.err = ''; } })) : null,
+      fld('رقم الآيبان', DS.input({ value: D.iban, dir: 'ltr', placeholder: 'SA00 0000 0000 0000 0000 0000', onInput: function (v) { D.iban = v; D.err = ''; } })),
+      fld('رقم الحساب', DS.input({ value: D.acn, dir: 'ltr', placeholder: 'رقم الحساب لدى البنك', onInput: function (v) { D.acn = v; D.err = ''; } }))].filter(Boolean); })()))),
     fld(isB ? 'ملاحظات' : 'سبب التحويل أو ملاحظة', e('textarea', { class: 't2-input', rows: '2', onInput: function (ev) { D.note = ev.target.value; } }, D.note || '')),
     o.noFile ? null : fld(isB ? 'ملف السند (PDF أو صورة أو أي مستند، حتى 10 م.ب)' : 'إيصال التحويل (PDF أو صورة أو أي مستند، حتى 10 م.ب)', tqAttach({ mb: 10, file: D.file ? { name: D.file.name, size: D.file.size } : null, onPreview: D.file ? function () { try { const u = URL.createObjectURL(D.file); window.open(u, '_blank', 'noopener'); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); } catch (err) { void err; } } : null /* v1480: معاينة الملف قبل الحفظ */, onPick: function (f) { D.file = f || null; D.err = f && !lvFileOk(f) ? 'الملف PDF أو صورة أو أي مستند، حتى 10 ميغابايت.' : ''; rerun(); }, onDelete: function () { D.file = null; D.err = ''; rerun(); } }) /* v696 */),
     D.err ? e('span', { class: 'cu-err', role: 'alert' }, D.err) : null];
@@ -29234,7 +29239,22 @@ function lvNewFields(kind, D, rerun, o) {
 const lvNewD = (kind, cid) => kind === 'bd' ? { cid: cid || '', ct: '', no: '', val: '', date: iso(T0), note: '', file: null, err: '', busy: false } : { cid: cid || '', ct: '', amt: '', date: iso(T0), acct: AX_ACCTS[0][0], own: 'yes', iban: '', holder: '', note: '', file: null, err: '', busy: false };
 const lvPoBody = (D) => { const acct = AX_ACCTS.filter(function (a) { return a[0] === D.acct; })[0], w = D.tk === 'wallet'; return { contract_id: D.unl ? '' : D.ct, unlinked: D.unl ? '1' : '', amount: D.amt, date: D.date, from_bank: 'مصرف الراجحي', from_last4: acct ? acct[2] : '', to_iban: D.own === 'no' ? String(D.iban || '').replace(/\s+/g, '').toUpperCase() : '', to_type: D.src && D.src !== 'other' ? D.src : '', to_rel: D.src === 'rel' ? (D.rel || '') : '', to_acct_no: D.src && D.src !== 'client' ? String(D.acn || '').replace(/\D/g, '') : '', to_holder: D.own === 'no' ? D.holder : '', reason: D.note,
   to_kind: D.own === 'no' && D.tk ? D.tk : '', to_bank: D.own === 'no' ? (D.tb || '') : '', to_wallet: D.own === 'no' && w ? String(D.tw || '').replace(/\s+/g, '') : '' }; }; /* stf_524: وجهة الحوالة بنك أو محفظة · الربط بالعقد اختياري */
-const lvPoCheck = (D) => !D.ct ? 'اختر العقد المرتبط.' : !(Number(D.amt) > 0) ? 'أدخل المبلغ المحوَّل.' : D.own === 'no' && D.tk === 'wallet' ? (!/^05\d{8}$/.test(String(D.tw || '').replace(/\s+/g, '')) || !String(D.holder).trim() ? 'أدخل رقم المحفظة واسم صاحبها.' : '') : D.own === 'no' && (!/^SA\d{22}$/.test(String(D.iban).replace(/\s+/g, '').toUpperCase()) || !String(D.holder).trim()) ? 'أدخل آيبانًا صحيحًا واسم صاحب الحساب.' : ''; /* stf_524: المحفظة برقمها */
+/* v1540: وجهة الحوالة — البنك: الآيبان أو رقم الحساب (واحد على الأقل) · المحفظة: رقم الجوال أو الآيبان أو رقم الحساب (واحد على الأقل) */
+const lvPoSrc = (D) => D.src || (D.own === 'no' ? 'own' : 'client');
+const lvPoPick = (D, v, cname) => { if (v === lvPoSrc(D)) return; D.src = v; D.own = v === 'client' ? 'yes' : 'no'; D.tk = 'bank'; D.tb = ''; D.iban = ''; D.tw = ''; D.rel = ''; D.acn = ''; D.holder = v === 'own' ? (cname || '') : ''; D.err = ''; };
+const lvDestErr = (D, all) => {
+  if (!all && lvPoSrc(D) === 'client') return '';
+  const w = D.tk === 'wallet', I = String(D.iban || '').replace(/\s+/g, '').toUpperCase(), A = String(D.acn || '').replace(/[\s-]+/g, ''), P = String(D.tw || '').replace(/\s+/g, '');
+  if (D.src === 'rel') { if (!String(D.holder || '').trim()) return 'اكتب اسم المستفيد (صاحب الحساب).'; if (!D.rel) return 'اختر صلة القرابة.'; }
+  if (!D.tb) return w ? 'اختر المحفظة.' : 'اختر البنك.';
+  if (w && P && !/^05\d{8}$/.test(P)) return 'رقم الجوال المرتبط بالمحفظة: 05 ثم 8 أرقام.';
+  if (I && !/^SA\d{22}$/.test(I)) return 'الآيبان SA ثم 22 رقمًا.';
+  if (A && !/^\d{6,24}$/.test(A)) return 'رقم الحساب أرقام فقط (6 إلى 24 رقمًا).';
+  if (w ? !(P || I || A) : !(I || A)) return w ? 'أدخل رقم الجوال أو الآيبان أو رقم الحساب.' : 'أدخل الآيبان أو رقم الحساب.';
+  if (!String(D.holder || '').trim()) return 'اسم صاحب الحساب مطلوب.';
+  return '';
+};
+const lvPoCheck = (D) => !D.ct ? 'اختر العقد المرتبط.' : !(Number(D.amt) > 0) ? 'أدخل المبلغ المحوَّل.' : lvDestErr(D);
 async function lvNewSave(kind, D, rerun, done) {
   const isB = kind === 'bd';
   if (D.busy) return;
@@ -30607,8 +30627,8 @@ const flds = [
       eg11Fld('نوع الوسيلة', eg11Sel(D.tk || 'bank', REL_M, function (v) { D.tk = v; D.tb = ''; D.err = ''; paint(); }, { label: 'نوع الوسيلة' })),
       eg11Fld(w ? 'المحفظة الإلكترونية' : 'البنك', eg11Sel(D.tb || '', [['', w ? 'اختر المحفظة' : 'اختر البنك']].concat((w ? AX_WALLETS : AX_BANKS).map(function (b) { return [b, b]; })), function (v) { D.tb = v; D.err = ''; paint(); }, { label: w ? 'المحفظة' : 'البنك' })),
       w ? eg11Fld('رقم الجوال المرتبط بالمحفظة', eg11In(D.tw, function (v) { D.tw = v; D.err = ''; }, { ph: '05xxxxxxxx', label: 'رقم الجوال المرتبط بالمحفظة' })) : null,
-      eg11Fld('رقم الآيبان', eg11In(D.iban, function (v) { D.iban = v; D.err = ''; }, { ph: 'SA00 0000 0000 0000 0000 0000', label: 'رقم الآيبان' }), w ? 'اختياري' : null),
-      eg11Fld('رقم الحساب', eg11In(D.acn, function (v) { D.acn = v; D.err = ''; }, { ph: 'رقم الحساب لدى البنك', label: 'رقم الحساب' }), 'اختياري')])]) : null, /* v1488: رقم الحساب المحلي بجانب الآيبان */
+      eg11Fld('رقم الآيبان', eg11In(D.iban, function (v) { D.iban = v; D.err = ''; }, { ph: 'SA00 0000 0000 0000 0000 0000', label: 'رقم الآيبان' }), w ? 'الجوال أو الآيبان أو رقم الحساب' : 'الآيبان أو رقم الحساب'),
+      eg11Fld('رقم الحساب', eg11In(D.acn, function (v) { D.acn = v; D.err = ''; }, { ph: 'رقم الحساب لدى البنك', label: 'رقم الحساب' }), w ? 'الجوال أو الآيبان أو رقم الحساب' : 'الآيبان أو رقم الحساب')])]) : null, /* v1488: رقم الحساب المحلي بجانب الآيبان */
   e('div', { class: 'eg12-g2' }, [eg11Fld('المبلغ المحوَّل (ر.س)', eg11In(D.amt, function (v) { D.amt = v; D.err = ''; }, { num: true, ph: '0.00', label: 'المبلغ المحوَّل', change: function () { paint(); } }), 'قيمة المنتج بلا ربح'),
     eg11Fld('تاريخ التحويل', datePick({ value: D.date, max: iso(T0), onChange: function (v) { D.date = v; paint(); } })),
     eg11Fld('من حساب المنصة', eg11Sel(D.acct, AX_ACCTS.map(function (a) { return [a[0], 'مصرف الراجحي · •••• ' + a[2]]; }), function (v) { D.acct = v; paint(); }, { label: 'من حساب المنصة' }))]),
@@ -30619,12 +30639,7 @@ const flds = [
 const check = function () {
   if (!(Number(egNum(D.amt)) > 0)) return 'أدخل المبلغ المحوَّل.';
   if (D.src === 'rel') { if (!String(D.holder || '').trim()) return 'اكتب اسم المستفيد (صاحب الحساب).'; if (!D.rel) return 'اختر صلة القرابة.'; }
-  if (!D.tb) return w ? 'اختر المحفظة.' : 'اختر البنك.';
-  if (w) { if (!/^05\d{8}$/.test(ph(D.tw))) return 'أدخل رقم الجوال المرتبط بالمحفظة (05 ثم 8 أرقام).'; if (ib(D.iban) && !/^SA\d{22}$/.test(ib(D.iban))) return 'الآيبان SA ثم 22 رقمًا.'; }
-  else if (!/^SA\d{22}$/.test(ib(D.iban))) return 'الآيبان SA ثم 22 رقمًا.';
-  if (D.src !== 'client' && String(D.acn || '').trim() && !/^\d{6,24}$/.test(String(D.acn).replace(/[\s-]+/g, ''))) return 'رقم الحساب أرقام فقط (6 إلى 24 رقمًا).';
-  if (!String(D.holder || '').trim()) return 'اسم صاحب الحساب مطلوب.';
-  return '';
+  return lvDestErr(D, true); /* v1540: البنك الآيبان أو رقم الحساب · المحفظة الجوال أو الآيبان أو رقم الحساب */
 };
 const save = ed ? eg11Main(busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { ic: 'check-circle', disabled: busy, on: async function () {
     const m = check(); if (m) { D.err = m; paint(); return; } if (!tqConfirm('حفظ تعديل الحوالة' + (D.unl ? ' وفك ربطها بالعقد؟ (يعود الإجراء غير مكتمل)' : '؟'))) return; D.busy = true; paint();
