@@ -10166,6 +10166,8 @@ const relAltT = () => F.alt_ok === 'yes' ? 'يوافق على منتج آخر أ
 const relAltKid = () => req('في حال عدم توفر المنتج', 'alt_ok', DS.select({ value: F.alt_ok || '', options: REL_ALT, onChange: function (v) { F.alt_ok = v; draw(); } }), 'إذا لم يتوفر المنتج المطلوب وقت الشراء.', false, true);
 /* ---------- التحويل إلى حساب أحد الأقارب ---------- */
 const REL_KIN = [['father', 'الأب'], ['son', 'الابن'], ['daughter', 'البنت'], ['brother', 'الأخ'], ['sister', 'الأخت']];
+/* v1541: صلة القرابة في شاشات الموظفين فقط — تزيد «الزوجة» و«الصديق»؛ قائمة العميل (REL_KIN) تبقى كما هي */
+const REL_KIN_STF = REL_KIN.concat([['wife', 'الزوجة'], ['friend', 'الصديق']]);
 const REL_WHY = [['nobank', 'لا أملك حسابًا بنكيًا نشطًا'], ['frozen', 'حسابي البنكي موقوف أو مجمّد مؤقتًا'], ['buyer', 'المستفيد يتولى شراء الجهاز أو استلامه نيابةً عني'], ['manager', 'المستفيد يتولى إدارة شؤوني المالية'], ['family', 'تسهيل الاستلام لأحد أفراد الأسرة']];
 const REL_M = [['bank', 'حساب بنكي'], ['wallet', 'محفظة إلكترونية']];
 const REL_SAVED = (function () { try { const v = JSON.parse(localStorage.getItem('tera-preview-rel') || '[]'); return Array.isArray(v) ? v : []; } catch (err) { return []; } })();
@@ -25802,7 +25804,7 @@ function cfNewBond(id, C, RF) {
 function cfPayout(t, C, RF, kp, ro) {
   const x = t.live || {}, W = cfSt('po:' + x.id, { m: '' }), voidd = t.st === 'void';
   const body = [DS.fields([['المبلغ', SR(t.amt)], ['التاريخ', bdiD(t.date)], ['العقد', t.ct ? ltr(t.ct) : '—'], ['من', e('span', {}, [x.from_bank || '—', x.from_last4 ? ' · ' : null, x.from_last4 ? ltr('•••• ' + x.from_last4) : null])],
-      ['إلى', (x.to_type && x.to_type !== 'client') || x.to_iban || x.to_wallet || x.to_acct_no ? e('span', {}, [[x.to_type === 'rel' ? 'حساب أحد الأقارب' + ((REL_KIN.filter(function (k) { return k[0] === x.to_rel; })[0] || [])[1] ? ' (' + (REL_KIN.filter(function (k) { return k[0] === x.to_rel; })[0])[1] + ')' : '') : 'حساب آخر للعميل', x.to_kind === 'wallet' ? 'محفظة' : 'حساب بنكي', x.to_bank || '', x.to_holder || ''].filter(Boolean).join(' · '), x.to_wallet ? e('div', {}, ['رقم الجوال: ', ltr(x.to_wallet)]) : null, x.to_iban ? e('div', {}, ['الآيبان: ', ltr(x.to_iban)]) : null, x.to_acct_no ? e('div', {}, ['رقم الحساب: ', ltr(x.to_acct_no)]) : null]) : 'حساب العميل'], ['الحالة', DS.badge(voidd ? 'ملغاة' : 'منفّذة', voidd ? null : 'ok')], x.reason ? ['الملاحظة', x.reason] : null, voidd && x.void_reason ? ['سبب الإلغاء', x.void_reason] : null]),
+      ['إلى', (x.to_type && x.to_type !== 'client') || x.to_iban || x.to_wallet || x.to_acct_no ? e('span', {}, [[x.to_type === 'rel' ? 'حساب أحد الأقارب' + ((REL_KIN_STF.filter(function (k) { return k[0] === x.to_rel; })[0] || [])[1] ? ' (' + (REL_KIN_STF.filter(function (k) { return k[0] === x.to_rel; })[0])[1] + ')' : '') : 'حساب آخر للعميل', x.to_kind === 'wallet' ? 'محفظة' : 'حساب بنكي', x.to_bank || '', x.to_holder || ''].filter(Boolean).join(' · '), x.to_wallet ? e('div', {}, ['رقم الجوال: ', ltr(x.to_wallet)]) : null, x.to_iban ? e('div', {}, ['الآيبان: ', ltr(x.to_iban)]) : null, x.to_acct_no ? e('div', {}, ['رقم الحساب: ', ltr(x.to_acct_no)]) : null]) : 'حساب العميل'], ['الحالة', DS.badge(voidd ? 'ملغاة' : 'منفّذة', voidd ? null : 'ok')], x.reason ? ['الملاحظة', x.reason] : null, voidd && x.void_reason ? ['سبب الإلغاء', x.void_reason] : null]),
     t.f && t.f.fid ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('الإيصال', { size: 'sm', ui: 'file-pdf', onClick: function () { liveOpenCtFile(t.f.fid, true); } }))]) : CF_EMPTY('لا إيصال مرفق.')];
   if (!voidd && W.m === 'edit') {
     const a0 = AX_ACCTS.filter(function (a) { return a[2] === x.from_last4; })[0];
@@ -29226,7 +29228,7 @@ function lvNewFields(kind, D, rerun, o) {
       fld('من حساب المنصة', DS.select({ value: D.acct, options: AX_ACCTS.map(function (a) { return [a[0], 'مصرف الراجحي · •••• ' + a[2]]; }), onChange: function (v) { D.acct = v; } })),
       fld('إلى', DS.select({ value: lvPoSrc(D), options: [['client', 'حساب العميل المسجّل'], ['own', 'حساب آخر للعميل'], ['rel', 'حساب أحد الأقارب']], onChange: function (v) { lvPoPick(D, v, ((C.filter(function (c) { return c.id === D.cid; })[0]) || {}).name || ''); rerun(); } }))].concat(lvPoSrc(D) === 'client' ? [] : (function () { const w = D.tk === 'wallet'; return [ /* v1540: حقول وجهة الحوالة نفسها في «الإدارة والتنفيذ» (REL_KIN · REL_M · AX_BANKS · AX_WALLETS) */
       fld(D.src === 'rel' ? 'اسم المستفيد (صاحب الحساب)' : 'صاحب الحساب', DS.input({ value: D.holder, placeholder: 'الاسم الرباعي كما في الهوية وشهادة الآيبان', onInput: function (v) { D.holder = v; D.err = ''; } })),
-      D.src === 'rel' ? fld('صلة القرابة', DS.select({ value: D.rel || '', options: [['', 'اختر']].concat(REL_KIN), onChange: function (v) { D.rel = v; D.err = ''; rerun(); } })) : null,
+      D.src === 'rel' ? fld('صلة القرابة', DS.select({ value: D.rel || '', options: [['', 'اختر']].concat(REL_KIN_STF), onChange: function (v) { D.rel = v; D.err = ''; rerun(); } })) : null,
       fld('نوع الوسيلة', DS.select({ value: D.tk || 'bank', options: REL_M, onChange: function (v) { D.tk = v; D.tb = ''; D.err = ''; rerun(); } })),
       fld(w ? 'المحفظة الإلكترونية' : 'البنك', DS.select({ value: D.tb || '', options: [['', w ? 'اختر المحفظة' : 'اختر البنك']].concat((w ? AX_WALLETS : AX_BANKS).map(function (b) { return [b, b]; })), onChange: function (v) { D.tb = v; D.err = ''; rerun(); } })),
       w ? fld('رقم الجوال المرتبط بالمحفظة', DS.input({ value: D.tw, dir: 'ltr', placeholder: '05xxxxxxxx', onInput: function (v) { D.tw = v; D.err = ''; } })) : null,
@@ -30551,7 +30553,7 @@ function eg14PoSum(x, p, ctNo, onEdit, rm) {
 const w = p.to_kind === 'wallet', ib = function (v) { const r = String(v || '').replace(/\s+/g, '').toUpperCase(); return r ? r.replace(/(.{4})(?=.)/g, '$1 ') : ''; };
 const PO = egPayOf(x) || {}, nb = function (v) { return String(v || '').replace(/\s+/g, '').toUpperCase(); };
 const viaClient = p.to_type ? p.to_type === 'client' : (!(p.to_iban || p.to_wallet) || (p.to_iban && nb(p.to_iban) === nb(PO.pay_iban)) || (p.to_wallet && nb(p.to_wallet) === nb(PO.pay_phone)));
-const kin = p.to_rel ? ((REL_KIN.filter(function (k) { return k[0] === p.to_rel; })[0] || [])[1] || '') : '';
+const kin = p.to_rel ? ((REL_KIN_STF.filter(function (k) { return k[0] === p.to_rel; })[0] || [])[1] || '') : '';
 const lab = p.to_type === 'rel' ? 'حساب أحد الأقارب' + (kin ? ' (' + kin + ')' : '') : p.to_type === 'own' ? 'حساب آخر للعميل' : (w ? 'محفظة' : 'حساب بنكي');
 const to = !viaClient ? [lab, p.to_type ? (w ? 'محفظة' : 'حساب بنكي') : '', p.to_bank || '', p.to_holder || ''].filter(Boolean).join(' · ') : ['حساب العميل المعتمد', PO.pay_m || '', PO.pay_bank || PO.pay_wallet || '', PO.pay_holder || ''].filter(Boolean).join(' · ');
 if (viaClient && PO.pay_iban) p = Object.assign({}, p, { to_iban: PO.pay_iban });
@@ -30622,7 +30624,7 @@ const flds = [
     e('div', { class: 'eg12-g2' }, D.src === 'own'
       ? [eg11Fld('صاحب الحساب', e('div', { class: 'eg14-fix' }, [e('span', { 'aria-hidden': 'true' }, frag(ui('user-circle', 16))), e('b', {}, cname || '—')]), 'العميل نفسه')]
       : [eg11Fld('اسم المستفيد (صاحب الحساب)', eg11In(D.holder, function (v) { D.holder = v; D.err = ''; }, { ph: 'الاسم الرباعي كما في الهوية وشهادة الآيبان', label: 'اسم المستفيد' })),
-         eg11Fld('صلة القرابة', eg11Sel(D.rel || '', [['', 'اختر']].concat(REL_KIN), function (v) { D.rel = v; D.err = ''; paint(); }, { label: 'صلة القرابة' }))]),
+         eg11Fld('صلة القرابة', eg11Sel(D.rel || '', [['', 'اختر']].concat(REL_KIN_STF), function (v) { D.rel = v; D.err = ''; paint(); }, { label: 'صلة القرابة' }))]),
     e('div', { class: 'eg12-g2' }, [
       eg11Fld('نوع الوسيلة', eg11Sel(D.tk || 'bank', REL_M, function (v) { D.tk = v; D.tb = ''; D.err = ''; paint(); }, { label: 'نوع الوسيلة' })),
       eg11Fld(w ? 'المحفظة الإلكترونية' : 'البنك', eg11Sel(D.tb || '', [['', w ? 'اختر المحفظة' : 'اختر البنك']].concat((w ? AX_WALLETS : AX_BANKS).map(function (b) { return [b, b]; })), function (v) { D.tb = v; D.err = ''; paint(); }, { label: w ? 'المحفظة' : 'البنك' })),
