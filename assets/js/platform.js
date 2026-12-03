@@ -9314,8 +9314,9 @@ function cuPvAs() {
 }
 /* ===================== v180 — إجراءات الإدارة: السندات التنفيذية (داخلي — لا يظهر للعميل نهائيًا) ===================== */
 /* لا تُعرض السندات في حساب العميل ولا في إشعاراته أو رسائله أو سجلّه، ولا تُربط بسجل أمان العميل */
-const CU_BD_ST = [['open', 'قائم', 'warn'], ['court', 'محال لمحكمة التنفيذ', 'danger'], ['done', 'منتهي', 'ok'], ['void', 'ملغي', null]];
+const CU_BD_ST = [['open', 'قائم (تمت الموافقة عليه)', 'warn'], ['court', 'محال محكمة التنفيذ', 'danger'], ['done', 'مغلق (مسدد)', 'ok'], ['void', 'ملغي (لم يكمل السند)', null]] /* v1543: مسميات المشرف العام */;
 const cuBdSt = (k) => CU_BD_ST.filter(function (x) { return x[0] === k; })[0] || CU_BD_ST[0];
+const cuBdLbl = (b) => b && b.st === 'court' ? 'محال محكمة التنفيذ (' + ((cuBdCst(b.cst) || [])[1] || 'قائم') + ')' : cuBdSt(b && b.st)[1]; /* v1543: محال محكمة التنفيذ (قائم · منتهي · إمهال) */
 const cuBdLive = (b) => b.st === 'open' || b.st === 'court';
 /* محكمة التنفيذ: الرقم والتاريخ والحالة، والإمهال بأيامه، وتنبيه الإدارة قبل نهايته */
 const CU_BD_CST = [['open', 'قائم', 'warn'], ['done', 'منتهي', 'ok'], ['grace', 'إمهال', 'info']];
@@ -9328,7 +9329,7 @@ function cuBdGrace(b) {
   return { days: days, left: left, alert: left <= CU_BD_WARN, t: left < 0 ? 'انتهى الإمهال منذ ' + fmtNum(-left) + ' يوم' : left === 0 ? 'ينتهي الإمهال اليوم' : 'يتبقى ' + fmtNum(left) + ' يوم من الإمهال', tone: left <= 0 ? 'danger' : left <= CU_BD_WARN ? 'warn' : 'info' };
 }
 const cuBdAlerts = () => cuBdSeed().filter(function (b) { const g = cuBdGrace(b); return g && g.alert; });
-const cuBdCourtT = (b) => { if (b.st !== 'court') return null; const c = cuBdCst(b.cst), g = cuBdGrace(b); return c ? 'التنفيذ: ' + c[1] + (g ? ' — ' + g.t : '') : null; };
+const cuBdCourtT = (b) => { if (b.st !== 'court') return null; const g = cuBdGrace(b); return g ? 'الإمهال: ' + g.t : null; }; /* v1543: الحالة في التنفيذ صارت داخل اسم الحالة (cuBdLbl) */
 const CU_BD_EXT = FT_EXT_RE, CU_BD_MAX = 5 * 1024 * 1024;
 const CU_BONDS = [];
 const cuBdName = (cid) => { const c = cuList().filter(function (x) { return x.id === cid; })[0]; return c ? c.name : '—'; };
@@ -9427,11 +9428,11 @@ const cuBdCourtV = (D) => D.st === 'court' ? { cno: cuBdNorm(D.cno), cdate: D.cd
 function cuBdList(cid) {
   const B = cuBdSeed().filter(function (b) { return b.cid === cid; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), can = cuBdCan();
   const cur = B.filter(cuBdLive).reduce(function (s, b) { return s + b.amt; }, 0);
-  const rows = B.map(function (b) { const S0 = cuBdSt(b.st); return e('tr', {}, [e('td', {}, e('b', { class: 'cu-nw' }, ltr(b.no))), e('td', {}, e('span', { class: 'cu-nw' + (cuBdLive(b) ? '' : ' cu-bd-off') }, sar(b.amt))), e('td', {}, [DS.badge(S0[1], S0[2]), cuBdCourtT(b) ? e('small', { class: 'cu-bd-ct is-' + ((cuBdGrace(b) || {}).tone || 'info') }, cuBdCourtT(b)) : null]),
+  const rows = B.map(function (b) { const S0 = cuBdSt(b.st); return e('tr', {}, [e('td', {}, e('b', { class: 'cu-nw' }, ltr(b.no))), e('td', {}, e('span', { class: 'cu-nw' + (cuBdLive(b) ? '' : ' cu-bd-off') }, sar(b.amt))), e('td', {}, [DS.badge(cuBdLbl(b), S0[2]), cuBdCourtT(b) ? e('small', { class: 'cu-bd-ct is-' + ((cuBdGrace(b) || {}).tone || 'info') }, cuBdCourtT(b)) : null]),
     e('td', {}, DS.button(can ? 'تعديل' : 'عرض', { size: 'sm', ui: can ? 'pencil-simple' : 'file-text', onClick: function () { cuBdEdit(b.id); } }))]); });
   cuBdDraw({ key: 'bdl:' + cid, ic: 'gavel:navy', title: 'سندات ' + cuBdName(cid), sub: 'داخلي — لا يظهر للعميل', body: [
     cuBdInt(true),
-    e('div', { class: 'cu-kpis cu-bd-k3' }, [['السندات', fmtNum(B.length), '', 'files'], ['القيمة الحالية', sar(cur), cur ? 'warn' : '', 'coins'], ['محال للتنفيذ', fmtNum(B.filter(function (b) { return b.st === 'court'; }).length), 'danger', 'gavel']].map(function (x) { return e('div', { class: 'cu-kpi' + (x[2] ? ' is-' + x[2] : '') }, [e('span', { class: 'cu-kpi-ic' }, frag(ui(x[3], 18))), e('b', {}, x[1]), e('small', {}, x[0])]); })),
+    e('div', { class: 'cu-kpis cu-bd-k3' }, [['السندات', fmtNum(B.length), '', 'files'], ['القيمة الحالية', sar(cur), cur ? 'warn' : '', 'coins'], ['محال محكمة التنفيذ', fmtNum(B.filter(function (b) { return b.st === 'court'; }).length), 'danger', 'gavel']].map(function (x) { return e('div', { class: 'cu-kpi' + (x[2] ? ' is-' + x[2] : '') }, [e('span', { class: 'cu-kpi-ic' }, frag(ui(x[3], 18))), e('b', {}, x[1]), e('small', {}, x[0])]); })),
     B.length ? cuTbl(['رقم السند', 'القيمة', 'الحالة', can ? 'تعديل' : 'عرض'], rows) : LDS.emptyState({ icon: 'ok', title: 'لا سندات لهذا العميل', compact: true }),
     e('small', { class: 'cu-dr-hint' }, 'القيمة الحالية = مجموع السندات «القائمة» و«المحالة لمحكمة التنفيذ». ' + (can ? 'التعديل يفتح السند كاملًا.' : 'التعديل لمن يملك صلاحية السندات التنفيذية.'))],
     foot: [DS.button('إغلاق', { onClick: cuBdClose })], onClose: function () { draw(); } });
@@ -9442,7 +9443,7 @@ function cuBdEdit(id) {
   const can = cuBdCan(), key = 'bd:' + id, D = CUD[key] || (CUD[key] = { cid: b.cid, no: b.no, date: b.date, amt: String(b.amt), st: b.st, ct: b.ct, f: b.f, note: b.note, cno: b.cno || '', cdate: b.cdate || '', cst: b.cst || '', gFrom: b.gFrom || '', gTo: b.gTo || '', err: {} }), rerun = function () { cuBdEdit(id); };
   const back = function () { delete CUD[key]; cuBdList(b.cid); };
   const S0 = cuBdSt(b.st);
-  const view = [DS.fields([['اسم العميل', cuBdName(b.cid)], ['رقم السند', ltr(b.no)], ['تاريخ السند', bdiD(b.date)], ['قيمة السند', sar(b.amt)], ['حالة السند', DS.badge(S0[1], S0[2])], ['السند المرفق', b.f ? e('span', {}, [e('bdi', {}, b.f.name), ' · ' + sizeOf(b.f.size)]) : '—'], ['ملاحظات', b.note || '—'], ['سجّله', e('span', {}, [b.by + ' · ', bdiD(iso(b.at))])]].concat(b.st === 'court' ? [['رقم التنفيذ بالمحكمة', ltr(b.cno || '—')], ['تاريخ التنفيذ', b.cdate ? bdiD(b.cdate) : '—'], ['الحالة في محكمة التنفيذ', cuBdCst(b.cst) ? DS.badge(cuBdCst(b.cst)[1], cuBdCst(b.cst)[2]) : '—']].concat(cuBdGrace(b) ? [['الإمهال', e('span', {}, [bdiD(b.gFrom), ' ← ', bdiD(b.gTo), ' · ' + fmtNum(cuBdGrace(b).days) + ' يوم · ' + cuBdGrace(b).t])]] : []) : []))];
+  const view = [DS.fields([['اسم العميل', cuBdName(b.cid)], ['رقم السند', ltr(b.no)], ['تاريخ السند', bdiD(b.date)], ['قيمة السند', sar(b.amt)], ['حالة السند', DS.badge(cuBdLbl(b), S0[2])], ['السند المرفق', b.f ? e('span', {}, [e('bdi', {}, b.f.name), ' · ' + sizeOf(b.f.size)]) : '—'], ['ملاحظات', b.note || '—'], ['سجّله', e('span', {}, [b.by + ' · ', bdiD(iso(b.at))])]].concat(b.st === 'court' ? [['رقم التنفيذ بالمحكمة', ltr(b.cno || '—')], ['تاريخ التنفيذ', b.cdate ? bdiD(b.cdate) : '—'], ['الحالة في محكمة التنفيذ', cuBdCst(b.cst) ? DS.badge(cuBdCst(b.cst)[1], cuBdCst(b.cst)[2]) : '—']].concat(cuBdGrace(b) ? [['الإمهال', e('span', {}, [bdiD(b.gFrom), ' ← ', bdiD(b.gTo), ' · ' + fmtNum(cuBdGrace(b).days) + ' يوم · ' + cuBdGrace(b).t])]] : []) : []))];
   const save = function () {
     D.err = cuBdCheck(D, b.id); if (Object.keys(D.err).length) { rerun(); snack('راجع الحقول المظلّلة'); return; }
     const nb = Object.assign({ no: cuBdNorm(D.no), date: D.date, amt: Math.round(Number(D.amt) * 100) / 100, st: D.st, ct: D.ct, f: D.f, note: String(D.note || '').trim() }, cuBdCourtV(D));
@@ -9454,7 +9455,7 @@ function cuBdEdit(id) {
     snack('حُفظ تعديل السند ' + b.no); back();
   };
   cuBdDraw({ key: key, ic: 'gavel:navy', title: 'سند تنفيذي · ' + b.no, sub: cuBdName(b.cid) + ' · داخلي — لا يظهر للعميل', body: [
-    e('div', { class: 'cu-dr-st' }, [DS.badge(S0[1], S0[2]), e('span', { class: 'nr-s' }, sar(b.amt)), cuBdCourtT(b) ? DS.badge(cuBdCourtT(b), (cuBdGrace(b) || {}).tone || 'info') : null]),
+    e('div', { class: 'cu-dr-st' }, [DS.badge(cuBdLbl(b), S0[2]), e('span', { class: 'nr-s' }, sar(b.amt)), cuBdCourtT(b) ? DS.badge(cuBdCourtT(b), (cuBdGrace(b) || {}).tone || 'info') : null]),
     can ? cuSec('تعديل السند', 'pencil-simple', [cuBdFields(D, rerun, true)]) : cuSec('السند', 'file-text', view),
     can ? null : cuPermNo('للعرض فقط', 'تعديل السندات التنفيذية لمن يملك صلاحية «السندات التنفيذية» (contracts.bonds) — تعمل الآن ببديلها quotes.approve.'),
     cuSec('سجل التعديلات', 'clock-counter-clockwise', [e('ol', { class: 'cu-log' }, b.log.slice().reverse().map(function (x) { return e('li', {}, [e('b', {}, x[1]), e('small', {}, [x[2], ' · '].concat(cuNowT(x[0])))]); }))])],
@@ -9832,7 +9833,7 @@ function cuAdmxPage() {
   const rows = C.map(function (c) { return { c: c, all: B.filter(function (b) { return b.cid === c.id; }) }; }).filter(function (r) { return r.all.some(function (b) { return fitS(b, f) && (!cq || b.cid === cq); }); });
   return axPage({ title: 'السندات التنفيذية', hint: 'تسجيل السندات ومتابعة حالتها ومحكمة التنفيذ', reg: 'تسجيل سند تنفيذي', can: can, onReg: function () { axRegOpen('bd'); }, alerts: alerts,
     perm: cuPermNo('للعرض فقط', 'التسجيل والتعديل لمن يملك صلاحية «السندات التنفيذية» (contracts.bonds) — تعمل الآن ببديلها quotes.approve.'),
-    K: [['السندات المسجّلة', fmtNum(B.length), '', 'files'], ['القيمة الحالية', sar(cur), 'warn', 'coins'], ['محال لمحكمة التنفيذ', fmtNum(B.filter(function (b) { return b.st === 'court'; }).length), 'danger', 'gavel'], ['تنبيهات الإمهال', fmtNum(AL.length), AL.length ? 'warn' : '', 'clock-countdown']],
+    K: [['السندات المسجّلة', fmtNum(B.length), '', 'files'], ['القيمة الحالية', sar(cur), 'warn', 'coins'], ['محال محكمة التنفيذ', fmtNum(B.filter(function (b) { return b.st === 'court'; }).length), 'danger', 'gavel'], ['تنبيهات الإمهال', fmtNum(AL.length), AL.length ? 'warn' : '', 'clock-countdown']],
     chips: axChipsF('bdF', [['all', 'الكل', 'list:navy']].concat(CU_BD_ST.map(function (x) { return [x[0], x[1], x[0] === 'open' ? 'hourglass-medium:saffron' : x[0] === 'court' ? 'gavel:navy' : x[0] === 'done' ? 'check-circle:teal' : 'x-circle:gold']; })).concat([['grace', 'إمهال في التنفيذ', 'clock-countdown:saffron']]), B, fitS, cq),
     filter: axCliFilter('bdC', B),
     list: axList(rows.map(function (r) { const n = r.all.length, al = r.all.some(function (b) { const g = cuBdGrace(b); return g && g.alert; }), court = r.all.some(function (b) { return b.st === 'court'; });
@@ -9991,7 +9992,7 @@ function axCrPage() {
   if (tab === 'proc') {
     const grp = function (t, cards, empty) { return e('section', { class: 'axc-grp' }, [e('h3', { class: 'axc-grp-t' }, [t, e('small', {}, fmtNum(cards.length))]), cards.length ? e('div', { class: 'axc-grid' }, cards) : e('small', { class: 'cu-dr-hint' }, empty)]); };
     const AC = axActs(r);
-    body = [grp('السندات التنفيذية', r.B.map(function (b) { const S0 = cuBdSt(b.st), g = cuBdGrace(b); return axCard({ ic: 'gavel:navy', t: 'السند ' + b.no, s: b.ct ? 'العقد ' + b.ct : 'بلا عقد مرتبط', badge: [S0[1], S0[2]], tone: g && g.alert ? 'warn' : '',
+    body = [grp('السندات التنفيذية', r.B.map(function (b) { const S0 = cuBdSt(b.st), g = cuBdGrace(b); return axCard({ ic: 'gavel:navy', t: 'السند ' + b.no, s: b.ct ? 'العقد ' + b.ct : 'بلا عقد مرتبط', badge: [cuBdLbl(b), S0[2]], tone: g && g.alert ? 'warn' : '',
         body: axKV([['القيمة', sar(b.amt)], ['التاريخ', bdiD(b.date)], b.st === 'court' ? ['محكمة التنفيذ', ltr(b.cno || '—')] : null, b.st === 'court' && cuBdCst(b.cst) ? ['الحالة في التنفيذ', cuBdCst(b.cst)[1] + (g ? ' — ' + g.t : ''), g ? g.tone : ''] : null]), act: [DS.button('فتح السند', { size: 'sm', onClick: function () { cuBdEdit(b.id); } })] }); }), 'لا سندات.'),
       grp('الاستقطاع البنكي', r.P.filter(function (p) { return p.kind === 'dd'; }).map(function (p) { const S0 = axPst(p.st), lt = axLate(p).length; return axCard({ ic: 'bank:teal', t: 'أمر استقطاع — العقد ' + p.ct, s: axVal(p, 'bank'), badge: [S0[1], S0[2]], tone: lt ? 'danger' : '',
         body: axKV([['الدفعة الشهرية', sar(p.per)], ['الإجمالي', sar(p.total)], ['المصروف', fmtNum(axPaid(p).length) + ' من ' + fmtNum(p.pays.length)], lt ? ['متأخرة', fmtNum(lt), 'danger'] : null]), act: [DS.button('فتح', { size: 'sm', onClick: function () { axPlanOpen('dd', p.id); } })] }); }), 'لا أوامر استقطاع.'),
@@ -10055,7 +10056,7 @@ function axPdfBlocks(r, G) {
   if (G.s.inst) {
     B.push(h(++n, 'الإجراءات', 'كل إجراء في بطاقة مستقلة'));
     if (!r.B.length && !r.P.length) B.push(e('div', { class: 'axp-nt' }, 'لا إجراءات مسجّلة.'));
-    r.B.forEach(function (b) { const S0 = cuBdSt(b.st), g = cuBdGrace(b); B.push(box('سند تنفيذي ' + b.no, b.ct ? 'العقد ' + b.ct : 'بلا عقد مرتبط', [S0[1], S0[2]], [['القيمة', sar(b.amt)], ['التاريخ', b.date], b.st === 'court' ? ['رقم التنفيذ', b.cno || '—'] : null, b.st === 'court' && cuBdCst(b.cst) ? ['الحالة في التنفيذ', cuBdCst(b.cst)[1] + (g ? ' — ' + g.t : ''), g ? g.tone : ''] : null])); });
+    r.B.forEach(function (b) { const S0 = cuBdSt(b.st), g = cuBdGrace(b); B.push(box('سند تنفيذي ' + b.no, b.ct ? 'العقد ' + b.ct : 'بلا عقد مرتبط', [cuBdLbl(b), S0[2]], [['القيمة', sar(b.amt)], ['التاريخ', b.date], b.st === 'court' ? ['رقم التنفيذ', b.cno || '—'] : null, b.st === 'court' && cuBdCst(b.cst) ? ['الحالة في التنفيذ', cuBdCst(b.cst)[1] + (g ? ' — ' + g.t : ''), g ? g.tone : ''] : null])); });
     r.P.forEach(function (p) { const K = AX_K[p.kind], S0 = axPst(p.st), ns = p.pays.filter(function (x) { return x.st === 'nsf'; }).length, rf = p.pays.filter(function (x) { return x.st === 'ref'; }).length;
       B.push(box((p.kind === 'dd' ? 'أمر استقطاع' : 'شيكات') + ' — العقد ' + p.ct, axVal(p, 'bank') + (p.kind === 'dd' ? ' · ' + axMaskAcct(axIbanT(p.iban), G) : ''), [S0[1], S0[2]], [[K.per, sar(p.per)], ['الإجمالي', sar(p.total)], ['المصروف', fmtNum(axPaid(p).length) + ' من ' + fmtNum(p.pays.length)], ns || rf ? ['بلا رصيد · محالة', fmtNum(ns) + ' · ' + fmtNum(rf), 'danger'] : ['متأخرة', fmtNum(axLate(p).length), axLate(p).length ? 'warn' : '']]));
       if (G.pays) B.push(tbl('دفعات ' + K.t + ' — العقد ' + p.ct, ['الدفعة'].concat(p.kind === 'ck' ? ['رقم الشيك'] : []).concat(['المبلغ', 'الاستحقاق', 'الحالة', 'ملاحظات']), p.pays.map(function (x) { const P0 = axPay(p.kind, x.st); return [fmtNum(x.i)].concat(p.kind === 'ck' ? [x.no || '—'] : []).concat([sar(x.amt), x.due, badge(P0[1] + (x.auth ? ' — ' + x.auth : ''), P0[2]), x.note || '—']); }))); });
@@ -18309,7 +18310,7 @@ function admPfFilePage() {
     pi.unshift(cfRow('المخاطبة في الشهادة', ['السيد أو السيدة في شهادة «تقدير ووفاء» — غير محدّدة ← صيغة محايدة'], [cfAddrCtl(id)])); /* v1072 */
     /* 2) السندات — الفتح يفتح درج السند نفسه (التعديل وملف السند) */
     const bds = BD.length ? e('div', { class: 'cu-mgr-docs' }, BD.map(function (b) { const s = (CU_BD_ST.filter(function (x) { return x[0] === b.st; })[0] || ['', b.st, null]);
-      return cfRow('السند ' + b.no, [SR(b.amt), ' · ', bdiD(String(b.date).slice(0, 10))], [DS.badge(s[1], s[2]), liveOk(DS.button('فتح', { size: 'sm', ui: 'seal-check', onClick: function () { cuBdEdit(b.id); } }))]); })) : CF_EMPTY('لا سندات لهذا العميل.');
+      return cfRow('السند ' + b.no, [SR(b.amt), ' · ', bdiD(String(b.date).slice(0, 10))], [DS.badge(cuBdLbl(b), s[2]), liveOk(DS.button('فتح', { size: 'sm', ui: 'seal-check', onClick: function () { cuBdEdit(b.id); } }))]); })) : CF_EMPTY('لا سندات لهذا العميل.');
     try {
       const RF = function () { refetch(); }; RF.paint = paint;
       return cfPilotPage(id, D, P, hero, pi, ok, all, C, BD, RF);
@@ -25772,7 +25773,7 @@ const cfErr = (W) => W.err ? e('span', { class: 'cu-err', role: 'alert' }, W.err
 function cfBond(b, C, RF, kp, ro) {
   const key = 'bd:' + b.id, can = !ro && cuBdCan(), W = cfSt('bdw:' + b.id, { edit: false });
   const S0 = CU_BD_ST.filter(function (x) { return x[0] === b.st; })[0] || ['', b.st, null];
-  const body = [DS.fields([['رقم السند', ltr(b.no)], ['تاريخ السند', bdiD(String(b.date).slice(0, 10))], ['القيمة', SR(b.amt)], ['الحالة', DS.badge(S0[1], S0[2])],
+  const body = [DS.fields([['رقم السند', ltr(b.no)], ['تاريخ السند', bdiD(String(b.date).slice(0, 10))], ['القيمة', SR(b.amt)], ['الحالة', DS.badge(cuBdLbl(b), S0[2])],
       b.cno ? ['رقم التنفيذ', ltr(b.cno)] : null, b.note ? ['الملاحظة', b.note] : null]),
     b.files && b.files.length ? liveCtFiles(b.files, true) : CF_EMPTY('لا ملف مرفق بالسند.')];
   if (can && W.edit) {
@@ -25792,7 +25793,7 @@ function cfBond(b, C, RF, kp, ro) {
   } else if (!ro) body.push(e('div', { class: 't2-pb-actions' }, [can ? liveOk(DS.button('تعديل السند', { size: 'sm', ui: 'pencil-simple', onClick: function () { W.edit = true; RF.paint(); } })) : cuPermNo('للعرض فقط', 'تعديل السندات لمن يملك صلاحية «السندات التنفيذية».')]));
   const ev = cfEvOf('bond', b.id);
   body.push(lvSec('السجل', fmtNum(ev.length), [cfEvList(ev, 'لا تعديلات على السند منذ تفعيل السجل.')], (kp || '') + 'cf:' + b.cid + ':bd:' + b.id + ':log'));
-  return lvSec('السند ' + b.no, SR(b.amt) + ' · ' + S0[1], body, (kp || '') + 'cf:' + b.cid + ':bd:' + b.id);
+  return lvSec('السند ' + b.no, SR(b.amt) + ' · ' + cuBdLbl(b), body, (kp || '') + 'cf:' + b.cid + ':bd:' + b.id);
 }
 function cfNewBond(id, C, RF) {
   const k = 'nlv:bd:' + id, D = CF_ST[k] || (CF_ST[k] = lvNewD('bd', id));
@@ -26931,13 +26932,14 @@ function admBondsPage() {
     const bs = function (k) { return L.filter(function (b) { return (b.status || 'active') === k; }).length; };
     const chips = [['all', 'الكل', L.length]].concat(Object.keys(BD_ST).map(function (k) { return ['st:' + k, BD_ST[k][0], bs(k)]; }).filter(function (c) { return c[2]; }));
     const rows = L.filter(function (b) { return st.f === 'all' || (b.status || 'active') === st.f.slice(3); }).map(function (b) {
-      return admRow([admName(b.name), ltr(b.bond_no || '—'), admMoney(b.value), b.bond_date ? bdiD(b.bond_date) : '—', admB(BD_ST, b.status || 'active')], function () { admBdOpen(b, refetch); }, [b.name, b.bond_no].join(' ')); });
-    return [admKpis([['سندًا', L.length, '', 'file-text'], ['قائم', bs('active'), 'ok', 'seal-check'], ['محال لمحكمة التنفيذ', bs('court'), bs('court') ? 'warn' : '', 'warning'], ['إجمالي القيم (ر.س)', Math.round(L.reduce(function (a, b) { return a + (Number(b.value) || 0); }, 0)), '', 'briefcase']]),
+      return admRow([admName(b.name), ltr(b.bond_no || '—'), admMoney(b.value), b.bond_date ? bdiD(b.bond_date) : '—', admBdB(b)], function () { admBdOpen(b, refetch); }, [b.name, b.bond_no].join(' ')); });
+    return [admKpis([['سندًا', L.length, '', 'file-text'], ['قائم (تمت الموافقة عليه)', bs('active'), 'ok', 'seal-check'], ['محال محكمة التنفيذ', bs('court'), bs('court') ? 'warn' : '', 'warning'], ['إجمالي القيم (ر.س)', Math.round(L.reduce(function (a, b) { return a + (Number(b.value) || 0); }, 0)), '', 'briefcase']]),
       DS.panel('السندات', 'السند للعميل — لا يرتبط بعقد', [admTools(st, chips, paint, refetch, 'ابحث باسم العميل أو رقم السند'), admTable(['العميل', 'رقم السند', 'القيمة', 'التاريخ', 'الحالة'], rows, L.length, 'لا سندات')])];
   });
 }
 const ADM_GS = { success: ['ناجحة', 'ok'], failed: ['فاشلة', 'danger'], pending: ['معلّقة', 'warn'], voided: ['ملغاة', null], refund: ['استرداد', null], void: ['إلغاء', null] };
-const BD_ST = { active: ['قائم', 'ok'], court: ['محال لمحكمة التنفيذ', 'danger'], grace: ['إمهال', 'warn'], ended: ['منتهي', null], cancelled: ['ملغي', null] };
+const BD_ST = { active: ['قائم (تمت الموافقة عليه)', 'ok'], court: ['محال محكمة التنفيذ', 'danger'], grace: ['محال محكمة التنفيذ (إمهال)', 'warn'], ended: ['مغلق (مسدد)', null], cancelled: ['ملغي (لم يكمل السند)', null] }; /* v1543 */
+const admBdB = (b) => b.status === 'court' ? DS.badge('محال محكمة التنفيذ (' + (/منته/.test(b.court_status || '') ? 'منتهي' : /إمهال|مهل/.test(b.court_status || '') ? 'إمهال' : 'قائم') + ')', 'danger') : admB(BD_ST, b.status || 'active');
 const BD_F = { bond_no: 'رقم السند', value: 'القيمة', bond_date: 'تاريخ السند', contract: 'العقد', file: 'ملف السند', status: 'الحالة', court_no: 'رقم القضية', court_date: 'تاريخ الإحالة', court_status: 'حالة القضية', grace_from: 'بداية الإمهال', grace_to: 'نهاية الإمهال', note: 'الملاحظة' };
 /* السند: بياناته وعقده ومرفقاته، وتعديل حالته ومحكمة التنفيذ والإمهال عبر الخادم (svc_bond_update) مع سجل التعديل */
 function admBdOpen(b, refetch) {
@@ -26955,7 +26957,7 @@ function admBdOpen(b, refetch) {
   });
   const H = (b.history || []).slice().reverse();
   cuDrawer({ key: 'bd:' + b.id, ic: 'file-text:teal', title: 'السند ' + (b.bond_no || ''), sub: (b.name || '') + ' · من القاعدة مباشرة', foot: admFoot(), body: [
-    e('div', { class: 'cu-dr-st' }, [admB(BD_ST, b.status || 'active'), LIVE_RV(b.review_state)]),
+    e('div', { class: 'cu-dr-st' }, [admBdB(b), LIVE_RV(b.review_state)]),
     e('div', { class: 'cu-secs' }, [
       cuSec('بيانات السند', 'file-text', [DS.fields([['رقم السند', ltr(b.bond_no || '—')], ['القيمة', admMoney(b.value)], ['تاريخ السند', b.bond_date ? bdiD(b.bond_date) : '—'], ['العميل', b.name || '—'],
         b.court_no ? ['رقم القضية', ltr(b.court_no)] : null, b.court_date ? ['تاريخ الإحالة', bdiD(b.court_date)] : null, b.grace_to ? ['الإمهال', [bdiD(b.grace_from || '—'), ' ← ', bdiD(b.grace_to)]] : null, b.note ? ['الملاحظة', b.note] : null].filter(Boolean))]),
@@ -29189,12 +29191,12 @@ if (LIVE.on) {
     const B = cuBdSeed().filter(function (b) { return b.cid === cid; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), can = cuBdCan();
     const cur = B.filter(cuBdLive).reduce(function (s, b) { return s + b.amt; }, 0);
     const rows = B.map(function (b) { const S0 = cuBdSt(b.st), fid = b.f && b.f.fid;
-      return e('tr', {}, [e('td', {}, e('b', { class: 'cu-nw' }, ltr(b.no))), e('td', {}, e('span', { class: 'cu-nw' + (cuBdLive(b) ? '' : ' cu-bd-off') }, sar(b.amt))), e('td', {}, [DS.badge(S0[1], S0[2]), cuBdCourtT(b) ? e('small', { class: 'cu-bd-ct is-' + ((cuBdGrace(b) || {}).tone || 'info') }, cuBdCourtT(b)) : null]),
+      return e('tr', {}, [e('td', {}, e('b', { class: 'cu-nw' }, ltr(b.no))), e('td', {}, e('span', { class: 'cu-nw' + (cuBdLive(b) ? '' : ' cu-bd-off') }, sar(b.amt))), e('td', {}, [DS.badge(cuBdLbl(b), S0[2]), cuBdCourtT(b) ? e('small', { class: 'cu-bd-ct is-' + ((cuBdGrace(b) || {}).tone || 'info') }, cuBdCourtT(b)) : null]),
         e('td', {}, e('div', { class: 't2-row-wrap' }, [fid ? liveOk(DS.button('عرض السند', { size: 'sm', tone: 'primary', ui: 'file-text', onClick: function () { liveOpenCtFile(fid, true); } })) : e('small', { class: 'cu-dr-hint' }, 'لا ملف مرفق'),
           liveOk(DS.button(can ? 'تعديل' : 'التفاصيل', { size: 'sm', ui: can ? 'pencil-simple' : 'list', onClick: function () { cuBdEdit(b.id); } }))]))]); });
     cuBdDraw({ key: 'bdl:' + cid, ic: 'gavel:navy', title: 'سندات ' + cuBdName(cid), sub: 'داخلي — لا يظهر للعميل', body: [
       cuBdInt(true),
-      e('div', { class: 'cu-kpis cu-bd-k3' }, [['السندات', fmtNum(B.length), '', 'files'], ['القيمة الحالية', sar(cur), cur ? 'warn' : '', 'coins'], ['محال للتنفيذ', fmtNum(B.filter(function (b) { return b.st === 'court'; }).length), 'danger', 'gavel']].map(function (x) { return e('div', { class: 'cu-kpi' + (x[2] ? ' is-' + x[2] : '') }, [e('span', { class: 'cu-kpi-ic' }, frag(ui(x[3], 18))), e('b', {}, x[1]), e('small', {}, x[0])]); })),
+      e('div', { class: 'cu-kpis cu-bd-k3' }, [['السندات', fmtNum(B.length), '', 'files'], ['القيمة الحالية', sar(cur), cur ? 'warn' : '', 'coins'], ['محال محكمة التنفيذ', fmtNum(B.filter(function (b) { return b.st === 'court'; }).length), 'danger', 'gavel']].map(function (x) { return e('div', { class: 'cu-kpi' + (x[2] ? ' is-' + x[2] : '') }, [e('span', { class: 'cu-kpi-ic' }, frag(ui(x[3], 18))), e('b', {}, x[1]), e('small', {}, x[0])]); })),
       B.length ? cuTbl(['رقم السند', 'القيمة', 'الحالة', 'الإجراء'], rows) : LDS.emptyState({ icon: 'ok', title: 'لا سندات لهذا العميل', compact: true }),
       e('small', { class: 'cu-dr-hint' }, 'القيمة الحالية = مجموع السندات «القائمة» و«المحالة لمحكمة التنفيذ». «عرض السند» يفتح ملفه المرفق، ' + (can ? 'و«تعديل» يفتح السند كاملًا.' : 'و«التفاصيل» تعرض بياناته.'))],
       foot: [DS.button('إغلاق', { onClick: cuBdClose })], onClose: function () { draw(); } });
@@ -31197,7 +31199,7 @@ function eg15GuarCov(x, amt, amtT, paint) {
     NOTED.length ? e('div', { class: 'eg15-cov-nt' }, NOTED.map(function (c) { return e('div', { class: 'eg15-cov-ntc' }, [e('div', { class: 'eg15-cov-ntc-h' }, [eg12Ic('warning', 14), e('b', {}, c.no || '—'), e('em', { class: c.closed || c.kind !== 'contract' ? 'is-c' : 'is-o' }, stT(c)), Number(c.left) > 0 ? e('span', {}, ['متبقٍّ ', mo(c.left)]) : null]), e('ul', {}, noteT(c).map(function (t) { return e('li', {}, t); }))]); })) : e('small', { class: 'eg15-cov-ok' }, 'لا ملاحظات من الإدارة على عقوده.'),
     fold('كل عقوده (' + fmtNum(A.length) + ')', A.map(function (c) { return row(c.closed || c.kind !== 'contract' ? 'check-circle' : 'file-text', c.no || '—', stT(c) + (c.date ? ' · ' + c.date : '') + (Number(c.left) > 0 ? ' · متبقٍّ ' + eg10N(c.left, 2) : ''), Number(c.total) || 0, c.closed || c.kind !== 'contract' ? 'cl' : ''); }))]);
   /* السندات بحالتها — لا ربط بعقود: القائم يُحسب، والمنتهي/الملغي/المحال للمحكمة يُعرض ولا يُحسب */
-  const BST = { active: 'قائم', grace: 'في المهلة', done: 'منتهي', closed: 'مغلق', cancelled: 'ملغي', void: 'ملغي', court: 'محال لمحكمة التنفيذ' };
+  const BST = { active: 'قائم (تمت الموافقة عليه)', grace: 'محال محكمة التنفيذ (إمهال)', done: 'مغلق (مسدد)', ended: 'مغلق (مسدد)', closed: 'مغلق (مسدد)', cancelled: 'ملغي (لم يكمل السند)', void: 'ملغي (لم يكمل السند)', court: 'محال محكمة التنفيذ' }; /* v1543 */
   const BL = d.bonds || [], BC = BL.filter(function (b) { return b.counted; }), BN = BL.filter(function (b) { return !b.counted; });
   const gs = BC.map(function (b) { return row('seal-check', 'سند لأمر ' + (b.no || ''), (BST[b.status] || b.status) + (b.date ? ' · ' + b.date : '') + (b.status === 'grace' && b.grace_to ? ' · حتى ' + b.grace_to : ''), b.value); });
   (d.cheques || []).forEach(function (q) { gs.push(row('receipt', 'شيك ' + (q.no || ''), (q.due ? 'يستحق ' + q.due : '') + (q.contract ? ' · عقد ' + q.contract : ''), q.amount)); });
@@ -41853,7 +41855,7 @@ if (LIVE.on) {
      «تقرير الإجراءات»: السندات · الاستقطاع (الأمر المستديم) · الحوالات الصادرة · الشيكات — تخصيص التقرير بالعميل والحالة والفترة. */
   const FR_K = {
     bd: { t: 'السندات التنفيذية', ic: 'gavel:navy', ent: 'bond', L: function () { return CU_BONDS; }, d: function (x) { return String(x.date || '').slice(0, 10); },
-      st: [['all', 'الكل', 'list:navy'], ['open', 'قائم', 'hourglass-medium:saffron'], ['court', 'محال للتنفيذ', 'warning:gold'], ['done', 'منتهي', 'check-circle:teal'], ['void', 'ملغي', 'x-circle:gold'], ['nolink', 'غير مربوط بعقد', 'link:navy']],
+      st: [['all', 'الكل', 'list:navy'], ['open', 'قائم (تمت الموافقة عليه)', 'hourglass-medium:saffron'], ['court', 'محال محكمة التنفيذ', 'warning:gold'], ['done', 'مغلق (مسدد)', 'check-circle:teal'], ['void', 'ملغي (لم يكمل السند)', 'x-circle:gold'], ['nolink', 'غير مربوط بعقد', 'link:navy']],
       fit: function (x, k) { return k === 'all' || (k === 'nolink' ? !x.ct : x.st === k); },
       K: function (A) { const lv = A.filter(cuBdLive); return [['السندات', fmtNum(A.length), '', 'gavel'], ['القائمة', sar(axSum(lv)), 'warn', 'coins'], ['محالة للتنفيذ', fmtNum(A.filter(function (b) { return b.st === 'court'; }).length), 'danger', 'warning'], ['غير مربوطة بعقد', fmtNum(A.filter(function (b) { return !b.ct; }).length), '', 'link']]; },
       card: function (x, C, RF) { return cfBond(x, C, RF, 'finro:', true); } },
