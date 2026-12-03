@@ -25809,10 +25809,11 @@ function cfPayout(t, C, RF, kp, ro) {
   if (!voidd && W.m === 'edit') {
     const a0 = AX_ACCTS.filter(function (a) { return a[2] === x.from_last4; })[0];
     const S = cfSt('poe:' + x.id, { cid: t.cid, ct: x.contract_id || '', amt: String(x.amount || ''), date: x.transfer_date || '', acct: a0 ? a0[0] : AX_ACCTS[0][0], own: x.to_type ? (x.to_type === 'client' ? 'yes' : 'no') : (x.to_iban || x.to_wallet || x.to_acct_no ? 'no' : 'yes'), src: x.to_type || (x.to_iban || x.to_wallet || x.to_acct_no ? 'own' : 'client'), tk: x.to_kind || (x.to_wallet ? 'wallet' : 'bank'), tb: x.to_bank || '', tw: x.to_wallet || '', rel: x.to_rel || '', acn: x.to_acct_no || '', iban: x.to_iban || '', holder: x.to_holder || '', note: x.reason || '', why: '', file: null }); /* v1540: وجهة الحوالة كاملة في التعديل */
-    body.push(e('div', { class: 'cf-form cf-edit' }, lvNewFields('tr', S, RF.paint, { fixed: true, noFile: true }).concat([cfField('سبب التعديل (يُسجَّل)', cfTa(S, 'why')), cfErr(W),
+    const fid = t.f && t.f.fid ? t.f.fid : (x.file_id || null);
+    body.push(e('div', { class: 'cf-form cf-edit' }, lvNewFields('tr', S, RF.paint, { fixed: true, noFile: true }).concat([lvPoFileBox(S, fid, RF.paint, cfField), cfField('سبب التعديل (يُسجَّل)', cfTa(S, 'why')), cfErr(W),
       e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(W.busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { size: 'sm', tone: 'primary', ui: 'check', disabled: W.busy, onClick: function () {
-        const m = lvPoCheck(S); if (m) { W.err = m; RF.paint(); return; }
-        cfAct(W, RF, async function () { await admRpc('admin_payout_update', { p_id: x.id, p_data: Object.assign(lvPoBody(S), { why: S.why }) }); W.m = ''; delete CF_ST['poe:' + x.id]; }, 'حُفظ تعديل الحوالة'); } })),
+        const m = lvPoCheck(S) || lvPoFileErr(S, fid, S.why); if (m) { W.err = m; RF.paint(); return; }
+        cfAct(W, RF, async function () { await admRpc('admin_payout_update', { p_id: x.id, p_data: Object.assign(lvPoBody(S), { why: S.why }) }); await lvPoFileSave(x.id, x.user_id || t.cid, S, fid, S.why); W.m = ''; delete CF_ST['poe:' + x.id]; }, 'حُفظ تعديل الحوالة'); } })),
         DS.button('إلغاء', { size: 'sm', onClick: function () { W.m = ''; delete CF_ST['poe:' + x.id]; RF.paint(); } })])])));
   } else if (!voidd && W.m === 'void') {
     const S = cfSt('pov:' + x.id, { why: '' });
@@ -29256,6 +29257,27 @@ const lvDestErr = (D, all) => {
   if (!String(D.holder || '').trim()) return 'اسم صاحب الحساب مطلوب.';
   return '';
 };
+/* v1542 (stf_561): إيصال الحوالة في التعديل — إرفاق أو استبدال أو حذف على الحوالة نفسها، والسابق إلى أرشيف المرفقات بسبب التعديل */
+const lvPoFileBox = (D, fid, rerun, wrap) => {
+  const pick = tqAttach({ mb: 10, file: D.file ? { name: D.file.name, size: D.file.size } : null, onPreview: D.file ? function () { try { const u = URL.createObjectURL(D.file); window.open(u, '_blank', 'noopener'); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); } catch (err) { void err; } } : null, onPick: function (f) { D.file = f || null; D.err = f && !lvFileOk(f) ? 'الملف PDF أو صورة أو أي مستند، حتى 10 ميغابايت.' : ''; rerun(); }, onDelete: function () { D.file = null; D.err = ''; rerun(); } });
+  const back = DS.button('تراجع', { size: 'sm', ui: 'arrow-u-up-left', onClick: function () { D.fm = ''; D.file = null; D.err = ''; rerun(); } });
+  const body = !fid ? [pick]
+    : D.fm === 'rep' ? [pick, DS.note('info', 'عند الحفظ', 'يحلّ الملف الجديد محلّ الإيصال الحالي، وينتقل الحالي إلى أرشيف المرفقات بسبب التعديل.'), back]
+    : D.fm === 'rm' ? [DS.note('warn', 'عند الحفظ', 'يُحذف الإيصال الحالي من الحوالة وينتقل إلى أرشيف المرفقات بسبب التعديل.'), back]
+    : [e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('عرض الإيصال الحالي', { size: 'sm', ui: 'eye', onClick: function () { liveOpenCtFile(fid, true); } })),
+        DS.button('استبدال', { size: 'sm', ui: 'arrows-clockwise', onClick: function () { D.fm = 'rep'; D.file = null; D.err = ''; rerun(); } }),
+        DS.button('حذف المرفق', { size: 'sm', tone: 'danger', ui: 'trash', onClick: function () { D.fm = 'rm'; D.file = null; D.err = ''; rerun(); } })])];
+  return wrap(fid ? 'إيصال التحويل' : 'إيصال التحويل (لا إيصال مرفق — أرفقه هنا)', e('div', { class: 'cf-po-file' }, body));
+};
+const lvPoFileDirty = (D, fid) => !!(D.file || (fid && D.fm === 'rm'));
+const lvPoFileErr = (D, fid, why) => (fid && D.fm === 'rep' && !D.file) ? 'اختر الإيصال الجديد أو اضغط «تراجع».' : (D.file && !lvFileOk(D.file)) ? 'الملف PDF أو صورة أو أي مستند، حتى 10 ميغابايت.' : (lvPoFileDirty(D, fid) && String(why || '').trim().length < 4) ? 'اكتب سبب التعديل — يُسجَّل مع تغيير الإيصال.' : '';
+const lvPoFileSave = async (id, uid, D, fid, note) => {
+  if (!lvPoFileDirty(D, fid)) return;
+  const b = { note: String(note || '').trim() };
+  if (D.file) Object.assign(b, await liveStaffUpload('payout', uid, D.file)); else b.remove = '1';
+  const j = await clPost('/admin/api/payouts/' + encodeURIComponent(id) + '/file', b).catch(function () { return null; });
+  if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر حفظ الإيصال.');
+};
 const lvPoCheck = (D) => !D.ct ? 'اختر العقد المرتبط.' : !(Number(D.amt) > 0) ? 'أدخل المبلغ المحوَّل.' : lvDestErr(D);
 async function lvNewSave(kind, D, rerun, done) {
   const isB = kind === 'bd';
@@ -30635,6 +30657,7 @@ const flds = [
     eg11Fld('تاريخ التحويل', datePick({ value: D.date, max: iso(T0), onChange: function (v) { D.date = v; paint(); } })),
     eg11Fld('من حساب المنصة', eg11Sel(D.acct, AX_ACCTS.map(function (a) { return [a[0], 'مصرف الراجحي · •••• ' + a[2]]; }), function (v) { D.acct = v; paint(); }, { label: 'من حساب المنصة' }))]),
   eg11Fld('ملاحظة', eg11Ta(D.note, function (v) { D.note = v; }, { ph: 'سبب التحويل أو ملاحظة', max: '400' }), 'اختيارية'),
+  ed ? e('div', { class: 'eg13-up' }, [lvPoFileBox(D, ed.file_id || null, paint, eg11Fld)]) : null, /* v1542 */
   ed ? null : e('div', { class: 'eg13-up' }, [eg11Fld('إيصال التحويل', tqAttach({ mb: 10, file: D.file ? { name: D.file.name, size: D.file.size } : null, onPreview: eg14View(D.file), onPick: function (f) { D.file = f || null; D.err = f && !lvFileOk(f) ? 'الملف PDF أو صورة، حتى 10 ميغابايت.' : ''; paint(); }, onDelete: function () { D.file = null; D.err = ''; paint(); } }), 'PDF أو صورة · حتى 10 م.ب')]),
   eg14Link(!D.unl, (A && A.contract_no) || '', function (v) { D.unl = !v; paint(); }), /* v1486: في التسجيل والتعديل */
   eg11Err(D.err)].filter(Boolean);
@@ -30644,8 +30667,8 @@ const check = function () {
   return lvDestErr(D, true); /* v1540: البنك الآيبان أو رقم الحساب · المحفظة الجوال أو الآيبان أو رقم الحساب */
 };
 const save = ed ? eg11Main(busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { ic: 'check-circle', disabled: busy, on: async function () {
-    const m = check(); if (m) { D.err = m; paint(); return; } if (!tqConfirm('حفظ تعديل الحوالة' + (D.unl ? ' وفك ربطها بالعقد؟ (يعود الإجراء غير مكتمل)' : '؟'))) return; D.busy = true; paint();
-    try { const j = await admRpc('admin_payout_update', { p_id: ed.id, p_data: Object.assign(lvPoBody(D), { contract_id: D.unl ? '' : cid, unlinked: D.unl ? '1' : '', why: 'تعديل من «الإدارة والتنفيذ»' }) }); if (j && j.ok === false) throw new Error(ADM_ERR[j.error] || j.message || 'تعذّر الحفظ.'); delete CF_ST[kk]; if (V) V.poEdit = ''; await cfRe(RF2, 'حُفظ تعديل الحوالة.'); }
+    const m = check() || lvPoFileErr(D, ed.file_id || null, 'تعديل من «الإدارة والتنفيذ»'); if (m) { D.err = m; paint(); return; } if (!tqConfirm('حفظ تعديل الحوالة' + (D.unl ? ' وفك ربطها بالعقد؟ (يعود الإجراء غير مكتمل)' : '؟'))) return; D.busy = true; paint();
+    try { const j = await admRpc('admin_payout_update', { p_id: ed.id, p_data: Object.assign(lvPoBody(D), { contract_id: D.unl ? '' : cid, unlinked: D.unl ? '1' : '', why: 'تعديل من «الإدارة والتنفيذ»' }) }); if (j && j.ok === false) throw new Error(ADM_ERR[j.error] || j.message || 'تعذّر الحفظ.'); await lvPoFileSave(ed.id, D.cid || x.user_id, D, ed.file_id || null, 'تعديل من «الإدارة والتنفيذ»'); delete CF_ST[kk]; if (V) V.poEdit = ''; await cfRe(RF2, 'حُفظ تعديل الحوالة.'); }
     catch (err) { D.busy = false; D.err = (err && err.message) || 'تعذّر الحفظ.'; paint(); } } })
   : eg11Main(busy ? 'جارٍ التسجيل…' : 'تسجيل التحويل', { ic: 'check-circle', disabled: busy, on: function () {
     const m = check(); if (m) { D.err = m; paint(); return; }
