@@ -12531,3 +12531,4 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg14-lkm>.eg9-btn{flex:1 1 100%;justify-content:center}
 .eg14-lkf{padding:10px}
 }
+@media (max-width:640px){.eg14-lka{gap:5px}.eg14-lka .eg9-btn{padding:0 10px;font-size:12.5px;min-height:32px}}
