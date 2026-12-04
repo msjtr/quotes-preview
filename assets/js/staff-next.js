@@ -1793,7 +1793,7 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
     var rows = gl ? [].slice.call(gl.querySelectorAll(':scope > article.nr')) : [];
     /* v1598: الأحدث أولًا (رقم الطلب يحمل تاريخه)، وكل خانة في الملخص تصفّي ما تعدّه */
     var isLate = function (r) { return /متأخر/.test(txt(r.querySelector('.t2-pill'))); }, isQ = function (r) { return /عرض السعر/.test(txt(r.querySelector('.cu-ir-a'))); };
-    rows.sort(function (a, b) { return txt(b.querySelector('.cu-ir-no')).localeCompare(txt(a.querySelector('.cu-ir-no'))); });
+    var dk = function (r) { var m = txt(r.querySelector('.cu-ir-no')).match(/-(\d{6})-?(\w*)/); return m ? m[1] + m[2] : ''; }; rows.sort(function (a, b) { return dk(b).localeCompare(dk(a)); }); /* بتاريخ الرقم لا ببادئته (QOT/ORD) */
     var late = rows.filter(isLate).length, q = rows.filter(isQ).length, F0 = ST.stF || '';
     var FL = { '': function () { return true; }, late: isLate, q: isQ, c: function (r) { return !isQ(r); } };
     C.stats = [['', 'تنتظر إجراء', rows.length], ['late', 'متأخرة', late, late ? 'bad' : ''], ['q', 'عرض سعر', q], ['c', 'تأكيد طلب', rows.length - q]].map(function (f) { return { t: f[1], n: String(f[2]), tone: f[3] || '', on: F0 === f[0], fn: function () { ST.stF = f[0]; apply(); } }; });
