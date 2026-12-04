@@ -18376,7 +18376,8 @@ const srOpenCts = (cid) => ((LIVE_ADM.ct || {})[cid] || []).filter(function (c) 
 /* v837: مرحلة طلب الأهلية الفعلية في القائمة وصفحة الطلب (admin_elig_stage_list — stf_262)؛ قبلها تبقى الحالة كما كانت */
 const SRSTG = { m: {}, q: {}, rf: [], busy: false, off: false };
 /* v844: مفتاح المرحلة الفعلية (docs · rep · qt · inv · ct · adm · done) لمؤشر المراحل الست في القائمة */
-function srStgK(x) { if (!x || x.kind !== 'elig') return ''; if (x.executed_at) return 'done'; if (x.status !== 'approved') return ['submitted', 'in_review'].indexOf(x.status) >= 0 ? 'docs' : ''; const h = SRSTG.m[x.id]; return (h && h.k) || ''; }
+function srStgK(x) { if (!x) return ''; if (['rejected', 'cancelled'].indexOf(x.status) >= 0 && !x.executed_at) return 'closed'; /* v1597: كل طلب له خانة في ملخص «طلبات الخدمات» */
+  if (x.kind !== 'elig') return x.executed_at || x.status === 'done' ? 'done' : ['submitted', 'in_review'].indexOf(x.status) >= 0 ? 'docs' : x.status === 'approved' ? 'adm' : ''; if (x.executed_at) return 'done'; if (x.status !== 'approved') return ['submitted', 'in_review'].indexOf(x.status) >= 0 ? 'docs' : ''; const h = SRSTG.m[x.id]; return (h && h.k) || ''; }
 function srStgOr(x, RF) {
   if (!x || x.kind !== 'elig' || x.status !== 'approved' || x.executed_at || SRSTG.off) return srStat(x);
   const h = SRSTG.m[x.id];
@@ -29635,11 +29636,16 @@ return { k: 'client', t: 'مباشر', ic: 'user-circle', at: x.created_at };
 }
 function egSrcTag(x) { const S = egSrc(x); return e('span', { class: 'egl-src is-' + S.k, title: 'مصدر الطلب: ' + S.t + ' · ' + eg10Dt(S.at) }, [frag(ui(S.ic, 13)), S.t]); }
 /* v1265: تنبيه بارز في البطاقة لما ينتظر إجراءً — اعتماد (وما هو) · مهمة متأخرة · بانتظار استلامك */
+/* v1596: تنبيهات البطاقة = خانات الملخص نفسها (الاسم والأيقونة واللون) — كل بطاقة تظهر بما تُحسب عليه في الملخص */
+const EG10_KS = { recv: ['tray', 'k-yellow', 'بانتظار الاستلام'], dec: ['list-checks', 'k-orange', 'بانتظار قرارنا'], apr: ['seal-check', 'k-purple', 'بانتظار الاعتماد'], send: ['paper-plane-tilt', 'k-blue', 'جاهزة للإرسال'], cl: ['hourglass-medium', 'k-teal', 'بانتظار العميل'], adm: ['buildings', 'k-brown', 'إجراءات الإدارة'], late: ['alarm', 'k-red', 'مهام متأخرة'], done: ['check-circle', 'k-green', 'مكتملة'], dead: ['x-circle', 'k-grey', 'مغلقة / اعتذر'], all: ['stack', 'k-char', 'كل الطلبات'] };
 function eglAlerts(x, B) {
 const N = eg10Need(x, B), out = [];
-if (N.apr.length) out.push(e('span', { class: 'egl-alert is-apr' }, [frag(ui('seal-check', 13)), 'بانتظار الاعتماد: ' + N.apr.join('، ')]));
-if (N.late) out.push(e('span', { class: 'egl-alert is-late' }, [frag(ui('alarm', 13)), 'مهمة متأخرة ' + N.late]));
-if (N.recv === 'بانتظار استلامك') out.push(e('span', { class: 'egl-alert is-recv' }, [frag(ui('tray', 13)), 'بانتظار استلامك']));
+EG10_F.forEach(function (f) {
+  if (f[0] === 'all' || !f[2](x, B)) return;
+  const K = EG10_KS[f[0]], hex = (typeof EGL_HEX !== 'undefined' && EGL_HEX[K[1]]) || '#64748B';
+  const t = f[0] === 'apr' && N.apr.length ? K[2] + ': ' + N.apr.join('، ') : f[0] === 'late' && N.late ? K[2] + ' — ' + N.late : f[0] === 'recv' && N.recv === 'بانتظار استلامك' ? K[2] + ' — منك' : K[2];
+  out.push(e('span', { class: 'egl-alert is-' + K[1], style: 'background:' + hex + ';color:' + (K[1] === 'k-yellow' ? '#3B2A02' : '#fff') + ';box-shadow:none' }, [frag(ui(K[0], 13)), t]));
+});
 return out.length ? e('span', { class: 'egl-alerts' }, out) : null;
 }
 /* ── القائمة ── */
@@ -29650,7 +29656,7 @@ const A = eg9Rows(), me = srAsMe();
 const W = A.filter(function (x) { return EG9.who === 'mine' ? (!!me && x.assigned_to === me && srAsOpen(x)) : EG9.who === 'un' ? (srAsOpen(x) && !x.assigned_to) : true; }).filter(function (x) { return !EG9.src || EG9.src === 'all' || egSrc(x).k === EG9.src; }); /* v1272: تصفية بالمصدر */ try { srAsLoad(false, paint); } catch (err) { void err; }
 const BD = {}; W.forEach(function (x) { BD[x.id] = eg9Bd(x, paint); }); W.forEach(function (x) { egAsgGet(x, paint); }); /* v1265: الملخص يحتاج مهام الإسناد لكل الطلبات */
 let F = EG10_F.filter(function (f) { return f[0] === EG9.f; })[0]; if (!F) { F = EG10_F[0]; EG9.f = F[0]; }
-const SRT = EG9.sort || 'upd', SK = function (x) { return String(SRT === 'upd' ? eg10Upd(x, BD[x.id]) : x.created_at || ''); };
+const SRT = EG9.sort || 'new', SK = function (x) { return String(SRT === 'upd' ? eg10Upd(x, BD[x.id]) : x.created_at || ''); };
 const R = W.filter(function (x) { return F[2](x, BD[x.id]); }).sort(function (a, b) { return SRT === 'old' ? SK(a).localeCompare(SK(b)) : SK(b).localeCompare(SK(a)); });
 /* v1256: الترتيب (آخر تحديث · الأحدث · الأقدم) والعرض (2 · 5 · 10 · 20 · الكل) بصفحات — البحث يشمل كل الطلبات */
 const QN = norm(EG9.q || ''), RQ = QN ? R.filter(function (x) { return norm([x.req_no, eg9Name(x)].join(' ')).indexOf(QN) >= 0; }) : R;
@@ -29658,7 +29664,7 @@ const PER = EG9.per === 'all' ? 0 : (Number(EG9.per) || 2), NPG = PER && !QN ? M
 EG9.pg = Math.min(Math.max(0, EG9.pg || 0), NPG - 1);
 const RP = PER && !QN ? RQ.slice(EG9.pg * PER, EG9.pg * PER + PER) : RQ;
 /* v1232: قائمة الطلبات بقوالب حديثة — بطاقات حالات ببلاطات ثلاثية الأبعاد بألوان الشريط الجانبي، وصف لكل طلب بزر إجرائه التالي */
-const KS = { recv: ['tray', 'k-yellow', 'بانتظار الاستلام'], dec: ['list-checks', 'k-orange', 'بانتظار قرارنا'], apr: ['seal-check', 'k-purple', 'بانتظار الاعتماد'], send: ['paper-plane-tilt', 'k-blue', 'جاهزة للإرسال'], cl: ['hourglass-medium', 'k-teal', 'بانتظار العميل'], adm: ['buildings', 'k-brown', 'إجراءات الإدارة'], late: ['alarm', 'k-red', 'مهام متأخرة'], done: ['check-circle', 'k-green', 'مكتملة'], dead: ['x-circle', 'k-grey', 'مغلقة / اعتذر'], all: ['stack', 'k-char', 'كل الطلبات'] }; /* v1271: لون وأيقونة بمعنى كل خانة — والتنبيه في البطاقة بلون خانته */
+const KS = EG10_KS || { recv: ['tray', 'k-yellow', 'بانتظار الاستلام'], dec: ['list-checks', 'k-orange', 'بانتظار قرارنا'], apr: ['seal-check', 'k-purple', 'بانتظار الاعتماد'], send: ['paper-plane-tilt', 'k-blue', 'جاهزة للإرسال'], cl: ['hourglass-medium', 'k-teal', 'بانتظار العميل'], adm: ['buildings', 'k-brown', 'إجراءات الإدارة'], late: ['alarm', 'k-red', 'مهام متأخرة'], done: ['check-circle', 'k-green', 'مكتملة'], dead: ['x-circle', 'k-grey', 'مغلقة / اعتذر'], all: ['stack', 'k-char', 'كل الطلبات'] }; /* v1271: لون وأيقونة بمعنى كل خانة — والتنبيه في البطاقة بلون خانته */
 const tile = function (g, c) { const h = typeof window.__tqTile === 'function' ? window.__tqTile(g, c) : ''; return h ? frag(h) : frag(ui(g, 22)); };
 const kpis = e('div', { class: 'egl-kpis', role: 'group', 'aria-label': 'تصفية حسب الحالة' }, EG10_F.map(function (f) {
 const n = W.filter(function (x) { return f[2](x, BD[x.id]); }).length, on = f[0] === F[0], K = KS[f[0]] || ['stack', 'slate', f[1]];
@@ -29669,8 +29675,8 @@ const who = e('div', { class: 'egl-seg', role: 'group', 'aria-label': 'المس�
 return e('button', { type: 'button', class: w[0] === EG9.who ? 'is-on' : '', 'aria-pressed': w[0] === EG9.who ? 'true' : 'false', 'data-live-ok': '', onClick: function () { EG9.who = w[0]; EG9.pg = 0; eg9SS('who', w[0]); paint(); } }, w[1]); }));
 const tck = e('input', { type: 'checkbox', onChange: function (ev) { ADM.tqnTest = !!ev.target.checked; eg9SS('test', ADM.tqnTest ? '1' : ''); paint(); } }); tck.checked = !!ADM.tqnTest;
 const q = e('input', { class: 'egl-q-in', type: 'search', placeholder: 'ابحث بالاسم أو رقم الطلب', 'aria-label': 'بحث في طلبات الأهلية', value: EG9.q || '', onInput: function (ev) { EG9.q = ev.target.value; EG9.pg = 0; clearTimeout(EG9.qt); EG9.qt = setTimeout(function () { paint(); const i = document.querySelector('.egl-q-in'); if (i) { i.focus(); try { const L = i.value.length; i.setSelectionRange(L, L); } catch (err) { void err; } } }, 280); } });
-const sortSeg = e('div', { class: 'egl-seg', role: 'group', 'aria-label': 'الترتيب' }, [['upd', 'آخر تحديث'], ['new', 'الأحدث'], ['old', 'الأقدم']].map(function (w) {
-return e('button', { type: 'button', class: w[0] === SRT ? 'is-on' : '', 'aria-pressed': w[0] === SRT ? 'true' : 'false', 'data-live-ok': '', onClick: function () { EG9.sort = w[0]; EG9.pg = 0; eg9SS('sort', w[0]); paint(); } }, w[1]); }));
+const sortSeg = e('div', { class: 'egl-seg', role: 'group', 'aria-label': 'الترتيب' }, [['new', 'الأحدث'], ['upd', 'آخر تحديث'], ['old', 'الأقدم']].map(function (w) {
+return e('button', { type: 'button', class: w[0] === SRT ? 'is-on' : '', 'aria-pressed': w[0] === SRT ? 'true' : 'false', 'data-live-ok': '', onClick: function () { EG9.sort = w[0]; EG9.pg = 0; eg9SS('sort2', w[0]); paint(); } }, w[1]); }));
 const perSel = e('select', { class: 'egl-per', 'aria-label': 'عدد الطلبات في الصفحة', onChange: function (ev) { EG9.per = ev.target.value; EG9.pg = 0; eg9SS('per', ev.target.value); paint(); } }, [['2', 'عرض 2'], ['5', 'عرض 5'], ['10', 'عرض 10'], ['20', 'عرض 20'], ['all', 'عرض الكل']].map(function (o) { const op = e('option', { value: o[0] }, o[1]); if (String(EG9.per || '2') === o[0]) op.selected = true; return op; }));
 const goPg = function (n) { EG9.pg = n; paint(); try { const L = document.querySelector('.egl-card'); if (L) L.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) { void err; } };
 const pager = NPG > 1 || (PER && RQ.length > PER) ? e('nav', { class: 'egl-pager', 'aria-label': 'صفحات الطلبات' }, [
@@ -33684,7 +33690,7 @@ function eg9CrumbHook(paint) {
 /* ── الصفحة ── */
 function lvEligPage() {
 if (ADM.egOpen === undefined) ADM.egOpen = eg9SS('open');
-if (!EG9.init) { EG9.init = true; EG9.f = eg9SS('f') || 'all'; EG9.who = eg9SS('who') || 'all'; EG9.set = eg9SS('set') === '1'; EG9.sort = eg9SS('sort') || 'upd'; EG9.per = eg9SS('per') || '2'; EG9.src = eg9SS('src') || 'all'; EG9.pg = 0; }
+if (!EG9.init) { EG9.init = true; EG9.f = eg9SS('f') || 'all'; EG9.who = eg9SS('who') || 'all'; EG9.set = eg9SS('set') === '1'; EG9.sort = eg9SS('sort2') || 'new'; /* الجديد أولًا افتراضيًا (مفتاح جديد يُسقط الاختيار القديم «آخر تحديث») */ EG9.per = eg9SS('per') || '2'; EG9.src = eg9SS('src') || 'all'; EG9.pg = 0; }
 return admMount('elig9', 'طلبات التحقق من الأهلية', async function () { if (!LIVE_ADM.at) await liveAdmLoad(); else await lvSrLoad(); return { at: Date.now() }; }, function (D, st, paint) {
 try {
 eg9CrumbHook(paint); EG9.keep = false;
@@ -37406,12 +37412,53 @@ function pxfImport(paint, RF) {
   }
   return e('section', { class: 'pxf-imp' }, kids);
 }
+/* v1594: رسوم Paymob لكل عملية مقابل الاتفاق (ملحق رقم 1 — رسوم وعمولات الخدمة والتسوية):
+   مدى 1% + 1 ريال · فيزا/ماستركارد 2.7% + 1 (محلية) و3.7% + 1 (دولية) · STC Pay 1% + 1 · Apple Pay حسب نوع البطاقة — وضريبة القيمة المضافة 15% على الرسوم */
+const PXF_RATE = { mada: [1, 1, 'مدى 1% + 1 ريال'], local: [2.7, 1, 'فيزا/ماستركارد محلية 2.7% + 1 ريال'], intl: [3.7, 1, 'فيزا/ماستركارد دولية 3.7% + 1 ريال'], stc: [1, 1, 'STC Pay 1% + 1 ريال'] };
+const PXF_VAT = 0.15;
+const pxfR2 = function (n) { return Math.round(n * 100) / 100; };
+const pxfPct = function (a, b) { return b ? (Math.round(a / b * 10000) / 100).toFixed(2) + '%' : '—'; };
+function pxfExp(k, amt) { const r = PXF_RATE[k]; const f = pxfR2(amt * r[0] / 100 + r[1]); return { k: k, fee: f, vat: pxfR2(f * PXF_VAT), tot: pxfR2(f + pxfR2(f * PXF_VAT)), lbl: r[2] }; }
+function pxfCalc(t) {
+  const fee = t.fee != null ? pxfR2(t.fee) : null, vat = t.vat != null ? pxfR2(t.vat) : (fee != null ? pxfR2(fee * PXF_VAT) : null), tot = fee != null ? pxfR2(fee + vat) : null;
+  const near = function (x) { return fee != null && Math.abs(x.fee - fee) <= 0.02; };
+  let ex = null, note = '';
+  if (t.net === 'mada') ex = pxfExp('mada', t.amt);
+  else if (t.net === 'visa' || t.net === 'mastercard') { const L = pxfExp('local', t.amt), I = pxfExp('intl', t.amt); ex = near(I) && !near(L) ? I : L; }
+  else if (t.net === 'stcpay') ex = pxfExp('stc', t.amt);
+  else if (t.apple || t.net === 'applepay') { const c = ['mada', 'local', 'intl'].map(function (k) { return pxfExp(k, t.amt); }).filter(near)[0]; ex = c || null; note = c ? 'Apple Pay — رسومه بسعر ' + (c.k === 'mada' ? 'مدى' : c.k === 'local' ? 'فيزا/ماستركارد محلية' : 'فيزا/ماستركارد دولية') : 'Apple Pay — الاتفاق حسب نوع البطاقة، ولا تطابق رسومه سعرًا في الاتفاق'; }
+  const diff = ex && tot != null ? pxfR2(tot - ex.tot) : null;
+  /* بطاقة خصم (Debit) مُرّرت شبكة عالمية — لو مُرّرت مدى لكانت رسومها أقل */
+  const route = (t.net === 'visa' || t.net === 'mastercard') && /^(DEBIT|PREPAID)$/.test(String(t.fund || '')) ? pxfExp('mada', t.amt) : null;
+  return { fee: fee, vat: vat, tot: tot, pct: tot != null ? pxfPct(tot, t.amt) : '—', net: tot != null ? pxfR2(t.amt - tot) : null, ex: ex, diff: diff, note: note, route: route, loss: route && tot != null ? pxfR2(tot - route.tot) : null };
+}
+const PXF_TYPE = { mada: ['مدى', 'mada'], visa: ['Visa', 'visa'], mastercard: ['Mastercard', 'mastercard'], applepay: ['Apple Pay', 'applepay'], stcpay: ['STC Pay', 'stc'], amex: ['Amex', 'visa'], unk: ['النوع غير مؤكد', 'unk'] };
 function pxfTx(t) {
-  const fee = t.fee != null ? Math.round(((t.fee || 0) + (t.vat || 0)) * 100) / 100 : null;
-  const who = e('div', { class: 'pxf-tx-w' }, [e('b', {}, t.name || 'بلا عميل مرتبط'), e('small', {}, [t.contract ? ltr(t.contract) : 'بلا عقد', t.seq ? ' · الدفعة ' + t.seq + (t.of ? ' من ' + t.of : '') : '', ' · ', pxfNetL(t), t.last4 ? ' ' + '•••• ' + t.last4 : '', ' · ', pxfDay(t.at)])]);
-  const amt = e('div', { class: 'pxf-tx-a' }, [e('b', {}, pxfSar(t.amt)), e('small', {}, fee != null ? 'رسوم ' + pxfSar(fee) + ' · صافي ' + pxfSar(t.amt - fee) : 'الرسوم بعد رفع التقرير')]);
-  const kids = [e('span', { class: 'pxf-tx-ic is-' + (t.net || 'unk') }, frag(ui(t.apple ? 'device-mobile' : 'credit-card', 16))), who, amt];
-  return t.uid ? e('button', { type: 'button', class: 'pxf-tx', title: 'ملف العميل', onClick: function () { FX.pfc = t.uid; ADM.pfc = t.uid; go('other', 'cu-file'); } }, kids) : e('div', { class: 'pxf-tx' }, kids);
+  const C = pxfCalc(t), ty = t.apple && t.net !== 'applepay' ? ['Apple Pay · ' + (PXF_TYPE[t.net] || PXF_TYPE.unk)[0], 'applepay'] : (PXF_TYPE[t.net] || PXF_TYPE.unk);
+  const head = e('div', { class: 'pxf-tx-hd' }, [
+    e('div', { class: 'pxf-tx-w' }, [e('b', {}, t.name || 'بلا عميل مرتبط'), e('small', {}, [t.contract ? ltr(t.contract) : 'بلا عقد', t.seq ? ' · الدفعة ' + t.seq + (t.of ? ' من ' + t.of : '') : '', ' · ', pxfDay(t.at), ' · عملية ', ltr(t.trx)])]),
+    e('span', { class: 'pxf-type is-' + ty[1] }, [ty[0], t.last4 ? e('bdi', { dir: 'ltr' }, ' •••• ' + t.last4) : null]),
+    e('b', { class: 'pxf-tx-amt' }, pxfSar(t.amt))]);
+  const r = function (l, v, cls) { return e('div', { class: 'pxf-fr' + (cls ? ' ' + cls : '') }, [e('span', {}, l), e('b', {}, v)]); };
+  const rows = C.tot == null ? [e('p', { class: 'pxf-muted' }, 'رسوم هذه العملية تظهر بعد رفع تقرير العمليات من Paymob.')] : [
+    r('أخذ Paymob', [pxfSar(C.fee), ' + ضريبة ', pxfSar(C.vat), ' = ', e('strong', {}, pxfSar(C.tot)), ' · ', e('em', {}, C.pct)]),
+    C.ex ? r('حسب الاتفاق (' + C.ex.lbl + ')', [pxfSar(C.ex.fee), ' + ضريبة ', pxfSar(C.ex.vat), ' = ', e('strong', {}, pxfSar(C.ex.tot)), ' · ', e('em', {}, pxfPct(C.ex.tot, t.amt))]) : r('حسب الاتفاق', C.note || 'لا يمكن تحديده'),
+    C.diff != null ? r('الفرق', Math.abs(C.diff) <= 0.02 ? 'مطابق للاتفاق' : (C.diff > 0 ? 'زيادة ' : 'أقل بـ ') + pxfSar(Math.abs(C.diff)), Math.abs(C.diff) <= 0.02 ? 'is-ok' : 'is-bad') : null,
+    C.route && C.loss > 0.02 ? r('ملاحظة', ['بطاقة خصم مُرّرت ', (PXF_TYPE[t.net] || PXF_TYPE.unk)[0], ' — لو مُرّرت مدى لكانت رسومها ', pxfSar(C.route.tot), '، الفرق ', e('strong', {}, pxfSar(C.loss))], 'is-bad') : null,
+    C.note && C.ex ? r('ملاحظة', C.note) : null,
+    r('الصافي لك', pxfSar(C.net), 'is-net'),
+    t.refund ? r('الاسترداد', t.refund === 'void' ? 'أُلغيت العملية' : 'مستردة', 'is-bad') : null].filter(Boolean);
+  const box = e('div', { class: 'pxf-tx' }, [head, e('div', { class: 'pxf-fees' }, rows)]);
+  if (t.uid) { box.classList.add('is-link'); head.setAttribute('role', 'button'); head.tabIndex = 0; head.title = 'ملف العميل'; head.addEventListener('click', function () { FX.pfc = t.uid; ADM.pfc = t.uid; go('other', 'cu-file'); }); }
+  return box;
+}
+/* ملخص التحويل من عملياته — ما أخذه Paymob وما يقتضيه الاتفاق والفرق والصافي */
+function pxfSum(X, L) {
+  const C = L.map(pxfCalc), has = C.filter(function (c) { return c.tot != null; }), sum = L.reduce(function (s, t) { return s + t.amt; }, 0);
+  const tot = pxfR2(has.reduce(function (s, c) { return s + c.tot; }, 0)), ex = C.filter(function (c) { return c.ex && c.tot != null; }), exT = pxfR2(ex.reduce(function (s, c) { return s + c.ex.tot; }, 0));
+  const diff = pxfR2(ex.reduce(function (s, c) { return s + c.diff; }, 0)), loss = pxfR2(C.reduce(function (s, c) { return s + (c.loss > 0.02 ? c.loss : 0); }, 0));
+  const xfee = X.net != null && has.length === L.length && L.length ? pxfR2(sum - tot - X.net) : null;
+  return { n: L.length, sum: pxfR2(sum), tot: tot, all: has.length === L.length, pct: pxfPct(tot, sum), exT: exT, exN: ex.length, diff: diff, loss: loss, xfee: xfee };
 }
 function pxfCard(X, L, can, RF) {
   const k = String(X.id), open = !!PXF.open[k], sum = L.reduce(function (s, t) { return s + t.amt; }, 0);
@@ -37425,7 +37472,16 @@ function pxfCard(X, L, can, RF) {
   const body = [];
   if (open) {
     const row = function (l, v, cls) { return v == null ? null : e('div', { class: 'pxf-sum-r' + (cls ? ' ' + cls : '') }, [e('span', {}, l), e('b', {}, v)]); };
-    body.push(e('div', { class: 'pxf-sum' }, [
+    const S = pxfSum(X, L);
+    if (L.length) body.push(e('div', { class: 'pxf-sum pxf-sum-calc' }, [e('div', { class: 'pxf-sum-t' }, 'ملخص التحويل — حسابنا من عملياته'),
+      row('مجموع العمليات (' + fmtNum(S.n) + ')', pxfSar(S.sum)),
+      row('أخذ Paymob (رسوم + ضريبة)', S.all ? '− ' + pxfSar(S.tot) + ' · ' + S.pct : 'بعد رفع تقرير العمليات', 'is-neg'),
+      S.exN ? row('حسب الاتفاق', '− ' + pxfSar(S.exT) + (S.exN < S.n ? ' (لـ ' + fmtNum(S.exN) + ' من ' + fmtNum(S.n) + ')' : '')) : null,
+      S.exN ? row('الفرق عن الاتفاق', Math.abs(S.diff) <= 0.02 ? 'مطابق' : (S.diff > 0 ? 'زيادة ' : 'أقل بـ ') + pxfSar(Math.abs(S.diff)), Math.abs(S.diff) <= 0.02 ? 'is-ok' : 'is-bad') : null,
+      S.loss > 0.02 ? row('فرق تمرير بطاقات الخصم كـ Visa', pxfSar(S.loss), 'is-bad') : null,
+      S.xfee != null ? row('رسوم التحويل والتعديلات (محسوبة)', '− ' + pxfSar(S.xfee), 'is-neg') : null,
+      X.net != null ? row('الصافي إلى البنك (Paymob)', pxfSar(X.net), 'is-net') : null]));
+    body.push(e('div', { class: 'pxf-sum' }, [e('div', { class: 'pxf-sum-t' }, 'ملخص Paymob للتحويل'),
       row('الإجمالي', X.gross != null ? pxfSar(X.gross) : null), X.gross == null && L.length ? row('إجمالي العمليات المربوطة', pxfSar(sum)) : null, row('رسوم المعالجة', X.fees != null ? '− ' + pxfSar(X.fees) : null, 'is-neg'), row('ضريبة الرسوم', X.vat != null ? '− ' + pxfSar(X.vat) : null, 'is-neg'),
       row('رسوم التحويل', X.transfer_fee != null ? '− ' + pxfSar(X.transfer_fee) : null, 'is-neg'), row('تعديلات', X.adjustments != null ? '− ' + pxfSar(X.adjustments) : null, 'is-neg'),
       X.net != null ? row('الصافي إلى البنك', pxfSar(X.net), 'is-net') : null, X.gross == null && X.known !== false ? e('p', { class: 'pxf-muted' }, 'تفاصيل الرسوم تظهر بعد رفع تقرير التحويلات.') : null,
@@ -37456,7 +37512,10 @@ function lvFinXfer() {
     const kpis = rmxKpis([
       { t: 'التحويلات', n: X.filter(function (x) { return x.known !== false; }).length, s: 'من لوحة Paymob وتقاريره', ic: 'bank', c: 'saffron', on: PXF.f === 'all', go: pick('all') },
       { t: 'وصل البنك', n: pxfSar(okNet), s: 'صافي التحويلات المؤكد وصولها', ic: 'check-circle', c: 'green' },
-      { t: 'رسوم Paymob والضريبة', n: pxfSar(feeSum), s: feeX.length ? 'في ' + fmtNum(feeX.length) + ' ' + (feeX.length === 1 ? 'تحويل' : 'تحويلات') + ' معروف ملخصها' : 'تظهر بعد رفع تقرير التحويلات', ic: 'receipt', c: 'red' },
+      (function () { const H = T.filter(function (t) { return t.fee != null; }), C = H.map(pxfCalc), tot = pxfR2(C.reduce(function (s, c) { return s + c.tot; }, 0)), amt = H.reduce(function (s, t) { return s + t.amt; }, 0);
+        return { t: 'رسوم Paymob والضريبة', n: pxfSar(tot), s: H.length ? pxfPct(tot, amt) + ' من ' + pxfSar(amt) + ' في ' + fmtNum(H.length) + ' عملية' : 'تظهر بعد رفع تقرير العمليات', ic: 'receipt', c: 'red' }; })(),
+      (function () { const C = T.filter(function (t) { return t.fee != null; }).map(pxfCalc), d = pxfR2(C.reduce(function (s, c) { return s + (c.diff > 0.02 ? c.diff : 0); }, 0)), l = pxfR2(C.reduce(function (s, c) { return s + (c.loss > 0.02 ? c.loss : 0); }, 0));
+        return { t: 'فروقات على الاتفاق', n: pxfSar(pxfR2(d + l)), s: (d > 0.02 ? 'زيادة على الاتفاق ' + pxfSar(d) : 'الرسوم مطابقة للاتفاق') + (l > 0.02 ? ' · تمرير بطاقات خصم كـ Visa ' + pxfSar(l) : ''), ic: 'warning', c: 'red', tone: d + l > 0.02 ? 'danger' : '' }; })(),
       wait.length ? { t: 'بانتظار تأكيد البنك', n: wait.length, s: 'أكّد وصولها من كشف البنك', ic: 'hourglass-medium', c: 'blue', tone: 'warn', on: PXF.f === 'wait', go: pick('wait') } : null,
       { t: 'عمليات بلا تحويل', n: un.length, s: un.length ? pxfSar(un.reduce(function (s, t) { return s + t.amt; }, 0)) + ' ريال — تُربط برفع تقرير العمليات' : 'كل العمليات مربوطة', ic: 'link-simple', c: 'violet', tone: un.length ? 'warn' : '', on: PXF.f === 'un', go: pick('un') }]);
     if (!Object.keys(PXF.open).length && X[0]) PXF.open[String(X[0].id)] = true;

@@ -1732,15 +1732,16 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
 
   /* v851: مؤشر المراحل الست بالألوان (مكتملة · الآن · لم تبدأ) والإجراء التالي من مرحلة الطلب الفعلية */
   var RQSTK = { docs: 0, rep: 1, qt: 2, inv: 3, ct: 4, adm: 5, done: 6 };
-  var SRF = [['', 'الكل'], ['docs', 'بانتظار قرار', 'warn'], ['rep', 'القرار والنتيجة'], ['qt', 'عرض السعر'], ['inv', 'فاتورة المنتج'], ['ct', 'العقد'], ['adm', 'إجراءات الإدارة', 'info'], ['done', 'مكتملة', 'ok']];
+  var SRF = [['', 'الكل'], ['docs', 'بانتظار قرار', 'warn'], ['rep', 'القرار والنتيجة'], ['qt', 'عرض السعر'], ['inv', 'فاتورة المنتج'], ['ct', 'العقد'], ['adm', 'إجراءات الإدارة', 'info'], ['done', 'مكتملة', 'ok'], ['closed', 'مرفوضة أو ملغاة']];
   function rqDots(k) {
     var n = RQSTK[k], d = mk('div', 'tqn-dots'); d.setAttribute('title', 'المراحل الست'); if (n === undefined) return d;
     for (var j = 0; j < 6; j++) d.appendChild(mk('i', j < n ? 'is-ok' : j === n ? 'is-now' : ''));
     return d;
   }
-  function rqNext(k, t) {
+  function rqNext(k, t, kn) {
     if (k === 'done') return 'لا إجراء — مكتمل';
-    if (k === 'adm') return 'تفعيل السند وتسليم المنتج';
+    if (k === 'closed') return 'لا إجراء — مغلق';
+    if (k === 'adm') return kn && !/أهلية/.test(kn) ? 'تنفيذ الطلب' : 'تفعيل السند وتسليم المنتج';
     if (k === 'ct') return 'متابعة توقيع العميل للعقد';
     if (k === 'inv') return 'إصدار فاتورة المنتج ومتابعتها';
     if (k === 'qt') return /بانتظار الاعتماد/.test(t) ? 'اعتماد عرض السعر' : /معتمد/.test(t) ? 'إرسال العرض للعميل' : /أُرسل/.test(t) ? 'متابعة رد العميل' : /رفض|انتهت/.test(t) ? 'مراجعة العرض أو إغلاق الطلب' : 'إعداد عرض السعر';
@@ -1769,7 +1770,7 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
       var stc = mk('div', 'tqn-stc'); stc.appendChild(cSt(pill)); stc.appendChild(rqDots(k)); if (inf) stc.appendChild(mk('small', 'tqn-stc-i', inf));
       var asc = asT ? mk('span', 'tqn-chip ' + (/غير/.test(asT) ? 'is-warn' : 'is-brand'), asT.replace(/^مسنَد إلى:\s*/, '')) : mk('span', 'is-mut', '—');
       var b = c.querySelector('button');
-      return { s: txt(c), c: [cNo((t[1] || '').trim(), (t[0] || '').trim()), cWho((sm[0] || '').trim(), (sm[1] || '').trim()), stc, cTxt(rqNext(k, pt), 'tqn-nx'), asc], open: function () { if (b) b.click(); }, bt: 'فتح الطلب', k: k };
+      return { s: txt(c), c: [cNo((t[1] || '').trim(), (t[0] || '').trim()), cWho((sm[0] || '').trim(), (sm[1] || '').trim()), stc, cTxt(rqNext(k, pt, (t[0] || '').trim()), 'tqn-nx'), asc], open: function () { if (b) b.click(); }, bt: 'فتح الطلب', k: k };
     });
     /* v851: التصفية بالمرحلة الفعلية (لا تصنيف واحد) — الكل · بانتظار قرار · القرار · عرض السعر · فاتورة المنتج · العقد · إجراءات الإدارة · مكتملة، و«مسندة إليّ» من المنصة */
     var F0 = ST.srF || '', cnt = {}; C.items.forEach(function (x) { cnt[x.k] = (cnt[x.k] || 0) + 1; });
