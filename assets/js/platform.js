@@ -37506,6 +37506,7 @@ function pxfCalc(t) {
   else if (!as && fee != null) { k = t.net === 'mada' ? 'mada' : 'local'; iss = 'over'; }
   const ex = k ? pxfExp(k, t.amt) : null, diff = ex && tot != null ? pxfR2(tot - ex.tot) : null;
   if (iss && !(diff > 0.02)) iss = null;
+  if (!iss && diff > 0.02) iss = 'over';
   const mixed = !!(t.last4 && cd.mada > 0 && cd.intl > 0);
   const fix = fee != null && fee >= 1 ? 1 : 0, pp = fee != null ? pxfR2(fee - fix) : null;
   const st = tot == null ? 'wait' : diff > 0.02 ? 'bad' : mixed ? 'warn' : 'ok';
@@ -37523,7 +37524,8 @@ function pxfNote(t, C) {
   return null;
 }
 const pxfAv = function (n) { return e('span', { class: 'pxf-av', 'aria-hidden': 'true' }, String(n || '؟').trim().charAt(0) || '؟'); };
-const pxfDm = function (d) { if (!d) return '—'; const x = new Date(d); return isNaN(x) ? '—' : x.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'numeric', year: '2-digit', timeZone: 'Asia/Riyadh' }); };
+const pxfDm = function (d) { if (!d) return '—'; const x = new Date(new Date(d).getTime() + 3 * 3600e3); return isNaN(x) ? '—' : e('bdi', { dir: 'ltr' }, x.getUTCDate() + '/' + (x.getUTCMonth() + 1) + '/' + x.getUTCFullYear()); };
+const pxfN = function (n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? fmtNum(n) + ' ' + few : fmtNum(n) + ' ' + many; };
 function pxfDiffEl(C) { return C.diff == null ? e('span', { class: 'pxf-d is-wait' }, '—') : C.diff > 0.02 ? e('span', { class: 'pxf-d is-bad' }, '+' + pxfSar(C.diff)) : e('span', { class: 'pxf-d is-ok' }, [frag(ui('check-circle', 14)), ' 0.00']); }
 /* سطر عملية: التاريخ · العملية · البطاقة · المصدر · المبلغ · Paymob · المفروض · الفرق — ويفتح للتفصيل */
 function pxfRow(t, paint, withX) {
@@ -37547,7 +37549,7 @@ function pxfRow(t, paint, withX) {
     kids.push(e('div', { class: 'pxf-det' }, [
       e('div', { class: 'pxf-col' }, [e('div', { class: 'pxf-col-h' }, [rmx3d('receipt', 'red'), 'حسبة Paymob']), r('النسبة ' + pxfPct(C.pp, t.amt), pxfSar(C.pp)), r('رسم ثابت', pxfSar(C.fix)), r('ضريبة 15%', pxfSar(C.vat)), r('المخصوم', pxfSar(C.tot), 'is-t'), r('الصافي', pxfSar(C.net))]),
       C.ex ? e('div', { class: 'pxf-col is-us' }, [e('div', { class: 'pxf-col-h' }, [rmx3d('file-text', 'teal'), 'المفروض حسب الاتفاق']), r(PXF_RATE[C.k][2], ''), r('النسبة ' + PXF_RATE[C.k][0] + '%', pxfSar(pxfR2(C.ex.fee - PXF_RATE[C.k][1]))), r('رسم ثابت', pxfSar(PXF_RATE[C.k][1])), r('ضريبة 15%', pxfSar(C.ex.vat)), r('المخصوم', pxfSar(C.ex.tot), 'is-t'), r('الصافي', pxfSar(pxfR2(t.amt - C.ex.tot)))]) : null,
-      e('div', { class: 'pxf-col is-meta' }, [e('div', { class: 'pxf-col-h' }, [rmx3d('info', 'slate'), 'العملية']), r('العميل', t.name || '—'), r('المصدر', S[2]), r('التحويل', t.xfer ? ['#' + t.xfer, X ? ' · ' + pxfDay(X.settled_at) : ''] : 'بلا تحويل'), t.uid ? e('div', { class: 'pxf-col-a' }, [DS.button('ملف العميل', { size: 'sm', variant: 'ghost', ui: 'user', onClick: function () { FX.pfc = t.uid; ADM.pfc = t.uid; go('other', 'cu-file'); } })]) : null,
+      e('div', { class: 'pxf-col is-meta' }, [e('div', { class: 'pxf-col-h' }, [rmx3d('info', 'slate'), 'العملية']), r('العميل', t.name || '—'), r('المصدر', S[2]), r('التحويل', t.xfer ? ['#' + t.xfer, X ? ' · ' : '', X ? pxfDm(X.settled_at) : ''] : 'بلا تحويل'), t.uid ? e('div', { class: 'pxf-col-a' }, [DS.button('ملف العميل', { size: 'sm', variant: 'ghost', ui: 'user', onClick: function () { FX.pfc = t.uid; ADM.pfc = t.uid; go('other', 'cu-file'); } })]) : null,
         e('small', { class: 'pxf-fn' }, 'Paymob يرسل الرسوم مبلغًا واحدًا — فصل الريال الثابت من حسابنا.')])].filter(Boolean)));
   }
   return e('div', { class: 'pxf-ri' + (open ? ' is-open' : '') }, kids);
@@ -37560,7 +37562,7 @@ function pxfGroups(L, paint, withX) {
   return e('div', { class: 'pxf-gs' }, O.map(function (k) {
     const g = G[k], sum = g.L.reduce(function (s, t) { return s + t.amt; }, 0), d = pxfR2(g.L.reduce(function (s, t) { const c = pxfCalc(t); return s + (c.diff > 0.02 ? c.diff : 0); }, 0));
     return e('section', { class: 'pxf-g' + (d > 0.02 ? ' is-bad' : '') }, [
-      e('div', { class: 'pxf-g-h' }, [pxfAv(g.name), e('div', { class: 'pxf-g-t' }, [e('b', {}, g.name), e('small', {}, fmtNum(g.L.length) + (g.L.length === 1 ? ' عملية' : g.L.length === 2 ? ' عمليتان' : ' عمليات') + ' · ' + pxfSar(sum) + ' ريال')]),
+      e('div', { class: 'pxf-g-h' }, [pxfAv(g.name), e('div', { class: 'pxf-g-t' }, [e('b', {}, g.name), e('small', {}, pxfN(g.L.length, 'عملية واحدة', 'عمليتان', 'عمليات', 'عملية') + ' · ' + pxfSar(sum) + ' ريال')]),
         d > 0.02 ? e('span', { class: 'pxf-pill is-bad' }, [frag(ui('warning', 14)), 'زيادة ' + pxfSar(d)]) : e('span', { class: 'pxf-pill is-ok' }, [frag(ui('check-circle', 14)), 'مطابق'])]),
       e('div', { class: 'pxf-rows' }, [pxfHead(withX)].concat(g.L.map(function (t) { return pxfRow(t, paint, withX); })))]);
   }));
@@ -37589,7 +37591,7 @@ function pxfCard(X, L, can, RF, paint) {
   const badge = X.known === false ? DS.badge('من تقرير قديم', 'mute') : X.bank_ok ? e('span', { class: 'pxf-pill is-ok' }, [frag(ui('check-circle', 14)), 'وصل البنك']) : can.edit ? DS.button('تأكيد الوصول', { size: 'sm', ui: 'check', onClick: async function (ev) { ev.stopPropagation(); const j = await clPost('/admin/api/pay/xfers/' + X.id + '/bank', { ok: true }); if (j && j.ok) { snack('حُفظ: وصل البنك.'); RF(); } else snack((j && j.message) || 'تعذّر الحفظ.'); } }) : DS.badge('بانتظار تأكيد البنك', 'warn');
   const head = e('button', { type: 'button', class: 'pxf-x-h', 'aria-expanded': open ? 'true' : 'false', onClick: function () { PXF.open[k] = !open; paint(); } }, [
     rmx3d('bank', S.over > 0.02 ? 'red' : 'green'),
-    e('div', { class: 'pxf-x-t' }, [e('b', {}, ['تحويل ', ltr('#' + X.id)]), e('small', {}, [pxfDay(X.settled_at), ' · ', fmtNum(S.n), S.n === 1 ? ' عملية' : ' عمليات', S.nc ? ' · ' + fmtNum(S.nc) + (S.nc === 1 ? ' عميل' : ' عملاء') : ''])]),
+    e('div', { class: 'pxf-x-t' }, [e('b', {}, ['تحويل ', ltr('#' + X.id)]), e('small', {}, [pxfDm(X.settled_at), ' · ', pxfN(S.n, 'عملية واحدة', 'عمليتان', 'عمليات', 'عملية'), S.nc ? ' · ' + pxfN(S.nc, 'عميل واحد', 'عميلان', 'عملاء', 'عميلًا') : ''])]),
     S.over > 0.02 ? e('span', { class: 'pxf-pill is-bad' }, [frag(ui('warning', 14)), 'زيادة ' + pxfSar(S.over)]) : S.all ? e('span', { class: 'pxf-pill is-ok' }, [frag(ui('check-circle', 14)), 'مطابق']) : e('span', { class: 'pxf-pill' }, 'بانتظار الرسوم'),
     e('div', { class: 'pxf-x-n' }, [e('small', {}, X.net != null ? 'المودَع' : 'الإجمالي'), e('b', {}, pxfSar(X.net != null ? X.net : S.sum))]),
     frag(ui(open ? 'caret-up' : 'caret-down', 18))]);
@@ -37607,16 +37609,23 @@ function pxfIssues(T, paint, goX) {
   const sumD = function (L) { return pxfR2(L.reduce(function (s, t) { const c = pxfCalc(t); return s + (c.diff > 0.02 ? c.diff : 0); }, 0)); };
   const all = B.route.concat(B.apple, B.over), tot = sumD(all), cl = {}; all.forEach(function (t) { cl[t.uid || t.name] = 1; });
   const top = e('div', { class: 'pxf-is-top' }, [rmx3d('warning', 'red'), e('div', {}, [e('small', {}, 'مجموع ما أُخذ عليك زيادة على الاتفاق'), e('b', {}, pxfSar(tot) + ' ريال')]),
-    e('span', { class: 'pxf-pill is-bad' }, fmtNum(all.length) + ' عملية'), e('span', { class: 'pxf-pill' }, fmtNum(Object.keys(cl).length) + ' عميل')]);
+    e('span', { class: 'pxf-pill is-bad' }, pxfN(all.length, 'عملية واحدة', 'عمليتان', 'عمليات', 'عملية')), e('span', { class: 'pxf-pill' }, pxfN(Object.keys(cl).length, 'عميل واحد', 'عميلان', 'عملاء', 'عميلًا'))]);
+  /* نفس البطاقة: جدول بالبطاقات لا بالعمليات */
+  const MX = {}; T.forEach(function (t) { const C = pxfCalc(t); if (!C.mixed) return; const m = MX[t.last4] || (MX[t.last4] = { l4: t.last4, names: {}, mada: 0, intl: 0, last: '' }); m.names[t.name || '—'] = 1; if (C.as === 'mada') m.mada++; else if (C.as === 'local' || C.as === 'intl') { m.intl++; if (String(t.at) > m.last) m.last = String(t.at); } });
+  const mixCard = Object.keys(MX).length ? e('section', { class: 'pxf-is is-mixed' }, [
+    e('div', { class: 'pxf-is-h' }, [rmx3d(PXF_ISS.mixed[2], PXF_ISS.mixed[3]), e('div', { class: 'pxf-is-t' }, [e('b', {}, PXF_ISS.mixed[0]), e('small', {}, PXF_ISS.mixed[1])]), e('div', { class: 'pxf-is-n' }, [e('span', { class: 'pxf-pill' }, pxfN(Object.keys(MX).length, 'بطاقة واحدة', 'بطاقتان', 'بطاقات', 'بطاقة'))])]),
+    e('div', { class: 'pxf-mx' }, Object.keys(MX).map(function (l) { const m = MX[l]; return e('div', { class: 'pxf-mx-r' }, [e('span', { class: 'pxf-mx-c' }, [frag(ui('credit-card', 16)), e('bdi', { dir: 'ltr' }, '•••• ' + l)]), e('b', {}, Object.keys(m.names).join('، ')),
+      e('span', { class: 'pxf-pill is-ok' }, 'مدى ' + fmtNum(m.mada)), e('span', { class: 'pxf-pill is-bad' }, 'Visa/Mastercard ' + fmtNum(m.intl)), e('small', {}, ['آخر Visa ', pxfDm(m.last)])]); }))]) : null;
+  delete B.mixed;
   const cards = Object.keys(B).filter(function (k) { return B[k].length; }).map(function (k) {
     const I = PXF_ISS[k], L = B[k].slice().sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }), d = sumD(L), more = !(PXF.im || {})[k] && L.length > 6;
     return e('section', { class: 'pxf-is is-' + k }, [
       e('div', { class: 'pxf-is-h' }, [rmx3d(I[2], I[3]), e('div', { class: 'pxf-is-t' }, [e('b', {}, I[0]), e('small', {}, I[1])]),
-        e('div', { class: 'pxf-is-n' }, [e('span', { class: 'pxf-pill' }, fmtNum(L.length) + ' عملية'), k !== 'mixed' ? e('b', {}, '+' + pxfSar(d)) : null])]),
+        e('div', { class: 'pxf-is-n' }, [e('span', { class: 'pxf-pill' }, pxfN(L.length, 'عملية واحدة', 'عمليتان', 'عمليات', 'عملية')), e('b', {}, '+' + pxfSar(d))])]),
       e('div', { class: 'pxf-rows' }, [pxfHead(true)].concat((more ? L.slice(0, 6) : L).map(function (t) { return pxfRow(t, paint, true); }))),
       more ? e('div', { class: 'pxf-is-m' }, DS.button('إظهار كل العمليات (' + fmtNum(L.length) + ')', { size: 'sm', variant: 'ghost', onClick: function () { PXF.im = PXF.im || {}; PXF.im[k] = 1; paint(); } })) : null]);
   });
-  return e('div', { class: 'pxf-iss' }, cards.length ? [top].concat(cards) : [DS.note('ok', 'لا ملاحظات', 'كل العمليات مطابقة للاتفاق.')]);
+  return e('div', { class: 'pxf-iss' }, cards.length || mixCard ? [top].concat(cards, mixCard ? [mixCard] : []) : [DS.note('ok', 'لا ملاحظات', 'كل العمليات مطابقة للاتفاق.')]);
 }
 function pxfPager(P, tot, paint) {
   const n = P.n === 'all' ? tot || 1 : P.n, pages = Math.max(1, Math.ceil(tot / n)); if (P.p >= pages) P.p = pages - 1; if (P.p < 0) P.p = 0;
@@ -37655,7 +37664,7 @@ function lvFinXfer() {
     const feeS = pxfR2(HC.reduce(function (s, c) { return s + c.fee; }, 0)), vatS = pxfR2(HC.reduce(function (s, c) { return s + c.vat; }, 0)), amtS = pxfR2(T.reduce(function (s, t) { return s + t.amt; }, 0));
     const overS = pxfR2(HC.reduce(function (s, c) { return s + (c.diff > 0.02 ? c.diff : 0); }, 0)), bad = T.filter(function (t) { return CC[t.trx].st === 'bad'; }).length;
     const kpis = e('div', { class: 'pxf-k' }, [
-      e('div', { class: 'pxf-k-i is-dep' }, [rmx3d('bank', 'green'), e('div', {}, [e('small', {}, 'المودَع في حسابك'), e('b', {}, pxfSar(dep)), e('span', {}, fmtNum(X.filter(function (x) { return x.bank_ok && x.net != null; }).length) + ' تحويلًا إلى RJHI ****0088')])]),
+      e('div', { class: 'pxf-k-i is-dep' }, [rmx3d('bank', 'green'), e('div', {}, [e('small', {}, 'المودَع في حسابك'), e('b', {}, pxfSar(dep)), e('span', {}, [pxfN(X.filter(function (x) { return x.bank_ok && x.net != null; }).length, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا'), ' إلى ', ltr('RJHI ****0088')])])]),
       e('div', { class: 'pxf-k-i' }, [rmx3d('coins', 'blue'), e('div', {}, [e('small', {}, 'إجمالي المدفوعات'), e('b', {}, pxfSar(amtS)), e('span', {}, fmtNum(T.length) + ' عملية')])]),
       e('div', { class: 'pxf-k-i' }, [rmx3d('receipt', 'orange'), e('div', {}, [e('small', {}, 'رسوم Paymob والضريبة'), e('b', {}, pxfSar(pxfR2(feeS + vatS))), e('span', {}, 'رسوم ' + pxfSar(feeS) + ' · ضريبة ' + pxfSar(vatS))])]),
       e('button', { type: 'button', class: 'pxf-k-i is-btn' + (F.v === 'x' ? ' is-on' : ''), onClick: tab('x') }, [rmx3d('arrows-down-up', 'violet'), e('div', {}, [e('small', {}, 'التحويلات'), e('b', {}, fmtNum(X.filter(function (x) { return x.known !== false; }).length)), e('span', {}, wait.length ? fmtNum(wait.length) + ' بانتظار تأكيد البنك' : 'كلها وصلت البنك')])]),
