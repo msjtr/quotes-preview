@@ -31517,7 +31517,7 @@ const run = async function () {
     const S = (j.staff && j.staff.items) || [];
     D.lines.forEach(function (l) { if (!m2[l.id]) return; const y = S.filter(function (z) { return z.id === l.id; })[0]; l.amt = y && Number(y.amt) > 0 ? String(y.amt) : ''; l.man = true; });
     let L2 = null; try { L2 = eqLocal(D); } catch (err) { L2 = null; }
-    Z.res = 'وُزّع على ' + fmtNum(Object.keys(m2).length) + (Object.keys(m2).length > 2 ? ' بنود' : Object.keys(m2).length === 2 ? ' بندين' : ' بند') + (L2 ? ' — قبل الضريبة ' + eg10N(qr2(L2.value + L2.fees), 2) + ' · الإجمالي شامل الضريبة ' + eg10N(L2.total, 2) + ' ر.س' : '');
+    Z.res = 'وُزّع على ' + (function (n) { return n === 1 ? 'بند واحد' : n === 2 ? 'بندين' : fmtNum(n) + (n <= 10 ? ' بنود' : ' بندًا'); })(Object.keys(m2).length) + (L2 ? ' — قبل الضريبة ' + eg10N(qr2(L2.value + L2.fees), 2) + ' · الإجمالي شامل الضريبة ' + eg10N(L2.total, 2) + ' ر.س' : '');
   } catch (err) { Z.err = (err && err.message) || 'تعذّر التوزيع.'; }
   Z.busy = false; paint();
 };
@@ -31530,7 +31530,7 @@ return e('div', { class: 'eg13-ds is-on' }, [head,
   e('div', { class: 'eg12-g2' }, [
     eg11Fld('قيمة المنتج', eg11Seg(Z.prod, [['inc', 'المبلغ يشملها'], ['exc', 'خارج المبلغ']], function (v) { Z.prod = v; Z.res = ''; paint(); })),
     eg11Fld('الضريبة', eg11Seg(Z.vat, [['inc', 'شامل الضريبة'], ['exc', 'قبل الضريبة']], function (v) { Z.vat = v; Z.res = ''; paint(); }))]),
-  e('small', { class: 'eg9-hint' }, what + ' يُوزَّع على البنود المختارة في «البنود» (' + fmtNum(tgt.length) + ').'),
+  e('small', { class: 'eg9-hint' }, what + ' يُوزَّع على البنود المختارة في «البنود»: ' + (tgt.length === 1 ? 'بند واحد' : tgt.length === 2 ? 'بندان' : fmtNum(tgt.length) + (tgt.length <= 10 ? ' بنود' : ' بندًا')) + '.'),
   eg11Err(Z.err), Z.res ? e('div', { class: 'eg13-ds-ok' }, [frag(ui('check-circle', 16)), Z.res]) : null,
   eg11Acts([eg11Main(Z.busy ? 'جارٍ التوزيع…' : 'توزيع المبلغ', { ic: 'sliders-horizontal', disabled: !!Z.busy, on: run })])]);
 }
