@@ -1791,16 +1791,19 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
     cls(chw, 'tqn-hide', true); [].forEach.call(page.querySelectorAll(':scope > .cu-kpis'), function (x) { cls(x, 'tqn-hide', true); });
     if (gl) cls(gl, 'tqn-hide', true);
     var rows = gl ? [].slice.call(gl.querySelectorAll(':scope > article.nr')) : [];
-    var late = rows.filter(function (r) { return /متأخر/.test(txt(r.querySelector('.t2-pill'))); }).length;
-    var q = rows.filter(function (r) { return /عرض السعر/.test(txt(r.querySelector('.cu-ir-a'))); }).length;
-    C.stats = [{ t: 'تنتظر إجراء', n: String(rows.length) }, { t: 'متأخرة', n: String(late), tone: late ? 'bad' : '' }, { t: 'عرض سعر', n: String(q) }, { t: 'تأكيد طلب', n: String(rows.length - q) }];
+    /* v1598: الأحدث أولًا (رقم الطلب يحمل تاريخه)، وكل خانة في الملخص تصفّي ما تعدّه */
+    var isLate = function (r) { return /متأخر/.test(txt(r.querySelector('.t2-pill'))); }, isQ = function (r) { return /عرض السعر/.test(txt(r.querySelector('.cu-ir-a'))); };
+    rows.sort(function (a, b) { return txt(b.querySelector('.cu-ir-no')).localeCompare(txt(a.querySelector('.cu-ir-no'))); });
+    var late = rows.filter(isLate).length, q = rows.filter(isQ).length, F0 = ST.stF || '';
+    var FL = { '': function () { return true; }, late: isLate, q: isQ, c: function (r) { return !isQ(r); } };
+    C.stats = [['', 'تنتظر إجراء', rows.length], ['late', 'متأخرة', late, late ? 'bad' : ''], ['q', 'عرض سعر', q], ['c', 'تأكيد طلب', rows.length - q]].map(function (f) { return { t: f[1], n: String(f[2]), tone: f[3] || '', on: F0 === f[0], fn: function () { ST.stF = f[0]; apply(); } }; });
     C.cols = ['الطلب', 'العميل', 'الإجراء المطلوب', 'الحالة'];
-    C.items = rows.map(function (r) {
+    C.items = rows.filter(FL[F0] || FL['']).map(function (r) {
       var go = r.querySelector('.nr-main') || r, cu = txt(r.querySelector('.cu-ir-c'));
       return { s: txt(r), c: [cNo(txt(r.querySelector('.cu-ir-no'))), cWho(cu && cu !== 'العميل' ? cu : '—'), cTxt(txt(r.querySelector('.cu-ir-a')), 'is-b'), cSt(r.querySelector('.t2-pill'))], open: function () { go.click(); } };
     });
-    C.sig = C.items.map(function (x) { return x.s; }).join('|');
-    C.empty = 'لا طلبات متجر تنتظر إجراءً الآن.';
+    C.sig = C.items.map(function (x) { return x.s; }).join('|') + '|F' + F0;
+    C.empty = F0 ? 'لا طلبات بهذه الحالة.' : 'لا طلبات متجر تنتظر إجراءً الآن.';
     rqShell(page, gl, C);
   }
   /* العروض: صف لكل عرض — الرقم ورقم الطلب · العميل وطريقة التسليم · الإجمالي وصلاحيته · الحالة */

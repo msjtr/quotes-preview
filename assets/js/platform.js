@@ -37447,7 +37447,7 @@ function pxfTx(t) {
     C.route && C.loss > 0.02 ? r('ملاحظة', ['بطاقة خصم مُرّرت ', (PXF_TYPE[t.net] || PXF_TYPE.unk)[0], ' — لو مُرّرت مدى لكانت رسومها ', pxfSar(C.route.tot), '، الفرق ', e('strong', {}, pxfSar(C.loss))], 'is-bad') : null,
     C.note && C.ex ? r('ملاحظة', C.note) : null,
     r('الصافي لك', pxfSar(C.net), 'is-net'),
-    t.refund ? r('الاسترداد', t.refund === 'void' ? 'أُلغيت العملية' : 'مستردة', 'is-bad') : null].filter(Boolean);
+    /^(full|partial|void)$/.test(String(t.refund || '')) ? r('الاسترداد', t.refund === 'void' ? 'أُلغيت العملية' : t.refund === 'partial' ? 'مستردة جزئيًا' : 'مستردة', 'is-bad') : null].filter(Boolean);
   const box = e('div', { class: 'pxf-tx' }, [head, e('div', { class: 'pxf-fees' }, rows)]);
   if (t.uid) { box.classList.add('is-link'); head.setAttribute('role', 'button'); head.tabIndex = 0; head.title = 'ملف العميل'; head.addEventListener('click', function () { FX.pfc = t.uid; ADM.pfc = t.uid; go('other', 'cu-file'); }); }
   return box;
