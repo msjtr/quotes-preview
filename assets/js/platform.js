@@ -37351,7 +37351,8 @@ function pxfCsv(txt) {
 const pxfKey = function (h) { return String(h || '').toLowerCase().replace(/[\s_\-\.\/\(\)\[\]#:]+/g, '').replace(/[ً-ْ]/g, ''); };
 const PXF_COLS = {
   txns: { trx: ['transactionid', 'trnxid', 'trxid', 'txnid', 'رقمالمعاملة', 'معرفالمعاملة', 'رقمالعملية', 'id'], scheme: ['cardscheme', 'scheme', 'مخططالبطاقة', 'cardbrand'],
-    fee: ['fees', 'fee', 'processingfee', 'processingfees', 'رسوم', 'الرسوم'], vat: ['vat', 'tax', 'ضريبةالقيمةالمضافة', 'الضريبة'], xfer: ['transferid', 'transfer', 'transferno', 'transfernumber', 'رقمالتحويل'] },
+    fee: ['fees', 'fee', 'processingfee', 'processingfees', 'رسوم', 'الرسوم'], vat: ['vat', 'tax', 'ضريبةالقيمةالمضافة', 'الضريبة'], xfer: ['transferid', 'transfer', 'transferno', 'transfernumber', 'رقمالتحويل'],
+    amount: ['amount', 'totalamount', 'المبلغالإجمالي', 'المبلغ'], date: ['createdat', 'datecreated', 'تاريخالمعامله', 'تاريخالمعاملة', 'تاريخالدفع'], name: ['customername', 'fullname', 'اسمالعميل', 'اسمالعميلللشحن'], last4: ['last4', 'آخر4أرقاممنالبطاقة', 'cardlast4'], status: ['status', 'الحالة'], parent: ['parenttransactionid', 'معرفالمعاملةالأصلية'] },
   xfers: { id: ['transferid', 'رقمالتحويل', 'transfer', 'id'], date: ['settlementdate', 'transferdate', 'date', 'createdat', 'تاريخالتسوية', 'التاريخ'], gross: ['grossamount', 'gross', 'الإجمالي', 'المبلغالإجمالي'],
     net: ['netamount', 'net', 'settleinthebank', 'netamounttransferred', 'الصافي'], fees: ['processingfee', 'processingfees', 'fees'], vat: ['vat'], tfee: ['transferfee'], adj: ['totaladjustments', 'adjustments'],
     settlement: ['settlementid'], status: ['status', 'الحالة'], bank: ['destination', 'bank', 'bankdestination'] }
@@ -37403,7 +37404,7 @@ function pxfImport(paint, RF) {
     else if (D && !D.ok) kids.push(DS.note('warn', D.message || 'تعذّر قراءة التقرير.', 'أعمدة الملف: ' + (I.head || []).slice(0, 30).join(' · ') + (I.rows[0] ? ' — أول صف: ' + JSON.stringify(I.rows[0]).slice(0, 240) : '')));
     else if (D && I.kind === 'txns') kids.push(e('ul', { class: 'pxf-prev' }, [
       e('li', {}, ['عمليات موجودة في المنصة: ', e('b', {}, fmtNum(D.matched || 0)), D.missing ? ' · غير موجودة: ' + fmtNum(D.missing) : '']),
-      e('li', {}, ['تُربط بتحويلها: ', e('b', {}, fmtNum(D.xfer || 0))]), e('li', {}, ['يُؤكَّد نوع بطاقتها: ', e('b', {}, fmtNum(D.scheme || 0))]), e('li', {}, ['تُضاف رسومها: ', e('b', {}, fmtNum(D.fee || 0))])]));
+      e('li', {}, ['تُربط بتحويلها: ', e('b', {}, fmtNum(D.xfer || 0))]), e('li', {}, ['يُؤكَّد نوع بطاقتها: ', e('b', {}, fmtNum(D.scheme || 0))]), e('li', {}, ['تُضاف رسومها: ', e('b', {}, fmtNum(D.fee || 0))]), D.ext ? e('li', {}, ['عمليات من خارج المنصة تُضاف مع تحويلها: ', e('b', {}, fmtNum(D.ext))]) : null]));
     else if (D) kids.push(e('ul', { class: 'pxf-prev' }, [e('li', {}, ['تحويلات جديدة: ', e('b', {}, fmtNum(D.fresh || 0))]), e('li', {}, ['تحويلات يُحدَّث ملخصها: ', e('b', {}, fmtNum(D.update || 0))])]));
     if (D && D.ok && !I.done) kids.push(e('div', { class: 'pxf-imp-a' }, [DS.button('تطبيق على المنصة', { variant: 'primary', ui: 'check', onClick: async function () {
       I.busy = 1; paint(); const j = await pxfSend(I, false).catch(function () { return { ok: false }; }); I.busy = 0;
@@ -37437,7 +37438,7 @@ const PXF_TYPE = { mada: ['مدى', 'mada'], visa: ['Visa', 'visa'], mastercard:
 function pxfTx(t) {
   const C = pxfCalc(t), ty = t.apple && t.net !== 'applepay' ? ['Apple Pay · ' + (PXF_TYPE[t.net] || PXF_TYPE.unk)[0], 'applepay'] : (PXF_TYPE[t.net] || PXF_TYPE.unk);
   const head = e('div', { class: 'pxf-tx-hd' }, [
-    e('div', { class: 'pxf-tx-w' }, [e('b', {}, t.name || 'بلا عميل مرتبط'), e('small', {}, [t.ext ? 'من تطبيق Paymob — خارج المنصة' : t.contract ? ltr(t.contract) : 'بلا عقد', t.seq ? ' · الدفعة ' + t.seq + (t.of ? ' من ' + t.of : '') : '', ' · ', pxfDay(t.at), ' · عملية ', ltr(t.trx)])]),
+    e('div', { class: 'pxf-tx-w' }, [e('b', {}, t.name || 'بلا عميل مرتبط'), e('small', {}, [t.ext ? 'عملية Paymob خارج المنصة' : t.contract ? ltr(t.contract) : 'بلا عقد', t.seq ? ' · الدفعة ' + t.seq + (t.of ? ' من ' + t.of : '') : '', ' · ', pxfDay(t.at), ' · عملية ', ltr(t.trx)])]),
     e('span', { class: 'pxf-type is-' + ty[1] }, [ty[0], t.last4 ? e('bdi', { dir: 'ltr' }, ' •••• ' + t.last4) : null]),
     e('b', { class: 'pxf-tx-amt' }, pxfSar(t.amt))]);
   const r = function (l, v, cls) { return e('div', { class: 'pxf-fr' + (cls ? ' ' + cls : '') }, [e('span', {}, l), e('b', {}, v)]); };
@@ -37458,8 +37459,9 @@ function pxfSum(X, L) {
   const C = L.map(pxfCalc), has = C.filter(function (c) { return c.tot != null; }), sum = L.reduce(function (s, t) { return s + t.amt; }, 0);
   const tot = pxfR2(has.reduce(function (s, c) { return s + c.tot; }, 0)), ex = C.filter(function (c) { return c.ex && c.tot != null; }), exT = pxfR2(ex.reduce(function (s, c) { return s + c.ex.tot; }, 0));
   const diff = pxfR2(ex.reduce(function (s, c) { return s + c.diff; }, 0)), loss = pxfR2(C.reduce(function (s, c) { return s + (c.loss > 0.02 ? c.loss : 0); }, 0));
-  const xfee = X.net != null && has.length === L.length && L.length ? pxfR2(sum - tot - X.net) : null;
-  return { n: L.length, sum: pxfR2(sum), tot: tot, all: has.length === L.length, pct: pxfPct(tot, sum), exT: exT, exN: ex.length, diff: diff, loss: loss, xfee: xfee };
+  const rfd = L.reduce(function (s, t) { return s + (Number(t.rfd) || 0); }, 0);
+  const xfee = X.net != null && has.length === L.length && L.length ? pxfR2(sum - rfd - tot - X.net) : null;
+  return { n: L.length, sum: pxfR2(sum), rfd: pxfR2(rfd), tot: tot, all: has.length === L.length, pct: pxfPct(tot, sum), exT: exT, exN: ex.length, diff: diff, loss: loss, xfee: xfee };
 }
 function pxfCard(X, L, can, RF) {
   const k = String(X.id), open = !!PXF.open[k], sum = L.reduce(function (s, t) { return s + t.amt; }, 0);
@@ -37475,7 +37477,7 @@ function pxfCard(X, L, can, RF) {
     const row = function (l, v, cls) { return v == null ? null : e('div', { class: 'pxf-sum-r' + (cls ? ' ' + cls : '') }, [e('span', {}, l), e('b', {}, v)]); };
     const S = pxfSum(X, L);
     if (L.length) body.push(e('div', { class: 'pxf-sum pxf-sum-calc' }, [e('div', { class: 'pxf-sum-t' }, 'ملخص التحويل — حسابنا من عملياته'),
-      row('مجموع العمليات (' + fmtNum(S.n) + ')', pxfSar(S.sum)),
+      row('مجموع العمليات (' + fmtNum(S.n) + ')', pxfSar(S.sum)), S.rfd ? row('مبالغ مستردة', '− ' + pxfSar(S.rfd), 'is-neg') : null,
       row('أخذ Paymob (رسوم + ضريبة)', S.all ? '− ' + pxfSar(S.tot) + ' · ' + S.pct : 'بعد رفع تقرير العمليات', 'is-neg'),
       S.exN ? row('حسب الاتفاق', '− ' + pxfSar(S.exT) + (S.exN < S.n ? ' (لـ ' + fmtNum(S.exN) + ' من ' + fmtNum(S.n) + ')' : '')) : null,
       S.exN ? row('الفرق عن الاتفاق', Math.abs(S.diff) <= 0.02 ? 'مطابق' : (S.diff > 0 ? 'زيادة ' : 'أقل بـ ') + pxfSar(Math.abs(S.diff)), Math.abs(S.diff) <= 0.02 ? 'is-ok' : 'is-bad') : null,
