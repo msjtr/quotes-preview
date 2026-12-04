@@ -37390,7 +37390,7 @@ function rgrItems(G) {
   ((G.L && G.L.drafts) || []).forEach(function (d) { const c = d.cfg || {}; if (c.ext && c.ext.id) LIVEX[c.ext.id] = LIVEX[c.ext.id] || { draft: d }; }); /* v1532: مسودة تمديد تُخفي المهلة الأم — بطاقة واحدة للدفعة */
   A.forEach(function (x) {
     if (LIVEX[x.id]) x.hid = true;
-    if (x.status === 'cancelled' && /^حُوّلت إلى مسودة/.test(x.r.cancel_reason || '')) x.hid = true; /* v1528: صارت مسودة — تظهر في «المسودات» لا «ملغاة» */
+    if (x.status === 'cancelled' && /^(حُوّلت إلى مسودة|استُبدل)/.test(x.r.cancel_reason || '')) x.hid = true; /* v1552: المستبدَل بأحدث يظهر في «مسار الدفعة» لا بطاقة مستقلة */ /* v1528: صارت مسودة — تظهر في «المسودات» لا «ملغاة» */
     if (x.ext) { x.src = 'تمديد رقم ' + fmtNum(x.ext) + (x.kf ? ' · برسوم' : ' · مجاني'); x.how = 'المهلة السابقة ' + (x.pref || '') + (x.r.parent_until ? ' انتهت ' + rgrDate(x.r.parent_until) : '') + ' · ' + x.how; }
   });
   const B = (G.L.deferred || []).map(function (d) { return { k: 'fee', id: 'f' + d.payment_id, d: d, name: d.name, tera: d.tera_id, contract: d.contract_no, seq: d.seq, n: d.n, amt: d.left_amt, orig: null, due: d.due, status: d.status,
@@ -37756,7 +37756,7 @@ function rgrPage(S, key, rows, sorts, pre) {
     DS.button('التالي', { size: 'sm', disabled: P.p >= pages - 1, onClick: function () { P.p++; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } } })]) : null;
   return { rows: cut, bar: bar, nav: nav, sort: P.s, tot: tot };
 }
-function rgrSaved() { const S = RMN.gsv; if (!S || Date.now() - S.at > 8000) return null; return DS.note('ok', S.t, 'تجدها في تبويب «المسودات» في المؤجلين.'); }
+function rgrSaved() { const S = RMN.gsv; if (!S || Date.now() - S.at > 8000) return null; return DS.note('ok', S.t, S.s === undefined ? 'تجدها في تبويب «المسودات» في المؤجلين.' : S.s); } /* v1552: نص فرعي حسب الإجراء */
 function rgrMaxTx(N, y, base) {
   const late = y && String(y.due_date).slice(0, 10) < base;
   return rgrDays(N.max) + ' — آخر موعد يختاره العميل ' + rgrDate(rgrAdd(base, N.max)) + (late ? ' (تُحسب من اليوم لأن الدفعة متأخرة)' : ' (تُحسب من تاريخ استحقاق الدفعة)');
@@ -37777,7 +37777,7 @@ async function rgrDraftSave(N) {
 async function rgrDraftDel(id, close) {
   RM.busy = true; RM.err = ''; rmnPaint();
   try { const j = await clPost('/admin/api/reminders/grace/drafts/' + encodeURIComponent(id) + '/delete', {}); if (!j || !j.ok) throw new Error((j && j.message) || 'تعذّر حذف المسودة.');
-    if (close && RMN.gr) RMN.gr.n = null; RMN.gsv = { t: 'حُذفت المسودة', at: Date.now() }; rgrLoad(true);
+    if (close && RMN.gr) RMN.gr.n = null; RMN.gsv = { t: 'حُذفت المسودة', s: 'لم يُرسل شيء للعميل.', at: Date.now() }; rgrLoad(true);
   } catch (err) { RM.err = (err && err.message) || 'تعذّر حذف المسودة.'; }
   RM.busy = false; rmnPaint();
 }
