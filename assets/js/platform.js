@@ -3436,8 +3436,8 @@ function gwView(g) {
     ['حالة العملية', g.voided ? DS.badge('مُلغاة', 'rf') : g.refunded ? DS.badge('مستردة (Refund)', 'rf') : DS.badge(g.success ? 'ناجحة' : 'غير ناجحة', g.success ? 'ok' : 'danger')], ['استجابة البنك', [ltr(g.rcode + ' · ' + g.resp)]],
     ['وسيلة الدفع', g.apple ? 'Apple Pay' : g.type === 'wallet' ? 'محفظة رقمية' : 'بطاقة'], ['شبكة البطاقة', ltr(SUBN[g.sub] || g.sub)], g.fund ? ['فئة البطاقة', g.fund] : null, g.last4 ? ['رقم البطاقة', ltr('•••• ' + g.last4)] : null,
     g.rrn && g.rrn !== '—' ? ['الرقم المرجعي (RRN)', ltr(g.rrn)] : null, g.auth && g.auth !== '—' ? ['رمز التفويض', ltr(g.auth)] : null, g.channel ? ['قناة الدفع', g.channel] : null,
-    [['التحقق ', ltr('3-D Secure')], g.secure ? 'تم' : 'لا ينطبق'], ['المبلغ', [ltr(Number(g.amount || 0).toFixed(2)), ' ريال']], ['وقت العملية', [isoT(g.date), ' · ', ltr(g.time)]],
-    ['التسوية', DS.badge(g.settled ? 'تمت التسوية' : 'بانتظار التسوية', g.settled ? 'ok' : 'warn')]].filter(Boolean);
+    [['التحقق ', ltr('3-D Secure')], g.secure ? 'تم' : 'لا ينطبق'], ['المبلغ', [ltr(Number(g.amount || 0).toFixed(2)), ' ريال']], ['وقت العملية', [isoT(g.date), ' · ', ltr(g.time)]]
+    /* v1560: التسوية شأن داخلي بيننا وبين Paymob — لا تُعرض للعميل (تبقى للموظفين في بيانات العملية) */].filter(Boolean);
 }
 function trView(p) {
   const lv = !!(p.c && p.c.live), a = lv ? null : acctOf(p.acct || 'main');
