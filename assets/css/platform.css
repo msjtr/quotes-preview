@@ -12491,3 +12491,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .pi-c.is-dup{border-style:dashed;opacity:.85}
 .pi-c.is-done{border-color:#B7E4C7}
 .pi-form{display:grid;gap:10px;padding:10px;border-radius:12px;background:var(--t2-surface-2,#F8FAFC)}
+/* v1565: السند المطابق لقيمة العقد في «المسجّل على هذا العقد» */
+.eg14-lko{display:grid;gap:4px;margin-top:4px}
+.eg14-lk.is-eq{background:#eef8f0;border-radius:8px;padding-inline:6px}

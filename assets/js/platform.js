@@ -30415,7 +30415,8 @@ if (cid && typeof ctAdmLoad === 'function' && !CTADM.at && !CTADM.busy) { CTADM.
 if (cid && sg && typeof cfFinLoad === 'function') { try { cfFinLoad(cid); } catch (err) { void err; } }
 const A = cid ? CTADM.rows[cid] : null, can = CTADM.can || {}, items = A ? (A.items || []) : [];
 const pay = items.filter(function (i) { return i.kind === 'payout'; })[0], oth = items.filter(function (i) { return i.kind !== 'payout'; });
-const nOk = items.filter(function (i) { return i.ok; }).length, ready = !!sg && nOk === items.length; /* v1549: بلا إجراءات مطلوبة يُغلق العقد أيضًا (admin_contract_finalize يسمح: «بلا إجراءات مطلوبة») */
+const gate = (A && A.gate) || { ok: true, miss: [] }; if (A && q) A.__tot = Number(q.total) || 0; /* v1565 · stf_570: إيصال التحويل إلزامي، والضمان المحفوظ لا يُتجاوز */
+const nOk = items.filter(function (i) { return i.ok; }).length, ready = !!sg && nOk === items.length && gate.ok !== false; /* v1549: بلا إجراءات مطلوبة يُغلق العقد أيضًا (admin_contract_finalize يسمح: «بلا إجراءات مطلوبة») */
 const fin0 = cid && typeof CF_FIN !== 'undefined' && CF_FIN[cid] && CF_FIN[cid].d ? CF_FIN[cid].d.final : null; void fin0;
 const RF2 = function () { CTADM.at = 0; ctAdmLoad().then(paint).catch(paint); }; RF2.paint = paint;
 const W = EGADM;
@@ -30591,7 +30592,7 @@ return e('div', { class: 'eg14-sum' }, [DS.fields([['المبلغ المحوَّ
 /* التنفيذ والإغلاق: الموظف المسند يسجّل «تم التنفيذ» → المسؤول الذي أسند الطلب (أو المشرف العام) يغلق · إعادة الفتح بسبب من قائمة */
 const EG14_RO = ['تصحيح بيانات العقد', 'تعديل التحويل البنكي أو إيصاله', 'تعديل سند أو ضمان', 'إضافة إجراء مطلوب أو إزالته', 'تصحيح خطأ في الإدخال', 'بناءً على طلب العميل', 'أخرى'];
 /* v1549: كل ما سُجّل على العقد — من ملف العميل أو من الطلب — يظهر هنا بمعاينته: التحويل البنكي · السندات · الشيكات/الأمر المستديم */
-function eg14Linked(A, cid) {
+function eg14Linked(A, cid, RF2) {
 if (!A) return null;
 const vw = function (fid, t) { return fid ? eg9Btn('عرض', { ic: 'eye', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(fid)); return j.url; }, t); } }) : null; };
 const R = [];
@@ -30601,7 +30602,12 @@ const refB = (A.items || []).map(function (i) { return i.ref_id; }).filter(Boole
 (A.plans || []).forEach(function (p) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui(p.kind === 'ck' ? 'money' : 'repeat', 16)), e('span', {}, [p.kind === 'ck' ? 'شيكات' : 'أمر مستديم', ' · ', e('b', {}, eg10N(p.total, 2) + ' ر.س'), ' · ', fmtNum(p.n || 0), ' دفعة', p.bank ? ' · ' + p.bank : ''])])); });
 const other = (A.bonds || []).filter(function (b) { return !myB(b); });
 return e('div', { class: 'eg14-lks' }, [e('b', {}, 'المسجّل على هذا العقد'), R.length ? e('div', {}, R) : e('small', { class: 'eg9-hint' }, 'لا شيء مسجّل على هذا العقد بعد.'),
-  other.length ? e('small', { class: 'eg9-hint' }, 'سندات أخرى للعميل غير مربوطة بهذا العقد: ' + other.map(function (b) { return (b.no || '—') + ' (' + eg10N(b.value, 0) + ')'; }).join(' · ')) : null]);
+  other.length ? e('div', { class: 'eg14-lko' }, [e('small', { class: 'eg9-hint' }, 'سندات العميل غير المربوطة بعقد — اربط سند هذا العقد ليُحسب له:'), e('div', {}, other.slice().sort(function (a2, b2) { const t = Number(A.__tot) || 0; return Math.abs((Number(a2.value) || 0) - t) - Math.abs((Number(b2.value) || 0) - t); }).map(function (b) {
+    const eq = Number(A.__tot) > 0 && Math.abs((Number(b.value) || 0) - Number(A.__tot)) < 0.01;
+    return e('div', { class: 'eg14-lk' + (eq ? ' is-eq' : '') }, [frag(ui('seal-check', 16)), e('span', {}, [e('bdi', { dir: 'ltr' }, b.no || '—'), ' · ', e('b', {}, eg10N(b.value, 2) + ' ر.س'), eq ? ' · بقيمة العقد' : '']),
+      eg9Btn('ربط بهذا العقد', { ic: 'link-simple', on: async function () { if (!tqConfirm('ربط السند ' + (b.no || '') + ' بهذا العقد؟ يظهر مربوطًا في ملف العميل أيضًا.')) return;
+        try { const j = await clPost('/admin/api/bonds/' + encodeURIComponent(b.id), { bond_no: b.no, value: String(b.value), bond_date: String(b.date || '').slice(0, 10), contract_id: cid }); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الربط.'); snack('رُبط السند بالعقد'); if (RF2) RF2(); }
+        catch (err) { snack((err && err.message) || 'تعذّر الربط.'); } } })]); }))]) : null]);
 }
 function eg14Close(x, cid, A, items, can, ready, rpc, RF2, paint, ctNo) {
 const M = x.meta || {}, mk = M.exec_mark || null, me = tqnMeId(), sup = !!(typeof LIVE !== 'undefined' && LIVE.sup);
@@ -30620,7 +30626,8 @@ if (x.executed_at) {
 }
 const kids = [];
 kids.push(e('p', { class: 'eg13-p' }, !items.length ? (ready ? 'لا إجراءات مطلوبة على هذا العقد — يمكنك إغلاقه، أو أضف ما يلزمه من «+ إجراء».' : 'يُغلق بعد توقيع العميل.') : ready ? 'اكتملت الإجراءات المطلوبة.' : 'لم تكتمل الإجراءات المطلوبة بعد — الإغلاق بعد اكتمالها.'));
-kids.push(eg14Linked(A, cid));
+if (A && A.gate && A.gate.ok === false && !x.executed_at) kids.push(DS.note('warn', 'لا يُغلق العقد قبل', (A.gate.miss || []).join(' · ') + ' — أرفق التحويل بإيصاله، واربط الضمان بالعقد أو اعتمده في «الضمانات» (أو احذفه منها إن لم يعد مطلوبًا).'));
+kids.push(eg14Linked(A, cid, RF2));
 if (x.assigned_by) kids.push(DS.fields([['الموظف المسند', x.assigned_to ? srAsName(x.assigned_to) : '—'], ['المسؤول عن الإغلاق', srAsName(x.assigned_by)]]));
 if (mk) kids.push(DS.note('info', 'سُجّل «تم التنفيذ»', (mk.by_name || 'الموظف') + ' · ' + eg10Dt(mk.at) + (owner ? ' — راجع الإجراءات وأغلق العقد.' : ' — بانتظار إغلاق ' + srAsName(x.assigned_by) + '.')));
 const acts = [];
