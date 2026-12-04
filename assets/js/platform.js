@@ -30453,7 +30453,7 @@ const bar = e('div', { class: 'eg14-nav' }, [e('div', { class: 'eg14-navh' }, [e
   e('div', { class: 'eg14-tabs', role: 'tablist', 'aria-label': 'الإدارة والتنفيذ' }, S.map(function (z) {
   const on = z.k === openK;
   return e('button', { type: 'button', role: 'tab', class: 'eg14-tab' + (z.ok ? ' is-ok' : '') + (on ? ' is-on' : ''), 'aria-selected': on ? 'true' : 'false', 'data-live-ok': '', onClick: function () { V.admOpen = z.k; V.admItem = ''; paint(); } },
-    [e('span', { class: 'eg14-tab-i', 'aria-hidden': 'true' }, eg12Ic(z.ok ? 'check' : (z.ic || 'circle'), 16)), e('span', { class: 'eg14-tab-t' }, [e('b', {}, z.t), e('small', {}, z.s)])]);
+    [e('span', { class: 'eg14-tab-i', 'aria-hidden': 'true' }, eg12Ic(z.ok ? 'check' : (z.ic || 'circle'), 16)), e('span', { class: 'eg14-tab-t' }, [e('b', {}, z.t), e('small', {}, String(z.s || '').replace(/(\d)-(\d)/g, '$1\u2011$2'))]) /* شرطة لا تنكسر: التاريخ لا ينقسم على سطرين */]);
 }))]);
 const sugBox = (function () { if (!can.m || !cid || items.length) return null; try { return eg14Sug(x, cid, left, rpc, kName); } catch (err) { return null; } })();
 let body = null; try { body = cur && cur.body ? cur.body() : null; } catch (err) { try { console.warn('[eg14-adm]', cur && cur.k, err && err.message); } catch (y) { void y; } body = eg12Wait('تعذّر عرض هذا التبويب — أعد تحميل الصفحة.'); }
@@ -30602,12 +30602,12 @@ const refB = (A.items || []).map(function (i) { return i.ref_id; }).filter(Boole
 (A.plans || []).forEach(function (p) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui(p.kind === 'ck' ? 'money' : 'repeat', 16)), e('span', {}, [p.kind === 'ck' ? 'شيكات' : 'أمر مستديم', ' · ', e('b', {}, eg10N(p.total, 2) + ' ر.س'), ' · ', fmtNum(p.n || 0), ' دفعة', p.bank ? ' · ' + p.bank : ''])])); });
 const other = (A.bonds || []).filter(function (b) { return !myB(b); });
 return e('div', { class: 'eg14-lks' }, [e('b', {}, 'المسجّل على هذا العقد'), R.length ? e('div', {}, R) : e('small', { class: 'eg9-hint' }, 'لا شيء مسجّل على هذا العقد بعد.'),
-  other.length ? e('div', { class: 'eg14-lko' }, [e('small', { class: 'eg9-hint' }, 'سندات العميل غير المربوطة بعقد — اربط سند هذا العقد ليُحسب له:'), e('div', {}, other.slice().sort(function (a2, b2) { const t = Number(A.__tot) || 0; return Math.abs((Number(a2.value) || 0) - t) - Math.abs((Number(b2.value) || 0) - t); }).map(function (b) {
+  other.length ? e('div', { class: 'eg14-lko' }, [e('small', { class: 'eg9-hint' }, 'سندات العميل غير المربوطة بعقد — اربط سند هذا العقد ليُحسب له:'), e('div', {}, other.slice().sort(function (a2, b2) { const t = Number(A.__tot) || 0; return Math.abs((Number(a2.value) || 0) - t) - Math.abs((Number(b2.value) || 0) - t); }).slice(0, A.__allB ? 99 : 3).map(function (b) {
     const eq = Number(A.__tot) > 0 && Math.abs((Number(b.value) || 0) - Number(A.__tot)) < 0.01;
     return e('div', { class: 'eg14-lk' + (eq ? ' is-eq' : '') }, [frag(ui('seal-check', 16)), e('span', {}, [e('bdi', { dir: 'ltr' }, b.no || '—'), ' · ', e('b', {}, eg10N(b.value, 2) + ' ر.س'), eq ? ' · بقيمة العقد' : '']),
       eg9Btn('ربط بهذا العقد', { ic: 'link-simple', on: async function () { if (!tqConfirm('ربط السند ' + (b.no || '') + ' بهذا العقد؟ يظهر مربوطًا في ملف العميل أيضًا.')) return;
         try { const j = await clPost('/admin/api/bonds/' + encodeURIComponent(b.id), { bond_no: b.no, value: String(b.value), bond_date: String(b.date || '').slice(0, 10), contract_id: cid }); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الربط.'); snack('رُبط السند بالعقد'); if (RF2) RF2(); }
-        catch (err) { snack((err && err.message) || 'تعذّر الربط.'); } } })]); }))]) : null]);
+        catch (err) { snack((err && err.message) || 'تعذّر الربط.'); } } })]); })), other.length > 3 && !A.__allB ? eg9Btn('عرض كل سندات العميل (' + fmtNum(other.length) + ')', { on: function () { A.__allB = true; if (RF2 && RF2.paint) RF2.paint(); } }) : null]) : null]);
 }
 function eg14Close(x, cid, A, items, can, ready, rpc, RF2, paint, ctNo) {
 const M = x.meta || {}, mk = M.exec_mark || null, me = tqnMeId(), sup = !!(typeof LIVE !== 'undefined' && LIVE.sup);

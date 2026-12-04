@@ -12475,7 +12475,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 @media (max-width:640px){
   .eg12-bd{padding:10px}
   .eg14-pane{padding:12px}
-  .eg14-tab small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .loy-dl.is-row{grid-template-columns:1fr}
 }
 /* v1559: معادلة المثال تبدأ من يمين البطاقة، وحشو أقل لـ«كيف تُحسب النقاط» داخل التبويب */
@@ -12494,3 +12493,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 /* v1565: السند المطابق لقيمة العقد في «المسجّل على هذا العقد» */
 .eg14-lko{display:grid;gap:4px;margin-top:4px}
 .eg14-lk.is-eq{background:#eef8f0;border-radius:8px;padding-inline:6px}
+/* v1567: صف السند/الحوالة لا يخرج عن البطاقة على الجوال */
+.eg14-lk>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px){.eg14-lk{flex-wrap:wrap}.eg14-lk>.eg9-btn{margin-inline-start:auto}}
