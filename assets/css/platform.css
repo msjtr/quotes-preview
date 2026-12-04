@@ -12464,9 +12464,7 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg16-ok{border-radius:10px;padding:8px 10px;background:#eaf6ee;color:#1f6b3a;font-weight:600}
 /* v1549: المسجّل على العقد في «التنفيذ والإغلاق» */
 .eg14-lks{display:grid;gap:6px;border:1px solid var(--t2-line,#e3e8ef);border-radius:12px;padding:10px 12px;background:#fbfcfe;margin:8px 0}
-.eg14-lk{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #e3e8ef}
 .eg14-lk:first-child{border-top:0}
-.eg14-lk>span{flex:1}
 /* v1555: «الإدارة والتنفيذ» على الجوال — لا بطاقة داخل بطاقة داخل بطاقة، والأرقام باتجاهها */
 .eg14-pane .eg9-card{border:0;padding:0;background:transparent;box-shadow:none}
 .eg10-big>b{direction:ltr;unicode-bidi:isolate}
@@ -12494,5 +12492,14 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg14-lko{display:grid;gap:4px;margin-top:4px}
 .eg14-lk.is-eq{background:#eef8f0;border-radius:8px;padding-inline:6px}
 /* v1567: صف السند/الحوالة لا يخرج عن البطاقة على الجوال */
-.eg14-lk>span{min-width:0;overflow-wrap:anywhere}
-@media (max-width:640px){.eg14-lk{flex-wrap:wrap}.eg14-lk>.eg9-btn{margin-inline-start:auto}}
+/* v1568: صف «المسجّل على هذا العقد» — عنوان بسطر ثم المبلغ والتاريخ بسطر، والزر في طرفه */
+.eg14-lk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #e3e8ef}
+.eg14-lk>svg{color:var(--t2-ink-3,#5b6b82)}
+.eg14-lkt{display:grid;gap:2px;min-width:0}
+.eg14-lkt>b{font-weight:700;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.eg14-lkt>small{font-size:12.5px;color:var(--t2-ink-3,#5b6b82);line-height:1.5}
+.eg14-lkt>small>b{color:var(--t2-ink,#0f1b2d);font-weight:700}
+.eg14-lkw{color:#b42318;font-weight:600}
+.eg14-lkq{display:inline-block;background:#dff3e4;color:#13804f;border-radius:999px;padding:0 8px;font-weight:600}
+.eg14-lk>.eg9-btn{white-space:nowrap}
+@media (max-width:640px){.eg14-lks{border:0;padding:10px;background:#f4f7fb}.eg14-lk>.eg9-btn{padding-inline:10px;font-size:13px}}

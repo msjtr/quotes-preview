@@ -30596,18 +30596,20 @@ function eg14Linked(A, cid, RF2) {
 if (!A) return null;
 const vw = function (fid, t) { return fid ? eg9Btn('عرض', { ic: 'eye', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(fid)); return j.url; }, t); } }) : null; };
 const R = [];
-(A.payouts || []).forEach(function (p) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui('bank', 16)), e('span', {}, ['التحويل البنكي من تيرا · ', e('b', {}, eg10N(p.amount, 2) + ' ر.س'), p.date ? ' · ' + String(p.date).slice(0, 10) : '', p.file_id ? '' : ' · بلا إيصال']), vw(p.file_id, 'إيصال التحويل')])); });
+const lk = function (ic, hd, meta, btn, cls) { return e('div', { class: 'eg14-lk' + (cls || '') }, [frag(ui(ic, 18)), e('div', { class: 'eg14-lkt' }, [e('b', {}, hd), e('small', {}, meta.filter(Boolean).reduce(function (o, m, k) { if (k) o.push(' · '); o.push(m); return o; }, []))]), btn || null]); };
+const dt = function (v) { return v ? e('bdi', { dir: 'ltr' }, String(v).slice(0, 10)) : null; }, amt = function (v) { return e('b', {}, eg10N(v, 2) + ' ر.س'); };
+(A.payouts || []).forEach(function (p) { R.push(lk('bank', 'التحويل البنكي من تيرا', [amt(p.amount), dt(p.date), p.file_id ? null : e('span', { class: 'eg14-lkw' }, 'بلا إيصال')], vw(p.file_id, 'إيصال التحويل'))); });
 const refB = (A.items || []).map(function (i) { return i.ref_id; }).filter(Boolean), myB = function (b) { return b.contract_id === cid || refB.indexOf(b.id) >= 0; }; /* السند المختار في إجراء «السند» يُعدّ مسجّلًا على العقد */
-(A.bonds || []).filter(myB).forEach(function (b) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui('seal-check', 16)), e('span', {}, ['سند ', e('bdi', { dir: 'ltr' }, b.no || '—'), ' · ', e('b', {}, eg10N(b.value, 2) + ' ر.س'), b.date ? ' · ' + String(b.date).slice(0, 10) : '']), vw(b.file_id, 'السند')])); });
-(A.plans || []).forEach(function (p) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui(p.kind === 'ck' ? 'money' : 'repeat', 16)), e('span', {}, [p.kind === 'ck' ? 'شيكات' : 'أمر مستديم', ' · ', e('b', {}, eg10N(p.total, 2) + ' ر.س'), ' · ', fmtNum(p.n || 0), ' دفعة', p.bank ? ' · ' + p.bank : ''])])); });
+(A.bonds || []).filter(myB).forEach(function (b) { R.push(lk('seal-check', ['سند ', e('bdi', { dir: 'ltr' }, b.no || '—')], [amt(b.value), dt(b.date)], vw(b.file_id, 'السند'))); });
+(A.plans || []).forEach(function (p) { R.push(lk(p.kind === 'ck' ? 'money' : 'repeat', p.kind === 'ck' ? 'شيكات' : 'أمر مستديم', [amt(p.total), fmtNum(p.n || 0) + ' دفعة', p.bank || null])); });
 const other = (A.bonds || []).filter(function (b) { return !myB(b); });
 return e('div', { class: 'eg14-lks' }, [e('b', {}, 'المسجّل على هذا العقد'), R.length ? e('div', {}, R) : e('small', { class: 'eg9-hint' }, 'لا شيء مسجّل على هذا العقد بعد.'),
   other.length ? e('div', { class: 'eg14-lko' }, [e('small', { class: 'eg9-hint' }, 'سندات العميل غير المربوطة بعقد — اربط سند هذا العقد ليُحسب له:'), e('div', {}, other.slice().sort(function (a2, b2) { const t = Number(A.__tot) || 0; return Math.abs((Number(a2.value) || 0) - t) - Math.abs((Number(b2.value) || 0) - t); }).slice(0, A.__allB ? 99 : 3).map(function (b) {
     const eq = Number(A.__tot) > 0 && Math.abs((Number(b.value) || 0) - Number(A.__tot)) < 0.01;
-    return e('div', { class: 'eg14-lk' + (eq ? ' is-eq' : '') }, [frag(ui('seal-check', 16)), e('span', {}, [e('bdi', { dir: 'ltr' }, b.no || '—'), ' · ', e('b', {}, eg10N(b.value, 2) + ' ر.س'), eq ? ' · بقيمة العقد' : '']),
+    return lk('seal-check', e('bdi', { dir: 'ltr' }, b.no || '—'), [amt(b.value), dt(b.date), eq ? e('span', { class: 'eg14-lkq' }, 'بقيمة العقد') : null],
       eg9Btn('ربط بهذا العقد', { ic: 'link-simple', on: async function () { if (!tqConfirm('ربط السند ' + (b.no || '') + ' بهذا العقد؟ يظهر مربوطًا في ملف العميل أيضًا.')) return;
         try { const j = await clPost('/admin/api/bonds/' + encodeURIComponent(b.id), { bond_no: b.no, value: String(b.value), bond_date: String(b.date || '').slice(0, 10), contract_id: cid }); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الربط.'); snack('رُبط السند بالعقد'); if (RF2) RF2(); }
-        catch (err) { snack((err && err.message) || 'تعذّر الربط.'); } } })]); })), other.length > 3 && !A.__allB ? eg9Btn('عرض كل سندات العميل (' + fmtNum(other.length) + ')', { on: function () { A.__allB = true; if (RF2 && RF2.paint) RF2.paint(); } }) : null]) : null]);
+        catch (err) { snack((err && err.message) || 'تعذّر الربط.'); } } })); })), other.length > 3 && !A.__allB ? eg9Btn('عرض كل سندات العميل (' + fmtNum(other.length) + ')', { on: function () { A.__allB = true; if (RF2 && RF2.paint) RF2.paint(); } }) : null]) : null]);
 }
 function eg14Close(x, cid, A, items, can, ready, rpc, RF2, paint, ctNo) {
 const M = x.meta || {}, mk = M.exec_mark || null, me = tqnMeId(), sup = !!(typeof LIVE !== 'undefined' && LIVE.sup);
