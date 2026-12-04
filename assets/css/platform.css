@@ -12542,3 +12542,12 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg14-iban{font-size:12.5px;letter-spacing:0;white-space:nowrap;direction:ltr;text-align:left}
 .eg14-lkf{border:0;padding:4px 0;background:transparent}
 }
+/* v1615: مراحل صفحة الطلب بأيقونات بطاقة القائمة وألوانها */
+.eg13-st i.eg13-st-ic{border:0;background:none;box-shadow:none;width:36px;height:36px}
+.eg13-st i.eg13-st-ic svg{width:34px;height:34px}
+.eg13-st.is-off i.eg13-st-ic{opacity:.55}
+@media (max-width:640px){.eg13-st i.eg13-st-ic{width:30px;height:30px}.eg13-st i.eg13-st-ic svg{width:28px;height:28px}}
+/* v1615: توزيع مبلغ */
+.eg13-ds{display:grid;gap:10px;margin:0 0 10px}
+.eg13-ds.is-on{border:1px dashed var(--t2-line,#d6dee8);border-radius:12px;padding:12px;background:#fbfcfe}
+.eg13-ds-ok{display:flex;align-items:center;gap:6px;color:#13804f;font-weight:700;font-size:13px}

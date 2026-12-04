@@ -29701,7 +29701,7 @@ const an = x.assigned_to ? (x.assigned_to === me ? 'أنت' : srAsName(x.assigne
 const rej = dead && (x.status === 'rejected' || (B && B.rec === 'not_eligible'));
 /* v1251: مسار البطاقة هو مسار صفحة الطلب نفسه — المراحل السبع وحالاتها من eg12Dot/eg12Note */
 const C = { x: x, B: B, k: k, dead: dead, reach: eg10Reach(x, B, k) }, S7 = EG12_T.slice(0, EG12_NSTG);
-const COLK = { req: 'k-yellow', dec: 'k-orange', grt: 'k-purple', qt: 'k-brown', snd: 'k-teal', adm: 'k-green' }, NS = S7.length; /* v1252: اللون بمفتاح المرحلة — أي إضافة أو حذف في مراحل الصفحة يظهر في البطاقة */
+const COLK = EGL_COLK, NS = S7.length; /* v1252: اللون بمفتاح المرحلة — أي إضافة أو حذف في مراحل الصفحة يظهر في البطاقة */
 const dots = S7.map(function (t) { return eg12Dot(t[0], C); });
 let stop = -1; if (dead) { stop = x.status === 'rejected' ? 1 : B && B.dec ? S7.findIndex(function (t) { return t[0] === 'snd'; }) : dots.findIndex(function (d) { return d !== 'ok'; }); if (stop < 0) stop = NS - 1; }
 const sts = S7.map(function (t, i) { return done ? 'is-ok' : dead ? (i === stop ? 'is-stop' : i < stop && dots[i] === 'ok' ? 'is-ok' : 'is-todo') : dots[i] === 'ok' ? 'is-ok' : dots[i] === 'w' ? 'is-now' : 'is-todo'; });
@@ -29866,6 +29866,7 @@ const EG12 = { open: null, bound: false, pf: {} };
 const EG12_T = [['req', 'الطلب', 'tray'], ['dec', 'القرار', 'seal-check'], ['grt', 'الضمانات', 'shield-star'], ['qt', 'عرض السعر', 'receipt'], ['snd', 'المعاينة والإرسال', 'paper-plane-tilt'], ['adm', 'الإدارة والتنفيذ', 'shield-check'],
 ['msg', 'المراسلات', 'chat-circle-dots'], ['log', 'السجل', 'clock-counter-clockwise']];
 const EG12_NSTG = 6;
+const EGL_COLK = { req: 'k-yellow', dec: 'k-orange', grt: 'k-purple', qt: 'k-brown', snd: 'k-teal', adm: 'k-green' }; /* لون كل مرحلة — بطاقة القائمة وصفحة الطلب */
 const EG12_STG = [['req', ''], ['dec', ''], ['qt', ''], ['snd', ''], ['snd', ''], ['adm', ''], ['adm', ''], ['adm', '']];
 const EG12_VW = { fix: ['msg', ''], msg: ['msg', ''], grt: ['grt', ''], ct: ['adm', ''], inv: ['snd', ''], req: ['req', ''], log: ['log', ''], pv: ['snd', ''], tpl: ['snd', ''], lnk: ['snd', ''] };
 const EG12_OLD = { docs: ['req', ''], fix: ['req', ''], rep: ['dec', ''], res: ['dec', ''], qt: ['qt', ''], apv: ['qt', ''], inv: ['snd', ''], ct: ['adm', ''], pv: ['snd', ''], snd: ['snd', ''], adm: ['adm', ''], log: ['log', ''], data: ['req', ''] };
@@ -30004,7 +30005,7 @@ const on = t[0] === C.tab;
 if (i >= EG12_NSTG) return [i === EG12_NSTG ? e('span', { class: 'eg13-sep', 'aria-hidden': 'true' }) : null, e('button', { type: 'button', class: 'eg13-tool' + (on ? ' is-on' : ''), 'aria-current': on ? 'page' : null, 'data-live-ok': '', onClick: function () { C.go(t[0], ''); } }, [e('span', { class: 'eg13-tic', 'aria-hidden': 'true' }, eg12Ic(t[2], 18)), e('b', {}, t[1]), e('small', {}, t[0] === 'msg' ? 'المحادثة مع العميل' : 'الأحداث ونسخ العرض')])];
 const d = eg12Dot(t[0], C), now = d === 'w', done = d === 'ok';
 return e('button', { type: 'button', class: 'eg13-st' + (done ? ' is-done' : now ? ' is-now' : d === 'off' ? ' is-off' : '') + (on ? ' is-on' : '') + (done && i + 1 < EG12_NSTG ? ' is-lk' : '') + eglR2(i, EG12_NSTG) + (i + 1 === Math.ceil(EG12_NSTG / 2) ? ' is-r1e' : ''), 'aria-current': on ? 'page' : null, 'data-live-ok': '', onClick: function () { C.go(t[0], ''); } },
-[e('i', { 'aria-hidden': 'true' }, done ? eg12Ic('check', 14) : String(i + 1)), e('b', {}, t[1]), e('small', {}, now && !dead ? (function (N) { return N && N !== '—' ? N : 'الآن'; })(note(t[0])) : TQN && d === 'off' && x.status === 'in_review' && (t[0] === 'grt' || t[0] === 'qt') ? 'متاح للتجهيز' : note(t[0]))]); /* v1435 */ /* v1257: نص المرحلة الحالية كما في البطاقة */
+[e('i', { 'aria-hidden': 'true', class: 'eg13-st-ic' }, (function () { const h = typeof window.__tqTile === 'function' ? window.__tqTile(t[2], d === 'off' && !done && !now ? 'k-grey' : EGL_COLK[t[0]] || 'k-teal') : ''; return h ? frag(h) : (done ? eg12Ic('check', 14) : String(i + 1)); })() /* v1615: أيقونة المرحلة ولونها كبطاقة القائمة */), e('b', {}, t[1]), e('small', {}, now && !dead ? (function (N) { return N && N !== '—' ? N : 'الآن'; })(note(t[0])) : TQN && d === 'off' && x.status === 'in_review' && (t[0] === 'grt' || t[0] === 'qt') ? 'متاح للتجهيز' : note(t[0]))]); /* v1435 */ /* v1257: نص المرحلة الحالية كما في البطاقة */
 }).reduce(function (a2, b2) { return a2.concat(b2); }, []).filter(Boolean));
 const menu = eg12Menu(C);
 return e('section', { class: 'eg12-hd eg13-hd' }, [
@@ -31488,6 +31489,50 @@ paint();
 return sel;
 }
 function eg11NOver(x, D) { const nR = Number((((x.meta || {}).report) || {}).n) || 0; return nR > 0 && Number(D.n || 1) > nR; }
+/* v1615 (طلب المشرف): «توزيع مبلغ» في عرض سعر الأهلية — مبلغ واحد يوزَّع على البنود المختارة، مع خيارين:
+   يشمل قيمة المنتج أو خارجها · شامل الضريبة أو قبلها. الحساب في الخادم (elig_quote_calc ← dist) بالهللة، ثم تُكتب مبالغ البنود ويمكن تعديلها. */
+function eg11Dist(x, D, paint) {
+const Z = D.ds || (D.ds = { on: false, amt: '', prod: 'inc', vat: 'inc', how: 'eq', busy: false, err: '', res: '' });
+const tgt = D.lines.filter(function (l) { return eqD2Ok(l); });
+const head = e('div', { class: 'eg13-ds-h' }, [eg11Seg(Z.on ? 'd' : 'm', [['m', 'إدخال يدوي'], ['d', 'توزيع مبلغ']], function (v) { Z.on = v === 'd'; Z.err = ''; paint(); })]);
+if (!Z.on) return e('div', { class: 'eg13-ds' }, [head]);
+const V = Number(D.value) || 0, rt = eqRate(), pv = D.pvat !== false ? qr2(V * rt) : 0, A = Number(egNum ? egNum(Z.amt) : Z.amt) || 0;
+const run = async function () {
+  Z.err = ''; Z.res = '';
+  if (!(V > 0)) { Z.err = 'أدخل قيمة المنتج أولًا.'; paint(); return; }
+  if (!(A > 0)) { Z.err = 'أدخل المبلغ المراد توزيعه.'; paint(); return; }
+  if (!tgt.length) { Z.err = 'اختر بندًا واحدًا على الأقل في «البنود» ليُوزَّع عليه المبلغ.'; paint(); return; }
+  const basis = Z.vat === 'inc' ? 'total' : 'lines';
+  const T = Z.vat === 'inc' ? (Z.prod === 'inc' ? A : qr2(V + pv + A)) : (Z.prod === 'inc' ? qr2(A - V) : A);
+  if (T <= 0 || (Z.vat === 'inc' && Z.prod === 'inc' && A <= V + pv)) { Z.err = 'المبلغ أقل من قيمة المنتج' + (pv ? ' وضريبتها' : '') + ' (' + eg10N(qr2(V + (Z.vat === 'inc' ? pv : 0)), 2) + ' ر.س) — لا يبقى شيء للبنود.'; paint(); return; }
+  const modes = {}; tgt.forEach(function (l) { modes[l.id] = Z.how === 'prop' ? 'prop' : 'eq'; if (!l.on) l.on = true; });
+  Z.busy = true; paint();
+  try {
+    const keep = D.dist ? D.dist.modes : null; if (D.dist) D.dist.modes = modes; const p = eqPayload(D); if (D.dist) D.dist.modes = keep;
+    const ids = (p.items || []).map(function (y) { return y.id; }), m2 = {}; Object.keys(modes).forEach(function (k) { if (ids.indexOf(k) >= 0) m2[k] = modes[k]; });
+    if (!Object.keys(m2).length) throw new Error('اختر بندًا واحدًا على الأقل في «البنود».');
+    p.dist = { amount: T, basis: basis, modes: m2, apply: true };
+    const j = await eqCall('admin_elig_quote_preview', { p_sr: x.id, p_data: p });
+    const S = (j.staff && j.staff.items) || [];
+    D.lines.forEach(function (l) { if (!m2[l.id]) return; const y = S.filter(function (z) { return z.id === l.id; })[0]; l.amt = y && Number(y.amt) > 0 ? String(y.amt) : ''; l.man = true; });
+    let L2 = null; try { L2 = eqLocal(D); } catch (err) { L2 = null; }
+    Z.res = 'وُزّع على ' + fmtNum(Object.keys(m2).length) + (Object.keys(m2).length > 2 ? ' بنود' : Object.keys(m2).length === 2 ? ' بندين' : ' بند') + (L2 ? ' — قبل الضريبة ' + eg10N(qr2(L2.value + L2.fees), 2) + ' · الإجمالي شامل الضريبة ' + eg10N(L2.total, 2) + ' ر.س' : '');
+  } catch (err) { Z.err = (err && err.message) || 'تعذّر التوزيع.'; }
+  Z.busy = false; paint();
+};
+const what = Z.prod === 'inc' ? (Z.vat === 'inc' ? 'المبلغ = الإجمالي الذي يدفعه العميل (المنتج والبنود والضريبة).' : 'المبلغ = قيمة المنتج والبنود قبل الضريبة، وتُضاف الضريبة عليه.')
+  : (Z.vat === 'inc' ? 'المبلغ = البنود وضريبتها فوق قيمة المنتج' + (pv ? ' وضريبته' : '') + '.' : 'المبلغ = البنود قبل الضريبة فوق قيمة المنتج، وتُضاف الضريبة.');
+return e('div', { class: 'eg13-ds is-on' }, [head,
+  e('div', { class: 'eg12-g2' }, [
+    eg11Fld('المبلغ (ر.س)', eg15Money(Z.amt, function (v) { Z.amt = v; Z.res = ''; }, { label: 'المبلغ المراد توزيعه' }), 'مثال: 5000'),
+    eg11Fld('طريقة التوزيع', eg11Seg(Z.how, [['eq', 'بالتساوي'], ['prop', 'حسب المبالغ الحالية']], function (v) { Z.how = v; Z.res = ''; paint(); }))]),
+  e('div', { class: 'eg12-g2' }, [
+    eg11Fld('قيمة المنتج', eg11Seg(Z.prod, [['inc', 'المبلغ يشملها'], ['exc', 'خارج المبلغ']], function (v) { Z.prod = v; Z.res = ''; paint(); })),
+    eg11Fld('الضريبة', eg11Seg(Z.vat, [['inc', 'شامل الضريبة'], ['exc', 'قبل الضريبة']], function (v) { Z.vat = v; Z.res = ''; paint(); }))]),
+  e('small', { class: 'eg9-hint' }, what + ' يُوزَّع على البنود المختارة في «البنود» (' + fmtNum(tgt.length) + ').'),
+  eg11Err(Z.err), Z.res ? e('div', { class: 'eg13-ds-ok' }, [frag(ui('check-circle', 16)), Z.res]) : null,
+  eg11Acts([eg11Main(Z.busy ? 'جارٍ التوزيع…' : 'توزيع المبلغ', { ic: 'sliders-horizontal', disabled: !!Z.busy, on: run })])]);
+}
 function eg11QtForm(x, Q, can, T, paint, part) {
 const key = 'eq11:' + (Q ? Q.id : x.id), D = CUD[key] || (CUD[key] = Q ? eqSeed(Q) : eqSeedNew(x));
 const rr = function () { paint(); };
@@ -31570,7 +31615,7 @@ const mainK = [
       eg11Fld('ضريبة المنتج', eg11Sel(D.pvat !== false ? 'yes' : 'no', [['yes', fmtNum(Math.round(eqRate() * 100)) + '٪'], ['no', 'بلا ضريبة']], function (v) { D.pvat = v === 'yes'; paint(); }, { label: 'ضريبة المنتج' }))]),
     D.qnote ? e('div', { class: 'eg10-warn' }, 'رُفعت قيمة المنتج من ' + eg10N(D.qnote.from, 2) + ' إلى ' + eg10N(D.qnote.to, 2) + ' ر.س لتكتمل الكمية: ' + fmtNum(D.qnote.q) + ' × ' + eg10N(D.qnote.u, 2) + ' ر.س.') : null,
     null])), /* v1456: ما يظهر للعميل في الملخص الجانبي صفوفًا — لا سطر طويل هنا */
-  blk('البنود', 'list', e('div', { class: 'eg13-its' }, (EQ_RD.st === 'load' || EQ_RD.st === 'idle' ? [eg12Wait('جارٍ قراءة البنود من الإعدادات…')] : RD.length ? rdRows : [eg12Wait('لا بنود في الإعدادات.')])
+  blk('البنود', 'list', e('div', { class: 'eg13-its' }, [eg11Dist(x, D, paint)].concat(EQ_RD.st === 'load' || EQ_RD.st === 'idle' ? [eg12Wait('جارٍ قراءة البنود من الإعدادات…')] : RD.length ? rdRows : [eg12Wait('لا بنود في الإعدادات.')])
     .concat(xtra.map(function (l) { return e('div', { class: 'eg13-it is-on is-x' }, [e('span', {}), e('span', { class: 'eg13-it-t' }, [e('b', {}, l.t || 'بند'), e('small', {}, 'من العرض المحفوظ')]), e('b', { class: 'eg13-it-a', dir: 'ltr' }, eg10N(l.amt, 2))]); }), custRows, [addIt, mrgFld]))),
   blk('خطة الدفع', 'calendar-blank', e('div', {}, [e('div', { class: 'eg12-g2' }, [eg11Fld('عدد الدفعات', eg11Sel(String(D.n || '1'), ns, function (v) { D.n = v; paint(); }, { label: 'عدد الدفعات' })), eg11Fld('تاريخ أول دفعة', eg11In(D.first, function (v) { D.first = v; }, { type: 'date', label: 'أول دفعة', change: function () { paint(); } }))]),
     nOver ? e('div', { class: 'eg10-warn eg13-nwarn' }, 'القرار ' + fmtNum(nR) + ' دفعات والعرض ' + fmtNum(Number(D.n)) + ' — يمكنك المتابعة، ويُسجَّل ذلك في سجل الطلب.') : null, eg11PlanEd(x, D, paint)])),
