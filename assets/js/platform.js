@@ -42095,6 +42095,14 @@ if (LIVE.on) {
   /* نموذج الإيصال — إضافة وتعديل بالحقول نفسها */
   const piForm = (D, paint) => {
     const fld = function (t, el) { return DS.editField(t, el); };
+    if (D.bond) return [e('div', { class: 'cu-fg' }, [ /* v1580: سند بلا ملف عميل */
+      fld('المدين كما في السند', DS.input({ value: D.holder, placeholder: 'الاسم كما في سند نافذ', onInput: function (v) { D.holder = v; D.err = ''; } })),
+      fld('رقم السند', DS.input({ value: D.ref_no, dir: 'ltr', placeholder: 'كما في منصة نافذ', onInput: function (v) { D.ref_no = v; D.err = ''; } })),
+      fld('قيمة السند (ر.س)', DS.input({ value: D.amount, numeric: true, placeholder: '0.00', onInput: function (v) { D.amount = v; D.err = ''; } })),
+      fld('تاريخ السند', datePick({ value: D.date, max: iso(T0), onChange: function (v) { D.date = v; } }))]),
+      fld('ملاحظة على السند', DS.input({ value: D.memo, onInput: function (v) { D.memo = v; } })),
+      fld(D.has ? 'استبدال ملف السند (اختياري)' : 'ملف السند (PDF أو صورة، حتى 10 م.ب)', tqAttach({ mb: 10, file: D.file ? { name: D.file.name, size: D.file.size } : null, onPick: function (f) { D.file = f || null; D.err = f && !lvFileOk(f) ? 'الملف PDF أو صورة، حتى 10 ميغابايت.' : ''; paint(); }, onDelete: function () { D.file = null; paint(); } })),
+      D.err ? e('span', { class: 'cu-err', role: 'alert' }, D.err) : null];
     return [e('div', { class: 'cu-fg' }, [
       fld('المستفيد كما في الإيصال', DS.input({ value: D.holder, placeholder: 'الاسم كما في إيصال البنك', onInput: function (v) { D.holder = v; D.err = ''; } })),
       fld('العميل (إن كان عميلًا)', DS.select({ value: D.user_id || '', options: [['', 'ليس له ملف عميل']].concat(cuList().map(function (c) { return [c.id, c.name]; })), onChange: function (v) { D.user_id = v; } })),
@@ -42109,6 +42117,15 @@ if (LIVE.on) {
       D.err ? e('span', { class: 'cu-err', role: 'alert' }, D.err) : null];
   };
   const piFormBody = async function (D, id) {
+    if (D.bond) {
+      if (!String(D.holder || '').trim()) throw new Error('اكتب اسم المدين.');
+      if (!String(D.ref_no || '').trim()) throw new Error('أدخل رقم السند.');
+      if (!(Number(D.amount) > 0)) throw new Error('أدخل قيمة السند.');
+      if (!D.date) throw new Error('اختر تاريخ السند.');
+      if (D.file && !lvFileOk(D.file)) throw new Error('الملف PDF أو صورة، حتى 10 ميغابايت.');
+      const ub = D.file ? await liveStaffUpload('pissue', id, D.file) : {};
+      return Object.assign({ src: 'bond', holder: D.holder, amount: D.amount, date: D.date, ref_no: D.ref_no, memo: D.memo || '' }, ub, ub.path ? { file_name: 'سند ' + String(D.ref_no).trim() + '.' + String(ub.path).split('.').pop() } : {});
+    }
     if (!String(D.holder || '').trim() && !D.user_id) throw new Error('اكتب اسم المستفيد أو اختر العميل.');
     if (!(Number(D.amount) > 0)) throw new Error('أدخل المبلغ.');
     if (!D.date) throw new Error('اختر تاريخ التحويل.');
@@ -42162,13 +42179,44 @@ if (LIVE.on) {
           liveOk(DS.button('ربط بعقد', { size: 'sm', ui: 'link', onClick: function () { S.m = 'link'; S.lc = x.user_id || ''; S.lt = ''; S.err = ''; paint(); } })),
           x.user_id ? DS.button('ملف العميل', { size: 'sm', ui: 'user', onClick: tqnFxCu(x.user_id) }) : null])]);
   };
+  /* v1580 (stf_575): بطاقة سند بلا ملف عميل */
+  const PI_BST = [['ended', 'مغلق (مسدد)'], ['active', 'قائم (تمت الموافقة عليه)'], ['cancelled', 'ملغي (لم يكمل السند)']];
+  const PI_BPICK = [['open', 'بانتظار المعالجة'], ['keep', 'يبقى أرشيفًا — مع ملاحظة'], ['done', 'تمت المعالجة']];
+  const piBdCard = (x, st, paint, RF) => {
+    const S = st['pib:' + x.id] || (st['pib:' + x.id] = { tab: 'data', c: x.state, nn: '', busy: false, err: '', m: '' }), lk = x.state === 'linked';
+    const same = PI.R.filter(function (y) { return y.src === 'bond' && y.holder === x.holder; });
+    const s0 = lk ? ['رُبط بملف العميل', 'ok'] : x.state === 'open' ? ['سند بلا ملف عميل · بانتظار المعالجة', 'warn'] : x.state === 'keep' ? ['أرشيف — مع ملاحظة', 'info'] : (PI_ST[x.state] || [x.state, null]);
+    const body = S.tab === 'data' ? DS.fields([['المدين', x.holder || '—'], ['رقم السند', ltr(x.ref_no || '—')], ['قيمة السند', sar(x.amount)], ['تاريخ السند', piDt(x.date)], ['ملاحظة', x.memo || '—']].concat(lk ? [['العميل', x.client || '—'], ['حالته في سندات العميل', (PI_BST.filter(function (b) { return b[0] === x.bond_status; })[0] || ['', x.bond_status || '—'])[1]]] : []))
+      : S.tab === 'calc' ? piCalc([['قيمة السند', sar(x.amount)], ['سندات المدين نفسه هنا', fmtNum(same.length)], ['مجموع قيمها', sar(same.reduce(function (s, y) { return s + Number(y.amount || 0); }, 0))]])
+      : S.tab === 'file' ? (x.has_file ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('عرض السند', { size: 'sm', ui: 'eye', onClick: function () { piFileOpen(x.id); } })), e('small', { class: 'cu-dr-hint' }, ltr(x.file_name || ''))]) : DS.note('warn', 'لا ملف مرفق', 'أرفقه من «تعديل البيانات».'))
+      : S.tab === 'notes' ? e('div', { class: 't2-stack-tight' }, [piList(x.notes, 'لا ملاحظات بعد.'), piNoteBox(S, paint, RF, function (t) { return piPost('/admin/api/payout-issues/' + encodeURIComponent(x.id), { note: t }); })])
+      : piList(x.history, 'لا تعديلات بعد.');
+    const form = S.m === 'edit' ? e('div', { class: 'pi-form' }, piForm(S.D, paint).concat([e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(S.busy ? 'جارٍ الحفظ…' : 'حفظ التعديل', { size: 'sm', tone: 'primary', ui: 'check', disabled: S.busy, onClick: function () { piRun(S, paint, RF, async function () { const b = await piFormBody(S.D, x.id); delete b.src; await piPost('/admin/api/payout-issues/' + encodeURIComponent(x.id), b); S.m = ''; }, 'حُفظ التعديل'); } })), DS.button('تراجع', { size: 'sm', onClick: function () { S.m = ''; S.err = ''; paint(); } })])]))
+      : S.m === 'link' ? e('div', { class: 'pi-form' }, [DS.editField('العميل', DS.select({ value: S.lc || '', options: [['', 'اختر العميل']].concat(cuList().map(function (c) { return [c.id, c.name]; })), onChange: function (v) { S.lc = v; } })),
+          DS.editField('حالة السند', DS.select({ value: S.ls || 'ended', options: PI_BST, onChange: function (v) { S.ls = v; } })),
+          DS.note('info', 'عند الربط', 'يُسجَّل السند في سندات العميل برقمه وقيمته وتاريخه ونسخة من ملفه وبالحالة المختارة، ويصبح البند «رُبط بملف العميل».'),
+          e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(S.busy ? 'جارٍ الربط…' : 'ربط بملف العميل', { size: 'sm', tone: 'primary', ui: 'link', disabled: S.busy, onClick: function () { if (!S.lc) { S.err = 'اختر العميل.'; paint(); return; } piRun(S, paint, RF, async function () { await piPost('/admin/api/payout-issues/' + encodeURIComponent(x.id) + '/bond-link', { user_id: S.lc, status: S.ls || 'ended', note: S.nn || '' }); S.m = ''; }, 'سُجّل السند في ملف العميل'); } })), DS.button('تراجع', { size: 'sm', onClick: function () { S.m = ''; S.err = ''; paint(); } })])])
+      : null;
+    return e('article', { class: 'ard-c pi-c' + (lk || x.state === 'done' ? ' is-done' : '') }, [
+      e('div', { class: 'ard-h' }, [e('h3', {}, ['سند ', ltr(x.ref_no || '')]), DS.badge(s0[0], s0[1])]),
+      e('small', { class: 'cu-dr-hint' }, [sar(x.amount), ' · ', piDt(x.date), lk ? '' : ' · ليس له ملف عميل']),
+      piTabs(S, [['data', 'البيانات'], ['calc', 'الحسبة'], ['file', 'السند'], ['notes', 'الملاحظات', (x.notes || []).length ? fmtNum(x.notes.length) : ''], ['log', 'السجل', (x.history || []).length ? fmtNum(x.history.length) : '']], paint),
+      e('div', { class: 'pi-body' }, body),
+      lk ? null : e('div', { class: 'cf-picks' }, PI_BPICK.map(function (o) { return e('label', { class: 'cf-pick' + (S.c === o[0] ? ' is-on' : '') }, [e('input', { type: 'radio', name: 'pib-' + x.id, value: o[0], checked: S.c === o[0] ? 'checked' : null, onChange: function () { S.c = o[0]; paint(); } }), e('span', {}, e('b', {}, o[1]))]); })),
+      form, S.err ? e('span', { class: 'cu-err', role: 'alert' }, S.err) : null,
+      e('small', { class: 'cu-dr-hint' }, ((x.history || []).length ? (x.history[x.history.length - 1].by_name || '—') + ' · ' + piAt(x.history[x.history.length - 1].at) + ' · ' + fmtNum(x.history.length) + ' تعديل' : '')),
+      lk ? e('div', { class: 't2-pb-actions' }, [x.user_id ? DS.button('ملف العميل', { size: 'sm', ui: 'user', onClick: tqnFxCu(x.user_id) }) : null])
+        : e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(S.busy ? 'جارٍ الحفظ…' : 'حفظ القرار', { size: 'sm', tone: 'primary', ui: 'check', disabled: S.busy || S.c === x.state, onClick: function () { piRun(S, paint, RF, function () { return piPost('/admin/api/payout-issues/' + encodeURIComponent(x.id), { state: S.c }); }, 'حُفظ القرار'); } })),
+          liveOk(DS.button('تعديل البيانات', { size: 'sm', ui: 'pencil-simple', onClick: function () { S.m = 'edit'; S.err = ''; S.D = { bond: true, holder: x.holder || '', ref_no: x.ref_no || '', amount: String(x.amount || ''), date: String(x.date || '').slice(0, 10), memo: x.memo || '', file: null, has: x.has_file, err: '' }; paint(); } })),
+          liveOk(DS.button('ربط بملف عميل', { size: 'sm', ui: 'link', onClick: function () { S.m = 'link'; S.lc = ''; S.ls = 'ended'; S.err = ''; paint(); } }))])]);
+  };
   /* القسم كاملًا — يظهر في staff/next تبويبًا ثانيًا «تحتاج معالجة» بجانب «الحوالات» */
   const piSec = (st, paint, RF) => {
     if (PI.err) return lvSec('تحتاج معالجة', '', [DS.note('warn', 'تعذّر تحميل «تحتاج معالجة»', PI.err)], 'finro:pi');
-    const A = PI.C.map(function (c) { return Object.assign({ t: 'c', key: c.user_id }, c); }).concat(PI.R.map(function (r) { return Object.assign({ t: 'r', key: r.user_id || ('h:' + (r.holder || r.id)) }, r); }));
+    const A = PI.C.map(function (c) { return Object.assign({ t: 'c', key: c.user_id }, c); }).concat(PI.R.map(function (r) { return Object.assign({ t: r.src === 'bond' ? 'b' : 'r', key: r.user_id && r.src !== 'bond' ? r.user_id : ('h:' + (r.holder || r.id)) }, r); }));
     const done = function (x) { return x.state === 'done' || x.state === 'linked'; };
     const F = [['all', 'الكل', 'list:navy', function (x) { return x.state !== 'dup' && !done(x); }], ['c', 'عقد بلا إيصال', 'file-x:red', function (x) { return x.t === 'c' && x.state === 'open'; }], ['r', 'إيصال صادر بلا عقد', 'receipt:saffron', function (x) { return x.t === 'r' && (x.state === 'open' || x.state === 'keep'); }],
-      ['bnpl', 'تمارا · تابي · إمكان', 'credit-card:teal', function (x) { return x.t === 'r' && x.state === 'bnpl'; }], ['dup', 'مكرر · ملغي', 'copy:gold', function (x) { return x.t === 'r' && x.state === 'dup'; }], ['done', 'تمت المعالجة', 'check-circle:teal', done]];
+      ['b', 'سند بلا ملف عميل', 'gavel:navy', function (x) { return x.t === 'b' && (x.state === 'open' || x.state === 'keep'); }], ['bnpl', 'تمارا · تابي · إمكان', 'credit-card:teal', function (x) { return x.t === 'r' && x.state === 'bnpl'; }], ['dup', 'مكرر · ملغي', 'copy:gold', function (x) { return x.t === 'r' && x.state === 'dup'; }], ['done', 'تمت المعالجة', 'check-circle:teal', done]];
     const f = ADM.piF || 'all', cq = ADM.piC || '', fit = (F.filter(function (y) { return y[0] === f; })[0] || F[0])[3];
     const R = A.filter(function (x) { return fit(x) && (!cq || x.key === cq); });
     const G = []; R.forEach(function (x) { let g = G.filter(function (y) { return y.key === x.key; })[0]; if (!g) { g = { key: x.key, name: piName(x), L: [] }; G.push(g); } g.L.push(x); });
@@ -42176,18 +42224,19 @@ if (LIVE.on) {
     const opts = []; A.forEach(function (x) { if (!opts.some(function (o) { return o[0] === x.key; })) opts.push([x.key, piName(x)]); }); opts.sort(function (a, b) { return String(a[1]).localeCompare(String(b[1]), 'ar'); });
     const waitN = A.filter(function (x) { return x.state === 'open'; }).length;
     const NS = st.piNew || (st.piNew = { m: '', busy: false, err: '' });
-    const add = NS.m === 'new' ? e('div', { class: 'ard-c pi-c pi-form' }, [e('div', { class: 'ard-h' }, [e('h3', {}, 'إضافة إيصال صادر بلا عقد'), null])].concat(piForm(NS.D, paint), [DS.editField('ملاحظة', e('textarea', { class: 't2-input', rows: '2', onInput: function (ev) { NS.D.note = ev.target.value; } }, NS.D.note || '')),
+    const add = NS.m === 'new' ? e('div', { class: 'ard-c pi-c pi-form' }, [e('div', { class: 'ard-h' }, [e('h3', {}, NS.D && NS.D.bond ? 'إضافة سند بلا ملف عميل' : 'إضافة إيصال صادر بلا عقد'), null])].concat(piForm(NS.D, paint), [DS.editField('ملاحظة', e('textarea', { class: 't2-input', rows: '2', onInput: function (ev) { NS.D.note = ev.target.value; } }, NS.D.note || '')),
         NS.err ? e('span', { class: 'cu-err', role: 'alert' }, NS.err) : null,
-        e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(NS.busy ? 'جارٍ الحفظ…' : 'حفظ الإيصال', { size: 'sm', tone: 'primary', ui: 'check', disabled: NS.busy, onClick: function () { piRun(NS, paint, RF, async function () { const b = await piFormBody(NS.D, NS.id); await piPost('/admin/api/payout-issues', Object.assign({ id: NS.id, note: NS.D.note || '' }, b)); NS.m = ''; }, 'أُضيف الإيصال'); } })), DS.button('تراجع', { size: 'sm', onClick: function () { NS.m = ''; NS.err = ''; paint(); } })])]))
+        e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(NS.busy ? 'جارٍ الحفظ…' : (NS.D && NS.D.bond ? 'حفظ السند' : 'حفظ الإيصال'), { size: 'sm', tone: 'primary', ui: 'check', disabled: NS.busy, onClick: function () { piRun(NS, paint, RF, async function () { const b = await piFormBody(NS.D, NS.id); await piPost('/admin/api/payout-issues', Object.assign({ id: NS.id, note: NS.D.note || '' }, b)); NS.m = ''; }, NS.D.bond ? 'أُضيف السند' : 'أُضيف الإيصال'); } })), DS.button('تراجع', { size: 'sm', onClick: function () { NS.m = ''; NS.err = ''; paint(); } })])]))
       : null;
     const sx = lvSec('تحتاج معالجة', waitN ? fmtNum(waitN) + ' بانتظار المعالجة' : '', [
-      e('small', { class: 'cu-dr-hint' }, 'العقود التي ليس عليها إيصال تحويل، والإيصالات الصادرة التي ليس لها عقد. «إيصال صادر بلا عقد» غير «سجلات طلبات خارج العقود» في سجل المدفوعات (تلك سداد وارد).'),
-      axKpis([['عقود بلا إيصال', fmtNum(A.filter(function (x) { return x.t === 'c' && x.state === 'open'; }).length), 'danger', 'file-x'], ['إيصالات صادرة بلا عقد', fmtNum(A.filter(function (x) { return x.t === 'r' && ['open', 'keep', 'bnpl'].indexOf(x.state) >= 0; }).length), 'warn', 'receipt'], ['مكرر · ملغي', fmtNum(A.filter(function (x) { return x.state === 'dup'; }).length), '', 'copy'], ['تمت معالجتها', fmtNum(A.filter(done).length), 'ok', 'check-circle']]),
+      e('small', { class: 'cu-dr-hint' }, 'العقود التي ليس عليها إيصال تحويل، والإيصالات الصادرة التي ليس لها عقد، والسندات التي ليس لمدينها ملف عميل. «إيصال صادر بلا عقد» غير «سجلات طلبات خارج العقود» في سجل المدفوعات (تلك سداد وارد).'),
+      axKpis([['عقود بلا إيصال', fmtNum(A.filter(function (x) { return x.t === 'c' && x.state === 'open'; }).length), 'danger', 'file-x'], ['إيصالات صادرة بلا عقد', fmtNum(A.filter(function (x) { return x.t === 'r' && ['open', 'keep', 'bnpl'].indexOf(x.state) >= 0; }).length), 'warn', 'receipt'], ['سندات بلا ملف عميل', fmtNum(A.filter(function (x) { return x.t === 'b' && (x.state === 'open' || x.state === 'keep'); }).length), '', 'gavel'], ['تمت معالجتها', fmtNum(A.filter(done).length), 'ok', 'check-circle']]),
       e('div', { class: 'm3-tools ax-tools' }, [chipRow(F.map(function (x) { return [x[0], x[1], x[2], A.filter(function (y) { return x[3](y) && (!cq || y.key === cq); }).length]; }), f, function (v) { ADM.piF = v; draw(); }, 'الحالة'),
         e('div', { class: 'cu-bd-cf' }, [DS.editField('العميل أو المستفيد', DS.select({ value: cq || '*', options: [['*', 'الكل']].concat(opts), onChange: function (v) { ADM.piC = v === '*' ? '' : v; draw(); } }))]),
-        NS.m ? null : liveOk(DS.button('إضافة إيصال صادر بلا عقد', { size: 'sm', tone: 'primary', ui: 'plus', onClick: function () { NS.m = 'new'; NS.id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())); NS.err = ''; NS.D = { holder: '', user_id: '', amount: '', date: iso(T0), time: '', ref_no: '', from_acct: '', to_acct: '', memo: '', file: null, note: '', err: '' }; paint(); } }))]),
+        NS.m ? null : liveOk(DS.button('إضافة إيصال صادر بلا عقد', { size: 'sm', tone: 'primary', ui: 'plus', onClick: function () { NS.m = 'new'; NS.id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())); NS.err = ''; NS.D = { holder: '', user_id: '', amount: '', date: iso(T0), time: '', ref_no: '', from_acct: '', to_acct: '', memo: '', file: null, note: '', err: '' }; paint(); } })),
+        NS.m ? null : liveOk(DS.button('إضافة سند بلا ملف عميل', { size: 'sm', ui: 'plus', onClick: function () { NS.m = 'new'; NS.id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())); NS.err = ''; NS.D = { bond: true, holder: '', ref_no: '', amount: '', date: iso(T0), memo: '', file: null, note: '', err: '' }; paint(); } }))]),
       add,
-      G.length ? e('div', { class: 't2-stack' }, G.map(function (g) { return lvSec(g.name, fmtNum(g.L.length), g.L.map(function (x) { return x.t === 'c' ? piCtCard(x, st, paint, RF) : piRcCard(x, st, paint, RF); }), 'finro:pi:' + g.key); }))
+      G.length ? e('div', { class: 't2-stack' }, G.map(function (g) { return lvSec(g.name, fmtNum(g.L.length), g.L.map(function (x) { return x.t === 'c' ? piCtCard(x, st, paint, RF) : x.t === 'b' ? piBdCard(x, st, paint, RF) : piRcCard(x, st, paint, RF); }), 'finro:pi:' + g.key); }))
         : LDS.emptyState({ icon: 'ok', title: 'لا شيء بهذا الاختيار', body: 'غيّر الحالة أو العميل.', compact: true })], 'finro:pi');
     const hb = sx.querySelector(':scope > .t2-sec-b'), hh = sx.querySelector(':scope > .t2-sec-h'); if (hb) hb.hidden = false; if (hh) hh.setAttribute('aria-expanded', 'true'); /* القسم تبويب كامل — مفتوح دائمًا */
     sx.classList.add('pi-sec'); return sx;
