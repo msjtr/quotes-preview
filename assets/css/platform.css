@@ -12478,3 +12478,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
   .eg14-tab small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .loy-dl.is-row{grid-template-columns:1fr}
 }
+/* v1559: معادلة المثال تبدأ من يمين البطاقة، وحشو أقل لـ«كيف تُحسب النقاط» داخل التبويب */
+.loy-dl dd .loy-f{justify-self:start}
+@media (max-width:640px){.eg14-pane .loy-row{padding:10px}}
