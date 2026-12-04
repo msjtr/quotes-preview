@@ -29538,13 +29538,14 @@ const k = eg10K(x, B), dead = eg10Dead(x, B), A = egAsgOf(x), T = A && A.task, o
 const N = { apr: [] };
 if (!dead && egOb(x)) { N.cl = 1; return N; } /* stf_437 */
 if (!dead && k === 0) N.recv = 'طلب جديد';
-if (on && T.st === 'assigned') N.recv = N.recv || (T.staff === me ? 'بانتظار استلامك' : 'مهمة لم تُستلم');
+/* v1606: «بانتظار الاستلام» = طلب جديد لم يُستلم، أو مهمة مسندة إليك (المستعرض) لم تستلمها أو أُعيدت إليك — استلام الموظف لمهمته يظهر في مسار المهمة لا هنا */
+if (on && T.staff === me && (T.st === 'assigned' || T.st === 'returned')) N.recv = N.recv || (T.st === 'returned' ? 'أُعيدت إليك' : 'بانتظار استلامك');
 if (!dead && ((k === 1 && !fix && !rec) || (k === 2 && !(q && q.st === 'pending_approval')))) N.dec = 1;
 if (!dead && k === 1 && rec && !fix) N.apr.push('قرار الأهلية');
 if (!dead && k === 2 && q && q.st === 'pending_approval') N.apr.push('عرض السعر');
 if (!dead && k === 6) N.apr.push('النقاط');
 if (A && A.pend) N.apr.push('طلب إسناد');
-if (on && T.st === 'done') N.apr.push('تنفيذ مهمة');
+if (on && T.st === 'done') N.apr.push(T.staff === me ? 'مهمتك المنفّذة' : 'مهمة أنهاها ' + (T.name || 'الموظف'));
 if (!dead && k === 3) N.send = 1;
 if (!dead && (k === 4 || (k === 1 && fix))) N.cl = 1;
 if (!dead && k === 5) N.adm = 1;
@@ -29643,7 +29644,7 @@ const N = eg10Need(x, B), out = [];
 EG10_F.forEach(function (f) {
   if (f[0] === 'all' || !f[2](x, B)) return;
   const K = EG10_KS[f[0]], hex = (typeof EGL_HEX !== 'undefined' && EGL_HEX[K[1]]) || '#64748B';
-  const t = f[0] === 'apr' && N.apr.length ? K[2] + ': ' + N.apr.join('، ') : f[0] === 'late' && N.late ? K[2] + ' — ' + N.late : f[0] === 'recv' && N.recv === 'بانتظار استلامك' ? K[2] + ' — منك' : K[2];
+  const t = f[0] === 'apr' && N.apr.length ? K[2] + ': ' + N.apr.join('، ') : f[0] === 'late' && N.late ? K[2] + ' — ' + N.late : f[0] === 'recv' && N.recv && N.recv !== 'طلب جديد' ? K[2] + ' — ' + (N.recv === 'أُعيدت إليك' ? 'أُعيدت إليك' : 'منك') : K[2];
   out.push(e('span', { class: 'egl-alert is-' + K[1], style: 'background:' + hex + ';color:' + (K[1] === 'k-yellow' ? '#3B2A02' : '#fff') + ';box-shadow:none' }, [frag(ui(K[0], 13)), t]));
 });
 return out.length ? e('span', { class: 'egl-alerts' }, out) : null;
@@ -37436,7 +37437,7 @@ const PXF_TYPE = { mada: ['مدى', 'mada'], visa: ['Visa', 'visa'], mastercard:
 function pxfTx(t) {
   const C = pxfCalc(t), ty = t.apple && t.net !== 'applepay' ? ['Apple Pay · ' + (PXF_TYPE[t.net] || PXF_TYPE.unk)[0], 'applepay'] : (PXF_TYPE[t.net] || PXF_TYPE.unk);
   const head = e('div', { class: 'pxf-tx-hd' }, [
-    e('div', { class: 'pxf-tx-w' }, [e('b', {}, t.name || 'بلا عميل مرتبط'), e('small', {}, [t.contract ? ltr(t.contract) : 'بلا عقد', t.seq ? ' · الدفعة ' + t.seq + (t.of ? ' من ' + t.of : '') : '', ' · ', pxfDay(t.at), ' · عملية ', ltr(t.trx)])]),
+    e('div', { class: 'pxf-tx-w' }, [e('b', {}, t.name || 'بلا عميل مرتبط'), e('small', {}, [t.ext ? 'من تطبيق Paymob — خارج المنصة' : t.contract ? ltr(t.contract) : 'بلا عقد', t.seq ? ' · الدفعة ' + t.seq + (t.of ? ' من ' + t.of : '') : '', ' · ', pxfDay(t.at), ' · عملية ', ltr(t.trx)])]),
     e('span', { class: 'pxf-type is-' + ty[1] }, [ty[0], t.last4 ? e('bdi', { dir: 'ltr' }, ' •••• ' + t.last4) : null]),
     e('b', { class: 'pxf-tx-amt' }, pxfSar(t.amt))]);
   const r = function (l, v, cls) { return e('div', { class: 'pxf-fr' + (cls ? ' ' + cls : '') }, [e('span', {}, l), e('b', {}, v)]); };
