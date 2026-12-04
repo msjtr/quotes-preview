@@ -6082,3 +6082,15 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .rgr-hsum { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #FFF8E6; color: #6B4A00; font-weight: 700; line-height: 1.8; }
 .tq-next .rgr-mx-err { color: #B42318; font-weight: 700; }
 .tq-next .rgr-date { height: 40px; border: 1px solid var(--t2-line); border-radius: 10px; padding: 0 10px; font: inherit; }
+
+/* v1560: «إشعاراتي» — بطاقة الإشعار (article.tqn-row في .tqn-list) لا تأخذ صفّ قائمة الإعدادات (.tqn-row flex) — كانت تتمدد أفقيًا وتخرج عن الشاشة في الجوال */
+.tqn-list { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.tqn-list > .tqn-row {
+  display: block; min-height: 0; padding: 12px 14px; margin: 0;
+  border: 1px solid var(--t2-line, #DCE5EE); border-radius: 14px; background: var(--t2-surface, #fff);
+  font-size: inherit; font-weight: inherit; cursor: default; overflow-wrap: anywhere;
+}
+.tqn-list > .tqn-row + .tqn-row { border-top: 1px solid var(--t2-line, #DCE5EE); }
+.tqn-list > .tqn-row.is-new { border-color: #F6C47A; background: #FFF9F0; }
+.tqn-list > .tqn-row .tqn-h { flex-wrap: wrap; }
+.tqn-list > .tqn-row .tqn-h b { min-width: 0; }

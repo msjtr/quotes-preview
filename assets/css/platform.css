@@ -12481,3 +12481,13 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 /* v1559: معادلة المثال تبدأ من يمين البطاقة، وحشو أقل لـ«كيف تُحسب النقاط» داخل التبويب */
 .loy-dl dd .loy-f{justify-self:start}
 @media (max-width:640px){.eg14-pane .loy-row{padding:10px}}
+/* v1561 (stf_568): «تحتاج معالجة» في الحوالات الصادرة — بطاقة البند وتبويباتها الداخلية */
+.pi-c .pi-tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--t2-line,#E2E8F0);margin:2px 0 0}
+.pi-c .pi-tabs .tqn-st-b{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--t2-mut,#66748C);font:inherit;font-weight:600;cursor:pointer;margin-bottom:-1px}
+.pi-c .pi-tabs .tqn-st-b.is-on{color:#06707A;border-bottom-color:#06707A}
+.pi-c .pi-tabs .tqn-st-b>i{font-style:normal;font-size:11px;font-weight:700;padding:0 7px;border-radius:99px;background:#E2E8F0;color:#475569}
+.pi-c .pi-body{padding:4px 0}
+.pi-calc{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.pi-c.is-dup{border-style:dashed;opacity:.85}
+.pi-c.is-done{border-color:#B7E4C7}
+.pi-form{display:grid;gap:10px;padding:10px;border-radius:12px;background:var(--t2-surface-2,#F8FAFC)}

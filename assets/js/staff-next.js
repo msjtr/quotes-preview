@@ -1312,6 +1312,18 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
     [strip, card].concat(notes).forEach(function (x) { cls(x, 'tqn-st-hide', cur !== 'l'); });
     cls(sec, 'tqn-st-hide', cur !== 'd'); quiet(sec.querySelector(':scope > .t2-sec-h'));
   }
+  /* v1561: «الحوالات الصادرة» — تبويبان: الحوالات (التقرير كما هو) · تحتاج معالجة (عقود بلا إيصال وإيصالات صادرة بلا عقد) */
+  function finTr(root) {
+    var sec = root.querySelector('section.pi-sec'); if (!sec) return;
+    var box = sec.parentNode, kids = [].filter.call(box.children, function (x) { return x !== sec && !x.classList.contains('tqn-st'); });
+    var nd = (txt(sec.querySelector(':scope > .t2-sec-h')).match(/(\d+)\s*بانتظار/) || [])[1] || '';
+    var kp = [].filter.call(box.querySelectorAll(':scope > .cu-kpis .cu-kpi b'), function () { return true; })[0], nl = kp ? txt(kp) : '';
+    var cur = ST.ftT === 'p' ? 'p' : 'l', first = kids[0] || sec;
+    var b = bar(box, first, [{ k: 'l', t: 'الحوالات', n: nl }, { k: 'p', t: 'تحتاج معالجة', n: nd }], cur, 'k', function (k) { ST.ftT = k; });
+    cls(b, 'is-set', true); cls(b, 'tqn-fpt', true);
+    kids.forEach(function (x) { cls(x, 'tqn-st-hide', cur !== 'l'); });
+    cls(sec, 'tqn-st-hide', cur !== 'p'); quiet(sec.querySelector(':scope > .t2-sec-h'));
+  }
   /* v814: نص خانة من أجزاء متعددة بفاصل بينها (كان «العميلتسليم إلكتروني») */
   function tj(v) { if (!v) return ''; while (v.children.length === 1 && v.childNodes.length === 1) v = v.children[0]; var P = [].map.call(v.childNodes, function (n) { return String(n.textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean); return P.length > 1 ? P.join(' · ') : txt(v); }
   function pageKey() { return PT[txt(document.getElementById('pv-title'))] || ''; }
@@ -1327,6 +1339,7 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
     if (ptl && RN[txt(ptl)] && onT === RN[txt(ptl)]) ptl.textContent = RN[txt(ptl)];
     try { srvCount(root); } catch (e) { void e; }
     try { finPay(root); } catch (e) { void e; }
+    try { finTr(root); } catch (e) { void e; }
     try { rqPages(root); } catch (e) { void e; }
     if (ST.__inbx && onT === 'طلبات المتجر') { var sc = [].filter.call(root.querySelectorAll('.st-chip'), function (c) { return /^طلبات المتجر/.test(txt(c)); })[0]; if (sc) { ST.__inbx = 0; if (!sc.classList.contains('is-on')) sc.click(); } }
     try { rpPage(root); } catch (e) { void e; }
