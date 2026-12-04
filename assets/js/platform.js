@@ -37367,8 +37367,8 @@ function pxfParse(txt) {
 }
 async function pxfSend(P, dry) {
   const agg = {}; const add = function (j) { Object.keys(j).forEach(function (k) { if (typeof j[k] === 'number') agg[k] = (agg[k] || 0) + j[k]; else if (k === 'miss') agg.miss = (agg.miss || []).concat(j.miss).slice(0, 20); }); };
-  for (let i = 0; i < P.rows.length; i += 300) {
-    const j = await clPost('/admin/api/pay/xfers/import', { kind: P.kind, dry: dry, rows: P.rows.slice(i, i + 300) });
+  for (let i = 0; i < P.rows.length; i += 100) {
+    const j = await clPost('/admin/api/pay/xfers/import', { kind: P.kind, dry: dry, rows: P.rows.slice(i, i + 100) });
     if (!j || !j.ok) return { ok: false, message: (j && j.message) || 'تعذّر قراءة التقرير.' };
     add(j);
   }
@@ -37393,7 +37393,7 @@ function pxfImport(paint, RF) {
     const K = I.kind === 'txns' ? 'تقرير العمليات' : 'تقرير التحويلات', D = I.dry;
     kids.push(e('div', { class: 'pxf-imp-f' }, [e('b', {}, I.name), e('small', {}, K + ' · ' + fmtNum(I.rows.length) + ' صفًّا · الأعمدة المقروءة: ' + I.cols.join('، '))]));
     if (I.busy) kids.push(e('p', { class: 'pxf-muted' }, 'جارٍ المعاينة…'));
-    else if (D && !D.ok) kids.push(DS.note('warn', D.message || 'تعذّر قراءة التقرير.'));
+    else if (D && !D.ok) kids.push(DS.note('warn', D.message || 'تعذّر قراءة التقرير.', 'أعمدة الملف: ' + (I.head || []).slice(0, 30).join(' · ') + (I.rows[0] ? ' — أول صف: ' + JSON.stringify(I.rows[0]).slice(0, 240) : '')));
     else if (D && I.kind === 'txns') kids.push(e('ul', { class: 'pxf-prev' }, [
       e('li', {}, ['عمليات موجودة في المنصة: ', e('b', {}, fmtNum(D.matched || 0)), D.missing ? ' · غير موجودة: ' + fmtNum(D.missing) : '']),
       e('li', {}, ['تُربط بتحويلها: ', e('b', {}, fmtNum(D.xfer || 0))]), e('li', {}, ['يُؤكَّد نوع بطاقتها: ', e('b', {}, fmtNum(D.scheme || 0))]), e('li', {}, ['تُضاف رسومها: ', e('b', {}, fmtNum(D.fee || 0))])]));
