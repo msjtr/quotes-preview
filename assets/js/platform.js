@@ -31496,8 +31496,9 @@ const Z = D.ds || (D.ds = { on: false, amt: '', prod: 'inc', vat: 'inc', how: 'e
 const tgt = D.lines.filter(function (l) { return eqD2Ok(l); });
 const head = e('div', { class: 'eg13-ds-h' }, [eg11Seg(Z.on ? 'd' : 'm', [['m', 'إدخال يدوي'], ['d', 'توزيع مبلغ']], function (v) { Z.on = v === 'd'; Z.err = ''; paint(); })]);
 if (!Z.on) return e('div', { class: 'eg13-ds' }, [head]);
-const V = Number(D.value) || 0, rt = eqRate(), pv = D.pvat !== false ? qr2(V * rt) : 0, A = Number(egNum ? egNum(Z.amt) : Z.amt) || 0;
+const V = Number(D.value) || 0, rt = eqRate(), pv = D.pvat !== false ? qr2(V * rt) : 0;
 const run = async function () {
+  const A = Number(Z.amt) || 0; /* يُقرأ وقت الضغط — لا قيمة الرسم */
   Z.err = ''; Z.res = '';
   if (!(V > 0)) { Z.err = 'أدخل قيمة المنتج أولًا.'; paint(); return; }
   if (!(A > 0)) { Z.err = 'أدخل المبلغ المراد توزيعه.'; paint(); return; }
