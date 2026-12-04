@@ -30630,13 +30630,14 @@ else if (open && S.add === 'bd') { const kk = 'eg14lk:bd:' + cid, D = CF_ST[kk] 
 const head = e('div', { class: 'eg14-lkh' }, [e('b', {}, 'المسجّل على هذا العقد'), open ? eg9Btn(S.add ? 'إغلاق' : 'إضافة', { ic: S.add ? 'x' : 'plus', on: function () { S.add = S.add ? '' : 'menu'; paint(); } }) : null]);
 const menu = open && S.add === 'menu' ? e('div', { class: 'eg14-lkm' }, [eg9Btn('تحويل بنكي بإيصاله', { ic: 'bank', on: function () { S.add = 'tr'; paint(); } }), eg9Btn('سند جديد بملفه', { ic: 'seal-check', on: function () { S.add = 'bd'; paint(); } })]) : null;
 /* سندات العميل غير المربوطة: آخر سند مُضاف أولًا، ثم الأقرب لقيمة العقد — لكل سند «عرض» واختيار العقد الذي يُربط به */
-const other = (A.bonds || []).filter(function (b) { return !myB(b) && !b.contract_id; }), t = Number(A.__tot) || 0;
-const newest = other.slice().sort(function (a2, b2) { return String(b2.at || '').localeCompare(String(a2.at || '')); })[0];
-const sorted = newest ? [newest].concat(other.filter(function (b) { return b !== newest; }).sort(function (a2, b2) { return Math.abs((Number(a2.value) || 0) - t) - Math.abs((Number(b2.value) || 0) - t); })) : [];
+/* stf_581: السند المستخدم في إجراءات عقد آخر (ref_ct) ليس «غير مربوط» · الترتيب: ما بقيمة هذا العقد أولًا ثم الأحدث بتاريخ السند (لا بتاريخ الإدخال — الاستيراد يدخل دفعة واحدة) */
+const other = (A.bonds || []).filter(function (b) { return !myB(b) && !b.contract_id && !b.ref_ct; }), t = Number(A.__tot) || 0;
+const isEq = function (b) { return t > 0 && Math.abs((Number(b.value) || 0) - t) < 0.01; }, newest = null;
+const sorted = other.slice().sort(function (a2, b2) { return (isEq(b2) ? 1 : 0) - (isEq(a2) ? 1 : 0) || String(b2.date || '').localeCompare(String(a2.date || '')); });
 const cts = (Array.isArray(A.cts) ? A.cts : []).filter(function (c) { return c && c.id; }), ctOpts = [[cid, 'هذا العقد · ' + ((A.contract_no) || '')]].concat(cts.filter(function (c) { return c.id !== cid; }).map(function (c) { return [c.id, c.no + (c.closed ? ' (مغلق)' : '')]; }));
 const repB = S.rep ? (A.bonds || []).filter(function (b) { return b.id === S.rep; })[0] : null;
 const list = open && sorted.length ? e('div', { class: 'eg14-lko' }, [e('div', { class: 'eg14-lkh' }, [e('b', {}, 'سندات العميل'), e('small', { class: 'eg9-hint' }, fmtNum(sorted.length) + ' سندًا غير مربوط')]),
-  repB ? DS.note('info', 'اختر السند البديل', 'يحلّ محلّ السند ' + (repB.no || '') + ' على هذا العقد، ويبقى السابق في ملف العميل بلا عقد.') : e('small', { class: 'eg9-hint' }, 'آخر سند مُضاف أولًا، ثم الأقرب لقيمة العقد.'),
+  repB ? DS.note('info', 'اختر السند البديل', 'يحلّ محلّ السند ' + (repB.no || '') + ' على هذا العقد، ويبقى السابق في ملف العميل بلا عقد.') : e('small', { class: 'eg9-hint' }, 'ما بقيمة هذا العقد أولًا، ثم الأحدث بتاريخ السند.'),
   e('div', {}, sorted.slice(0, S.all ? 999 : 3).map(function (b) { const eq = t > 0 && Math.abs((Number(b.value) || 0) - t) < 0.01, to = S.to[b.id] || cid;
     return lk('file-text', e('bdi', { dir: 'ltr' }, b.no || '—'), [amt(b.value), dt(b.date), b === newest && b.at ? e('span', { class: 'eg-nw' }, ['أُضيف ', dt(b.at)]) : null, b === newest ? e('span', { class: 'eg14-lkq is-new' }, 'آخر سند مُضاف') : null, eq ? e('span', { class: 'eg14-lkq' }, 'بقيمة العقد') : null, bst(b)], [repB ? null : (ctOpts.length > 1 ? e('div', { class: 'eg14-lksel' }, eg11Sel(to, ctOpts, function (v) { S.to[b.id] = v; paint(); }, { label: 'اربط بعقد' })) : null),
       vw(b.file_id, 'السند'),
