@@ -6160,3 +6160,7 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
   .tq-next .pxf-card-h > svg:last-child, .tq-next .pxf-card-h > .t2-ui-ic:last-child { display: none; }
   .tq-next .pxf-card-m > :last-child { margin-inline-start: 0; }
 }
+.tq-next .pxf-hd { align-items: center; }
+.tq-next .pxf-meta { display: flex; flex-wrap: wrap; gap: 2px 0; }
+.tq-next .pxf-meta > bdi + bdi::before { content: '·'; margin: 0 6px; color: var(--t2-line-2, #C9D2DE); }
+.tq-next .pxf-card-n b.is-gross { color: var(--t2-ink); }
