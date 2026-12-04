@@ -30595,9 +30595,10 @@ if (!A) return null;
 const vw = function (fid, t) { return fid ? eg9Btn('عرض', { ic: 'eye', on: function () { window.tqView(async function () { const j = await clApi('/admin/api/contract-files/' + encodeURIComponent(fid)); return j.url; }, t); } }) : null; };
 const R = [];
 (A.payouts || []).forEach(function (p) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui('bank', 16)), e('span', {}, ['التحويل البنكي من تيرا · ', e('b', {}, eg10N(p.amount, 2) + ' ر.س'), p.date ? ' · ' + String(p.date).slice(0, 10) : '', p.file_id ? '' : ' · بلا إيصال']), vw(p.file_id, 'إيصال التحويل')])); });
-(A.bonds || []).filter(function (b) { return b.contract_id === cid; }).forEach(function (b) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui('seal-check', 16)), e('span', {}, ['سند ', e('bdi', { dir: 'ltr' }, b.no || '—'), ' · ', e('b', {}, eg10N(b.value, 2) + ' ر.س'), b.date ? ' · ' + String(b.date).slice(0, 10) : '']), vw(b.file_id, 'السند')])); });
+const refB = (A.items || []).map(function (i) { return i.ref_id; }).filter(Boolean), myB = function (b) { return b.contract_id === cid || refB.indexOf(b.id) >= 0; }; /* السند المختار في إجراء «السند» يُعدّ مسجّلًا على العقد */
+(A.bonds || []).filter(myB).forEach(function (b) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui('seal-check', 16)), e('span', {}, ['سند ', e('bdi', { dir: 'ltr' }, b.no || '—'), ' · ', e('b', {}, eg10N(b.value, 2) + ' ر.س'), b.date ? ' · ' + String(b.date).slice(0, 10) : '']), vw(b.file_id, 'السند')])); });
 (A.plans || []).forEach(function (p) { R.push(e('div', { class: 'eg14-lk' }, [frag(ui(p.kind === 'ck' ? 'money' : 'repeat', 16)), e('span', {}, [p.kind === 'ck' ? 'شيكات' : 'أمر مستديم', ' · ', e('b', {}, eg10N(p.total, 2) + ' ر.س'), ' · ', fmtNum(p.n || 0), ' دفعة', p.bank ? ' · ' + p.bank : ''])])); });
-const other = (A.bonds || []).filter(function (b) { return b.contract_id !== cid; });
+const other = (A.bonds || []).filter(function (b) { return !myB(b); });
 return e('div', { class: 'eg14-lks' }, [e('b', {}, 'المسجّل على هذا العقد'), R.length ? e('div', {}, R) : e('small', { class: 'eg9-hint' }, 'لا شيء مسجّل على هذا العقد بعد.'),
   other.length ? e('small', { class: 'eg9-hint' }, 'سندات أخرى للعميل غير مربوطة بهذا العقد: ' + other.map(function (b) { return (b.no || '—') + ' (' + eg10N(b.value, 0) + ')'; }).join(' · ')) : null]);
 }
