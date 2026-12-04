@@ -29533,7 +29533,7 @@ return [['', '', '', 'العرض معتمد — جاهز للإرسال', 'با�
 /* v1265: الملخص بحسب ما ينتظر إجراءً — استلام · قرار · اعتماد · إرسال · العميل · الإدارة · متأخرة (من مسار الطلب ومهمة الإسناد معًا) */
 function egAsgOf(x) { const h = typeof EGAS !== 'undefined' && EGAS.m[x.id]; return (h && h.d) || null; }
 function eg10Need(x, B) {
-const k = eg10K(x, B), dead = eg10Dead(x, B), A = egAsgOf(x), T = A && A.task, on = egAsgTaskOn(T), fix = eg9Fix(x), rec = !!(B && B.rec), q = B && B.q, me = (EGAS.P && EGAS.P.me) || srAsMe();
+const k = eg10K(x, B), dead = eg10Dead(x, B), A = egAsgOf(x), T = A && A.task, on = !dead && !x.executed_at && egAsgTaskOn(T) /* stf_582: الطلب المغلق لا مهمة إسناد مفتوحة له */, fix = eg9Fix(x), rec = !!(B && B.rec), q = B && B.q, me = (EGAS.P && EGAS.P.me) || srAsMe();
 const N = { apr: [] };
 if (!dead && egOb(x)) { N.cl = 1; return N; } /* stf_437 */
 if (!dead && k === 0) N.recv = 'طلب جديد';
@@ -29647,7 +29647,7 @@ function eg9List(paint) {
 /* v922: القائمة الخارجية كما في التصميم المعتمد — الاسم الكامل · المنتج · المؤهَّل/المطلوب · المرحلة بثماني نقاط · الإجراء التالي · المسؤول · آخر تحديث */
 if (ADM.tqnTest === undefined && eg9SS('test') === '1') ADM.tqnTest = true;
 const A = eg9Rows(), me = srAsMe();
-const W = A.filter(function (x) { return EG9.who === 'mine' ? (!!me && x.assigned_to === me) : EG9.who === 'un' ? (srAsOpen(x) && !x.assigned_to) : true; }).filter(function (x) { return !EG9.src || EG9.src === 'all' || egSrc(x).k === EG9.src; }); /* v1272: تصفية بالمصدر */ try { srAsLoad(false, paint); } catch (err) { void err; }
+const W = A.filter(function (x) { return EG9.who === 'mine' ? (!!me && x.assigned_to === me && srAsOpen(x)) : EG9.who === 'un' ? (srAsOpen(x) && !x.assigned_to) : true; }).filter(function (x) { return !EG9.src || EG9.src === 'all' || egSrc(x).k === EG9.src; }); /* v1272: تصفية بالمصدر */ try { srAsLoad(false, paint); } catch (err) { void err; }
 const BD = {}; W.forEach(function (x) { BD[x.id] = eg9Bd(x, paint); }); W.forEach(function (x) { egAsgGet(x, paint); }); /* v1265: الملخص يحتاج مهام الإسناد لكل الطلبات */
 let F = EG10_F.filter(function (f) { return f[0] === EG9.f; })[0]; if (!F) { F = EG10_F[0]; EG9.f = F[0]; }
 const SRT = EG9.sort || 'upd', SK = function (x) { return String(SRT === 'upd' ? eg10Upd(x, BD[x.id]) : x.created_at || ''); };
@@ -30636,7 +30636,7 @@ const isEq = function (b) { return t > 0 && Math.abs((Number(b.value) || 0) - t)
 const sorted = other.slice().sort(function (a2, b2) { return (isEq(b2) ? 1 : 0) - (isEq(a2) ? 1 : 0) || String(b2.date || '').localeCompare(String(a2.date || '')); });
 const cts = (Array.isArray(A.cts) ? A.cts : []).filter(function (c) { return c && c.id; }), ctOpts = [[cid, 'هذا العقد · ' + ((A.contract_no) || '')]].concat(cts.filter(function (c) { return c.id !== cid; }).map(function (c) { return [c.id, c.no + (c.closed ? ' (مغلق)' : '')]; }));
 const repB = S.rep ? (A.bonds || []).filter(function (b) { return b.id === S.rep; })[0] : null;
-const list = open && sorted.length ? e('div', { class: 'eg14-lko' }, [e('div', { class: 'eg14-lkh' }, [e('b', {}, 'سندات العميل'), e('small', { class: 'eg9-hint' }, fmtNum(sorted.length) + ' سندًا غير مربوط')]),
+const list = open && sorted.length ? e('div', { class: 'eg14-lko' }, [e('div', { class: 'eg14-lkh' }, [e('b', {}, 'سندات العميل'), e('small', { class: 'eg9-hint' }, (function (n) { return n === 1 ? 'سند واحد غير مربوط' : n === 2 ? 'سندان غير مربوطين' : n <= 10 ? fmtNum(n) + ' سندات غير مربوطة' : fmtNum(n) + ' سندًا غير مربوط'; })(sorted.length))]),
   repB ? DS.note('info', 'اختر السند البديل', 'يحلّ محلّ السند ' + (repB.no || '') + ' على هذا العقد، ويبقى السابق في ملف العميل بلا عقد.') : e('small', { class: 'eg9-hint' }, 'ما بقيمة هذا العقد أولًا، ثم الأحدث بتاريخ السند.'),
   e('div', {}, sorted.slice(0, S.all ? 999 : 3).map(function (b) { const eq = t > 0 && Math.abs((Number(b.value) || 0) - t) < 0.01, to = S.to[b.id] || cid;
     return lk('file-text', e('bdi', { dir: 'ltr' }, b.no || '—'), [amt(b.value), dt(b.date), b === newest && b.at ? e('span', { class: 'eg-nw' }, ['أُضيف ', dt(b.at)]) : null, b === newest ? e('span', { class: 'eg14-lkq is-new' }, 'آخر سند مُضاف') : null, eq ? e('span', { class: 'eg14-lkq' }, 'بقيمة العقد') : null, bst(b)], [repB ? null : (ctOpts.length > 1 ? e('div', { class: 'eg14-lksel' }, eg11Sel(to, ctOpts, function (v) { S.to[b.id] = v; paint(); }, { label: 'اربط بعقد' })) : null),
