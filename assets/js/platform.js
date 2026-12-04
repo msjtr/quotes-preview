@@ -3424,7 +3424,7 @@ function payCard(p) {
 }
 const isGw = (p) => !!p.gw;
 const isTr = (p) => p.method === 'تحويل بنكي';
-const SUBN = { mada: 'mada (مدى)', Visa: 'Visa', MasterCard: 'MasterCard', 'Apple Pay': 'Apple Pay', 'Google Pay': 'Google Pay' };
+const SUBN = { 'غير مؤكد': 'غير مؤكد — راجع لوحة Paymob', mada: 'mada (مدى)', Visa: 'Visa', MasterCard: 'MasterCard', 'Apple Pay': 'Apple Pay', 'Google Pay': 'Google Pay' };
 /* v468: بنود تقرير Paymob التي تخص التاجر وحده (الرسوم والتحويل والإعدادات) لا تظهر في إيصال العميل */
 const GW_FILE_STAFF = /رسوم|ضريبة القيمة المضافة|إضافات|رقم التحويل|^تحويل$|Batch ID|تكامل الدفع|Is Live|Settlement Currency|Transaction Callback|Instant refund|الموظف المنشئ|أنشئ بواسطة|API Source|بوابة الدفع|الإكراميات/;
 function gwFileRows(g, staff) {
@@ -17687,7 +17687,7 @@ const ex = [['بلس · بدون خصم', '5,000 ÷ ' + rt('plus'), fx(5000, rt(
 return e('details', { class: 'loy-row' }, [e('summary', {}, [e('span', { class: 'loy-row-n' }, [e('b', {}, 'كيف تُحسب النقاط؟'), e('small', {}, 'القاعدة وأمثلة — من الإعدادات السارية')])]),
 e('ul', { class: 'loy-diff' }, ['تُحسب على قيمة المنتج بعد خصم النقاط فقط.', 'لا تدخل: الرسوم، ضريبة القيمة المضافة، الشحن، الخدمة.', 'المعدّل حسب البطاقة: ' + TS.map(function (t) { return t[1] + ' نقطة لكل ' + rt(t[0]) + ' ريال'; }).join(' · ') + '.', 'القسمة: القيمة المحتسبة ÷ معدّل البطاقة، ويُضاف العدد الصحيح، والكسر يُحفظ ويُجمع مع المشتريات القادمة.', 'تبقى معلّقة حتى تعتمدها، ثم تُضاف وتنتهي بعد ' + (Number(s.expiry_months) || 12) + ' شهرًا.', 'العقد الملغى أو المسترد لا تُحتسب نقاطه، وإن أُضيفت تُسحب.'].map(function (t) { return e('li', {}, t); })),
 e('small', { class: 'cu-dr-hint' }, 'أمثلة على منتج قيمته 5,000 ريال — الرسوم والضريبة لا تدخل:'),
-e('dl', { class: 'loy-dl is-row' }, ex.map(function (r) { return e('div', {}, [e('dt', {}, r[0]), e('dd', {}, [e('bdi', { dir: 'ltr' }, r[1]), ' ← ', r[2]])]); }))]);
+e('dl', { class: 'loy-dl is-row' }, ex.map(function (r) { return e('div', {}, [e('dt', {}, r[0]), e('dd', {}, [e('bdi', { dir: 'ltr', class: 'loy-f' }, r[1]), e('b', { class: 'loy-r' }, '= ' + r[2])])]); }))]);
 } catch (err) { return null; }
 }
 function loyApprPage() {
@@ -26121,24 +26121,25 @@ function liveReq(q) {
 }
 /* بيانات العملية لدى بوابة الدفع لكل دفعة: من payment_gateway_txns (بالرقم أو بالدفعة) وتفاصيلها كما وردت من Paymob */
 const LIVE_SUB = { visa: 'Visa', mastercard: 'MasterCard', mada: 'mada', amex: 'Amex', applepay: 'Apple Pay', 'apple pay': 'Apple Pay' };
-/* v468: مدى كما تسجّلها لوحة Paymob — بطاقة الخصم المحلية مزدوجة الشعار يعيد استعلامها «VISA» بينما المخطط Mada.
-   مدى إن ذكرها Paymob أو ملف البوابة، أو BIN مدى موثّق، أو بطاقة خصم من بنك سعودي (القاعدة نفسها في الخادم) */
-const MADA_BINS_C = { 410621: 1 };
-/* v468: نوع البطاقة كما في Paymob — مخطط تقريرها أولًا، ثم «mada» الصريحة، ثم BIN مدى، ثم بطاقة خصم ناجحة (ليست Apple Pay) */
-function liveMada(d, ok) {
+/* v1556: نوع البطاقة كما يسجّله Paymob فقط — مخطط لوحته/تقريره (pmx_scheme) أو «mada» صريحة منه (نفس قاعدة الخادم).
+   البطاقة مزدوجة الشعار تمرّ مدى أو Visa والواجهة البرمجية تعيد البيانات نفسها، فلا تخمين: بطاقة الخصم بلا مخطط مؤكد = «غير مؤكد» */
+const MADA_OK_SRC_C = /^(Paymob|لوحة Paymob)/;
+function liveMada(d) {
   if (!d) return false;
   const px = String(d.pmx_scheme || '').toUpperCase(); if (px) return px === 'MADA';
-  if (d.scheme === 'MADA' || /^mada$/i.test(String(d.net || ''))) return true;
+  return !!(d.mada_from || d.pm_mada_from || MADA_OK_SRC_C.test(String(d.scheme_src || '')));
+}
+function liveUnk(d) {
+  if (!d || d.pmx_scheme || liveMada(d)) return false;
   if (/^applepay$/i.test(String(d.net || '')) || /apple/i.test(String(d.type || '') + ' ' + String(d.sub_type || ''))) return false;
-  if (MADA_BINS_C[String(d.bin || '').replace(/[^0-9]/g, '').slice(0, 6)]) return true;
-  return ok === true && /^(debit|prepaid)$/i.test(String(d.funding || ''));
+  return /^(debit|prepaid)$/i.test(String(d.funding || d.pmx_funding || '')) || /^mada$/i.test(String(d.net || ''));
 }
 /* v468: بيانات العملية كاملة — من Paymob مباشرة للعمليات الجديدة، ومن تقرير Paymob («كل الحركات المالية») للعمليات المرحَّلة */
 const GW_FUND = { DEBIT: 'بطاقة خصم مباشر (Debit)', CREDIT: 'بطاقة ائتمانية (Credit)', PREPAID: 'بطاقة مسبقة الدفع (Prepaid)' };
 function liveGw(t) {
   const d = t.details || {}, at = t.txn_at ? new Date(t.txn_at) : d.pmx_paid_at ? new Date(String(d.pmx_paid_at).replace(' ', 'T') + '+03:00') : null, ok = t.status === 'success';
   const px = String(d.pmx_scheme || '').toUpperCase(), apl = px === 'APPLE_PAY' || (!px && /^applepay$/i.test(String(d.net || '')));
-  const sub = liveMada(d, ok) ? 'mada' : apl ? 'Apple Pay' : LIVE_SUB[String(px || d.net || d.brand || '').toLowerCase()] || d.brand || (px ? String(d.pmx_scheme) : '');
+  const sub = liveMada(d) ? 'mada' : apl ? 'Apple Pay' : liveUnk(d) ? 'غير مؤكد' : LIVE_SUB[String(px || d.net || d.brand || '').toLowerCase()] || d.brand || (px ? String(d.pmx_scheme) : '');
   const yes = function (v) { return v === true || v === 'نعم'; }, fund = String(d.funding || d.pmx_funding || '').toUpperCase();
   const hh = at && !isNaN(at) ? String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '—';
   const last4 = t.card_last4 || (d.pan ? String(d.pan).replace(/[^0-9]/g, '').slice(-4) : '') || String(d.pmx_last4 || '').replace(/[^0-9]/g, '').slice(-4);
@@ -26147,7 +26148,7 @@ function liveGw(t) {
     type: d.type === 'wallet' ? 'wallet' : 'card', sub: sub || '—', last4: last4, secure: d.secure3d === true || yes(d.pmx_3ds), fund: GW_FUND[fund] || '',
     amount: Number(t.amount) || 0, date: at && !isNaN(at) ? at : T0, time: hh, settled: d.pmx_transferred ? yes(d.pmx_transferred) : d.settled !== false, auth: d.auth || d.pmx_auth || '—', rrn: d.rrn || d.pmx_rrn || '—',
     channel: d.pmx_channel || (d.src ? 'الدفع الإلكتروني' : ''), file: Array.isArray(d.pmx_file) ? d.pmx_file : null, apple: apl,
-    card: (sub === 'mada' ? 'مدى' : sub || 'بطاقة') + (last4 ? ' •••• ' + last4 : ''), kind: apl ? 'Apple Pay' : d.type === 'wallet' ? 'محفظة' : 'بطاقة', secA: d.secure3d === true || yes(d.pmx_3ds) ? 'تم' : 'لا ينطبق', secL: '3-D Secure', live: t };
+    card: (sub === 'mada' ? 'مدى' : sub === 'غير مؤكد' ? 'بطاقة' : sub || 'بطاقة') + (last4 ? ' •••• ' + last4 : ''), kind: apl ? 'Apple Pay' : d.type === 'wallet' ? 'محفظة' : 'بطاقة', secA: d.secure3d === true || yes(d.pmx_3ds) ? 'تم' : 'لا ينطبق', secL: '3-D Secure', live: t };
 }
 function liveAttachGw(txns) {
   const ok = txns.filter(function (t) { return !t.parent_trx && t.status === 'success'; }), kids = txns.filter(function (t) { return t.parent_trx; });
@@ -30457,7 +30458,7 @@ const sugBox = (function () { if (!can.m || !cid || items.length) return null; t
 let body = null; try { body = cur && cur.body ? cur.body() : null; } catch (err) { try { console.warn('[eg14-adm]', cur && cur.k, err && err.message); } catch (y) { void y; } body = eg12Wait('تعذّر عرض هذا التبويب — أعد تحميل الصفحة.'); }
 const out = [bar, sugBox, e('div', { class: 'eg14-pane', role: 'tabpanel' }, [body || eg12Wait('جارٍ القراءة…')])];
 if (W.err) out.push(DS.note('danger', 'تعذّر التنفيذ', W.err));
-if (k >= 7) out.push(eg10Close(x, B, paint, C.show));
+/* v1555: ملخص «الإغلاق — اكتمل الطلب» ومسار الطلب كانا يتكرران تحت التبويبات — المعلومة نفسها في «التنفيذ والإغلاق» و«اعتماد النقاط» وشريط المراحل */
 return out;
 }
 /* المقترح من الضمانات وطريقة الاستلام (حين لا إجراءات بعد) */
@@ -30465,7 +30466,7 @@ function eg14Sug(x, cid, left, rpc, kName) {
 const R = ((x.meta || {}).report) || {}; let g = Array.isArray(R.guar) && R.guar.length ? R.guar.map(function (z) { return z && z.k ? z.k : z; }) : []; if (!g.length) { try { g = egGuarAuto(x); } catch (err) { g = []; } }
 g = g.map(function (z) { return typeof z === 'object' && z ? z.k : z; }); let rv = ''; try { rv = egRecvInfo(x).now || ''; } catch (err) { void err; } if (/توكيل|تحويل|نقد|حساب/.test(rv)) g.push('payout');
 const sug = g.filter(function (k, i, A) { return A.indexOf(k) === i && left.some(function (z) { return z[0] === k; }); });
-if (!sug.length) return null;
+if (!sug.length || x.executed_at) return null; /* v1555: لا مقترح بعد إغلاق العقد */
 return e('div', { class: 'eg13-sug' }, [e('span', {}, [eg12Ic('sparkle', 15), 'المقترح لهذا العقد (من الضمانات وطريقة الاستلام): ', e('b', {}, sug.map(function (k) { return kName(k); }).join(' · '))]),
   eg9Btn('إضافة المقترح', { ic: 'plus', on: async function () { for (const k of sug.slice(1)) { try { await admRpc('admin_contract_admin_set', { p_contract: cid, p_kind: k, p_required: true }); } catch (err) { void err; } } rpc('admin_contract_admin_set', { p_kind: sug[0], p_required: true }, 'أُضيفت الإجراءات', ['صارت مطلوبة لهذا العقد: ' + sug.map(function (k) { return kName(k); }).join(' · ') + '.']); } })]);
 }
@@ -30711,7 +30712,7 @@ e('div', { class: 'eg13-tr-t' }, [e('b', {}, kName(i.kind, i)), e('small', {}, i
 }).concat(can.m && left.length ? [e('div', { class: 'eg13-tagadd' }, eg11Sel('', [['', '+ إضافة إجراء']].concat(left.map(function (z) { return [z[0], z[1]]; })), function (v) { if (!v) return; rpc('admin_contract_admin_set', { p_kind: v, p_required: true }, 'أُضيف الإجراء', ['«' + kName(v) + '» صار مطلوبًا لهذا العقد.']); }, { label: 'إضافة إجراء مطلوب' }))] : []));
 /* v1424: المقترح من «الضمانات» وطريقة الاستلام — بضغطة واحدة بدل الاختيار واحدًا واحدًا */
 const sug = (function () { const R = ((x.meta || {}).report) || {}; let g = Array.isArray(R.guar) && R.guar.length ? R.guar.map(function (z) { return z && z.k ? z.k : z; }) : []; if (!g.length) { try { g = egGuarAuto(x); } catch (err) { g = []; } } g = g.map(function (z) { return typeof z === 'object' && z ? z.k : z; }); let rv = ''; try { rv = egRecvInfo(x).now || ''; } catch (err) { void err; } if (/توكيل|تحويل|نقد|حساب/.test(rv)) g.push('payout'); return g.filter(function (k, i, A) { return A.indexOf(k) === i && left.some(function (z) { return z[0] === k; }); }); })();
-const sugBox = can.m && sug.length ? e('div', { class: 'eg13-sug' }, [e('span', {}, [eg12Ic('sparkle', 15), 'المقترح لهذا العقد (من الضمانات وطريقة الاستلام): ', e('b', {}, sug.map(function (k) { return kName(k); }).join(' · '))]),
+const sugBox = can.m && sug.length && !x.executed_at ? e('div', { class: 'eg13-sug' }, [e('span', {}, [eg12Ic('sparkle', 15), 'المقترح لهذا العقد (من الضمانات وطريقة الاستلام): ', e('b', {}, sug.map(function (k) { return kName(k); }).join(' · '))]),
   eg9Btn('إضافة المقترح', { ic: 'plus', on: async function () { for (const k of sug.slice(1)) { try { await admRpc('admin_contract_admin_set', { p_contract: cid, p_kind: k, p_required: true }); } catch (err) { void err; } } rpc('admin_contract_admin_set', { p_kind: sug[0], p_required: true }, 'أُضيفت الإجراءات', ['صارت مطلوبة لهذا العقد: ' + sug.map(function (k) { return kName(k); }).join(' · ') + '.']); } })]) : null;
 const kids = [sugBox, oth.length || (can.m && left.length) ? tags : e('p', { class: 'eg13-p' }, 'لا إجراءات مطلوبة إضافية لهذا العقد.')];
 if (selK) {
@@ -30795,7 +30796,7 @@ if (!B || (!B.rec && !q)) {
 let N = null, req = null, dur = ''; try { N = egNums(x); } catch (err) { void err; } try { req = egReq(x); } catch (err) { void err; } try { dur = egFv(x, /^مدة السداد/) || ''; } catch (err) { void err; }
 return [[eg10N(req), 'المطلوب'], [egMonths(dur) || '—', 'المدة'], [N && N.net !== undefined && N.net !== null ? eg10N(N.net, 0) : '—', 'الصافي الشهري']];
 }
-const pl = q && q.plan_n ? (q.plan_n > 1 ? fmtNum(q.plan_n) + ' × ' + eg10N(q.plan_a) : 'دفعة واحدة') : (B.n ? fmtNum(B.n) + ' دفعات' : '—');
+const pl = q && q.plan_n ? (q.plan_n > 1 ? (q.plan_mn != null && Math.abs(Number(q.plan_mx) - Number(q.plan_mn)) > 0.009 ? fmtNum(q.plan_n) + ' دفعات · ' + eg10N(q.plan_mn) + '–' + eg10N(q.plan_mx) : fmtNum(q.plan_n) + ' × ' + eg10N(q.plan_a)) : 'دفعة واحدة') : (B.n ? fmtNum(B.n) + ' دفعات' : '—'); /* v1555: الخطة المتفاوتة لا تُعرض «× أول دفعة» */
 return [[B.rec === 'not_eligible' ? '—' : eg10N(B.elig), 'المؤهَّل له'], [q ? eg10N(q.total) : '—', B.sign ? 'إجمالي العقد' : 'إجمالي العرض'], [pl, 'خطة الدفع'],
 [d && d.points ? fmtNum(d.points) + ' نقطة' + (Number(d.total_before) > Number(q.total) ? ' = ' + eg10N(Number(d.total_before) - Number(q.total), 2) : '') : (B.red && B.red.st === 'reversed' ? 'عادت' : '—'), 'خصم البطاقة']];
 }
@@ -31661,7 +31662,7 @@ const reach = eg10Reach(x, B, k), ch = (B && B.ch) || {}, q = B && B.q, d = q &&
 const dec = function (key) { const c = ch[key]; return c && c.d ? (c.d === 'accept' ? EG10_CS.filter(function (z) { return z[0] === key; })[0][2] : 'اعتذر') : ''; };
 if (reach > 0 || (dead && x.status !== 'submitted')) L.push([0, 'مراجعة الطلب', 'استُلم وروجعت المستندات', '']);
 if (B && B.rec && (reach > 1 || x.status === 'rejected')) L.push([1, 'أهلية شراء منتج', (EG10_REC[B.rec] || B.rec) + (B.rec !== 'not_eligible' ? ' · ' + eg10N(B.elig) + (B.rec === 'eligible_less' ? ' من ' + eg10N(B.req) : '') + (B.n ? ' · ' + fmtNum(B.n) + ' دفعات' : '') : '') + (B.less ? ' · السبب ' + (B.less_show === false ? 'مخفي عن العميل' : 'ظاهر للعميل') : ''), dec('elig')]);
-if (q && reach > 2) L.push([2, 'عرض سعر منتج', q.no + ' · الإجمالي ' + eg10N(q.total) + ' ريال' + (d ? ' بعد خصم ' + eg10N(d.amount, 2) + ' ريال مقابل ' + fmtNum(d.points) + ' نقطة' : '') + (q.plan_n > 1 ? ' · ' + fmtNum(q.plan_n) + ' دفعات بقيمة ' + eg10N(q.plan_a) : ''), dec('quote')]);
+if (q && reach > 2) L.push([2, 'عرض سعر منتج', q.no + ' · الإجمالي ' + eg10N(q.total) + ' ريال' + (d ? ' بعد خصم ' + eg10N(d.amount, 2) + ' ريال مقابل ' + fmtNum(d.points) + ' نقطة' : '') + (q.plan_n > 1 ? ' · ' + fmtNum(q.plan_n) + ' دفعات ' + (q.plan_mn != null && Math.abs(Number(q.plan_mx) - Number(q.plan_mn)) > 0.009 ? 'من ' + eg10N(q.plan_mn) + ' إلى ' + eg10N(q.plan_mx) : 'بقيمة ' + eg10N(q.plan_a)) : ''), dec('quote')]);
 if (B && B.link && reach > 3) L.push([3, 'الإرسال للعميل', 'رابط واحد · ' + eg10Dt(B.link.at), B.link.open ? 'فتحه' : '']);
 if (ch.purchase && ch.purchase.d) L.push(['inv', 'فاتورة المنتج', q ? 'قيمة المنتج ' + eg10N(q.value) + ' + ضريبة ' + eg10N(q.vat) : '—', dec('purchase')]);
 if (ch.contract && ch.contract.d) L.push(['ct', 'عقد بيع منتج', (q && q.ct ? q.ct + ' · ' : '') + (B.sign ? 'وُقّع ' + eg10Dt(B.sign.at) : eg10Dt(ch.contract.at)), dec('contract')]);
@@ -31685,7 +31686,7 @@ T.push(['القيمة المحتسبة (بلا رسوم ولا ضريبة)', eg1
 if (rate) { T.push(['معدّل ' + (EG10_TIER[a.tier] || a.tier || '') + ': نقطة لكل', eg10N(rate) + ' ريال']); T.push([eg10N(base) + ' ÷ ' + eg10N(rate), ex.toFixed(2)]); }
 T.push(['تُضاف للعميل', fmtNum(whole) + ' نقطة', 2]);
 if (fr > 0.004) T.push(['الكسر يُحفظ للمرة القادمة', fr.toFixed(2)]);
-const tbl = e('table', { class: 'eg10-calc' }, e('tbody', {}, T.map(function (r) { return e('tr', { class: r[2] === 2 ? 'is-tot' : r[2] ? 'is-b' : '' }, [e('td', {}, r[0]), e('td', {}, e('bdi', { dir: 'ltr' }, r[1]))]); })));
+const tbl = e('table', { class: 'eg10-calc' }, e('tbody', {}, T.map(function (r) { return e('tr', { class: r[2] === 2 ? 'is-tot' : r[2] ? 'is-b' : '' }, [e('td', {}, r[0]), e('td', {}, e('bdi', { dir: /[\u0600-\u06FF]/.test(String(r[1])) ? 'rtl' : 'ltr' }, r[1]))]); }))); /* v1555: «25 ريال» لا «ريال 25» */
 const busy = !!EG9.busy, kids = [];
 if (a.st === 'pending') {
 kids.push(e('div', { class: 'eg10-ok' }, 'نُفّذ الطلب ' + eg10Dt(x.executed_at) + ' · حُسبت النقاط المكتسبة تلقائيًا وتنتظر اعتمادك'));
@@ -42251,7 +42252,7 @@ const lvFinPay = function () {
       d.pmx_order ? ['رقم طلب التاجر', ltr(d.pmx_order)] : null,
       ['المصدر', d.pmx_src ? GW_SRC[d.pmx_src] || d.pmx_src : t.class_label === 'online_test' ? 'المنصة — اختبار' : t.class_label === 'online' ? 'المنصة' : t.class_label === 'online_refund' ? 'استرداد أو إلغاء' : (t.class_label || 'النظام السابق')],
       d.pmx_payer || d.pmx_phone ? ['الدافع في البوابة', e('span', {}, [d.pmx_payer || '—', d.pmx_phone ? e('small', { class: 'cf-sub' }, [' · ', ltr(d.pmx_phone)]) : null])] : null,
-      t.card_last4 || d.pmx_scheme || d.brand ? ['البطاقة', ltr([liveMada(d, t.status === 'success') ? 'mada (مدى)' : String(d.pmx_scheme || '').toUpperCase() === 'APPLE_PAY' || d.net === 'applepay' ? 'Apple Pay' : d.pmx_scheme || d.brand, t.card_last4 ? '•••• ' + t.card_last4 : ''].filter(Boolean).join(' '))] : null,
+      t.card_last4 || d.pmx_scheme || d.brand ? ['البطاقة', ltr([liveMada(d) ? 'mada (مدى)' : liveUnk(d) ? 'بطاقة (النوع غير مؤكد)' : String(d.pmx_scheme || '').toUpperCase() === 'APPLE_PAY' || d.net === 'applepay' ? 'Apple Pay' : d.pmx_scheme || d.brand, t.card_last4 ? '•••• ' + t.card_last4 : ''].filter(Boolean).join(' '))] : null,
       d.code || d.message ? ['استجابة البنك', ltr([d.code, d.message].filter(Boolean).join(' — '))] : null, d.rrn || d.pmx_rrn ? ['الرقم المرجعي (RRN)', ltr(d.rrn || d.pmx_rrn)] : null,
       d.pmx_fee != null ? ['رسوم البوابة', SR(qr2((Number(d.pmx_fee) || 0) + (Number(d.pmx_vat) || 0))) + ' (منها ضريبة ' + SR(Number(d.pmx_vat) || 0) + ')'] : null,
       d.pmx_xfer ? ['التحويل إلى البنك', e('span', {}, ['رقم ', ltr(d.pmx_xfer), d.pmx_batch ? ' · الدفعة ' : '', d.pmx_batch ? ltr(d.pmx_batch) : ''])] : null,

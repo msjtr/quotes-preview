@@ -12467,3 +12467,14 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg14-lk{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #e3e8ef}
 .eg14-lk:first-child{border-top:0}
 .eg14-lk>span{flex:1}
+/* v1555: «الإدارة والتنفيذ» على الجوال — لا بطاقة داخل بطاقة داخل بطاقة، والأرقام باتجاهها */
+.eg14-pane .eg9-card{border:0;padding:0;background:transparent;box-shadow:none}
+.eg10-big>b{direction:ltr;unicode-bidi:isolate}
+.loy-dl dd{display:grid;gap:2px}
+.loy-dl dd .loy-r{font-weight:700}
+@media (max-width:640px){
+  .eg12-bd{padding:10px}
+  .eg14-pane{padding:12px}
+  .eg14-tab small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .loy-dl.is-row{grid-template-columns:1fr}
+}
