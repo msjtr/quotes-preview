@@ -12532,3 +12532,13 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg14-lkf{padding:10px}
 }
 @media (max-width:640px){.eg14-lka{gap:5px}.eg14-lka .eg9-btn{padding:0 10px;font-size:12.5px;min-height:32px}}
+@media (max-width:640px){.eg14-lka:not(:has(.eg14-lksel)){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-inline-start:0}.eg14-lka:not(:has(.eg14-lksel))>.eg9-btn{padding:0 6px;justify-content:center}}
+/* الجوال: خيارات المقطع (التحويل إلى…) بعمود واحد، والآيبان بسطر واحد، ولا صندوق داخل صندوق في نموذج الإضافة */
+@media (max-width:640px){
+.eg11-seg{display:grid;grid-template-columns:minmax(0,1fr);width:100%;align-self:stretch}
+.eg11-fld>.eg11-seg,.eg11-col>.eg11-seg{align-self:stretch}
+.eg11-seg button{text-align:start;padding:0 14px}
+.eg11-seg button+button{border-top:1px solid var(--t2-line)}
+.eg14-iban{font-size:12.5px;letter-spacing:0;white-space:nowrap;direction:ltr;text-align:left}
+.eg14-lkf{border:0;padding:4px 0;background:transparent}
+}
