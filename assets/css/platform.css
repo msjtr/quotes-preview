@@ -12462,3 +12462,8 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg16-unpin{border:0;background:none;color:#a32d2d;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px}
 .eg16-pt tr.is-pin td{background:#f3fbfb}
 .eg16-ok{border-radius:10px;padding:8px 10px;background:#eaf6ee;color:#1f6b3a;font-weight:600}
+/* v1549: المسجّل على العقد في «التنفيذ والإغلاق» */
+.eg14-lks{display:grid;gap:6px;border:1px solid var(--t2-line,#e3e8ef);border-radius:12px;padding:10px 12px;background:#fbfcfe;margin:8px 0}
+.eg14-lk{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #e3e8ef}
+.eg14-lk:first-child{border-top:0}
+.eg14-lk>span{flex:1}
