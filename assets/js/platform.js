@@ -29654,7 +29654,7 @@ function eg9List(paint) {
 /* v922: القائمة الخارجية كما في التصميم المعتمد — الاسم الكامل · المنتج · المؤهَّل/المطلوب · المرحلة بثماني نقاط · الإجراء التالي · المسؤول · آخر تحديث */
 if (ADM.tqnTest === undefined && eg9SS('test') === '1') ADM.tqnTest = true;
 const A = eg9Rows(), me = srAsMe();
-const W = A.filter(function (x) { return EG9.who === 'mine' ? (!!me && x.assigned_to === me && srAsOpen(x)) : EG9.who === 'un' ? (srAsOpen(x) && !x.assigned_to) : true; }).filter(function (x) { return !EG9.src || EG9.src === 'all' || egSrc(x).k === EG9.src; }); /* v1272: تصفية بالمصدر */ try { srAsLoad(false, paint); } catch (err) { void err; }
+const W = A.filter(function (x) { return EG9.who === 'mine' ? (!!me && srAsOpen(x) && (x.assigned_to === me || (function () { const T = (egAsgOf(x) || {}).task; return !!T && T.st === 'done' && (T.by_me || T.staff === me); })())) /* v1614: «المسند إليّ» يشمل ما رجع إليك من الموظف بانتظار اعتمادك */ : EG9.who === 'un' ? (srAsOpen(x) && !x.assigned_to) : true; }).filter(function (x) { return !EG9.src || EG9.src === 'all' || egSrc(x).k === EG9.src; }); /* v1272: تصفية بالمصدر */ try { srAsLoad(false, paint); } catch (err) { void err; }
 const BD = {}; W.forEach(function (x) { BD[x.id] = eg9Bd(x, paint); }); W.forEach(function (x) { egAsgGet(x, paint); }); /* v1265: الملخص يحتاج مهام الإسناد لكل الطلبات */
 let F = EG10_F.filter(function (f) { return f[0] === EG9.f; })[0]; if (!F) { F = EG10_F[0]; EG9.f = F[0]; }
 const SRT = EG9.sort || 'new', SK = function (x) { return String(SRT === 'upd' ? eg10Upd(x, BD[x.id]) : x.created_at || ''); };
@@ -30492,16 +30492,20 @@ if (i.kind === 'payout') {
   const P = ((A && A.payouts) || []).filter(function (z) { return z.status !== 'void'; }), last = P[P.length - 1];
   if (last && V.poEdit !== last.id) return eg14PoSum(x, last, ctNo, function () { V.poEdit = last.id; paint(); }, rm);
   if (i.ok && !last) return e('div', { class: 'eg14-sum' }, [e('p', { class: 'eg13-p' }, 'منجز.'), rm ? eg11Acts([rm]) : null]);
-  const edp = last && V.poEdit === last.id ? last : null; return e('div', {}, [eg13Pay(x, B, cid, A, RF2, paint, edp, V), rm && !edp ? eg11Acts([rm]) : null]);
+  const edp = last && V.poEdit === last.id ? last : null;
+  /* v1613: النموذج لا يُفتح وحده — يُفتح بزر «تسجيل التحويل» ويُغلق بـ«إلغاء» */
+  if (!edp && V.form !== 'payout') return e('div', { class: 'eg14-sum' }, [e('p', { class: 'eg13-p' }, 'لم يُسجَّل التحويل البنكي لهذا العقد بعد.'), eg11Acts([eg11Main('تسجيل التحويل', { ic: 'plus', on: function () { V.form = 'payout'; paint(); } }), rm])]);
+  return e('div', {}, [eg13Pay(x, B, cid, A, RF2, paint, edp, V), !edp ? eg11Acts([eg9Btn('إلغاء', { ic: 'x', on: function () { V.form = ''; paint(); } }), rm]) : null]);
 }
 const kk = 'ctadm:' + i.kind + ':' + cid; let form = null;
 if (i.kind === 'bond') {
   const bd = ((A && A.bonds) || []).filter(function (b) { return b.contract_id === cid || (i.ref_id && b.id === i.ref_id); })[0];
   if (i.ok && bd) return eg14BondSum(x, bd, ctNo, V, RF2, paint, rm, cid); /* v1484: التعديل هنا في الطلب نفسه — ينعكس على ملف العميل */
+  if (V.form !== 'bond') return e('div', { class: 'eg14-sum' }, [e('p', { class: 'eg13-p' }, 'لم يُربط سند بهذا العقد بعد — اختر من سندات العميل أو سجّل سندًا جديدًا.'), eg11Acts([eg9Btn('اختيار من سندات العميل', { ic: 'link-simple', on: function () { V.admOpen = 'close'; paint(); } }), eg11Main('تسجيل سند جديد', { ic: 'plus', on: function () { V.form = 'bond'; paint(); } }), rm])]); /* v1613 */
   const D = CF_ST[kk] || (CF_ST[kk] = Object.assign(lvNewD('bd', x.user_id), { ct: cid, lnk: '1' })); D.cid = x.user_id; D.ct = cid;
   form = e('div', { class: 'eg13-pf' }, lvNewFields('bd', D, paint, { fixed: true }).concat([eg14Link(!!D.lnk, ctNo, function (v) { D.lnk = v ? '1' : ''; paint(); }),
     eg12Foot(eg11Acts([eg11Main(D.busy ? 'جارٍ التسجيل…' : 'تسجيل السند', { ic: 'check-circle', disabled: !!D.busy, on: function () {
-    lvNewSave('bd', D, paint, async function (j) { if (j && j.id && D.lnk) { try { await admRpc('admin_contract_admin_bond', { p_contract: cid, p_bond: j.id }); } catch (err) { void err; } } delete CF_ST[kk]; await cfRe(RF2, D.lnk ? 'سُجّل السند واعتُمد لإجراءات هذا العقد.' : 'سُجّل السند في ملف العميل دون ربطه بالعقد.'); }); } }), rm]), D.lnk ? 'يُسجَّل في «السندات» بملف العميل مرتبطًا بالعقد مع ملفه.' : 'يُسجَّل في «السندات» دون ربط — يبقى هذا الإجراء غير مكتمل.')]));
+    lvNewSave('bd', D, paint, async function (j) { if (j && j.id && D.lnk) { try { await admRpc('admin_contract_admin_bond', { p_contract: cid, p_bond: j.id }); } catch (err) { void err; } } delete CF_ST[kk]; V.form = ''; await cfRe(RF2, D.lnk ? 'سُجّل السند واعتُمد لإجراءات هذا العقد.' : 'سُجّل السند في ملف العميل دون ربطه بالعقد.'); }); } }), eg9Btn('إلغاء', { ic: 'x', on: function () { delete CF_ST[kk]; V.form = ''; paint(); } }), rm]), D.lnk ? 'يُسجَّل في «السندات» بملف العميل مرتبطًا بالعقد مع ملفه.' : 'يُسجَّل في «السندات» دون ربط — يبقى هذا الإجراء غير مكتمل.')]));
 } else if (i.kind === 'cheque' || i.kind === 'standing_order') {
   if (i.ok) { const pl = ((A && A.plans) || []).filter(function (z) { return z.kind === (i.kind === 'cheque' ? 'ck' : 'dd'); })[0];
     return eg14PlanSum(x, cid, i.kind === 'cheque' ? 'ck' : 'dd', pl, ctNo, V, RF2, paint, rm); } /* v1484: تعديل الشيكات/الأمر المستديم هنا */
@@ -30618,24 +30622,25 @@ const R = [];
   R.push(lk('bank', 'التحويل البنكي من تيرا', [amt(p.amount), dt(p.date), p.file_id ? null : e('span', { class: 'eg14-lkw' }, 'بلا إيصال')], [vw(p.file_id, 'إيصال التحويل', 'عرض الإيصال'),
     open ? eg9Btn(p.file_id ? 'استبدال' : 'إرفاق الإيصال', { ic: p.file_id ? 'arrows-clockwise' : 'paperclip', on: function () { pickFile(async function (f) {
       if (!lvFileOk(f)) { snack('الملف PDF أو صورة، حتى 10 ميغابايت.'); return; } if (!tqConfirm((p.file_id ? 'استبدال إيصال التحويل؟ ينتقل الحالي إلى أرشيف المرفقات.' : 'إرفاق إيصال التحويل؟'))) return;
-      try { const up = await liveStaffUpload('payout', x.user_id || A.user_id, f); const j = await clPost('/admin/api/payouts/' + encodeURIComponent(p.id) + '/file', Object.assign({ note: 'من «التنفيذ والإغلاق» في الطلب' }, up)); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر حفظ الإيصال.'); snack(p.file_id ? 'استُبدل الإيصال' : 'أُرفق الإيصال'); if (RF2) RF2(); }
+      try { const up = await liveStaffUpload('payout', x.user_id || A.user_id, f); const j = await clPost('/admin/api/payouts/' + encodeURIComponent(p.id) + '/file', Object.assign({ note: 'من «التنفيذ والإغلاق» في الطلب' }, up)); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر حفظ الإيصال.'); snack(p.file_id ? 'استُبدل الإيصال' : 'أُرفق الإيصال'); if (o.V) o.V.admOpen = 'close'; if (RF2) RF2(); }
       catch (err) { snack((err && err.message) || 'تعذّر حفظ الإيصال.'); } }); } }) : null,
     open ? eg9Btn('حذف', { ic: 'trash', cls: 'is-danger', on: async function () { const w = String(window.prompt('سبب حذف التحويل ' + eg10N(p.amount, 2) + ' ر.س (يُلغى ويُسجَّل السبب في التدقيق):', '') || '').trim(); if (!w) return; if (w.length < 6) { snack('اكتب السبب بوضوح (6 أحرف على الأقل).'); return; }
-      try { const j = await clPost('/admin/api/payouts/' + encodeURIComponent(p.id) + '/void', { reason: w }); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحذف.'); snack('حُذف التحويل من العقد وسُجّل السبب'); if (RF2) RF2(); } catch (err) { snack((err && err.message) || 'تعذّر الحذف.'); } } }) : null]));
+      try { const j = await clPost('/admin/api/payouts/' + encodeURIComponent(p.id) + '/void', { reason: w }); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحذف.'); snack('حُذف التحويل من العقد وسُجّل السبب'); if (o.V) o.V.admOpen = 'close'; if (RF2) RF2(); } catch (err) { snack((err && err.message) || 'تعذّر الحذف.'); } } }) : null]));
 });
 (A.bonds || []).filter(myB).forEach(function (b) { const eq = Number(A.__tot) > 0 && Math.abs((Number(b.value) || 0) - Number(A.__tot)) < 0.01;
   R.push(lk('seal-check', ['سند ', e('bdi', { dir: 'ltr' }, b.no || '—')], [amt(b.value), dt(b.date), eq ? e('span', { class: 'eg14-lkq' }, 'بقيمة العقد') : null, bst(b)], [vw(b.file_id, 'السند', 'عرض السند'),
     open ? eg9Btn(S.rep === b.id ? 'إلغاء الاستبدال' : 'استبدال', { ic: 'arrows-clockwise', on: function () { S.rep = S.rep === b.id ? '' : b.id; S.all = !!S.rep; paint(); } }) : null,
-    open ? eg9Btn('فك الربط', { ic: 'x-circle', cls: 'is-danger', on: async function () { if (!tqConfirm('فك ربط السند ' + (b.no || '') + ' بهذا العقد؟ يبقى في ملف العميل بلا عقد.')) return; try { await unlinkB(b); snack('فُكّ ربط السند'); if (RF2) RF2(); } catch (err) { snack((err && err.message) || 'تعذّر فك الربط.'); } } }) : null], S.rep === b.id ? ' is-rep' : '')); });
+    open ? eg9Btn('فك الربط', { ic: 'x-circle', cls: 'is-danger', on: async function () { if (!tqConfirm('فك ربط السند ' + (b.no || '') + ' بهذا العقد؟ يبقى في ملف العميل بلا عقد.')) return; try { await unlinkB(b); snack('فُكّ ربط السند'); if (o.V) o.V.admOpen = 'close'; if (RF2) RF2(); } catch (err) { snack((err && err.message) || 'تعذّر فك الربط.'); } } }) : null], S.rep === b.id ? ' is-rep' : '')); });
 (A.plans || []).forEach(function (p) { R.push(lk(p.kind === 'ck' ? 'money' : 'repeat', p.kind === 'ck' ? 'شيكات' : 'أمر مستديم', [amt(p.total), fmtNum(p.n || 0) + ' دفعة', p.bank || null])); });
 /* الإضافة: تحويل بنكي (نموذج التحويل نفسه) أو سند جديد بملفه — مربوطان بهذا العقد */
 let addForm = null;
+if (S.add === 'tr' && (A.payouts || []).length > (S.nPay || 0)) S.add = ''; /* سُجّل التحويل — يُغلق النموذج */
 if (open && S.add === 'tr' && typeof eg13Pay === 'function' && o.x) addForm = eg13Pay(o.x, o.B, cid, A, RF2, paint, null, o.V || {});
 else if (open && S.add === 'bd') { const kk = 'eg14lk:bd:' + cid, D = CF_ST[kk] || (CF_ST[kk] = Object.assign(lvNewD('bd', x.user_id), { ct: cid, lnk: '1' })); D.cid = x.user_id; D.ct = cid; D.lnk = '1';
   addForm = e('div', { class: 'eg13-pf' }, lvNewFields('bd', D, paint, { fixed: true }).concat([eg12Foot(eg11Acts([eg11Main(D.busy ? 'جارٍ التسجيل…' : 'تسجيل السند', { ic: 'check-circle', disabled: !!D.busy, on: function () {
-    lvNewSave('bd', D, paint, async function (j) { if (j && j.id && (A.items || []).some(function (i) { return i.kind === 'bond'; })) { try { await admRpc('admin_contract_admin_bond', { p_contract: cid, p_bond: j.id }); } catch (err) { void err; } } delete CF_ST[kk]; S.add = ''; await cfRe(RF2, 'سُجّل السند مربوطًا بهذا العقد.'); }); } }), eg9Btn('إلغاء', { on: function () { delete CF_ST[kk]; S.add = ''; paint(); } })]), 'يُسجَّل في «السندات» بملف العميل مرتبطًا بهذا العقد مع ملفه.')])); }
+    lvNewSave('bd', D, paint, async function (j) { if (j && j.id && (A.items || []).some(function (i) { return i.kind === 'bond'; })) { try { await admRpc('admin_contract_admin_bond', { p_contract: cid, p_bond: j.id }); } catch (err) { void err; } } delete CF_ST[kk]; S.add = ''; if (o.V) o.V.admOpen = 'close'; await cfRe(RF2, 'سُجّل السند مربوطًا بهذا العقد.'); }); } }), eg9Btn('إلغاء', { on: function () { delete CF_ST[kk]; S.add = ''; paint(); } })]), 'يُسجَّل في «السندات» بملف العميل مرتبطًا بهذا العقد مع ملفه.')])); }
 const head = e('div', { class: 'eg14-lkh' }, [e('b', {}, 'المسجّل على هذا العقد'), open ? eg9Btn(S.add ? 'إغلاق' : 'إضافة', { ic: S.add ? 'x' : 'plus', on: function () { S.add = S.add ? '' : 'menu'; paint(); } }) : null]);
-const menu = open && S.add === 'menu' ? e('div', { class: 'eg14-lkm' }, [eg9Btn('تحويل بنكي بإيصاله', { ic: 'bank', on: function () { S.add = 'tr'; paint(); } }), eg9Btn('سند جديد بملفه', { ic: 'seal-check', on: function () { S.add = 'bd'; paint(); } })]) : null;
+const menu = open && S.add === 'menu' ? e('div', { class: 'eg14-lkm' }, [eg9Btn('تحويل بنكي بإيصاله', { ic: 'bank', on: function () { S.add = 'tr'; S.nPay = (A.payouts || []).length; if (o.V) o.V.admOpen = 'close'; paint(); } }), eg9Btn('سند جديد بملفه', { ic: 'seal-check', on: function () { S.add = 'bd'; if (o.V) o.V.admOpen = 'close'; paint(); } })]) : null;
 /* سندات العميل غير المربوطة: آخر سند مُضاف أولًا، ثم الأقرب لقيمة العقد — لكل سند «عرض» واختيار العقد الذي يُربط به */
 /* stf_581: السند المستخدم في إجراءات عقد آخر (ref_ct) ليس «غير مربوط» · الترتيب: ما بقيمة هذا العقد أولًا ثم الأحدث بتاريخ السند (لا بتاريخ الإدخال — الاستيراد يدخل دفعة واحدة) */
 const other = (A.bonds || []).filter(function (b) { return !myB(b) && !b.contract_id && !b.ref_ct; }), t = Number(A.__tot) || 0;
@@ -30651,7 +30656,7 @@ const list = open && sorted.length ? e('div', { class: 'eg14-lko' }, [e('div', {
       eg9Btn(repB ? 'استبدال به' : 'ربط', { ic: 'link-simple', cls: 'is-pri', on: async function () { const tgt = repB ? cid : to, tn = tgt === cid ? 'هذا العقد' : ((cts.filter(function (c) { return c.id === tgt; })[0] || {}).no || 'العقد المختار');
         if (!tqConfirm(repB ? 'استبدال السند ' + (repB.no || '') + ' بالسند ' + (b.no || '') + ' على هذا العقد؟' : 'ربط السند ' + (b.no || '') + ' بـ' + tn + '؟ يظهر مربوطًا في ملف العميل أيضًا.')) return;
         try { if (repB) await unlinkB(repB); await bondPost(b, tgt); if (tgt === cid && (A.items || []).some(function (i) { return i.kind === 'bond'; }) && (repB || !(A.bonds || []).some(myB))) { try { await admRpc('admin_contract_admin_bond', { p_contract: cid, p_bond: b.id }); } catch (err) { void err; } }
-          S.rep = ''; delete S.to[b.id]; snack(repB ? 'استُبدل السند' : 'رُبط السند بـ' + tn); if (RF2) RF2(); }
+          S.rep = ''; delete S.to[b.id]; snack(repB ? 'استُبدل السند' : 'رُبط السند بـ' + tn); if (o.V) o.V.admOpen = 'close'; if (RF2) RF2(); }
         catch (err) { snack((err && err.message) || 'تعذّر الربط.'); } } })]); })),
   sorted.length > 3 && !S.all ? eg9Btn('عرض كل سندات العميل (' + fmtNum(sorted.length) + ')', { on: function () { S.all = true; paint(); } }) : null]) : null;
 return e('div', { class: 'eg14-lks' }, [head, menu, addForm ? e('div', { class: 'eg14-lkf' }, [addForm]) : null, R.length ? e('div', {}, R) : e('small', { class: 'eg9-hint' }, 'لا شيء مسجّل على هذا العقد بعد.'), list]);
