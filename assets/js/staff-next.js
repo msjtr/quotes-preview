@@ -40,6 +40,12 @@
     ['fin-pay', 'المدفوعات', ['fin']],
     ['fin-cin', 'تحويلات العملاء', ['fin']], /* v1653: ما حوّله العملاء لنا — صفحة مستقلة */
     ['fin-xfer', 'بوابة الدفع Paymob', ['fin']], /* v1570 · v1650: الاسم */
+    /* v1675: كل مسار سداد صفحة مستقلة في القائمة — لا يتداخل مبلغ مع غيره، وكلها ترتبط بملف العميل */
+    ['fin-rec-cash', 'السداد النقدي', ['fin']],
+    ['fin-rec-merge', 'سداد بالتوحيد', ['fin']],
+    ['fin-rec-defer', 'سداد بالتأجيل', ['fin']],
+    ['fin-rec-settle', 'السداد المبكر', ['fin']],
+    ['fin-grace', 'المؤجلون (مهلة السداد)', ['fin']],
     ['fin-out', 'صرف العملاء', ['fin']], /* v1653: ما صرفناه للعملاء من حسابنا */
     ['fin-bond', 'السندات', ['fin']], /* v1653: سندات نافذ — ضمان لا مال */
     ['fin-req', 'الطلبات المالية', ['fin', 'cu']],
@@ -107,7 +113,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'fin-due': 'calendar-check', 'cu-trin': 'bank', 'cu-opin': 'arrow-counter-clockwise', 'cu-paylinks': 'link-simple',
     'fin-pay': 'receipt', 'comm-send': 'paper-plane-tilt', 'comm-rem': 'bell-ringing', 'comm-dir': 'users-three', 'cs-tickets': 'ticket', 'cx': 'star'
   };
-  Object.assign(GLY, { 'fin-cin': 'arrow-down', 'fin-out': 'paper-plane-tilt', 'fin-bond': 'seal-check', 'fin-xfer': 'bank', 'fin-due': 'calendar-check', 'fin-pay': 'receipt', 'cu-paylinks': 'link-simple', 'fin-req': 'arrows-left-right', 'cu-admx-rp': 'chart-bar', 'fin-fee': 'coins', 'pay-center': 'credit-card', 'sys': 'gear-six' });
+  Object.assign(GLY, { 'fin-cin': 'arrow-down', 'fin-out': 'paper-plane-tilt', 'fin-bond': 'seal-check', 'fin-xfer': 'bank', 'fin-due': 'calendar-check', 'fin-pay': 'receipt', 'cu-paylinks': 'link-simple', 'fin-req': 'arrows-left-right', 'fin-rec-cash': 'coins', 'fin-rec-merge': 'stack', 'fin-rec-defer': 'clock', 'fin-rec-settle': 'handshake', 'fin-grace': 'hourglass-medium', 'cu-admx-rp': 'chart-bar', 'fin-fee': 'coins', 'pay-center': 'credit-card', 'sys': 'gear-six' });
   function tile3d(glyph) {
     var GL = window.__PGL || {}, d = GL[glyph];
     if (!d || !/^[\w\s,.\-]+$/.test(d)) return '';
@@ -132,7 +138,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   var COLK = {
     'adm-home': 'teal', 'cu-list': 'blue', 'cu-new': 'blue', 'cu-pf-ver': 'blue', 'cu-pf-launch': 'blue', 'cu-pf-req': 'blue', 'cu-mem': 'blue', 'cu-secc': 'teal', 'cpg': 'teal', 'cu-inbox': 'violet',
     'cu-svc': 'violet', 'cu-crq-defer': 'violet', 'cu-crq-merge': 'teal', 'cu-elig': 'teal', 'cu-docs-pq': 'violet', 'cu-docs-pc': 'teal', 'cu-docs-sq': 'violet',
-    'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'cu-admx-rp': 'blue',
+    'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'fin-rec-cash': 'saffron', 'fin-rec-merge': 'saffron', 'fin-rec-defer': 'saffron', 'fin-rec-settle': 'saffron', 'fin-grace': 'saffron', 'cu-admx-rp': 'blue',
     'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
   };
   GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
@@ -273,7 +279,7 @@ function acct() {
 function viewsOf(k) {
   for (var i = 0; i < VIEWS.length; i++) {
     var L = VIEWS[i][1];
-    for (var j = 0; j < L.length; j++) if (L[j][0] === k || (L[j][2] && k.indexOf(L[j][2]) === 0)) return { g: VIEWS[i], cur: L[j] };
+    for (var j = 0; j < L.length; j++) if (L[j][0] === k || (L[j][2] && k.indexOf(L[j][2]) === 0 && !ITEMS[k])) return { g: VIEWS[i], cur: L[j] }; /* v1675: بند القائمة المستقل بلا تبويبات صفحة أخرى */
   }
   return null;
 }
@@ -290,7 +296,7 @@ function strip() {
   var AK = acct();
   if (!AK) return; /* قبل تسجيل صفحات المنصة لا تبويبات (تُرسم في الفحص التالي) */
   var L = V.g[1].filter(function (t) { return AK[t[0]]; });
-  var sub = V.cur[2] ? RECV.filter(function (r) { return AK[V.cur[2] + r[0]]; }) : [];
+  var sub = V.cur[2] ? RECV.filter(function (r) { return AK[V.cur[2] + r[0]] && !ITEMS[V.cur[2] + r[0]]; }) : []; /* v1675: ما له بند مستقل لا يتكرر هنا */
   if (L.length < 2 && !sub.length) return;
   var html = '<div class="tqn-vt">' + L.map(function (t) {
     var on = t === V.cur;

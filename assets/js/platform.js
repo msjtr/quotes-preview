@@ -43242,6 +43242,9 @@ if (LIVE.on) {
   lp('fin-cin', 'تحويلات العملاء', 'fin', 'fin-cin', lvFinCin);
   lp('fin-out', 'صرف العملاء', 'fin', 'fin-out', lvFinOut);
   lp('fin-bond', 'السندات', 'fin', 'fin-bond', lvFinBond);
+  /* v1675: المؤجلون (مهلة السداد) — بند في القائمة؛ تُصمَّم الصفحة لاحقًا (بيانات العقد والمبلغ المضاف على المهلة) */
+  try { Object.assign(ICON, { 'fin-grace': ['hourglass-medium', 'saffron'] }); } catch (err) { void err; }
+  lp('fin-grace', 'المؤجلون (مهلة السداد)', 'fin', 'fin-grace', function () { return [DS.note('info', 'قيد التصميم', 'هذه القائمة للدفعات التي لها مهلة سداد: بيانات العقد والدفعة، وموعدها الأصلي وموعد المهلة، والمبلغ المضاف على المهلة. تُصمَّم لاحقًا.')]; });
   try { LIVE_PAGES.admin['fin-cin'] = lvFinCin; LIVE_PAGES.admin['fin-out'] = lvFinOut; LIVE_PAGES.admin['fin-bond'] = lvFinBond; } catch (err) { void err; }
   ['bd', 'tr', 'dd', 'ck'].forEach(function (k) { LIVE_PAGES.admin['cu-admx-' + k] = function () { return lvFinRo(k); }; if (LP['cu-admx-' + k]) LP['cu-admx-' + k].run = function () { return lvFinRo(k); }; });
   /* v1656: مكان واحد لكل بيانات — «السندات التنفيذية» و«الحوالات الصادرة» القديمتان تفتحان «السندات» و«صرف العملاء» */
