@@ -43244,6 +43244,7 @@ if (LIVE.on) {
     return L.length ? L.map(function (g) { return fpCard(S, g); }).join('') : '<p class="pxv-empty">' + (D.R.length ? 'لا نتائج بهذا الاختيار.' : (S.err ? 'تعذّر التحميل.' : 'لا شيء في هذه القائمة.')) + '</p>';
   };
   /* v1687: «السداد المبكر» — تصميم محاسبي موحّد: بطاقات ملخص (المدفوع · الخصم · العقود · الزيادة)، وبطاقة العقد بدفعات السداد المبكر وحدها (ما سُدّد قبل التسوية بالبوابة أو التحويل لا يدخل الحسبة) */
+  const fsD = (g) => g.P.reduce(function (a, p) { const d = String(p.paid_date || ''); return d > a ? d : a; }, ''); /* v1688: تاريخ السداد المبكر (لا تاريخ العقد) */
   const fsSum = function (g) { const b = pxvR2(g.P.reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0)), pd = pxvR2(g.P.reduce(function (a, p) { return a + (Number(p.paid_amount) || 0); }, 0)); return { b: b, pd: pd, df: pxvR2(b - pd) }; };
   const fsRef = (g) => { const r = (g.P[0] || {}).settle_ref || ''; return r && r !== g.ct.no ? r : ''; };
   const fsFiles = function (g) { const M = {}, L = []; g.P.forEach(function (p) { (p.files || []).forEach(function (f) { const t = f.kind === 'other' ? (/ملخص/.test(f.name || '') ? 'الملخص' : 'العرض') : (/طلب شراء/.test(f.why || '') ? 'طلب الشراء' : 'الإيصال'); const key = t + '|' + (f.name || ''); if (!M[key]) { M[key] = 1; L.push({ id: f.id, t: t }); } }); }); return L.sort(function (a, b) { return (a.t === 'الإيصال' ? 0 : 1) - (b.t === 'الإيصال' ? 0 : 1); }); };
@@ -43251,7 +43252,7 @@ if (LIVE.on) {
     const open = !!S.open[g.key], pick = S.pick[g.key] || '', ro = !!S.ro[g.key], q = g.req, m = fsSum(g), ov = m.df < 0, ref = fsRef(g);
     let h = '<section class="fp-c fs-c' + (open ? ' is-open' : '') + (ov ? ' is-ov' : '') + '"><button type="button" class="fp-h" data-fp-g="' + pxvH(g.key) + '" aria-expanded="' + open + '">'
       + '<span class="fp-ic">' + rmx3dH('handshake', ov ? 'saffron' : 'green') + '</span>'
-      + '<span class="fp-ht"><b>' + pxvH(g.name) + '</b><small>' + csB(g.ct.no) + (g.ct.old ? ' · القديم ' + csB(g.ct.old) : '') + ' · ' + fpDt(g.d) + '</small>'
+      + '<span class="fp-ht"><b>' + pxvH(g.name) + '</b><small>' + csB(g.ct.no) + (g.ct.old ? ' · القديم ' + csB(g.ct.old) : '') + ' · سُدّد ' + fpDt(fsD(g)) + '</small>'
       + '<span class="pxv-chs">' + fvCh('', 'list-bullets', pxvNo(g.P.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')) + (ov ? fvCh('pz-q', 'warning', 'زيادة ' + csN(-m.df)) : fvCh('pz-ok', 'gift', 'خصم ' + csN(m.df)))
       + (q ? fvCh('pz-br', 'clipboard-text', 'طلب ' + csB(q.no)) : fvCh('pz-q', 'warning', 'بلا طلب')) + '</span></span>'
       + '<span class="fp-am"><small>المدفوع</small><b>' + csN(m.pd) + '</b></span>' + pxvI(open ? 'caret-down' : 'caret-left', 14) + '</button>';
@@ -43273,7 +43274,7 @@ if (LIVE.on) {
   const fsView = function (S, D) {
     const q = String(S.q || '').trim();
     let L = D.G.filter(function (g) { const m = fsSum(g); return (!q || g.qs.indexOf(q) >= 0) && (!S.cl || g.uid === S.cl) && (S.f === 'disc' ? m.df > 0 : S.f === 'ov' ? m.df < 0 : S.f === 'req' ? !!g.req : S.f === 'noreq' ? !g.req : true); });
-    return L.slice().sort(function (a, b) { const x = fsSum(a), y = fsSum(b); return S.so === 'disc' ? y.df - x.df : S.so === 'amt' ? y.pd - x.pd : S.so === 'old' ? a.d.localeCompare(b.d) : b.d.localeCompare(a.d); });
+    return L.slice().sort(function (a, b) { const x = fsSum(a), y = fsSum(b); return S.so === 'disc' ? y.df - x.df : S.so === 'amt' ? y.pd - x.pd : S.so === 'old' ? fsD(a).localeCompare(fsD(b)) : fsD(b).localeCompare(fsD(a)); });
   };
   const fsList = function (S, D) { const L = fsView(S, D); return L.length ? L.map(function (g) { return fsCard(S, g); }).join('') : '<p class="pxv-empty">' + (D.R.length ? 'لا نتائج بهذا الاختيار.' : (S.err ? 'تعذّر التحميل.' : 'لا سداد مبكر بعد.')) + '</p>'; };
   const fsHome = function (S, D) {
