@@ -42835,6 +42835,7 @@ if (LIVE.on) {
     /* v1660: إيصال التحويل قد يكون مع التحويل نفسه لا مع الدفعة — سداد قيمة المنتج تحويل واحد لعدة دفعات (مثل TR-9B9F03D4) */
     const TA = (LV_PAY.TR || []).filter(function (t) { return t.status === 'approved'; }), TP = {}; TA.forEach(function (t) { if (t.payment_id) TP[t.payment_id] = t; });
     const TS = TA.filter(function (t) { return t.kind === 'settle'; });
+    const RVF = {}; (CIN.RV || []).forEach(function (r) { if (r.verdict === 'bank') { RVF[r.key] = r.key; (r.file_ids || []).forEach(function (f) { RVF[f] = r.key; }); } }); /* v1672: مرفقات الإيصال البنكي الواحد (حكم واحد) = تحويل واحد */
     const FM = {}, PM = {}, TFM = {}; /* v1669: كل مرفق دفعة ← دفعته (كل الطرق) لمراجعة الإيصالات */
     Object.keys(rows).forEach(function (no) {
       const r = (rows[no] || {}).r; if (!r) return;
@@ -42846,7 +42847,8 @@ if (LIVE.on) {
         let F = (p.client_contract_files || []).filter(function (f) { return f.kind === 'receipt' || f.kind === 'transfer'; });
         const ts = p.settle_request ? TS.filter(function (t) { return t.contract_id === p.contract_id && t.transfer_date === p.paid_date; })[0] : null, tt = ts || TP[p.id] || null;
         if (!F.length && tt && tt.file_id) { F = [{ id: tt.file_id, kind: 'transfer', file_name: tt.file_name || 'إيصال التحويل' }]; (TFM[tt.file_id] = TFM[tt.file_id] || []).push(PM[p.id]); }
-        const key = ts ? 't:' + ts.id : p.legacy_proof ? 'l:' + p.legacy_proof : F[0] ? 'f:' + (F[0].sha256 || F[0].id) : 'p:' + p.id; /* v1671: الإيصال الواحد (نفس المحتوى) تحويل واحد ولو رُفع على أكثر من دفعة — لا يتكرر */
+        const rk = F.map(function (f) { return RVF[f.id] || (f.sha256 && RVF[f.sha256]); }).filter(Boolean)[0];
+        const key = ts ? 't:' + ts.id : rk ? 'r:' + rk : p.legacy_proof ? 'l:' + p.legacy_proof : F[0] ? 'f:' + (F[0].sha256 || F[0].id) : 'p:' + p.id; /* v1671: الإيصال الواحد (نفس المحتوى) تحويل واحد ولو رُفع على أكثر من دفعة — لا يتكرر */
         let x = G[key]; if (!x) { x = G[key] = { id: key, uid: r.user_id, d: '', amt: 0, P: [], F: [], rc: [], ref: tt ? tt.ref_no || '' : '', st: !!ts }; X.push(x); }
         const a = Number(p.paid_amount != null ? p.paid_amount : p.amount) || 0, d = p.paid_date || p.receipt_at || '';
         x.amt = pxvR2(x.amt + a); if (d && (!x.d || d < x.d)) x.d = d;
