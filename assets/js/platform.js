@@ -25163,7 +25163,7 @@ function cfCtActs(id, c, r, f, C, RF) {
   const diffs = c.payments.filter(function (p) { return !p.deferTo && p.paid > 0 && cfLeft(p) > 0; });
   const unpaid = c.payments.filter(function (p) { return !p.deferTo && !(p.paid > 0); });
   const others = C.filter(function (x) { return x.no !== c.no; }), settledK = c.payments.filter(function (p) { return p.deferTo; });
-  const linkable = open.filter(function (p) { return !p.deferTo && p.rv === 'ok' && cfLeft(p) > 0; }), gwOps = cfGwOps(r.id);
+  const linkable = open.filter(function (p) { return !p.deferTo && p.rv === 'ok' && cfLeft(p) > 0; });
   const psetL = open.filter(function (p) { return !p.deferTo && p.pid && cfLeft(p) > 0; });
   const run = async function (fn, args, msg, done) {
     if (W.busy) return; W.busy = true; W.err = ''; RF.paint();
@@ -25183,8 +25183,7 @@ function cfCtActs(id, c, r, f, C, RF) {
     /* v452: رابط الدفع وعمليات البوابة من العقد نفسه — لا من المالية */
     ['pset', 'ok', 'تسوية دفعة (سداد نقدي أو تحويل خارجي)', psetL.length ? fmtNum(psetL.length) + ' دفعات عليها متبقٍّ' : 'لا دفعات عليها متبقٍّ', !closed && psetL.length > 0, 'ok'],
     ['plink', 'card', 'رابط دفع لدفعة', linkable.length ? fmtNum(linkable.length) + ' دفعات قابلة للدفع' : 'لا دفعات قابلة للدفع', !closed && linkable.length > 0, 'brand'],
-    ['btr', 'bank', 'طلب تحويل بنكي لدفعة — من مركز الإرسال', linkable.length ? fmtNum(linkable.length) + ' دفعات قابلة للسداد' : 'لا دفعات قابلة للسداد', !closed && linkable.length > 0, 'brand'], /* v564 */
-    ['gwop', 'arrows-clockwise', 'استرداد أو إلغاء عملية بوابة — من «بوابة الدفع Paymob»', '', false, 'warn']].filter(function (t) { return t[0] === 'edit' || (closed ? ['reopen', 'cedit'].indexOf(t[0]) >= 0 : ['reopen', 'cedit'].indexOf(t[0]) < 0); });
+    ['btr', 'bank', 'طلب تحويل بنكي لدفعة — من مركز الإرسال', linkable.length ? fmtNum(linkable.length) + ' دفعات قابلة للسداد' : 'لا دفعات قابلة للسداد', !closed && linkable.length > 0, 'brand'], /* v564 */].filter(function (t) { return t[0] === 'edit' || (closed ? ['reopen', 'cedit'].indexOf(t[0]) >= 0 : ['reopen', 'cedit'].indexOf(t[0]) < 0); });
   /* v448: إجراء واحد — تدخل وتحدد المهمة المطلوبة، فيظهر نموذجها وحده */
   const avail = tiles.filter(function (t) { return t[4]; }), cur = avail.filter(function (t) { return t[0] === W.a; })[0];
   const grid = W.open ? e('div', { class: 'cf-form cf-act-pick', 'data-tiles': tqnTiles(tiles) }, [
@@ -25254,8 +25253,6 @@ function cfCtActs(id, c, r, f, C, RF) {
     form = cfLinkForm(id, c, linkable, W, RF);
   } else if (W.a === 'btr') {
     form = cfBtrForm(id, c, linkable, W, RF);
-  } else if (W.a === 'gwop') {
-    form = cfGwForm(c, gwOps, W, RF);
   } else if (W.a === 'pset') {
     form = cfPsetForm(c, psetL, W, RF);
   } else if (W.a === 'close') {
@@ -25394,32 +25391,6 @@ function cfPsetForm(c, L, W, RF) {
     e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(W.busy ? 'جارٍ التنفيذ…' : 'تسجيل السداد', { tone: 'primary', ui: 'check', disabled: W.busy, onClick: run }))])].filter(Boolean);
 }
 /* عمليات بوابة الدفع لهذا العقد القابلة للاسترداد أو الإلغاء أو التحصيل (عمليات المنصة الجديدة وحدها) */
-function cfGwOps(rid) {
-  return (CF_GW[rid] || []).filter(function (t) { const left = qr2((Number(t.amount) || 0) - (Number(t.refunded_amount) || 0));
-    return t.status === 'success' && ['online', 'online_test'].indexOf(t.class_label) >= 0 && (left > 0 || t.auth_state === 'authorized'); });
-}
-function cfGwForm(c, L, W, RF) {
-  const S = cfSt('gwf:' + c.no, { trx: String(L[0].trx), act: 'refund', amt: '' }), t = L.filter(function (x) { return String(x.trx) === S.trx; })[0] || L[0];
-  const left = qr2((Number(t.amount) || 0) - (Number(t.refunded_amount) || 0)), auth = t.auth_state === 'authorized';
-  const acts = (auth ? [['capture', 'تحصيل المبلغ المفوَّض (Capture)'], ['void', 'إلغاء التفويض']] : [['refund', 'استرداد كلي أو جزئي'], ['void', 'إلغاء العملية — قبل التسوية في اليوم نفسه']]);
-  if (!acts.some(function (a) { return a[0] === S.act; })) S.act = acts[0][0];
-  const run = function () {
-    const a = S.amt === '' ? null : Number(S.amt);
-    if (a !== null && (!(a > 0) || a > left + 0.001)) { W.err = 'المبلغ أكبر من صفر ولا يتجاوز ' + SR(left) + '.'; RF.paint(); return; }
-    if (!tqConfirm((S.act === 'refund' ? 'استرداد ' + SR(a === null ? left : a) : S.act === 'capture' ? 'تحصيل ' + SR(a === null ? left : a) : 'إلغاء') + ' للعملية ' + t.trx + '؟')) return;
-    cfAct(W, RF, async function () {
-      const j = await clPost('/admin/api/pay/txns/' + encodeURIComponent(t.trx) + '/' + S.act, (S.act === 'refund' || S.act === 'capture') && a !== null ? { amount: a } : {}).catch(function () { return null; });
-      if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر التنفيذ.');
-      if (j.pending) snack(j.message || 'أُرسل الطلب وينتظر تأكيد البوابة.');
-      delete CF_ST['gwf:' + c.no]; W.a = ''; W.open = false; LV_PAY.at = 0;
-    }, S.act === 'refund' ? 'تم الاسترداد.' : S.act === 'capture' ? 'تم التحصيل.' : 'أُلغيت العملية.');
-  };
-  return [DS.editField('العملية', DS.select({ value: S.trx, options: L.map(function (x) { return [String(x.trx), x.trx + ' · ' + SR(Number(x.amount) || 0) + ' · ' + String(x.txn_at || '').slice(0, 10) + (x.card_last4 ? ' · •••• ' + x.card_last4 : '')]; }), onChange: function (v) { S.trx = v; S.amt = ''; RF.paint(); } })),
-    DS.fields([['المبلغ', SR(Number(t.amount) || 0)], ['المسترد سابقًا', SR(Number(t.refunded_amount) || 0)], [auth ? 'المفوَّض' : 'القابل للاسترداد', SR(left)], ['الوضع', t.class_label === 'online_test' ? 'اختبار' : 'حي']]),
-    DS.editField('الإجراء', DS.select({ value: S.act, options: acts, onChange: function (v) { S.act = v; RF.paint(); } })),
-    S.act === 'void' ? null : DS.editField('المبلغ (فارغ = كامل ' + SR(left) + ')', DS.input({ value: S.amt, numeric: true, placeholder: String(left), onInput: function (v) { S.amt = v; } })),
-    e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(W.busy ? 'جارٍ التنفيذ…' : 'تنفيذ', { tone: S.act === 'capture' ? 'primary' : 'danger', ui: 'arrows-clockwise', disabled: W.busy, onClick: run }))])];
-}
 function cfLinkForm(id, c, L, W, RF) {
   const S = cfSt('plf:' + c.no, { p: String(L[0].i), amt: '', desc: '', hours: '72', made: null }), p0 = L.filter(function (p) { return String(p.i) === S.p; })[0] || L[0], left = cfLeft(p0);
   if (S.made) return [DS.note('ok', 'رابط الدفع جاهز — ' + (S.made.ref || ''), ['الدفعة ', String(S.made.i), ' · ', SR(S.made.amt), '. لا يُرسل شيء تلقائيًا — انسخ الرابط وأرسله للعميل. يُسدَّد في العقد تلقائيًا عند الدفع (في الوضع الحي).']),
@@ -27003,20 +26974,6 @@ function admBdOpen(b, refetch) {
       cuSec('سجل التعديل', 'clock', H.length ? [e('div', { class: 'cu-mgr-docs' }, H.map(function (h) { return e('div', { class: 'cu-mgr-doc' }, [e('span', { class: 'cu-mgr-doc-t' }, [e('b', {}, (h.changes || []).map(function (c) { return (BD_F[c.f] || c.f) + ': ' + (c.f === 'status' ? (BD_ST[c.to] || [c.to])[0] : (c.to || '—')); }).join(' · ')), e('small', {}, bdiD(String(h.at || '').slice(0, 16).replace('T', ' ')))])]); }))] : [e('small', { class: 'cu-dr-hint' }, 'لا تعديلات بعد.')])])] });
 }
 /* عملية بوابة الدفع: كل ما ورد من Paymob، وعقدها ودفعتها، والاسترداد */
-function admGwOpen(t) {
-  const d = t.details || {}, g = ADM_GS[t.status] || [t.status || '—', null], RS = { none: null, partial: ['استرداد جزئي', 'warn'], full: ['مستردة كاملة', null], void: ['ملغاة', null] };
-  const rs = RS[t.refund_state || 'none'];
-  cuDrawer({ key: 'gw:' + t.trx, ic: 'receipt:teal', title: 'العملية ' + t.trx, sub: (t.name || '') + ' · Paymob', foot: admFoot(), body: [
-    e('div', { class: 'cu-dr-st' }, [DS.badge(g[0], g[1]), rs ? DS.badge(rs[0], rs[1]) : null, LIVE_RV(t.review_state)]),
-    e('div', { class: 'cu-secs' }, [
-      cuSec('بيانات العملية لدى مزود الدفع', 'shield', [DS.fields([['رقم العملية', ltr(String(t.trx))], ['رقم الطلب لدى المزود', ltr(t.gateway_order ? String(t.gateway_order) : '—')], ['المرجع (تيرا)', ltr(d.ref || '—')],
-        ['المبلغ', admMoney(t.amount)], ['وقت العملية', t.txn_at ? bdiD(String(t.txn_at).slice(0, 16).replace('T', ' ')) : '—'], ['شبكة البطاقة', ltr((function () { const g = liveGw(t); return SUBN[g.sub] || g.sub || '—'; })())], ['البطاقة', t.card_last4 ? ltr('•••• ' + t.card_last4) : '—'],
-        ['استجابة البنك', ltr([d.code, d.message].filter(Boolean).join(' — ') || '—')], ['رمز الموافقة', ltr(d.auth || '—')], ['الرقم المرجعي (RRN)', ltr(d.rrn || '—')], ['3-D Secure', d.secure3d === true ? 'تم' : d.secure3d === false ? 'لا' : '—'],
-        ['التكامل', ltr(d.integration ? String(d.integration) : '—')], ['المصدر', d.src === 'webhook' ? 'إشعار Paymob' : d.src === 'return' ? 'عودة الدافع' : d.src === 'inquiry' ? 'استعلام' : (t.class_label || 'النظام السابق')]])]),
-      cuSec('الربط', 'file-text', [DS.fields([['العميل', t.name || '—'], ['العقد', t.client_contracts ? ltr(t.client_contracts.contract_no || '—') : '—'], ['التصنيف', t.class_label || '—'], t.parent_trx ? ['العملية الأصل', ltr(String(t.parent_trx))] : null,
-        Number(t.refunded_amount) > 0 ? ['المسترد', admMoney(t.refunded_amount)] : null, t.review_note ? ['ملاحظة', t.review_note] : null].filter(Boolean))]),
-      e('small', { class: 'cu-dr-hint' }, 'الاسترداد والتحصيل والاستعلام من «مركز الدفع». البيانات كما وردت من بوابة الدفع.')])] });
-}
 /* ===== التحويلات البنكية (cu-admx-tr): مراجعة إيصالات العملاء ثم الاعتماد أو الرفض ===== */
 /* ═════ التحويلات البنكية (cu-admx-tr): الطلبات المرسلة والإيصالات — الاستلام ← المراجعة ← القرار ═════ */
 const TR_ST = { sent: ['بانتظار إيصال العميل', 'info'], submitted: ['استُلم — بانتظار المراجعة', 'warn'], review: ['قيد المراجعة', 'warn'], approved: ['معتمد', 'ok'], rejected: ['مرفوض', 'danger'], fix: ['طُلب تعديل', 'danger'], expired: ['انتهى الرابط', null], cancelled: ['استُبدل', null] };
@@ -27227,21 +27184,6 @@ function rmPmCard(F) {
     e('div', { class: 'rm-seg' }, [['gateway', 'بوابة الدفع'], ['bank', 'تحويل بنكي']].map(function (m) { const o = (F.pm || 'gateway') === m[0]; return DS.button(m[1], { size: 'sm', tone: o ? 'primary' : null, ui: o ? 'check' : null, onClick: function () { F.pm = m[0]; draw(); } }); }))]);
 }
 
-function admGwPage() {
-  return admMount('gw', 'عمليات بوابة الدفع', async function () {
-    const N = await liveNames(), L = await liveSb('payment_gateway_txns?select=*,client_contracts(contract_no)&order=txn_at.desc.nullslast');
-    if (!Array.isArray(L)) throw new Error('لا تملك صلاحية الاطلاع على عمليات الدفع.');
-    return L.map(function (t) { return Object.assign({ name: t.user_id ? (N[t.user_id] || '—') : 'غير مرتبطة بعميل' }, t); });
-  }, function (L, st, paint, refetch) {
-    const GS = ADM_GS;
-    const rv = L.filter(function (t) { return t.review_state === 'needs_review'; }).length, by = function (s) { return L.filter(function (t) { return t.status === s; }).length; };
-    const chips = [['all', 'الكل', L.length], ['success', 'ناجحة', by('success')], ['failed', 'فاشلة', by('failed')], ['pending', 'معلّقة', by('pending')], ['rv', 'يحتاج مراجعة', rv]].filter(function (c) { return c[0] === 'all' || c[2]; });
-    const rows = L.filter(function (t) { return st.f === 'all' || (st.f === 'rv' ? t.review_state === 'needs_review' : t.status === st.f); }).map(function (t) { const g = GS[t.status] || [t.status || '—', null];
-      return admRow([ltr(String(t.trx)), admName(t.name, t.class_label || null), admMoney(t.amount), t.txn_at ? bdiD(String(t.txn_at).slice(0, 10)) : '—', t.client_contracts ? ltr(t.client_contracts.contract_no || '—') : '—', DS.badge(g[0], g[1]), LIVE_RV(t.review_state)], function () { admGwOpen(t); }, [t.trx, t.name, t.class_label, t.client_contracts && t.client_contracts.contract_no, (t.details || {}).ref].join(' ')); });
-    return [admKpis([['عملية', L.length, '', 'receipt'], ['ناجحة', by('success'), 'ok', 'check-circle'], ['فاشلة', by('failed'), '', 'warning'], ['يحتاج مراجعة', rv, rv ? 'warn' : '', 'list-checks']]),
-      DS.panel('عمليات بوابة الدفع (Paymob)', 'عمليات المنصة والنظام السابق — اضغط العملية لتفاصيلها', [admTools(st, chips, paint, refetch, 'ابحث برقم العملية أو اسم العميل أو العقد'), admTable(['رقم العملية', 'العميل', 'المبلغ', 'التاريخ', 'العقد', 'الحالة', 'المطابقة'], rows, L.length, 'لا عمليات')])];
-  });
-}
 /* ---------- v280: صفحات المشرف بتصميم العيّنة نفسها وبالبيانات الحقيقية ----------
    العقود (ctr · cu-docs-pc) والسندات (cu-admx-bd) وإجراءات الإدارة وتقرير العميل وسجله الائتماني تُرسم بصفحات العيّنة،
    ومصادرها: client_contracts ودفعاتها ومرفقاتها، وclient_bonds. حفظ السند يذهب للخادم (svc_bond_update). لا بيانات تجريبية. */
@@ -28697,7 +28639,6 @@ function payLinksPanel(D, st, paint, refetch) {
   if (TQN) return tqnPlList(D, st, paint, refetch, rows, L); /* v722 */
   return DS.panel('روابط الدفع', 'آخر 300 رابط', [admTools(st, chips, paint, refetch, 'ابحث برقم الرابط أو الاسم أو الوصف'), admTable(['الرابط', 'الدافع', 'المبلغ', 'الحالة', 'الدفع / الانتهاء', ''], rows, L.length, 'لا روابط بعد', true)]);
 }
-const PAY_RS = { none: null, partial: ['مسترد جزئيًا', 'warn'], full: ['مسترد كاملًا', 'danger'], void: ['ملغاة', 'danger'] };
 /* v598: أزرار عملية بوابة الدفع (تحصيل · إلغاء التفويض · استرداد · إلغاء · إشعار الدافع) في دالة واحدة — تظهر على العملية نفسها في «عمليات بوابة الدفع» */
 function payTxnActs(t, D, refetch) {
   const can = D.can.methods && D.gateway.keys, S2 = D.settings || {};
@@ -28721,21 +28662,6 @@ function payTxnActs(t, D, refetch) {
     if (!child && D.can.links) { let nOnly = ''; /* v621: إعادة الإشعار بكل القنوات أو بواتساب وحده (لما رفضته Meta بعد القبول) */ const nb = e('span', { class: 't2-row', onClick: function (ev) { ev.stopPropagation(); } }, [DS.select({ value: 'all', options: [['all', 'بكل القنوات'], ['whatsapp', 'واتساب فقط']], onChange: function (v) { nOnly = v === 'whatsapp' ? 'whatsapp' : ''; } }), liveOk(DS.button('إشعار الدافع', { size: 'sm', ui: 'bell-ringing', onClick: async function (ev) { ev.stopPropagation(); const j = await clPost('/admin/api/pay/txns/' + t.trx + '/notify' + (nOnly ? '?only=' + nOnly : ''), {}); snack(j.ok ? 'أُرسل إشعار ' + ({ paid: 'السداد', failed: 'الفشل', refund: 'الاسترداد' }[j.kind] || 'النتيجة') + ' للدافع' + (j.only ? ' بواتساب' : '') + '.' : (j.message || 'تعذّر الإرسال.')); } }))]);
       acts = acts === '—' ? e('div', { class: 't2-pb-actions' }, [nb]) : (acts.appendChild(nb), acts); }
     return acts;
-}
-function payTxnsPanel(D, refetch) {
-  const L = D.txns || [], can = D.can.methods && D.gateway.keys, S2 = D.settings || {};
-  const rows = L.map(function (t) {
-    const child = t.class_label === 'online_refund', left = Math.round(((Number(t.amount) || 0) - (Number(t.refunded_amount) || 0)) * 100) / 100;
-    const kind = child ? (t.status === 'void' ? ['إلغاء', 'danger'] : t.status === 'capture' ? ['تحصيل', 'ok'] : t.status === 'unknown' ? ['فرعية — للمراجعة', 'warn'] : t.status === 'failed' ? ['فشل العملية', 'danger'] : ['استرداد', 'warn'])
-      : (t.status === 'success' ? ['ناجحة', 'ok'] : t.status === 'pending' ? ['معلّقة', 'warn'] : ['فاشلة', 'danger']);
-    const acts = payTxnActs(t, D, refetch);
-    return admRow([admName(ltr(String(t.trx)), child ? 'من العملية ' + t.parent_trx : (t.class_label === 'online_test' ? 'اختبار' : 'حي')), admName(t.users ? t.users.full_name : '—', t.link_ref ? 'رابط دفع مرسل · ' + t.link_ref : t.client_contracts ? 'عقد ' + (t.client_contracts.contract_no || '—') : null),
-      admMoney(t.amount), DS.badge(kind[0], kind[1]), PAY_RS[t.refund_state] ? DS.badge(PAY_RS[t.refund_state][0], PAY_RS[t.refund_state][1]) : t.auth_state === 'authorized' ? DS.badge('مفوَّضة — بانتظار التحصيل', 'warn') : (child ? '—' : 'لا يوجد'),
-      bdiD(String(t.txn_at || t.created_at || '').slice(0, 16).replace('T', ' ')), acts], null, [t.trx, t.users && t.users.full_name, t.parent_trx].join(' '));
-  });
-  return DS.panel('عمليات المنصة الجديدة', 'الدفع والاسترداد والإلغاء — لا تظهر هنا عمليات النظام السابق ولا الموقع الآخر', [
-    can ? DS.note('info', 'الاسترداد والإلغاء', 'الإلغاء يعمل عادةً قبل التسوية في اليوم نفسه، والاسترداد بعده (كليًا أو جزئيًا). في الوضع الحي تُخفَّض الدفعة في العقد تلقائيًا بالمبلغ المسترد.') : null,
-    admTable(['العملية', 'الدافع', 'المبلغ', 'النوع', 'الاسترداد', 'التاريخ', ''], rows, L.length, 'لا عمليات بعد', true)]);
 }
 const PAY_FREQ = { 7: 'أسبوع', 15: 'أسبوعين', 30: 'شهر', 90: '3 أشهر', 180: '6 أشهر', 365: 'سنة' };
 const PAY_SVC = [['client_pay', 'السداد الإلكتروني للعملاء', 'زر «الدفع الإلكتروني» لدفعات العقود في منصة العميل.'],
@@ -28945,9 +28871,7 @@ function admPayView(key, title, part) {
     const head = g.keys && g.mode === 'test' ? DS.note('warn', 'البوابة في وضع الاختبار', 'لا يُخصم أي مبلغ حقيقي.') : null;
     if (part === 'links') return D.can.links ? [head, TQN ? tqnPlTop(D, refetch) : payLinkForm(D, refetch) /* v712 */, payLinksPanel(D, st, paint, refetch)].filter(Boolean)
       : [DS.note('warn', 'لا صلاحية', 'إنشاء روابط الدفع وإرسالها يحتاج صلاحية إدارة العملاء.')];
-    const L = D.txns || [], ok = L.filter(function (t) { return t.status === 'success' && t.class_label !== 'online_refund'; });
-    return [head, admKpis([['عملية ناجحة', ok.length, 'ok', 'check-circle'], ['مستردة كليًا أو جزئيًا', ok.filter(function (t) { return Number(t.refunded_amount) > 0; }).length, '', 'arrows-clockwise'],
-      ['عملية فاشلة', L.filter(function (t) { return t.status === 'failed'; }).length, 'warn', 'x-circle']]), payTxnsPanel(D, refetch)].filter(Boolean);
+    return [head].filter(Boolean); /* v1667: عمليات البوابة في «بوابة الدفع Paymob» وحدها */
   });
 }
 function admPayPage() {
@@ -37796,7 +37720,7 @@ const pxvVd = function (cls, g, t) { return '<div class="pxv-vd ' + cls + '">' +
 const pxvSec = function (g, t, x) { return '<div class="pxv-sct">' + pxvI(g, 18) + t + (x || '') + '</div>'; };
 function pxvPgS(D) {
   const S = D.S;
-  let h = pxvBack + pxvPh('<span class="pxv-ph-i">' + rmx3dH('file-text', 'blue') + '</span>', 'كشف حساب Paymob', S.first ? 'التحويلات من ' + pxvD(S.first) + ' إلى ' + pxvD(S.last) : '', '<button type="button" class="pxv-f" data-rep>' + pxvI('file-pdf', 14) + 'تقرير «حسبتنا وحسبتكم» للطباعة</button>' + (S.xok === S.nx && !D.W.length ? '<span class="pz-ch pz-ok">' + pxvI('check-circle', 14) + 'مطابق بالهللة</span>' : '<span class="pz-ch pz-q">' + pxvI('warning', 14) + 'مطابق في ' + S.xok + ' من ' + S.nx + '</span>'))
+  let h = pxvBack + pxvPh('<span class="pxv-ph-i">' + rmx3dH('file-text', 'blue') + '</span>', 'كشف حساب Paymob', S.first ? 'التحويلات من ' + pxvD(S.first) + ' إلى ' + pxvD(S.last) : '', (S.xok === S.nx && !D.W.length ? '<span class="pz-ch pz-ok">' + pxvI('check-circle', 14) + 'مطابق بالهللة</span>' : '<span class="pz-ch pz-q">' + pxvI('warning', 14) + 'مطابق في ' + S.xok + ' من ' + S.nx + '</span>'))
     + pxvCmp([['المودَع — حسبة Paymob', pxvN(S.net)], ['المفروض — حسب الاتفاق', pxvN(pxvR2(S.net + S.c)), 'is-ok'], ['المطالبة', pxvN(S.c), 'is-bad']])
     + '<section class="pxv-card pxv-sw"><table class="pxv-tb">' + pxvTH + '<tbody>'
     + '<tr class="pz-sec"><td colspan="4">المقبوضات</td></tr>'
@@ -37969,39 +37893,6 @@ async function pxvUpGo(paint, RF) {
   } catch (err) { U.busy = ''; U.err = (err && err.message) || 'تعذّرت العملية.'; paint(); }
 }
 /* ── v1653: تقرير «حسبتنا وحسبتكم» للطباعة — القالب المعتمد، من بيانات المنصة ── */
-function pxvReport(D) {
-  const S = D.S, F = pxvF, esc0 = pxvH, d0 = function (d) { const x = pxvK(d); return x ? x.getUTCDate() + '/' + (x.getUTCMonth() + 1) + '/' + x.getUTCFullYear() : '—'; };
-  const n = function (v) { return '<span class="n">' + F(v) + '</span>'; }, ng = function (v) { return '<span class="n">(' + F(v) + ')</span>'; }, nb = function (v) { return '<span class="n">' + esc0(v) + '</span>'; };
-  const C = D.C.slice().sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }), Q = D.Q.slice().sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }), A = D.X.filter(function (x) { return x.adj > 0.005; });
-  const cnt = function (k) { return k === 1 ? 'مرة' : k === 2 ? 'مرتان' : k + ' مرات'; };
-  const rf = D.R.filter(function (r) { return r.k === 'rf' && r.kept; });
-  const hd = '<header class="top"><div class="brand"><span class="lg"><img src="' + location.origin + '/assets/brand/logo.svg" alt=""></span><div><h2>منصة تيرا للخدمات المتكاملة</h2><em>عالمك بلا حدود</em></div></div><div class="ttl"><small>FEE RECONCILIATION</small><h1>مطابقة رسوم Paymob</h1><span>حسبتنا وحسبتكم</span></div></header>';
-  const ft = function (p) { return '<footer class="foot"><div>حائل — المملكة العربية السعودية</div><span>support@tera-services.com.sa · staging.tera-services.com.sa</span><span class="pg">صفحة ' + p + ' من 2</span></footer>'; };
-  const tr = function (l, a, b, d, c) { return '<tr' + (c ? ' class="' + c + '"' : '') + '><td>' + l + '</td><td class="v">' + a + '</td><td class="v">' + b + '</td><td class="v">' + d + '</td></tr>'; };
-  const css = ':root{--n1:#0b2552;--g1:#d1a442;--g2:#f2cf73;--ink:#16233a;--mu:#5b6780;--ln:#dfe5ef;--soft:#f5f7fb;--bad:#b3261e;--bads:#fdecea;--wn:#8a5a00;--wns:#fff4dc;--ok:#12795c;--oks:#e4f5ee}*{box-sizing:border-box}body{margin:0;background:#e9edf3;color:var(--ink);font:13px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}.n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}.bar{position:sticky;top:0;display:flex;justify-content:center;padding:10px;background:#fff;border-bottom:1px solid var(--ln)}.bar button{min-height:40px;padding:6px 18px;border:0;border-radius:10px;background:var(--n1);color:#fff;font:inherit;font-weight:700;cursor:pointer}.sheet{width:210mm;min-height:297mm;margin:18px auto;background:#fff;box-shadow:0 4px 24px rgba(11,37,82,.12);display:flex;flex-direction:column}.top{position:relative;background:linear-gradient(100deg,#0c1748,#13246a 45%,#122c7a);color:#fff;padding:18px 28px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px}.top::after{content:"";position:absolute;inset:auto 0 0 0;height:5px;background:linear-gradient(90deg,#a87a22,#f3d580,#a87a22)}.brand{display:flex;align-items:center;gap:14px}.lg{width:118px;height:56px;background:#fff;border-radius:12px;display:grid;place-items:center;padding:4px 8px}.lg img{max-width:100%;max-height:100%}.brand h2{margin:0;font-size:18px}.brand em{display:block;font-style:normal;color:var(--g2);font-size:12px;font-weight:600}.ttl{text-align:left;display:grid;gap:4px;justify-items:end}.ttl small{color:var(--g2);letter-spacing:.28em;font-size:9.5px;font-weight:700;direction:ltr}.ttl h1{margin:0;font-size:24px}.ttl span{padding:2px 14px;border-radius:999px;background:linear-gradient(#f8e2a0,#d1a442 60%,#a87a22);color:#3a2606;font-weight:700;font-size:12px}.body{padding:18px 28px;display:grid;gap:14px;flex:1;align-content:start}.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.chip{position:relative;padding:9px 12px 7px;border:1px solid var(--ln);border-radius:12px}.chip::before{content:"";position:absolute;inset:0 16px auto;height:3px;background:linear-gradient(90deg,#a87a22,#f3d580,#a87a22)}.chip small{display:block;font-size:10.5px;color:var(--mu);font-weight:600}.chip b{font-size:12.5px;color:var(--n1)}h3{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--n1)}h3::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--g1)}table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:start}th{background:var(--n1);color:#fff;font-size:11px;font-weight:600;white-space:nowrap}.v{text-align:left}.st .v{width:110px}tr.sec td{background:var(--soft);font-weight:700;color:var(--n1);font-size:12px}tr.sub td{font-weight:700;border-top:1.5px solid var(--n1)}tr.net td{background:var(--oks);color:var(--ok);font-weight:700}.d{color:var(--bad);font-weight:700}.q{color:var(--wn);font-weight:700}.tb{font-size:11px}.tb td{padding:5px 6px}.tb tr.tot td{font-weight:700;border-top:1.5px solid var(--n1);background:var(--soft)}.req{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rq{border-radius:12px;padding:10px 12px;display:grid;gap:4px;border:1.5px solid}.rq .k{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px}.rq .k i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff}.rq b{font-size:19px}.rq small{color:var(--mu);font-size:11px}.rq.c{border-color:#f0b7b0;background:var(--bads)}.rq.c i{background:var(--bad)}.rq.c b{color:var(--bad)}.rq.w{border-color:#f0d494;background:var(--wns)}.rq.w i{background:var(--wn)}.rq.w b{color:var(--wn)}.note{font-size:11.5px;color:var(--mu);margin:0}.sig{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}.sig div{display:grid;gap:2px}.sig small{font-size:10.5px;color:var(--mu)}.sig b{color:var(--n1)}.sig .ln{width:160px;height:36px;border-bottom:1.5px solid var(--n1)}.foot{border-top:3px solid var(--g1);padding:8px 28px 10px;text-align:center;font-size:10.5px;color:var(--n1);display:grid;gap:2px}.foot span{color:var(--mu)}.pg{font-weight:700}@page{size:A4;margin:0}@media print{body{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;page-break-after:always}.sheet:last-child{page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
-  let p1 = '<section class="sheet">' + hd + '<div class="body"><div class="chips"><div class="chip"><small>إلى</small><b>Paymob — المملكة العربية السعودية</b></div><div class="chip"><small>رقم التاجر (MID)</small><b class="n">12682</b></div><div class="chip"><small>حساب الإيداع</small><b>الراجحي <span class="n">****0088</span></b></div><div class="chip"><small>فترة التحويلات</small><b>' + nb(d0(S.first)) + ' – ' + nb(d0(S.last)) + '</b></div><div class="chip"><small>رقم الخطاب</small><b>—</b></div><div class="chip"><small>التاريخ</small><b>—</b></div></div>'
-    + '<p style="margin:0">السادة Paymob المحترمين، بعد التحية: طابقنا رسوم <b>' + S.n + ' دفعة</b> في <b>' + S.nx + ' تحويلًا</b> مع أسعار الملحق رقم 1 من الاتفاقية، والنتيجة أدناه، وتفاصيل كل دفعة في الملاحق.</p>'
-    + '<h3>الحسبة</h3><table class="st"><thead><tr><th>البند</th><th class="v">حسبة Paymob</th><th class="v">حسب الاتفاق</th><th class="v">الفرق</th></tr></thead><tbody>'
-    + '<tr class="sec"><td colspan="4">المقبوضات</td></tr>' + tr('مدفوعات العملاء · ' + S.n + ' دفعة', n(S.a), n(S.a), '—') + (S.rf > 0.005 ? tr('مسترد للعملاء', ng(S.rf), ng(S.rf), '—') : '') + tr('صافي المقبوضات', n(pxvR2(S.a - S.rf)), n(pxvR2(S.a - S.rf)), '—', 'sub')
-    + '<tr class="sec"><td colspan="4">خصومات Paymob</td></tr>' + tr('رسوم المعالجة', ng(S.f), ng(S.fc), '<span class="n d">' + F(pxvR2(S.f - S.fc)) + '</span>') + tr('ضريبة القيمة المضافة 15%', ng(S.v), ng(S.vc), '<span class="n d">' + F(pxvR2(S.v - S.vc)) + '</span>')
-    + tr('رسم التحويل · ' + S.nx + ' × ' + F(PXV_TF), ng(S.tf), ng(S.tf), '—') + (S.adj > 0.005 ? tr('خصم إضافي · ' + A.length + ' تحويل', ng(S.adj), ng(S.adj), '<span class="q">استفسار</span>') : '')
-    + tr('إجمالي الخصومات', ng(S.ded), ng(pxvR2(S.ded - S.c)), '<span class="n d">' + F(S.c) + '</span>', 'sub') + tr('المودَع في حسابنا', n(S.net), n(pxvR2(S.net + S.c)), n(S.c), 'net') + '</tbody></table>'
-    + '<h3>المطلوب</h3><div class="req"><div class="rq c"><span class="k"><i>1</i>إعادة الفرق المؤكد</span><b class="n">' + F(S.c) + '</b><small>' + C.length + ' دفعات سجّلتم بطاقتها «مدى» في عمليات سابقة، ثم احتسبتموها بسعر أعلى — الملحق (أ).</small></div>'
-    + '<div class="rq w"><span class="k"><i>2</i>تحديد نوع البطاقة</span><b class="n">' + F(S.qp) + '</b><small>' + Q.length + ' دفعات بنسبة غير واردة في الاتفاقية ونوع البطاقة غير محدد — المبلغ إن كانت محلية — الملحق (ب).</small></div>'
-    + '<div class="rq w"><span class="k"><i>3</i>سبب الخصم الإضافي</span><b class="n">' + F(S.adj) + '</b><small>' + A.map(function (x) { return F(x.adj) + ' في التحويل ' + nb('#' + x.id); }).join('، ') + ' ضمن «Adjustments».</small></div></div>'
-    + (rf.length ? '<p class="note">للعلم: ' + rf.map(function (r) { return 'العملية ' + nb(r.trx) + ' (' + F(r.amt) + ') استُردت وبقيت رسومها ' + F(r.kept) + ' دون إرجاع'; }).join('، ') + ' — نرجو توضيح سياسة الرسوم على العمليات المستردة.</p>' : '')
-    + '<div class="sig"><div><small>المشرف العام</small><b>محمد صالح جميعان الشمري</b><small>منصة تيرا للخدمات المتكاملة</small></div><div><small>التوقيع</small><span class="ln"></span></div></div></div>' + ft(1) + '</section>';
-  const sm = function (L, f) { return pxvSum(L, f); };
-  let p2 = '<section class="sheet">' + hd.replace('<h1>مطابقة رسوم Paymob</h1><span>حسبتنا وحسبتكم</span>', '<h1>الملاحق</h1>') + '<div class="body"><h3>الملحق (أ) — الفرق المؤكد: بطاقة سُجّلت «مدى» ثم احتُسبت بسعر أعلى</h3><table class="tb"><thead><tr><th>#</th><th>العملية</th><th>التاريخ</th><th>التحويل</th><th>البطاقة</th><th>سجّلتموها</th><th>سُجّلت مدى قبلها</th><th class="v">المبلغ</th><th class="v">خصمكم</th><th class="v">مدى 1% + 1</th><th class="v">الفرق</th></tr></thead><tbody>'
-    + C.map(function (t, i) { const h0 = t.hist[t.hist.length - 1]; return '<tr><td>' + (i + 1) + '</td><td>' + nb(t.trx) + '</td><td>' + nb(d0(t.at)) + '</td><td>' + nb('#' + (t.xfer || '—')) + '</td><td>' + nb('•' + t.last4) + '</td><td>' + esc0(pxvNet(t)) + '</td><td>' + (t.why === 'hist' ? cnt(t.hist.length) + (h0 ? ' · آخرها ' + nb(h0.trx) : '') : 'سجّلتموها مدى') + '</td><td class="v">' + n(t.amt) + '</td><td class="v">' + n(t.pt) + '</td><td class="v">' + n(t.e.t) + '</td><td class="v"><span class="n d">' + F(t.cl) + '</span></td></tr>'; }).join('')
-    + '<tr class="tot"><td colspan="7">الإجمالي · ' + C.length + ' دفعات</td><td class="v">' + n(sm(C, function (t) { return t.amt; })) + '</td><td class="v">' + n(sm(C, function (t) { return t.pt; })) + '</td><td class="v">' + n(sm(C, function (t) { return t.e.t; })) + '</td><td class="v"><span class="n d">' + F(S.c) + '</span></td></tr></tbody></table><p class="note">«خصمكم» و«مدى» شاملان الرسم الثابت 1.00 وضريبة 15%.</p>'
-    + (Q.length ? '<h3>الملحق (ب) — للتوضيح: نسبة غير واردة في الاتفاقية ونوع البطاقة غير محدد</h3><table class="tb"><thead><tr><th>#</th><th>العملية</th><th>التاريخ</th><th>التحويل</th><th>البطاقة</th><th>سجّلتموها</th><th class="v">المبلغ</th><th class="v">خصمكم</th><th class="v">لو محلية 2.7%</th><th class="v">لو دولية 3.7%</th><th class="v">الفرق لو محلية</th></tr></thead><tbody>'
-      + Q.map(function (t, i) { return '<tr><td>' + (i + 1) + '</td><td>' + nb(t.trx) + '</td><td>' + nb(d0(t.at)) + '</td><td>' + nb('#' + (t.xfer || '—')) + '</td><td>' + nb('•' + t.last4) + '</td><td>' + esc0(pxvNet(t)) + '</td><td class="v">' + n(t.amt) + '</td><td class="v">' + n(t.pt) + '</td><td class="v">' + n(t.e.t) + '</td><td class="v">' + n(t.ei.t) + '</td><td class="v"><span class="n q">' + F(Math.max(0, t.cl)) + '</span></td></tr>'; }).join('')
-      + '<tr class="tot"><td colspan="6">الإجمالي · ' + Q.length + ' دفعات</td><td class="v">' + n(sm(Q, function (t) { return t.amt; })) + '</td><td class="v">' + n(sm(Q, function (t) { return t.pt; })) + '</td><td class="v">' + n(sm(Q, function (t) { return t.e.t; })) + '</td><td class="v">' + n(sm(Q, function (t) { return t.ei.t; })) + '</td><td class="v"><span class="n q">' + F(S.qp) + '</span></td></tr></tbody></table><p class="note">المطلوب: نوع كل بطاقة (محلية أو دولية) لتطبيق سعر الاتفاقية عليها.</p>' : '')
-    + '<h3>الملحق (ج) — أسعار الاتفاقية (الملحق رقم 1)</h3><table class="tb" style="max-width:520px"><thead><tr><th>نوع البطاقة</th><th class="v">النسبة</th><th class="v">رسم ثابت</th></tr></thead><tbody><tr><td>مدى</td><td class="v n">1%</td><td class="v n">1.00</td></tr><tr><td>Visa / Mastercard محلية</td><td class="v n">2.7%</td><td class="v n">1.00</td></tr><tr><td>Visa / Mastercard دولية</td><td class="v n">3.7%</td><td class="v n">1.00</td></tr><tr><td>STC Pay</td><td class="v n">1%</td><td class="v n">1.00</td></tr></tbody></table><p class="note">تُضاف ضريبة القيمة المضافة 15% على الرسوم. Apple Pay يُحتسب حسب نوع البطاقة المرتبطة به.</p></div>' + ft(2) + '</section>';
-  const w = window.open('', '_blank'); if (!w) { snack('اسمح بالنوافذ المنبثقة لفتح التقرير.'); return; }
-  w.document.open(); w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حسبتنا وحسبتكم — مطابقة رسوم Paymob</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"><style>' + css + '</style></head><body><div class="bar"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button></div>' + p1 + p2 + '</body></html>'); w.document.close();
-}
 /* ── التنقل: كل صفحة كاملة لها خطوة في سجل المتصفح (زر الرجوع في المتصفح يعمل) ── */
 function pxvGo(t) { PXV.st.push(t); try { history.pushState({ pxv: PXV.st.length }, '', location.href); } catch (err) { void err; } if (PXV.paint) PXV.paint(); try { window.scrollTo(0, 0); } catch (err) { void err; } }
 function pxvHook() {
@@ -38024,7 +37915,6 @@ function lvFinXfer() {
       if (t.closest('[data-back]')) { try { history.back(); } catch (err) { PXV.st.pop(); paint(); } return; }
       const bk = t.closest('[data-bank]');
       if (bk) { bk.disabled = true; clPost('/admin/api/pay/xfers/' + bk.getAttribute('data-bank') + '/bank', { ok: true }).then(function (r) { if (r && r.ok) { snack('تم تأكيد وصول التحويل.'); RF(); } else { bk.disabled = false; snack((r && r.message) || 'تعذّر الحفظ.'); } }); return; }
-      if (t.closest('[data-rep]')) { pxvReport(D); return; }
       if (t.closest('[data-upx]')) { PXV.up = null; paint(); return; }
       if (t.closest('[data-upgo]')) { pxvUpGo(paint, RF); return; }
       const dl = t.closest('[data-dl]');
@@ -43468,49 +43358,10 @@ const lvFinPay = function () {
   /* تقرير عمليات بوابة الدفع — كل ما ورد من Paymob (المنصة والنظام السابق) للاطلاع.
      v466 (stf_78): كل عملية بعقدها ودفعتها أو «غير مرتبطة بعقد»، ووصفها في ملف البوابة ومصدرها ورسومها وتحويلها البنكي، وتنبيه إن اختلف الوصف عن الربط؛
      وعرض «روابط الدفع» بعملياتها تحتها؛ وعمليات الحسابين التجريبيين لا تُحتسب (شريحة «تجريبية» لرصدها). */
-  const GW_F = [['all', 'الكل', 'list:navy'], ['success', 'ناجحة', 'check-circle:teal'], ['failed', 'فاشلة', 'warning:gold'], ['pending', 'معلّقة', 'hourglass-medium:saffron'], ['rf', 'مستردة', 'arrows-clockwise:gold'],
-    ['ln', 'مرتبطة بعقد', 'link:teal'], ['nl', 'غير مرتبطة بعقد', 'link:gold'], ['rv', 'تحتاج مطابقة', 'list-checks:navy'], ['mm', 'الوصف يخالف الربط', 'warning:gold'], ['nouser', 'غير مرتبطة بعميل', 'link:navy'], ['test', 'تجريبية', 'user-circle:navy']];
-  const GW_SRC = { link: 'رابط دفع من Paymob', iframe: 'صفحة الدفع', api: 'النظام السابق' };
   /* فهرس الدفعات: pid ← العقد ورقم الدفعة ورقم الطلب السابق */
-  const gwPidx = function () {
-    const M = {}; Object.keys(LIVE_ADM.ct || {}).forEach(function (u) { (LIVE_ADM.ct[u] || []).forEach(function (c) { const r = ((LIVE_ADM.rows || {})[c.no] || {}).r || {};
-      (c.payments || []).forEach(function (p) { if (p.pid) M[p.pid] = { no: c.no, i: p.i, n: c.n, leg: r.legacy_no || '' }; }); }); });
-    return M;
-  };
-  const gwLink = function (t, PX) { const x = t.payment_id ? PX[t.payment_id] : null; return x ? x : t.client_contracts ? { no: t.client_contracts.contract_no || '—', i: null } : null; };
+    const gwLink = function (t, PX) { const x = t.payment_id ? PX[t.payment_id] : null; return x ? x : t.client_contracts ? { no: t.client_contracts.contract_no || '—', i: null } : null; };
   /* وصف البوابة «دفعة N من طلب #X» يخالف الدفعة المربوطة؟ */
-  const gwMism = function (t, PX) {
-    const d = t.details || {}, m = String(d.pmx_desc || '').match(/دفعة\s*(?:رقم\s*)?(\d+)\s*من\s*طلب\s*#?(\d+)/);
-    if (!m || t.status !== 'success') return null; const x = t.payment_id ? PX[t.payment_id] : null;
-    if (!x) return 'وصفها «دفعة ' + m[1] + ' من طلب #' + m[2] + '» ولم تُربط بدفعة';
-    if (x.leg && x.leg !== m[2]) return 'وصفها طلب #' + m[2] + ' وهي مربوطة بالعقد ' + x.no;
-    if (String(x.i) !== m[1]) return 'وصفها «دفعة ' + m[1] + '» وهي مربوطة بالدفعة ' + x.i;
-    return null;
-  };
-  const gwFit = function (t, k, PX) { const ts = isTestUid(t.user_id);
-    if (k === 'test') return ts; if (ts) return false;
-    return k === 'all' || (k === 'rf' ? Number(t.refunded_amount) > 0 : k === 'rv' ? t.review_state === 'needs_review' : k === 'nouser' ? !t.user_id
-      : k === 'ln' ? !!(t.payment_id || t.contract_id) : k === 'nl' ? t.status === 'success' && !t.payment_id && !t.contract_id && Number(t.amount) > 0 : k === 'mm' ? !!gwMism(t, PX) : t.status === k); };
-  const gwCard = function (t, PX, ax) {
-    const d = t.details || {}, g = ADM_GS[t.status] || [t.status || '—', null], nm = t.user_id ? cuBdName(t.user_id) : 'غير مرتبطة بعميل', L = gwLink(t, PX), mm = gwMism(t, PX), ts = isTestUid(t.user_id);
-    const lk = L ? e('span', {}, [ltr(L.no), L.i ? ' · الدفعة ' + L.i + (L.n ? ' من ' + L.n : '') : ' · بلا دفعة محددة']) : DS.badge('غير مرتبطة بعقد', t.status === 'success' && Number(t.amount) > 0 && !ts ? 'warn' : null);
-    return lvSec('العملية ' + t.trx + ' — ' + nm, SR(Number(t.amount) || 0) + ' · ' + g[0] + (L ? ' · ' + L.no : ''), [DS.fields([['رقم العملية', ltr(String(t.trx))], ['العميل', nm], ['مرتبطة بـ', lk], ['المبلغ', SR(Number(t.amount) || 0)],
-      ['الحالة', DS.badge(g[0], g[1])], ts ? ['الحساب', DS.badge('تجريبي — لا يُحتسب', null)] : null, Number(t.refunded_amount) > 0 ? ['المسترد', SR(Number(t.refunded_amount))] : null,
-      ['الوقت', t.txn_at ? bdiD(String(t.txn_at).slice(0, 16).replace('T', ' ')) : d.pmx_paid_at ? bdiD(String(d.pmx_paid_at).slice(0, 16)) : '—'],
-      d.pmx_desc ? ['الوصف في بوابة الدفع', e('span', {}, [lvBidi(d.pmx_desc), mm ? e('small', { class: 'cf-sub' }, ' — ' + mm) : null])] : null,
-      d.pmx_order ? ['رقم طلب التاجر', ltr(d.pmx_order)] : null,
-      ['المصدر', d.pmx_src ? GW_SRC[d.pmx_src] || d.pmx_src : t.class_label === 'online_test' ? 'المنصة — اختبار' : t.class_label === 'online' ? 'المنصة' : t.class_label === 'online_refund' ? 'استرداد أو إلغاء' : (t.class_label || 'النظام السابق')],
-      d.pmx_payer || d.pmx_phone ? ['الدافع في البوابة', e('span', {}, [d.pmx_payer || '—', d.pmx_phone ? e('small', { class: 'cf-sub' }, [' · ', ltr(d.pmx_phone)]) : null])] : null,
-      t.card_last4 || d.pmx_scheme || d.brand ? ['البطاقة', ltr([liveMada(d) ? 'mada (مدى)' : liveUnk(d) ? 'بطاقة (النوع غير مؤكد)' : String(d.pmx_scheme || '').toUpperCase() === 'APPLE_PAY' || d.net === 'applepay' ? 'Apple Pay' : d.pmx_scheme || d.brand, t.card_last4 ? '•••• ' + t.card_last4 : ''].filter(Boolean).join(' '))] : null,
-      d.code || d.message ? ['استجابة البنك', ltr([d.code, d.message].filter(Boolean).join(' — '))] : null, d.rrn || d.pmx_rrn ? ['الرقم المرجعي (RRN)', ltr(d.rrn || d.pmx_rrn)] : null,
-      d.pmx_fee != null ? ['رسوم البوابة', SR(qr2((Number(d.pmx_fee) || 0) + (Number(d.pmx_vat) || 0))) + ' (منها ضريبة ' + SR(Number(d.pmx_vat) || 0) + ')'] : null,
-      d.pmx_xfer ? ['التحويل إلى البنك', e('span', {}, ['رقم ', ltr(d.pmx_xfer), d.pmx_batch ? ' · الدفعة ' : '', d.pmx_batch ? ltr(d.pmx_batch) : ''])] : null,
-      t.parent_trx ? ['العملية الأصل', ltr(String(t.parent_trx))] : null,
-      t.review_state === 'needs_review' ? ['المطابقة', DS.badge('تحتاج مطابقة', 'warn')] : mm ? ['المطابقة', DS.badge('الوصف يخالف الربط', 'warn')] : null, t.review_note ? ['ملاحظة', t.review_note] : null].filter(Boolean)),
-      Array.isArray(d.pmx_file) && d.pmx_file.length ? e('details', { class: 'fx-doc-more' }, [e('summary', {}, 'كامل بيانات العملية في تقرير Paymob (' + fmtNum(d.pmx_file.length) + ' بندًا)'), DS.fields(gwFileRows({ file: d.pmx_file }, true))]) : null,
-      ax || null, e('small', { class: 'cu-dr-hint' }, ax ? 'الربط بالدفعة من ملف العميل ← إجراء على العقد.' : 'الاسترداد والإلغاء والتحصيل والربط بالدفعة من ملف العميل ← إجراء على العقد.')].filter(Boolean), 'fgw:' + t.trx);
-  };
-  /* روابط الدفع وعملياتها تحتها: روابط المنصة (payment_links ← محاولات الدفع ← عمليات البوابة)، وروابط Paymob السريعة في النظام السابق بحسب جوال الدافع */
+        /* روابط الدفع وعملياتها تحتها: روابط المنصة (payment_links ← محاولات الدفع ← عمليات البوابة)، وروابط Paymob السريعة في النظام السابق بحسب جوال الدافع */
   const PL_ST = { open: ['مفتوح', 'info'], paid: ['مدفوع', 'ok'], expired: ['منتهي', null], cancelled: ['ملغى', null] };
   const gwOpRow = function (t, extra) { const g = t ? ADM_GS[t.status] || [t.status || '—', null] : ['لم تكتمل', null];
     return e('div', { class: 'cu-mgr-doc' }, [e('span', { class: 'cu-mgr-doc-t' }, [e('b', {}, t ? ltr('العملية ' + t.trx) : 'محاولة دفع'), e('small', {}, [t && t.txn_at ? bdiD(String(t.txn_at).slice(0, 16).replace('T', ' ')) : extra || '—'])]),
@@ -43537,41 +43388,7 @@ const lvFinPay = function () {
         e('div', { class: 'cu-mgr-docs' }, g.L.map(function (t) { const L = gwLink(t, PX); return gwOpRow(t, L ? L.no : 'غير مرتبطة بعقد'); }))], 'fgq:' + g.k)); });
     return out.length ? e('div', { class: 't2-stack' }, out) : LDS.emptyState({ icon: 'ok', title: 'لا روابط دفع', compact: true });
   };
-  const lvFinGw = function () {
-    return admMount('fingw', 'عمليات بوابة الدفع', async function () { await lvPayLoad();
-      /* v598: بيانات أزرار العملية (الصلاحية · إعداد الخدمات · حالة التفويض) — تعذّرها لا يُسقط الصفحة، تبقى للاطلاع */
-      let ov = null; try { ov = await clApi('/admin/api/pay/overview'); } catch (err) { ov = null; }
-      if (ov && ov.ok) { ov.can = ov.can || {}; ov.gateway = ov.gateway || {}; ov.txns = Array.isArray(ov.txns) ? ov.txns : []; } else ov = null;
-      return { at: Date.now(), ov: ov }; }, function (j, st, paint, refetch) {
-      const OV = j.ov, OX = {}; if (OV) OV.txns.forEach(function (x) { if (x.trx != null) OX[String(x.trx)] = x; });
-      const rf = function () { LV_PAY.at = 0; refetch(); };
-      const gwActs = function (t) { const x = OV && OX[String(t.trx)]; if (!x) return null; const a = payTxnActs(x, OV, rf); return a === '—' ? null : a; };
-      const PX = gwPidx(); Object.keys(LIVE_ADM.ct || {}).forEach(function (u) { (LIVE_ADM.ct[u] || []).forEach(function (c) { const r = ((LIVE_ADM.rows || {})[c.no] || {}).r || {}; (c.payments || []).forEach(function (p) { if (PX[p.pid]) PX[p.pid].cid = r.id; }); }); });
-      const A = LV_PAY.GW, f = ADM.fgF || 'all', per = ADM.fgP || 'all', cq = ADM.fgC || '', vw = ADM.fgV || 'ops';
-      const at = function (t) { return t.txn_at ? new Date(t.txn_at) : null; };
-      const R = A.filter(function (t) { return gwFit(t, f, PX) && finPerFit(at(t), per) && (!cq || t.user_id === cq); });
-      const opts = []; A.forEach(function (t) { if (t.user_id && !opts.some(function (x) { return x[0] === t.user_id; })) opts.push([t.user_id, cuBdName(t.user_id)]); }); opts.sort(function (a, b) { return String(a[1]).localeCompare(String(b[1]), 'ar'); });
-      const real = R.filter(function (t) { return !isTestUid(t.user_id); }), ok = real.filter(function (t) { return t.status === 'success' && t.class_label !== 'online_refund' && !/اختبار/.test(t.class_label || '') && !/إلغاء|void/i.test(t.class_label || ''); }),
-        vd = real.filter(function (t) { return t.status === 'success' && /إلغاء|void/i.test(t.class_label || ''); });
-      const lnk = ok.filter(function (t) { return t.payment_id || t.contract_id; }), fee = qr2(axSum(ok, function (t) { const d = t.details || {}; return (Number(d.pmx_fee) || 0) + (Number(d.pmx_vat) || 0); }));
-      return [e('div', { class: 'ax-top' }, [e('div', { class: 'ax-top-t' }, [e('b', {}, 'عمليات بوابة الدفع'), e('small', {}, 'كل ما ورد من بوابة الدفع (المنصة والنظام السابق) بعقده ودفعته ومطابقته لملف البوابة — والاسترداد والإلغاء على عملية المنصة نفسها. الحسابات التجريبية لا تُحتسب.')]),
-          DS.button('تحديث', { size: 'sm', ui: 'arrows-clockwise', onClick: function () { LV_PAY.at = 0; refetch(); } })]),
-        /* v599: المطابقة — كل عملية ناجحة في مكان واحد: على دفعة عقد (يطابق «استلام بوابة الدفع» في سجل المدفوعات) · على سجل طلب · بعقد بلا دفعة · بلا ربط */
-        (function () { const sm = function (L) { return qr2(axSum(L, function (t) { return Number(t.amount) || 0; })); }, kv = function (L) { return sar(sm(L)) + ' · ' + fmtNum(L.length); };
-          const inP = ok.filter(function (t) { return t.payment_id && PX[t.payment_id]; }), inR = ok.filter(function (t) { return t.payment_id && !PX[t.payment_id]; }), ctO = ok.filter(function (t) { return !t.payment_id && t.contract_id; }), non0 = ok.filter(function (t) { return !t.payment_id && !t.contract_id; }), dir = non0.filter(function (t) { return t.user_id && (t.details || {}).pmx_src === 'link'; }), non = non0.filter(function (t) { return dir.indexOf(t) < 0; });
-          return e('div', { class: 't2-stack' }, [axKpis([['ناجحة', kv(ok), 'ok', 'check-circle'], ['رسوم البوابة', sar(fee), '', 'coins'], ['تحتاج مطابقة', fmtNum(real.filter(function (t) { return t.review_state === 'needs_review' || gwMism(t, PX); }).length), '', 'warning']]),
-            axKpis([['مسجّلة على دفعات العقود', kv(inP), 'ok', 'list-checks'], ['على سجلات طلبات', kv(inR), inR.length ? 'warn' : '', 'files'], ['مربوطة بعقد بلا دفعة', kv(ctO), ctO.length ? 'warn' : '', 'link']]),
-            axKpis([['دفع مباشر برابط — بلا عقد', kv(dir), dir.length ? 'warn' : '', 'link'], ['بلا عميل ولا عقد', kv(non), non.length ? 'warn' : '', 'warning']]),
-            vd.length ? e('small', { class: 'cu-dr-hint' }, (vd.length === 1 ? 'عملية إلغاء واحدة مسجّلة «ناجحة» في البوابة لا تُحتسب تحصيلًا، بمبلغ ' : 'عمليات إلغاء مسجّلة «ناجحة» في البوابة لا تُحتسب تحصيلًا: ' + fmtNum(vd.length) + ' بمبلغ ') + sar(sm(vd)) + '.') : null].filter(Boolean)); })(),
-        e('div', { class: 't2-stack' }, [
-          e('div', { class: 'm3-tools ax-tools' }, [chipRow(GW_F.map(function (x) { return [x[0], x[1], x[2], A.filter(function (t) { return gwFit(t, x[0], PX) && finPerFit(at(t), per) && (!cq || t.user_id === cq); }).length]; }).filter(function (x) { return x[0] === 'all' || x[3]; }), f, function (v) { ADM.fgF = v; paint(); }, 'الحالة'),
-            chipRow(FIN_PER.map(function (x) { return [x[0], x[1], x[2], A.filter(function (t) { return gwFit(t, f, PX) && finPerFit(at(t), x[0]) && (!cq || t.user_id === cq); }).length]; }), per, function (v) { ADM.fgP = v; paint(); }, 'الفترة'),
-            e('div', { class: 'cu-bd-cf' }, [DS.editField('العميل', DS.select({ value: cq || '*', options: [['*', 'كل العملاء']].concat(opts), onChange: function (v) { ADM.fgC = v === '*' ? '' : v; paint(); } }))])]),
-          R.length ? e('div', { class: 't2-stack' }, R.slice(0, 300).map(function (t) { return gwCard(t, PX, gwActs(t)); }).concat(R.length > 300 ? [e('small', { class: 'cu-dr-hint' }, 'يظهر أحدث 300 عملية — ضيّق بالفترة أو العميل.')] : []))
-            : LDS.emptyState({ icon: 'ok', title: 'لا عمليات بهذا الاختيار', compact: true })])];
-    });
-  };
-  /* الدفعات المستحقة والقادمة — بطاقة لكل عقد بدفعاته داخلها، بلا أدراج.
+    /* الدفعات المستحقة والقادمة — بطاقة لكل عقد بدفعاته داخلها، بلا أدراج.
      v460: التصنيف بالعقد لا بالدفعة — العقد في نطاق أقدم دفعة غير مسدَّدة فيه (متعثر إن تجاوزت 60 يومًا ولو كان فيه متأخر أحدث)،
      وتظهر معه كل دفعاته المتأخرة والقادمة خلال 30 يومًا كلٌّ بحالتها. المؤشرات هي الاختيار: اضغط المؤشر لعرض عقوده. */
   /* v720: صفحة «التحصيل» بشكل التصور المعتمد (staff/next/) — شريط النطاقات خلايا في بطاقة واحدة (العدد والمبلغ)، ثم جدول بسطر لكل عقد:
