@@ -18696,7 +18696,7 @@ function eqRqVals(kind, Q, X, sh) {
   return Object.assign({ req: String(Q.req_no || (X && X.req) || ''), prod: PP.n || '', qty: PP.q ? fmtNum(PP.q) : '', unit: PP.q ? qMoney(PP.u) : '', val: sh.value !== false && val ? qMoney(val) : '',
     alt: c.alt && c.alt_show !== false && sh.alt !== false ? String(c.alt) : '', agent: c.agent_show && c.agent && c.agent.name && sh.agent !== false ? String(c.agent.name) : '', agent_ph: c.agent_show && c.agent && c.agent.phone && sh.agent !== false ? String(c.agent.phone) : '', recv: String((X && X.recv) || ''), guar: String((X && X.guar) || Q.guar || ''),
     total: kind === 'purchase' ? (val ? qMoney(qr2(val + pvat)) : '') : (Number(c.total) ? qMoney(c.total) : ''),
-    n: P.length && sh.plan_n !== false ? qTerm(P.length) : '', amt: P.length && sh.plan_amt !== false ? qMoney(P[0].amount) : '', first: P.length && sh.plan_start !== false ? qDmy(P[0].due) : '', last: P.length && sh.plan_end !== false ? qDmy(P[P.length - 1].due) : '',
+    n: P.length && sh.plan_n !== false ? qTerm(P.length) : '', amt: P.length && sh.plan_amt !== false ? (eqPlanAmt(null, kind, P) || qMoney(P[0].amount)) : '', first: P.length && sh.plan_start !== false ? qDmy(P[0].due) : '', last: P.length && sh.plan_end !== false ? qDmy(P[P.length - 1].due) : '',
     /* v1398 */ req_at: (function () { const t = String((X && X.reqAt) || Q.req_at || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? qDmy(t) : ''; })(), svc: P.length > 1 ? 'شراء منتج بالتقسيط' : (P.length || val ? 'شراء منتج' : ''), /* v1400: نوع الخدمة من الطلب نفسه (كان يقرأ اسم بند الرسوم فيظهر فارغًا) */
     dur: P.length ? eqPlanDur(P) : '', freq: eqPlanFreq(P), tier: '', pts: '', disc: '', pcalc: '' }, (X && X.pay) || {});
 }
@@ -18798,11 +18798,20 @@ return { n: m[1].trim(), q: Number(String(m[2] || m[4]).replace(/[,٬]/g, '')) |
 const EQ_FIN_COLS = [['n', 'البند'], ['q', 'العدد'], ['u', 'سعر الوحدة'], ['a', 'المبلغ'], ['v', 'الضريبة']];
 const EQ_PLAN_COLS = [['n', 'الدفعة'], ['d', 'موعد الدفع'], ['a', 'قيمة الدفعة'], ['r', 'المتبقي بعدها']]; /* v1410: أعمدة جدول الدفعات — الدفعة والقيمة دائمًا، والمتبقي مخفي افتراضيًا */
 function eqPlanCols(SH) { const C = (SH && SH.planCols) || {}; return EQ_PLAN_COLS.map(function (x, i) { const o = C[x[0]] || {}; return { k: x[0], on: i === 0 || i === 2 || (x[0] === 'r' ? o.on === true : o.on !== false), t: String(o.t || '').trim() || x[1] }; }); }
+/* v1631 (قرار المشرف): الدفعات غير المتساوية — نفس منطق رابط العميل (elj.js planUneq): «قيمة الدفعة» = «غير متساوية: من … إلى …»
+   والدفعات المختلفة مُبرزة في جدول الدفعات (المستند وPDF). المختلفة = ما يبعد عن المبلغ الأكثر تكرارًا بأكثر من ريال. الضبط: «القوالب المشتركة ← خطة الدفع» (hl · hlT) لكل مستند. */
+function eqPlanUneq(P) { if (!Array.isArray(P) || P.length < 2) return null; const cnt = {}; let best = null; P.forEach(function (x) { const k = String(Math.round((Number(x.amount) || 0) * 100)); cnt[k] = (cnt[k] || 0) + 1; if (best === null || cnt[k] > cnt[best]) best = k; });
+  const mode = Number(best) / 100, df = P.map(function (x) { return Math.abs((Number(x.amount) || 0) - mode) > 1; }); if (!df.some(Boolean)) return null;
+  const a = P.map(function (x) { return Number(x.amount) || 0; }); return { df: df, min: Math.min.apply(null, a), max: Math.max.apply(null, a) }; }
+function eqPlanPL(SH, kind) { SH = SH || ((typeof ES !== 'undefined' && ES && ES.eq && ES.eq.shared) || {}); return (SH.planS && SH.planS[kind]) || {}; }
+function eqPlanHl(SH, kind, P) { return eqPlanPL(SH, kind).hl === false ? null : eqPlanUneq(P); }
+function eqPlanAmt(SH, kind, P) { const U = eqPlanHl(SH, kind, P); if (!U) return null; return (String(eqPlanPL(SH, kind).hlT || '').trim() || 'غير متساوية') + ': من ' + qMoney(U.min) + ' إلى ' + qMoney(U.max); }
 function eqPlanTbl(P, SH, kind, cls) { /* v1410: جدول الدفعات بأعمدته المختارة وسطر المجموع */
   const PC = eqPlanCols(SH).filter(function (x) { return x.on; }), PL = (SH && SH.planOwn && SH.planS && SH.planS[kind]) || {}, tot = P.reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0); let acc = 0;
   const cell = function (k, p, i) { if (k === 'n') return e('th', {}, fmtNum(p.no || i + 1)); if (k === 'd') return e('td', {}, qDmy(p.due)); if (k === 'a') return e('td', {}, qMoney(p.amount)); acc += Number(p.amount) || 0; return e('td', {}, qMoney(Math.max(0, Math.round((tot - acc) * 100) / 100))); };
   const sum = PL.sum === true ? e('tfoot', {}, e('tr', { class: 'is-gt' }, [e('th', { colspan: String(PC.length - 1 - (PC[PC.length - 1].k === 'r' ? 1 : 0)) }, String(PL.sumT || '').trim() || 'مجموع الدفعات'), e('td', {}, qMoney(tot))].concat(PC[PC.length - 1].k === 'r' ? [e('td', {}, '')] : []))) : null;
-  return e('table', { class: cls || 'd3-dt d3-pl' }, [e('thead', {}, e('tr', {}, PC.map(function (x) { return e('th', {}, x.t); }))), e('tbody', {}, P.map(function (p, i) { return e('tr', {}, PC.map(function (x) { return cell(x.k, p, i); })); })), sum]);
+  const U = eqPlanHl(SH, kind, P);
+  return e('table', { class: cls || 'd3-dt d3-pl' }, [e('thead', {}, e('tr', {}, PC.map(function (x) { return e('th', {}, x.t); }))), e('tbody', {}, P.map(function (p, i) { return e('tr', { class: U && U.df[i] ? 'is-df' : null }, PC.map(function (x) { return cell(x.k, p, i); })); })), sum]);
 }
 function eqFinCols(SH) { const C = (SH && SH.finCols) || {}; return EQ_FIN_COLS.map(function (x, i) { const o = C[x[0]] || {}; return { k: x[0], on: i === 0 || i === 3 || o.on !== false, t: String(o.t || '').trim() || x[1] }; }); } /* v1405: البند والمبلغ دائمًا */
 const EQ_FIN_DEF = { quote: ['البنود والرسوم', 'الإجمالي شامل الضريبة', 'خطة الدفع'], purchase: ['المنتج والضريبة', 'إجمالي الفاتورة شامل الضريبة', 'خطة الدفع'], contract: ['مكوّنات قيمة العقد', 'قيمة العقد شامل الضريبة', 'جدول الدفعات'] };
@@ -18880,7 +18889,7 @@ function dcEqDoc(kind, Q, draft, X) {
   }
   /* ٤ خطة الدفع */
   if (P.length && on(pre + '_c_plan')) {
-    const pk = kind === 'quote' && !RQ ? [sh.plan_n !== false && on('q_s_n') ? [lb('q_s_n', 'عدد الدفعات'), qTerm(P.length)] : null, sh.plan_amt !== false && on('q_s_amt') ? [lb('q_s_amt', 'قيمة الدفعة'), qMoney(P[0].amount)] : null,
+    const pk = kind === 'quote' && !RQ ? [sh.plan_n !== false && on('q_s_n') ? [lb('q_s_n', 'عدد الدفعات'), qTerm(P.length)] : null, sh.plan_amt !== false && on('q_s_amt') ? [lb('q_s_amt', 'قيمة الدفعة'), eqPlanAmt(SH, kind, P) || qMoney(P[0].amount)] : null,
       sh.plan_start !== false && on('q_s_start') ? [lb('q_s_start', 'أول دفعة'), qDmy(P[0].due), true] : null, sh.plan_end !== false && on('q_s_end') ? [lb('q_s_end', 'آخر دفعة'), qDmy(P[P.length - 1].due), true] : null].filter(Boolean) : []; /* v1211: بترتيب القراءة */
     const tbl = kind === 'contract' ? on('c_s_tbl') : (kind === 'quote' ? sh.plan_tbl !== false && on('q_s_tbl') : on('p_s_tbl'));
     if (pk.length || tbl) B.push(d3Card(lb(pre + '_c_plan', kind === 'contract' ? 'جدول الدفعات' : 'خطة الدفع'), 'cal', [pk.length ? d3KV(pk) : null,
@@ -31658,7 +31667,7 @@ const sumK = [C ? null : e('small', { class: 'eg9-hint' }, 'أدخل قيمة ا
       Number(C.vat) > 0.004 ? sr('ضريبة القيمة المضافة (' + pct + ')', mo(C.vat)) : null,
       sr('الإجمالي شامل الضريبة', mo(C.total), 'tt'),
       P0.length ? e('h6', {}, 'خطة الدفع') : null,
-      P0.length ? sr('عدد الدفعات', fmtNum(P0.length) + (P0.length > 2 ? ' دفعات' : ' دفعة')) : null, P0.length ? sr('قيمة الدفعة', mo(P0[0].amount), 'k') : null,
+      P0.length ? sr('عدد الدفعات', fmtNum(P0.length) + (P0.length > 2 ? ' دفعات' : ' دفعة')) : null, P0.length ? sr('قيمة الدفعة', eqPlanAmt(null, 'quote', P0) || mo(P0[0].amount), 'k') : null,
       P0.length ? sr('أول دفعة', e('bdi', { dir: 'ltr' }, dmy(P0[0].due))) : null, P0.length > 1 ? sr('آخر دفعة', e('bdi', { dir: 'ltr' }, dmy(P0[P0.length - 1].due))) : null].filter(Boolean))]);
   })() : null,
   sec('list', 'تفصيل البنود (لك)', LV.length ? LV.map(function (l) { return sr(l.t || 'بند', e('bdi', { dir: 'ltr' }, eg10N(l.amt, 2)), '', (l.vat ? 'خاضع للضريبة' : 'غير خاضع') + ' · ' + (isHid(l) ? 'مدمج في «' + svcL + '»' : 'بند مستقل') + (l.man && l.cfg && RD.some(function (r) { return r.k === l.id && (r.kind === 'pct' || r.kind === 'step' || r.kind === 'fixed') && Math.abs(eqReadyAmt(r, D.value) - (Number(l.amt) || 0)) > 0.005; }) ? ' · معدَّل عن المحسوب' : '')); }) : [e('small', { class: 'eg9-hint' }, 'لا بنود محتسبة.')]),
@@ -32871,7 +32880,8 @@ const ELJ_TABS = [
   ['x', 'الاعتذار', 'x-circle', 'النافذة والإغلاق', 'closed', [['elj.no', 'زر الاعتذار في كل خطوة', 't', 'أعتذر', 'الزر'], ['elj.x_title', 'عنوان النافذة', 't', 'الاعتذار عن الطلب', 'نافذة الاعتذار'], ['elj.x_text', 'نص النافذة', 'a', 'بالاعتذار يُغلق الطلب فورًا، ويمكنك التقديم مرة أخرى متى شئت. اختر السبب:', 'نافذة الاعتذار'],
     ['elj.x_rs', 'الأسباب (سطر لكل سبب)', 'a', 'قيمة المنتج أعلى من المتوقع\nلا أحتاج المنتج حاليًا\nخطة الدفع لا تناسبني\nوجدت عرضًا آخر', 'نافذة الاعتذار'], ['elj.x_other', 'خيار «أخرى»', 't', 'أخرى', 'نافذة الاعتذار'], ['elj.x_ph', 'نص خانة «أخرى»', 't', 'اكتب السبب', 'نافذة الاعتذار'], ['elj.x_ok', 'زر التأكيد', 't', 'تأكيد الاعتذار', 'نافذة الاعتذار'],
     ['elj.cl_title', 'العنوان', 't', 'تم إغلاق طلبك', 'شاشة الإغلاق'], ['elj.cl_text', 'النص ({no} رقم الطلب)', 'a', 'سجّلنا اعتذارك عن الطلب {no}. شكرًا لوقتك.', 'شاشة الإغلاق'], ['elj.cl_new', 'السطر الأخير', 'a', 'يمكنك تقديم طلب جديد من حسابك متى شئت.', 'شاشة الإغلاق']]],
-  ['g', 'عام', 'chat-circle-dots', 'في كل الخطوات', 'quote', [['elj.help', 'سطر التواصل', 'a', 'لأي استفسار راسلنا عبر واتساب المنصة.', 'في كل الخطوات']]]];
+  ['g', 'عام', 'chat-circle-dots', 'في كل الخطوات', 'quote', [['elj.help', 'سطر التواصل', 'a', 'لأي استفسار راسلنا عبر واتساب المنصة.', 'في كل الخطوات'],
+    ['elj.fx_sent_title', 'عنوان شاشة «تم إرسال مستنداتك»', 't', 'تم إرسال مستنداتك', 'رابط الاستكمال — بعد الإرسال'], ['elj.fx_sent_text', 'نصها ({no} رقم الطلب)', 'a', 'وصلت إلى فريق التحقق — طلب التحقق من الأهلية {no}، وسنوافيك بالنتيجة على واتساب والبريد وفي حسابك.', 'رابط الاستكمال — بعد الإرسال']]]];
 const ELJS = { st: '', T: null, base: '', tab: 'e', dev: 'm', pv: 'page', busy: false, f: null, ready: false };
 function eljGet(o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
 function eljSet(o, p, v) { const k = p.split('.'), L = k.pop(); const t = k.reduce(function (a, x) { if (!a[x] || typeof a[x] !== 'object') a[x] = {}; return a[x]; }, o); t[L] = v; }
@@ -33610,7 +33620,7 @@ function eqsShBody(tab, paint, ro) {
       return shxCard(FIN ? 'receipt' : 'calendar-blank', EQ_DOC_NAME[k], on ? null : 'القسم مخفي في هذا المستند', on ? [
         e('label', { class: 'shx-fld' }, [e('span', {}, 'العنوان'), eqsIn(O.t || '', 'عنوان القسم في ' + EQ_DOC_NAME[k], function (x) { O.t = x.trim(); }, { ro: ro, max: 60, ph: FIN ? DF[0] : DF[2] })]),
         FIN ? e('div', { class: 'shx-fin-l' }, [itRows, row('sub', 'سطر المجموع قبل الضريبة', 'subT', 'المجموع قبل الضريبة'), row('vat', 'سطر الضريبة', 'vatT', 'ضريبة القيمة المضافة'), row('tot', 'سطر الإجمالي', 'totT', DF[1])])
-          : e('div', { class: 'shx-fin-l' }, [row('tbl', 'جدول الدفعات', null, ''), row('sum', 'سطر مجموع الدفعات', 'sumT', 'مجموع الدفعات', true), e('p', { class: 'shx-fin-note' }, 'عدد الدفعات وقيمتها وأول دفعة وآخر دفعة والمدة: من «بيانات الطلب ← ملخص السداد».')])] : null,
+          : e('div', { class: 'shx-fin-l' }, [row('tbl', 'جدول الدفعات', null, ''), row('sum', 'سطر مجموع الدفعات', 'sumT', 'مجموع الدفعات', true), row('hl', 'الدفعات غير المتساوية — «قيمة الدفعة» من أقلها إلى أعلاها وإبراز المختلفة في الجدول', 'hlT', 'غير متساوية'), e('p', { class: 'shx-fin-note' }, 'عدد الدفعات وقيمتها وأول دفعة وآخر دفعة والمدة: من «بيانات الطلب ← ملخص السداد».')])] : null,
         null, 'shx-fin-c' + (on ? '' : ' is-off')); })));
   } else if (tab === 'pre') { /* v1378: التمهيد تبويب مستقل — العنوان والمكان والإظهار، ثم فقراته من القوائم */
     out.push(eqsPreBar(paint, ro));
