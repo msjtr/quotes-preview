@@ -6597,3 +6597,9 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .pxv-mp > div > svg { color: var(--t2-ok); } .tq-next .pxv-mp > div.is-u > svg { color: var(--t2-muted); }
 .tq-next .pxv-mp .pz-n { color: var(--t2-muted); font-size: 12px; }
 .tq-next .pxv-mp b.pz-n { color: var(--t2-ink); font-size: 13px; margin-inline-start: auto; }
+/* v1653: الصفحات المستقلة في المالية (تحويلات العملاء · صرف العملاء · السندات) بنمط «بوابة الدفع Paymob» */
+.tq-next .fv .pxv-vd:not(.is-ok):not(.is-bad):not(.is-q) { background: var(--t2-surface-2); color: var(--t2-ink); }
+.tq-next .fv .pxv-card > .pxv-vd { margin: 10px 14px; }
+.tq-next .fv .pxv-am s { color: var(--t2-muted); font-weight: 600; }
+.tq-next .fv .pxv-ph .pxv-chs .pxv-f { min-height: 34px; }
+.tq-next .fv .fv-ds { display: grid; gap: 12px; }
