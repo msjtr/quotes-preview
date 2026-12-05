@@ -25143,15 +25143,15 @@ function sysSettlePage() {
 /* stf_596: «البنوك والمحافظ الإلكترونية» — مصدر واحد للمنصة كلها (sys_banks · admin_sys_banks_save) */
 function sysBanksPage() {
   return admMount('sbk', 'البنوك والمحافظ الإلكترونية', function () { return axBanksLoad(true); }, function (X, st, paint, refetch) {
-    X = X || {}; const F = st.f || (st.f = { b: (Array.isArray(X.banks) && X.banks.length ? X.banks : AX_BANKS).join('\n'), w: (Array.isArray(X.wallets) ? X.wallets : AX_WALLETS).join('\n') });
-    const ta = function (k, rows) { const t = e('textarea', { class: 't2-input', rows: String(rows), dir: 'rtl', onInput: function (ev) { F[k] = ev.target.value; } }); t.value = F[k] || ''; return t; };
+    X = X || {}; const F = st.fb || (st.fb = { /* ADMS.f محجوز للتصفية */ b: (Array.isArray(X.banks) && X.banks.length ? X.banks : AX_BANKS).join('\n'), w: (Array.isArray(X.wallets) ? X.wallets : AX_WALLETS).join('\n') });
+    const ta = function (k, rows) { return e('textarea', { class: 't2-input', rows: String(rows), dir: 'rtl', onInput: function (ev) { F[k] = ev.target.value; } }, F[k] || ''); };
     const L = function (k) { return String(F[k] || '').split('\n').map(function (z) { return z.trim(); }).filter(Boolean); };
     const save = async function () {
       if (st.busy) return; const b = L('b'), w = L('w');
       if (!b.length) { st.err = 'أضف بنكًا واحدًا على الأقل.'; paint(); return; }
       if (!tqConfirm('حفظ القائمة؟ تظهر فورًا في كل شاشات المنصة ورابط الأهلية — والبيانات المحفوظة سابقًا لا تتغير.')) return;
       st.busy = true; st.err = ''; paint();
-      try { const j = await admRpc('admin_sys_banks_save', { p: { banks: b, wallets: w } }); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحفظ.'); axBanksApply(j); st.busy = false; st.f = null; snack('حُفظت قائمة البنوك والمحافظ.'); refetch(); }
+      try { const j = await admRpc('admin_sys_banks_save', { p: { banks: b, wallets: w } }); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحفظ.'); axBanksApply(j); st.busy = false; st.fb = null; snack('حُفظت قائمة البنوك والمحافظ.'); refetch(); }
       catch (err) { st.busy = false; st.err = (err && err.message) || 'تعذّر الحفظ.'; paint(); } };
     return [e('div', { class: 'ax-top' }, [e('div', { class: 'ax-top-t' }, [e('b', {}, 'البنوك والمحافظ الإلكترونية'), e('small', {}, 'قائمة واحدة للمنصة كلها: ملف العميل · نموذج طلب الأهلية ورابطه · التحويلات البنكية والإيصالات. الترتيب هنا هو ترتيبها في القوائم، و«أخرى» تُضاف تلقائيًا.')])]),
       DS.panel('البنوك', fmtNum(L('b').length) + ' بنكًا — اسم في كل سطر', [DS.editField('البنوك', ta('b', 12))]),
