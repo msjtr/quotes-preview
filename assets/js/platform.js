@@ -4398,7 +4398,7 @@ function ntStaffAct(x) {
 if (x.kind === 'service_request') { const rf = String(x.ref || (x.meta && x.meta.ref) || (x.data && x.data.ref) || ''); return ['فتح الطلب', function () { const r = ((typeof LV_SR !== 'undefined' && LV_SR.all) || []).filter(function (y) { return y && y.req_no === rf; })[0]; ADM.svF = 'all'; ADM.svC = ''; ADM.svFocus = r ? r.id : ''; ADM.svOpen = r ? r.id : ''; go('other', typeof tqnSrPage === 'function' ? tqnSrPage(r ? r.id : '') : 'cu-svc'); }]; } /* v657: إشعار طلب الخدمة يفتح الطلب نفسه — v1365: وطلب الأهلية في صفحته مباشرة بلا صفحة وسيطة */
 if (x.kind === 'transfer_submitted') return ['مراجعة الإيصال', function () { ADM.tiF = 'all'; ADM.tiC = x.uid; FX.trOpen = x.uid; try { LV_PAY.at = 0; } catch (err) { void err; } go('other', 'cu-trin'); }];
 if (x.kind === 'pay_op_request') return ['طلبات الإلغاء والاسترداد', function () { ADM.opF = 'open'; go('other', 'cu-opin'); }];
-if (x.kind === 'pay_failed') return ['عمليات بوابة الدفع', function () { go('other', 'fin-gw'); }];
+if (x.kind === 'pay_failed') return ['بوابة الدفع Paymob', function () { window.pxvOpenAt('p', null, 'inc'); }];
 return ['ملف العميل', function () { FX.pfc = x.uid; ADM.pfc = x.uid; go('other', 'cu-file'); }];
 }
 function dbNotifs() {
@@ -8667,8 +8667,8 @@ function cuHubPage() {
       (function () { const k = (LV_PAY.OP || []).filter(function (o) { return o.status === 'submitted' || o.status === 'failed'; }).length;
         return { ic: 'arrows-clockwise:gold', t: 'طلبات الإلغاء والاسترداد', d: 'طلبات العملاء على عمليات بوابة الدفع بأسبابها — الاعتماد يُنفَّذ في Paymob، والرفض بسبب يراه العميل', n: LV_PAY.at ? w(k) : null, badge: k ? [fmtNum(k) + ' بانتظار القرار', 'warn'] : null, go: function () { go('other', 'cu-opin'); } }; })(),
       /* v472: إدارة الاسترداد والإلغاء وروابط الدفع */
-      { ic: 'credit-card:gold', t: 'عمليات بوابة الدفع', d: 'كل عمليات البوابة بعقدها ودفعتها — والاسترداد الكلي أو الجزئي والإلغاء وإعادة إشعار الدافع على العملية نفسها', go: function () { go('other', 'cu-payops'); } },
-      { ic: 'link:teal', t: 'روابط الدفع', d: 'إنشاء رابط دفع وإرساله بكل القنوات ومتابعة حالته — وروابط دفعات العملاء أيضًا من ملف العميل', go: function () { go('other', 'cu-paylinks'); } }] : [])],
+      { ic: 'credit-card:gold', t: 'بوابة الدفع Paymob — الدفعات', d: 'كل عمليات البوابة بعقدها ودفعتها — والاسترداد الكلي أو الجزئي والإلغاء وإعادة إشعار الدافع على العملية نفسها', go: function () { go('other', 'cu-payops'); } },
+      { ic: 'link:teal', t: 'بوابة الدفع Paymob — الروابط', d: 'إنشاء رابط دفع وإرساله بكل القنوات ومتابعة حالته — وروابط دفعات العملاء أيضًا من ملف العميل', go: function () { go('other', 'cu-paylinks'); } }] : [])],
     ['st', 'المتجر', 'store', [{ ic: 'store', t: 'طلبات المتجر', d: 'الطلبات والشحن · حسب الطلب · الخدمات الرقمية', n: w(n('store')), go: function () { ADM.cuf = 'store'; go('other', 'cu-inbox'); } }].concat(CC.s)],
     /* v578: في المنفذ الحقيقي — التذاكر بأرقامها الفعلية، والإرسال من مكانه الوحيد «مركز الإرسال» (لا بطاقة مكررة «الإرسال موقوف») */
     ['co', 'التواصل', 'mail', [{ ic: 'ticket', t: 'التذاكر والمراسلات', d: 'الشكاوى والدعم الفني والاستفسارات', n: LIVE.on && typeof deskTickets === 'function' ? (function () { const T = deskTickets(), k = T.filter(function (t) { return tkFit(t, 'new'); }).length; return k ? fmtNum(k) + ' بانتظار الرد' : fmtNum(T.length) + ' مراسلة'; })() : w(n('tk')), go: function () { ADM.tst = ''; go('other', 'cs-tickets'); } }, LIVE.on ? { ic: 'paper-plane-tilt:sky', t: 'مركز الإرسال', d: 'المكان الوحيد للإرسال لعميل أو لفئة — بالقوالب المعتمدة', go: function () { go('other', 'comm-send'); } } : { ic: 'megaphone-simple:sky', t: 'الإشعارات والإعلانات', d: 'إشعار لعميل أو لمجموعة', n: CU_SENT.length ? fmtNum(CU_SENT.length) + ' مرسلة' : 'إرسال جديد', go: function () { go('other', 'cu-comms'); } }]],
@@ -15117,7 +15117,7 @@ const meId = (LIVE.me && (LIVE.me.id || LIVE.me.user_id)) || '', sup = LIVE.sup 
   const tools = [cuOk ? ['cu-list', 'ملفات العملاء', fmtNum(nC) + ' عميل' + (nn ? ' · ' + fmtNum(nn) + ' جديد' : ''), null, goP('cu-pf-files')] : null,
     cuOk ? ['services', 'طلب خدمة لعميل', 'سداد قيمة المنتج · ' + (TQN ? '' : 'تأجيل · ') + 'توحيد', null, srGo('', 'fin-req') /* v709 */] : null,
     cuOk ? ['mail', 'مركز الإرسال', 'رسالة لعميل أو لفئة بالقوالب المعتمدة', null, goP('comm-send')] : null,
-    payOk ? ['link', 'روابط الدفع', 'إنشاء رابط دفع وإرساله', null, goP('cu-paylinks')] : null].filter(Boolean);
+    payOk ? ['link', 'بوابة الدفع Paymob', 'إنشاء رابط دفع وإرساله', null, goP('cu-paylinks')] : null].filter(Boolean);
   const nav = [cuOk ? ['cu', 'قسم العملاء', 'الملفات والتوثيق والطلبات والمتجر', null, goP('cu')] : null,
     finOk ? ['wallet', 'قسم المالية', 'المستحقات والتحصيل وعمليات الدفع والتقارير', null, goP('fin')] : null,
     cuOk ? ['headset', 'التذاكر والمراسلات', fmtNum(opn.length) + ' مفتوحة', null, tkGo('all')] : null].filter(Boolean);
@@ -21700,7 +21700,7 @@ function cfSchedP(c, ED) {
     const cells = [[e('b', {}, String(p.i)), e('small', { class: 'cf-sub' }, isoT(p.due))], SR(p.amount), [DS.badge(lbl, p.deferTo ? 'info' : k[3]), tw ? e('small', { class: 'cf-sub' }, ['تحويل ', SR(Number(tw.amount) || 0), ' بانتظار الاعتماد']) : null],
       p.deferTo ? [p.method === 'إعفاء' ? SR(p.paid || 0) : SR(p.amount), e('small', { class: 'cf-sub' }, p.at ? isoT(p.at) : '')] : p.paid > 0 ? [SR(p.paid), p.at ? e('small', { class: 'cf-sub' }, isoT(p.at)) : null, p.round ? e('small', { class: 'cf-sub' }, 'منها فرق تقريب ' + SR(p.round)) : null] : '—',
       p.deferTo ? e('span', { class: 'cf-why' }, lvBidi(p.settleNote || p.method)) : p.txn ? (function () { const gt = cfGwOf(p); return [p.method || 'سداد إلكتروني', e('small', { class: 'cf-sub' }, ltr(p.txn)),
-        gt ? e('small', { class: 'cf-sub' }, cfGwSettled(gt) ? 'تسوية البوابة: تمت' : 'تسوية البوابة: بانتظار') : null]; })() : (p.method || '—'),
+        null]; })() /* v1665: حالة التسوية في «بوابة الدفع Paymob» */ : (p.method || '—'),
       [rcB, p.fid ? liveOk(DS.button('الإثبات', { size: 'sm', ui: 'file-pdf', onClick: function () { liveOpenCtFile(p.fid, true); } })) : p.deferTo && p.method !== 'إعفاء' && p.deferTo !== c.no ? e('b', { class: 'cu-nw' }, ltr(p.deferTo)) : rcB ? null : '—'].filter(Boolean)];
     const em = ED && ED.ids ? ED.ids[p.pid] : '';
     return e('tr', { class: 'is-' + (p.deferTo ? 'deferred' : payState(p).k) + (em ? ' is-ed' : ''), 'data-paid': settled(p) && !em ? '1' : null }, cells.map(function (v, j) { return e('td', { 'data-l': cols[j] }, j === 0 && em ? [v, e('span', { class: 'cf-edb is-' + em }, em === 'new' ? 'جديدة' : 'معدّلة')] : v); }));
@@ -21723,12 +21723,8 @@ function cfRcOpen(p, c) {
   const amt = p.deferTo ? (p.cash || p.paid) : p.paid;
   const main = cuSec('بيانات الإيصال', 'receipt', [DS.fields([['رقم الإيصال', ltr(rc.no)], ['تاريخ الإصدار', isoT(rc.at)], ['العقد', ltr(c.no)], ['الدفعة', p.i + ' من ' + c.n], ['قيمة الدفعة', SR(p.amount)],
     ['المبلغ المقبوض', SR(amt)], ['تاريخ السداد', p.at ? isoT(p.at) : '—'], ['القالب', KL[k] || k], ['حالة الإيصال', rc.void ? 'ملغى بالاسترداد' : 'ساري']])]);
-  const gw = t ? cuSec('بيانات العملية لدى مزود الدفع', 'shield', [DS.fields([['رقم العملية', ltr(String(t.trx))], ['رقم الطلب لدى المزود', ltr(t.gateway_order ? String(t.gateway_order) : '—')], ['المرجع (تيرا)', ltr(d.ref || '—')],
-      ['مبلغ العملية', admMoney(t.amount)], ['وقت العملية', t.txn_at ? bdiD(String(t.txn_at).slice(0, 16).replace('T', ' ')) : '—'], ['شبكة البطاقة', ltr((function () { const g = liveGw(t); return SUBN[g.sub] || g.sub || '—'; })())], ['البطاقة', t.card_last4 ? ltr('•••• ' + t.card_last4) : '—'],
-      ['استجابة البنك', ltr([d.code, d.message].filter(Boolean).join(' — ') || '—')], ['رمز الموافقة', ltr(d.auth || '—')], ['الرقم المرجعي (RRN)', ltr(d.rrn || '—')], ['3-D Secure', d.secure3d === true ? 'تم' : d.secure3d === false ? 'لا' : '—'],
-      ['التكامل', ltr(d.integration ? String(d.integration) : '—')], Number(t.refunded_amount) > 0 ? ['المسترد', admMoney(t.refunded_amount)] : null,
-      ['التسوية لدى البوابة', DS.badge(cfGwSettled(t) ? 'تمت التسوية' : 'بانتظار التسوية', cfGwSettled(t) ? 'ok' : 'warn')]].filter(Boolean)),
-      ['online', 'online_test'].indexOf(t.class_label) >= 0 ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('تحديث من Paymob', { size: 'sm', ui: 'arrows-clockwise', onClick: function () { cfGwRefresh(t, null); } }))]) : null].filter(Boolean))
+  /* v1665: بيانات العملية لدى Paymob وإجراءاتها في «بوابة الدفع Paymob» وحدها — هنا رقم العملية وزر يفتح صفحتها */
+  const gw = t ? cuSec('الدفع الإلكتروني', 'shield', [DS.fields([['رقم العملية', ltr(String(t.trx))], ['مبلغ العملية', admMoney(t.amount)]]), e('div', { class: 't2-pb-actions' }, [DS.button('في بوابة الدفع Paymob', { size: 'sm', ui: 'bank', onClick: function () { window.pxvOpenAt('p', 'p:' + String(t.trx)); } })])])
     : k === 'gw' ? cuSec('بيانات الدفع الإلكتروني', 'shield', [DS.fields([['رقم العملية', ltr(p.txn || '—')]]), DS.note('info', 'بلا تفاصيل من البوابة', 'لم تُحفظ تفاصيل هذه العملية لدى بوابة الدفع في المنصة.')]) : null;
   const trS = k === 'tr' ? cuSec('بيانات التحويل البنكي', 'bank', [DS.fields(tr ? [['رقم العملية البنكي', ltr(tr.bank_ref || '—')], ['تاريخ التحويل', bdiD(String(tr.transfer_date || ''))], ['المبلغ المحوَّل', admMoney(tr.amount)],
       ['من آيبان', ltr(tr.from_iban || '—')], ['إلى الحساب', (tr.acct && tr.acct.bank ? tr.acct.bank + ' · ' + String(tr.acct.iban || '').replace(/\s/g, '').slice(-4) : ltr(tr.to_account || '—'))] /* v649: الحساب بعد تعديله */, ['ملاحظة المراجعة', tr.review_note || '—']]
@@ -25188,7 +25184,7 @@ function cfCtActs(id, c, r, f, C, RF) {
     ['pset', 'ok', 'تسوية دفعة (سداد نقدي أو تحويل خارجي)', psetL.length ? fmtNum(psetL.length) + ' دفعات عليها متبقٍّ' : 'لا دفعات عليها متبقٍّ', !closed && psetL.length > 0, 'ok'],
     ['plink', 'card', 'رابط دفع لدفعة', linkable.length ? fmtNum(linkable.length) + ' دفعات قابلة للدفع' : 'لا دفعات قابلة للدفع', !closed && linkable.length > 0, 'brand'],
     ['btr', 'bank', 'طلب تحويل بنكي لدفعة — من مركز الإرسال', linkable.length ? fmtNum(linkable.length) + ' دفعات قابلة للسداد' : 'لا دفعات قابلة للسداد', !closed && linkable.length > 0, 'brand'], /* v564 */
-    ['gwop', 'arrows-clockwise', 'استرداد أو إلغاء عملية بوابة', gwOps.length ? fmtNum(gwOps.length) + ' عمليات بوابة قابلة للإجراء' : 'لا عمليات بوابة قابلة للإجراء', !closed && gwOps.length > 0, 'warn']].filter(function (t) { return t[0] === 'edit' || (closed ? ['reopen', 'cedit'].indexOf(t[0]) >= 0 : ['reopen', 'cedit'].indexOf(t[0]) < 0); });
+    ['gwop', 'arrows-clockwise', 'استرداد أو إلغاء عملية بوابة — من «بوابة الدفع Paymob»', '', false, 'warn']].filter(function (t) { return t[0] === 'edit' || (closed ? ['reopen', 'cedit'].indexOf(t[0]) >= 0 : ['reopen', 'cedit'].indexOf(t[0]) < 0); });
   /* v448: إجراء واحد — تدخل وتحدد المهمة المطلوبة، فيظهر نموذجها وحده */
   const avail = tiles.filter(function (t) { return t[4]; }), cur = avail.filter(function (t) { return t[0] === W.a; })[0];
   const grid = W.open ? e('div', { class: 'cf-form cf-act-pick', 'data-tiles': tqnTiles(tiles) }, [
@@ -28932,7 +28928,7 @@ function admOrgPage() {
 }
 const PAY_TABS = [['svc', 'الخدمات ووسائل الدفع'], ['links', 'روابط الدفع لغير العملاء'], ['subs', 'الاشتراكات'], ['cards', 'البطاقات المحفوظة'], ['wait', 'محاولات لم يصل إشعارها']];
 /* v579: روابط الدفع مكانها «قسم المالية ‹ عمليات الدفع ‹ روابط الدفع» — يبقى تبويبها هنا فقط لمن لا يصل إلى ذلك المكان (فلا تنقص صلاحية أحد) */
-const payLinksHere = (D) => !!D.can.links && !(typeof cuSecOk === 'function' && cuSecOk('cu-paylinks'));
+const payLinksHere = (D) => false; /* v1665: روابط الدفع قسم «الروابط» في «بوابة الدفع Paymob» وحده */ void 0;
 const payTab = (st, D) => PAY_TABS.some(function (t) { return t[0] === st.tab && (t[0] !== 'links' || payLinksHere(D)); }) ? st.tab : 'svc';
 /* v472: قسم «الدفع الإلكتروني» في قسم العملاء — صندوقان: روابط الدفع (الإنشاء والإرسال والمتابعة) · الاسترداد والإلغاء (عمليات بوابة الدفع).
    روابط دفعات العملاء واسترداد عملياتهم تبقى أيضًا في ملف العميل نفسه. */
@@ -29492,7 +29488,7 @@ const LV_SRK = [['settle', 'سداد عقد كامل', 'handshake', 'طلبات 
 const lvSrOpenSt = (x) => x.status === 'submitted' || x.status === 'in_review';
 function lvSrNames() { const N = {}; ((LIVE_DATA.clients && LIVE_DATA.clients.reg) || []).forEach(function (c) { N[c.id] = c.name; }); return N; }
 const LIVE_PAGES = { client: {},
-  admin: {  'pay-center': function () { ADM.payMode = 'set'; return admPayPage(); }, 'cs-customer': admPfFilePage, 'cu-file': admPfFilePage, 'cu-pf-file': admPfFilePage, 'cu-pf-mig': function () { return e('div', { class: 't2-stack adm-live' }, cuPfMigPage()); }, /* v499: العملاء المنقولون (حساباتهم في المنصة) — رسالة تدشين الهوية الجديدة */ 'cu-pf-files': admPfFilesPage, 'cu-list': admPfFilesPage, 'cs-customers': admPfFilesPage, 'cu-pf-ver': admVerPage, 'cs-requests': admQuotesPage,
+  admin: {  'pay-center': function () { return window.pxvTab('s'); }, 'cs-customer': admPfFilePage, 'cu-file': admPfFilePage, 'cu-pf-file': admPfFilePage, 'cu-pf-mig': function () { return e('div', { class: 't2-stack adm-live' }, cuPfMigPage()); }, /* v499: العملاء المنقولون (حساباتهم في المنصة) — رسالة تدشين الهوية الجديدة */ 'cu-pf-files': admPfFilesPage, 'cu-list': admPfFilesPage, 'cs-customers': admPfFilesPage, 'cu-pf-ver': admVerPage, 'cs-requests': admQuotesPage,
     sys: admSysPage, 'sys-roles': admRolesPage, 'sys-role': admRolesPage, 'sys-titles': admTitlesPage, 'sys-org': admOrgPage,
     'sys-pay': function () { ADM.payMode = 'set'; return admPayPage(); } } };
 /* v917: تحسينات العرض بعد التجربة — العنوان مرة واحدة · أيقونات · الاسم من الطلب · المستندات في نصف العرض · العودة لأعلى التبويب عند التبديل.
@@ -37633,7 +37629,11 @@ async function pxfSend(P, dry) {
    المطالبة المؤكدة: Paymob سجّل العملية «مدى»، أو سجّل البطاقة نفسها (آخر 4 أرقام) «مدى» في عملية قبلها، ثم أخذ أكثر من سعر مدى (فرق التقريب حتى هللتين ليس مطالبة).
    الاستفسار (لا يُحسب): رسوم لا تطابق أي سعر في الاتفاق وPaymob لم يحدد نوع البطاقة، وما خصمه Paymob من التحويل زيادة على رسم التحويل.
    نوع البطاقة كما سجّله Paymob فقط (pmx_scheme). */
-const PXV = { tab: 'x', fx: 'all', q: '', pn: 25, pp: 0, st: [], D: null, can: {}, RF: null, paint: null, hook: false };
+const PXV = { tab: 'x', fx: 'all', q: '', pn: 25, pp: 0, st: [], D: null, can: {}, RF: null, paint: null, hook: false, sub: 'ok', ov: null, next: null };
+/* v1665: «بوابة الدفع Paymob» المصدر الوحيد — أي مكان آخر يفتح الصفحة على قسمها أو على صفحة الدفعة نفسها */
+function pxvOpenAt(tab, page, sub) { PXV.tab = tab || 'x'; if (sub) PXV.sub = sub; PXV.next = page || null; PXV.st = []; try { if (typeof go === 'function') go('other', 'fin-xfer'); else location.hash = '#fin-xfer'; } catch (err) { location.hash = '#fin-xfer'; } }
+function pxvTab(tab, sub) { PXV.tab = tab || 'x'; if (sub) PXV.sub = sub; PXV.st = []; return lvFinXfer(); }
+try { window.pxvOpenAt = pxvOpenAt; window.pxvTab = pxvTab; } catch (err) { void err; }
 const PXV_RT = { m: ['مدى', 1, 1], s: ['STC Pay', 1, 1], v: ['محلية', 2.7, 1], i: ['دولية', 3.7, 1] };
 const PXV_TF = 8; /* رسم التحويل البنكي في تفصيل كل تحويل بلوحة Paymob */
 const PXV_WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -37726,9 +37726,9 @@ function pxvHome(D) {
     + kp('bank', 'green', 'وصل حسابك', S.net, '<span class="pz-ch pz-ok">' + pxvNo(S.nx, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + '</span>', 'is-dep')
     + kp('warning', 'red', 'مطالبة على Paymob', S.c, S.q > 0.005 ? '<span class="pz-ch pz-q">' + pxvI('question', 14) + 'استفسار ' + pxvN(S.q) + '</span>' : '<span class="pz-ch pz-ok">لا استفسار</span>', 'is-cl')
     + '</div><button type="button" class="pxv-stm" data-go="s">' + pxvI('file-text', 18) + 'كشف الحساب الكامل' + pxvI('caret-left', 14) + '</button>';
-  h += '<nav class="pxv-seg" role="tablist" aria-label="أقسام بوابة الدفع">' + [['x', 'bank', 'التحويلات', 'ماذا وصل البنك', D.X.length], ['p', 'users-three', 'الدفعات', 'من دفع وكيف', D.T.length], ['c', 'warning', 'المطالبات', 'الخطأ ودليله', nC + (nQ ? ' + ' + nQ : '')], ['f', 'files', 'الملفات', 'تقارير Paymob المرفوعة', (PXV.files || []).length]].map(function (o) {
-    return '<button type="button" class="pxv-sg" role="tab" data-t="' + o[0] + '" aria-selected="' + (PXV.tab === o[0]) + '"><span>' + pxvI(o[1], 17) + o[2] + '<i class="pz-k">' + o[4] + '</i></span><small>' + o[3] + '</small></button>'; }).join('') + '</nav>';
-  return h + (PXV.tab === 'p' ? pxvPays(D) : PXV.tab === 'c' ? pxvClaims(D) : PXV.tab === 'f' ? pxvFiles(D) : pxvXfers(D));
+  h += '<nav class="pxv-seg" role="tablist" aria-label="أقسام بوابة الدفع">' + [['x', 'bank', 'التحويلات', 'ماذا وصل البنك', D.X.length], ['p', 'users-three', 'الدفعات', 'من دفع وكيف', D.T.length], ['c', 'warning', 'المطالبات', 'الخطأ ودليله', nC + (nQ ? ' + ' + nQ : '')], ['l', 'link-simple', 'الروابط', 'إنشاء روابط الدفع ومتابعتها', ''], ['f', 'files', 'الملفات', 'تقارير Paymob المرفوعة', (PXV.files || []).length], ['s', 'gear-six', 'الإعدادات', 'وسائل الدفع والاشتراكات والبطاقات', '']].map(function (o) {
+    return '<button type="button" class="pxv-sg" role="tab" data-t="' + o[0] + '" aria-selected="' + (PXV.tab === o[0]) + '"><span>' + pxvI(o[1], 17) + o[2] + (o[4] !== '' ? '<i class="pz-k">' + o[4] + '</i>' : '') + '</span><small>' + o[3] + '</small></button>'; }).join('') + '</nav>';
+  return h + (PXV.tab === 'p' ? pxvPays(D) : PXV.tab === 'c' ? pxvClaims(D) : PXV.tab === 'f' ? pxvFiles(D) : PXV.tab === 'l' || PXV.tab === 's' ? '<div class="pxv-emb" data-emb="' + PXV.tab + '"></div>' : pxvXfers(D));
 }
 function pxvXfers(D) {
   const nc = D.X.filter(function (x) { return x.c > 0.005; }).length, nq = D.X.filter(function (x) { return x.q > 0.005; }).length;
@@ -37754,8 +37754,13 @@ function pxvPayRow(t, mode) {
   const ttl = mode === 'cl' ? pxvB(t.trx) : pxvH(t.name || 'بلا عميل مرتبط');
   return '<button type="button" class="pxv-row pxv-rp" data-go="p:' + pxvH(t.trx) + '">' + pxvAv(t.name) + '<span class="pxv-t1"><b>' + ttl + '</b><small>' + sub + '</small></span><span class="pxv-chs">' + chs + '</span><span class="pxv-am">' + pxvN(t.amt) + (mode === 'src' ? '<small>' + pxvD(t.at) + '</small>' : '') + '</span><span class="pxv-chev">' + pxvI('caret-left', 14) + '</span></button>';
 }
+/* v1665: محاولات الدفع غير المكتملة (فاشلة · معلّقة) من عمليات المنصة لدى Paymob — كانت في «عمليات بوابة الدفع» */
+function pxvInc() { const OV = PXV.ov; return OV && Array.isArray(OV.txns) ? OV.txns.filter(function (t) { return t.class_label !== 'online_refund' && (t.status === 'failed' || t.status === 'pending'); }).sort(function (a, b) { return String(b.txn_at || b.created_at || '').localeCompare(String(a.txn_at || a.created_at || '')); }) : []; }
 function pxvPays(D) {
-  return '<section class="pxv-card"><div class="pxv-bar"><label class="pxv-q">' + pxvI('magnifying-glass', 15) + '<input type="search" data-q value="' + pxvH(PXV.q) + '" placeholder="العميل، العقد، العملية، التحويل، آخر 4 أرقام" aria-label="بحث في الدفعات"></label></div><div class="pxv-pl">' + pxvPayList(D) + '</div></section>';
+  const I = pxvInc(), sub = '<div class="pxv-bar">' + '<button type="button" class="pxv-f" data-sub="ok" aria-pressed="' + (PXV.sub !== 'inc') + '">' + pxvI('check-circle', 13) + 'المكتملة ' + D.T.length + '</button>' + '<button type="button" class="pxv-f" data-sub="inc" aria-pressed="' + (PXV.sub === 'inc') + '">' + pxvI('hourglass-medium', 13) + 'غير المكتملة ' + I.length + '</button></div>';
+  if (PXV.sub === 'inc') return '<section class="pxv-card">' + sub + (I.length ? I.map(function (t, i) { const at = t.txn_at || t.created_at;
+    return '<div class="pxv-row pxv-ri">' + pxvAv(t.users && t.users.full_name) + '<span class="pxv-t1"><b>' + pxvH((t.users && t.users.full_name) || 'بلا عميل مرتبط') + '</b><small>' + pxvB(t.trx) + ' · ' + pxvD(at) + (pxvT(at) ? ' ' + pxvT(at) : '') + '</small></span><span class="pxv-chs">' + (t.status === 'failed' ? '<span class="pz-ch pz-bad">' + pxvI('x-circle', 14) + 'فاشلة</span>' : '<span class="pz-ch pz-q">' + pxvI('hourglass-medium', 14) + 'معلّقة</span>') + '</span><span class="pxv-am">' + pxvN(t.amount) + '</span><span class="pxv-ia" data-ia="' + i + '"></span></div>'; }).join('') : '<p class="pxv-empty">' + pxvI('check-circle', 16) + ' لا محاولات فاشلة أو معلّقة.</p>') + '</section>';
+  return '<section class="pxv-card">' + sub.replace('<div class="pxv-bar">', '<div class="pxv-bar pxv-bar-s">') + '<div class="pxv-bar"><label class="pxv-q">' + pxvI('magnifying-glass', 15) + '<input type="search" data-q value="' + pxvH(PXV.q) + '" placeholder="العميل، العقد، العملية، التحويل، آخر 4 أرقام" aria-label="بحث في الدفعات"></label></div><div class="pxv-pl">' + pxvPayList(D) + '</div></section>';
 }
 function pxvCards(L) {
   const M = {}; L.forEach(function (t) { const k = t.last4 || '—'; (M[k] = M[k] || []).push(t); });
@@ -37836,12 +37841,20 @@ function pxvPgX(D, id) {
 }
 const pxvTli = function (t, cur) { const md = t.net === 'mada', cls = t.k === 'c' ? 'is-x' : t.k === 'q' ? 'is-u' : md ? '' : 'is-n';
   return '<button type="button" class="pxv-tli ' + cls + (cur ? ' is-cur' : '') + '" data-go="p:' + pxvH(t.trx) + '">' + pxvI(t.k === 'c' ? 'warning' : t.k === 'q' ? 'question' : 'check-circle', 18) + '<b>' + pxvD(t.at) + '</b><small>' + pxvB(t.trx) + '</small><small>' + pxvN(t.amt) + '</small><span>' + pxvH(md ? 'مدى' : pxvNet(t)) + '</span></button>'; };
+/* v1665: بيانات العملية لدى Paymob (كانت في ملف العقد) */
+function pxvGwSec(t) {
+  const g = t.gw || {}, kv = function (l, v) { return '<div><small>' + l + '</small><b>' + (v === '' || v == null ? '—' : v) + '</b></div>'; };
+  if (!g.order && !g.code && !g.rrn && !g.auth) return '';
+  return '<section class="pxv-card">' + pxvSec('info', 'بيانات العملية لدى Paymob') + '<div class="pxv-kv pxv-kv-in">' + kv('رقم الطلب لدى Paymob', g.order ? pxvB(g.order) : '') + kv('المرجع (تيرا)', g.ref ? pxvB(g.ref) : '') + kv('استجابة البنك', [g.code, g.msg].filter(Boolean).length ? pxvB([g.code, g.msg].filter(Boolean).join(' — ')) : '')
+    + kv('رمز الموافقة', g.auth ? pxvB(g.auth) : '') + kv('الرقم المرجعي (RRN)', g.rrn ? pxvB(g.rrn) : '') + kv('3-D Secure', g.s3d === 1 ? 'تم' : g.s3d === 0 ? 'لا' : '') + kv('التكامل', g.integ ? pxvB(g.integ) : '') + kv('التسوية لدى Paymob', g.settled ? '<span class="pz-ch pz-ok">تمت</span>' : '<span class="pz-ch pz-q">بانتظار</span>') + '</div></section>';
+}
 function pxvPgP(D, trx) {
   const t = D.TM[trx]; if (!t) return pxvBack + '<p class="pxv-empty">هذه العملية ليست ضمن دفعات Paymob المحسوبة.</p>';
   const X = D.XM[t.xfer], kv = function (g, l, v) { return '<div>' + pxvI(g, 17) + '<small>' + l + '</small><b>' + v + '</b></div>'; }, S0 = PXV_SRC[t.src] || PXV_SRC.gate;
   let h = pxvBack + pxvPh(pxvAv(t.name).replace('pxv-av', 'pxv-av is-lg'), pxvH(t.name || 'بلا عميل مرتبط'), 'عملية ' + pxvB(t.trx), pxvChSt(t))
     + '<div class="pxv-kv">' + kv('file-text', 'العقد', t.contract ? pxvB(t.contract) : '—') + kv('hash', 'الدفعة', t.seq ? pxvB(t.seq + (t.of ? ' من ' + t.of : '')) : '—') + kv('calendar-blank', 'التاريخ', pxvW(t.at) + ' ' + pxvD(t.at) + (pxvT(t.at) ? ' ' + pxvT(t.at) : ''))
-    + kv('credit-card', 'البطاقة (Paymob)', pxvH(pxvNet(t)) + (t.last4 ? ' ' + pxvB('•' + t.last4) : '')) + kv(S0[1], 'المصدر', S0[0]) + kv('bank', 'التحويل', t.xfer ? '<a href="#" data-go="x:' + pxvH(t.xfer) + '">' + pxvB('#' + t.xfer) + '</a>' + (X ? ' · ' + pxvD(X.d) : '') : 'لم يُحوَّل بعد') + '</div>';
+    + kv('credit-card', 'البطاقة (Paymob)', pxvH(pxvNet(t)) + (t.last4 ? ' ' + pxvB('•' + t.last4) : '')) + kv(S0[1], 'المصدر', S0[0]) + kv('bank', 'التحويل', t.xfer ? '<a href="#" data-go="x:' + pxvH(t.xfer) + '">' + pxvB('#' + t.xfer) + '</a>' + (X ? ' · ' + pxvD(X.d) : '') : 'لم يُحوَّل بعد') + '</div>'
+    + '<div class="pxv-acts2" data-acts="' + pxvH(t.trx) + '"></div>' + pxvGwSec(t);
   if (t.k === 'w') return h + pxvVd('is-q', 'hourglass-medium', 'رسومها تظهر بعد رفع تقرير العمليات من Paymob');
   const e1 = t.e, pp = pxvR2(t.pf - 1), pct = t.amt ? pxvR2(pp / t.amt * 100) : 0, R = PXV_RT[e1.k];
   if (t.k === 'q') return h + pxvCmp([['أخذ Paymob · ' + pxvB(pct + '% + 1'), pxvN(t.pt)], ['لو محلية · ' + pxvB('2.7% + 1'), pxvN(e1.t), 'is-q'], ['لو دولية · ' + pxvB('3.7% + 1'), pxvN(t.ei.t), 'is-ok']])
@@ -37994,18 +38007,20 @@ function pxvGo(t) { PXV.st.push(t); try { history.pushState({ pxv: PXV.st.length
 function pxvHook() {
   if (PXV.hook) return; PXV.hook = true;
   window.addEventListener('popstate', function () { if (!PXV.st.length || !document.querySelector('.pxv')) return; PXV.st.pop(); if (PXV.paint) PXV.paint(); try { window.scrollTo(0, 0); } catch (err) { void err; } });
-  window.addEventListener('hashchange', function () { PXV.st = []; });
+  window.addEventListener('hashchange', function () { if (!/fin-xfer/.test(location.hash)) PXV.st = []; });
 }
 function lvFinXfer() {
-  return admMount('pxf', 'بوابة الدفع Paymob', async function () { const R = await Promise.all([clApi('/admin/api/pay/xfers'), clApi('/admin/api/pay/reports').catch(function () { return { files: [] }; })]); const j = R[0]; if (!j || !j.ok) throw new Error((j && j.message) || 'تعذّر تحميل بوابة الدفع.'); j.files = (R[1] && R[1].files) || []; return j; }, function (j, st, paint, refetch) {
+  return admMount('pxf', 'بوابة الدفع Paymob', async function () { const R = await Promise.all([clApi('/admin/api/pay/xfers'), clApi('/admin/api/pay/reports').catch(function () { return { files: [] }; }), clApi('/admin/api/pay/overview').catch(function () { return null; })]); const j = R[0]; if (!j || !j.ok) throw new Error((j && j.message) || 'تعذّر تحميل بوابة الدفع.'); j.files = (R[1] && R[1].files) || []; const ov = R[2]; if (ov && ov.ok) { ov.can = ov.can || {}; ov.gateway = ov.gateway || {}; ov.settings = ov.settings || {}; ov.txns = Array.isArray(ov.txns) ? ov.txns : []; } j.ov = ov && ov.ok ? ov : null; return j; }, function (j, st, paint, refetch) {
     const RF = function () { refetch(); };
-    PXV.RF = RF; PXV.paint = paint; PXV.can = j.can || {}; PXV.files = j.files || []; pxvHook();
+    PXV.RF = RF; PXV.paint = paint; PXV.can = j.can || {}; PXV.files = j.files || []; PXV.ov = j.ov || null; pxvHook();
+    if (PXV.next) { PXV.st = [PXV.next]; PXV.next = null; try { history.pushState({ pxv: 1 }, '', location.href); } catch (err) { void err; } }
     const D = PXV.D = pxvBuild(j), cur = PXV.st[PXV.st.length - 1];
     const root = e('div', { class: 'pxv' });
     if (cur) root.innerHTML = '<div class="pxv-page">' + (cur === 's' ? pxvPgS(D) : cur === 'j' ? pxvPgJ(D) : cur.indexOf('x:') === 0 ? pxvPgX(D, cur.slice(2)) : cur.indexOf('p:') === 0 ? pxvPgP(D, cur.slice(2)) : cur.indexOf('f:') === 0 ? pxvPgF(D, cur.slice(2)) : pxvPgK(D, cur.slice(2))) + '</div>';
     else root.innerHTML = pxvHome(D);
     const go = function (ev) {
       const t = ev.target;
+      if (t.closest('.pxv-emb')) return; /* أقسام مضمّنة لها أزرارها */
       if (t.closest('[data-back]')) { try { history.back(); } catch (err) { PXV.st.pop(); paint(); } return; }
       const bk = t.closest('[data-bank]');
       if (bk) { bk.disabled = true; clPost('/admin/api/pay/xfers/' + bk.getAttribute('data-bank') + '/bank', { ok: true }).then(function (r) { if (r && r.ok) { snack('تم تأكيد وصول التحويل.'); RF(); } else { bk.disabled = false; snack((r && r.message) || 'تعذّر الحفظ.'); } }); return; }
@@ -38016,10 +38031,21 @@ function lvFinXfer() {
       if (dl) { dl.disabled = true; clApi('/admin/api/pay/reports/' + dl.getAttribute('data-dl') + '/file').then(function (r) { dl.disabled = false; if (r && r.url) window.open(r.url, '_blank'); else snack('تعذّر تجهيز تنزيل الملف.'); }, function () { dl.disabled = false; snack('تعذّر تجهيز تنزيل الملف.'); }); return; }
       const g = t.closest('[data-go]'); if (g) { ev.preventDefault(); pxvGo(g.getAttribute('data-go')); return; }
       const sg = t.closest('[data-t]'); if (sg) { PXV.tab = sg.getAttribute('data-t'); paint(); return; }
+      const sb = t.closest('[data-sub]'); if (sb) { PXV.sub = sb.getAttribute('data-sub'); paint(); return; }
       const fx = t.closest('[data-fx]'); if (fx) { PXV.fx = fx.getAttribute('data-fx'); paint(); return; }
       const pg = t.closest('[data-pg]'); if (pg) { PXV.pp += Number(pg.getAttribute('data-pg')); paint(); return; }
       const pn = t.closest('[data-pn]'); if (pn) { const v = pn.getAttribute('data-pn'); PXV.pn = v === 'all' ? 'all' : Number(v); PXV.pp = 0; paint(); }
     };
+    /* v1665: الروابط والإعدادات — أقسام البوابة نفسها (كانت صفحتي «روابط الدفع» و«إعدادات الدفع») */
+    const emb = root.querySelector('[data-emb]');
+    if (emb) { try { emb.appendChild(emb.getAttribute('data-emb') === 'l' ? admPayView('paylinks', 'روابط الدفع', 'links') : admPayPage()); } catch (err) { emb.textContent = 'تعذّر تحميل هذا القسم.'; } }
+    const OV = PXV.ov, OX = {}; if (OV) OV.txns.forEach(function (x) { if (x.trx != null) OX[String(x.trx)] = x; });
+    const ac = root.querySelector('[data-acts]');
+    if (ac) { const trx = ac.getAttribute('data-acts'), x = OX[trx], kids = [];
+      if (x && OV) { try { const a = payTxnActs(x, OV, RF); if (a && a !== '—') kids.push(a); } catch (err) { void err; } }
+      kids.push(DS.button('تحديث من Paymob', { size: 'sm', ui: 'arrows-clockwise', onClick: function () { cfGwRefresh({ trx: trx }, RF); } }));
+      kids.forEach(function (k) { ac.appendChild(k); }); }
+    root.querySelectorAll('[data-ia]').forEach(function (n) { const t = pxvInc()[Number(n.getAttribute('data-ia'))]; if (!t || !OV) return; try { const a = payTxnActs(t, OV, RF); if (a && a !== '—') n.appendChild(a); } catch (err) { void err; } });
     root.addEventListener('click', go);
     const fi = root.querySelector('[data-up]'); if (fi) fi.addEventListener('change', function () { if (fi.files && fi.files[0]) pxvUpPick(fi.files[0], paint); });
     const qi = root.querySelector('[data-q]');
@@ -43214,7 +43240,7 @@ if (LIVE.on) {
     const OPS = canOps ? [
       { ic: 'bank:teal', t: 'تحويلات العملاء', d: 'تحويلات العملاء لدفعاتهم — اعتماد أو رفض، ثم تنتقل إلى ملف العميل بحالتها', n: LV_PAY.at ? fmtNum(LV_PAY.TR.length) + ' إيصال' : null, badge: pendT.length ? [fmtNum(pendT.length) + ' بانتظار الاعتماد', 'warn'] : null, go: function () { go('other', 'cu-trin'); } },
       { ic: 'arrows-clockwise:gold', t: 'طلبات الإلغاء والاسترداد', d: 'طلبات العملاء بأسبابها — الاعتماد يُنفَّذ في بوابة الدفع، والاسترداد أو الإلغاء المباشر على العملية في «عمليات بوابة الدفع»', n: LV_PAY.at ? fmtNum((LV_PAY.OP || []).length) + ' طلب' : null, badge: opK ? [fmtNum(opK) + ' بانتظار القرار', 'warn'] : null, go: function () { go('other', 'cu-opin'); } },
-      { ic: 'link:teal', t: 'روابط الدفع', d: 'إنشاء رابط دفع وإرساله بكل القنوات ومتابعة حالته — وروابط دفعات العملاء أيضًا من ملف العميل', go: function () { go('other', 'cu-paylinks'); } }] : [];
+      { ic: 'link:teal', t: 'بوابة الدفع Paymob — الروابط', d: 'إنشاء رابط دفع وإرساله بكل القنوات ومتابعة حالته — وروابط دفعات العملاء أيضًا من ملف العميل', go: function () { go('other', 'cu-paylinks'); } }] : [];
     return secHub('fin', { t: 'قسم المالية', s: 'العمليات اليومية والمدفوعات والتقارير — وتسجيل الدفعات وتعديلها من ملف العميل.', ic: 'fin' }, [
       deptTaskGroup('fin'), /* v684: مهام القسم — بطاقات الأقسام الأخرى تُسجَّل بـ deptTaskAdd('fin', fn) */
       ['ops', 'العمليات اليومية', 'wallet:gold', OPS],
@@ -43302,7 +43328,8 @@ if (LIVE.on) {
     const rvN = o.rows.map(function (r) { return r.p.rvNote; }).filter(Boolean)[0];
     if (rvN) F.push([o.rv ? 'سبب المراجعة' : 'توضيح', e('span', {}, lvBidi(rvN))]);
     const t = o.tr, gw = o.gw;
-    if (o.k === 'gw') F.push(['رقم العملية', ltr((p0.gw && p0.gw.txn) || (gw && gw.trx) || p0.txn || '—')], gw && gw.card_last4 ? ['البطاقة', ltr('•••• ' + gw.card_last4)] : null, o.rf > 0 ? ['المسترد', SR(o.rf)] : null);
+    const gwTrx = (p0.gw && p0.gw.txn) || (gw && gw.trx) || p0.txn || '';
+    if (o.k === 'gw') F.push(['رقم العملية', ltr(gwTrx || '—')], o.rf > 0 ? ['المسترد', SR(o.rf)] : null); /* v1665: تفاصيل Paymob في «بوابة الدفع Paymob» وحدها */
     if (o.k === 'tr' && t) F.push(['رقم العملية البنكي', ltr(t.bank_ref || '—')], ['تاريخ التحويل', t.transfer_date ? bdiD(String(t.transfer_date).slice(0, 10)) : '—'], t.from_iban ? ['من حساب', ltr(t.from_iban)] : null, t.review_note ? [o.st === 'rej' ? 'سبب الرفض' : 'ملاحظة القرار', e('span', {}, lvBidi(t.review_note))] : null);
     if (o.k === 'tr' && !t) F.push(['إثبات التحويل', p0.fid ? 'مرفق في العقد' : DS.badge('لا يوجد مرفق', 'warn')]);
     if (o.k === 'merge' || o.k === 'defer') F.push([o.k === 'merge' ? 'العقد الموحّد' : 'عقد التأجيل', ltr(o.to || '—')]);
@@ -43310,7 +43337,7 @@ if (LIVE.on) {
     else if (p0.settleNote && (o.k === 'settle' || o.k === 'waive')) F.push([o.k === 'waive' ? 'السبب' : 'الملاحظة', e('span', {}, lvBidi(p0.settleNote))]);
     if (o.k === 'round') F.push(['الملاحظة', p0.roundNote || 'فرق هللات سُجّل عند إغلاق العقد']);
     if (o.k === 'oth') F.push(['الطريقة', 'غير مسجّلة']);
-    const body = [DS.fields(F.filter(Boolean)), o.k === 'tr' && (t || p0.fid) ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(o.st === 'ok' && p0.fid ? 'إيصال التحويل' : 'فتح الإيصال', { size: 'sm', ui: 'file-pdf', onClick: function () { if (o.st === 'ok' && p0.fid) liveOpenCtFile(p0.fid, true); else cfTrFile(t.id); } }))]) : null,
+    const body = [DS.fields(F.filter(Boolean)), o.k === 'gw' && gwTrx ? e('div', { class: 't2-pb-actions' }, [DS.button('في بوابة الدفع Paymob', { size: 'sm', ui: 'bank', onClick: function () { window.pxvOpenAt('p', 'p:' + gwTrx); } })]) : null, o.k === 'tr' && (t || p0.fid) ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(o.st === 'ok' && p0.fid ? 'إيصال التحويل' : 'فتح الإيصال', { size: 'sm', ui: 'file-pdf', onClick: function () { if (o.st === 'ok' && p0.fid) liveOpenCtFile(p0.fid, true); else cfTrFile(t.id); } }))]) : null,
       o.st === 'pend' ? e('small', { class: 'cu-dr-hint' }, 'يُعتمد أو يُرفض من ملف العميل (جدول سداد العقد) أو من «إيصالات التحويل البنكي» في «عمليات الدفع»، ثم يظهر هنا بحالته.') : null,
       o.st === 'nolink' ? DS.note('warn', 'عملية بوابة لم تُربط بدفعة', 'نجحت لدى بوابة الدفع لهذا العميل' + (gw && gw.class_label ? ' (' + gw.class_label + ')' : '') + ' ولم تُسجَّل على أي دفعة، فلا تُحسب في المحصَّل حتى تُطابق.') : null,
       o.st === 'ok' && o.chk ? e('small', { class: 'cu-dr-hint' }, 'للاطلاع — التصحيح من ملف العميل (جدول سداد العقد).') : null];
@@ -43734,10 +43761,11 @@ if (t0 && t0.channel && t0.channel !== 'account' && typeof admTrOpen === 'functi
   lp('cu-opin', 'طلبات الإلغاء والاسترداد', 'cu', 'cu-opin', lvOpInbox);
   try { Object.assign(ICON, { 'cu-payops': ['credit-card', 'gold'], 'cu-paylinks': ['link', 'teal'] }); } catch (err) { void err; }
   /* v598: «الاسترداد والإلغاء» دُمجت في «عمليات بوابة الدفع» — العملية تظهر مرة واحدة وأزرارها عليها؛ المفتاح باقٍ لمن يصلها من «قسم العملاء» */
-  lp('cu-payops', 'عمليات بوابة الدفع', 'cu', 'cu-payops', function () { return lvFinGw(); });
-  lp('cu-paylinks', 'روابط الدفع', 'cu', 'cu-paylinks', function () { return admPayView('paylinks', 'روابط الدفع', 'links'); });
+  /* v1665: «بوابة الدفع Paymob» المصدر الوحيد — المفاتيح القديمة تفتح الصفحة على قسمها */
+  lp('cu-payops', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('p', 'inc'); });
+  lp('cu-paylinks', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('l'); });
   lp('fin-pay', 'سجل المدفوعات', 'fin', 'fin-pay', lvFinPay);
-  lp('fin-gw', 'عمليات بوابة الدفع', 'fin', 'fin-gw', lvFinGw);
+  lp('fin-gw', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('p', 'inc'); });
   try { ICON['fin-xfer'] = ['bank', 'saffron']; } catch (err) { void err; }
   lp('fin-xfer', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', lvFinXfer); /* v1570 · v1650: الاسم */
   lp('cu-trin', 'إيصالات التحويل البنكي', 'cu', 'cu-trin', lvTrInbox);
@@ -43747,7 +43775,8 @@ if (t0 && t0.channel && t0.channel !== 'account' && typeof admTrOpen === 'functi
   /* v596: موضوع واحد = بطاقة واحدة — «الإلغاء والاسترداد» (طلبات العملاء · التنفيذ) و«سجل المدفوعات» (كل المدفوعات · عمليات بوابة الدفع)
      صفحتان قائمتان كما هما، وأعلى كل منهما قائمة «العرض» للانتقال بينهما؛ وصفحات العمليات اليومية تعود إلى «قسم المالية» */
   try {
-    [[['fin-pay', 'كل المدفوعات'], ['fin-gw', 'عمليات بوابة الدفع']]].forEach(function (pair) {
+    if (LP['fin-pay']) LP['fin-pay'].up = 'fin'; /* v1665: «عمليات بوابة الدفع» صارت في «بوابة الدفع Paymob» — لا قائمة «العرض» بينهما */
+    [].forEach(function (pair) {
       pair.forEach(function (x) {
         const L = LP[x[0]]; if (!L || L.v596) return;
         const run0 = L.run; L.v596 = true; L.up = 'fin';
@@ -43760,7 +43789,7 @@ if (t0 && t0.channel && t0.channel !== 'account' && typeof admTrOpen === 'functi
       });
     });
     if (LP['cu-opin']) LP['cu-opin'].t = 'طلبات الإلغاء والاسترداد';
-    if (LP['fin-gw']) LP['fin-gw'].t = 'سجل المدفوعات — بوابة الدفع';
+
     ['cu-trin', 'cu-opin', 'cu-paylinks'].forEach(function (k) { if (LP[k]) LP[k].up = 'fin'; }); if (LP['cu-trin'] && window.__fvCin) { LP['cu-trin'].run = window.__fvCin; LP['cu-trin'].t = 'تحويلات العملاء'; try { LIVE_PAGES.admin['cu-trin'] = window.__fvCin; } catch (err) { void err; } } /* v1656: الاعتماد في «تحويلات العملاء» وحدها */ if (TQN) { try { ICON['fin-plnew'] = ['link', 'teal']; } catch (err) { void err; } lp('fin-plnew', 'رابط دفع جديد', 'cu-paylinks', 'fin-plnew', tqnPlNewPage); } /* v712 */
   } catch (err) { void err; }
   /* المسارات القديمة لسجل السداد (لكل طريقة صفحة) تفتح السجل الموحّد مصفًّى بالطريقة */
@@ -43769,7 +43798,7 @@ if (t0 && t0.channel && t0.channel !== 'account' && typeof admTrOpen === 'functi
   Object.keys(FIN_RK).forEach(function (k) { if (LP['fin-rec-' + k]) { LP['fin-rec-' + k].run = fpGo(k); LP['fin-rec-' + k].t = 'سجل المدفوعات'; } });
   dcRecOpen = function (k, A, who, cid) { ADM.fpM = k; ADM.fpS = 'all'; ADM.fpC = cid || ''; ADM.fpFrom = ''; go('other', 'fin-pay'); };
   /* مركز الدفع صار في إعدادات النظام (الخدمات · وسائل الدفع · روابط الدفع لغير العملاء · الاشتراكات · البطاقات) */
-  if (LP['pay-center']) { LP['pay-center'].up = 'sys'; LP['pay-center'].t = 'إعدادات الدفع الإلكتروني'; }
+  if (LP['pay-center']) { LP['pay-center'].up = 'fin'; LP['pay-center'].t = 'بوابة الدفع Paymob'; LP['pay-center'].run = function () { return window.pxvTab('s'); }; } /* v1665 */
 }
 /* ===== v453: لا تكرار في إدارة الحساب — قائمة عملاء واحدة (ملفات العملاء بحالة حساباتها) والإجراءات داخل ملف العميل،
    والصفحات القديمة (حسابات العملاء · إنهاء الجلسات · المصادقة الثنائية · التصفير · التعطيل · رموز واتساب) تفتح القائمة مصفّاة.
@@ -44924,7 +44953,7 @@ if (LIVE.on) {
         const k1 = LV_PAY.TR.filter(function (t) { return t.status === 'submitted'; }).length, k2 = (LV_PAY.OP || []).filter(function (o) { return o.status === 'submitted' || o.status === 'failed'; }).length;
         payCards.push({ ic: 'bank:teal', t: 'تحويلات العملاء', d: 'تحويلات العملاء لدفعاتهم — اعتماد أو رفض', n: LV_PAY.at ? w(k1) : null, badge: k1 ? [fmtNum(k1) + ' بانتظار الاعتماد', 'warn'] : null, go: function () { go('other', 'cu-trin'); } },
           { ic: 'arrows-clockwise:gold', t: 'طلبات الإلغاء والاسترداد', d: 'طلبات العملاء على عمليات بوابة الدفع', n: LV_PAY.at ? w(k2) : null, badge: k2 ? [fmtNum(k2) + ' بانتظار القرار', 'warn'] : null, go: function () { go('other', 'cu-opin'); } },
-          { ic: 'link:teal', t: 'روابط الدفع', d: 'إنشاء رابط دفع وإرساله ومتابعة حالته', go: function () { go('other', 'cu-paylinks'); } });
+          { ic: 'link:teal', t: 'بوابة الدفع Paymob — الروابط', d: 'إنشاء رابط دفع وإرساله ومتابعة حالته', go: function () { go('other', 'cu-paylinks'); } });
       }
       const svcN = (LV_SR.all || []).filter(function (x) { return srOpenSt(x) || srWaitExec(x); }).length;
       const groups = [

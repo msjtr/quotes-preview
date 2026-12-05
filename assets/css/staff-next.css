@@ -6125,7 +6125,7 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 @media (max-width: 460px) { .tq-next .pxv-kp { grid-template-columns: 1fr; } .tq-next .pxv-kp-i { grid-row: auto; width: 38px; height: 38px; } }
 .tq-next .pxv-stm { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; border: 1px solid var(--t2-line); border-radius: 12px; background: var(--t2-surface); color: var(--t2-brand-3); font: inherit; font-weight: 700; cursor: pointer; }
 /* الأقسام */
-.tq-next .pxv-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 14px; background: var(--t2-surface); border: 1px solid var(--t2-line); }
+.tq-next .pxv-seg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 14px; background: var(--t2-surface); border: 1px solid var(--t2-line); }
 .tq-next .pxv-sg { display: grid; justify-items: center; min-height: 58px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--t2-muted); font: inherit; cursor: pointer; }
 .tq-next .pxv-sg > span { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; flex-wrap: wrap; }
 .tq-next .pxv-sg small { font-size: 11.5px; }
@@ -6246,3 +6246,15 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .fv .pxv-am s { color: var(--t2-muted); font-weight: 600; }
 .tq-next .fv .pxv-ph .pxv-chs .pxv-f { min-height: 34px; }
 .tq-next .fv .fv-ds { display: grid; gap: 12px; }
+/* v1665: البوابة المصدر الوحيد — ستة أقسام، غير المكتملة، إجراءات الدفعة، بيانات العملية لدى Paymob، الأقسام المضمّنة */
+@media (max-width: 1100px) { .tq-next .pxv-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .tq-next .pxv-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tq-next .pxv-ri { grid-template-columns: 40px minmax(0, 1.2fr) auto auto minmax(0, 1fr); cursor: default; }
+.tq-next .pxv-ri:hover { background: none; }
+@media (max-width: 680px) { .tq-next .pxv-ri { grid-template-columns: 40px minmax(0, 1fr) auto; } .tq-next .pxv-ri .pxv-chs, .tq-next .pxv-ri .pxv-ia { grid-column: 2 / -1; } }
+.tq-next .pxv-ia:empty, .tq-next .pxv-acts2:empty { display: none; }
+.tq-next .pxv-acts2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 14px; background: var(--t2-surface); border: 1px solid var(--t2-line); border-radius: 14px; }
+.tq-next .pxv-kv-in { padding: 12px 14px; }
+.tq-next .pxv-kv-in > div { background: var(--t2-surface-2); border: 0; }
+.tq-next .pxv-bar-s { border-bottom: 1px solid var(--t2-line); }
+.tq-next .pxv-emb { display: grid; gap: 14px; }

@@ -42,7 +42,6 @@
     ['fin-xfer', 'بوابة الدفع Paymob', ['fin']], /* v1570 · v1650: الاسم */
     ['fin-out', 'صرف العملاء', ['fin']], /* v1653: ما صرفناه للعملاء من حسابنا */
     ['fin-bond', 'السندات', ['fin']], /* v1653: سندات نافذ — ضمان لا مال */
-    ['cu-paylinks', 'روابط الدفع', ['fin', 'cu']],
     ['fin-req', 'الطلبات المالية', ['fin', 'cu']],
     ['cu-admx-rp', 'التقارير', ['fin']]
   ]],
@@ -55,7 +54,7 @@
       ['cx', 'تجربة العملاء', ['comm-hub']]
     ]],
     ['الفريق والشركاء', [['team-hub', 'الفريق والشركاء', ['team-hub']]]],
-    ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']], ['pay-center', 'إعدادات الدفع', ['fin']]]]
+    ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
 
   /* اسم بديل للقسم نفسه في القائمة الأصلية (المفتاح القديم للقسم ذاته فقط) */
@@ -72,10 +71,10 @@
     'cpg-log': 'cpg', 'cs': 'cu-list', 'cs-customers': 'cu-list', 'cs-customer': 'cu-list',
     'cs-updates': 'cu-list', 'cs-devices': 'cu-list', 'cs-requests': 'cu-svc', 'cs-complaints': 'cs-tickets',
     'cu-docs-cq': 'cu-docs-sq', 'cu-docs-si': 'cu-docs-sq', 'ctr': 'cu-list',
-    'cu-payops': 'fin-pay', 'fin-gw': 'fin-pay', 'fin-rec': 'fin-pay', 'fin-fee': 'fin',
+    'cu-payops': 'fin-xfer', 'fin-gw': 'fin-xfer', 'fin-rec': 'fin-pay', 'fin-fee': 'fin',
     'fin-fee-i': 'fin', 'cu-admx': 'fin', 'cu-admx-bd': 'fin', 'cu-admx-dd': 'fin',
     'cu-admx-tr': 'fin', 'cu-admx-ck': 'fin', 'cu-admx-rp': 'fin', 'cu-admx-rpc': 'fin',
-    'cu-admx-fee': 'fin', 'pay-center': 'fin',
+    'cu-admx-fee': 'fin', 'pay-center': 'fin-xfer', 'cu-paylinks': 'fin-xfer',
     'comm': 'comm-hub', 'comm-dir': 'comm-hub', 'comm-rep': 'comm-send', 'sys-push': 'comm-send',
     'cs-ticket': 'cs-tickets', 'cx-dash': 'cx', 'cx-review': 'cx', 'cx-send': 'comm-send', 'cx-log': 'comm-send',
     'soon-emp': 'team-hub', 'soon-par': 'team-hub', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home'
@@ -83,7 +82,7 @@
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
   'fin': 'fin-due', 'fin-rec': 'fin-pay', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-bond', 'cu-admx-dd': 'fin-due', 'cu-admx-ck': 'fin-due', /* v1656: مكان واحد */
-  'cu-admx-tr': 'fin-out', 'cu-admx-rpc': 'cu-admx-rp', 'cu-admx-fee': 'cu-admx-rp', 'cu-trin': 'fin-cin', 'cu-opin': 'fin-req', 'fin-fee-i': 'fin-fee', 'fin-plnew': 'cu-paylinks' /* v712 */
+  'cu-admx-tr': 'fin-out', 'cu-admx-rpc': 'cu-admx-rp', 'cu-admx-fee': 'cu-admx-rp', 'cu-trin': 'fin-cin', 'cu-opin': 'fin-req', 'fin-fee-i': 'fin-fee', 'fin-plnew': 'fin-xfer' /* v712 · v1665: إنشاء رابط الدفع من «بوابة الدفع Paymob» */
 });
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-pay' : (UP[k] || ''); }
 
@@ -91,7 +90,7 @@ function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-pay' : (UP[k] || ''); }
 var VIEWS = [
   /* v1653: السندات · التحويلات البنكية الواردة · الحوالات الصادرة صارت صفحات مستقلة في القائمة (السندات · تحويلات العملاء · صرف العملاء) */
   ['fin-due', [['fin-due', 'الدفعات المستحقة'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']]],
-  ['fin-pay', [['fin-pay', 'سجل المدفوعات'], ['fin-gw', 'عمليات بوابة الدفع'], ['fin-rec-gw', 'سجل السداد', 'fin-rec-']]],
+  ['fin-pay', [['fin-pay', 'سجل المدفوعات'], ['fin-rec-gw', 'سجل السداد', 'fin-rec-']]], /* v1665: عمليات بوابة الدفع في «بوابة الدفع Paymob» */
   ['fin-req', [['fin-req', 'سداد قيمة المنتج'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
   ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]],
   ['comm-send', [['comm-send', 'الإرسال'], ['comm-rep', 'تقرير الإرسال'], ['cx-log', 'دعوات الاستبانة']]], /* v1012: كل سجل إرسال في مكانه — ودعوات الاستبانة مع الإرسال */
