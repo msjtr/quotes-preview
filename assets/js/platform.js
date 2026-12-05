@@ -37644,23 +37644,23 @@ function pxvBuild(j) {
 }
 /* ── الملخص المحاسبي ── */
 function pxvSumH(D) {
-  const S = D.S, row = function (l, a, b, d, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + '</td><td class="n">' + a + '</td><td class="n">' + b + '</td><td class="n' + (d === '—' ? ' mu' : '') + '">' + d + '</td></tr>'; };
-  const neg = function (v) { return '(' + pxvF(v) + ')'; }, df = function (v) { return v > 0.005 ? '<b class="cl">' + pxvF(v) + '</b>' : '—'; };
+  const S = D.S, row = function (l, a, b, d, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + '</td><td class="pz-n">' + a + '</td><td class="pz-n">' + b + '</td><td class="pz-n' + (d === '—' ? ' pz-mu' : '') + '">' + d + '</td></tr>'; };
+  const neg = function (v) { return '(' + pxvF(v) + ')'; }, df = function (v) { return v > 0.005 ? '<b class="pz-cl">' + pxvF(v) + '</b>' : '—'; };
   let h = '<section class="pxv-card pxv-sum" aria-labelledby="pxv-sh"><div class="pxv-sum-h">' + ui('bank', 18) + '<h2 id="pxv-sh">الملخص المحاسبي — كل التحويلات</h2><button type="button" class="pxv-ver" data-ver aria-expanded="' + (PXV.ver ? 'true' : 'false') + '">' + ui(S.xok === S.nx && !S.pend ? 'check-circle' : 'warning', 15) + 'التحقق من الأرقام</button></div>';
-  h += '<div class="pxv-ovx"><table><thead><tr><th>البند</th><th class="n">حسبة Paymob</th><th class="n">حسب الاتفاق</th><th class="n">الفرق</th></tr></thead><tbody>';
+  h += '<div class="pxv-ovx"><table><thead><tr><th>البند</th><th class="pz-n">حسبة Paymob</th><th class="pz-n">حسب الاتفاق</th><th class="pz-n">الفرق</th></tr></thead><tbody>';
   h += row('مدفوعات العملاء (' + pxvNo(S.n, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') + ')', pxvF(S.a), pxvF(S.a), '—');
-  h += row('رسوم Paymob', '<span class="neg">' + neg(S.f) + '</span>', neg(S.fc), df(pxvR2(S.f - S.fc)));
-  h += row('ضريبة 15% على الرسوم', '<span class="neg">' + neg(S.v) + '</span>', neg(S.vc), df(pxvR2(S.v - S.vc)));
+  h += row('رسوم Paymob', '<span class="pz-neg">' + neg(S.f) + '</span>', neg(S.fc), df(pxvR2(S.f - S.fc)));
+  h += row('ضريبة 15% على الرسوم', '<span class="pz-neg">' + neg(S.v) + '</span>', neg(S.vc), df(pxvR2(S.v - S.vc)));
   h += row('رسوم التحويل البنكي (' + pxvNo(S.nx, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + ' × ' + pxvF(PXV_TF) + ')', neg(S.tf), neg(S.tf), '—');
-  if (S.adj > 0.005) h += row('تسويات خصمها Paymob بلا تفصيل (' + pxvNo(S.adjN, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + ')', neg(S.adj), neg(S.adj), '<b class="qq">استفسار</b>');
+  if (S.adj > 0.005) h += row('تسويات خصمها Paymob بلا تفصيل (' + pxvNo(S.adjN, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + ')', neg(S.adj), neg(S.adj), '<b class="pz-qq">استفسار</b>');
   if (S.rf > 0.005) h += row('مبالغ مستردة', neg(S.rf), neg(S.rf), '—');
   if (S.pend) h += row('دفعات لم يصل تحويلها بعد (' + S.pend + ')', neg(S.pendV), neg(S.pendV), '—');
-  h += row('صافي المودَع في حسابك', pxvF(S.net), pxvF(pxvR2(S.net + S.c)), S.c > 0.005 ? pxvF(S.c) : '—', 'net');
+  h += row('صافي المودَع في حسابك', pxvF(S.net), pxvF(pxvR2(S.net + S.c)), S.c > 0.005 ? pxvF(S.c) : '—', 'pz-net');
   h += '</tbody></table></div>';
-  if (S.c > 0.005 || S.q > 0.005) h += '<div class="pxv-qbar">' + ui('info', 16) + '<span>' + (S.c > 0.005 ? '<b class="cl">مطالبة مؤكدة ' + pxvF(S.c) + '</b> على ' + pxvNo(D.C.length, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة') + '. ' : '')
+  if (S.c > 0.005 || S.q > 0.005) h += '<div class="pxv-qbar">' + ui('info', 16) + '<span>' + (S.c > 0.005 ? '<b class="pz-cl">مطالبة مؤكدة ' + pxvF(S.c) + '</b> على ' + pxvNo(D.C.length, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة') + '. ' : '')
     + (S.q > 0.005 ? '<b>للاستفسار ' + pxvF(S.q) + '</b>' + (D.Q.length ? ': ' + pxvNo(D.Q.length, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') + ' بنسبة ليست في الاتفاق ولم يحدد Paymob نوع بطاقتها (' + pxvF(S.qp) + ')' : '') + (S.adj > 0.005 ? (D.Q.length ? '، و' : ': ') + 'تسويات بلا تفصيل في ' + pxvNo(S.adjN, 'تحويل واحد', 'تحويلين', 'تحويلات', 'تحويلًا') + ' (' + pxvF(S.adj) + ')' : '') + ' — لا تُحسب حتى يوضّح Paymob.' : '') + '</span></div>';
-  const ck = function (ok, t) { return '<div class="' + (ok ? 'ok' : 'bad') + '">' + ui(ok ? 'check-circle' : 'warning', 16) + '<span>' + t + '</span></div>'; };
-  h += '<div class="pxv-vl' + (PXV.ver ? ' on' : '') + '">'
+  const ck = function (ok, t) { return '<div class="' + (ok ? 'pz-ok' : 'pz-bad') + '">' + ui(ok ? 'check-circle' : 'warning', 16) + '<span>' + t + '</span></div>'; };
+  h += '<div class="pxv-vl' + (PXV.ver ? ' pz-on' : '') + '">'
     + ck(S.linked === S.n, pxvNo(S.n, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') + ' — ' + (S.linked === S.n ? 'كلها مربوطة بتحويلاتها' : (S.n - S.linked) + ' منها بلا تحويل معروف'))
     + ck(true, pxvNo(S.nx, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + ' مجموع المودَع منها ' + pxvF(S.net))
     + ck(S.xok === S.nx, 'المدفوعات − الرسوم − الضريبة − المسترد − رسم التحويل' + (S.adj > 0.005 ? ' − التسويات' : '') + ' = المودَع: ' + (S.xok === S.nx ? 'مطابقة بالهللة في كل التحويلات' : 'مطابقة في ' + S.xok + ' من ' + S.nx))
@@ -37675,26 +37675,26 @@ function pxvLedgerH(D) {
   const chip = function (k, t) { return '<button type="button" data-fx="' + k + '" aria-pressed="' + (PXV.fx === k) + '">' + t + '</button>'; };
   let h = '<section class="pxv-card pxv-led"><div class="pxv-led-h">' + ui('list-bullets', 18) + '<h2>كشف التحويلات — الأحدث أولًا</h2><div class="pxv-flt" role="group" aria-label="تصفية التحويلات">'
     + chip('all', 'الكل (' + D.X.length + ')') + (nc ? chip('c', 'فيها مطالبة (' + nc + ')') : '') + (nq ? chip('q', 'فيها استفسار (' + nq + ')') : '') + '</div></div>';
-  h += '<div class="pxv-ovx"><table><thead><tr><th>التاريخ</th><th>التحويل</th><th class="n">الدفعات</th><th class="n">المدفوعات</th><th class="n">رسوم Paymob</th><th class="n">الضريبة</th><th class="n">رسم التحويل</th><th class="n">المودَع</th><th class="n">مطالبة</th><th class="n">استفسار</th><th class="chev"></th></tr></thead><tbody>';
+  h += '<div class="pxv-ovx"><table><thead><tr><th>التاريخ</th><th>التحويل</th><th class="pz-n">الدفعات</th><th class="pz-n">المدفوعات</th><th class="pz-n">رسوم Paymob</th><th class="pz-n">الضريبة</th><th class="pz-n">رسم التحويل</th><th class="pz-n">المودَع</th><th class="pz-n">مطالبة</th><th class="pz-n">استفسار</th><th class="pz-chev"></th></tr></thead><tbody>';
   h += L.map(function (x) {
-    return '<tr class="go" tabindex="0" data-x="' + pxvH(x.id) + '"><td data-l="التاريخ">' + pxvD(x.d) + '<span class="dw">' + pxvW(x.d) + '</span></td><td data-l="التحويل"><b>' + pxvB('#' + x.id) + '</b>' + (x.ok ? '' : '<span class="dw qq">' + (x.unk ? 'غير مسجّل' : 'لم يُؤكَّد وصوله') + '</span>') + '</td>'
-      + '<td class="n" data-l="الدفعات">' + x.n + '</td><td class="n" data-l="المدفوعات">' + pxvF(x.a) + '</td><td class="n" data-l="رسوم Paymob">' + (x.w ? '—' : pxvF(x.f)) + '</td><td class="n" data-l="الضريبة">' + (x.w ? '—' : pxvF(x.v)) + '</td>'
-      + '<td class="n" data-l="رسم التحويل">' + pxvF(x.tf) + (x.adj > 0.005 ? '<span class="dw qq">+ تسوية ' + pxvF(x.adj) + '</span>' : '') + (x.rf ? '<span class="dw">+ مسترد ' + pxvF(x.rf) + '</span>' : '') + '</td>'
-      + '<td class="n net" data-l="المودَع">' + pxvF(x.net) + '</td><td class="n ' + (x.c > 0.005 ? 'cl' : 'mu') + '" data-l="مطالبة">' + (x.c > 0.005 ? pxvF(x.c) : '—') + '</td><td class="n ' + (x.q > 0.005 ? 'qq' : 'mu') + '" data-l="استفسار">' + (x.q > 0.005 ? pxvF(x.q) : '—') + '</td><td class="chev">' + ui('caret-left', 14) + '</td></tr>';
+    return '<tr class="pz-go" tabindex="0" data-x="' + pxvH(x.id) + '"><td data-l="التاريخ">' + pxvD(x.d) + '<span class="pz-dw">' + pxvW(x.d) + '</span></td><td data-l="التحويل"><b>' + pxvB('#' + x.id) + '</b>' + (x.ok ? '' : '<span class="pz-dw pz-qq">' + (x.unk ? 'غير مسجّل' : 'لم يُؤكَّد وصوله') + '</span>') + '</td>'
+      + '<td class="pz-n" data-l="الدفعات">' + x.n + '</td><td class="pz-n" data-l="المدفوعات">' + pxvF(x.a) + '</td><td class="pz-n" data-l="رسوم Paymob">' + (x.w ? '—' : pxvF(x.f)) + '</td><td class="pz-n" data-l="الضريبة">' + (x.w ? '—' : pxvF(x.v)) + '</td>'
+      + '<td class="pz-n" data-l="رسم التحويل">' + pxvF(x.tf) + (x.adj > 0.005 ? '<span class="pz-dw pz-qq">+ تسوية ' + pxvF(x.adj) + '</span>' : '') + (x.rf ? '<span class="pz-dw">+ مسترد ' + pxvF(x.rf) + '</span>' : '') + '</td>'
+      + '<td class="pz-n pz-net" data-l="المودَع">' + pxvF(x.net) + '</td><td class="pz-n ' + (x.c > 0.005 ? 'pz-cl' : 'pz-mu') + '" data-l="مطالبة">' + (x.c > 0.005 ? pxvF(x.c) : '—') + '</td><td class="pz-n ' + (x.q > 0.005 ? 'pz-qq' : 'pz-mu') + '" data-l="استفسار">' + (x.q > 0.005 ? pxvF(x.q) : '—') + '</td><td class="pz-chev">' + ui('caret-left', 14) + '</td></tr>';
   }).join('') + '</tbody>';
-  if (PXV.fx === 'all') { const S = D.S; h += '<tfoot><tr><td>الإجمالي</td><td>' + pxvNo(D.X.length, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + '</td><td class="n" data-l="الدفعات">' + pxvSum(D.X, function (x) { return x.n; }) + '</td><td class="n" data-l="المدفوعات">' + pxvF(pxvSum(D.X, function (x) { return x.a; })) + '</td><td class="n" data-l="رسوم Paymob">' + pxvF(pxvSum(D.X, function (x) { return x.f; })) + '</td><td class="n" data-l="الضريبة">' + pxvF(pxvSum(D.X, function (x) { return x.v; })) + '</td><td class="n" data-l="رسم التحويل">' + pxvF(S.tf) + (S.adj > 0.005 ? '<span class="dw qq">+ تسويات ' + pxvF(S.adj) + '</span>' : '') + '</td><td class="n" data-l="المودَع">' + pxvF(S.net) + '</td><td class="n cl" data-l="مطالبة">' + pxvF(S.c) + '</td><td class="n qq" data-l="استفسار">' + pxvF(S.q) + '</td><td class="chev"></td></tr></tfoot>'; }
+  if (PXV.fx === 'all') { const S = D.S; h += '<tfoot><tr><td>الإجمالي</td><td>' + pxvNo(D.X.length, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + '</td><td class="pz-n" data-l="الدفعات">' + pxvSum(D.X, function (x) { return x.n; }) + '</td><td class="pz-n" data-l="المدفوعات">' + pxvF(pxvSum(D.X, function (x) { return x.a; })) + '</td><td class="pz-n" data-l="رسوم Paymob">' + pxvF(pxvSum(D.X, function (x) { return x.f; })) + '</td><td class="pz-n" data-l="الضريبة">' + pxvF(pxvSum(D.X, function (x) { return x.v; })) + '</td><td class="pz-n" data-l="رسم التحويل">' + pxvF(S.tf) + (S.adj > 0.005 ? '<span class="pz-dw pz-qq">+ تسويات ' + pxvF(S.adj) + '</span>' : '') + '</td><td class="pz-n" data-l="المودَع">' + pxvF(S.net) + '</td><td class="pz-n pz-cl" data-l="مطالبة">' + pxvF(S.c) + '</td><td class="pz-n pz-qq" data-l="استفسار">' + pxvF(S.q) + '</td><td class="pz-chev"></td></tr></tfoot>'; }
   return h + '</table></div></section>';
 }
 /* ── الدفعات ── */
-const PXV_PH = function (showX) { return '<thead><tr><th>التاريخ</th><th>العميل</th><th>العقد · الدفعة</th><th>العملية</th>' + (showX ? '<th>التحويل</th>' : '') + '<th>البطاقة (Paymob)</th><th class="n">المبلغ</th><th class="n">خصم Paymob</th><th class="n">حسب الاتفاق</th><th class="n">الفرق</th><th class="chev"></th></tr></thead>'; };
+const PXV_PH = function (showX) { return '<thead><tr><th>التاريخ</th><th>العميل</th><th>العقد · الدفعة</th><th>العملية</th>' + (showX ? '<th>التحويل</th>' : '') + '<th>البطاقة (Paymob)</th><th class="pz-n">المبلغ</th><th class="pz-n">خصم Paymob</th><th class="pz-n">حسب الاتفاق</th><th class="pz-n">الفرق</th><th class="pz-chev"></th></tr></thead>'; };
 function pxvRowH(t, showX) {
-  const tm = pxvT(t.at), dc = t.k === 'c' ? 'cl' : t.k === 'q' ? 'qq' : 'mu';
-  return '<tr class="go" tabindex="0" data-p="' + pxvH(t.trx) + '"><td data-l="التاريخ">' + pxvD(t.at) + '<span class="dw">' + pxvW(t.at) + (tm ? ' · ' + pxvB(tm) : '') + '</span></td><td data-l="العميل"><b>' + pxvH(t.name || 'بلا عميل مرتبط') + '</b></td>'
-    + '<td data-l="العقد · الدفعة">' + (t.contract ? pxvB(t.contract) + '<span class="dw">الدفعة ' + (t.seq ? t.seq + (t.of ? ' من ' + t.of : '') : '—') + '</span>' : '<span class="mu">بلا عقد</span>') + '</td><td data-l="العملية">' + pxvB(t.trx) + '</td>'
-    + (showX ? '<td data-l="التحويل">' + (t.xfer ? pxvB('#' + t.xfer) : '<span class="mu">لم يُحوَّل</span>') + '</td>' : '')
-    + '<td data-l="البطاقة (Paymob)">' + pxvH(pxvNet(t)) + (t.last4 ? '<span class="dw">' + pxvB('•••• ' + t.last4) + '</span>' : '') + '</td><td class="n" data-l="المبلغ">' + pxvF(t.amt) + '</td>'
-    + '<td class="n" data-l="خصم Paymob">' + (t.k === 'w' ? '—' : pxvF(t.pt)) + '</td><td class="n" data-l="حسب الاتفاق">' + (t.k === 'w' ? '—' : t.k === 'q' ? '<span class="qq">غير محدد</span>' : pxvF(t.e.t)) + '</td>'
-    + '<td class="n ' + dc + '" data-l="' + (t.k === 'q' ? 'استفسار' : 'الفرق') + '">' + (t.k === 'w' ? 'بانتظار الرسوم' : t.k === 'o' ? '0.00' : pxvF(Math.max(0, t.cl))) + '</td><td class="chev">' + ui('caret-left', 14) + '</td></tr>';
+  const tm = pxvT(t.at), dc = t.k === 'c' ? 'pz-cl' : t.k === 'q' ? 'pz-qq' : 'pz-mu';
+  return '<tr class="pz-go" tabindex="0" data-p="' + pxvH(t.trx) + '"><td data-l="التاريخ">' + pxvD(t.at) + '<span class="pz-dw">' + pxvW(t.at) + (tm ? ' · ' + pxvB(tm) : '') + '</span></td><td data-l="العميل"><b>' + pxvH(t.name || 'بلا عميل مرتبط') + '</b></td>'
+    + '<td data-l="العقد · الدفعة">' + (t.contract ? pxvB(t.contract) + '<span class="pz-dw">الدفعة ' + (t.seq ? t.seq + (t.of ? ' من ' + t.of : '') : '—') + '</span>' : '<span class="pz-mu">بلا عقد</span>') + '</td><td data-l="العملية">' + pxvB(t.trx) + '</td>'
+    + (showX ? '<td data-l="التحويل">' + (t.xfer ? pxvB('#' + t.xfer) : '<span class="pz-mu">لم يُحوَّل</span>') + '</td>' : '')
+    + '<td data-l="البطاقة (Paymob)">' + pxvH(pxvNet(t)) + (t.last4 ? '<span class="pz-dw">' + pxvB('•••• ' + t.last4) + '</span>' : '') + '</td><td class="pz-n" data-l="المبلغ">' + pxvF(t.amt) + '</td>'
+    + '<td class="pz-n" data-l="خصم Paymob">' + (t.k === 'w' ? '—' : pxvF(t.pt)) + '</td><td class="pz-n" data-l="حسب الاتفاق">' + (t.k === 'w' ? '—' : t.k === 'q' ? '<span class="pz-qq">غير محدد</span>' : pxvF(t.e.t)) + '</td>'
+    + '<td class="pz-n ' + dc + '" data-l="' + (t.k === 'q' ? 'استفسار' : 'الفرق') + '">' + (t.k === 'w' ? 'بانتظار الرسوم' : t.k === 'o' ? '0.00' : pxvF(Math.max(0, t.cl))) + '</td><td class="pz-chev">' + ui('caret-left', 14) + '</td></tr>';
 }
 function pxvPayList(D) {
   const q = String(PXV.q || '').trim().toLowerCase();
@@ -37716,33 +37716,33 @@ function pxvPaysH(D) {
 function pxvClaimsH(D) {
   const s = function (L) { return pxvF(pxvSum(L, function (t) { return Math.max(0, t.cl); })); }, A = D.X.filter(function (x) { return x.adj > 0.005; });
   if (!D.C.length && !D.Q.length && !A.length) return '<section class="pxv-card pxv-led"><p class="pxv-empty">' + ui('check-circle', 16) + ' لا مطالبات ولا استفسارات — كل الدفعات مطابقة للاتفاق.</p></section>';
-  const grp = function (t, sub, L, cls) { return L.length ? '<tr class="gh"><td colspan="11"><span class="' + cls + '">' + t + '</span> — ' + pxvNo(L.length, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') + ' · ' + s(L) + '<small>' + sub + '</small></td></tr>' + L.map(function (x) { return pxvRowH(x, true); }).join('') : ''; };
+  const grp = function (t, sub, L, cls) { return L.length ? '<tr class="pz-gh"><td colspan="11"><span class="' + cls + '">' + t + '</span> — ' + pxvNo(L.length, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') + ' · ' + s(L) + '<small>' + sub + '</small></td></tr>' + L.map(function (x) { return pxvRowH(x, true); }).join('') : ''; };
   const by = function (a, b) { return String(b.at).localeCompare(String(a.at)); };
   let h = '<section class="pxv-card pxv-led"><div class="pxv-led-h">' + ui('warning', 18) + '<h2>المطالبات والاستفسارات</h2><span class="pxv-note">اضغط أي سطر لكشفه ودليله</span></div><div class="pxv-ovx"><table>' + PXV_PH(true) + '<tbody>'
-    + grp('مطالبة مؤكدة', 'Paymob سجّل البطاقة نفسها «مدى» في عملية قبلها (أو سجّل العملية مدى)، ثم أخذ سعرًا أعلى من سعر مدى.', D.C.slice().sort(by), 'cl')
-    + grp('للاستفسار من Paymob', 'نسبة ليست في الاتفاق، وPaymob لم يحدد نوع البطاقة (محلية أو دولية). المبلغ هو الفرق إن كانت محلية.', D.Q.slice().sort(by), 'qq')
-    + '</tbody><tfoot>' + (D.C.length ? '<tr><td colspan="9">المطالبة المؤكدة</td><td class="n cl">' + s(D.C) + '</td><td class="chev"></td></tr>' : '') + (D.Q.length ? '<tr><td colspan="9">استفسار الدفعات (غير محسوب)</td><td class="n qq">' + s(D.Q) + '</td><td class="chev"></td></tr>' : '') + '</tfoot></table></div>';
-  if (A.length) h += '<div class="pxv-adj"><div class="pxv-adj-h"><span class="qq">تسويات خصمها Paymob بلا تفصيل</span> — ' + pxvNo(A.length, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + ' · ' + pxvF(pxvSum(A, function (x) { return x.adj; })) + '<small>خُصمت من التحويل زيادة على رسم التحويل ' + pxvF(PXV_TF) + ' — نطلب من Paymob سببها. لا تُحسب.</small></div>'
-    + A.map(function (x) { return '<button type="button" class="pxv-adj-r" data-x="' + pxvH(x.id) + '"><b>' + pxvB('#' + x.id) + '</b><span>' + pxvW(x.d) + ' ' + pxvD(x.d) + '</span><span class="qq n">' + pxvF(x.adj) + '</span>' + ui('caret-left', 14) + '</button>'; }).join('') + '</div>';
+    + grp('مطالبة مؤكدة', 'Paymob سجّل البطاقة نفسها «مدى» في عملية قبلها (أو سجّل العملية مدى)، ثم أخذ سعرًا أعلى من سعر مدى.', D.C.slice().sort(by), 'pz-cl')
+    + grp('للاستفسار من Paymob', 'نسبة ليست في الاتفاق، وPaymob لم يحدد نوع البطاقة (محلية أو دولية). المبلغ هو الفرق إن كانت محلية.', D.Q.slice().sort(by), 'pz-qq')
+    + '</tbody><tfoot>' + (D.C.length ? '<tr><td colspan="9">المطالبة المؤكدة</td><td class="pz-n pz-cl">' + s(D.C) + '</td><td class="pz-chev"></td></tr>' : '') + (D.Q.length ? '<tr><td colspan="9">استفسار الدفعات (غير محسوب)</td><td class="pz-n pz-qq">' + s(D.Q) + '</td><td class="pz-chev"></td></tr>' : '') + '</tfoot></table></div>';
+  if (A.length) h += '<div class="pxv-adj"><div class="pxv-adj-h"><span class="pz-qq">تسويات خصمها Paymob بلا تفصيل</span> — ' + pxvNo(A.length, 'تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا') + ' · ' + pxvF(pxvSum(A, function (x) { return x.adj; })) + '<small>خُصمت من التحويل زيادة على رسم التحويل ' + pxvF(PXV_TF) + ' — نطلب من Paymob سببها. لا تُحسب.</small></div>'
+    + A.map(function (x) { return '<button type="button" class="pxv-adj-r" data-x="' + pxvH(x.id) + '"><b>' + pxvB('#' + x.id) + '</b><span>' + pxvW(x.d) + ' ' + pxvD(x.d) + '</span><span class="pz-qq pz-n">' + pxvF(x.adj) + '</span>' + ui('caret-left', 14) + '</button>'; }).join('') + '</div>';
   return h + '</section>';
 }
 /* ── كشف التحويل ── */
 function pxvXS(D, x) {
   const et = pxvR2(x.f + x.v - x.c);
-  let h = '<div class="pxv-meta"><div><small>التاريخ</small><b>' + pxvW(x.d) + ' ' + pxvD(x.d) + '</b></div><div><small>الحساب</small><b>' + pxvB(x.bank || '—') + '</b></div><div><small>الحالة</small><b class="' + (x.ok ? 'ok' : 'qq') + '">' + ui(x.ok ? 'check-circle' : 'hourglass-medium', 14) + (x.ok ? ' وصل البنك' : ' لم يُؤكَّد وصوله') + '</b>'
+  let h = '<div class="pxv-meta"><div><small>التاريخ</small><b>' + pxvW(x.d) + ' ' + pxvD(x.d) + '</b></div><div><small>الحساب</small><b>' + pxvB(x.bank || '—') + '</b></div><div><small>الحالة</small><b class="' + (x.ok ? 'pz-ok' : 'pz-qq') + '">' + ui(x.ok ? 'check-circle' : 'hourglass-medium', 14) + (x.ok ? ' وصل البنك' : ' لم يُؤكَّد وصوله') + '</b>'
     + (!x.ok && !x.unk && PXV.can.edit ? '<button type="button" class="pxv-mini" data-bank="' + pxvH(x.id) + '">تأكيد الوصول</button>' : '') + '</div></div>';
-  if (x.w) h += '<div class="pxv-why q">' + ui('hourglass-medium', 17) + '<span>بعض دفعات هذا التحويل بلا رسوم بعد — ارفع تقرير العمليات من Paymob لاكتمال الكشف.</span></div>';
-  h += '<div class="pxv-stt"><table><thead><tr><th>البند</th><th class="n">حسبة Paymob</th><th class="n">حسب الاتفاق</th><th class="n">الفرق</th></tr></thead><tbody>'
-    + '<tr><td>المدفوعات (' + pxvNo(x.n, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') + ')</td><td class="n">' + pxvF(x.a) + '</td><td class="n">' + pxvF(x.a) + '</td><td class="n mu">—</td></tr>'
-    + '<tr><td>رسوم Paymob</td><td class="n">(' + pxvF(x.f) + ')</td><td class="n" rowspan="2">(' + pxvF(et) + ')</td><td class="n ' + (x.c > 0.005 ? 'cl' : 'mu') + '" rowspan="2">' + (x.c > 0.005 ? pxvF(x.c) : '—') + '</td></tr>'
-    + '<tr><td>ضريبة 15% على الرسوم</td><td class="n">(' + pxvF(x.v) + ')</td></tr>'
-    + (x.rf ? '<tr><td>مسترد</td><td class="n">(' + pxvF(x.rf) + ')</td><td class="n">(' + pxvF(x.rf) + ')</td><td class="n mu">—</td></tr>' : '')
-    + '<tr><td>رسم التحويل</td><td class="n">(' + pxvF(x.tf) + ')</td><td class="n">(' + pxvF(x.tf) + ')</td><td class="n mu">—</td></tr>'
-    + (x.adj > 0.005 ? '<tr><td>تسوية خصمها Paymob بلا تفصيل</td><td class="n">(' + pxvF(x.adj) + ')</td><td class="n">(' + pxvF(x.adj) + ')</td><td class="n qq">استفسار</td></tr>' : '')
-    + '<tr class="net"><td>المودَع في حسابك</td><td class="n">' + pxvF(x.net) + '</td><td class="n">' + (x.net == null ? '—' : pxvF(pxvR2(x.net + x.c))) + '</td><td class="n">' + (x.c > 0.005 ? pxvF(x.c) : '—') + '</td></tr>'
-    + (x.q > 0.005 ? '<tr class="qrow"><td colspan="3">للاستفسار من Paymob (غير محسوب)' + (x.qp > 0.005 && x.adj > 0.005 ? ' — دفعات ' + pxvF(x.qp) + ' + تسوية ' + pxvF(x.adj) : '') + '</td><td class="n">' + pxvF(x.q) + '</td></tr>' : '')
+  if (x.w) h += '<div class="pxv-why pz-q">' + ui('hourglass-medium', 17) + '<span>بعض دفعات هذا التحويل بلا رسوم بعد — ارفع تقرير العمليات من Paymob لاكتمال الكشف.</span></div>';
+  h += '<div class="pxv-stt"><table><thead><tr><th>البند</th><th class="pz-n">حسبة Paymob</th><th class="pz-n">حسب الاتفاق</th><th class="pz-n">الفرق</th></tr></thead><tbody>'
+    + '<tr><td>المدفوعات (' + pxvNo(x.n, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') + ')</td><td class="pz-n">' + pxvF(x.a) + '</td><td class="pz-n">' + pxvF(x.a) + '</td><td class="pz-n pz-mu">—</td></tr>'
+    + '<tr><td>رسوم Paymob</td><td class="pz-n">(' + pxvF(x.f) + ')</td><td class="pz-n" rowspan="2">(' + pxvF(et) + ')</td><td class="pz-n ' + (x.c > 0.005 ? 'pz-cl' : 'pz-mu') + '" rowspan="2">' + (x.c > 0.005 ? pxvF(x.c) : '—') + '</td></tr>'
+    + '<tr><td>ضريبة 15% على الرسوم</td><td class="pz-n">(' + pxvF(x.v) + ')</td></tr>'
+    + (x.rf ? '<tr><td>مسترد</td><td class="pz-n">(' + pxvF(x.rf) + ')</td><td class="pz-n">(' + pxvF(x.rf) + ')</td><td class="pz-n pz-mu">—</td></tr>' : '')
+    + '<tr><td>رسم التحويل</td><td class="pz-n">(' + pxvF(x.tf) + ')</td><td class="pz-n">(' + pxvF(x.tf) + ')</td><td class="pz-n pz-mu">—</td></tr>'
+    + (x.adj > 0.005 ? '<tr><td>تسوية خصمها Paymob بلا تفصيل</td><td class="pz-n">(' + pxvF(x.adj) + ')</td><td class="pz-n">(' + pxvF(x.adj) + ')</td><td class="pz-n pz-qq">استفسار</td></tr>' : '')
+    + '<tr class="pz-net"><td>المودَع في حسابك</td><td class="pz-n">' + pxvF(x.net) + '</td><td class="pz-n">' + (x.net == null ? '—' : pxvF(pxvR2(x.net + x.c))) + '</td><td class="pz-n">' + (x.c > 0.005 ? pxvF(x.c) : '—') + '</td></tr>'
+    + (x.q > 0.005 ? '<tr class="pz-qrow"><td colspan="3">للاستفسار من Paymob (غير محسوب)' + (x.qp > 0.005 && x.adj > 0.005 ? ' — دفعات ' + pxvF(x.qp) + ' + تسوية ' + pxvF(x.adj) : '') + '</td><td class="pz-n">' + pxvF(x.q) + '</td></tr>' : '')
     + '</tbody></table></div>';
-  if (x.adj > 0.005) h += '<div class="pxv-why q">' + ui('question', 17) + '<span>خصم Paymob من هذا التحويل ' + pxvF(x.adj) + ' زيادة على رسم التحويل ' + pxvF(PXV_TF) + '، ولم تُذكر في بنود الرسوم. نطلب من Paymob سببها.</span></div>';
+  if (x.adj > 0.005) h += '<div class="pxv-why pz-q">' + ui('question', 17) + '<span>خصم Paymob من هذا التحويل ' + pxvF(x.adj) + ' زيادة على رسم التحويل ' + pxvF(PXV_TF) + '، ولم تُذكر في بنود الرسوم. نطلب من Paymob سببها.</span></div>';
   if (x.n) h += '<div class="pxv-hs-t">' + ui('list-bullets', 15) + 'دفعات التحويل — اضغط أي دفعة لكشفها</div><section class="pxv-led pxv-box"><table>' + PXV_PH(false) + '<tbody>' + x.L.map(function (t) { return pxvRowH(t, false); }).join('') + '</tbody></table></section>';
   return h;
 }
@@ -37752,27 +37752,27 @@ function pxvPS(D, t) {
   let h = '<div class="pxv-meta"><div><small>العميل</small><b>' + pxvH(t.name || 'بلا عميل مرتبط') + '</b></div><div><small>العقد · الدفعة</small><b>' + (t.contract ? pxvB(t.contract) + ' · ' + (t.seq ? t.seq + (t.of ? ' من ' + t.of : '') : '—') : 'بلا عقد') + '</b></div>'
     + '<div><small>تاريخ الدفع</small><b>' + pxvW(t.at) + ' ' + pxvD(t.at) + (tm ? ' · ' + pxvB(tm) : '') + '</b></div><div><small>البطاقة كما سجّلها Paymob</small><b>' + pxvH(pxvNet(t)) + (t.last4 ? ' ' + pxvB('•••• ' + t.last4) : '') + '</b></div>'
     + '<div><small>المصدر</small><b>' + pxvH(PXV_SRC[t.src] || PXV_SRC.gate) + '</b></div><div><small>التحويل</small><b>' + (t.xfer ? (X ? '<a href="#" data-x="' + pxvH(t.xfer) + '">' + pxvB('#' + t.xfer) + '</a> · ' + pxvD(X.d) : pxvB('#' + t.xfer)) : 'لم يُحوَّل بعد') + '</b></div></div>';
-  if (t.k === 'w') return h + '<div class="pxv-why q">' + ui('hourglass-medium', 17) + '<span>رسوم هذه الدفعة تظهر بعد رفع تقرير العمليات من Paymob.</span></div>';
+  if (t.k === 'w') return h + '<div class="pxv-why pz-q">' + ui('hourglass-medium', 17) + '<span>رسوم هذه الدفعة تظهر بعد رفع تقرير العمليات من Paymob.</span></div>';
   const e1 = t.e, pp = pxvR2(t.pf - 1), pct = t.amt ? pxvR2(pp / t.amt * 100) : 0;
-  const row = function (l, a, b, c, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + '</td><td class="n">' + a + '</td><td class="n">' + b + '</td><td class="n">' + c + '</td></tr>'; };
+  const row = function (l, a, b, c, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + '</td><td class="pz-n">' + a + '</td><td class="pz-n">' + b + '</td><td class="pz-n">' + c + '</td></tr>'; };
   if (t.k === 'q') {
     const ii = t.ei;
-    return h + '<div class="pxv-stt"><table><thead><tr><th>البند</th><th class="n">حسبة Paymob</th><th class="n">إن كانت محلية</th><th class="n">إن كانت دولية</th></tr></thead><tbody>'
+    return h + '<div class="pxv-stt"><table><thead><tr><th>البند</th><th class="pz-n">حسبة Paymob</th><th class="pz-n">إن كانت محلية</th><th class="pz-n">إن كانت دولية</th></tr></thead><tbody>'
       + row('مبلغ الدفعة', pxvF(t.amt), pxvF(t.amt), pxvF(t.amt)) + row('النسبة', pct + '% = ' + pxvF(pp), '2.7% = ' + pxvF(pxvR2(e1.fe - 1)), '3.7% = ' + pxvF(pxvR2(ii.fe - 1))) + row('الرسم الثابت', '1.00', '1.00', '1.00')
-      + row('إجمالي الرسوم', pxvF(t.pf), pxvF(e1.fe), pxvF(ii.fe), 'tot') + row('ضريبة 15%', pxvF(t.pv), pxvF(e1.va), pxvF(ii.va)) + row('إجمالي المخصوم', pxvF(t.pt), pxvF(e1.t), pxvF(ii.t), 'tot')
-      + '<tr class="qrow"><td>الفرق عن حسبة Paymob</td><td class="n">—</td><td class="n">' + pxvF(Math.abs(t.cl)) + (t.cl >= 0 ? ' زيادة' : ' أقل') + '</td><td class="n">' + pxvF(Math.abs(pxvR2(ii.t - t.pt))) + (ii.t >= t.pt ? ' أقل' : ' زيادة') + '</td></tr></tbody></table></div>'
-      + '<div class="pxv-why q">' + ui('question', 17) + '<span>Paymob أخذ ' + pct + '% + 1 وسجّلها «' + pxvH(pxvNet(t)) + '» بدون تحديد نوع البطاقة، والنسبة ليست في الاتفاق. نطلب من Paymob نوع البطاقة' + (t.cl > 0.005 ? ': إن كانت محلية فالزيادة ' + pxvF(t.cl) + '.' : '.') + '</span></div>';
+      + row('إجمالي الرسوم', pxvF(t.pf), pxvF(e1.fe), pxvF(ii.fe), 'pz-tot') + row('ضريبة 15%', pxvF(t.pv), pxvF(e1.va), pxvF(ii.va)) + row('إجمالي المخصوم', pxvF(t.pt), pxvF(e1.t), pxvF(ii.t), 'pz-tot')
+      + '<tr class="pz-qrow"><td>الفرق عن حسبة Paymob</td><td class="pz-n">—</td><td class="pz-n">' + pxvF(Math.abs(t.cl)) + (t.cl >= 0 ? ' زيادة' : ' أقل') + '</td><td class="pz-n">' + pxvF(Math.abs(pxvR2(ii.t - t.pt))) + (ii.t >= t.pt ? ' أقل' : ' زيادة') + '</td></tr></tbody></table></div>'
+      + '<div class="pxv-why pz-q">' + ui('question', 17) + '<span>Paymob أخذ ' + pct + '% + 1 وسجّلها «' + pxvH(pxvNet(t)) + '» بدون تحديد نوع البطاقة، والنسبة ليست في الاتفاق. نطلب من Paymob نوع البطاقة' + (t.cl > 0.005 ? ': إن كانت محلية فالزيادة ' + pxvF(t.cl) + '.' : '.') + '</span></div>';
   }
   const R = PXV_RT[e1.k], d1 = pxvR2(t.pf - e1.fe);
-  h += '<div class="pxv-stt"><table><thead><tr><th>البند</th><th class="n">حسبة Paymob</th><th class="n">حسب الاتفاق (' + R[0] + ')</th><th class="n">الفرق</th></tr></thead><tbody>'
+  h += '<div class="pxv-stt"><table><thead><tr><th>البند</th><th class="pz-n">حسبة Paymob</th><th class="pz-n">حسب الاتفاق (' + R[0] + ')</th><th class="pz-n">الفرق</th></tr></thead><tbody>'
     + row('مبلغ الدفعة', pxvF(t.amt), pxvF(t.amt), '—') + row('النسبة', pct + '% = ' + pxvF(pp), R[1] + '% = ' + pxvF(pxvR2(e1.fe - 1)), pxvF(d1)) + row('الرسم الثابت', '1.00', '1.00', '0.00')
-    + row('إجمالي الرسوم', pxvF(t.pf), pxvF(e1.fe), pxvF(d1), 'tot') + row('ضريبة 15%', pxvF(t.pv), pxvF(e1.va), pxvF(pxvR2(t.pv - e1.va))) + row('إجمالي المخصوم', pxvF(t.pt), pxvF(e1.t), pxvF(t.cl), 'tot')
-    + row('الصافي لحسابك', pxvF(pxvR2(t.amt - t.pt)), pxvF(pxvR2(t.amt - e1.t)), '—', 'net')
-    + '<tr class="' + (t.k === 'c' ? 'clm' : 'net') + '"><td colspan="3">' + (t.k === 'c' ? 'المطالبة' : 'مطابق — لا مطالبة') + '</td><td class="n">' + pxvF(t.k === 'c' ? t.cl : 0) + '</td></tr></tbody></table></div>';
+    + row('إجمالي الرسوم', pxvF(t.pf), pxvF(e1.fe), pxvF(d1), 'pz-tot') + row('ضريبة 15%', pxvF(t.pv), pxvF(e1.va), pxvF(pxvR2(t.pv - e1.va))) + row('إجمالي المخصوم', pxvF(t.pt), pxvF(e1.t), pxvF(t.cl), 'pz-tot')
+    + row('الصافي لحسابك', pxvF(pxvR2(t.amt - t.pt)), pxvF(pxvR2(t.amt - e1.t)), '—', 'pz-net')
+    + '<tr class="' + (t.k === 'c' ? 'pz-clm' : 'pz-net') + '"><td colspan="3">' + (t.k === 'c' ? 'المطالبة' : 'مطابق — لا مطالبة') + '</td><td class="pz-n">' + pxvF(t.k === 'c' ? t.cl : 0) + '</td></tr></tbody></table></div>';
   const H = t.hist || [], nh = H.length;
-  if (t.k === 'c') h += '<div class="pxv-why bad">' + ui('warning', 17) + '<span>' + (t.why === 'hist' ? 'Paymob سجّل البطاقة نفسها ' + pxvB('•••• ' + t.last4) + ' «مدى» في ' + pxvNo(nh, 'عملية قبلها', 'عمليتين قبلها', 'عمليات قبلها', 'عملية قبلها') + '، ثم سجّلها هنا «' + pxvH(pxvNet(t)) + '» وأخذ سعرًا أعلى.' : 'Paymob سجّل هذه العملية «مدى»، وأخذ أكثر من سعر مدى في الاتفاق (1% + 1).') + '</span></div>';
-  else h += '<div class="pxv-why ok">' + ui('check-circle', 17) + '<span>' + (e1.k === 'm' ? (t.why === 'hist' ? 'حسبها Paymob بسعر مدى — مطابق، والبطاقة سُجّلت مدى قبلها.' : 'سعر مدى — مطابق للاتفاق.') : e1.k === 's' ? 'سعر STC Pay — مطابق للاتفاق.' : 'Paymob سجّلها «' + pxvH(pxvNet(t)) + '»، ولا توجد لهذه البطاقة عملية سُجّلت مدى قبلها — سعر ' + R[0] + ' (' + R[1] + '% + 1) مطابق.') + (Math.abs(t.cl) > 0.005 ? ' الفرق ' + pxvF(Math.abs(t.cl)) + ' تقريب هللات.' : '') + '</span></div>';
-  if (t.k === 'c' && nh) h += '<div><div class="pxv-hs-t">' + ui('credit-card', 15) + 'سجل البطاقة ' + pxvB('•••• ' + t.last4) + ' في Paymob — الأحدث أولًا</div><div class="pxv-hs-r"><div class="pxv-hs-i x">' + ui('warning', 19) + '<b>' + pxvD(t.at) + '</b><small>' + pxvB(t.trx) + '</small><small>' + pxvF(t.amt) + '</small><span>' + pxvH(pxvNet(t)) + '</span></div><span class="pxv-hs-a"><small>قبلها</small>' + ui('caret-left', 16) + '</span>'
+  if (t.k === 'c') h += '<div class="pxv-why pz-bad">' + ui('warning', 17) + '<span>' + (t.why === 'hist' ? 'Paymob سجّل البطاقة نفسها ' + pxvB('•••• ' + t.last4) + ' «مدى» في ' + pxvNo(nh, 'عملية قبلها', 'عمليتين قبلها', 'عمليات قبلها', 'عملية قبلها') + '، ثم سجّلها هنا «' + pxvH(pxvNet(t)) + '» وأخذ سعرًا أعلى.' : 'Paymob سجّل هذه العملية «مدى»، وأخذ أكثر من سعر مدى في الاتفاق (1% + 1).') + '</span></div>';
+  else h += '<div class="pxv-why pz-ok">' + ui('check-circle', 17) + '<span>' + (e1.k === 'm' ? (t.why === 'hist' ? 'حسبها Paymob بسعر مدى — مطابق، والبطاقة سُجّلت مدى قبلها.' : 'سعر مدى — مطابق للاتفاق.') : e1.k === 's' ? 'سعر STC Pay — مطابق للاتفاق.' : 'Paymob سجّلها «' + pxvH(pxvNet(t)) + '»، ولا توجد لهذه البطاقة عملية سُجّلت مدى قبلها — سعر ' + R[0] + ' (' + R[1] + '% + 1) مطابق.') + (Math.abs(t.cl) > 0.005 ? ' الفرق ' + pxvF(Math.abs(t.cl)) + ' تقريب هللات.' : '') + '</span></div>';
+  if (t.k === 'c' && nh) h += '<div><div class="pxv-hs-t">' + ui('credit-card', 15) + 'سجل البطاقة ' + pxvB('•••• ' + t.last4) + ' في Paymob — الأحدث أولًا</div><div class="pxv-hs-r"><div class="pxv-hs-i pz-x">' + ui('warning', 19) + '<b>' + pxvD(t.at) + '</b><small>' + pxvB(t.trx) + '</small><small>' + pxvF(t.amt) + '</small><span>' + pxvH(pxvNet(t)) + '</span></div><span class="pxv-hs-a"><small>قبلها</small>' + ui('caret-left', 16) + '</span>'
     + H.slice().reverse().map(function (o) { return '<button type="button" class="pxv-hs-i" data-p="' + pxvH(o.trx) + '">' + ui('check-circle', 19) + '<b>' + pxvD(o.at) + '</b><small>' + pxvB(o.trx) + '</small><small>' + pxvF(o.amt) + '</small><span>مدى</span></button>'; }).join('') + '</div></div>';
   return h;
 }
@@ -37801,12 +37801,12 @@ function pxvDrEl() {
 }
 function pxvShow() {
   const dr = pxvDrEl(), ov = document.getElementById('pxv-ov'), D = PXV.D, top = PXV.st[PXV.st.length - 1];
-  if (!top || !D) { dr.classList.remove('on'); ov.classList.remove('on'); document.documentElement.classList.remove('pxv-lock'); if (PXV.back && PXV.back.isConnected) try { PXV.back.focus(); } catch (err) { void err; } PXV.back = null; return; }
+  if (!top || !D) { dr.classList.remove('pz-on'); ov.classList.remove('pz-on'); document.documentElement.classList.remove('pxv-lock'); if (PXV.back && PXV.back.isConnected) try { PXV.back.focus(); } catch (err) { void err; } PXV.back = null; return; }
   const prev = PXV.st[PXV.st.length - 2], b = dr.querySelector('.pxv-dr-b'), ttl = dr.querySelector('#pxv-drt');
   const back = prev ? '<button type="button" class="pxv-back" data-back>' + ui('caret-right', 14) + (prev[0] === 'x' ? 'رجوع إلى كشف التحويل #' + pxvH(prev[1]) : 'رجوع إلى كشف الدفعة ' + pxvH(prev[1])) + '</button>' : '';
   if (top[0] === 'x') { const x = D.XM[top[1]]; ttl.textContent = 'كشف التحويل #' + top[1]; b.innerHTML = back + (x ? pxvXS(D, x) : '<p class="pxv-empty">التحويل غير موجود.</p>'); }
   else { const t = D.TM[top[1]]; ttl.textContent = 'كشف الدفعة — عملية ' + top[1]; b.innerHTML = back + (t ? pxvPS(D, t) : '<p class="pxv-empty">هذه العملية ليست ضمن دفعات Paymob المحسوبة.</p>'); }
-  dr.classList.add('on'); ov.classList.add('on'); document.documentElement.classList.add('pxv-lock'); b.scrollTop = 0;
+  dr.classList.add('pz-on'); ov.classList.add('pz-on'); document.documentElement.classList.add('pxv-lock'); b.scrollTop = 0;
   const cb = dr.querySelector('[data-close]'); if (cb) cb.focus();
 }
 function pxvOpen(k, id) { if (!PXV.st.length) PXV.back = document.activeElement; PXV.st = [[k, id]]; pxvShow(); }
@@ -37816,12 +37816,11 @@ function lvFinXfer() {
     const RF = function () { refetch(); };
     PXV.RF = RF; PXV.can = j.can || {};
     const D = PXV.D = pxvBuild(j), S = D.S;
-    const top = e('div', { class: 'rmx-hd pxf-hd' }, [e('div', { class: 'rmx-hd-t' }, [e('small', {}, 'حسبة Paymob مقابل الاتفاق (ملحق 1): مدى 1% + 1 · Visa/Mastercard محلية 2.7% + 1 · دولية 3.7% + 1 · STC Pay 1% + 1 — والضريبة 15% على الرسوم.')]),
+    const top = e('div', { class: 'rmx-hd pxf-hd' }, [e('div', { class: 'rmx-hd-t' }, [e('small', {}, ['حسبة Paymob مقابل الاتفاق (ملحق 1): '].concat([['مدى', '1% + 1'], ['Visa/Mastercard محلية', '2.7% + 1'], ['Visa/Mastercard دولية', '3.7% + 1'], ['STC Pay', '1% + 1']].map(function (r, i) { return e('span', { class: 'pxv-rt' }, [(i ? ' · ' : '') + r[0] + ' ', e('bdi', { dir: 'ltr' }, r[1])]); }), [' — والضريبة 15% على الرسوم.']))]),
       e('div', { class: 'pxf-acts' }, [PXV.can.edit ? DS.button('رفع تقرير Paymob', { variant: 'primary', ui: 'upload-simple', onClick: function () { PXF.imp = PXF.imp ? null : {}; paint(); } }) : null, DS.button('تحديث', { size: 'sm', variant: 'ghost', ui: 'arrows-clockwise', onClick: RF })])]);
-    const nq = D.Q.length + S.adjN;
     const tabs = '<nav class="pxv-seg" role="tablist" aria-label="أقسام التحويلات">'
-      + [['x', 'bank', 'كشف التحويلات', '<span class="k">' + D.X.length + '</span>'], ['p', 'receipt', 'الدفعات', '<span class="k">' + D.T.length + '</span>'],
-        ['c', 'warning', 'المطالبات', (D.C.length ? '<span class="k r">' + D.C.length + '</span>' : '<span class="k">0</span>') + (nq ? '<span class="k w">' + nq + ' استفسار</span>' : '')]].map(function (o) {
+      + [['x', 'bank', 'كشف التحويلات', '<span class="pz-k">' + D.X.length + '</span>'], ['p', 'receipt', 'الدفعات', '<span class="pz-k">' + D.T.length + '</span>'],
+        ['c', 'warning', 'المطالبات', (D.C.length ? '<span class="pz-k pz-r">' + D.C.length + '</span>' : '<span class="pz-k">0</span>') + (D.Q.length ? '<span class="pz-k pz-w">' + D.Q.length + ' استفسار</span>' : '') + (S.adjN ? '<span class="pz-k pz-w">' + S.adjN + ' تسوية</span>' : '')]].map(function (o) {
         return '<button type="button" class="pxv-sg" role="tab" data-t="' + o[0] + '" aria-selected="' + (PXV.tab === o[0]) + '">' + ui(o[1], 16) + o[2] + o[3] + '</button>'; }).join('') + '</nav>';
     const body = PXV.tab === 'p' ? pxvPaysH(D) : PXV.tab === 'c' ? pxvClaimsH(D) : pxvLedgerH(D);
     const root = e('div', { class: 'pxv' }); root.innerHTML = pxvSumH(D) + tabs + '<div class="pxv-view">' + body + '</div>';
