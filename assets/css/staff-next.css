@@ -6431,3 +6431,28 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .fv .fp-b { gap: 8px; padding: 10px 12px 12px; }
 .tq-next .fv .fp-s { padding: 8px 10px; gap: 6px; }
 @media (max-width: 720px) { .tq-next .fv .fp-t2.is-w { grid-column: auto; } .tq-next .fv .fp-rqh { grid-template-columns: 32px minmax(0, 1fr); } .tq-next .fv .fp-rqh > .pxv-chs { grid-column: 1 / -1; } }
+
+/* v1683: بطاقة التوحيد/التأجيل — كل عقد بكامل دفعاته وحالتها، والتسلسل إلى العقد الهدف وتفصيله */
+.tq-next .fv .fp-feed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: #3C3489; background: #F6F4FF; border-radius: 8px; padding: 5px 9px; }
+.tq-next .fv .fp-pg { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.tq-next .fv .fp-pt { all: unset; box-sizing: border-box; position: relative; display: grid; gap: 1px; padding: 6px 9px; border-radius: 9px; border: 1px solid transparent; font-size: 12px; line-height: 1.45; }
+.tq-next .fv button.fp-pt { cursor: pointer; }
+.tq-next .fv .fp-pt b { font-size: 12px; font-weight: 800; }
+.tq-next .fv .fp-pt .fp-pga { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tq-next .fv .fp-pt small { font-size: 11px; }
+.tq-next .fv .fp-pt.is-in { background: #E1F5EE; color: #085041; border-color: #9FE1CB; }
+.tq-next .fv .fp-pt.is-df { background: #EEEDFE; color: #3C3489; border-color: #CECBF6; }
+.tq-next .fv .fp-pt.is-gw { background: #E6F1FB; color: #0C447C; }
+.tq-next .fv .fp-pt.is-tr { background: #EAF3DE; color: #27500A; }
+.tq-next .fv .fp-pt.is-mu { background: #F1EFE8; color: #444441; }
+.tq-next .fv .fp-pt.is-un { background: #FFF4DE; color: #633806; border: 1px dashed #EF9F27; }
+.tq-next .fv button.fp-pt:hover { filter: brightness(.97); border-color: currentColor; }
+.tq-next .fv .fp-pt.is-on { outline: 2px solid #534AB7; outline-offset: 1px; }
+.tq-next .fv .fp-nd { position: absolute; top: 5px; inset-inline-end: 6px; color: #BA7517; font-style: normal; }
+.tq-next .fv .fp-arr { display: flex; align-items: center; justify-content: center; gap: 6px; color: #5A5878; font-size: 12.5px; padding: 2px 0; }
+.tq-next .fv .fp-tgt { border: 1.5px solid #5DCAA5; border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; background: #FBFEFC; }
+.tq-next .fv .fp-t2.is-tot { background: #E1F5EE; }
+.tq-next .fv .fp-t2.is-tot b { color: #085041; }
+
+/* v1684: الدفعات المعلّقة في «مطابقة العملاء» خارج حساب تحويلات العملاء */
+.tq-next .fv .pxv-stm.fp-opn { background: #FFF4DE; border-color: #EF9F27; color: #633806; }
