@@ -43243,11 +43243,62 @@ if (LIVE.on) {
     const L = fpView(S, D);
     return L.length ? L.map(function (g) { return fpCard(S, g); }).join('') : '<p class="pxv-empty">' + (D.R.length ? 'لا نتائج بهذا الاختيار.' : (S.err ? 'تعذّر التحميل.' : 'لا شيء في هذه القائمة.')) + '</p>';
   };
+  /* v1687: «السداد المبكر» — تصميم محاسبي موحّد: بطاقات ملخص (المدفوع · الخصم · العقود · الزيادة)، وبطاقة العقد بدفعات السداد المبكر وحدها (ما سُدّد قبل التسوية بالبوابة أو التحويل لا يدخل الحسبة) */
+  const fsSum = function (g) { const b = pxvR2(g.P.reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0)), pd = pxvR2(g.P.reduce(function (a, p) { return a + (Number(p.paid_amount) || 0); }, 0)); return { b: b, pd: pd, df: pxvR2(b - pd) }; };
+  const fsRef = (g) => { const r = (g.P[0] || {}).settle_ref || ''; return r && r !== g.ct.no ? r : ''; };
+  const fsFiles = function (g) { const M = {}, L = []; g.P.forEach(function (p) { (p.files || []).forEach(function (f) { const t = f.kind === 'other' ? (/ملخص/.test(f.name || '') ? 'الملخص' : 'العرض') : (/طلب شراء/.test(f.why || '') ? 'طلب الشراء' : 'الإيصال'); const key = t + '|' + (f.name || ''); if (!M[key]) { M[key] = 1; L.push({ id: f.id, t: t }); } }); }); return L.sort(function (a, b) { return (a.t === 'الإيصال' ? 0 : 1) - (b.t === 'الإيصال' ? 0 : 1); }); };
+  const fsCard = function (S, g) {
+    const open = !!S.open[g.key], pick = S.pick[g.key] || '', ro = !!S.ro[g.key], q = g.req, m = fsSum(g), ov = m.df < 0, ref = fsRef(g);
+    let h = '<section class="fp-c fs-c' + (open ? ' is-open' : '') + (ov ? ' is-ov' : '') + '"><button type="button" class="fp-h" data-fp-g="' + pxvH(g.key) + '" aria-expanded="' + open + '">'
+      + '<span class="fp-ic">' + rmx3dH('handshake', ov ? 'saffron' : 'green') + '</span>'
+      + '<span class="fp-ht"><b>' + pxvH(g.name) + '</b><small>' + csB(g.ct.no) + (g.ct.old ? ' · القديم ' + csB(g.ct.old) : '') + ' · ' + fpDt(g.d) + '</small>'
+      + '<span class="pxv-chs">' + fvCh('', 'list-bullets', pxvNo(g.P.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')) + (ov ? fvCh('pz-q', 'warning', 'زيادة ' + csN(-m.df)) : fvCh('pz-ok', 'gift', 'خصم ' + csN(m.df)))
+      + (q ? fvCh('pz-br', 'clipboard-text', 'طلب ' + csB(q.no)) : fvCh('pz-q', 'warning', 'بلا طلب')) + '</span></span>'
+      + '<span class="fp-am"><small>المدفوع</small><b>' + csN(m.pd) + '</b></span>' + pxvI(open ? 'caret-down' : 'caret-left', 14) + '</button>';
+    if (!open) return h + '</section>';
+    h += '<div class="fp-b"><div class="fp-tg fs-3">' + fpTile('coins', 'الباقي قبل السداد', csN(m.b)) + (ov ? fpTile('warning', 'زيادة لصالح العميل', '+' + csN(-m.df), 'is-wn') : fpTile('gift', 'الخصم', '−' + csN(m.df), 'is-ok')) + fpTile('check-circle', 'المدفوع', csN(m.pd), 'is-tot') + '</div>';
+    h += '<small class="fp-lb">' + pxvI('list-bullets', 13) + 'دفعات السداد المبكر' + (ref ? ' · العرض ' + csB(ref) : '') + '</small>'
+      + '<table class="fs-led"><thead><tr><th>الدفعة</th><th>قيمتها</th><th>المدفوع</th><th>الفرق</th></tr></thead><tbody>' + g.P.map(function (p) {
+        const d = pxvR2((Number(p.amount) || 0) - (Number(p.paid_amount) || 0));
+        return '<tr class="' + (pick === p.id ? 'is-on' : '') + '" data-fp-p="' + pxvH(p.id) + '" tabindex="0"><td><b>' + pxvB(p.seq) + '</b><small>' + fpDt(p.due) + '</small></td><td>' + csN(p.amount) + '</td><td>' + csN(p.paid_amount) + '</td><td class="' + (d < 0 ? 'is-wn' : d > 0 ? 'is-ok' : '') + '">' + (d < 0 ? '+' + csN(-d) : d > 0 ? '−' + csN(d) : '—') + '</td></tr>';
+      }).join('') + '</tbody><tfoot><tr><td>الإجمالي</td><td>' + csN(m.b) + '</td><td>' + csN(m.pd) + '</td><td class="' + (ov ? 'is-wn' : 'is-ok') + '">' + (ov ? '+' + csN(-m.df) : '−' + csN(m.df)) + '</td></tr></tfoot></table>';
+    const sp = g.P.filter(function (p) { return p.id === pick; })[0]; if (sp) h += fpPrev('settle', sp, g);
+    const F = fsFiles(g);
+    h += '<div class="fp-acts">' + F.map(function (f) { return '<button type="button" class="pxv-f" data-file="' + pxvH(f.id) + '">' + pxvI(f.t === 'الإيصال' ? 'receipt' : 'file-text', 14) + f.t + '</button>'; }).join('')
+      + (F.length ? '' : '<span class="fp-nodoc">' + pxvI('warning', 14) + '<b>لا يوجد مرفق</b></span>')
+      + '<button type="button" class="pxv-f' + (ro ? ' is-on' : '') + '" data-fp-r="' + pxvH(g.key) + '">' + pxvI('clipboard-text', 14) + 'الطلب</button>'
+      + '<button type="button" class="pxv-f" data-cf="' + pxvH(g.uid) + '">' + pxvI('user-circle', 14) + 'ملف العميل</button></div>' + (ro ? fpReq(q, 'settle') : '');
+    return h + '</div></section>';
+  };
+  const fsView = function (S, D) {
+    const q = String(S.q || '').trim();
+    let L = D.G.filter(function (g) { const m = fsSum(g); return (!q || g.qs.indexOf(q) >= 0) && (!S.cl || g.uid === S.cl) && (S.f === 'disc' ? m.df > 0 : S.f === 'ov' ? m.df < 0 : S.f === 'req' ? !!g.req : S.f === 'noreq' ? !g.req : true); });
+    return L.slice().sort(function (a, b) { const x = fsSum(a), y = fsSum(b); return S.so === 'disc' ? y.df - x.df : S.so === 'amt' ? y.pd - x.pd : S.so === 'old' ? a.d.localeCompare(b.d) : b.d.localeCompare(a.d); });
+  };
+  const fsList = function (S, D) { const L = fsView(S, D); return L.length ? L.map(function (g) { return fsCard(S, g); }).join('') : '<p class="pxv-empty">' + (D.R.length ? 'لا نتائج بهذا الاختيار.' : (S.err ? 'تعذّر التحميل.' : 'لا سداد مبكر بعد.')) + '</p>'; };
+  const fsHome = function (S, D) {
+    let B = 0, PD = 0, DS1 = 0, OV = 0, NO = 0, ND = 0; const U = {};
+    D.G.forEach(function (g) { const m = fsSum(g); B += m.b; PD += m.pd; if (m.df > 0) { DS1 += m.df; ND++; } else if (m.df < 0) { OV += -m.df; NO++; } U[g.uid] = 1; });
+    B = pxvR2(B); PD = pxvR2(PD); DS1 = pxvR2(DS1); OV = pxvR2(OV);
+    const nu = Object.keys(U).length, nr = D.G.filter(function (g) { return g.req; }).length, pc = B ? Math.round(DS1 / B * 1000) / 10 : 0;
+    const CL = []; D.G.forEach(function (g) { if (!CL.some(function (c) { return c[0] === g.uid; })) CL.push([g.uid, g.name]); }); CL.sort(function (a, b) { return a[1].localeCompare(b[1]); });
+    const fx = function (v, t, n, cls) { return '<button type="button" class="pz-ch fp-fx' + (cls ? ' ' + cls : '') + (S.f === v ? ' is-on' : '') + '" data-fx="' + v + '" aria-pressed="' + (S.f === v) + '">' + t + (n != null ? ' ' + n : '') + '</button>'; };
+    return '<div class="pxv-k4 fp-k fs-k">' + fvKp('coins', 'navy', 'إجمالي السداد المبكر', pxvN(PD), fvCh('', '', pxvNo(D.R.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')), 'is-dep')
+      + fvKp('gift', 'green', 'إجمالي الخصم', pxvN(DS1), fvCh('pz-ok', '', pc + '% من الباقي'), 'is-ok')
+      + fvKp('handshake', 'violet', 'عقود سُدّدت مبكرًا', String(D.G.length), fvCh('', '', pxvNo(nu, 'عميل واحد', 'عميلان', 'عملاء', 'عميلًا')), '')
+      + fvKp('warning', 'saffron', 'زيادة لصالح العملاء', pxvN(OV), NO ? fvCh('pz-q', '', pxvNo(NO, 'عقد واحد', 'عقدان', 'عقود', 'عقدًا')) : fvCh('', '', 'لا يوجد'), NO ? 'is-wn' : '') + '</div>'
+      + '<section class="pxv-card"><div class="fp-tools">' + fvQ(S, 'العميل، العقد، الرقم القديم، رقم الطلب أو العرض')
+      + '<select class="t2-input" data-fp-cl aria-label="العميل"><option value="">كل العملاء</option>' + CL.map(function (c) { return '<option value="' + pxvH(c[0]) + '"' + (S.cl === c[0] ? ' selected' : '') + '>' + pxvH(c[1]) + '</option>'; }).join('') + '</select>'
+      + '<select class="t2-input" data-fp-so aria-label="الترتيب">' + [['new', 'الأحدث'], ['old', 'الأقدم'], ['disc', 'الأكبر خصمًا'], ['amt', 'الأكبر مبلغًا']].map(function (o) { return '<option value="' + o[0] + '"' + (S.so === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'
+      + '<div class="pxv-chs">' + fx('all', 'الكل', D.G.length) + fx('disc', 'بخصم', ND, 'pz-ok') + fx('ov', 'بزيادة', NO, 'pz-q') + fx('req', 'بطلب', nr) + fx('noreq', 'بلا طلب', D.G.length - nr, 'pz-q') + '</div></div>'
+      + '<div class="pxv-pl fp-l">' + fsList(S, D) + '</div></section>';
+  };
   const fpMk = function (k) {
     const S = FV['fp' + k] = { tab: 'l', q: '', pn: 25, pp: 0, f: 'all', st: [], k: k, rows: [], open: {}, pick: {}, ro: {}, cl: '', so: 'new', err: 0 }, K = FPK[k];
     S.build = function () { return { R: S.rows, G: fpGroups(k, S.rows) }; };
-    S.list = function (D) { return fpList(S, D); };
+    S.list = function (D) { return k === 'settle' ? fsList(S, D) : fpList(S, D); };
     S.home = function (D) {
+      if (k === 'settle') return fsHome(S, D); /* v1687 */
       const amt = pxvR2(D.G.reduce(function (a, g) { return a + g.amt; }, 0)), nr = D.G.filter(function (g) { return g.req; }).length, nd = D.G.filter(function (g) { return g.nodoc; }).length;
       const CL = []; D.G.forEach(function (g) { if (!CL.some(function (c) { return c[0] === g.uid; })) CL.push([g.uid, g.name]); }); CL.sort(function (a, b) { return a[1].localeCompare(b[1]); });
       const fx = function (v, t, n, cls) { return '<button type="button" class="pz-ch fp-fx' + (cls ? ' ' + cls : '') + (S.f === v ? ' is-on' : '') + '" data-fx="' + v + '" aria-pressed="' + (S.f === v) + '">' + t + (n != null ? ' ' + n : '') + '</button>'; };

@@ -6456,3 +6456,21 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 
 /* v1684: الدفعات المعلّقة في «مطابقة العملاء» خارج حساب تحويلات العملاء */
 .tq-next .fv .pxv-stm.fp-opn { background: #FFF4DE; border-color: #EF9F27; color: #633806; }
+/* v1687: السداد المبكر — تصميم محاسبي */
+.tq-next .fv .fs-k .pxv-kp.is-ok b { color: #27500A; }
+.tq-next .fv .fs-k .pxv-kp.is-wn b { color: #854F0B; }
+.tq-next .fv .fs-c.is-ov { border-color: #FAC775; }
+.tq-next .fv .fs-c .fp-am { display: grid; justify-items: end; gap: 0; }
+.tq-next .fv .fs-c .fp-am small { font-size: 11px; color: #6B6894; }
+.tq-next .fv .fs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tq-next .fv .fp-t2.is-ok { background: #EAF3DE; } .tq-next .fv .fp-t2.is-ok b, .tq-next .fv .fp-t2.is-ok small { color: #27500A; }
+.tq-next .fv .fp-t2.is-wn { background: #FAEEDA; } .tq-next .fv .fp-t2.is-wn b, .tq-next .fv .fp-t2.is-wn small { color: #633806; }
+.tq-next .fv .fp-t2.is-tot { background: #EEEDFE; }
+.tq-next .fv .fs-led { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; border: 1px solid #E6E4F5; border-radius: 10px; overflow: hidden; }
+.tq-next .fv .fs-led th { background: #F7F6FE; color: #6B6894; font-weight: 600; font-size: 12px; padding: 7px 10px; text-align: start; }
+.tq-next .fv .fs-led td { padding: 7px 10px; border-top: 1px solid #F0EFF8; }
+.tq-next .fv .fs-led tbody tr { cursor: pointer; } .tq-next .fv .fs-led tbody tr:hover, .tq-next .fv .fs-led tbody tr.is-on { background: #F6F4FF; }
+.tq-next .fv .fs-led td small { display: block; color: #9A98B5; font-size: 11px; }
+.tq-next .fv .fs-led td.is-ok { color: #27500A; font-weight: 700; } .tq-next .fv .fs-led td.is-wn { color: #854F0B; font-weight: 700; }
+.tq-next .fv .fs-led tfoot td { background: #F7F6FE; font-weight: 700; color: #1C1A3A; }
+@media (max-width: 720px) { .tq-next .fv .fs-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
