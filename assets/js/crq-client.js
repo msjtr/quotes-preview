@@ -587,11 +587,11 @@ function staffUser(uid, paint) {
   staffApi()('GET', '/admin/api/crq-user/' + uid).then(function (j) { var nr = j.reqs || [], na = j.annexes || [], chg = JSON.stringify([nr, na]) !== JSON.stringify([c.reqs, c.anx]); c.st = 'ok'; c.at = Date.now(); c.reqs = nr; c.anx = na; if (chg && paint) paint(); }, function (e) { c.st = 'err'; c.err = e.message; });
   return c;
 }
-function goReq(id, kind) { try { sessionStorage.setItem('crq.nav', JSON.stringify({ id: id, tab: 'req', nav: 1, kind: kind || 'defer' })); } catch (e) { void e; } if (window.__teraApp && window.__teraApp.go) window.__teraApp.go(kind === 'merge' ? 'cu-crq-merge' : 'cu-crq-defer'); } /* v946 */
+function goReq(id, kind) { try { sessionStorage.setItem('crq.nav', JSON.stringify({ id: id, tab: 'req', nav: 1, kind: kind || 'defer' })); } catch (e) { void e; } if (window.__teraApp && window.__teraApp.go) window.__teraApp.go(kind === 'merge' ? 'cu-crq-merge' : kind === 'settle' ? 'fin-rec-settle' : 'cu-crq-defer'); } /* v946 · v1689: السداد المبكر */
 function staffReqs(o) {
   var c = staffUser(o.uid, o.paint);
   var L = c.reqs || [];
-  if (!L.length) return c.st === 'load' ? el('div', { class: 'cc cx-ur' }, [el('p', { class: 'cx-hint', text: 'جارٍ تحميل طلبات التأجيل…' })]) : null;
+  if (!L.length) return c.st === 'load' ? el('div', { class: 'cc cx-ur' }, [el('p', { class: 'cx-hint', text: 'جارٍ تحميل طلبات العقود…' })]) : null;
   return el('div', { class: 'cc cx-ur', dir: 'rtl' }, L.map(function (r) {
     var an = (c.anx || []).filter(function (a) { return a.no === r.no; })[0];
     return el('div', { class: 'cx-rl' }, [el('span', { class: 'cx-ic is-rs' }, [icon('resched')]), el('div', { class: 'cx-rl-t' }, [el('b', {}, [(r.kind_t || 'تأجيل دفعة') + ' · ', el('bdi', { dir: 'ltr', text: r.no })]),

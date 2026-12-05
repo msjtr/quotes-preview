@@ -21662,13 +21662,30 @@ function tqnSvLink() {
   const n = (LV_SR.all || []).filter(function (x) { return x && TQFK[x.kind] && !(x.status === 'cancelled' && x.internal) && !(!ADM.tqnTest && /^SR-TEST/i.test(String(x.req_no || ''))) && (srOpenSt(x) || srWaitExec(x)); }).length;
   return liveOk(DS.button('طلبات السداد المبكر' + (n ? ' · ' + fmtNum(n) + ' مفتوحة' : ''), { size: 'sm', ui: 'list', onClick: function () { go('other', 'fin-req'); } }));
 }
+/* v1689: طلبات السداد المبكر في المنظومة (crq kind=settle) — تُقرأ من مسار «السداد المبكر» نفسه وتظهر في «طلبات السداد المبكر» */
+const FSRQ = { L: [], at: 0 };
+async function fsReqLoad() {
+  if (FSRQ.at && Date.now() - FSRQ.at < 60000) return;
+  try { const j = await clApi('/admin/api/fin-path?k=settle'); const M = {}; FSRQ.L = [];
+    ((j && j.rows) || []).forEach(function (r) { const q = r.req; if (!q || q.src !== 'crq') return; let x = M[q.no]; if (!x) { x = M[q.no] = { no: q.no, uid: r.uid, name: r.name || '', ct: r.ct.no, done: q.done || r.paid_date, at: q.at, origin: q.origin, b: 0, pd: 0, n: 0 }; FSRQ.L.push(x); } x.b = qr2(x.b + (Number(r.amount) || 0)); x.pd = qr2(x.pd + (Number(r.paid_amount) || 0)); x.n++; });
+    FSRQ.at = Date.now(); } catch (err) { void err; }
+}
+const fsReqRows = (cq) => FSRQ.L.filter(function (x) { return !cq || x.uid === cq; }).sort(function (a, b) { return String(b.done || '').localeCompare(String(a.done || '')); });
+function fsReqBrief(x) {
+  const df = qr2(x.b - x.pd);
+  return e('div', { class: 'sr-brief cf-sr' }, [e('div', { class: 'cf-sr-h' }, [e('b', {}, ['سداد قيمة المنتج · ', ltr(x.no)]), DS.badge('منفّذ', 'ok')]),
+    e('small', { class: 'cf-sub' }, [x.name, ' · العقد ', ltr(x.ct), ' · نُفّذ ', isoT(parseIso(String(x.done || '').slice(0, 10))), ' · ', fmtNum(x.n), x.n === 1 ? ' دفعة' : ' دفعات']),
+    e('small', { class: 'cf-sub' }, ['المدفوع ', SR(x.pd), df > 0 ? [' · خصم ', SR(df)] : df < 0 ? [' · زيادة لصالح العميل ', SR(-df)] : '']),
+    e('div', { class: 'cf-sr-a' }, [liveOk(DS.button('السداد المبكر', { size: 'sm', ui: 'handshake', onClick: function () { go('other', 'fin-rec-settle'); } })),
+      liveOk(DS.button('ملف العميل', { size: 'sm', variant: 'ghost', ui: 'user-circle', onClick: function () { ADM.pfc = x.uid; FX.pfc = x.uid; go('other', 'cu-pf-file'); } }))])]);
+}
 function lvSvcPage() {
-  return admMount('svc', tqnSvFin() ? 'طلبات السداد المبكر' : 'طلبات الخدمات', async function () { if (!LIVE_ADM.at) await liveAdmLoad(); else if (!LV_SR.ok) await lvSrLoad(); return { at: Date.now() }; }, function (D, st, paint) {
+  return admMount('svc', tqnSvFin() ? 'طلبات السداد المبكر' : 'طلبات الخدمات', async function () { if (!LIVE_ADM.at) await liveAdmLoad(); else if (!LV_SR.ok) await lvSrLoad(); if (tqnSvFin()) await fsReqLoad(); return { at: Date.now() }; }, function (D, st, paint) {
     const RF = function () { paint(); }; RF.paint = paint;
     const A = (LV_SR.all || []).filter(function (x) { return !(x.status === 'cancelled' && x.internal) && !(TQN && !ADM.tqnTest && /^SR-TEST/i.test(String(x.req_no || ''))) && tqnSvK(x); }) /* v705 · v707 */, cq = ADM.svC || '';
     if (ADM.svOpen) { const xo = (TQN ? (LV_SR.all || []).filter(function (y) { return y && !(y.status === 'cancelled' && y.internal); }) : A).filter(function (y) { return y.id === ADM.svOpen; })[0]; /* v705: طلب الاختبار يُفتح برابطه وإن كان مخفيًا من القائمة */ if (xo) { if (TQN && xo.kind === 'elig' && LP['cu-elig']) { ADM.svOpen = ''; eg9Go(xo.id); try { if (window.__teraApp.eligOpen) window.__teraApp.eligOpen(xo.id); } catch (err) { void err; } setTimeout(function () { go('other', 'cu-elig'); }, 0); return [clWait('طلبات التحقق من الأهلية')]; } /* v916 */ return srFullPage(xo, RF); } ADM.svOpen = ''; } /* v662 */
     const f = ADM.svF || 'all' /* v689: الافتراضي «الكل» — كان يختار «بانتظار قرار» تلقائيًا فيخفي بقية الطلبات */, R = A.filter(function (x) { return srFit(x, f) && (!cq || x.user_id === cq); });
-    const kp = SR_F.map(function (k) { const n = A.filter(function (x) { return srFit(x, k[0]) && (!cq || x.user_id === cq); }).length, on = f === k[0];
+    const kp = SR_F.map(function (k) { const n = A.filter(function (x) { return srFit(x, k[0]) && (!cq || x.user_id === cq); }).length + (tqnSvFin() && (k[0] === 'all' || k[0] === 'done') ? fsReqRows(cq).length : 0) /* v1689 */, on = f === k[0];
       return e('button', { type: 'button', class: 'cu-kpi is-pick' + (on ? ' is-on' : '') + (k[0] === 'open' && n ? ' is-warn' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onClick: function () { ADM.svF = k[0]; paint(); } },
         [e('span', { class: 'cu-kpi-ic' }, frag(ui(k[2], 18))), e('b', {}, fmtNum(n)), e('small', {}, k[1])]); });
     const opts = []; A.forEach(function (x) { if (!opts.some(function (o) { return o[0] === x.user_id; })) opts.push([x.user_id, srName(x.user_id)]); }); opts.sort(function (a, b) { return String(a[1]).localeCompare(String(b[1]), 'ar'); });
@@ -21676,7 +21693,9 @@ function lvSvcPage() {
       e('div', { class: 'cu-kpis sr-kpis' }, kp),
       e('div', { class: 'm3-tools ax-tools' }, [e('div', { class: 'cu-bd-cf' }, [DS.editField('العميل', DS.select({ value: cq || '*', options: [['*', 'كل العملاء']].concat(opts), onChange: function (v) { ADM.svC = v === '*' ? '' : v; paint(); } }))]), tqnSvLink(), TQN ? liveOk(DS.button(ADM.tqnTest ? 'إخفاء طلبات الاختبار' : 'إظهار طلبات الاختبار', { size: 'sm', ui: 'eye', onClick: function () { ADM.tqnTest = !ADM.tqnTest; paint(); } })) : null /* v705 */]),
       lvSec('إنشاء طلب', null, [srCreate(RF, {})], 'svc:new') /* v860 */ /* v709: الإنشاء (سداد · تأجيل · توحيد) في «الطلبات المالية» وحدها على staff/next/ */].concat(SR_K.filter(function (k) { return tqnSvK({ kind: k[0] }) && !(TQN && k[0] === 'defer'); /* v864: لا قسم «تأجيل دفعة» قديم في المنصة الجديدة */ }).map(function (k) { const L = R.filter(function (x) { return x.kind === k[0]; });
-        return lvSec(k[1], fmtNum(L.length), [L.length ? e('div', { class: 'cf-srs' }, L.map(function (x) { return srBrief(x, RF); })) : CF_EMPTY('لا طلبات ' + k[1] + ' في هذا الاختيار.')], 'svc:k:' + k[0], L.length > 0); }));
+        const CQ = k[0] === 'settle' && tqnSvFin() && (f === 'all' || f === 'done') ? fsReqRows(cq) : []; /* v1689: طلبات السداد المبكر في المنظومة (crq) مع الطلبات القديمة — نظام واحد */
+        const kids = L.map(function (x) { return srBrief(x, RF); }).concat(CQ.map(fsReqBrief));
+        return lvSec(k[1], fmtNum(kids.length), [kids.length ? e('div', { class: 'cf-srs' }, kids) : CF_EMPTY('لا طلبات ' + k[1] + ' في هذا الاختيار.')], 'svc:k:' + k[0], kids.length > 0); }));
   });
 }
 /* فتح طلب من أي مكان: ملف العميل نفسه وبطاقة الطلب مفتوحة */
@@ -25754,7 +25773,7 @@ if (!TQN || !window.CRQC || !window.CRQC.staffReqs) return old;
 const n = window.CRQC.staffReqs({ uid: id, paint: function () { RF.paint(); } });
 if (!n) return old;
 const L = (window.CRQC.staffUser(id) || {}).reqs || [], op = L.filter(function (r) { return r.state !== 'done' && r.state !== 'closed'; }).length;
-const s = lvSec('طلبات تأجيل دفعة', op ? fmtNum(op) + ' مفتوحة' : fmtNum(L.length), [n], 'cf:' + id + ':crq');
+const s = lvSec('طلبات العقود', op ? fmtNum(op) + ' مفتوحة' : fmtNum(L.length), [n], 'cf:' + id + ':crq'); /* v1689: تأجيل · توحيد · سداد مبكر */
 return old ? e('div', { class: 'cf-crqw' }, [s, old]) : s;
 }
 /* ===== v445: الوسائل (السندات · تحويلات تيرا · الشيكات · الأوامر المستديمة) تُضاف وتُعدَّل وتُربط بالعقد من الملف،
@@ -35396,7 +35415,8 @@ if (TQN) {
       go: function (k, o) { o = o || {}; if (!LP[k]) return; if (o.pfc) { ADM.pfc = o.pfc; FX.pfc = o.pfc; } if (o.rp) { ADM.rpCid = o.rp; ADM.crTab = 'sum'; } go('other', k); },
       cnt: function () {
         const id = ADM.pfc; if (!id) return null; let q = null, x = null;
-        try { if (typeof LV_SR !== 'undefined' && LV_SR && Array.isArray(LV_SR.all)) q = LV_SR.all.filter(function (y) { return y && y.user_id === id && !/^SR-TEST/i.test(String(y.req_no || '')); }).length; } catch (err) { void err; }
+        try { if (typeof LV_SR !== 'undefined' && LV_SR && Array.isArray(LV_SR.all)) q = LV_SR.all.filter(function (y) { return y && y.user_id === id && !/^SR-TEST/i.test(String(y.req_no || '')) && !(y.status === 'cancelled' && y.internal); }).length; } catch (err) { void err; }
+        try { const cr = window.CRQC && window.CRQC.staffUser ? (window.CRQC.staffUser(id) || {}).reqs : null; if (Array.isArray(cr)) q = (q || 0) + cr.length; } catch (err) { void err; } /* v1689: + طلبات العقود (تأجيل · توحيد · سداد مبكر) */
         try { if (AX && Array.isArray(AX.tr) && AX.tr.length) x = AX.tr.filter(function (t) { return t.cid === id; }).length; } catch (err) { void err; }
         return { q: q, x: x };
       }
