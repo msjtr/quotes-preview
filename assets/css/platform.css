@@ -12556,3 +12556,18 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 
 /* v1635: الدفعة المختلفة في جداول المُعِدّ */
 .eg11-tbl tr.is-df td{background:#FFF4D6;color:#7A4B00;font-weight:800}
+
+/* v1636 · stf_591: محرّر التصنيفات والمراحل في مركز إعدادات الأهلية */
+.egh-row-ic.is-tile{background:none;box-shadow:none}.egh-row-ic.is-tile svg,.egh-row-tl svg{width:40px;height:44px;display:block}
+.egh-row-tl{flex:0 0 auto;display:inline-flex}
+.egh-uiprev{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--t2-line);border-radius:14px;background:var(--t2-surface-2,#F8FAFC)}
+.egh-uiprev-t svg{width:52px;height:58px;display:block}.egh-uiprev b{font-size:16px}.egh-uiprev small{margin-inline-start:auto;color:var(--t2-muted);font-size:12px}
+.egh-uicols{display:flex;flex-wrap:wrap;gap:10px}
+.egh-uicol{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--t2-line);cursor:pointer}
+.egh-uicol.is-on{box-shadow:0 0 0 3px var(--t2-ink,#0F172A)}.egh-uicol:disabled{cursor:not-allowed;opacity:.6}
+.egh-uiicw{display:grid;gap:8px}
+.egh-uiics{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;max-height:240px;overflow:auto;padding:4px;border:1px solid var(--t2-line);border-radius:12px}
+.egh-uiic{height:40px;border-radius:10px;border:1px solid transparent;background:none;display:grid;place-items:center;cursor:pointer;color:var(--t2-ink,#0F172A)}
+.egh-uiic:hover{background:var(--t2-surface-2,#F1F5F9)}.egh-uiic.is-on{border-color:var(--t2-brand,#0D9488);background:#E6F6F4;color:#0F766E}
+.egh-uidef{display:inline-flex;align-items:center;gap:8px}.egh-uidef-t svg{width:28px;height:31px;display:block}
+@media (max-width:640px){.egh-uiprev small{display:none}.egh-uiics{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}}
