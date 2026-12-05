@@ -11446,7 +11446,7 @@ function finRegister() {
   Object.keys(FIN_RK).forEach(function (k) { lp('fin-rec-' + k, FIN_RK[k].tt, 'fin', 'fin-rec-' + k, function () { return finRecPage(k); }); });
   /* إجراءات الإدارة ومركز المدفوعات صارت في قسم المالية — المسار والقائمة الجانبية تتبعانه */
   try { if (LP['cu-admx']) LP['cu-admx'].up = 'fin'; } catch (err) { void err; }
-if (TQN) lp('fin-req', 'الطلبات المالية', 'fin', 'fin', lvSvcPage); /* v707: سداد قيمة المنتج والتأجيل والتوحيد في قسم المالية (staff/next/) */
+if (TQN) lp('fin-req', 'طلبات السداد المبكر', 'fin', 'fin', lvSvcPage); /* v707: سداد قيمة المنتج والتأجيل والتوحيد في قسم المالية (staff/next/) */
 }
 /* عنوان قسم داخل الصفحة */
 const dcHead = (t, sub, ic) => e('div', { class: 'ax-top dc-h' }, [ic ? e('span', { class: 'dc-h-ic' }, frag(ui(ic, 16))) : null, e('div', { class: 'ax-top-t' }, [e('b', {}, t), sub ? e('small', {}, sub) : null])]);
@@ -43118,8 +43118,8 @@ if (LIVE.on) {
   /* v1676 (stf_607): مسارات السداد — لكل مسار صفحته: بطاقة لكل طلب/عقد، وتفاصيلها كاملة في مكانها (العقد · المنقول إليه · الطلب وسببه · الحسبة · الدفعات ومستنداتها · سجل الإجراءات)، وملف العميل خيار */
   const FPK = {
     merge: ['stack', 'violet', 'سداد بالتوحيد', 'دفعات منقولة بالتوحيد', 'المبلغ المنقول'],
-    defer: ['clock', 'blue', 'سداد بالتأجيل', 'دفعات منقولة بالتأجيل', 'المبلغ المنقول'],
-    settle: ['handshake', 'green', 'السداد المبكر', 'عقود سُدّدت مبكرًا', 'الخصم للعملاء']
+    defer: ['clock', 'violet', 'سداد بالتأجيل', 'دفعات منقولة بالتأجيل', 'المبلغ المنقول'],
+    settle: ['handshake', 'violet', 'السداد المبكر', 'عقود سُدّدت مبكرًا', 'الخصم للعملاء']
   };
   const fpAmt = (k, p) => pxvR2(k === 'cash' ? Number(p.paid_amount) || 0 : k === 'settle' ? (Number(p.amount) || 0) - (Number(p.paid_amount) || 0) : Number(p.amount) || 0);
   const fpGroups = function (k, R) {
@@ -43144,19 +43144,19 @@ if (LIVE.on) {
     const q = g.req, z = g.quote, F = [];
     F.push(['user', 'العميل', pxvH(g.name) + ' <button type="button" class="pxv-f" data-cf="' + pxvH(g.uid) + '">' + pxvI('user-circle', 14) + 'ملف العميل</button>']);
     F.push(['file-text', g.src.length > 1 ? 'العقود' : 'العقد', g.src.map(csB).join('، ') + (g.src.length === 1 ? (g.ct.old ? ' · رقمه القديم ' + csB(g.ct.old) : '') + ' · إجماليه ' + csN(g.ct.total) + ' · ' + pxvNo(g.ct.count, 'دفعة', 'دفعتان', 'دفعات', 'دفعة') : '')]);
-    if ((k === 'merge' || k === 'defer') && g.to) F.push(['arrow-left', k === 'merge' ? 'نُقلت إلى العقد الموحّد' : 'نُقلت إلى عقد التأجيل', csB(g.to.no) + (g.to.old ? ' · رقمه القديم ' + csB(g.to.old) : '') + ' · إجماليه ' + csN(g.to.total) + ' · ' + pxvNo(g.to.count, 'دفعة', 'دفعتان', 'دفعات', 'دفعة') + ' · ' + fpDt(g.to.date)]);
+    if ((k === 'merge' || k === 'defer') && g.to) F.push(['arrows-left-right', k === 'merge' ? 'نُقلت إلى العقد الموحّد' : 'نُقلت إلى عقد التأجيل', csB(g.to.no) + (g.to.old ? ' · رقمه القديم ' + csB(g.to.old) : '') + ' · إجماليه ' + csN(g.to.total) + ' · ' + pxvNo(g.to.count, 'دفعة', 'دفعتان', 'دفعات', 'دفعة') + ' · ' + fpDt(g.to.date)]);
     if (q) {
       F.push(['clipboard-text', 'الطلب', csB(q.no) + ' · ' + (q.origin === 'client' ? 'من العميل' : 'من الفريق') + ' · قُدّم ' + fpDt(q.at) + (q.done ? ' · نُفّذ ' + fpDt(q.done) : '')]);
-      F.push(['chat-text', 'السبب', q.reason ? pxvH(q.reason) : '<small class="fp-mu">غير مسجّل في الطلب</small>']);
+      F.push(['chat-circle-dots', 'السبب', q.reason ? pxvH(q.reason) : '<small class="fp-mu">غير مسجّل في الطلب</small>']);
     } else if (k !== 'cash') F.push(['clipboard-text', 'الطلب', '<small class="fp-mu">لا طلب مسجّل — من النظام القديم</small>']);
     if (k === 'settle' && z) {
       F.push(['receipt', 'فاتورة السداد', csB(z.no) + ' · ' + fpDt(z.date)]);
-      F.push(['calculator', 'الحسبة', 'المتبقي ' + csN(z.remaining) + ' − الخصم ' + csN(z.discount) + ' = المسدَّد ' + csN(z.amount)]);
+      F.push(['coins', 'الحسبة', 'المتبقي ' + csN(z.remaining) + ' − الخصم ' + csN(z.discount) + ' = المسدَّد ' + csN(z.amount)]);
     }
     if (k === 'cash') { const p = g.P[0]; F.push(['receipt', 'سند القبض', p.cash_no ? csB(p.cash_no) : p.receipt_no ? csB(p.receipt_no) : '<small class="fp-mu">غير مسجّل</small>']); }
     let h = '<div class="fp-b"><dl class="fp-f">' + F.map(function (f) { return '<div><dt>' + pxvI(f[0], 14) + f[1] + '</dt><dd>' + f[2] + '</dd></div>'; }).join('') + '</dl>';
     if (q && q.note) h += '<p class="fp-nt">' + pxvI('info', 14) + pxvH(q.note) + '</p>';
-    h += '<h4 class="fp-t">' + pxvI('list-numbers', 14) + 'الدفعات</h4><div class="fp-ps">' + g.P.map(function (p) {
+    h += '<h4 class="fp-t">' + pxvI('list-bullets', 14) + 'الدفعات</h4><div class="fp-ps">' + g.P.map(function (p) {
       const fl = (p.files || []).map(function (f, i) { return '<button type="button" class="pxv-f cs-fb" data-file="' + pxvH(f.id) + '">' + pxvI('file-text', 14) + 'المستند' + (p.files.length > 1 ? ' ' + (i + 1) : '') + '</button>'; }).join('');
       return '<div class="fp-p"><b>' + csB(p.ct.no) + ' · ' + pxvB(p.seq) + '</b><span class="fp-pa">' + csN(fpAmt(k, p)) + '</span>'
         + '<small>استحقاقها ' + fpDt(p.due) + (p.paid_date ? ' · سُجّلت ' + fpDt(p.paid_date) : '') + (k === 'settle' ? ' · قيمتها ' + csN(p.amount) + ' · المقبوض ' + csN(p.paid_amount) : '') + '</small>'
@@ -43170,7 +43170,7 @@ if (LIVE.on) {
   const fpCard = function (S, g) {
     const k = S.k, open = !!S.open[g.key], q = g.req, n = g.P.length;
     const t = k === 'cash' ? csB(g.ct.no) + ' · دفعة ' + pxvB(g.P[0].seq) : k === 'settle' ? csB(g.ct.no) : q ? 'طلب ' + csB(q.no) : csB(g.src.join('، '));
-    const path = (k === 'merge' || k === 'defer') ? '<span class="fp-path">' + g.src.map(csB).join('، ') + pxvI('arrow-left', 13) + csB(g.P[0].settle_ref || '—') + '</span>' : '';
+    const path = (k === 'merge' || k === 'defer') ? '<span class="fp-path">' + g.src.map(csB).join('، ') + pxvI('caret-left', 13) + csB(g.P[0].settle_ref || '—') + '</span>' : '';
     return '<section class="fp-c' + (open ? ' is-open' : '') + '"><button type="button" class="fp-h" data-fp-g="' + pxvH(g.key) + '" aria-expanded="' + open + '">' + pxvAv(g.name)
       + '<span class="fp-ht"><b>' + t + '</b><small>' + pxvH(g.name) + (k !== 'cash' ? ' · ' + pxvNo(n, 'دفعة', 'دفعتان', 'دفعات', 'دفعة') : '') + '</small>' + path + '</span>'
       + '<span class="fp-am"><b>' + csN(g.amt) + '</b><small>' + fpDt(g.d) + '</small></span>'
@@ -43187,8 +43187,8 @@ if (LIVE.on) {
     S.list = function (D) { return fpList(S, D); };
     S.home = function (D) {
       const n = D.R.length, amt = pxvR2(D.G.reduce(function (a, g) { return a + g.amt; }, 0)), nr = D.G.filter(function (g) { return g.req; }).length;
-      const c1 = k === 'settle' ? fvKp(K[0], K[1], K[3], pxvN(D.G.length), fvCh('', '', pxvNo(n, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')), 'is-dep')
-        : fvKp(K[0], K[1], K[3], pxvN(n), k === 'cash' ? '' : fvCh('', '', pxvNo(D.G.length, 'عملية', 'عمليتان', 'عمليات', 'عملية')) + fvCh(nr ? 'pz-ok' : '', 'clipboard-text', 'بطلب مسجّل ' + nr), 'is-dep');
+      const c1 = k === 'settle' ? fvKp(K[0], K[1], K[3], String(D.G.length), fvCh('', '', pxvNo(n, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')), 'is-dep')
+        : fvKp(K[0], K[1], K[3], String(n), k === 'cash' ? '' : fvCh('', '', pxvNo(D.G.length, 'عملية', 'عمليتان', 'عمليات', 'عملية')) + fvCh(nr ? 'pz-ok' : '', 'clipboard-text', 'بطلب مسجّل ' + nr), 'is-dep');
       return '<div class="pxv-k4 fp-k">' + c1 + fvKp('coins', K[1], K[4], pxvN(amt), '', '') + '</div>'
         + '<section class="pxv-card"><div class="pxv-bar">' + fvQ(S, 'العميل، العقد، رقم الطلب') + '</div><div class="pxv-pl fp-l">' + fpList(S, D) + '</div></section>';
     };
@@ -43615,7 +43615,7 @@ const foot = L.length ? e('div', { class: 'tqn-fd-foot' }, [e('small', {}, fmtNu
 return [strip, legacy, fpReview((j && j.D) || [], st, paint, refetch), e('section', { class: 'tqn-fd-card tqn-fp-card' }, [e('div', { class: 'tqn-fp-tools' }, [tools, rfb]), tbl, foot])].filter(Boolean);
 }
 const lvFinPay = function () {
-    return admMount('finpay', 'سجل المدفوعات', async function () {
+    return admMount('finpay', window.__lvKey === 'fin-pay' ? 'فروقات المدفوعات' : 'سجل المدفوعات', async function () {
       const R = await Promise.all([lvPayLoad(), liveSb('admin_review_decisions?select=*&grp=eq.pay&order=ord.asc').catch(function () { return []; })]);
       return { at: Date.now(), D: Array.isArray(R[1]) ? R[1] : [] }; }, function (j, st, paint, refetch) {
       const A = fpOps(), m = ADM.fpM || 'all', s = ADM.fpS || 'all', per = ADM.fpP || 'all', cq = ADM.fpC || '';
@@ -43876,7 +43876,7 @@ if (t0 && t0.channel && t0.channel !== 'account' && typeof admTrOpen === 'functi
   /* v1665: «بوابة الدفع Paymob» المصدر الوحيد — المفاتيح القديمة تفتح الصفحة على قسمها */
   lp('cu-payops', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('p', 'inc'); });
   lp('cu-paylinks', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('l'); });
-  lp('fin-pay', 'سجل المدفوعات', 'fin', 'fin-pay', lvFinPay);
+  lp('fin-pay', 'فروقات المدفوعات', 'fin', 'fin-pay', lvFinPay);
   lp('fin-gw', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('p', 'inc'); });
   try { ICON['fin-xfer'] = ['bank', 'saffron']; } catch (err) { void err; }
   lp('fin-xfer', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', lvFinXfer); /* v1570 · v1650: الاسم */

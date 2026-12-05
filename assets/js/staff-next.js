@@ -25,7 +25,7 @@
       ['cpg', 'صفحة العميل', ['cu']]
     ]],
     ['الطلبات والعقود', [
-      ['cu-crq-defer', 'طلبات تأجيل دفعة', ['cu']], ['cu-crq-merge', 'طلبات توحيد العقود', ['cu']], /* v946 */
+      ['cu-crq-defer', 'طلبات تأجيل دفعة', ['cu']], ['cu-crq-merge', 'طلبات توحيد العقود', ['cu']], /* v946 */ ['fin-req', 'طلبات السداد المبكر', ['fin', 'cu']], /* v1678: من «الطلبات المالية» */
 ['cu-elig', 'طلبات التحقق من الأهلية', ['cu']], /* v1194: الصفحة الأصلية (platform.js lvEligPage) بالترتيب الجديد */ /* v916: صفحة مستقلة بأيقونتها */ /* v862: مفتاح cu- ليظهر رأس الصفحة ومسارها — v861: منظومة طلبات العقود الموحّدة — صفحة مستقلة (crq-staff.js) */
 ['cu-svc', 'طلبات الخدمات', ['cu']],
       ['cu-inbox', 'طلبات المتجر', ['cu']],
@@ -36,19 +36,18 @@
     ]],
     ['المالية', [
     /* v707: خمس صفحات لكل منها عمل واحد — وما تفرّع عنها تبويبات أعلى الصفحة نفسها (VIEWS) لا بنود في القائمة ولا صفحات فهرس */
-    ['fin-due', 'التحصيل', ['fin']],
-    ['fin-pay', 'المدفوعات', ['fin']],
-    ['fin-cin', 'تحويلات العملاء', ['fin']], /* v1653: ما حوّله العملاء لنا — صفحة مستقلة */
-    ['fin-xfer', 'بوابة الدفع Paymob', ['fin']], /* v1570 · v1650: الاسم */
-    /* v1675: كل مسار سداد صفحة مستقلة في القائمة — لا يتداخل مبلغ مع غيره، وكلها ترتبط بملف العميل */
-    ['fin-rec-merge', 'سداد بالتوحيد', ['fin']],
+    /* v1678: المالية للمبالغ فقط — كل مبلغ في بند واحد بحسب نوعه، والطلبات وقراراتها في «الطلبات والعقود» */
+    ['fin-cin', 'تحويلات العملاء', ['fin']], /* مال دخل لنا */
+    ['fin-xfer', 'بوابة الدفع Paymob', ['fin']],
+    ['fin-rec-merge', 'سداد بالتوحيد', ['fin']], /* سُدّد بلا مال داخل */
     ['fin-rec-defer', 'سداد بالتأجيل', ['fin']],
     ['fin-rec-settle', 'السداد المبكر', ['fin']],
+    ['fin-due', 'التحصيل', ['fin']], /* لم يُسدَّد بعد */
     ['fin-grace', 'المؤجلون (مهلة السداد)', ['fin']],
-    ['fin-case', 'مطابقة العملاء', ['fin']], /* v1676: خرجت من «تحويلات العملاء» */
-    ['fin-out', 'صرف العملاء', ['fin']], /* v1653: ما صرفناه للعملاء من حسابنا */
-    ['fin-bond', 'السندات', ['fin']], /* v1653: سندات نافذ — ضمان لا مال */
-    ['fin-req', 'الطلبات المالية', ['fin', 'cu']],
+    ['fin-out', 'صرف العملاء', ['fin']], /* مال خرج منا */
+    ['fin-case', 'مطابقة العملاء', ['fin']], /* مراجعة ومستندات */
+    ['fin-pay', 'فروقات المدفوعات', ['fin']],
+    ['fin-bond', 'السندات', ['fin']],
     ['cu-admx-rp', 'التقارير', ['fin']]
   ]],
     /* v814: «التواصل» بنود مباشرة لكل عمل — بلا «كل صفحات التواصل» (كانت تكرّر مركز الإرسال والتذاكر وتجربة العملاء)، و«تقرير الإرسال» تبويب داخل «مركز الإرسال» */
@@ -59,7 +58,7 @@
       ['comm-dir', 'جهات الاتصال', ['comm-hub']],
       ['cx', 'تجربة العملاء', ['comm-hub']]
     ]],
-    ['الفريق والشركاء', [['team-hub', 'الفريق والشركاء', ['team-hub']]]],
+    ['', [['team-hub', 'الفريق والشركاء', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه */
     ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
 
@@ -96,8 +95,8 @@ function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-pay' : (UP[k] || ''); }
 var VIEWS = [
   /* v1653: السندات · التحويلات البنكية الواردة · الحوالات الصادرة صارت صفحات مستقلة في القائمة (السندات · تحويلات العملاء · صرف العملاء) */
   ['fin-due', [['fin-due', 'الدفعات المستحقة'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']]],
-  ['fin-pay', [['fin-pay', 'سجل المدفوعات'], ['fin-rec-gw', 'سجل السداد', 'fin-rec-']]], /* v1665: عمليات بوابة الدفع في «بوابة الدفع Paymob» */
-  ['fin-req', [['fin-req', 'سداد قيمة المنتج'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
+  /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
+  ['fin-req', [['fin-req', 'طلبات السداد المبكر'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
   ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]],
   ['comm-send', [['comm-send', 'الإرسال'], ['comm-rep', 'تقرير الإرسال'], ['cx-log', 'دعوات الاستبانة']]], /* v1012: كل سجل إرسال في مكانه — ودعوات الاستبانة مع الإرسال */
   ['cx', [['cx', 'المؤشرات'], ['cx-review', 'التقييمات']]] /* v1012: تجربة العملاء للنتائج — بلا صفحة فهرس */
@@ -142,6 +141,10 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
   };
   GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
+  /* v1678: أيقونات المالية مجسّمة بلون لكل نوع مبلغ — داخل أخضر · منقول بلا نقد بنفسجي · مستحق زعفراني · خارج أحمر · مراجعة كحلي */
+  Object.assign(GLY, { 'fin-pay': 'list-checks', 'fin-req': 'handshake' });
+  Object.assign(COLK, { 'fin-cin': 'green', 'fin-xfer': 'green', 'fin-rec-merge': 'violet', 'fin-rec-defer': 'violet', 'fin-rec-settle': 'violet',
+    'fin-due': 'saffron', 'fin-grace': 'saffron', 'fin-out': 'crimson', 'fin-case': 'navy', 'fin-pay': 'navy', 'fin-bond': 'navy', 'fin-req': 'teal' });
   function tqDefs() {
     if (document.getElementById('tq-tile-defs')) return;
     var h = '<svg id="tq-tile-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>';
@@ -1316,6 +1319,7 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
     if (!sec || !card || sec.parentNode !== card.parentNode) return;
     var box = sec.parentNode, strip = box.querySelector(':scope > .tqn-fd-strip'), notes = [].slice.call(box.querySelectorAll(':scope > .t2-note'));
     var nd = (txt(sec.querySelector(':scope > .t2-sec-h')).match(/(\d+)\s*بانتظار/) || [])[1] || '';
+    if (window.__lvKey === 'fin-pay') { [strip, card].concat(notes).forEach(function (x) { cls(x, 'tqn-st-hide', true); }); cls(sec, 'tqn-st-hide', false); quiet(sec.querySelector(':scope > .t2-sec-h')); return; } /* v1678: الفروقات وحدها */
     var cur = ST.fpT === 'd' ? 'd' : 'l', first = [strip].concat(notes, [sec, card]).filter(Boolean)[0];
     var b = bar(box, first, [{ k: 'l', t: 'سجل المدفوعات' }, { k: 'd', t: 'فروقات تحتاج قرارك', n: nd }], cur, 'k', function (k) { ST.fpT = k; });
     cls(b, 'is-set', true); cls(b, 'tqn-fpt', true);
