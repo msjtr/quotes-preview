@@ -43225,9 +43225,20 @@ if (LIVE.on) {
       + '<span class="fp-ht"><b>' + csB(t) + '</b><small>' + pxvH(g.name) + ((g.to && g.to.old) || (k === 'settle' && g.ct.old) ? ' · رقمه القديم ' + csB(k === 'settle' ? g.ct.old : g.to.old) : '') + ' · ' + dt + '</small>'
       + '<span class="pxv-chs">' + (k !== 'settle' ? fvCh('', 'file-text', pxvNo(g.S.length, 'عقد واحد', 'عقدان', 'عقود', 'عقدًا')) : '') + fvCh('', 'list-bullets', pxvNo(np, 'دفعة', 'دفعتان', 'دفعات', 'دفعة'))
       + (g.to && k !== 'settle' ? fvCh('', '', 'إجماليه ' + csN(g.to.total)) : '') + (q ? fvCh('pz-ok', 'clipboard-text', 'طلب ' + csB(q.no)) : fvCh('pz-q', 'warning', 'بلا طلب')) + (g.nodoc ? fvCh('pz-q', 'file-text', 'بلا مستند ' + g.nodoc) : '') + '</span></span>'
-      + '<span class="fp-am"><b>' + csN(g.amt) + '</b></span>' + pxvI(open ? 'caret-down' : 'caret-left', 14) + '</button>';
+      + '<span class="fp-am">' + (k !== 'settle' ? '<small>' + (k === 'merge' ? 'الموحّد' : 'المؤجّل') + '</small>' : '') + '<b>' + csN(g.amt) + '</b>' + (k !== 'settle' && g.to ? '<small>بعده ' + csN(g.to.total) + '</small>' : '') + '</span>' + pxvI(open ? 'caret-down' : 'caret-left', 14) + '</button>';
     if (!open) return h + '</section>';
     h += '<div class="fp-b">';
+    /* v1691: دفتر مختصر — العقود التي دخلت، دفعاتها ومبلغها، ثم قيمة العقد الجديد */
+    if (k !== 'settle') {
+      const mg = k === 'merge', aft = g.to ? Number(g.to.total) || 0 : 0;
+      h += '<div class="fp-tg fs-3">' + fpTile('arrows-left-right', mg ? 'الموحّد' : 'المؤجّل', csN(g.amt)) + fpTile('coins', mg ? 'بعد التوحيد' : 'بعد التأجيل', g.to ? csN(aft) : '—', 'is-tot') + fpTile('trend-up', 'الفرق', g.to ? '+' + csN(pxvR2(aft - g.amt)) : '—', 'is-wn') + '</div>'
+        + '<small class="fp-lb">' + pxvI('list-bullets', 13) + 'العقود التي دخلت' + (g.to ? ' ← ' + csB(g.to.no) : '') + '</small>'
+        + '<table class="fs-led"><thead><tr><th>العقد</th><th>الدفعات</th><th>المبلغ</th></tr></thead><tbody>' + g.S.map(function (s) {
+          return '<tr><td><b>' + csB(s.no) + '</b>' + (s.old ? '<small>' + csB(s.old) + '</small>' : '') + '</td><td>' + s.P.map(function (p) { return pxvB(p.seq); }).join('، ') + '</td><td>' + csN(s.amt) + '</td></tr>';
+        }).join('') + '</tbody><tfoot><tr><td>الإجمالي ' + (mg ? 'الموحّد' : 'المؤجّل') + '</td><td>' + pxvB(g.P.length) + '</td><td>' + csN(g.amt) + '</td></tr>'
+        + (g.to ? '<tr><td>' + (mg ? 'العقد الموحّد ' : 'عقد التأجيل ') + csB(g.to.no) + '</td><td>' + pxvB(g.to.count || 0) + '</td><td>' + csN(aft) + '</td></tr>' : '') + '</tfoot></table>'
+        + '<small class="fp-lb">' + pxvI('info', 13) + (mg ? 'التوحيد' : 'التأجيل') + ' غير نقدي — لا يدخل فيه مال</small>';
+    }
     /* v1683: الصورة الكاملة — كل عقد بكامل دفعاته وحالة كل دفعة، وما دخله من عقود أخرى، ثم السهم إلى العقد الهدف وتفصيله */
     g.S.forEach(function (s) {
       const inG = {}; s.P.forEach(function (p) { inG[p.seq] = p; });
@@ -43324,7 +43335,13 @@ if (LIVE.on) {
       const amt = pxvR2(D.G.reduce(function (a, g) { return a + g.amt; }, 0)), nr = D.G.filter(function (g) { return g.req; }).length, nd = D.G.filter(function (g) { return g.nodoc; }).length;
       const CL = []; D.G.forEach(function (g) { if (!CL.some(function (c) { return c[0] === g.uid; })) CL.push([g.uid, g.name]); }); CL.sort(function (a, b) { return a[1].localeCompare(b[1]); });
       const fx = function (v, t, n, cls) { return '<button type="button" class="pz-ch fp-fx' + (cls ? ' ' + cls : '') + (S.f === v ? ' is-on' : '') + '" data-fx="' + v + '" aria-pressed="' + (S.f === v) + '">' + t + (n != null ? ' ' + n : '') + '</button>'; };
-      return '<div class="pxv-k4 fp-k">' + fvKp(K[0], K[1], K[3], String(D.G.length), fvCh('', '', pxvNo(D.R.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')), 'is-dep') + fvKp('coins', K[1], K[4], pxvN(amt), '', '') + '</div>'
+      /* v1691: نفس تصميم السداد المبكر — المبالغ قبل النقل وبعده فوق، وتنبيه أن التوحيد/التأجيل غير نقدي */
+      const mg = k === 'merge', aft = pxvR2(D.G.reduce(function (a, g) { return a + (g.to ? Number(g.to.total) || 0 : 0); }, 0)), nu = D.G.reduce(function (a, g) { a[g.uid] = 1; return a; }, {}), nc = D.G.reduce(function (a, g) { return a + g.S.length; }, 0);
+      return '<div class="pxv-k4 fp-k fs-k">' + fvKp('arrows-left-right', 'navy', mg ? 'المبالغ الموحّدة' : 'المبالغ المؤجّلة', pxvN(amt), fvCh('', '', pxvNo(D.R.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')), 'is-dep')
+        + fvKp('coins', 'violet', mg ? 'المحسوبة بعد التوحيد' : 'المحسوبة بعد التأجيل', pxvN(aft), fvCh('', '', 'قيمة العقود الجديدة'), '')
+        + fvKp(K[0], 'saffron', mg ? 'عمليات التوحيد' : 'عمليات التأجيل', String(D.G.length), fvCh('', '', pxvNo(Object.keys(nu).length, 'عميل واحد', 'عميلان', 'عملاء', 'عميلًا') + ' · ' + pxvNo(nc, 'عقد واحد', 'عقدان', 'عقود', 'عقدًا')), '')
+        + fvKp('clipboard-text', 'green', 'بطلب مسجّل', String(nr), D.G.length - nr ? fvCh('pz-q', '', 'بلا طلب ' + (D.G.length - nr)) : fvCh('pz-ok', '', 'كلها بطلب'), '') + '</div>'
+        + '<p class="fp-nc">' + pxvI('info', 15) + '<span><b>' + (mg ? 'التوحيد' : 'التأجيل') + ' غير نقدي</b> — نقل للمديونية من عقود قائمة إلى عقد جديد، لا يدخل فيه مال؛ فلا يُحتسب في تحويلات العملاء ولا بوابة الدفع.</span></p>'
         + '<section class="pxv-card"><div class="fp-tools">' + fvQ(S, 'العميل، العقد، الرقم القديم، رقم الطلب')
         + '<select class="t2-input" data-fp-cl aria-label="العميل"><option value="">كل العملاء</option>' + CL.map(function (c) { return '<option value="' + pxvH(c[0]) + '"' + (S.cl === c[0] ? ' selected' : '') + '>' + pxvH(c[1]) + '</option>'; }).join('') + '</select>'
         + '<select class="t2-input" data-fp-so aria-label="الترتيب">' + [['new', 'الأحدث'], ['old', 'الأقدم'], ['amt', 'الأكبر مبلغًا'], ['n', 'الأكثر دفعات']].map(function (o) { return '<option value="' + o[0] + '"' + (S.so === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'

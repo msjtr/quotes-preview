@@ -6460,6 +6460,10 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .fv .fs-k .pxv-kp.is-ok b { color: #27500A; }
 .tq-next .fv .fs-k .pxv-kp.is-wn b { color: #854F0B; }
 .tq-next .fv .fs-c.is-ov { border-color: #FAC775; }
+/* v1691: تنبيه «غير نقدي» في سداد بالتوحيد/بالتأجيل */
+.tq-next .fv .fp-nc { margin: 0 0 12px; display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #F5F3FF; border: 1px solid #E2DDFB; color: #4B4673; font-size: 13px; line-height: 1.7; }
+.tq-next .fv .fp-nc b { color: #3B2F8F; }
+.tq-next .fv .fp-am small { display: block; font-size: 11px; color: #8A87A8; font-weight: 500; }
 .tq-next .fv .fs-c .fp-am { display: grid; justify-items: end; gap: 0; }
 .tq-next .fv .fs-c .fp-am small { font-size: 11px; color: #6B6894; }
 .tq-next .fv .fs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
