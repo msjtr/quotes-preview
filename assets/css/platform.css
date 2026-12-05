@@ -12553,3 +12553,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .eg13-ds-ok{display:flex;align-items:center;gap:6px;color:#13804f;font-weight:700;font-size:13px}
 /* v1631: الدفعة المختلفة في جدول الدفعات (المستند وPDF) */
 .d3-dt.d3-pl tbody tr.is-df th,.d3-dt.d3-pl tbody tr.is-df td,.dc3.dc3.dc3 .d3-dt.d3-pl tbody tr.is-df th,.dc3.dc3.dc3 .d3-dt.d3-pl tbody tr.is-df td{background:#FFF4D6!important;color:#7A4B00!important;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* v1635: الدفعة المختلفة في جداول المُعِدّ */
+.eg11-tbl tr.is-df td{background:#FFF4D6;color:#7A4B00;font-weight:800}
