@@ -588,7 +588,7 @@ function geoQ() {
   function grpOnly(keep) {
     var t = T2(); if (!t) return;
     t.querySelectorAll('.tqn-nav > .tqn-g').forEach(function (g) {
-      if (!ghName(g)) return;
+      if (!ghName(g) || g === g.parentNode.lastElementChild) return; /* v1679: «الإعدادات» آخر القائمة بلا رأس — تبقى ظاهرة دائمًا */
       var c = g !== keep;
       if (c !== g.classList.contains('is-closed')) g.classList.toggle('is-closed', c);
       var h = g.querySelector(':scope > .tqn-gh'); if (h) h.setAttribute('aria-expanded', String(!c));

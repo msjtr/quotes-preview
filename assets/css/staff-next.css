@@ -6357,3 +6357,36 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
   .tq-next .fv .fp-h > .pz-ch { display: none; }
   .tq-next .fv .fp-f { grid-template-columns: 1fr; }
 }
+
+/* v1679: آخر مجموعة في القائمة («الإعدادات») رأسها مخفي — فلا تُطوى أبدًا */
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav > .tqn-g:last-child.is-closed > .t2-side-gb { display: grid !important; }
+
+/* v1680: بطاقة العقد الموحّد/التأجيل — العقود المشمولة ودفعاتها شرائح، ومعاينة الدفعة في مكانها، وأدوات البحث والتصفية والترتيب */
+.tq-next .fv .fp-tools { display: grid; grid-template-columns: minmax(0, 1fr) 200px 150px; gap: 8px; padding: 12px 12px 0; align-items: center; }
+.tq-next .fv .fp-tools > .pxv-chs { grid-column: 1 / -1; }
+.tq-next .fv .fp-fx { cursor: pointer; border: 1px solid transparent; }
+.tq-next .fv .fp-fx.is-on { border-color: #534AB7; background: #EEEDFE; color: #3C3489; }
+.tq-next .fv .fp-h { grid-template-columns: 44px minmax(0, 1fr) auto 14px; }
+.tq-next .fv .fp-ic svg { width: 40px; height: 44px; display: block; }
+.tq-next .fv .fp-ht .pxv-chs { margin-top: 4px; }
+.tq-next .fv .fp-c.is-open > .fp-h { background: #F6F4FF; }
+.tq-next .fv .fp-s { border: 1px solid var(--t2-line, #E3E8EF); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+.tq-next .fv .fp-sh { display: flex; align-items: baseline; gap: 8px; }
+.tq-next .fv .fp-sh small { color: var(--t2-muted); }
+.tq-next .fv .fp-sh .fp-pa { margin-inline-start: auto; }
+.tq-next .fv .fp-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tq-next .fv .fp-chips > small { color: var(--t2-muted); }
+.tq-next .fv .fp-of { margin-inline-start: auto; }
+.tq-next .fv .fp-pc { all: unset; box-sizing: border-box; cursor: pointer; min-width: 34px; height: 30px; padding: 0 8px; display: inline-grid; place-items: center; border-radius: 8px; background: #EEEDFE; color: #3C3489; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid #CECBF6; }
+.tq-next .fv .fp-pc:hover { border-color: #7F77DD; }
+.tq-next .fv .fp-pc.is-nd { background: #FFF8E8; color: #854F0B; border: 1px dashed #EF9F27; }
+.tq-next .fv .fp-pc.is-on { background: #534AB7; color: #fff; border-color: #534AB7; }
+.tq-next .fv .fp-pc:focus-visible { outline: 2px solid #5FD3D6; outline-offset: 2px; }
+.tq-next .fv .fp-pv { border-radius: 12px; background: #FAFAFF; border: 1px solid #E4E1FB; padding: 10px; display: grid; gap: 8px; }
+.tq-next .fv .fp-pvh { display: flex; align-items: center; gap: 6px; color: #3C3489; }
+.tq-next .fv .fp-docs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tq-next .fv .fp-doc { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--t2-line, #E3E8EF); border-radius: 10px; padding: 5px 8px; }
+.tq-next .fv .fp-doc small { color: var(--t2-muted); font-size: 11.5px; }
+.tq-next .fv .fp-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.tq-next .fv .fp-acts .is-on { background: #EEEDFE; border-color: #534AB7; }
+@media (max-width: 720px) { .tq-next .fv .fp-tools { grid-template-columns: 1fr 1fr; } .tq-next .fv .fp-tools > .pxv-q { grid-column: 1 / -1; } }
