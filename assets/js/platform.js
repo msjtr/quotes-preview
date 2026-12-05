@@ -37525,11 +37525,6 @@ function rmxKpis(list) { return e('div', { class: 'rmx-kpis' }, list.filter(Bool
 /* v1570: «تحويلات Paymob» (قسم المالية) — كل تحويل لحساب البنك بملخصه وعملياته مربوطة بالعميل والعقد والدفعة.
    Paymob لا يعيد التحويل ولا الرسوم ولا مخطط البطاقة في واجهاته البرمجية للسعودية؛ المصدر تقارير لوحته (CSV) تُرفع هنا،
    و«وصل البنك» يؤكده المسؤول من كشف البنك لأن حالة Paymob في لوحته لا تتحدّث. */
-const PXF = { f: 'all', open: {}, imp: null, cards: {}, xmap: {} };
-const PXF_NET = { mada: 'مدى', visa: 'Visa', mastercard: 'Mastercard', amex: 'Amex', applepay: 'Apple Pay', unk: 'النوع غير مؤكد' };
-const pxfSar = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-const pxfDay = function (d) { if (!d) return '—'; const x = new Date(d); return isNaN(x) ? '—' : x.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Riyadh' }); };
-function pxfNetL(t) { const n = PXF_NET[t.net] || PXF_NET.unk; return t.apple && t.net !== 'applepay' ? 'Apple Pay · ' + n : n; }
 /* قراءة CSV في المتصفح: علامات اقتباس · فواصل , أو ; أو Tab · BOM */
 function pxfCsv(txt) {
   const s = String(txt || '').replace(/^﻿/, ''), first = s.split(/\r?\n/)[0] || '';
@@ -37630,38 +37625,6 @@ async function pxfSend(P, dry) {
     add(j);
   }
   agg.ok = true; return agg;
-}
-function pxfImport(paint, RF) {
-  const I = PXF.imp; if (!I) return null;
-  const close = DS.button('إغلاق', { size: 'sm', variant: 'ghost', ui: 'x', onClick: function () { PXF.imp = null; paint(); } });
-  const pick = e('input', { type: 'file', accept: '.csv,text/csv', class: 'pxf-file', onChange: function (ev) {
-    const f = ev.target.files && ev.target.files[0]; if (!f) return;
-    if (f.size > 4e6) { PXF.imp = { err: 'الملف أكبر من 4 ميجابايت — قسّم المدة.' }; paint(); return; }
-    const rd = new FileReader(); rd.onload = async function () {
-      const P = pxfParse(rd.result); P.name = f.name; PXF.imp = P; paint();
-      if (P.err) return;
-      P.busy = 1; paint(); try { P.dry = await pxfSend(P, true); } catch (err) { P.dry = { ok: false, message: 'تعذّر الاتصال بالخادم.' }; } P.busy = 0; paint();
-    }; rd.readAsText(f, 'utf-8');
-  } });
-  const kids = [e('div', { class: 'pxf-imp-h' }, [rmx3d('upload-simple', 'saffron'), e('div', {}, [e('b', {}, 'رفع تقرير Paymob'), e('small', {}, 'من لوحة Paymob: Reports & Statements ← Create report ← Transactions أو Transfers ← صيغة CSV (شهر لكل تقرير).')]), close])];
-  if (!I.rows && !I.err) kids.push(e('label', { class: 'pxf-drop' }, [frag(ui('file-text', 22)), e('span', {}, 'اختر ملف CSV من جهازك'), pick]));
-  if (I.err) kids.push(DS.note('warn', I.err, I.head ? ('أعمدة الملف: ' + I.head.slice(0, 30).join(' · ')) : ''), e('label', { class: 'pxf-drop' }, [frag(ui('file-text', 22)), e('span', {}, 'اختر ملفًا آخر'), pick]));
-  if (I.rows) {
-    const K = I.kind === 'txns' ? 'تقرير العمليات' : 'تقرير التحويلات', D = I.dry;
-    kids.push(e('div', { class: 'pxf-imp-f' }, [e('b', {}, I.name), e('small', {}, K + ' · ' + fmtNum(I.rows.length) + ' صفًّا · الأعمدة المقروءة: ' + I.cols.join('، '))]));
-    if (I.busy) kids.push(e('p', { class: 'pxf-muted' }, 'جارٍ المعاينة…'));
-    else if (D && !D.ok) kids.push(DS.note('warn', D.message || 'تعذّر قراءة التقرير.', 'أعمدة الملف: ' + (I.head || []).slice(0, 30).join(' · ') + (I.rows[0] ? ' — أول صف: ' + JSON.stringify(I.rows[0]).slice(0, 240) : '')));
-    else if (D && I.kind === 'txns') kids.push(e('ul', { class: 'pxf-prev' }, [
-      e('li', {}, ['عمليات موجودة في المنصة: ', e('b', {}, fmtNum(D.matched || 0)), D.missing ? ' · غير موجودة: ' + fmtNum(D.missing) : '']),
-      e('li', {}, ['تُربط بتحويلها: ', e('b', {}, fmtNum(D.xfer || 0))]), e('li', {}, ['يُؤكَّد نوع بطاقتها: ', e('b', {}, fmtNum(D.scheme || 0))]), e('li', {}, ['تُضاف رسومها: ', e('b', {}, fmtNum(D.fee || 0))]), D.ext ? e('li', {}, ['عمليات من خارج المنصة تُضاف مع تحويلها: ', e('b', {}, fmtNum(D.ext))]) : null]));
-    else if (D) kids.push(e('ul', { class: 'pxf-prev' }, [e('li', {}, ['تحويلات جديدة: ', e('b', {}, fmtNum(D.fresh || 0))]), e('li', {}, ['تحويلات يُحدَّث ملخصها: ', e('b', {}, fmtNum(D.update || 0))])]));
-    if (D && D.ok && !I.done) kids.push(e('div', { class: 'pxf-imp-a' }, [DS.button('تطبيق على المنصة', { variant: 'primary', ui: 'check', onClick: async function () {
-      I.busy = 1; paint(); const j = await pxfSend(I, false).catch(function () { return { ok: false }; }); I.busy = 0;
-      if (!j.ok) { snack(j.message || 'تعذّر التطبيق.'); paint(); return; }
-      I.done = true; snack(I.kind === 'txns' ? 'تم — حُدّثت ' + fmtNum(j.changed || 0) + ' عملية.' : 'تم — حُفظت ' + fmtNum(j.total || 0) + ' تحويلات.'); PXF.imp = null; RF();
-    } }), DS.button('ملف آخر', { variant: 'ghost', ui: 'arrows-clockwise', onClick: function () { PXF.imp = {}; paint(); } })]));
-  }
-  return e('section', { class: 'pxf-imp' }, kids);
 }
 /* v1650: «بوابة الدفع Paymob» (قسم المالية) — العينة المعتمدة 5/12/2026: كل قسم بوظيفته، وكل ضغطة تفتح صفحة كاملة بزر رجوع.
    الرئيسية: أربع بطاقات 2×2 (دفعه العملاء · خصمه Paymob · وصل حسابك · المطالبة) وزر «كشف الحساب الكامل».
