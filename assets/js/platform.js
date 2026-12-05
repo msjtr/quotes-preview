@@ -43145,28 +43145,37 @@ if (LIVE.on) {
     });
     return L;
   };
-  const fpPrev = function (k, p) {
-    const o = p.old, F = [];
-    F.push(['coins', 'القسط', csN(p.amount) + (p.paid_amount != null && Number(p.paid_amount) !== Number(p.amount) ? ' ' + fvCh('pz-q', '', 'المسجّل ' + csN(p.paid_amount)) : '')]);
-    F.push(['calendar-check', 'الاستحقاق', fpDt(p.due) + (p.paid_date ? ' · سُجّلت ' + fpDt(p.paid_date) : ' · ' + fvCh('', '', 'مغلقة بالطلب'))]);
-    F.push(['clock-counter-clockwise', 'النظام القديم', o ? pxvH(FP_OLD[o.method] || o.method || '') + (o.paid_date ? ' · ' + fpDt(o.paid_date) : '') + (o.amount != null ? ' · ' + csN(o.amount) : '') + (o.file ? ' · مرفقه: ' + pxvH(o.file.note || o.file.name || '') : '') : '<small class="fp-mu">لم يُسحب بعد</small>']);
-    if (k === 'settle' && p.quote) F.push(['coins', 'الحسبة', 'المتبقي ' + csN(p.quote.remaining) + ' − الخصم ' + csN(p.quote.discount) + ' = ' + csN(p.quote.amount)]);
-    const fl = (p.files || []).map(function (f, i) {
+  /* v1681: معاينة الدفعة وتفاصيل الطلب — مربعات مختصرة بقيم واضحة، والمرفق صريح («لا يوجد مرفق» عند غيابه)، وسجل الطلب خط زمني بجهة كل خطوة */
+  const fpTile = (i, l, v, cls) => '<div class="fp-t2' + (cls ? ' ' + cls : '') + '"><small>' + pxvI(i, 13) + l + '</small><b>' + v + '</b></div>';
+  const fpPrev = function (k, p, g) {
+    const o = p.old, fs = p.files || [], q = g && g.req;
+    const st = k === 'merge' ? 'مسدَّدة بالتوحيد' : k === 'defer' ? 'منقولة بالتأجيل' : 'مسوّاة بالسداد المبكر';
+    const T = [fpTile('coins', 'القسط', csN(p.amount)),
+      fpTile('calendar-check', 'الاستحقاق', fpDt(p.due)),
+      fpTile('check-circle', 'التسجيل', p.paid_date ? fpDt(p.paid_date) + (p.paid_amount != null && Number(p.paid_amount) !== Number(p.amount) ? ' <i class="fp-dif">المسجّل ' + csN(p.paid_amount) + '</i>' : '') : 'مغلقة بالطلب'),
+      fpTile('clock-counter-clockwise', 'النظام القديم', o ? pxvH(FP_OLD[o.method] || o.method || '') + (o.paid_date ? ' · ' + fpDt(o.paid_date) : '') : '<span class="fp-mu">لم يُسحب</span>', o ? '' : 'is-mu')];
+    if (k === 'settle' && p.quote) T.push(fpTile('coins', 'الحسبة', csN(p.quote.remaining) + ' − ' + csN(p.quote.discount) + ' = ' + csN(p.quote.amount)));
+    const docs = fs.length ? fs.map(function (f, i) {
       const v = FP_VD[f.verdict] || ['', 'لم يُراجع'];
-      return '<span class="fp-doc"><button type="button" class="pxv-f cs-fb" data-file="' + pxvH(f.id) + '">' + pxvI('file-text', 14) + 'المستند' + ((p.files || []).length > 1 ? ' ' + (i + 1) : '') + '</button>' + fvCh(v[0], '', v[1]) + (f.old ? '<small>' + pxvH(f.old) + '</small>' : '') + '</span>';
-    }).join('');
-    return '<div class="fp-pv"><div class="fp-pvh">' + pxvI('magnifying-glass', 15) + '<b>' + csB(p.ct.no) + ' · الدفعة ' + pxvB(p.seq) + '</b></div><dl class="fp-f">'
-      + F.map(function (f) { return '<div><dt>' + pxvI(f[0], 14) + f[1] + '</dt><dd>' + f[2] + '</dd></div>'; }).join('') + '</dl>'
-      + (p.settle_note ? '<p class="fp-nt">' + pxvI('info', 14) + pxvH(p.settle_note) + '</p>' : '')
-      + '<div class="fp-docs">' + (fl || fvCh('pz-q', 'warning', 'بلا مستند')) + '</div></div>';
+      return '<button type="button" class="fp-dc" data-file="' + pxvH(f.id) + '">' + pxvI('file-text', 16) + '<span><b>المستند' + (fs.length > 1 ? ' ' + (i + 1) : '') + '</b><small>' + pxvH(f.old || f.name || '') + '</small></span>' + fvCh(v[0], '', v[1]) + '</button>';
+    }).join('') : '<div class="fp-nodoc">' + pxvI('warning', 16) + '<span><b>لا يوجد مرفق لهذه الدفعة</b>' + (q ? '<small>إثباتها الطلب ' + csB(q.no) + '</small>' : '<small>ولا طلب مسجّل لها</small>') + '</span></div>';
+    return '<div class="fp-pv"><div class="fp-pvh"><b>' + csB(p.ct.no) + ' · الدفعة ' + pxvB(p.seq) + '</b>' + fvCh('pz-br', '', st) + '</div>'
+      + '<div class="fp-tg">' + T.join('') + '</div>'
+      + '<div class="fp-docs"><small class="fp-lb">' + pxvI('file-text', 13) + 'المرفق</small>' + docs + '</div>'
+      + (p.settle_note ? '<p class="fp-sn2">' + pxvI('info', 13) + pxvH(p.settle_note) + '</p>' : '') + '</div>';
   };
-  const fpReq = function (q) {
-    if (!q) return '<div class="fp-pv">' + fvCh('pz-q', 'warning', 'لا طلب مسجّل لهذه العملية') + '</div>';
-    return '<div class="fp-pv"><dl class="fp-f">'
-      + [['clipboard-text', 'الطلب', csB(q.no) + ' · ' + (q.origin === 'client' ? 'من العميل' : 'من الفريق')], ['calendar-check', 'التاريخ', 'قُدّم ' + fpDt(q.at) + (q.done ? ' · نُفّذ ' + fpDt(q.done) : '')], ['chat-circle-dots', 'السبب', q.reason ? pxvH(q.reason) : '<small class="fp-mu">غير مسجّل</small>']]
-        .map(function (f) { return '<div><dt>' + pxvI(f[0], 14) + f[1] + '</dt><dd>' + f[2] + '</dd></div>'; }).join('') + '</dl>'
-      + (q.note ? '<p class="fp-nt">' + pxvI('info', 14) + pxvH(q.note) + '</p>' : '')
-      + ((q.log || []).length ? '<ol class="fp-log">' + q.log.map(function (x) { return '<li><small>' + fpDt(x.at) + (x.by_name ? ' · ' + pxvH(x.by_name) : '') + '</small><span>' + pxvH(x.a || x.t || '') + (x.n ? ' — ' + pxvH(x.n) : '') + '</span></li>'; }).join('') + '</ol>' : '') + '</div>';
+  const FP_WHO = { client: ['is-cl', 'العميل'], staff: ['is-st', 'الفريق'], system: ['is-sy', 'المنصة'] };
+  const fpReq = function (q, k) {
+    if (!q) return '<div class="fp-rq"><div class="fp-nodoc">' + pxvI('warning', 16) + '<span><b>لا طلب مسجّل لهذه العملية</b><small>من النظام القديم</small></span></div></div>';
+    const kt = k === 'merge' ? 'طلب توحيد العقود' : k === 'defer' ? 'طلب تأجيل دفعة' : 'طلب السداد المبكر';
+    const L = (q.log || []).map(function (x) {
+      const w = FP_WHO[x.k] || (x.by_name === 'المنصة' ? FP_WHO.system : x.by ? (x.by_name ? FP_WHO.staff : FP_WHO.client) : FP_WHO.system);
+      return '<li class="' + w[0] + '"><i aria-hidden="true"></i><div><small>' + fpDt(x.at) + ' · ' + (x.by_name && x.by_name !== 'المنصة' ? pxvH(x.by_name) : w[1]) + '</small><span>' + pxvH(x.a || x.t || '') + (x.n ? ' — ' + pxvH(x.n) : '') + '</span></div></li>';
+    }).join('');
+    return '<div class="fp-rq"><div class="fp-rqh">' + rmx3dH('clipboard-text', 'teal') + '<span><b>' + kt + '</b><small>' + csB(q.no) + '</small></span><span class="pxv-chs">' + fvCh('pz-ok', 'seal-check', 'منفّذ') + fvCh('', 'user', q.origin === 'client' ? 'من العميل' : 'من الفريق') + (q.legacy ? fvCh('', 'clock-counter-clockwise', 'من النظام القديم') : '') + '</span></div>'
+      + '<div class="fp-tg">' + fpTile('calendar-check', 'قُدّم', fpDt(q.at)) + fpTile('seal-check', 'نُفّذ', fpDt(q.done)) + fpTile('chat-circle-dots', 'السبب', q.reason ? pxvH(q.reason) : '<span class="fp-mu">غير مسجّل</span>', 'is-w') + '</div>'
+      + (q.note ? '<p class="fp-sn2">' + pxvI('info', 13) + pxvH(q.note) + '</p>' : '')
+      + (L ? '<small class="fp-lb">' + pxvI('clock-counter-clockwise', 13) + 'مراحل الطلب</small><ol class="fp-tl">' + L + '</ol>' : '') + '</div>';
   };
   const fpCard = function (S, g) {
     const k = S.k, open = !!S.open[g.key], pick = S.pick[g.key] || '', ro = !!S.ro[g.key], q = g.req, np = g.P.length;
@@ -43183,11 +43192,11 @@ if (LIVE.on) {
       h += '<div class="fp-s"><div class="fp-sh"><b>' + csB(s.no) + '</b>' + (s.old ? '<small>' + csB(s.old) + '</small>' : '') + '<span class="fp-pa">' + csN(s.amt) + '</span></div><div class="fp-chips"><small>الدفعات</small>'
         + s.P.map(function (p) { return '<button type="button" class="fp-pc' + ((p.files || []).length ? '' : ' is-nd') + (pick === p.id ? ' is-on' : '') + '" data-fp-p="' + pxvH(p.id) + '" aria-pressed="' + (pick === p.id) + '" title="معاينة الدفعة ' + pxvH(p.seq) + '">' + pxvH(p.seq) + '</button>'; }).join('')
         + (s.count ? '<small class="fp-of">من ' + pxvH(s.count) + '</small>' : '') + '</div>';
-      const sp = s.P.filter(function (p) { return p.id === pick; })[0]; if (sp) h += fpPrev(k, sp);
+      const sp = s.P.filter(function (p) { return p.id === pick; })[0]; if (sp) h += fpPrev(k, sp, g);
       h += '</div>';
     });
     h += '<div class="fp-acts"><button type="button" class="pxv-f' + (ro ? ' is-on' : '') + '" data-fp-r="' + pxvH(g.key) + '">' + pxvI('clipboard-text', 14) + 'الطلب</button>'
-      + '<button type="button" class="pxv-f" data-cf="' + pxvH(g.uid) + '">' + pxvI('user-circle', 14) + 'ملف العميل</button></div>' + (ro ? fpReq(q) : '');
+      + '<button type="button" class="pxv-f" data-cf="' + pxvH(g.uid) + '">' + pxvI('user-circle', 14) + 'ملف العميل</button></div>' + (ro ? fpReq(q, k) : '');
     return h + '</div></section>';
   };
   const fpView = function (S, D) {
