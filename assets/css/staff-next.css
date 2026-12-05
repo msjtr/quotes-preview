@@ -6482,7 +6482,7 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 @media (max-width: 460px) { .tq-next .pxv-kp { grid-template-columns: 1fr; } .tq-next .pxv-kp-i { grid-row: auto; width: 38px; height: 38px; } }
 .tq-next .pxv-stm { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; border: 1px solid var(--t2-line); border-radius: 12px; background: var(--t2-surface); color: var(--t2-brand-3); font: inherit; font-weight: 700; cursor: pointer; }
 /* الأقسام */
-.tq-next .pxv-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 14px; background: var(--t2-surface); border: 1px solid var(--t2-line); }
+.tq-next .pxv-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 14px; background: var(--t2-surface); border: 1px solid var(--t2-line); }
 .tq-next .pxv-sg { display: grid; justify-items: center; min-height: 58px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--t2-muted); font: inherit; cursor: pointer; }
 .tq-next .pxv-sg > span { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; flex-wrap: wrap; }
 .tq-next .pxv-sg small { font-size: 11.5px; }
@@ -6515,7 +6515,7 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 @media (max-width: 680px) {
   .tq-next .pxv-rx { grid-template-columns: 40px minmax(0, 1fr) auto; } .tq-next .pxv-rx .pxv-st { grid-column: 2 / -1; } .tq-next .pxv-rx .pxv-chev { display: none; }
   .tq-next .pxv-rp { grid-template-columns: 40px minmax(0, 1fr) auto; } .tq-next .pxv-rp .pxv-chs { grid-column: 2 / -1; grid-row: 2; } .tq-next .pxv-rp .pxv-chev { display: none; }
-  .tq-next .pxv-seg { grid-template-columns: 1fr; }
+  .tq-next .pxv-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* المطالبات */
 .tq-next .pxv-gh { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: 700; border-bottom: 1px solid var(--t2-line); background: var(--t2-surface-2); }
@@ -6579,3 +6579,21 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .pxv-rf:last-child { border-bottom: 0; }
 .tq-next .pxv-rf > .pxv-chs { grid-column: 2 / -1; }
 @media (prefers-reduced-motion: reduce) { .tq-next .pxv * { transition: none !important; animation: none !important; } }
+/* v1653: الملفات — رفع التقارير وسجلها */
+.tq-next .pxv-fi { position: relative; width: 42px; height: 48px; border-radius: 8px; display: grid; place-items: center; color: #fff; flex: none; padding-bottom: 10px; }
+.tq-next .pxv-fi > span { position: absolute; bottom: 3px; font-size: 8.5px; font-weight: 700; letter-spacing: .04em; }
+.tq-next .pxv-fi.is-xl { background: #1d7a46; } .tq-next .pxv-fi.is-cs { background: #2c6fb8; } .tq-next .pxv-fi.is-pd { background: #c0392b; }
+.tq-next .pxv-rf2 { grid-template-columns: 42px minmax(0, 1.2fr) minmax(0, 1fr) 18px; }
+@media (max-width: 680px) { .tq-next .pxv-rf2 { grid-template-columns: 42px minmax(0, 1fr); } .tq-next .pxv-rf2 .pxv-chs { grid-column: 2; } .tq-next .pxv-rf2 .pxv-chev { display: none; } }
+.tq-next .pxv-drop { display: grid; justify-items: center; gap: 6px; margin: 14px; padding: 22px 14px; border: 2px dashed var(--t2-line); border-radius: 14px; text-align: center; color: var(--t2-muted); cursor: pointer; }
+.tq-next .pxv-drop:hover { border-color: var(--t2-brand); }
+.tq-next .pxv-drop > svg { color: var(--t2-brand-3); }
+.tq-next .pxv-drop b { color: var(--t2-ink); font-size: 15px; }
+.tq-next .pxv-drop small { font-size: 12px; }
+.tq-next .pxv-up-f { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px; }
+.tq-next .pxv-up-a { display: flex; justify-content: flex-start; padding: 0 14px 14px; }
+.tq-next .pxv-mp { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; padding: 12px 14px; }
+.tq-next .pxv-mp > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 7px 10px; border-radius: 10px; background: var(--t2-surface-2); font-size: 12.5px; }
+.tq-next .pxv-mp > div > svg { color: var(--t2-ok); } .tq-next .pxv-mp > div.is-u > svg { color: var(--t2-muted); }
+.tq-next .pxv-mp .pz-n { color: var(--t2-muted); font-size: 12px; }
+.tq-next .pxv-mp b.pz-n { color: var(--t2-ink); font-size: 13px; margin-inline-start: auto; }
