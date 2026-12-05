@@ -42843,8 +42843,10 @@ if (LIVE.on) {
       const cno = r.contract_no || r.legacy_no || '—', of = r.payments_count || (r.client_contract_payments || []).length;
       (r.client_contract_payments || []).forEach(function (p) {
         const pi = { id: p.id, uid: r.user_id, no: cno, seq: p.seq, of: of, amt: Number(p.paid_amount != null ? p.paid_amount : p.amount) || 0, d: p.paid_date || '', m: p.method || '', paid: !!p.paid };
-        PM[p.id] = pi; (p.client_contract_files || []).forEach(function (f) { if (f.kind === 'receipt' || f.kind === 'transfer') FM[f.id] = pi; });
-        if (!p.paid || p.method !== 'bank_transfer' || isTestUid(r.user_id)) return; /* v1657: الحسابات التجريبية لا تُحتسب في المالية */
+        PM[p.id] = pi;
+        const own = ['merge', 'defer', 'settle', 'waive'].indexOf(p.settle_kind || '') >= 0; /* v1685: التوحيد والتأجيل والسداد المبكر والإعفاء لها أقسامها — لا تدخل التحويلات */
+        if (!p.paid || p.method !== 'bank_transfer' || isTestUid(r.user_id) || own) return;
+        if (!(CIN.OPEN && CIN.OPEN[p.id])) (p.client_contract_files || []).forEach(function (f) { if (f.kind === 'receipt' || f.kind === 'transfer') FM[f.id] = pi; }); /* v1685: مراجعة المرفقات للتحويلات المحتسبة وحدها */ /* v1657: الحسابات التجريبية لا تُحتسب في المالية */
         if (CIN.OPEN && CIN.OPEN[p.id]) { OPN.n++; OPN.amt = pxvR2(OPN.amt + (Number(p.paid_amount != null ? p.paid_amount : p.amount) || 0)); return; } /* v1684: معلّقة في «مطابقة العملاء» — لا تُحتسب هنا حتى يُقرَّر فيها */
         let F = (p.client_contract_files || []).filter(function (f) { return f.kind === 'receipt' || f.kind === 'transfer'; });
         const ts = p.settle_request ? TS.filter(function (t) { return t.contract_id === p.contract_id && t.transfer_date === p.paid_date; })[0] : null, tt = ts || TP[p.id] || null;
