@@ -6284,3 +6284,20 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
   .tq-next .fv .rv-b { grid-template-columns: 1fr; }
   .tq-next .fv .rv-pv { height: 360px; }
 }
+/* v1673 (stf_605): «معالجة عميل» — عقد عقد، دفعة دفعة بإيصالها */
+.tq-next .fv .cs-hd, .tq-next .fv .cs-k { padding: 12px; display: grid; gap: 10px; margin-top: 12px; }
+.tq-next .fv .cs-hd .rv-h { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.tq-next .fv .cs-kh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tq-next .fv .cs-kh b { display: inline-flex; gap: 6px; align-items: center; font-size: 15px; }
+.tq-next .fv .cs-p { border: 1px solid var(--t2-line); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+.tq-next .fv .cs-p.is-ck { border-color: var(--t2-warn, #d9a21b); background: color-mix(in srgb, var(--t2-warn, #d9a21b) 6%, transparent); }
+.tq-next .fv .cs-ph { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tq-next .fv .cs-ph small { color: var(--t2-muted); }
+.tq-next .fv .cs-ph .pz-chip, .tq-next .fv .cs-ph > span:last-child { margin-inline-start: auto; }
+.tq-next .fv .cs-pv { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.tq-next .fv .cs-pv .rv-pv { height: 220px; }
+.tq-next .fv .cs-np { display: flex; gap: 6px; align-items: center; padding: 10px; border-radius: 10px; background: var(--t2-surface-2); color: var(--t2-muted); font-size: 13px; }
+.tq-next .fv .cs-np.is-q { color: var(--t2-warn, #b7791f); }
+.tq-next .fv .cs-np.is-ok { color: var(--t2-ok, #2f855a); }
+.tq-next .fv .cs-of, .tq-next .fv .cs-cn { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; line-height: 1.6; }
+.tq-next .fv .cs-cn { padding: 8px 10px; border-radius: 10px; background: var(--t2-surface-2); }
