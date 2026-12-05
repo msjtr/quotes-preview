@@ -42868,7 +42868,8 @@ if (LIVE.on) {
         const pi = { id: p.id, uid: r.user_id, no: cno, seq: p.seq, of: of, amt: Number(p.paid_amount != null ? p.paid_amount : p.amount) || 0, d: p.paid_date || '', m: p.method || '', paid: !!p.paid };
         PM[p.id] = pi;
         const own = ['merge', 'defer', 'settle', 'waive'].indexOf(p.settle_kind || '') >= 0; /* v1685: التوحيد والتأجيل والسداد المبكر والإعفاء لها أقسامها — لا تدخل التحويلات */
-        if (!p.paid || p.method !== 'bank_transfer' || isTestUid(r.user_id) || own) return;
+        const part = !p.paid && Number(p.paid_amount) > 0; /* v1690: الدفعة المسدّدة جزئيًا بإيصال بنكي — يدخل المسدَّد منها فقط، والباقي يبقى على الدفعة */
+        if ((!p.paid && !part) || p.method !== 'bank_transfer' || isTestUid(r.user_id) || own) return;
         if (!(CIN.OPEN && CIN.OPEN[p.id])) (p.client_contract_files || []).forEach(function (f) { if (f.kind === 'receipt' || f.kind === 'transfer') FM[f.id] = pi; }); /* v1685: مراجعة المرفقات للتحويلات المحتسبة وحدها */ /* v1657: الحسابات التجريبية لا تُحتسب في المالية */
         if (CIN.OPEN && CIN.OPEN[p.id]) { OPN.n++; OPN.amt = pxvR2(OPN.amt + (Number(p.paid_amount != null ? p.paid_amount : p.amount) || 0)); return; } /* v1684: معلّقة في «مطابقة العملاء» — لا تُحتسب هنا حتى يُقرَّر فيها */
         let F = (p.client_contract_files || []).filter(function (f) { return f.kind === 'receipt' || f.kind === 'transfer'; });
@@ -42879,7 +42880,7 @@ if (LIVE.on) {
         let x = G[key]; if (!x) { x = G[key] = { id: key, uid: r.user_id, d: '', amt: 0, P: [], F: [], rc: [], ref: tt ? tt.ref_no || '' : '', st: !!ts }; X.push(x); }
         const a = Number(p.paid_amount != null ? p.paid_amount : p.amount) || 0, d = p.paid_date || p.receipt_at || '';
         x.amt = pxvR2(x.amt + a); if (d && (!x.d || d < x.d)) x.d = d;
-        x.P.push({ pid: p.id, no: cno, seq: p.seq, of: of, amt: a, rh: r.kind === 'request_history' });
+        x.P.push({ pid: p.id, no: cno, seq: p.seq, of: of, amt: a, rh: r.kind === 'request_history', pt: part ? pxvR2((Number(p.amount) || 0) - a) : 0 });
         F.forEach(function (f) { if (!x.F.some(function (y) { return y.id === f.id || (f.sha256 && y.sha256 === f.sha256); })) x.F.push(f); });
         if (p.receipt_no && x.rc.indexOf(p.receipt_no) < 0) x.rc.push(p.receipt_no);
       });
@@ -42897,7 +42898,7 @@ if (LIVE.on) {
     return { OPN: OPN, X: X, XM: XM, C: C, CM: CM, NR: NR, PD: PD, RV: RV, S: { amt: pxvSum(X, function (x) { return x.ok ? x.amt : 0; }), n: X.filter(function (x) { return x.ok; }).length, np: X.reduce(function (a, x) { return a + (x.ok ? x.P.length : 0); }, 0), nc: C.length, nr: X.length - NR.length, nn: NR.length + PD.length } };
   };
   const cinSub = (x) => x.P.length === 1 ? 'العقد ' + pxvB(x.P[0].no) + ' · دفعة ' + pxvB((x.P[0].seq || '—') + (x.P[0].of ? '/' + x.P[0].of : '')) : (x.nos.length === 1 ? 'العقد ' + pxvB(x.nos[0]) : pxvNo(x.nos.length, 'عقد واحد', 'عقدان', 'عقود', 'عقدًا')) + ' · ' + pxvNo(x.P.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة');
-  const cinCh = (x) => (x.F.length > 0 && x.P.length > 1 ? fvCh('pz-br', 'stack', 'إيصال واحد · ' + pxvNo(x.P.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')) : '') + (!x.ok && !x.nf ? fvCh('pz-q', 'prohibit', 'غير محتسب') : '') + (x.nf ? fvCh('pz-q', 'warning', 'بلا إيصال — المرفق لا يخصها') + fvCh('pz-bad', 'prohibit', 'غير محتسب') : x.F.length ? fvCh('pz-ok', 'receipt', 'الإيصال مرفق') : fvCh('pz-q', 'warning', 'بلا إيصال')) + (x.st ? fvCh('pz-br', 'check-circle', 'سداد قيمة المنتج') : '') + (x.P.some(function (p) { return p.rh; }) ? fvCh('', 'clock-counter-clockwise', 'سجل طلب سابق') : '');
+  const cinCh = (x) => (x.F.length > 0 && x.P.length > 1 ? fvCh('pz-br', 'stack', 'إيصال واحد · ' + pxvNo(x.P.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')) : '') + (!x.ok && !x.nf ? fvCh('pz-q', 'prohibit', 'غير محتسب') : '') + (x.nf ? fvCh('pz-q', 'warning', 'بلا إيصال — المرفق لا يخصها') + fvCh('pz-bad', 'prohibit', 'غير محتسب') : x.F.length ? fvCh('pz-ok', 'receipt', 'الإيصال مرفق') : fvCh('pz-q', 'warning', 'بلا إيصال')) + (x.st ? fvCh('pz-br', 'check-circle', 'سداد قيمة المنتج') : '') + (x.P.some(function (p) { return p.rh; }) ? fvCh('', 'clock-counter-clockwise', 'سجل طلب سابق') : '') + (x.P.some(function (p) { return p.pt; }) ? fvCh('pz-q', 'hourglass-medium', 'سداد جزئي') : '');
   const cinRow = (x) => fvRow('x:' + x.id, pxvAv(x.name), pxvH(x.name), cinSub(x), cinCh(x), pxvN(x.amt), fvD(x.d));
   const cinMulti = (x) => x.F.length > 0 && x.P.length > 1; /* v1671: إيصال واحد لعدة دفعات */
   CIN.list = function (D) { const cat = rvTab[CIN.tab]; return cat ? rvList(D, cat) : fvList(CIN, CIN.f === 'multi' ? D.X.filter(cinMulti) : D.X, cinRow, 'لا تحويلات بهذا البحث.'); };
@@ -42942,7 +42943,7 @@ if (LIVE.on) {
       + (x.nf ? pxvVd('is-q', 'warning', 'المرفق ليس إيصالًا لهذه الدفعة — المبلغ غير محتسب في أي مجموع حتى تُراجَع الدفعة (قرار المرفق في تبويب «بلا إيصال»)') : x.F.length ? (x.ok ? '' : pxvVd('is-q', 'warning', 'المرفق لم يثبت إيصالًا بنكيًا — المبلغ غير محتسب حتى يُعتمد')) : pxvVd('is-q', 'warning', 'لا إيصال مرفق بهذا التحويل — يُرفق من دفعة العقد في ملف العميل'))
       + '<div class="pxv-chs">' + x.F.map(function (f, i) { return fvBtn('data-file="' + pxvH(f.id) + '"', 'file-pdf', x.F.length > 1 ? 'الإيصال ' + (i + 1) : 'عرض الإيصال'); }).join('') + fvBtn('data-cf="' + pxvH(x.uid) + '"', 'user', 'ملف العميل') + '</div>'
       + fvCard('list-bullets', 'الدفعات المسددة بهذا التحويل', fvCh('', '', x.P.length), '<div class="pxv-sw"><table class="pxv-tb"><thead><tr><th>العقد</th><th class="pz-v">الدفعة</th><th class="pz-v">المبلغ</th></tr></thead><tbody>'
-        + x.P.map(function (p) { return '<tr><td>' + pxvB(p.no) + (p.rh ? ' ' + fvCh('', '', 'سجل طلب سابق') : '') + '</td><td class="pz-v">' + pxvB((p.seq || '—') + (p.of ? ' من ' + p.of : '')) + '</td><td class="pz-v">' + pxvN(p.amt) + '</td></tr>'; }).join('')
+        + x.P.map(function (p) { return '<tr><td>' + pxvB(p.no) + (p.rh ? ' ' + fvCh('', '', 'سجل طلب سابق') : '') + (p.pt ? ' ' + fvCh('pz-q', '', 'جزئي · المتبقي ' + pxvN(p.pt)) : '') + '</td><td class="pz-v">' + pxvB((p.seq || '—') + (p.of ? ' من ' + p.of : '')) + '</td><td class="pz-v">' + pxvN(p.amt) + '</td></tr>'; }).join('')
         + '<tr class="pz-net"><td>الإجمالي</td><td class="pz-v"></td><td class="pz-v">' + pxvN(x.amt) + '</td></tr></tbody></table></div>');
   };
   /* v1656: مكان واحد — اعتماد إيصالات التحويل التي يرفعها العملاء هنا (كانت صفحة «إيصالات التحويل البنكي») */
