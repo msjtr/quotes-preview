@@ -6413,7 +6413,8 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .fv .fp-nodoc small { color: #854F0B; }
 .tq-next .fv .fp-sn2 { margin: 0; display: flex; gap: 6px; align-items: flex-start; color: #5A5878; font-size: 12.5px; line-height: 1.6; }
 .tq-next .fv .fp-rqh { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
-.tq-next .fv .fp-rqh svg { width: 36px; height: 40px; }
+.tq-next .fv .fp-rqh > svg, .tq-next .fv .fp-rqh > .rmx-3d svg { width: 36px; height: 40px; }
+.tq-next .fv .fp-rqh .pz-ch svg { width: 14px !important; height: 14px !important; }
 .tq-next .fv .fp-rqh span:first-of-type { display: grid; }
 .tq-next .fv .fp-rqh b { font-size: 14.5px; color: #1C1A3A; }
 .tq-next .fv .fp-rqh small { color: #6B6894; }
