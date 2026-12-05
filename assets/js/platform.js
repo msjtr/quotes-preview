@@ -43017,19 +43017,28 @@ if (LIVE.on) {
      وطريقتها في النظامين، وملاحظة Claude وملاحظة المشرف وقراره — لا يغيّر الدفعات (القرار يُنفَّذ بعد الاعتماد) ── */
   const csN = (v) => v == null || v === '' ? '—' : pxvN(Number(v) || 0);
   const csD = (d) => d ? fvD(d) : '—';
+  const csB = (t) => '<bdi dir="ltr">' + pxvH(t || '') + '</bdi>';
   const csOldM = { B: 'تحويل بنكي', E: 'إلكتروني أو إغلاق بواسطة المشرف', U: 'غير مسدّدة' };
-  const csNewM = function (p) {
-    if (!p.paid) return Number(p.paid_amount) > 0 ? 'مسدّدة جزئيًا' : 'غير مسدّدة';
-    if (p.gw && p.gw.length) return 'بوابة الدفع';
-    if (p.settle_kind === 'merge') return 'توحيد ← ' + (p.settle_ref || '');
-    if (p.settle_kind === 'defer') return 'سلفة/تأجيل ← ' + (p.settle_ref || '');
-    return RVM[p.method] || p.method || '—';
+  const csCk = (p) => !!(p.note && p.note.flag === 'check');
+  const csDone = (p) => !!(p.note && (p.note.decision || p.note.state === 'done'));
+  /* حالة العقد: تمت المطابقة (لا بنود) · تمت المراجعة (كل البنود لها قرار) · لم تتم المطابقة */
+  const csKs = function (k) { const C = (k.payments || []).filter(csCk); return !C.length ? 'ok' : C.every(csDone) ? 'rev' : 'open'; };
+  const CS_KS = { ok: ['pz-ok', 'check-circle', 'تمت المطابقة'], rev: ['pz-br', 'seal-check', 'تمت المراجعة'], open: ['pz-q', 'warning', 'لم تتم المطابقة'] };
+  /* كيف سُدّدت الدفعة — نص واضح بالأرقام كاملة */
+  const csHow = function (p) {
+    if (!p.paid) return Number(p.paid_amount) > 0 ? ['q', 'warning', 'مسدّدة جزئيًا ' + csN(p.paid_amount) + ' من ' + csN(p.amount)] : ['m', 'hourglass-medium', 'غير مسدّدة · مستحقة ' + csD(p.due)];
+    if (p.gw && p.gw.length) return ['ok', 'credit-card', 'بوابة الدفع · العملية ' + csB(p.gw.map(function (g) { return g.trx; }).join('، '))];
+    if (p.settle_kind === 'merge') return ['ok', 'stack', 'توحيد في العقد ' + csB(p.settle_ref)];
+    if (p.settle_kind === 'defer') return ['ok', 'stack', 'سلفة/تأجيل في العقد ' + csB(p.settle_ref)];
+    const bk = (p.files || []).some(function (f) { return f.verdict === 'bank'; }) || (p.tfiles || []).length;
+    if (p.method === 'bank_transfer') return bk ? ['ok', 'bank', 'تحويل بنكي · إيصال بنكي'] : ['q', 'warning', 'تحويل بنكي بلا إيصال'];
+    return ['q', 'warning', RVM[p.method] || p.method || 'بلا طريقة'];
   };
   const csLoad = async function (uid) {
     const C = CIN.CS || (CIN.CS = {});
     if (!C.clients) { const j = await clApi('/admin/api/client-case'); C.clients = (j && j.clients) || []; }
     const u = uid || C.uid || (C.clients[0] && C.clients[0].uid); if (!u) { C.data = null; return; }
-    const j2 = await clApi('/admin/api/client-case?uid=' + encodeURIComponent(u)); C.uid = u; C.data = (j2 && j2.case) || null;
+    const j2 = await clApi('/admin/api/client-case?uid=' + encodeURIComponent(u)); C.uid = u; C.data = (j2 && j2.case) || null; C.open = {}; C.po = {};
   };
   const csAfter = function (root, paint) {
     const C = CIN.CS || {};
@@ -43037,40 +43046,53 @@ if (LIVE.on) {
     const sel = root.querySelector('[data-cs-uid]');
     if (sel) sel.addEventListener('change', function () { C.data = null; C.loading = true; csLoad(sel.value).then(function () { C.loading = false; paint(); }); });
   };
-  const csPay = function (p) {
-    const n = p.note || {}, ck = n.flag === 'check', F = (p.files || []).concat((p.tfiles || []).map(function (t) { return { id: t.id, name: 'إيصال التحويل', sha: '' }; }));
-    const o = p.old, same = o && o.sha && (p.files || []).some(function (f) { return f.sha === o.sha; });
-    const proof = F.length ? '<div class="cs-pv">' + F.map(function (f) { return '<div class="rv-pv" data-pv="' + pxvH(f.id) + '"><span class="rv-ld">' + pxvI('file-text', 20) + '<small>جارٍ التحميل…</small></span></div>'; }).join('') + '</div>'
-      : (p.gw && p.gw.length ? '<div class="cs-np is-ok">' + pxvI('credit-card', 18) + 'عملية البوابة ' + p.gw.map(function (g) { return pxvB(g.trx) + ' · ' + pxvN(g.amount); }).join('، ') + '</div>'
-      : '<div class="cs-np' + (p.paid && !p.settle_kind ? ' is-q' : '') + '">' + pxvI(p.settle_kind ? 'stack' : 'receipt', 18) + (p.settle_kind ? 'لا إيصال — ' + pxvH(csNewM(p)) : p.paid ? 'لا إيصال' : 'غير مسدّدة') + '</div>');
-    return '<article class="cs-p' + (ck ? ' is-ck' : '') + '" data-cs-pid="' + pxvH(p.id) + '">'
-      + '<div class="cs-ph"><b>الدفعة ' + pxvB(p.seq) + '</b><span>' + csN(p.amount) + '</span><small>' + (p.paid ? 'سُدّدت ' + csN(p.paid_amount) + ' · ' + csD(p.paid_date) : 'مستحقة ' + csD(p.due)) + '</small>'
-      + (ck ? fvCh('pz-q', 'warning', 'يحتاج قرارك') : fvCh('pz-ok', 'check-circle', 'متطابق')) + '</div>'
-      + '<div class="pxv-chs">' + fvCh('', '', 'الجديد: ' + pxvH(csNewM(p))) + (o ? fvCh('', '', 'القديم: ' + pxvH(csOldM[o.method] || o.method) + (o.paid_date ? ' · ' + csD(o.paid_date) : '')) : fvCh('', '', 'لا مقابل في القديم')) + '</div>'
-      + proof
-      + (o && o.file ? '<p class="cs-of">' + pxvI('file-text', 14) + 'مرفق القديم: ' + pxvH(o.file) + (o.file_note ? ' — ' + pxvH(o.file_note) : '') + (same ? ' ' + fvCh('pz-ok', 'check', 'نفس ملف الجديد') : F.length ? ' ' + fvCh('pz-q', '', 'ملف مختلف') : '') + '</p>' : '')
-      + (n.claude ? '<p class="cs-cn">' + pxvI('sparkle', 15) + pxvH(n.claude) + '</p>' : '')
-      + '<div class="rv-f"><select class="t2-input" data-cs-d aria-label="القرار"><option value="">— القرار —</option>' + RVD.map(function (d) { return '<option value="' + d[0] + '"' + (n.decision === d[0] ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select>'
-      + '<textarea class="t2-input" data-cs-n rows="1" placeholder="ملاحظتك">' + pxvH(n.user || '') + '</textarea><button type="button" class="pxv-f rv-save" data-cs-s>' + pxvI('check-circle', 14) + 'حفظ</button></div>'
-      + '</article>';
+  const csRow = function (p) {
+    const C = CIN.CS || {}, n = p.note || {}, ck = csCk(p), dn = csDone(p), hw = csHow(p), o = p.old;
+    const F = (p.files || []).concat((p.tfiles || []).map(function (t) { return { id: t.id, verdict: 'bank' }; }));
+    const open = C.po[p.id] != null ? C.po[p.id] : (ck && !dn);
+    const btn = F.map(function (f, i) { return '<button type="button" class="pxv-f cs-fb" data-file="' + pxvH(f.id) + '">' + pxvI('file-text', 14) + (f.verdict === 'bank' ? 'الإيصال' : 'المستند') + (F.length > 1 ? ' ' + (i + 1) : '') + '</button>'; }).join('');
+    const same = o && o.sha && (p.files || []).some(function (f) { return f.sha === o.sha; });
+    let h = '<div class="cs-r' + (ck ? (dn ? ' is-rev' : ' is-ck') : '') + '" data-cs-pid="' + pxvH(p.id) + '">'
+      + '<button type="button" class="cs-rh" data-cs-row aria-expanded="' + open + '"><b>' + pxvB(p.seq) + '</b><span class="cs-am">' + csN(p.paid ? p.paid_amount : p.amount) + '</span>'
+      + '<span class="cs-hw is-' + hw[0] + '">' + pxvI(hw[1], 14) + hw[2] + '</span><small>' + (p.paid ? csD(p.paid_date) : '') + '</small>'
+      + (ck ? (dn ? fvCh('pz-br', 'seal-check', 'قرارك محفوظ') : fvCh('pz-q', 'warning', 'يحتاج قرارك')) : '') + pxvI(open ? 'caret-down' : 'caret-left', 14) + '</button>'
+      + (btn ? '<div class="cs-fbs">' + btn + '</div>' : '');
+    if (open) {
+      h += '<div class="cs-rd">'
+        + '<p>' + pxvI('clock-counter-clockwise', 14) + 'النظام القديم: ' + (o ? pxvH(csOldM[o.method] || o.method) + (o.paid_date ? ' · ' + csD(o.paid_date) : '') + (o.amount != null ? ' · ' + csN(o.amount) : '') : 'لا مقابل') + '</p>'
+        + (o && o.file ? '<p>' + pxvI('file-text', 14) + 'مرفقه في القديم: ' + pxvH(o.file_note || o.file) + ' ' + (same ? fvCh('pz-ok', 'check', 'نفس الملف عندنا') : F.length ? fvCh('pz-q', '', 'ملف مختلف') : fvCh('pz-q', '', 'غير موجود عندنا')) + '</p>' : '')
+        + (n.claude ? '<p class="cs-cn">' + pxvI('sparkle', 14) + pxvH(n.claude) + '</p>' : '')
+        + '<div class="cs-f"><select class="t2-input" data-cs-d aria-label="القرار"><option value="">— القرار —</option>' + RVD.map(function (d) { return '<option value="' + d[0] + '"' + (n.decision === d[0] ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select>'
+        + '<input class="t2-input" data-cs-n placeholder="ملاحظتك" value="' + pxvH(n.user || '') + '"><button type="button" class="pxv-f rv-save" data-cs-s>' + pxvI('check-circle', 14) + 'حفظ</button></div>'
+        + ((n.history || []).length ? '<small class="cs-hs">' + pxvI('clock-counter-clockwise', 12) + pxvH((n.history[n.history.length - 1].who || '') + ' · ' + String(n.history[n.history.length - 1].at || '').slice(0, 10)) + '</small>' : '')
+        + '</div>';
+    }
+    return h + '</div>';
   };
   const csHome = function () {
     const C = CIN.CS || {}, d = C.data;
     if (!d) return '<section class="pxv-card"><p class="pxv-empty">' + (C.err ? 'تعذّر تحميل معالجة العميل.' : 'جارٍ تحميل العميل…') + '</p></section>';
     const K = d.contracts || [], P = []; K.forEach(function (k) { (k.payments || []).forEach(function (p) { P.push(p); }); });
-    const nck = P.filter(function (p) { return p.note && p.note.flag === 'check' && p.note.state !== 'done'; }).length;
+    const st = { ok: 0, rev: 0, open: 0 }; K.forEach(function (k) { st[csKs(k)]++; });
+    const pc = K.length ? Math.round((st.ok + st.rev) * 100 / K.length) : 0, nck = P.filter(function (p) { return csCk(p) && !csDone(p); }).length;
     let h = '<section class="pxv-card cs-hd"><div class="rv-h">' + pxvAv(d.name || '') + '<span class="pxv-t1"><b>' + pxvH(d.name || '') + '</b><small>' + pxvNo(K.length, 'عقد واحد', 'عقدان', 'عقود', 'عقدًا') + ' · ' + pxvNo(P.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة') + '</small></span>'
-      + ((C.clients || []).length > 1 ? '<select class="t2-input" data-cs-uid aria-label="العميل">' + C.clients.map(function (c) { return '<option value="' + pxvH(c.uid) + '"' + (c.uid === C.uid ? ' selected' : '') + '>' + pxvH(c.name || '') + '</option>'; }).join('') + '</select>' : '')
-      + '</div><div class="pxv-chs">' + fvCh('pz-ok', 'check-circle', 'متطابق ' + (P.length - nck)) + fvCh(nck ? 'pz-q' : 'pz-ok', 'warning', 'يحتاج قرارك ' + nck) + '</div></section>';
+      + ((C.clients || []).length > 1 ? '<select class="t2-input" data-cs-uid aria-label="العميل">' + C.clients.map(function (c) { return '<option value="' + pxvH(c.uid) + '"' + (c.uid === C.uid ? ' selected' : '') + '>' + pxvH(c.name || '') + '</option>'; }).join('') + '</select>' : '') + '</div>'
+      + '<div class="cs-bar" role="progressbar" aria-valuenow="' + pc + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pc + '%"></i></div>'
+      + '<div class="pxv-chs">' + fvCh('pz-ok', 'check-circle', 'تمت المطابقة ' + st.ok) + fvCh('pz-br', 'seal-check', 'تمت المراجعة ' + st.rev) + fvCh(st.open ? 'pz-q' : 'pz-ok', 'warning', 'لم تتم المطابقة ' + st.open) + fvCh('', '', 'المنجز ' + pc + '%') + (nck ? fvCh('pz-q', '', 'دفعات تنتظر قرارك ' + nck) : '') + '</div></section>';
     K.forEach(function (k) {
-      const kp = k.payments || [], kc = kp.filter(function (p) { return p.note && p.note.flag === 'check' && p.note.state !== 'done'; }).length;
-      h += '<section class="pxv-card cs-k"><div class="cs-kh"><b>' + pxvI('file-text', 16) + pxvH(k.no) + '</b>' + (kc ? fvCh('pz-q', 'warning', 'يحتاج قرارك ' + kc) : fvCh('pz-ok', 'check-circle', 'متطابق')) + '</div>'
-        + '<div class="pxv-chs">' + (k.old_no ? fvCh('', '', 'القديم ' + pxvH(k.old_no)) : fvCh('', '', 'جديد')) + fvCh('', 'calendar-blank', csD(k.date)) + fvCh('', 'gift', 'المنتج ' + csN(k.product)) + fvCh('', 'paper-plane-tilt', 'صُرف للعميل ' + csN(k.payout)) + fvCh('', 'list-bullets', pxvNo(kp.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')) + (k.kind === 'request_history' ? fvCh('pz-q', '', 'طلب سابق') : '') + (k.closed ? fvCh('', 'lock-key', 'مغلق') : '') + '</div>'
-        + kp.map(csPay).join('') + '</section>';
+      const s = csKs(k), b = CS_KS[s], open = C.open[k.id] != null ? C.open[k.id] : s === 'open', kp = k.payments || [];
+      h += '<section class="pxv-card cs-k is-' + s + '"><button type="button" class="cs-kh" data-cs-k="' + pxvH(k.id) + '" aria-expanded="' + open + '">' + pxvI(open ? 'caret-down' : 'caret-left', 16)
+        + '<b>' + csB(k.no) + '</b><small>' + csD(k.date) + ' · ' + pxvNo(kp.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة') + (k.kind === 'request_history' ? ' · طلب سابق' : '') + '</small>' + fvCh(b[0], b[1], b[2]) + '</button>';
+      if (open) h += '<div class="pxv-chs cs-km">' + (k.old_no ? fvCh('', '', 'رقمه القديم ' + csB(k.old_no)) : fvCh('', '', 'عقد جديد')) + fvCh('', 'gift', 'المنتج ' + csN(k.product)) + fvCh('', 'paper-plane-tilt', 'صُرف للعميل ' + csN(k.payout)) + (k.closed ? fvCh('', 'lock-key', 'مغلق') : '') + '</div>'
+        + '<div class="cs-rs">' + kp.map(csRow).join('') + '</div>';
+      h += '</section>';
     });
     return h;
   };
   const csClick = function (ev, t, paint) {
+    const C = CIN.CS || {};
+    const kb = t.closest('[data-cs-k]'); if (kb) { const id = kb.getAttribute('data-cs-k'); C.open[id] = kb.getAttribute('aria-expanded') !== 'true'; paint(); return true; }
+    const rb = t.closest('[data-cs-row]'); if (rb) { const id = rb.closest('[data-cs-pid]').getAttribute('data-cs-pid'); C.po[id] = rb.getAttribute('aria-expanded') !== 'true'; paint(); return true; }
     const b = t.closest('[data-cs-s]'); if (!b) return false;
     const a = b.closest('[data-cs-pid]'), pid = a.getAttribute('data-cs-pid'), dec = a.querySelector('[data-cs-d]').value, note = a.querySelector('[data-cs-n]').value.trim();
     if (!dec && !note) { snack('اختر القرار أو اكتب ملاحظة.'); return true; }
@@ -43078,7 +43100,7 @@ if (LIVE.on) {
     b.disabled = true;
     clPost('/admin/api/client-case', Object.assign({ pid: pid, note: note }, dec ? { decision: dec } : {})).then(function (j) {
       if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحفظ.');
-      const d = CIN.CS && CIN.CS.data; (d && d.contracts || []).forEach(function (k) { (k.payments || []).forEach(function (p) { if (p.id === pid) p.note = j.row; }); });
+      (C.data && C.data.contracts || []).forEach(function (k) { (k.payments || []).forEach(function (p) { if (p.id === pid) p.note = j.row; }); });
       snack('حُفظ.'); paint();
     }).catch(function (err) { b.disabled = false; snack((err && err.message) || 'تعذّر الحفظ.'); });
     return true;
