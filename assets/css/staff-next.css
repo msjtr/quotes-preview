@@ -6258,3 +6258,29 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .pxv-kv-in > div { background: var(--t2-surface-2); border: 0; }
 .tq-next .pxv-bar-s { border-bottom: 1px solid var(--t2-line); }
 .tq-next .pxv-emb { display: grid; gap: 14px; }
+/* v1669: مراجعة مرفقات الإيصالات في «تحويلات العملاء» — بطاقة لكل مرفق: المعاينة · الدفعات · القرار */
+.tq-next .fv .rv-pl { display: grid; gap: 12px; padding: 12px; }
+.tq-next .fv .rv-c { padding: 12px; display: grid; gap: 10px; box-shadow: none; border: 1px solid var(--t2-line); }
+.tq-next .fv .rv-h { display: grid; grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 1.4fr) auto; gap: 10px; align-items: center; }
+.tq-next .fv .rv-b { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: start; }
+.tq-next .fv .rv-pv { height: 300px; border-radius: 12px; overflow: hidden; background: var(--t2-surface-2); border: 1px solid var(--t2-line); display: grid; place-items: center; }
+.tq-next .fv .rv-pv img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tq-next .fv .rv-pv iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.tq-next .fv .rv-pv.is-none { height: 120px; }
+.tq-next .fv .rv-ld { display: grid; justify-items: center; gap: 6px; color: var(--t2-muted); text-align: center; padding: 10px; }
+.tq-next .fv .rv-d { display: grid; gap: 10px; min-width: 0; }
+.tq-next .fv .rv-r { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-weight: 600; line-height: 1.6; }
+.tq-next .fv .rv-tb td, .tq-next .fv .rv-tb th { padding: 6px 8px; font-size: 12.5px; }
+.tq-next .fv .rv-f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.tq-next .fv .rv-f select { grid-column: 1 / -1; }
+.tq-next .fv .rv-f textarea { min-height: 44px; resize: vertical; }
+.tq-next .fv .rv-save { align-self: stretch; background: var(--t2-primary, #1b5e93); color: #fff; border-color: transparent; }
+.tq-next .fv .rv-save[disabled] { opacity: .6; }
+.tq-next .fv .rv-hs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; color: var(--t2-muted); font-size: 12px; }
+.tq-next .fv .rv-hs li { display: flex; gap: 6px; align-items: center; }
+@media (max-width: 760px) {
+  .tq-next .fv .rv-h { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .tq-next .fv .rv-h .pxv-chs { grid-column: 1 / -1; order: 3; }
+  .tq-next .fv .rv-b { grid-template-columns: 1fr; }
+  .tq-next .fv .rv-pv { height: 360px; }
+}
