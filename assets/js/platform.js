@@ -43328,7 +43328,7 @@ if (LIVE.on) {
   };
   /* v1693: «سداد بالتأجيل» — بطاقة محاسبية: ملخص · الدفعات المؤجّلة · حسبة التأجيل · حالة العقد · المستندات. تشمل تأجيل النظام الجديد (إعادة جدولة نفس العقد) */
   const fdAft = (g) => g.rsq ? pxvR2(g.amt + (Number(g.rsq.total) || 0)) : g.to ? Number(g.to.total) || 0 : 0;
-  const fdDocs = function (g) { const M = {}, L = []; g.P.forEach(function (p) { (p.files || []).forEach(function (f) { const key = f.name || f.id; if (!M[key]) { M[key] = 1; L.push(f.id); } }); }); return L; };
+  const fdDocs = function (g) { const M = {}, L = []; g.P.forEach(function (p) { (p.files || []).forEach(function (f) { const key = f.old || f.name || f.id; if (!M[key]) { M[key] = 1; L.push(f.id); } }); }); return L; }; /* v1694: المستند المرفوع على كل دفعة يظهر زرًّا واحدًا */
   const fdInv = function (g, aft) {
     const R = [['المؤجّل', g.amt]]; let vat = 0, any = false;
     if (g.rsq) { (g.rsq.lines || []).forEach(function (l) { R.push([l.t, Number(l.amt) || 0]); vat += Number(l.tax) || 0; any = true; }); }
