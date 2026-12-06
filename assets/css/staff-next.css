@@ -6551,7 +6551,7 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .t2.is-dark .tqd-tab.is-on { background: #F5C26B; border-color: #F5C26B; color: #0B2552; }
 .tq-next .t2.is-dark .tqd-bar { background: rgba(255, 255, 255, .06); }
 /* v1702: التحصيل — بلاطات الأقسام · فئات المستحقات · صفحة العميل (IBM Plex Sans Arabic) */
-.tq-next .tqn-vt.is-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; padding: 0; background: transparent; overflow: visible; }
+.tq-next .tqn-vt.is-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; padding: 0; background: transparent; overflow: visible; }
 .tq-next .tqn-v.is-tile { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border: 1px solid var(--t2-line, rgba(11, 37, 82, .12)); border-radius: 16px; background: var(--t2-surface, #fff); white-space: normal; text-align: start; font-family: 'IBM Plex Sans Arabic', inherit; }
 .tq-next .tqn-v.is-tile.is-on { border: 2px solid #06707A; box-shadow: 0 6px 18px rgba(6, 112, 122, .14); }
 .tq-next .tqn-vi { flex: none; width: 40px; height: 44px; display: grid; place-items: center; }
@@ -6594,6 +6594,15 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .tqc-rc summary { cursor: pointer; font-size: 13px; color: var(--t2-muted, #66748C); padding: 6px 0; }
 @media (max-width: 560px) { .tq-next .tqc-p { grid-template-columns: auto minmax(0, 1fr) auto; } .tq-next .tqc-p .tqn-fd-st { grid-column: 2 / -1; justify-self: start; } }
 .tq-next .t2.is-dark .tqn-v.is-tile, .tq-next .t2.is-dark .tqd-sg, .tq-next .t2.is-dark .tqc-k { background: transparent; }
+/* v1703: إجمالي المستحقات · قاعدة القانوني في التذكير التلقائي */
+.tq-next .tqd-tt { display: grid; background: var(--t2-surface, #fff); border: 1px solid var(--t2-line, #E3E8F0); border-radius: 14px; overflow: hidden; }
+.tq-next .tqd-tr { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--t2-line, #E3E8F0); font-variant-numeric: tabular-nums; font-size: 14px; }
+.tq-next .tqd-tr:first-child { border-top: 0; }
+.tq-next .tqd-tr.is-h { background: rgba(11, 37, 82, .04); font-size: 12px; color: var(--t2-muted, #66748C); }
+.tq-next .tqd-tr.is-sum { background: rgba(6, 112, 122, .07); font-weight: 600; }
+.tq-next .tqd-tr.is-ok b { color: #0F6E56; } .tq-next .tqd-tr.is-warn b { color: #B86F0A; } .tq-next .tqd-tr.is-danger b { color: #B93A2A; } .tq-next .tqd-tr.is-part b { color: #5B3FD1; }
+@media (max-width: 560px) { .tq-next .tqd-tr { grid-template-columns: minmax(0, 1fr) auto; } .tq-next .tqd-tr > :nth-child(3), .tq-next .tqd-tr > :nth-child(4) { grid-column: 1 / -1; } }
+.tq-next .rsc-lgr { margin-top: 14px; display: grid; gap: 8px; }
 /* v1701: حالة التذكير على البطاقة · لوحة الإرسال داخل المستحقات · إيقاف التذكير */
 .tq-next .tqd-cr { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--tqn-mut, #66748C); }
 .tq-next .tqd-send { display: grid; gap: 10px; padding: 14px; border: 1.5px solid #0B2552; border-radius: 16px; background: #fff; }

@@ -85,6 +85,7 @@
   'fin': 'fin-due', 'fin-rec': 'fin-cin', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-due', 'cu-admx-dd': 'fin-due', 'cu-admx-ck': 'fin-due', /* v1656: مكان واحد */
   'cu-admx-tr': 'fin-out', 'cu-admx-rpc': 'cu-admx-rp', 'cu-admx-fee': 'cu-admx-rp', 'cu-trin': 'fin-cin', 'cu-opin': 'fin-req', 'fin-fee-i': 'fin-fee', 'fin-plnew': 'fin-xfer' /* v712 · v1665: إنشاء رابط الدفع من «بوابة الدفع Paymob» */,
   'comm-rem': 'fin-due', 'fin-grace': 'fin-due', 'cx-rate': 'cx' /* v1699 */,
+  'fin-send': 'fin-due', 'fin-srep': 'fin-due', /* v1703 */
   'fin-bond': 'fin-due', 'fin-legal': 'fin-due', 'fin-log': 'fin-due' /* v1701: السندات والقانوني والسجل داخل «التحصيل» */
 });
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
@@ -94,9 +95,10 @@ var VIEWS = [
   /* v1653: السندات · التحويلات البنكية الواردة · الحوالات الصادرة صارت صفحات مستقلة في القائمة (السندات · تحويلات العملاء · صرف العملاء) */
   /* v1701: «التحصيل» ستة أقسام، لكل قسم عمل واحد — و«الضمانات» تجمع السندات والاستقطاع البنكي والشيكات اختياراتٍ داخلها */
   /* v1702: بلاطات بأيقونة ووظيفة كل قسم — والمهل فئة «المؤجلون» داخل المستحقات */
-  ['fin-due', [['fin-due', 'المستحقات', null, null, ['coins', 'teal', 'من عليه دفعة، ومراسلته']], ['comm-rem', 'التذكير التلقائي', null, null, ['bell-ringing', 'violet', 'قواعد ترسل وحدها']],
+  ['fin-due', [['fin-due', 'المستحقات', null, null, ['coins', 'teal', 'من عليه دفعة، ومراسلته']], ['comm-rem', 'التذكير التلقائي', null, null, ['bell-ringing', 'violet', 'كل القواعد هنا']],
+    ['fin-send', 'الإرسال', null, [['fin-send', 'إرسال'], ['fin-srep', 'تقرير الإرسال']], ['paper-plane-tilt', 'saffron', 'رسائل التحصيل اليدوية']],
     ['fin-bond', 'الضمانات', null, [['fin-bond', 'السندات'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']], ['shield-check', 'blue', 'السندات والاستقطاع والشيكات']],
-    ['fin-legal', 'القانوني', null, null, ['gavel', 'red', 'الإنذار ثم الإحالة']], ['fin-log', 'السجل', null, null, ['clock-counter-clockwise', 'slate', 'ما أُرسل · ملاحظات الموظفين']]]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
+    ['fin-legal', 'القانوني', null, null, ['gavel', 'red', 'الملفات والإنذارات']], ['fin-log', 'السجل', null, null, ['clock-counter-clockwise', 'slate', 'ما أُرسل · ملاحظات الموظفين']]]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
   /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
   ['fin-req', [['fin-req', 'طلبات السداد المبكر'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
   ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]],
