@@ -45,7 +45,6 @@
     ['fin-due', 'التحصيل', ['fin']], /* لم يُسدَّد بعد — v1699: ومعه «التذكير» تبويبًا (والمؤجلون/مهلة السداد تبويب داخله) */
     ['fin-out', 'صرف العملاء', ['fin']], /* مال خرج منا */
     ['fin-case', 'مطابقة العملاء', ['fin']], /* مراجعة ومستندات */
-    ['fin-bond', 'السندات', ['fin']],
     ['cu-admx-rp', 'التقارير', ['fin']]
   ]],
     /* v814: «التواصل» بنود مباشرة لكل عمل — بلا «كل صفحات التواصل» (كانت تكرّر مركز الإرسال والتذاكر وتجربة العملاء)، و«تقرير الإرسال» تبويب داخل «مركز الإرسال» */
@@ -83,16 +82,19 @@
   };
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
-  'fin': 'fin-due', 'fin-rec': 'fin-cin', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-bond', 'cu-admx-dd': 'fin-due', 'cu-admx-ck': 'fin-due', /* v1656: مكان واحد */
+  'fin': 'fin-due', 'fin-rec': 'fin-cin', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-due', 'cu-admx-dd': 'fin-due', 'cu-admx-ck': 'fin-due', /* v1656: مكان واحد */
   'cu-admx-tr': 'fin-out', 'cu-admx-rpc': 'cu-admx-rp', 'cu-admx-fee': 'cu-admx-rp', 'cu-trin': 'fin-cin', 'cu-opin': 'fin-req', 'fin-fee-i': 'fin-fee', 'fin-plnew': 'fin-xfer' /* v712 · v1665: إنشاء رابط الدفع من «بوابة الدفع Paymob» */,
-  'comm-rem': 'fin-due', 'fin-grace': 'fin-due', 'cx-rate': 'cx' /* v1699 */
+  'comm-rem': 'fin-due', 'fin-grace': 'fin-due', 'cx-rate': 'cx' /* v1699 */,
+  'fin-bond': 'fin-due', 'fin-legal': 'fin-due', 'fin-log': 'fin-due' /* v1701: السندات والقانوني والسجل داخل «التحصيل» */
 });
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
 
 /* v707: صفحات البند الواحد تبويبات أعلى الصفحة — [مفتاح, اسم, بادئة صفحات التبويب إن كان له صفحات فرعية] */
 var VIEWS = [
   /* v1653: السندات · التحويلات البنكية الواردة · الحوالات الصادرة صارت صفحات مستقلة في القائمة (السندات · تحويلات العملاء · صرف العملاء) */
-  ['fin-due', [['fin-due', 'الدفعات المستحقة'], ['comm-rem', 'التذكير'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
+  /* v1701: «التحصيل» ستة أقسام، لكل قسم عمل واحد — و«الضمانات» تجمع السندات والاستقطاع البنكي والشيكات اختياراتٍ داخلها */
+  ['fin-due', [['fin-due', 'المستحقات'], ['comm-rem', 'التذكير التلقائي'], ['fin-grace', 'المهل'],
+    ['fin-bond', 'الضمانات', null, [['fin-bond', 'السندات'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']]], ['fin-legal', 'القانوني'], ['fin-log', 'السجل']]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
   /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
   ['fin-req', [['fin-req', 'طلبات السداد المبكر'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
   ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]],
@@ -281,13 +283,13 @@ function acct() {
 function viewsOf(k) {
   for (var i = 0; i < VIEWS.length; i++) {
     var L = VIEWS[i][1];
-    for (var j = 0; j < L.length; j++) if (L[j][0] === k || (L[j][2] && k.indexOf(L[j][2]) === 0 && !ITEMS[k])) return { g: VIEWS[i], cur: L[j] }; /* v1675: بند القائمة المستقل بلا تبويبات صفحة أخرى */
+    for (var j = 0; j < L.length; j++) if (L[j][0] === k || (L[j][2] && k.indexOf(L[j][2]) === 0 && !ITEMS[k]) || (L[j][3] && L[j][3].some(function (m) { return m[0] === k; }))) return { g: VIEWS[i], cur: L[j] }; /* v1675: بند القائمة المستقل بلا تبويبات صفحة أخرى */
   }
   return null;
 }
 function strip() {
   /* v708: صفحات «إجراءات الإدارة» (cu-admx-*) تُرسم في حاوية adm-live لا lv-page */
-  var k = window.__lvKey || '', page = document.querySelector('#pv-root .lv-page') || (/^cu-admx-/.test(k) ? document.querySelector('#pv-root > .t2-stack.adm-live') : null);
+  var k = window.__lvKey || '', page = document.querySelector('#pv-root .lv-page') || ((/^cu-admx-/.test(k) || k === 'fin-bond') ? document.querySelector('#pv-root > .t2-stack.adm-live') : null); /* v1701: «الضمانات» (السندات) في حاوية adm-live */
   var had = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('.tqn-views'));
   document.querySelectorAll('.tqn-views').forEach(function (x) { if (x.parentNode !== page || x.getAttribute('data-k') !== k) x.remove(); });
   if (!page || !k) return;
@@ -297,16 +299,19 @@ function strip() {
   if (page.querySelector(':scope > .tqn-views')) return;
   var AK = acct();
   if (!AK) return; /* قبل تسجيل صفحات المنصة لا تبويبات (تُرسم في الفحص التالي) */
-  var L = V.g[1].filter(function (t) { return AK[t[0]]; });
-  var sub = V.cur[2] ? RECV.filter(function (r) { return AK[V.cur[2] + r[0]] && !ITEMS[V.cur[2] + r[0]]; }) : []; /* v1675: ما له بند مستقل لا يتكرر هنا */
+  var tk = function (t) { return AK[t[0]] ? t[0] : (t[3] ? (t[3].filter(function (m) { return AK[m[0]]; })[0] || [''])[0] : ''); }; /* v1701: قسم بلا صفحته الأولى يفتح أول اختيار متاح فيه */
+  var L = V.g[1].filter(function (t) { return !!tk(t); });
+  var sub = V.cur[3] ? V.cur[3].filter(function (m) { return AK[m[0]]; }).map(function (m) { return [m[0], m[1], 1]; }) /* v1701: اختيارات القسم (الضمانات) */
+    : V.cur[2] ? RECV.filter(function (r) { return AK[V.cur[2] + r[0]] && !ITEMS[V.cur[2] + r[0]]; }) : [];
+  if (V.cur[3] && sub.length < 2) sub = []; /* v1675: ما له بند مستقل لا يتكرر هنا */
   if (L.length < 2 && !sub.length) return;
   var html = '<div class="tqn-vt">' + L.map(function (t) {
     var on = t === V.cur;
-    return '<button type="button" class="tqn-v' + (on ? ' is-on' : '') + '"' + (on ? ' aria-current="page"' : '') + ' data-tqn-v="' + esc(t[0]) + '">' + esc(t[1]) + '</button>';
+    return '<button type="button" class="tqn-v' + (on ? ' is-on' : '') + '"' + (on ? ' aria-current="page"' : '') + ' data-tqn-v="' + esc(tk(t)) + '">' + esc(t[1]) + '</button>';
   }).join('') + '</div>';
   if (sub.length) {
-    html += '<div class="tqn-vs" role="group" aria-label="طريقة السداد">' + sub.map(function (r) {
-      var key = V.cur[2] + r[0], on = key === k;
+    html += '<div class="tqn-vs" role="group" aria-label="' + (V.cur[3] ? 'نوع الضمان' : 'طريقة السداد') + '">' + sub.map(function (r) {
+      var key = r[2] ? r[0] : V.cur[2] + r[0], on = key === k;
       return '<button type="button" class="tqn-vc' + (on ? ' is-on' : '') + '"' + (on ? ' aria-current="page"' : '') + ' data-tqn-v="' + esc(key) + '">' + esc(r[1]) + '</button>';
     }).join('') + '</div>';
   }
@@ -985,15 +990,16 @@ function geoQ() {
     /* v804: خارج تبويب «العقود» لا تُعرف إجراءات العقد بعد — الزر يعمل وينقل إلى العقود ثم ينفّذ */
     var tiles = ctrTiles(stack), en = function (k) { return !tiles.length || tiles.some(function (t) { return t[0] === k && t[3]; }); };
     var ph = K.ph || '', rep = !!(C && C.has && C.has('cu-admx-rpc'));
-    var qsig = ['pset', 'plink', 'btr'].map(en).join('') + ph + rep;
+    var col = !!(C && C.has && C.has('fin-due'));
+    var qsig = String(col) + ph + rep;
     var QA = R2.__qa;
     if (!QA || QA.parentNode !== R2 || QA.__sig !== qsig) {
       if (QA && QA.parentNode) QA.parentNode.removeChild(QA);
       QA = mk('div', 'tqn-qa'); QA.__sig = qsig;
       var qh = mk('div', 'tqn-bh'); qh.appendChild(mk('b', '', 'الوصول السريع')); QA.appendChild(qh);
       var qg = mk('div', 'tqn-qg');
-      qg.appendChild(qbtn('✓', 'تسجيل سداد', 'is-pri', function () { runAct('pset'); }, !en('pset')));
-      qg.appendChild(qbtn('⛓', 'رابط دفع', '', function () { runAct('plink'); }, !en('plink')));
+      /* v1701: زر واحد «التحصيل» يفتح المستحقات مصفّاة بهذا العميل — الروابط والتذكير والسداد هناك وحدها */
+      qg.appendChild(qbtn('◷', 'التحصيل', 'is-pri', function () { var c = cfx(); goFrom(who, 'fin-due', { due: c ? c.pfc() : '' }); }, !col));
       /* v1699: «طلب تحويل» صار وسيلةً داخل «رابط دفع» (يفتح الإرسال في «التحصيل ← التذكير» بوسيلة بوابة الدفع أو التحويل البنكي) */
       qg.appendChild(qbtn('▤', 'سند جديد', '', function () { ST.__want = /^تسجيل سند/; mainTab(/السندات/); }));
       qg.appendChild(qbtn('☰', 'طلبات العميل', '', function () { mainTab(/الطلبات/); }));

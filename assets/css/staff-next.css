@@ -6550,5 +6550,16 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .t2.is-dark .tqd-kc, .tq-next .t2.is-dark .tqd-c, .tq-next .t2.is-dark .tqd-tab, .tq-next .t2.is-dark .tqd-ca button, .tq-next .t2.is-dark .tqd-ca a { background: transparent; }
 .tq-next .t2.is-dark .tqd-tab.is-on { background: #F5C26B; border-color: #F5C26B; color: #0B2552; }
 .tq-next .t2.is-dark .tqd-bar { background: rgba(255, 255, 255, .06); }
+/* v1701: حالة التذكير على البطاقة · لوحة الإرسال داخل المستحقات · إيقاف التذكير */
+.tq-next .tqd-cr { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--tqn-mut, #66748C); }
+.tq-next .tqd-send { display: grid; gap: 10px; padding: 14px; border: 1.5px solid #0B2552; border-radius: 16px; background: #fff; }
+.tq-next .tqd-sendh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tq-next .tqd-sendh b { font-size: 15px; }
+.tq-next .tqd-send .rmn-side.is-page { position: static; max-width: none; width: auto; box-shadow: none; border: 0; padding: 0; }
+.tq-next .tqd-send .rmn-side-t { display: none; }
+.tq-next .tqd-exf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 8px; }
+.tq-next .tqd-exf .t2-pb-actions { grid-column: 1 / -1; }
+.tq-next .t2.is-dark .tqd-send { background: transparent; border-color: #F5C26B; }
+@media (max-width: 720px) { .tq-next .tqd-exf { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 980px) { .tq-next .tqd-list { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) { .tq-next .tqd-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tq-next .tqd-f { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
