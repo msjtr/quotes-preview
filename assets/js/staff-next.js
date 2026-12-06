@@ -46,7 +46,6 @@
     ['fin-grace', 'المؤجلون (مهلة السداد)', ['fin']],
     ['fin-out', 'صرف العملاء', ['fin']], /* مال خرج منا */
     ['fin-case', 'مطابقة العملاء', ['fin']], /* مراجعة ومستندات */
-    ['fin-pay', 'فروقات المدفوعات', ['fin']],
     ['fin-bond', 'السندات', ['fin']],
     ['cu-admx-rp', 'التقارير', ['fin']]
   ]],
@@ -76,7 +75,7 @@
     'cpg-log': 'cpg', 'cs': 'cu-list', 'cs-customers': 'cu-list', 'cs-customer': 'cu-list',
     'cs-updates': 'cu-list', 'cs-devices': 'cu-list', 'cs-requests': 'cu-svc', 'cs-complaints': 'cs-tickets',
     'cu-docs-cq': 'cu-docs-sq', 'cu-docs-si': 'cu-docs-sq', 'ctr': 'cu-list',
-    'cu-payops': 'fin-xfer', 'fin-gw': 'fin-xfer', 'fin-rec': 'fin-pay', 'fin-fee': 'fin',
+    'cu-payops': 'fin-xfer', 'fin-gw': 'fin-xfer', 'fin-rec': 'fin-cin', 'fin-pay': 'fin-cin', 'fin-fee': 'fin',
     'fin-fee-i': 'fin', 'cu-admx': 'fin', 'cu-admx-bd': 'fin', 'cu-admx-dd': 'fin',
     'cu-admx-tr': 'fin', 'cu-admx-ck': 'fin', 'cu-admx-rp': 'fin', 'cu-admx-rpc': 'fin',
     'cu-admx-fee': 'fin', 'pay-center': 'fin-xfer', 'cu-paylinks': 'fin-xfer',
@@ -86,10 +85,10 @@
   };
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
-  'fin': 'fin-due', 'fin-rec': 'fin-pay', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-bond', 'cu-admx-dd': 'fin-due', 'cu-admx-ck': 'fin-due', /* v1656: مكان واحد */
+  'fin': 'fin-due', 'fin-rec': 'fin-cin', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-bond', 'cu-admx-dd': 'fin-due', 'cu-admx-ck': 'fin-due', /* v1656: مكان واحد */
   'cu-admx-tr': 'fin-out', 'cu-admx-rpc': 'cu-admx-rp', 'cu-admx-fee': 'cu-admx-rp', 'cu-trin': 'fin-cin', 'cu-opin': 'fin-req', 'fin-fee-i': 'fin-fee', 'fin-plnew': 'fin-xfer' /* v712 · v1665: إنشاء رابط الدفع من «بوابة الدفع Paymob» */
 });
-function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-pay' : (UP[k] || ''); }
+function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
 
 /* v707: صفحات البند الواحد تبويبات أعلى الصفحة — [مفتاح, اسم, بادئة صفحات التبويب إن كان له صفحات فرعية] */
 var VIEWS = [
@@ -3062,7 +3061,7 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
     ['الوصول والأمان', ['الأدوار والصلاحيات', 'المسمّيات الوظيفية', 'دعوات الحسابات', 'مدة الجلسة']],
     ['المنشأة والضريبة', ['بيانات المنشأة', 'الضريبة ومواضعها في المستندات']],
     ['المالية والدفع', ['الرسوم والضرائب والعمولات', 'إعدادات الدفع الإلكتروني', 'سداد قيمة المنتج']],
-    ['العملاء والأهلية', ['إعدادات تدشين الحساب', 'مركز إعدادات الأهلية', 'قرارات مراجعة الترحيل']],
+    ['العملاء والأهلية', ['إعدادات تدشين الحساب', 'مركز إعدادات الأهلية']],
     ['النقاط والخصومات', ['إعدادات النقاط', 'الخصم والنقاط في العروض', 'اعتماد النقاط']],
     ['التواصل', ['قوالب الرسائل', 'إعدادات الإرسال للعملاء', 'إعدادات تجربة العملاء والجودة', 'الرد الآلي']],
     ['القوالب والمستندات', ['قوالب المستندات', 'تنسيق الجداول', 'صفحة التحقق', 'التواقيع المعتمدة']],

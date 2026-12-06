@@ -187,7 +187,7 @@ function tqnHome(o) {
   const QS = e('section', { class: 'tqn-qs', 'aria-label': 'إحصاءات سريعة' }, [
     o.finOk ? st('check-circle', 'التزام السداد حتى اليوم', comp == null ? '—' : fmtNum(comp) + '٪', comp == null ? null : sar(duePaid) + ' من ' + sar(dueAmt), comp == null ? '' : comp >= 85 ? 'ok' : comp >= 65 ? 'warn' : 'danger', null) : null,
     o.finOk ? st('file-text', 'عقود عليها مستحق', fmtNum(Object.keys(actC).length), fmtNum(due.length) + ' دفعة غير مسدّدة', '', goP('fin-due')) : null,
-    o.finOk ? st('receipt', 'عمليات السداد — ' + per[1], fmtNum(recP.length), recP.length ? 'متوسط العملية ' + sar(qr2(cP / recP.length)) : 'لا عمليات', '', goP('fin-pay')) : null,
+    o.finOk ? st('receipt', 'عمليات السداد — ' + per[1], fmtNum(recP.length), recP.length ? 'متوسط العملية ' + sar(qr2(cP / recP.length)) : 'لا عمليات', '', goP('fin-cin')) : null,
     o.cuOk ? st('user', 'عملاء جدد — آخر أسبوع', fmtNum(cuNew.length), 'من ' + fmtNum(CL.length || o.nC || 0) + ' عميلًا', cuNew.length ? 'ok' : '', goP('cu-new')) : null].filter(Boolean));
   /* مهامك بتصفية */
   const kind = function (t) {
@@ -225,7 +225,7 @@ function tqnHome(o) {
     })) : e('div', { class: 'tqn-tk-done' }, [T3('check-circle:green'), e('b', {}, IN.length ? 'لا مهام بهذه التصفية' : 'كل المهام منجزة'), e('small', {}, 'ما يُسند إليك أو ينتظر قرارًا يظهر هنا.')])]);
   /* وصول سريع */
   const QK = [['cu-new', 'العملاء الجدد', 'user:blue'], ['cu-svc', 'طلبات الخدمات', 'clipboard-text:violet'], ['sv-new', 'طلب لعميل', 'plus:teal'], ['fin-plnew', 'رابط دفع', 'credit-card:saffron'], ['fin-due', 'التحصيل', 'calendar-check:teal'],
-    ['comm-send', 'رسالة لعميل', 'paper-plane-tilt:red'], ['cu-pf-ver', 'توثيق ملف', 'seal-check:blue'], ['fin-pay', 'المدفوعات', 'receipt:saffron'], ['cu-admx-rp', 'التقارير', 'chart-bar:slate']]
+    ['comm-send', 'رسالة لعميل', 'paper-plane-tilt:red'], ['cu-pf-ver', 'توثيق ملف', 'seal-check:blue'], ['fin-cin', 'تحويلات العملاء', 'bank:saffron'], ['cu-admx-rp', 'التقارير', 'chart-bar:slate']]
     .filter(function (q) { return typeof LP !== 'undefined' && LP[q[0]]; });
   const quick = QK.length ? e('nav', { class: 'tqn-qk', 'aria-label': 'وصول سريع' }, QK.map(function (q) {
       return e('button', { type: 'button', class: 'tqn-qk-i', 'data-live-ok': '', onClick: function () { if (q[0] === 'fin-plnew') { try { PAYC.made = null; tqnPlReset(); } catch (err) { void err; } } go('other', q[0]); } }, [e('span', { class: 'tqn-qk-ic' }, T3(q[2])), e('span', {}, q[1])]);
@@ -426,7 +426,7 @@ function tqnHome(o) {
     const nSr = SRA.filter(function (x) { return aft(x.created_at); }).length, nTr = TR.filter(function (t) { return aft(t.created_at); }).length;
     const nRc = rec.filter(function (r) { return Number(r.amt) > 0 && aftR(r); }), nCu = CL.filter(function (r) { return aft(r.at); }).length, nV = VL.filter(function (v) { return aft(v.submitted_at); }).length;
     const NB = [nSr ? [fmtNum(nSr) + ' طلب خدمة', goP('cu-svc')] : null, nTr ? [fmtNum(nTr) + ' إيصال تحويل', goP('cu-trin')] : null,
-      nRc.length ? [fmtNum(nRc.length) + ' عملية سداد · ' + sar(sumA(nRc)), goP('fin-pay')] : null, nCu ? [fmtNum(nCu) + ' عميل جديد', goP('cu-new')] : null, nV ? [fmtNum(nV) + ' طلب توثيق', goP('cu-pf-ver')] : null].filter(Boolean);
+      nRc.length ? [fmtNum(nRc.length) + ' عملية سداد · ' + sar(sumA(nRc)), goP('fin-cin')] : null, nCu ? [fmtNum(nCu) + ' عميل جديد', goP('cu-new')] : null, nV ? [fmtNum(nV) + ' طلب توثيق', goP('cu-pf-ver')] : null].filter(Boolean);
     newBar = e('div', { class: 'tqn-nw' + (NB.length ? '' : ' is-none') }, [e('span', { class: 'tqn-nw-ic' }, frag(ui('sparkle', 16))),
       e('span', { class: 'tqn-nw-t' }, (NB.length ? 'جديد منذ زيارتك السابقة' : 'لا جديد منذ زيارتك السابقة') + ' (' + rel(new Date(since)) + ')' + (NB.length ? ':' : '.')),
       NB.map(function (b) { return e('button', { type: 'button', class: 'tqn-nw-c', 'data-live-ok': '', onClick: b[1] }, b[0]); }),
@@ -28773,7 +28773,6 @@ function admSysPage() {
     /* v315: إعدادات كل قسم في مجموعة باسمه — ولا إعدادات داخل الأقسام نفسها */
     ['fin', 'قسم المالية', 'coins:gold', [c('coins:gold', 'الرسوم والضرائب والعمولات', 'ضريبة القيمة المضافة وبنود الرسوم والنسب والمصاريف والعمولات — إضافة وتفعيل وإيقاف', 'sys-fees'), c('credit-card:teal', 'إعدادات الدفع الإلكتروني', 'الخدمات ووسائل الدفع · الاشتراكات · البطاقات المحفوظة', 'sys-pay'), c('bank:teal', 'البنوك والمحافظ الإلكترونية', 'قائمة واحدة للمنصة كلها — ملف العميل · نموذج الأهلية ورابطها · التحويلات والإيصالات', 'sys-banks')]],
     ['cu', 'قسم العملاء', 'users-three:teal', [c('rocket-launch:teal', 'إعدادات تدشين الحساب', 'المستوى الافتراضي ونقاط التدشين لكل مستوى وفيلم التدشين', 'sys-launch'),
-      c('list-checks:navy', 'قرارات مراجعة الترحيل', 'مقارنة العقود بالنظام السابق — القرار في كل فرق وملاحظته وما نُفّذ منه', 'sys-review'),
       c('handshake:teal', 'سداد قيمة المنتج', 'نسب خصم العضوية · سقف خصم الرسوم قبل اعتماد المشرف · صلاحية العرض · الإعفاء من ربح الأشهر التي لم تبدأ', 'sys-settle'), { ic: 'gear-six:teal', t: 'مركز إعدادات الأهلية', d: 'كل ما يخص طلبات التحقق من الأهلية في مكان واحد: المرفقات · النصوص والشروط · الرسائل · الردود · المنتجات · التشغيل', go: function () { eghOpen(''); }, badge: null } /* stf_450 */, c('clock-countdown:teal', 'مدة الجلسة', 'عدم النشاط للعميل والموظف · الانقطاع وإغلاق الصفحة · الجلسة الواحدة والموقع — للمشرف العام', 'sys-session')].concat(TQN && LP['sys-cr'] ? [c('sliders-horizontal:navy', 'معايير تقييم العملاء والأهلية', 'أوزان الدرجة ونسبها وحدود المخاطرة وقواعد قرار الأهلية — مع شرح الطريقة والاحتساب ومثال حيّ' /* v783 */, 'sys-cr')] : [])],
     /* v405: كل مهمة في مكان واحد — المراسلة والإشعارات مجتمعة، وبيانات المنشأة والضريبة معًا، والخصم والنقاط مع نظام النقاط،
        والقوالب والمستندات للمستندات وحدها، والتشغيل للمدد والسجل */
@@ -43673,8 +43672,7 @@ if (LIVE.on) {
     return secHub('fin', { t: 'قسم المالية', s: 'العمليات اليومية والمدفوعات والتقارير — وتسجيل الدفعات وتعديلها من ملف العميل.', ic: 'fin' }, [
       deptTaskGroup('fin'), /* v684: مهام القسم — بطاقات الأقسام الأخرى تُسجَّل بـ deptTaskAdd('fin', fn) */
       ['ops', 'العمليات اليومية', 'wallet:gold', OPS],
-      ['pay', 'المدفوعات', 'receipt:teal', [{ ic: 'fin-due', t: 'الدفعات المستحقة والقادمة', d: 'الدفعات غير المسددة حسب موعد استحقاقها: المتأخرة · اليوم · خلال 7 أيام · خلال 30 يومًا', n: fmtNum(P.due.length) + ' دفعة', badge: late.length ? [fmtNum(late.length) + ' متأخرة', 'danger'] : t0.length ? [fmtNum(t0.length) + ' تستحق اليوم', 'warn'] : null, go: function () { go('other', 'fin-due'); } }, { ic: 'fin-pay', t: 'سجل المدفوعات', d: 'كل عملية سداد مرة واحدة بطريقتها وحالتها — ومنه «عمليات بوابة الدفع» للمطابقة والاسترداد والإلغاء باختيار «العرض»', big: true,
-          n: 'إجمالي المحصَّل ' + sar(qr2(cashN.reduce(function (a, r) { return a + r.amt; }, 0))), badge: !canOps && pendT.length ? [fmtNum(pendT.length) + ' تحويل بانتظار الاعتماد', 'warn'] : null, go: function () { ADM.fpM = 'all'; ADM.fpS = 'all'; ADM.fpC = ''; ADM.fpFrom = ''; go('other', 'fin-pay'); } }]],
+      ['pay', 'المدفوعات', 'receipt:teal', [{ ic: 'fin-due', t: 'الدفعات المستحقة والقادمة', d: 'الدفعات غير المسددة حسب موعد استحقاقها: المتأخرة · اليوم · خلال 7 أيام · خلال 30 يومًا', n: fmtNum(P.due.length) + ' دفعة', badge: late.length ? [fmtNum(late.length) + ' متأخرة', 'danger'] : t0.length ? [fmtNum(t0.length) + ' تستحق اليوم', 'warn'] : null, go: function () { go('other', 'fin-due'); } }]],
       ['rep', 'التقارير', 'chart-bar:navy', [
         { ic: 'chart-bar:navy', t: 'تقرير العملاء', d: 'العقود والمبالغ والالتزام والمخاطرة — سجل ائتماني لكل عميل وتقرير PDF', go: function () { go('other', 'cu-admx-rp'); } },
         { ic: 'gavel:navy', t: 'تقرير الإجراءات', d: 'السندات · الاستقطاع · الحوالات الصادرة · الشيكات — للاطلاع', go: function () { go('other', 'cu-admx'); } },
@@ -44120,7 +44118,8 @@ if (t0 && t0.channel && t0.channel !== 'account' && typeof admTrOpen === 'functi
   /* v1665: «بوابة الدفع Paymob» المصدر الوحيد — المفاتيح القديمة تفتح الصفحة على قسمها */
   lp('cu-payops', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('p', 'inc'); });
   lp('cu-paylinks', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('l'); });
-  lp('fin-pay', 'فروقات المدفوعات', 'fin', 'fin-pay', lvFinPay);
+  /* v1696 (stf_651): «فروقات المدفوعات» و«سجل المدفوعات» أُلغيتا بعد انتهاء مراجعة الترحيل — كل مبلغ في بنده (تحويلات العملاء · بوابة الدفع · التوحيد · التأجيل · السداد المبكر)، والمفاتيح القديمة تفتح «تحويلات العملاء» */
+  lp('fin-pay', 'تحويلات العملاء', 'fin', 'fin-cin', function () { return LP['fin-cin'].run.apply(this, arguments); });
   lp('fin-gw', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('p', 'inc'); });
   try { ICON['fin-xfer'] = ['bank', 'saffron']; } catch (err) { void err; }
   lp('fin-xfer', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', lvFinXfer); /* v1570 · v1650: الاسم */
@@ -44149,10 +44148,9 @@ if (t0 && t0.channel && t0.channel !== 'account' && typeof admTrOpen === 'functi
     ['cu-trin', 'cu-opin', 'cu-paylinks'].forEach(function (k) { if (LP[k]) LP[k].up = 'fin'; }); if (LP['cu-trin'] && window.__fvCin) { LP['cu-trin'].run = window.__fvCin; LP['cu-trin'].t = 'تحويلات العملاء'; try { LIVE_PAGES.admin['cu-trin'] = window.__fvCin; } catch (err) { void err; } } /* v1656: الاعتماد في «تحويلات العملاء» وحدها */ if (TQN) { try { ICON['fin-plnew'] = ['link', 'teal']; } catch (err) { void err; } lp('fin-plnew', 'رابط دفع جديد', 'cu-paylinks', 'fin-plnew', tqnPlNewPage); } /* v712 */
   } catch (err) { void err; }
   /* المسارات القديمة لسجل السداد (لكل طريقة صفحة) تفتح السجل الموحّد مصفًّى بالطريقة */
-  const fpGo = function (k) { return function () { if (ADM.fpFrom !== (k || '*')) { ADM.fpFrom = k || '*'; ADM.fpM = k || 'all'; ADM.fpS = 'all'; ADM.fpC = (k && ADM['frC' + k]) || ''; } return lvFinPay(); }; };
-  if (LP['fin-rec']) { LP['fin-rec'].run = fpGo(''); LP['fin-rec'].t = 'سجل المدفوعات'; }
-  Object.keys(FIN_RK).forEach(function (k) { if (LP['fin-rec-' + k]) { const W = window.__fpPage; if (W && W.run[k]) { LP['fin-rec-' + k].run = W.run[k]; LP['fin-rec-' + k].t = W.t[k]; return; } /* v1676: صفحة مستقلة لكل مسار */ LP['fin-rec-' + k].run = fpGo(k); LP['fin-rec-' + k].t = 'سجل المدفوعات'; } });
-  dcRecOpen = function (k, A, who, cid) { ADM.fpM = k; ADM.fpS = 'all'; ADM.fpC = cid || ''; ADM.fpFrom = ''; go('other', 'fin-pay'); };
+  if (LP['fin-rec']) { LP['fin-rec'].run = function () { return LP['fin-cin'].run.apply(this, arguments); }; LP['fin-rec'].t = 'تحويلات العملاء'; } /* v1696 */
+  Object.keys(FIN_RK).forEach(function (k) { if (LP['fin-rec-' + k]) { const W = window.__fpPage; if (W && W.run[k]) { LP['fin-rec-' + k].run = W.run[k]; LP['fin-rec-' + k].t = W.t[k]; return; } /* v1676: صفحة مستقلة لكل مسار */ LP['fin-rec-' + k].run = k === 'gw' ? function () { return window.pxvTab('p', 'inc'); } : function () { return LP['fin-cin'].run.apply(this, arguments); }; LP['fin-rec-' + k].t = k === 'gw' ? 'بوابة الدفع Paymob' : 'تحويلات العملاء'; } }); /* v1696 */
+  dcRecOpen = function (k) { if (LP['fin-rec-' + k]) { go('other', 'fin-rec-' + k); return; } go('other', k === 'gw' ? 'fin-xfer' : 'fin-cin'); }; /* v1696 */
   /* مركز الدفع صار في إعدادات النظام (الخدمات · وسائل الدفع · روابط الدفع لغير العملاء · الاشتراكات · البطاقات) */
   if (LP['pay-center']) { LP['pay-center'].up = 'fin'; LP['pay-center'].t = 'بوابة الدفع Paymob'; LP['pay-center'].run = function () { return window.pxvTab('s'); }; } /* v1665 */
 }
