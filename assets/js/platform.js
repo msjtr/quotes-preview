@@ -43244,7 +43244,7 @@ if (LIVE.on) {
       const inG = {}; s.P.forEach(function (p) { inG[p.seq] = p; });
       h += '<div class="fp-s"><div class="fp-sh"><b>' + csB(s.no) + '</b>' + (s.old ? '<small>القديم ' + csB(s.old) + '</small>' : '') + '<small>' + fpDt(s.date) + '</small><span class="fp-pa">الإجمالي ' + csN(s.total) + ' · ' + pxvNo((s.pays || []).length || s.count || 0, 'دفعة', 'دفعتان', 'دفعات', 'دفعة') + '</span></div>';
       if ((s.feed || []).length) h += '<div class="fp-feed">' + pxvI('arrow-down', 13) + 'دخله: ' + s.feed.map(function (f) { return csB(f.no) + ' الدفعة ' + pxvB(f.seq) + ' · ' + csN(f.amount) + ' (' + (f.sk === 'defer' ? 'تأجيل' : 'توحيد') + ')'; }).join(' · ') + '</div>';
-      h += '<div class="fp-pg">' + (s.pays || []).map(function (x) {
+      h += '<div class="fp-pg">' + (s.pays || []).filter(function (x) { return k === 'settle' || inG[x.seq]; }).map(function (x) { /* v1692: الدفعات المنقولة وحدها — لا تظهر دفعات العقد الأخرى */
         const p = inG[x.seq], st = fpSt(k, x, !!p);
         const body = '<b>' + pxvH(x.seq) + '</b><span class="fp-pga">' + csN(x.amount) + '</span><small>' + st[1] + '</small>' + (p && !(p.files || []).length ? '<i class="fp-nd" title="بلا مستند">' + pxvI('warning', 12) + '</i>' : '');
         return p ? '<button type="button" class="fp-pt ' + st[0] + (pick === p.id ? ' is-on' : '') + '" data-fp-p="' + pxvH(p.id) + '" aria-pressed="' + (pick === p.id) + '" title="معاينة الدفعة ' + pxvH(x.seq) + '">' + body + '</button>' : '<div class="fp-pt ' + st[0] + '">' + body + '</div>';
@@ -43339,8 +43339,8 @@ if (LIVE.on) {
       const mg = k === 'merge', aft = pxvR2(D.G.reduce(function (a, g) { return a + (g.to ? Number(g.to.total) || 0 : 0); }, 0)), nu = D.G.reduce(function (a, g) { a[g.uid] = 1; return a; }, {}), nc = D.G.reduce(function (a, g) { return a + g.S.length; }, 0);
       return '<div class="pxv-k4 fp-k fs-k">' + fvKp('arrows-left-right', 'navy', mg ? 'المبالغ الموحّدة' : 'المبالغ المؤجّلة', pxvN(amt), fvCh('', '', pxvNo(D.R.length, 'دفعة', 'دفعتان', 'دفعات', 'دفعة')), 'is-dep')
         + fvKp('coins', 'violet', mg ? 'المحسوبة بعد التوحيد' : 'المحسوبة بعد التأجيل', pxvN(aft), fvCh('', '', 'قيمة العقود الجديدة'), '')
-        + fvKp(K[0], 'saffron', mg ? 'عمليات التوحيد' : 'عمليات التأجيل', String(D.G.length), fvCh('', '', pxvNo(Object.keys(nu).length, 'عميل واحد', 'عميلان', 'عملاء', 'عميلًا') + ' · ' + pxvNo(nc, 'عقد واحد', 'عقدان', 'عقود', 'عقدًا')), '')
-        + fvKp('clipboard-text', 'green', 'بطلب مسجّل', String(nr), D.G.length - nr ? fvCh('pz-q', '', 'بلا طلب ' + (D.G.length - nr)) : fvCh('pz-ok', '', 'كلها بطلب'), '') + '</div>'
+        + fvKp('trend-up', 'saffron', mg ? 'الفرق بعد التوحيد' : 'الفرق بعد التأجيل', pxvN(pxvR2(aft - amt)), fvCh('', '', 'المحسوب − ' + (mg ? 'الموحّد' : 'المؤجّل')), 'is-wn') /* v1692 */
+        + fvKp(K[0], 'green', mg ? 'عمليات التوحيد' : 'عمليات التأجيل', String(D.G.length), fvCh('', '', pxvNo(Object.keys(nu).length, 'عميل واحد', 'عميلان', 'عملاء', 'عميلًا')) + (D.G.length - nr ? fvCh('pz-q', '', 'بلا طلب ' + (D.G.length - nr)) : fvCh('pz-ok', '', 'كلها بطلب')), '') + '</div>'
         + '<p class="fp-nc">' + pxvI('info', 15) + '<span><b>' + (mg ? 'التوحيد' : 'التأجيل') + ' غير نقدي</b> — نقل للمديونية من عقود قائمة إلى عقد جديد، لا يدخل فيه مال؛ فلا يُحتسب في تحويلات العملاء ولا بوابة الدفع.</span></p>'
         + '<section class="pxv-card"><div class="fp-tools">' + fvQ(S, 'العميل، العقد، الرقم القديم، رقم الطلب')
         + '<select class="t2-input" data-fp-cl aria-label="العميل"><option value="">كل العملاء</option>' + CL.map(function (c) { return '<option value="' + pxvH(c[0]) + '"' + (S.cl === c[0] ? ' selected' : '') + '>' + pxvH(c[1]) + '</option>'; }).join('') + '</select>'
