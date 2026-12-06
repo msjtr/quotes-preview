@@ -93,8 +93,10 @@ function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* 
 var VIEWS = [
   /* v1653: السندات · التحويلات البنكية الواردة · الحوالات الصادرة صارت صفحات مستقلة في القائمة (السندات · تحويلات العملاء · صرف العملاء) */
   /* v1701: «التحصيل» ستة أقسام، لكل قسم عمل واحد — و«الضمانات» تجمع السندات والاستقطاع البنكي والشيكات اختياراتٍ داخلها */
-  ['fin-due', [['fin-due', 'المستحقات'], ['comm-rem', 'التذكير التلقائي'], ['fin-grace', 'المهل'],
-    ['fin-bond', 'الضمانات', null, [['fin-bond', 'السندات'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']]], ['fin-legal', 'القانوني'], ['fin-log', 'السجل']]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
+  /* v1702: بلاطات بأيقونة ووظيفة كل قسم — والمهل فئة «المؤجلون» داخل المستحقات */
+  ['fin-due', [['fin-due', 'المستحقات', null, null, ['coins', 'teal', 'من عليه دفعة، ومراسلته']], ['comm-rem', 'التذكير التلقائي', null, null, ['bell-ringing', 'violet', 'قواعد ترسل وحدها']],
+    ['fin-bond', 'الضمانات', null, [['fin-bond', 'السندات'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']], ['shield-check', 'blue', 'السندات والاستقطاع والشيكات']],
+    ['fin-legal', 'القانوني', null, null, ['gavel', 'red', 'الإنذار ثم الإحالة']], ['fin-log', 'السجل', null, null, ['clock-counter-clockwise', 'slate', 'ما أُرسل · ملاحظات الموظفين']]]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
   /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
   ['fin-req', [['fin-req', 'طلبات السداد المبكر'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
   ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]],
@@ -305,9 +307,11 @@ function strip() {
     : V.cur[2] ? RECV.filter(function (r) { return AK[V.cur[2] + r[0]] && !ITEMS[V.cur[2] + r[0]]; }) : [];
   if (V.cur[3] && sub.length < 2) sub = []; /* v1675: ما له بند مستقل لا يتكرر هنا */
   if (L.length < 2 && !sub.length) return;
-  var html = '<div class="tqn-vt">' + L.map(function (t) {
-    var on = t === V.cur;
-    return '<button type="button" class="tqn-v' + (on ? ' is-on' : '') + '"' + (on ? ' aria-current="page"' : '') + ' data-tqn-v="' + esc(tk(t)) + '">' + esc(t[1]) + '</button>';
+  var tiles = L.some(function (t) { return t[4]; });
+  var html = '<div class="tqn-vt' + (tiles ? ' is-tiles' : '') + '">' + L.map(function (t) {
+    var on = t === V.cur, m = t[4];
+    var inner = m ? '<span class="tqn-vi">' + ((window.__tqTile && window.__tqTile(m[0], m[1])) || '') + '</span><span class="tqn-vx"><b>' + esc(t[1]) + '</b><small>' + esc(m[2]) + '</small></span>' : esc(t[1]);
+    return '<button type="button" class="tqn-v' + (m ? ' is-tile' : '') + (on ? ' is-on' : '') + '"' + (on ? ' aria-current="page"' : '') + ' data-tqn-v="' + esc(tk(t)) + '">' + inner + '</button>';
   }).join('') + '</div>';
   if (sub.length) {
     html += '<div class="tqn-vs" role="group" aria-label="' + (V.cur[3] ? 'نوع الضمان' : 'طريقة السداد') + '">' + sub.map(function (r) {
