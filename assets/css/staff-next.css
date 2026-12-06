@@ -6484,9 +6484,10 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .fv .fs-led tfoot td { background: #F7F6FE; font-weight: 700; color: #1C1A3A; }
 @media (max-width: 720px) { .tq-next .fv .fs-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* v1695: بوابة الدفع — عدادات العقود وحدها · مطابقة البنك · تبويب «خارج العقود» (7 أقسام) */
-.tq-next .pxv-seg { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-@media (max-width: 1100px) { .tq-next .pxv-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 680px) { .tq-next .pxv-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tq-next .pxv-sg small { display: none; } .tq-next .pxv-sg { min-height: 48px; } }
+/* v1698: عدد الأعمدة = عدد التبويبات (البوابة 7 · الصرف والسندات 4) */
+.tq-next .pxv-seg { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+@media (max-width: 1100px) { .tq-next .pxv-seg { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .tq-next .pxv-seg { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } .tq-next .pxv-sg small { display: none; } .tq-next .pxv-sg { min-height: 48px; } }
 .tq-next .pxv-scope { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--t2-muted); font-size: 12.5px; }
 .tq-next .pxv-bk { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--t2-ok); background: var(--t2-ok-wash); color: var(--t2-ok); font-size: 13px; font-weight: 600; }
 .tq-next .pxv-bk.is-bad { border-color: var(--t2-danger); background: var(--t2-danger-wash); color: var(--t2-danger); }
