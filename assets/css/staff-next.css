@@ -6464,6 +6464,11 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .fv .fp-nc { margin: 0 0 12px; display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #F5F3FF; border: 1px solid #E2DDFB; color: #4B4673; font-size: 13px; line-height: 1.7; }
 .tq-next .fv .fp-nc b { color: #3B2F8F; }
 .tq-next .fv .fp-am small { display: block; font-size: 11px; color: #8A87A8; font-weight: 500; }
+/* v1693: بطاقة التأجيل */
+.tq-next .fv .fd-inv td:last-child { text-align: end; width: 35%; }
+.tq-next .fv .fd-inv tfoot td { font-weight: 700; background: #F7F6FE; color: #3B2F8F; }
+.tq-next .fv .fd-inv tfoot small { font-weight: 500; color: #8A87A8; margin-inline-start: 6px; }
+.tq-next .fv .fd-c .fp-nc { margin: 10px 0 0; }
 .tq-next .fv .fs-c .fp-am { display: grid; justify-items: end; gap: 0; }
 .tq-next .fv .fs-c .fp-am small { font-size: 11px; color: #6B6894; }
 .tq-next .fv .fs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
