@@ -37330,7 +37330,7 @@ function tqnFinSend() {
   const WHO = [['all', 'الكل', 'users-three', 'navy'], ['late', 'المتأخرون', 'warning', 'saffron'], ['def', 'المتعثرون', 'x-circle', 'red'], ['reg', 'المنتظمون', 'calendar-check', 'teal'], ['pick', 'بالاسم', 'magnifying-glass', 'blue']];
   const aud = e('div', { class: 'tfs-aud' }, WHO.map(function (w) {
     const on = TQFS.who === w[0], k = w[0] === 'pick' ? (on && SC.ids.length ? SC.ids.length : null) : cnt(w[0]);
-    return e('button', { type: 'button', class: 'tfs-a' + (on ? ' is-on' : ''), style: kv(w[3]), 'aria-pressed': String(on), 'data-live-ok': '', onClick: function () { tqnFsApply(w[0]); } }, [t3(w[2], w[3]), e('b', {}, k == null ? 'اختر' : fmtNum(k)), e('span', {}, w[1])]);
+    return e('button', { type: 'button', class: 'tfs-a' + (on ? ' is-on' : ''), style: kv(w[3]), 'aria-pressed': String(on), 'data-live-ok': '', 'data-ak': 'tfs-a:' + w[0], onClick: function () { tqnFsApply(w[0]); } }, [t3(w[2], w[3]), e('b', {}, k == null ? 'اختر' : fmtNum(k)), e('span', {}, w[1])]);
   }));
   const RN = SC.ids.length ? tqnFsNext(SC.ids) : null;
   const TP0 = T && T.kind === 'cat' && T.pay ? T : { pmode: '', key: '', rem: false }; /* بلا قالب بعد: الدفعات غير المسدّدة */
@@ -37350,8 +37350,8 @@ function tqnFinSend() {
   const cuRow = function (id, nm, band) {
     const on = SC.ids.indexOf(id) >= 0, open = TQFS.open === id, ns = nSelOf(id), R = RN && RN.byU ? RN.byU[id] : null;
     const head = e('div', { class: 'tfs-cuh', 'data-q': String(nm || '').toLowerCase() }, [
-      e('button', { type: 'button', class: 'tfs-ck' + (on ? ' is-on' : ''), 'aria-pressed': String(on), 'aria-label': on ? 'استبعاد ' + nm : 'اختيار ' + nm, 'data-live-ok': '', onClick: function () { toggle(id, nm); } }, on ? frag(ui('check', 12)) : null),
-      e('button', { type: 'button', class: 'tfs-cun', 'aria-expanded': String(open), 'data-live-ok': '', onClick: function () { if (!on) toggle(id, nm); TQFS.open = open ? '' : id; TQFS.pv = id; draw(); } }, [
+      e('button', { type: 'button', class: 'tfs-ck' + (on ? ' is-on' : ''), 'data-ak': 'tfs-ck:' + id, 'aria-pressed': String(on), 'aria-label': on ? 'استبعاد ' + nm : 'اختيار ' + nm, 'data-live-ok': '', onClick: function () { toggle(id, nm); } }, on ? frag(ui('check', 12)) : null),
+      e('button', { type: 'button', class: 'tfs-cun', 'aria-expanded': String(open), 'data-live-ok': '', 'data-ak': 'tfs-cu:' + id, onClick: function () { if (!on) toggle(id, nm); TQFS.open = open ? '' : id; TQFS.pv = id; draw(); } }, [
         e('b', {}, nm || '—'), band ? e('span', { class: 'tfs-bd', style: kv(BAND[band][1]) }, BAND[band][2]) : null,
         R && R.length ? e('span', { class: 'tfs-bd is-rem', title: 'مشمول بالتذكير التلقائي' }, [frag(ui('bell-ringing', 12)), ' ' + tqnFsDay(R[0].day)]) : null,
         ns ? e('small', {}, tqnFsW(ns, 'دفعة مختارة', 'دفعتان مختارتان', 'دفعات مختارة', 'دفعة مختارة')) : null,
@@ -37396,7 +37396,7 @@ function tqnFinSend() {
   const card = function (o, rest) {
     const on = SC.tpl === o[0], m = String(o[1]).match(/^([\d.]+)\s*—\s*(.*)$/), sk = SECK[secOf(o)] || ['chat-circle-dots', 'teal'], key = String(o[0]).replace(/^cat:/, ''), auto = SC_FIN_FLOW.indexOf(key) >= 0;
     const sub = auto ? 'تلقائي عند حدثه · متاح يدويًا' : (o[3] && o[3].sub) || String((o[3] && o[3].grp) || '').replace(/^\d+\.\s*/, '');
-    return e('button', { type: 'button', class: 'tfs-t' + (on ? ' is-on' : '') + (rest ? ' is-rest' : '') + (auto ? ' is-auto' : ''), style: kv(sk[1]), 'aria-pressed': String(on), 'data-live-ok': '', 'data-q': String(o[1]).toLowerCase(), title: o[1], onClick: pickT(o[0]) },
+    return e('button', { type: 'button', class: 'tfs-t' + (on ? ' is-on' : '') + (rest ? ' is-rest' : '') + (auto ? ' is-auto' : ''), style: kv(sk[1]), 'aria-pressed': String(on), 'data-live-ok': '', 'data-ak': 'tfs-t:' + o[0], 'data-q': String(o[1]).toLowerCase(), title: o[1], onClick: pickT(o[0]) },
       [t3(sk[0], sk[1]), e('span', { class: 'tfs-tx' }, [e('b', {}, m ? m[2] : o[1]), sub ? e('small', {}, sub) : null]), m ? e('span', { class: 'tfs-cd' }, m[1]) : null]);
   };
   const tl = e('div', { class: 'tfs-tl' });
@@ -37405,7 +37405,7 @@ function tqnFinSend() {
   rest.forEach(function (o) { const s = secOf(o); if (!bySec[s]) { bySec[s] = []; secs.push(s); } bySec[s].push(o); });
   const showAll = !!TQFS.all || rest.some(function (o) { return o[0] === SC.tpl; });
   secs.sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (s) { const L = bySec[s], g0 = String((L[0][3] && L[0][3].grp) || '').replace(/^\d+\.\s*/, ''), col = (SECK[s] || [0, 'teal'])[1]; tl.appendChild(e('div', { class: 'tfs-g is-rest' }, [hdr(g0 || ('القسم ' + s), tqnFsW(L.length, 'قالب واحد', 'قالبان', 'قوالب', 'قالبًا'), col), e('div', { class: 'tfs-ls' }, L.map(function (o) { return card(o, true); }))])); });
-  const moreB = rest.length ? e('button', { type: 'button', class: 'tfs-more', 'aria-expanded': String(showAll), 'data-live-ok': '', onClick: function () { TQFS.all = !showAll; draw(); } }, showAll ? 'عرض أقل' : 'عرض المزيد — بقية القوالب (' + fmtNum(rest.length) + ')') : null;
+  const moreB = rest.length ? e('button', { type: 'button', class: 'tfs-more', 'aria-expanded': String(showAll), 'data-live-ok': '', 'data-ak': 'tfs-more', onClick: function () { TQFS.all = !showAll; draw(); } }, showAll ? 'عرض أقل' : 'عرض المزيد — بقية القوالب (' + fmtNum(rest.length) + ')') : null;
   const none = e('p', { class: 'tfs-none', hidden: true }, 'لا قالب بهذا الاسم أو الرقم');
   const flt = function (q) { q = String(q || '').trim().toLowerCase(); let k = 0;
     Array.prototype.forEach.call(tl.querySelectorAll('.tfs-g'), function (g) { const rs = g.classList.contains('is-rest'); let v = 0;
@@ -37418,15 +37418,22 @@ function tqnFinSend() {
   const s2 = e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(2)), e('b', {}, 'ماذا تقول؟')]),
     !opts ? clWait('القوالب') : [e('div', { class: 'tqd-q' }, [frag(ui('magnifying-glass', 16)), tq]), tl, none, moreB], autoNote, T ? scCatFields(true) : null]);
   /* ===== 3) الوسائل والمعاينة ===== */
-  const CHT = { all: ['stack', 'teal', 'الأربع معًا'], whatsapp: ['chat-circle-dots', 'green', 'قالب Meta المعتمد'], email: ['envelope-simple', 'blue', 'بهوية تيرا'], push: ['bell-ringing', 'saffron', 'الجوال والويب'], custom: ['users-three', 'navy', 'تختار الوسائل'] };
-  const chc = e('div', { class: 'tfs-chc' }, SC_CH.map(function (c) { const on = SC.ch === c[0], t = CHT[c[0]] || ['paper-plane-tilt', 'teal', '']; return e('button', { type: 'button', class: 'tfs-cc' + (on ? ' is-on' : ''), style: kv(t[1]), 'aria-pressed': String(on), 'data-live-ok': '', onClick: function () { SC.ch = c[0]; const L = scChans(); if (L.indexOf(SC.pv) < 0) SC.pv = L[0] || 'inbox'; draw(); } }, [t3(t[0], t[1]), e('b', {}, c[1]), e('small', {}, t[2])]); }));
-  const custom = SC.ch === 'custom' ? e('div', { class: 'tfs-who' }, [['whatsapp', 'واتساب'], ['email', 'البريد'], ['push', 'إشعار الجوال والويب']].map(function (c) { return e('label', { class: 'cf-pick' }, [e('input', { type: 'checkbox', checked: SC.cs.indexOf(c[0]) >= 0 ? 'checked' : null, onChange: function (ev) { SC.cs = ev.target.checked ? SC.cs.concat([c[0]]) : SC.cs.filter(function (x) { return x !== c[0]; }); draw(); } }), e('span', {}, e('b', {}, c[1]))]); })) : null;
+  /* v1711: الوسائل اختيار متعدد — «جميع الوسائل» أو أي مجموعة من واتساب والبريد والإشعارات (بلا «تخصيص») */
+  const CHT = [['all', 'جميع الوسائل', 'stack', 'teal', 'الثلاث معًا'], ['whatsapp', 'واتساب', 'chat-circle-dots', 'green', 'قالب Meta المعتمد'], ['email', 'البريد', 'envelope-simple', 'blue', 'بهوية تيرا'], ['push', 'الإشعارات', 'bell-ringing', 'saffron', 'الجوال والويب']];
+  const CH3 = ['whatsapp', 'email', 'push'], chOn = scChans().filter(function (k) { return CH3.indexOf(k) >= 0; });
+  const setCh = function (L) { L = CH3.filter(function (k) { return L.indexOf(k) >= 0; }); if (!L.length) return; if (L.length === 3) SC.ch = 'all'; else if (L.length === 1) SC.ch = L[0]; else { SC.ch = 'custom'; SC.cs = L; } draw(); };
+  const chc = e('div', { class: 'tfs-chc' }, CHT.map(function (c) {
+    const on = c[0] === 'all' ? chOn.length === 3 : chOn.indexOf(c[0]) >= 0;
+    return e('button', { type: 'button', class: 'tfs-cc' + (on ? ' is-on' : ''), style: kv(c[3]), 'aria-pressed': String(on), 'data-live-ok': '', 'data-ak': 'tfs-cc:' + c[0],
+      onClick: function () { if (c[0] === 'all') return setCh(CH3); setCh(on ? chOn.filter(function (k) { return k !== c[0]; }) : chOn.concat([c[0]])); } },
+      [t3(c[2], c[3]), e('b', {}, c[1]), e('small', {}, c[4]), on ? e('span', { class: 'tfs-ccv' }, frag(ui('check', 12))) : null]);
+  }));
+  const custom = null;
   let pvArea = null;
   if (T && SC.ids.length) {
-    const tabsL = C.concat(['inbox']), pvc = tabsL.indexOf(SC.pv) >= 0 ? SC.pv : tabsL[0];
-    const tabs = e('div', { class: 'tfs-ptabs' }, tabsL.map(function (k) { return e('button', { type: 'button', class: 'tfs-ptab' + (pvc === k ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { SC.pv = k; draw(); } }, SC_CHT[k]); }));
+    const tabsL = C.concat(['inbox']); /* v1711: معاينة كل الوسائل المختارة معًا */
     const nmU = (SC.PD[pvU] && SC.PD[pvU].name) || SC.nm[pvU] || '—';
-    const who = e('div', { class: 'tfs-pus' }, SC.ids.slice(0, 10).map(function (id) { const nm = (SC.PD[id] && SC.PD[id].name) || SC.nm[id] || '—'; return e('button', { type: 'button', class: 'tfs-pu' + (id === pvU ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { TQFS.pv = id; draw(); } }, String(nm).split(' ').slice(0, 2).join(' ')); }).concat(SC.ids.length > 10 ? [e('small', {}, '+' + fmtNum(SC.ids.length - 10))] : []));
+    const who = e('div', { class: 'tfs-pus' }, SC.ids.slice(0, 10).map(function (id) { const nm = (SC.PD[id] && SC.PD[id].name) || SC.nm[id] || '—'; return e('button', { type: 'button', class: 'tfs-pu' + (id === pvU ? ' is-on' : ''), 'data-live-ok': '', 'data-ak': 'tfs-pu:' + id, onClick: function () { TQFS.pv = id; draw(); } }, String(nm).split(' ').slice(0, 2).join(' ')); }).concat(SC.ids.length > 10 ? [e('small', {}, '+' + fmtNum(SC.ids.length - 10))] : []));
     let items = [null];
     if (T.kind === 'cat' && T.pay) items = scItems().filter(function (it) { return it.user_id === pvU; }).slice(0, 6);
     const D = T.kind === 'cat' && T.pay ? scPays(pvU) : null;
@@ -37438,10 +37445,11 @@ function tqnFinSend() {
       if (!R || R.busy) body = clWait('المعاينة');
       else if (R.err) body = DS.note('warn', 'تعذّرت المعاينة', R.err);
       else if (R.V.skip) body = DS.note('warn', 'لن تصله هذه الرسالة', R.V.skip);
-      else body = [R.V.sample ? e('small', { class: 'cu-dr-hint' }, 'بيانات مثال — حدّد دفعة لتظهر بياناته') : null, tqnFsPvBody(R.V, pvc, nmU)];
-      return e('div', { class: 'tfs-pc' }, [head, rn ? e('small', { class: 'tfs-pcr' }, [frag(ui('bell-ringing', 12)), ' يصله تذكير تلقائي «' + rn.rule + '» ' + tqnFsDay(rn.day) + (rn.at ? ' · ' + rn.at : '')]) : null, e('div', { class: 'tfs-phone' }, body)]);
+      else body = null;
+      const chs = !R || R.busy || R.err || R.V.skip ? [e('div', { class: 'tfs-pch-c' }, [e('div', { class: 'tfs-phone' }, body)])] : tabsL.map(function (k) { return e('div', { class: 'tfs-pch-c' }, [e('small', { class: 'tfs-pchl' }, SC_CHT[k]), e('div', { class: 'tfs-phone is-' + k }, [R.V.sample ? e('small', { class: 'cu-dr-hint' }, 'بيانات مثال — حدّد دفعة لتظهر بياناته') : null, tqnFsPvBody(R.V, k, nmU)])]); });
+      return e('div', { class: 'tfs-pc' }, [head, rn ? e('small', { class: 'tfs-pcr' }, [frag(ui('bell-ringing', 12)), ' يصله تذكير تلقائي «' + rn.rule + '» ' + tqnFsDay(rn.day) + (rn.at ? ' · ' + rn.at : '')]) : null, e('div', { class: 'tfs-pcc' }, chs)]);
     });
-    pvArea = e('div', { class: 'tfs-pva' }, [e('div', { class: 'tfs-pvt' }, [e('b', {}, 'معاينة لـ ' + nmU + (items.length > 1 ? ' — ' + fmtNum(items.length) + ' رسائل' : '')), tabs]), SC.ids.length > 1 ? who : null, e('div', { class: 'tfs-pcs' }, cards)]);
+    pvArea = e('div', { class: 'tfs-pva' }, [e('div', { class: 'tfs-pvt' }, [e('b', {}, 'معاينة لـ ' + nmU + (items.length > 1 ? ' — ' + fmtNum(items.length) + ' رسائل' : '') + ' · ' + tabsL.map(function (k) { return SC_CHT[k]; }).join(' · '))]), SC.ids.length > 1 ? who : null, e('div', { class: 'tfs-pcs' }, cards)]);
   }
   const s3 = T && TQFS.who ? e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(3)), e('span', {}, [e('b', {}, 'الوسائل والمعاينة'), e('small', {}, 'ونسخة في مركز إشعارات العميل داخل المنصة دائمًا')])]), e('div', { class: 'tfs-lbl' }, 'أرسل عبر'), chc, custom, pvArea]) : null;
   /* ===== 4) الإرسال ===== */
