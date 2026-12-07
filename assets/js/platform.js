@@ -41564,7 +41564,7 @@ function rmnLog(L) {
           x.src === 'center' && x.rule ? e('span', {}, [ic('chat-circle-dots'), x.rule]) : null,
           e('span', {}, [ic('file-text'), e('bdi', { dir: 'ltr' }, x.contract_no || '—'), x.seq != null ? ' · الدفعة ' + fmtNum(x.seq) + (x.n ? ' من ' + fmtNum(x.n) : '') : '']),
           e('span', {}, [ic('currency-circle-dollar'), e('b', {}, rmnSar(x.amount))]),
-          e('span', { class: late > 0 ? 'rmn-late' : 'rmn-ok' }, [ic('calendar-blank'), rmLate(late)])]),
+          x.paid ? e('span', { class: 'rmn-sm' }, [ic('calendar-blank'), 'عند الإرسال: ' + rmLate(late)]) /* v1724: الدفعة سُدّدت — حالتها وقت الإرسال لا الآن */ : e('span', { class: late > 0 ? 'rmn-late' : 'rmn-ok' }, [ic('calendar-blank'), rmLate(late)])]),
         e('span', { class: 'rlg-c-bot' }, [
           e('span', { class: 'rlg-chs' }, chs.length ? chs.map(function (k) { return e('i', { class: o[k].ok ? 'is-ok' : 'is-bad', title: o[k].message || '' }, [ic(CHI[k], 13), CHS[k]]); }) : e('small', { class: 'rmn-sm' }, o.merged ? 'ضمن مطالبة العقد' : (x.done ? '—' : 'جارٍ…'))),
           after])]),
