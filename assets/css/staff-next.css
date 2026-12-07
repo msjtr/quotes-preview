@@ -6594,6 +6594,40 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .tqc-rc summary { cursor: pointer; font-size: 13px; color: var(--t2-muted, #66748C); padding: 6px 0; }
 @media (max-width: 560px) { .tq-next .tqc-p { grid-template-columns: auto minmax(0, 1fr) auto; } .tq-next .tqc-p .tqn-fd-st { grid-column: 2 / -1; justify-self: start; } }
 .tq-next .t2.is-dark .tqn-v.is-tile, .tq-next .t2.is-dark .tqd-sg, .tq-next .t2.is-dark .tqc-k { background: transparent; }
+/* v1714: صفحة العميل أوسع — مسافات أريح للعقود والدفعات */
+.tq-next .tqc-k { gap: 6px; padding: 18px 20px; border-radius: 18px; margin-bottom: 14px; }
+.tq-next .tqc-kh { padding-bottom: 10px; }
+.tq-next .tqc-kh b { font-size: 15px; }
+.tq-next .tqc-p { gap: 14px; padding: 14px 10px; border-radius: 12px; }
+.tq-next .tqc-pi { gap: 3px; }
+.tq-next .tqc-pi b { font-size: 14.5px; }
+.tq-next .tqc-pa { font-size: 15px; font-weight: 800; }
+/* v1714: بطاقة رابط الدفع تحت دفعتها */
+.tq-next .tqcl { display: grid; gap: 16px; margin: 4px 0 10px; padding: 18px 20px; border-radius: 16px; background: linear-gradient(180deg, #FFFBF2, #FFF6E6); border: 1px solid #F1D9A8; }
+.tq-next .tqcl.is-paid { background: linear-gradient(180deg, #F3FBF7, #E8F6EF); border-color: #B9E2CD; }
+.tq-next .tqcl.is-expired, .tq-next .tqcl.is-cancelled { background: var(--t2-surface-2, #F6F8FB); border-color: var(--t2-line, #E3E8F0); }
+.tq-next .tqcl-h, .tq-next .tqcl-r { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.tq-next .tqcl-hi { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #9A560A; background: #fff; box-shadow: 0 6px 14px -8px rgba(154, 86, 10, .45), inset 0 -2px 0 rgba(154, 86, 10, .12); }
+.tq-next .tqcl-ht { display: grid; gap: 3px; min-width: 0; }
+.tq-next .tqcl-ht b { font-size: 15px; }
+.tq-next .tqcl-ht small { font-size: 12.5px; color: var(--t2-muted, #66748C); }
+.tq-next .tqcl-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tq-next .tqcl-s { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 16px 10px; text-align: center; border-radius: 14px; background: #fff; border: 1px solid var(--t2-line, #E3E8F0); }
+.tq-next .tqcl-s b { font-size: 13.5px; line-height: 1.4; }
+.tq-next .tqcl-s small { font-size: 12px; line-height: 1.5; color: var(--t2-muted, #66748C); }
+.tq-next .tqcl-si { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #66748C; background: #EEF2F7; }
+.tq-next .tqcl-s.is-done .tqcl-si { color: #fff; background: #13804F; box-shadow: 0 6px 12px -6px rgba(19, 128, 79, .6); }
+.tq-next .tqcl-s.is-cur { border-color: #F0B45C; box-shadow: 0 0 0 3px rgba(240, 150, 42, .14); }
+.tq-next .tqcl-s.is-cur .tqcl-si { color: #fff; background: #E8892A; box-shadow: 0 6px 12px -6px rgba(232, 137, 42, .6); }
+.tq-next .tqcl-s.is-warn .tqcl-si { color: #fff; background: #B93A2A; }
+.tq-next .tqcl-s.is-next .tqcl-si { color: #2457C5; background: #E8F0FE; }
+.tq-next .tqcl-s.is-off { opacity: .7; }
+.tq-next .tqcl-a { display: flex; flex-wrap: wrap; gap: 10px; }
+.tq-next .tqcl-r { padding: 14px 4px; border-top: 1px solid var(--t2-line, #E3E8F0); }
+.tq-next .tqcl-r:first-of-type { border-top: 0; }
+@media (max-width: 720px) { .tq-next .tqcl-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tq-next .tqcl { padding: 16px; } }
+.tq-next .t2.is-dark .tqcl, .tq-next .t2.is-dark .tqcl-s { background: transparent; }
+
 /* v1704: «التحصيل ← الإرسال» أربع خطوات */
 .tq-next .tfs { display: grid; gap: 12px; font-family: 'IBM Plex Sans Arabic', var(--t2-ff-text, system-ui), sans-serif; }
 .tq-next .tfs-st { display: grid; gap: 10px; padding: 14px 16px; background: var(--t2-surface, #fff); border: 1px solid var(--t2-line, #E3E8F0); border-radius: 16px; }
