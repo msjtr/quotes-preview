@@ -44497,10 +44497,10 @@ function tqnRemCu(cid, name) {
   const F = TQEX[cid];
   const st = x.excluded ? DS.badge('موقوف', 'warn') : DS.badge('يعمل', 'ok');
   const info = [x.last_at ? 'آخر تذكير ' + String(x.last_at).slice(0, 10) + (x.last_ok === false ? ' · لم يصل' : '') : 'لم يُذكَّر بعد', x.next_day && !x.excluded ? ' · التالي تلقائيًا ' + x.next_day : ''].join('');
-  const act = x.excluded && x.excl_id ? liveOk(DS.button('إعادة التذكير', { size: 'sm', ui: 'check-circle', onClick: async function () {
+  const act = x.excluded && x.excl_id ? tqnTB('إعادة التذكير', 'check-circle', 'green', async function () {
       const r = await clPost('/admin/api/reminders/exclusions/' + encodeURIComponent(x.excl_id) + '/end', {}).catch(function () { return null; });
-      if (r && r.ok) { snack('عاد التذكير التلقائي لـ' + (name || 'العميل') + '.'); rmLoadC(true); } else snack((r && r.message) || 'تعذّر التنفيذ.'); } }))
-    : !F ? liveOk(DS.button('إيقاف التذكير', { size: 'sm', ui: 'hourglass-medium', onClick: function () { TQEX[cid] = { why: '', until: '' }; draw(); } })) : null;
+      if (r && r.ok) { snack('عاد التذكير التلقائي لـ' + (name || 'العميل') + '.'); rmLoadC(true); } else snack((r && r.message) || 'تعذّر التنفيذ.'); })
+    : !F ? tqnTB('إيقاف التذكير', 'hourglass-medium', 'saffron', function () { TQEX[cid] = { why: '', until: '' }; draw(); }) : null; /* v1719: بلاطة ثلاثية الأبعاد */
   const form = F && !x.excluded ? e('div', { class: 'tqd-exf' }, [
     DS.editField('السبب', DS.select({ value: F.why || '', options: [['', 'اختر السبب']].concat(RM_WHY), onChange: function (v) { F.why = v; draw(); } })),
     DS.editField('حتى تاريخ (اختياري)', DS.input({ type: 'date', value: F.until, onInput: function (v) { F.until = v; } })),
