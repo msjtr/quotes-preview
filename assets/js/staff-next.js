@@ -326,7 +326,11 @@ function strip() {
   d.setAttribute('aria-label', 'صفحات القسم');
   d.setAttribute('data-k', k);
   d.innerHTML = html;
+  /* v1712: إعادة إدراج الشريط نفسه بعد إعادة رسم الصفحة (ضغطة داخلها) لا تُنزل المحتوى — يُعوَّض التمرير بارتفاعه فتبقى الشاشة ثابتة */
+  var ref0 = page.firstChild, same = window.__tqnStripK === k, y0 = ref0 && ref0.getBoundingClientRect ? ref0.getBoundingClientRect().top : null;
   page.insertBefore(d, page.firstChild);
+  window.__tqnStripK = k;
+  if (same && y0 != null && (window.scrollY || 0) > 0) { try { var dy = ref0.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } catch (err) { void err; } }
   /* v724: صفحات القسم الواحد تُختار من «العرض» — قائمة اختيار صغيرة بدل صف تبويبات فوق الصفحة */
   var vt = d.querySelector('.tqn-vt');
   if (vt && !TABS[V.g[0]]) { /* v1699: «التحصيل» تبويبات ظاهرة — التذكير لا يُخفى في قائمة «العرض» */
@@ -351,8 +355,9 @@ function strip() {
   }
 
   var on = d.querySelector('.tqn-v.is-on');
-  if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) { void err; } }
-  if (had) { var f = d.querySelector('.tqn-vc.is-on') || on; if (f) f.focus(); }
+  /* v1712: إظهار البطاقة النشطة في الشريط أفقيًا فقط — scrollIntoView كان يرفع الصفحة كلها إلى الشريط بعد كل ضغطة داخل الصفحة */
+  if (on) { try { var sp0 = on.parentElement; while (sp0 && sp0 !== d && !(sp0.scrollWidth > sp0.clientWidth + 1)) sp0 = sp0.parentElement; if (sp0 && sp0 !== d) { var pr0 = sp0.getBoundingClientRect(), r0 = on.getBoundingClientRect(); if (r0.left < pr0.left) sp0.scrollLeft -= (pr0.left - r0.left) + 8; else if (r0.right > pr0.right) sp0.scrollLeft += (r0.right - pr0.right) + 8; } } catch (err) { void err; } }
+  if (had) { var f = d.querySelector('.tqn-vc.is-on') || on; if (f) { try { f.focus({ preventScroll: true }); } catch (err) { f.focus(); } } }
 }
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest && ev.target.closest('.tqn-views [data-tqn-v]');
