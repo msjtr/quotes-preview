@@ -37486,8 +37486,9 @@ function tqnFinSend() {
   const why = !TQFS.who ? 'اختر المستلمين' : !T ? 'اختر نوع الرسالة' : SC.pBusy ? 'جارٍ تحديد المستلمين…' : !n ? (TQFS.who === 'pick' && !SC.ids.length ? 'اختر العملاء' : 'لا مستلمين') : !payOk ? (NI > lim ? 'أكثر من ' + fmtNum(lim) + (T.rem ? ' دفعة' : ' رسالة') + ' — قسّم الإرسال' : 'حدّد الدفعات') : (T.bad && T.bad.length) ? 'في القالب بيانات لا تُكتب من هنا' : 'أكمل بيانات القالب';
   const nRem = RN && RN.byU ? SC.ids.filter(function (id) { return RN.byU[id] && RN.byU[id].length; }).length : 0;
   const T0 = T ? String(T.name || '') : '';
-  const canAt = !!(T && T.kind === 'cat' && !T.reqk), atOn = canAt && SC.when === 'at', atIso = atOn ? scAtIso() : '';
-  if (atOn && !SC.at) { const t0 = new Date(Date.now() + 864e5 + 3 * 3600e3); SC.at = { d: t0.toISOString().slice(0, 10), t: '10:00' }; }
+  const canAt = !!(T && T.kind === 'cat' && !T.reqk), atOn = canAt && SC.when === 'at';
+  if (atOn && !SC.at) { const t0 = new Date(Date.now() + 864e5 + 3 * 3600e3); SC.at = { d: t0.toISOString().slice(0, 10), t: '10:00' }; } /* v1718: الموعد الافتراضي قبل التحقق منه */
+  const atIso = atOn ? scAtIso() : '';
   const dMin = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), dMax = new Date(Date.now() + 59 * 864e5 + 3 * 3600e3).toISOString().slice(0, 10);
   const whenBox = canAt ? e('div', { class: 'tfs-when' }, [e('div', { class: 'tfs-wh' }, [['now', 'أرسل الآن', 'paper-plane-tilt', 'teal'], ['at', 'في موعد أحدده', 'calendar-blank', 'violet']].map(function (w) {
       const on = (SC.when || 'now') === w[0];
@@ -37498,7 +37499,7 @@ function tqnFinSend() {
       e('label', {}, [e('small', {}, 'اليوم'), e('input', { type: 'date', class: 't2-input', value: SC.at.d, min: dMin, max: dMax, onChange: function (ev) { SC.at.d = ev.target.value; SC.ask = false; draw(); } })]),
       e('label', {}, [e('small', {}, 'الساعة (الرياض)'), e('input', { type: 'time', class: 't2-input', value: SC.at.t, step: 300, onChange: function (ev) { SC.at.t = ev.target.value; SC.ask = false; draw(); } })]),
       e('small', { class: 'tfs-atx' }, atIso ? scAtTxt(atIso) : 'اختر موعدًا قادمًا خلال 60 يومًا')]) : null]) : null;
-  const bar = e('div', { class: 'tfs-bar' }, [whenBox,
+  const bar = e('div', { class: 'tfs-bar' }, [
     SC.err ? DS.note('warn', 'لم يُرسل', SC.err) : null,
     SC.quiet && !SC.busy ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('أرسل رغم أنه خارج أوقات الإرسال', { ui: 'paper-plane-tilt', onClick: function () { SC.force = true; SC.quiet = false; scSend(); } }))]) : null,
     SC.ask ? e('p', { class: 'tfs-ask' }, 'سيُرسل «' + T0 + '» ' + (NI ? mW(NI) + ' مستقلة' : 'إلى ' + uW(n)) + (atOn ? ' في ' + scAtTxt(atIso) + '، وتستطيع إلغاءه قبل موعده من «التذكير التلقائي ← الإرسال المجدول».' : ' الآن، ولا يمكن التراجع بعد الإرسال.') + (nRem ? ' منهم ' + uW(nRem) + ' مشمولون بالتذكير التلقائي — تصلهم رسالتك إضافةً إليه.' : '')) : null,
@@ -37506,7 +37507,8 @@ function tqnFinSend() {
       e('span', { class: 'tfs-bsum' }, TQFS.who && n ? uW(n) + (NI ? ' · ' + mW(NI) : '') + (nRem ? ' · ' + tqnFsW(nRem, 'واحد مشمول بالتذكير', 'اثنان مشمولان بالتذكير', 'مشمولون بالتذكير', 'مشمولًا بالتذكير') : '') : ''),
       e('div', { class: 'tfs-bb' }, SC.ask ? [liveOk(DS.button(SC.busy ? (atOn ? 'جارٍ الجدولة…' : 'جارٍ الإرسال…') : (atOn ? 'نعم، جدوِل الإرسال' : 'نعم، أرسل الآن'), { tone: 'primary', ui: atOn ? 'calendar-blank' : 'paper-plane-tilt', disabled: SC.busy || !ready || (atOn && !atIso), onClick: scSend })), liveOk(DS.button('إلغاء', { disabled: SC.busy, onClick: function () { SC.ask = false; draw(); } }))]
         : [liveOk(DS.button(ready ? (atOn ? (atIso ? 'جدولة الإرسال' : 'اختر الموعد') : 'إرسال') : why, { tone: 'primary', ui: atOn ? 'calendar-blank' : 'paper-plane-tilt', disabled: !ready || (atOn && !atIso), onClick: function () { SC.ask = true; SC.err = ''; SC.quiet = false; draw(); } }))])])]);
-  return [e('div', { class: 'tfs' }, [e('small', { class: 'tfs-hd' }, 'كل ما يُرسل يظهر في «السجل ← ما أُرسل للعملاء»'), s1, s2, s3, bar])];
+  const s4 = whenBox ? e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(4)), e('span', {}, [e('b', {}, 'متى يُرسل؟'), e('small', {}, 'الآن، أو في موعد تحدده — وتلغيه قبل موعده من «التذكير التلقائي»')])]), whenBox]) : null; /* v1718: قسم مستقل لا داخل الشريط */
+  return [e('div', { class: 'tfs' }, [e('small', { class: 'tfs-hd' }, 'كل ما يُرسل يظهر في «السجل ← ما أُرسل للعملاء»'), s1, s2, s3, s4, bar])];
 }
 function scPvBox(T, C, rows) { /* v1704: المعاينة مشتركة بين مركز الإرسال و«التحصيل ← الإرسال» */
 /* 4) المعاينة — كما تصل فعلًا */
@@ -39432,7 +39434,7 @@ function rmnSendBox(L, sel) {
 function remOpenPay(uid, pids, pm) { remOpenSel([{ uid: uid, pids: Array.isArray(pids) ? pids : [pids] }], pm); }
 /* v1700: أكثر من عميل (التحديد في «المستحقات») ووسائل مختارة (واتساب وحده) — صفحة الإرسال نفسها، والإرسال بيد الموظف */
 function remOpenSel(L, pm, ch) {
-  if (TQN) { tqnFinOpen(L, pm === 'bank' ? 'bt_request' : 'pay_due', ch); return; } /* v1717: لا لوحة إرسال ثانية — «الإرسال» وحده */
+  if (TQN && typeof window.__tqnFinOpen === 'function') { window.__tqnFinOpen(L, pm === 'bank' ? 'bt_request' : 'pay_due', ch); return; } /* v1717: لا لوحة إرسال ثانية — «الإرسال» وحده · v1718: الدالة في نطاق آخر */
   try {
     RM.sel = {}; (L || []).forEach(function (it) { const uid = it && it.uid; (it && it.pids || []).forEach(function (p) { if (uid && p) { RM.sel[uid] = RM.sel[uid] || {}; RM.sel[uid][p] = true; } }); });
     RM.mch = Array.isArray(ch) && ch.length ? ch.slice() : null;
@@ -44780,6 +44782,7 @@ function tqnFinOpen(L, key, ch) {
   if (S.tab === 'other' && S.other === 'fin-send') draw(); else go('other', 'fin-send');
   tqnFxTop();
 }
+window.__tqnFinOpen = tqnFinOpen;
 /* «ما أُرسل له»: روابط الدفع وحالتها في أعلى السجل */
 function tqnClSent(CL, cid, nm) {
   if (CL.busy) return tqnFxCard('روابط الدفع', [DS.note('info', 'جارٍ تحميل روابط الدفع…', '')]);

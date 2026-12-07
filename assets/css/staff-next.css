@@ -6798,9 +6798,9 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .tfs-ccv svg { width: 12px; height: 12px; fill: currentColor; }
 
 /* v1717: موعد الإرسال في «التحصيل ← الإرسال» — الآن أو مجدول */
-.tq-next .tfs-when { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--t2-surface-2, #F6F8FB); border: 1px solid var(--t2-line, #E3E8F0); }
+.tq-next .tfs-when { display: grid; gap: 14px; }
 .tq-next .tfs-wh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tq-next .tfs-wb { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--t2-line, #E3E8F0); background: var(--t2-surface, #fff); font: inherit; font-size: 14px; color: inherit; cursor: pointer; text-align: start; }
+.tq-next .tfs-wb { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--t2-line, #E3E8F0); background: var(--t2-surface, #fff); font: inherit; font-size: 14px; color: var(--t2-ink, #0B2349); cursor: pointer; text-align: start; }
 .tq-next .tfs-wb.is-on { border-color: #5B3FD1; box-shadow: 0 0 0 3px rgba(91, 63, 209, .14); }
 .tq-next .tfs-at { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .tq-next .tfs-at label { display: grid; gap: 6px; }
