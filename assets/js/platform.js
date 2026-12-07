@@ -36939,7 +36939,7 @@ const SC_COLL = SC_REM.concat(['pay_ok', 'pay_deferred_today', 'collect_demand',
 const SC_PAYNEED = ['payment', 'contract', 'days', 'paid', 'remaining'];
 const SC_PAYV = ['amount', 'payment', 'contract', 'due', 'days', 'paid', 'remaining'];
 const SC_AUTO = ['name', 'ref', 'phone', 'email', 'link'];
-const SC_CLB = { l1: 'السطر 1', l2: 'السطر 2', l3: 'السطر 3', l4: 'السطر 4', due: 'الموعد', note: 'الملاحظة', product: 'المنتج أو الخدمة', req: 'رقم الطلب', service: 'الخدمة', bank: 'البنك', amount: 'المبلغ' };
+const SC_CLB = { l1: 'السطر 1', l2: 'السطر 2', l3: 'السطر 3', l4: 'السطر 4', due: 'الموعد', note: 'الملاحظة', product: 'المنتج أو الخدمة', req: 'رقم الطلب', service: 'الخدمة', bank: 'البنك', amount: 'المبلغ', method: 'طريقة السداد', prev: 'المهلة السابقة' }; /* v1709 */
 const SC_SVK = { rate_pay: 'pay', rate_launch: 'launch' };
 const SC_REQK = ['sr_received', 'sr_approved', 'sr_rejected', 'req_fix', 'req_offer', 'req_done', 'req_declined', 'req_expired', 'req_cancelled', 'req_preparing', 'req_shipped', 'req_transit', 'req_pickup', 'req_delivered']; /* v895: قوالب القسم 8 «الطلبات» — تختار طلب العميل وتُملأ بياناته تلقائيًا */
 const SC_UUID = { 'a4980000-0498-4498-8498-000000000498': 'cat:acct_ready', 'a5100000-0510-4510-8510-000000000001': 'cat:launch_films' }; /* روابط قديمة بمعرّف القالب → قالبه في الكتالوج */
@@ -36958,7 +36958,7 @@ if (sv && !usedSv[sv.key]) { usedSv[sv.key] = 1; o2.push(['sv:' + sv.key, r.code
 else if (!sv) o2.push(['off:' + r.key, r.code + ' — ' + r.title, null, { grp: g, sub: 'الاستبانة موقوفة — فعّلها من «إعدادات تجربة العملاء والجودة»', off: true }]);
 return;
 }
-if (TQN && (scFin() ? !scFinSec(r) || SC_FIN_FLOW.indexOf(r.key) >= 0 : scFinSec(r))) return; /* v1703: المالية في «التحصيل ← الإرسال» وحده · v1012: تذكير الدفعات من صفحة «التذكير» وحدها · v1699: وكل ما يخص الدفعات غير المسدّدة من «التحصيل» */
+if (TQN && (scFin() ? !scFinSec(r) : scFinSec(r))) return; /* v1709: قوالب الأحداث (SC_FIN_FLOW) متاحة يدويًا في التحصيل بتنبيه */ /* v1703: المالية في «التحصيل ← الإرسال» وحده · v1012: تذكير الدفعات من صفحة «التذكير» وحدها · v1699: وكل ما يخص الدفعات غير المسدّدة من «التحصيل» */
 const V = scCatVars(r), pay = scCatPay(r, V);
 const sub = SC_REM.indexOf(r.key) >= 0 ? 'لعميل أو أكثر — تختار الدفعات، ويصل رابط السداد الآمن'
 : r.key === 'settle_done' ? 'لعميل أو أكثر — تختار العقد المغلق بسداد قيمة المنتج'
@@ -37052,11 +37052,11 @@ e('span', { class: 'sc-pr-amt' }, [scMoney(p.paid ? p.amount : p.left), e('small
 e('span', { class: 'sc-pr-due' }, ltr(p.due || '—')),
 e('span', { class: 'sc-pr-st' }, DS.badge(st[0], st[1]))]);
 }
-function scPayPick(T) {
-if (SC.mode !== 'pick' || !SC.ids.length) return DS.note('info', T.pmode === 'contract' ? 'قالب مرتبط بعقد' : T.rem ? 'رسالة تذكير بدفعة' : 'قالب مرتبط بعقد ودفعة', 'اختر في «المستهدفون» ← «أشخاص محددون» عميلًا أو أكثر، ثم اختر هنا العقود أو الدفعات — تصل كل واحدة في رسالة مستقلة.');
+function scPayPick(T, only) { /* v1709: only — دفعات عميل واحد (تحت اسمه في «التحصيل ← الإرسال») */
+if (!only && (SC.mode !== 'pick' || !SC.ids.length)) return DS.note('info', T.pmode === 'contract' ? 'قالب مرتبط بعقد' : T.rem ? 'رسالة تذكير بدفعة' : 'قالب مرتبط بعقد ودفعة', 'اختر في «المستهدفون» ← «أشخاص محددون» عميلًا أو أكثر، ثم اختر هنا العقود أو الدفعات — تصل كل واحدة في رسالة مستقلة.');
 SC.pmore = SC.pmore || {};
 const S = SC.sel || {};
-const blocks = SC.ids.map(function (uid) {
+const blocks = (only ? [only] : SC.ids).map(function (uid) {
 const nm = (SC.PD[uid] && SC.PD[uid].name) || SC.nm[uid] || '—';
 const head = function (x) { return e('div', { class: 'sc-pu-h' }, [e('span', { class: 'ci-pk-av' }, String(nm || '؟').charAt(0)), e('b', { class: 'sc-py-n' }, nm), x || null]); };
 const D = scPays(uid);
@@ -37101,6 +37101,7 @@ if (rest.length) kids.push(e('button', { type: 'button', class: 'sc-pmore', 'dat
 if (its.length > 1) kids.push(e('div', { class: 't2-pb-actions' }, [DS.button(allOn ? 'إلغاء تحديد الظاهر' : 'تحديد الظاهر (' + fmtNum(its.length) + ')', { size: 'sm', onClick: function () { its.forEach(function (it) { scSelSet(it, !allOn); }); draw(); } })]));
 return e('div', { class: 'sc-py-u' }, kids);
 });
+if (only) return blocks[0];
 const n = scItems().length;
 const cap = T.rem ? 30 : 100;
 return e('div', { class: 'sc-py' }, blocks.concat([n > cap ? DS.note('warn', 'المختار أكثر من الحد', 'الحد ' + fmtNum(cap) + ' في المرة الواحدة — قلّل المختار.')
@@ -37138,7 +37139,7 @@ if (T.kind === 'off') return DS.note('warn', 'الاستبانة موقوفة', 
 if (T.kind !== 'cat') return null;
 SC.CV = SC.CV || {};
 const kids = [];
-if (T.pay) kids.push(!cat ? scPayPick(T) : T.pmode === 'paid' || T.pmode === 'contract' ? DS.note('warn', 'هذا القالب لعملاء بالاسم', 'اختر «عملاء بالاسم» ثم حدّد الدفعة أو العقد.') : null);
+if (T.pay && !cat) kids.push(scPayPick(T)); /* v1709: في التحصيل تُختار الدفعات تحت اسم كل عميل */
 if (T.reqk) kids.push(scReqPick(T));
 if (T.rem) kids.push(DS.note('info', 'تصل رسالة التذكير المناسبة لحالة كل دفعة', 'مستحقة · مؤجلة · متبقٍّ منها · متأخرة — برابط السداد الآمن، وبوسائل قاعدة التذكير المعتمدة، من محرك «إدارة التذكير» نفسه (30 دفعة في المرة).'));
 if (T.bad && T.bad.length) kids.push(DS.note('warn', 'لا يُرسل يدويًا', 'في القالب بيانات لا تُكتب من هنا (' + T.bad.join('، ') + ') — يرسله حدثه تلقائيًا.'));
@@ -37235,13 +37236,13 @@ const b = function (on, t, off) { return DS.badge(t + (off ? ' — أوقفه' :
 const off = p.off || {};
 return e('div', { class: 'sc-ch' }, [b(p.wa, 'واتساب', off.whatsapp), b(p.mail, 'البريد', off.email), p.push === undefined ? null : b(p.push, 'إشعار الجوال', off.push)]);
 }
-/* v1704: «التحصيل ← الإرسال» بتصميم جديد — أربع خطوات في صفحة واحدة: نوع الرسالة · لمن · الوسائل والمعاينة · الإرسال.
- * محرّك مركز الإرسال نفسه (القوالب · بيانات القالب · اختيار الدفعات · المعاينة · scSend)، والمستلمون من فئات «المستحقات» أو بالاسم. لا تقرير هنا: كل ما أُرسل في «السجل». */
-const TQFS = { who: '', q: '', all: false, ids: '' };
+/* v1709: «التحصيل ← الإرسال» — النموذج المعتمد (7/12): «الكل» · دفعات كل عميل تحته (يُفتح واحد ويُغلق السابق) · ملاحظة التذكير التلقائي ·
+ * القوالب الـ31 مصنّفة (المناسبة للفئة ثم «عرض المزيد» بأقسامها) · قوالب الأحداث متاحة يدويًا بتنبيه · الوسائل ببلاطات · معاينة لكل دفعة مختارة. */
+const TQFS = { who: '', all: false, ids: '', open: '', pv: '', cq: '', RN: null, PVM: {}, PVN: 0 };
 const tqnFsW = function (n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : fmtNum(n) + (n <= 10 ? ' ' + few : ' ' + many); };
 function tqnFsGroups() {
   let P = null; try { P = dcPays(finCts()); } catch (err) { P = null; }
-  const G = { late: {}, def: {}, reg: {} };
+  const G = { late: {}, def: {}, reg: {}, all: {} };
   if (!P) return G;
   const byC = {};
   P.due.forEach(function (r) { if (!r.p || !r.p.pid || tqnGrOn(r.p.pid)) return; const k = r.c.no; (byC[k] || (byC[k] = [])).push(r); });
@@ -37251,104 +37252,212 @@ function tqnFsGroups() {
     const M = G[band][cid] || (G[band][cid] = { name: R[0].x.name, pids: [] });
     pick.forEach(function (r) { M.pids.push(r.p.pid); });
   });
+  const RANK = { def: 3, late: 2, reg: 1 };
+  ['def', 'late', 'reg'].forEach(function (b) { Object.keys(G[b]).forEach(function (id) { const A = G.all[id] || (G.all[id] = { name: G[b][id].name, band: b, pids: [] }); if (RANK[b] > RANK[A.band]) A.band = b; A.pids = A.pids.concat(G[b][id].pids); }); });
   return G;
 }
 function tqnFsApply(who) {
-  TQFS.who = who; SC.err = ''; SC.ask = false; SC.PV = null; SC.pvAt = ''; SC.sel = {};
+  TQFS.who = who; TQFS.open = ''; TQFS.pv = ''; SC.err = ''; SC.ask = false; SC.PV = null; SC.pvAt = ''; SC.sel = {};
   if (who === 'pick') { SC.mode = 'pick'; SC.grp = ''; SC.ex = []; SC.ids = []; TQFS.ids = ''; SC.pAt = ''; draw(); return; }
   const M = tqnFsGroups()[who] || {}, T = scTpl();
   SC.mode = 'pick'; SC.grp = ''; SC.ex = []; SC.ids = Object.keys(M); TQFS.ids = SC.ids.join(); SC.nm = SC.nm || {};
-  const unpaid = T && T.kind === 'cat' && T.pay && T.pmode !== 'paid' && T.pmode !== 'contract'; /* المراجعة المستقلة: الفئة دفعات غير مسدّدة فقط */
+  const unpaid = !T || (T.kind === 'cat' && T.pay && T.pmode !== 'paid' && T.pmode !== 'contract'); /* الفئة: دفعاتها غير المسدّدة مختارة سلفًا */
   SC.ids.forEach(function (id) { SC.nm[id] = M[id].name; if (unpaid) M[id].pids.forEach(function (pid) { scSelSet({ user_id: id, pid: pid }, true); }); });
   SC.pAt = ''; draw();
 }
+/* التذكير التلقائي القادم لمستلمي الصفحة — طلب واحد للمجموعة */
+function tqnFsNext(ids) {
+  const k = ids.slice().sort().join(); if (!k) return null;
+  if (TQFS.RN && TQFS.RN.k === k) return TQFS.RN;
+  TQFS.RN = { k: k, busy: true, by: {}, byU: {} };
+  clApi('/admin/api/reminders/next?users=' + encodeURIComponent(ids.slice(0, 300).join(','))).then(function (j) {
+    if (!TQFS.RN || TQFS.RN.k !== k) return;
+    const N = { k: k, by: {}, byU: {} };
+    ((j && j.rows) || []).forEach(function (r) { N.by[r.payment_id] = r; (N.byU[r.user_id] = N.byU[r.user_id] || []).push(r); });
+    Object.keys(N.byU).forEach(function (u) { N.byU[u].sort(function (a, b) { return String(a.day).localeCompare(String(b.day)); }); });
+    TQFS.RN = N; draw();
+  }).catch(function () { if (TQFS.RN && TQFS.RN.k === k) { TQFS.RN = { k: k, by: {}, byU: {}, err: true }; draw(); } });
+  return TQFS.RN;
+}
+const tqnFsDay = function (d) { const t = Date.parse(String(d || '').slice(0, 10) + 'T12:00:00Z'); return isNaN(t) ? '' : new Date(t).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', timeZone: 'UTC' }); };
+/* معاينة عنصر واحد (عميل · دفعة) — تُحفظ بمفتاحها فتظهر عدة معاينات معًا */
+function tqnFsPv(T, uid, it) {
+  const k = T.id + '|' + uid + '|' + (it ? scSelKey(it) : '') + '|' + JSON.stringify(scReqVars(T));
+  const M = TQFS.PVM; if (M[k]) return M[k];
+  if (TQFS.PVN > 300) { TQFS.PVM = {}; TQFS.PVN = 0; }
+  TQFS.PVN++; TQFS.PVM[k] = { busy: true };
+  clPost('/admin/api/send-center/preview', { tpl_id: T.id, user_id: uid || null, vars: T.kind === 'cat' ? scReqVars(T) : undefined, items: it ? [it] : undefined })
+    .then(function (j) { TQFS.PVM[k] = j && j.ok ? { V: j } : { err: (j && j.message) || 'تعذّرت المعاينة.' }; draw(); })
+    .catch(function (err) { TQFS.PVM[k] = { err: (err && err.message) || 'تعذّرت المعاينة.' }; draw(); });
+  return TQFS.PVM[k];
+}
+function tqnFsPvBody(V, pvc, nm) {
+  if (pvc === 'whatsapp') return scWaView(V.whatsapp);
+  if (pvc === 'email') {
+    if (V.email && V.email.html) { const f = e('iframe', { class: 'comm-mail-f', title: 'معاينة البريد', sandbox: 'allow-same-origin' }); f.srcdoc = V.email.html; return e('div', { class: 'comm-mail' }, [DS.fields([['إلى', (V.who && V.who.name) || nm], ['الموضوع', V.email.subject]]), f]); }
+    return DS.note('warn', 'لا معاينة للبريد', (V.email && V.email.error) || 'بريد المنصة غير متاح الآن.');
+  }
+  if (pvc === 'push') return e('div', { class: 'fx-dn' }, [e('div', { class: 'fx-dn-i is-info is-unread' }, [e('span', { class: 'fx-card-ic' }, frag(tile('bell'))), e('span', { class: 'fx-dn-t' }, [e('b', {}, V.push.title), e('small', {}, V.push.text), V.push.button ? e('small', { class: 'cu-dr-hint' }, 'زر: ' + V.push.button) : null])])]);
+  return e('div', { class: 'fx-dn' }, [e('div', { class: 'fx-dn-i is-unread' }, [e('span', { class: 'fx-card-ic' }, frag(tile('tray'))), e('span', { class: 'fx-dn-t' }, [e('b', {}, V.inbox.title), e('small', { class: 'sc-pre' }, V.inbox.body)])])]);
+}
 function tqnFinSend() {
   SC.nm = SC.nm || {}; SC.PD = SC.PD || {};
-  if (SC.owner !== 'fin') { if (SC.owner) { SC.ids = []; SC.sel = {}; SC.CV = {}; SC.PV = null; SC.pvAt = ''; SC.pAt = ''; SC.ask = false; SC.err = ''; TQFS.who = ''; TQFS.ids = ''; } SC.owner = 'fin'; } /* v1706: مستلمو مركز الإرسال لا ينتقلون إلى التحصيل */
-  /* المراجعة المستقلة: حالة مركز الإرسال لا تتسرّب إلى هنا — لا فئة جاهزة (كل العملاء)، ولا مستلمون لم تُختر لهم فئة */
+  if (SC.owner !== 'fin') { if (SC.owner) { SC.ids = []; SC.sel = {}; SC.CV = {}; SC.PV = null; SC.pvAt = ''; SC.pAt = ''; SC.ask = false; SC.err = ''; TQFS.who = ''; TQFS.ids = ''; } SC.owner = 'fin'; } /* v1706 */
   SC.mode = 'pick'; SC.grp = '';
   if (!TQFS.who || (TQFS.who !== 'pick' && SC.ids.join() !== TQFS.ids)) { if (TQFS.who) TQFS.who = ''; if (SC.ids.length) { SC.ids = []; SC.sel = {}; SC.pAt = ''; } }
   scOverrides(); scTpls(); scLoad(); scPeople(); tqnGrLoad();
   if (SC_UUID[SC.tpl]) SC.tpl = SC_UUID[SC.tpl];
+  const reset = function () { SC.res = null; SC.ids = []; SC.ex = []; SC.grp = ''; SC.sel = {}; SC.CV = {}; SC.PYM = {}; SC.pAt = ''; SC.PV = null; SC.pvAt = ''; SC.ask = false; TQFS.who = ''; TQFS.ids = ''; TQFS.open = ''; TQFS.pv = ''; TQFS.PVM = {}; };
   if (SC.res) {
     return [e('div', { class: 'tfs' }, [e('section', { class: 'tfs-done' }, [frag(ui('check-circle', 28)), e('b', {}, 'بدأ الإرسال إلى ' + tqnFsW(Number(SC.res.n) || 0, 'مستلم واحد', 'مستلمين اثنين', 'مستلمين', 'مستلمًا')),
       e('small', {}, 'تابع وصول كل رسالة في «السجل ← ما أُرسل للعملاء».'),
-      e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('افتح السجل', { tone: 'primary', ui: 'clock-counter-clockwise', onClick: function () { SC.res = null; SC.ids = []; SC.ex = []; SC.sel = {}; SC.CV = {}; SC.PYM = {}; SC.pAt = ''; SC.PV = null; SC.pvAt = ''; SC.ask = false; TQFS.who = ''; TQFS.ids = ''; RMN.lgv = 'send'; RM.R = null; go('other', 'fin-log'); } })),
-        liveOk(DS.button('إرسال جديد', { ui: 'paper-plane-tilt', onClick: function () { SC.res = null; SC.ids = []; SC.ex = []; SC.grp = ''; SC.tpl = ''; SC.sel = {}; SC.CV = {}; SC.PYM = {}; SC.pAt = ''; SC.PV = null; SC.pvAt = ''; SC.ask = false; TQFS.who = ''; TQFS.ids = ''; draw(); } }))])])])];
+      e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('افتح السجل', { tone: 'primary', ui: 'clock-counter-clockwise', onClick: function () { reset(); RMN.lgv = 'send'; RM.R = null; go('other', 'fin-log'); } })),
+        liveOk(DS.button('إرسال جديد', { ui: 'paper-plane-tilt', onClick: function () { reset(); SC.tpl = ''; draw(); } }))])])])];
   }
-  /* v1704 (التصوّر المعتمد): الفئة أولًا ثم ما يناسبها من القوالب — بلاطات ثلاثية الأبعاد بألوان المنصة، وشريط إرسال سفلي ثابت */
   const opts = Array.isArray(SC.CT) && Array.isArray(SC.SV) ? scTplOpts() : null;
-  if (opts && SC.tpl && !opts.some(function (o) { return o[0] === SC.tpl; })) { SC.tpl = ''; SC.CV = {}; SC.sel = {}; SC.PV = null; SC.pvAt = ''; } /* قالب غير مالي من مركز الإرسال لا يبقى مختارًا */
+  if (opts && SC.tpl && !opts.some(function (o) { return o[0] === SC.tpl; })) { SC.tpl = ''; SC.CV = {}; SC.sel = {}; SC.PV = null; SC.pvAt = ''; }
   const T = opts ? scTpl() : null, C = scChans(), P = SC.P || {}, n = SC.ids.length ? Number(P.count) || 0 : 0;
   const INK = { saffron: ['#9A560A', '#FDF1E0'], navy: ['#1E3A8A', '#EAEFF9'], teal: ['#06707A', '#E3F6F6'], blue: ['#2457C5', '#E8F0FE'], green: ['#13804F', '#E5F6EE'], 'k-yellow': ['#8A5A12', '#FBF3E0'], red: ['#B93A2A', '#FDECEA'] };
   const kv = function (c) { const k = INK[c] || INK.teal; return '--k:' + k[0] + ';--kl:' + k[1]; };
   const t3 = function (g, c) { return frag(tqnTile(g, c)); };
-  const SECK = { 1: ['seal-check', 'green'], 2: ['bell', 'blue'], 3: ['warning', 'saffron'], 4: ['gavel', 'red'], 5: ['credit-card', 'navy'], 6: ['bank', 'teal'], 7: ['paper-plane-tilt', 'k-yellow'] };
-  const secOf = function (o) { const m = String(o[1]).match(/^(\d+)\./); return m ? m[1] : ''; };
-  /* 1) لمن: فئة من المستحقات أو عملاء بالاسم */
+  const SECK = { 1: ['seal-check', 'green'], 2: ['bell', 'blue'], 3: ['warning', 'saffron'], 4: ['shield-warning', 'red'], 5: ['credit-card', 'navy'], 6: ['bank', 'teal'], 7: ['paper-plane-tilt', 'k-yellow'] };
+  const codeOf = function (o) { const m = String(o[1]).match(/^([\d.]+)\s*—/); return m ? m[1] : ''; };
+  const secOf = function (o) { return codeOf(o).split('.')[0]; };
+  const hdr = function (t, sub, col) { return e('div', { class: 'tfs-gh' }, [e('span', {}, [e('i', { class: 'tfs-dot', style: '--k:' + (INK[col] || INK.teal)[0] }), t]), sub ? e('small', {}, sub) : null]); };
+  /* ===== 1) لمن؟ ===== */
   const GG = tqnFsGroups(), cnt = function (k) { return Object.keys(GG[k] || {}).length; };
-  const WHO = [['late', 'المتأخرون', 'warning', 'saffron'], ['def', 'المتعثرون', 'x-circle', 'navy'], ['reg', 'المنتظمون', 'calendar-check', 'teal'], ['pick', 'عملاء بالاسم', 'magnifying-glass', 'blue']];
+  const BAND = { late: ['المتأخرون', 'saffron', 'متأخر'], def: ['المتعثرون', 'red', 'متعثر'], reg: ['المنتظمون', 'teal', 'منتظم'] };
+  const WHO = [['all', 'الكل', 'users-three', 'navy'], ['late', 'المتأخرون', 'warning', 'saffron'], ['def', 'المتعثرون', 'x-circle', 'red'], ['reg', 'المنتظمون', 'calendar-check', 'teal'], ['pick', 'بالاسم', 'magnifying-glass', 'blue']];
   const aud = e('div', { class: 'tfs-aud' }, WHO.map(function (w) {
     const on = TQFS.who === w[0], k = w[0] === 'pick' ? (on && SC.ids.length ? SC.ids.length : null) : cnt(w[0]);
     return e('button', { type: 'button', class: 'tfs-a' + (on ? ' is-on' : ''), style: kv(w[3]), 'aria-pressed': String(on), 'data-live-ok': '', onClick: function () { tqnFsApply(w[0]); } }, [t3(w[2], w[3]), e('b', {}, k == null ? 'اختر' : fmtNum(k)), e('span', {}, w[1])]);
   }));
-  let pickBox = null;
+  const RN = SC.ids.length ? tqnFsNext(SC.ids) : null;
+  const TP0 = T && T.kind === 'cat' && T.pay ? T : { pmode: '', key: '', rem: false }; /* بلا قالب بعد: الدفعات غير المسدّدة */
+  const nSelOf = function (id) { const S = SC.sel || {}; return Object.keys(S).filter(function (k) { return S[k].user_id === id; }).length; };
+  const pvU = SC.ids.indexOf(TQFS.pv) >= 0 ? TQFS.pv : (SC.ids.filter(function (id) { return nSelOf(id); })[0] || SC.ids[0] || '');
+  const toggle = function (id, nm) {
+    const on = SC.ids.indexOf(id) >= 0;
+    if (on) { SC.ids = SC.ids.filter(function (x) { return x !== id; }); Object.keys(SC.sel || {}).forEach(function (k) { if (SC.sel[k].user_id === id) delete SC.sel[k]; }); }
+    else {
+      SC.ids = SC.ids.concat([id]); SC.nm[id] = nm;
+      const M = (GG.all[id] || {}), un = !T || (T.kind === 'cat' && T.pay && T.pmode !== 'paid' && T.pmode !== 'contract');
+      if (TQFS.who !== 'pick' && un) (M.pids || []).forEach(function (pid) { scSelSet({ user_id: id, pid: pid }, true); });
+    }
+    if (TQFS.who !== 'pick') TQFS.ids = SC.ids.join();
+    SC.pAt = ''; SC.PV = null; SC.pvAt = ''; SC.ask = false; draw();
+  };
+  const cuRow = function (id, nm, band) {
+    const on = SC.ids.indexOf(id) >= 0, open = TQFS.open === id, ns = nSelOf(id), R = RN && RN.byU ? RN.byU[id] : null;
+    const head = e('div', { class: 'tfs-cuh', 'data-q': String(nm || '').toLowerCase() }, [
+      e('button', { type: 'button', class: 'tfs-ck' + (on ? ' is-on' : ''), 'aria-pressed': String(on), 'aria-label': on ? 'استبعاد ' + nm : 'اختيار ' + nm, 'data-live-ok': '', onClick: function () { toggle(id, nm); } }, on ? frag(ui('check', 12)) : null),
+      e('button', { type: 'button', class: 'tfs-cun', 'aria-expanded': String(open), 'data-live-ok': '', onClick: function () { if (!on) toggle(id, nm); TQFS.open = open ? '' : id; TQFS.pv = id; draw(); } }, [
+        e('b', {}, nm || '—'), band ? e('span', { class: 'tfs-bd', style: kv(BAND[band][1]) }, BAND[band][2]) : null,
+        R && R.length ? e('span', { class: 'tfs-bd is-rem', title: 'مشمول بالتذكير التلقائي' }, [frag(ui('bell-ringing', 12)), ' ' + tqnFsDay(R[0].day)]) : null,
+        ns ? e('small', {}, tqnFsW(ns, 'دفعة مختارة', 'دفعتان مختارتان', 'دفعات مختارة', 'دفعة مختارة')) : null,
+        frag(ui(open ? 'caret-up' : 'caret-down', 14))])]);
+    let body = null;
+    if (open) {
+      const remNote = R && R.length ? DS.note('warn', 'مشمول بالتذكير التلقائي', R.slice(0, 4).map(function (r) { return (r.seq ? 'الدفعة ' + r.seq + (r.n ? ' من ' + r.n : '') + ' · ' : '') + (r.contract_no || '') + ' — «' + r.rule + '» ' + tqnFsDay(r.day) + (r.at ? ' · ' + r.at : ''); }).join(' | ') + ' — رسالتك اليدوية تصله إضافةً إلى هذا التذكير.') : null;
+      body = e('div', { class: 'tfs-cub' }, [remNote, T && T.kind === 'cat' && !T.pay ? e('small', { class: 'cu-dr-hint' }, 'القالب المختار لا يرتبط بدفعة — تصله رسالة واحدة.') : scPayPick(TP0, id)]);
+    }
+    return e('div', { class: 'tfs-cu' + (on ? ' is-sel' : '') + (open ? ' is-open' : '') + (pvU === id ? ' is-pv' : '') }, [head, body]);
+  };
+  const names = e('div', { class: 'tfs-names' });
   if (TQFS.who === 'pick') {
-    const qIn = e('input', { class: 't2-input', type: 'search', placeholder: 'الاسم أو رقم تيرا أو الجوال', value: SC.sq || '', autocomplete: 'off', 'aria-label': 'بحث عن عميل', onInput: function (ev) { scSearch(ev.target.value); } });
-    const tog = function (h) { return function () { if (SC.ids.indexOf(h.id) >= 0) SC.ids = SC.ids.filter(function (x) { return x !== h.id; }); else { SC.ids = SC.ids.concat([h.id]); SC.nm[h.id] = h.name; SC.PD[h.id] = Object.assign({}, SC.PD[h.id] || {}, h); } SC.pAt = ''; SC.PV = null; SC.pvAt = ''; draw(); }; };
-    const row = function (h, on) { return e('div', { class: 'tfs-p' + (on ? ' is-on' : '') }, [e('b', {}, h.name || '—'), e('small', {}, [h.tera_id || '', h.phone ? ' · ' + h.phone : '']), liveOk(DS.button(on ? 'إزالة' : 'اختيار', { size: 'sm', tone: on ? null : 'primary', onClick: tog(h) }))]); };
-    const hits = (SC.S || []).filter(function (h) { return SC.ids.indexOf(h.id) < 0 && h.type !== 'staff'; }).slice(0, 8);
-    pickBox = e('div', { class: 'tfs-pick' }, [e('div', { class: 'tqd-q' }, [frag(ui('magnifying-glass', 16)), qIn]), hits.length ? e('div', {}, hits.map(function (h) { return row(h, false); })) : null,
-      SC.ids.length ? e('div', {}, SC.ids.map(function (id) { return row(SC.PD[id] || { id: id, name: SC.nm[id] || '' }, true); })) : null]);
+    const L = Object.keys(GG.all).map(function (id) { return [id, GG.all[id].name, GG.all[id].band]; });
+    const seen = {}; L.forEach(function (x) { seen[x[0]] = 1; });
+    (SC.S || []).forEach(function (h) { if (!seen[h.id] && h.type !== 'staff') { seen[h.id] = 1; L.push([h.id, h.name, '']); SC.PD[h.id] = Object.assign({}, SC.PD[h.id] || {}, h); } });
+    SC.ids.forEach(function (id) { if (!seen[id]) { seen[id] = 1; L.push([id, (SC.PD[id] && SC.PD[id].name) || SC.nm[id] || '', '']); } });
+    names.appendChild(hdr('عملاء عليهم دفعات — اضغط الاسم لتفتح دفعاته', fmtNum(SC.ids.length) + ' مختار', 'blue'));
+    L.forEach(function (x) { names.appendChild(cuRow(x[0], x[1], x[2])); });
+  } else if (TQFS.who) {
+    const ks = TQFS.who === 'all' ? ['late', 'def', 'reg'] : [TQFS.who];
+    ks.forEach(function (b) {
+      const L = TQFS.who === 'all' ? Object.keys(GG.all).filter(function (id) { return GG.all[id].band === b; }) : Object.keys(GG[b]);
+      if (!L.length) return;
+      names.appendChild(hdr(BAND[b][0], fmtNum(L.filter(function (id) { return SC.ids.indexOf(id) >= 0; }).length) + ' من ' + fmtNum(L.length), BAND[b][1]));
+      L.forEach(function (id) { names.appendChild(cuRow(id, (GG.all[id] || {}).name, b)); });
+    });
   }
-  const NI = T && T.kind === 'cat' && T.pay ? scItems().length : 0;
-  const uW = function (k) { return tqnFsW(k, 'مستلم واحد', 'مستلمان', 'مستلمين', 'مستلمًا'); }, mW = function (k) { return tqnFsW(k, 'رسالة واحدة', 'رسالتان', 'رسائل', 'رسالة'); };
-  const whoN = (WHO.filter(function (w) { return w[0] === TQFS.who; })[0] || [])[1] || '';
-  const s1 = e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(1)), e('b', {}, 'لمن؟')]), aud, pickBox]);
-  /* 2) ماذا تقول: القوالب المناسبة للفئة أولًا، والباقي بزر «كل القوالب» */
-  /* v1705: المناسب للفئة بالرمز لا بالقسم كله — «3.» كل قسم المتأخرات، و«7.01» قالب بعينه */
-  const FIT = { late: ['3.', '7.01', '6.01', '6.02', '5.01'], def: ['3.', '7.01', '6.01', '6.02'], reg: ['2.', '7.01', '6.01'] }, fit = FIT[TQFS.who] || null;
-  const codeOf = function (o) { const m = String(o[1]).match(/^([\d.]+)\s*—/); return m ? m[1] : ''; };
-  const okT = function (o) { const c = codeOf(o); return !fit || fit.some(function (f) { return f.slice(-1) === '.' ? c.indexOf(f) === 0 : c === f; }); };
-  const good = (opts || []).filter(okT), rest = (opts || []).filter(function (o) { return !okT(o); });
-  const showAll = !fit || TQFS.all || rest.some(function (o) { return o[0] === SC.tpl; });
-  const pickT = function (id) { return function () { if (SC.tpl === id) return; SC.tpl = id; SC.CV = {}; SC.PV = null; SC.pvAt = ''; SC.ask = false; SC.err = ''; if (TQFS.who && TQFS.who !== 'pick') tqnFsApply(TQFS.who); else { SC.sel = {}; draw(); } }; };
-  const card = function (o, extra) {
-    const on = SC.tpl === o[0], m = String(o[1]).match(/^([\d.]+)\s*—\s*(.*)$/), sk = SECK[secOf(o)] || ['chat-circle-dots', 'teal'];
-    const sub = (o[3] && o[3].sub) || String((o[3] && o[3].grp) || '').replace(/^\d+\.\s*/, '');
-    return e('button', { type: 'button', class: 'tfs-t' + (on ? ' is-on' : '') + (extra ? ' is-rest' : ''), style: kv(sk[1]), 'aria-pressed': String(on), 'data-live-ok': '', 'data-q': String(o[1]).toLowerCase(), title: o[1], onClick: pickT(o[0]) },
+  const cflt = function (v) { const q = String(v || '').trim().toLowerCase(); Array.prototype.forEach.call(names.querySelectorAll('.tfs-cu'), function (r) { const h = r.querySelector('.tfs-cuh'); r.hidden = !!q && String(h.getAttribute('data-q')).indexOf(q) < 0; }); };
+  const cq = e('input', { class: 't2-input', type: 'search', placeholder: 'ابحث عن عميل بالاسم أو رقم تيرا أو الجوال', autocomplete: 'off', 'aria-label': 'بحث عن عميل', value: TQFS.cq || '',
+    onInput: function (ev) { TQFS.cq = ev.target.value; cflt(TQFS.cq); if (TQFS.who === 'pick' && String(TQFS.cq).trim().length >= 2) scSearch(ev.target.value); } });
+  cflt(TQFS.cq);
+  const s1 = e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(1)), e('b', {}, 'لمن؟')]), aud, TQFS.who ? e('div', { class: 'tqd-q' }, [frag(ui('magnifying-glass', 16)), cq]) : null, TQFS.who ? names : null]);
+  /* ===== 2) ماذا تقول؟ ===== */
+  const GRP0 = [['المنتظمون', ['2.01', '2.02', '2.03', '2.08', '2.09'], 'teal'], ['المتأخرون والمتعثرون', ['3.01', '3.02', '5.01', '6.02'], 'saffron'], ['للجميع', ['7.01', '6.01'], 'navy']];
+  const GRP = { late: [['المتأخرون', ['3.01', '3.02', '5.01', '6.02'], 'saffron'], ['للجميع', ['7.01', '6.01'], 'navy']], def: [['المتعثرون', ['3.01', '3.02', '6.02'], 'red'], ['للجميع', ['7.01', '6.01'], 'navy']], reg: [['المنتظمون', ['2.01', '2.02', '2.03', '2.08', '2.09'], 'teal'], ['للجميع', ['7.01', '6.01'], 'navy']] }[TQFS.who] || GRP0;
+  const byCode = {}; (opts || []).forEach(function (o) { byCode[codeOf(o)] = o; });
+  const used = {}; GRP.forEach(function (g) { g[1].forEach(function (c) { used[c] = 1; }); });
+  const pickT = function (id) { return function () { if (SC.tpl === id) return; SC.tpl = id; SC.CV = {}; SC.PV = null; SC.pvAt = ''; SC.ask = false; SC.err = ''; if (TQFS.who && TQFS.who !== 'pick') tqnFsApply(TQFS.who); else draw(); }; };
+  const card = function (o, rest) {
+    const on = SC.tpl === o[0], m = String(o[1]).match(/^([\d.]+)\s*—\s*(.*)$/), sk = SECK[secOf(o)] || ['chat-circle-dots', 'teal'], key = String(o[0]).replace(/^cat:/, ''), auto = SC_FIN_FLOW.indexOf(key) >= 0;
+    const sub = auto ? 'تلقائي عند حدثه · متاح يدويًا' : (o[3] && o[3].sub) || String((o[3] && o[3].grp) || '').replace(/^\d+\.\s*/, '');
+    return e('button', { type: 'button', class: 'tfs-t' + (on ? ' is-on' : '') + (rest ? ' is-rest' : '') + (auto ? ' is-auto' : ''), style: kv(sk[1]), 'aria-pressed': String(on), 'data-live-ok': '', 'data-q': String(o[1]).toLowerCase(), title: o[1], onClick: pickT(o[0]) },
       [t3(sk[0], sk[1]), e('span', { class: 'tfs-tx' }, [e('b', {}, m ? m[2] : o[1]), sub ? e('small', {}, sub) : null]), m ? e('span', { class: 'tfs-cd' }, m[1]) : null]);
   };
-  const list = e('div', { class: 'tfs-ls' }, good.map(function (o) { return card(o, false); }).concat(rest.map(function (o) { return card(o, !!fit); })));
+  const tl = e('div', { class: 'tfs-tl' });
+  GRP.forEach(function (g) { const L = g[1].map(function (c) { return byCode[c]; }).filter(Boolean); if (!L.length) return; tl.appendChild(e('div', { class: 'tfs-g' }, [hdr(g[0], tqnFsW(L.length, 'قالب واحد', 'قالبان', 'قوالب', 'قالبًا'), g[2]), e('div', { class: 'tfs-ls' }, L.map(function (o) { return card(o, false); }))])); });
+  const rest = (opts || []).filter(function (o) { return !used[codeOf(o)]; }), bySec = {}, secs = [];
+  rest.forEach(function (o) { const s = secOf(o); if (!bySec[s]) { bySec[s] = []; secs.push(s); } bySec[s].push(o); });
+  const showAll = !!TQFS.all || rest.some(function (o) { return o[0] === SC.tpl; });
+  secs.sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (s) { const L = bySec[s], g0 = String((L[0][3] && L[0][3].grp) || '').replace(/^\d+\.\s*/, ''), col = (SECK[s] || [0, 'teal'])[1]; tl.appendChild(e('div', { class: 'tfs-g is-rest' }, [hdr(g0 || ('القسم ' + s), tqnFsW(L.length, 'قالب واحد', 'قالبان', 'قوالب', 'قالبًا'), col), e('div', { class: 'tfs-ls' }, L.map(function (o) { return card(o, true); }))])); });
+  const moreB = rest.length ? e('button', { type: 'button', class: 'tfs-more', 'aria-expanded': String(showAll), 'data-live-ok': '', onClick: function () { TQFS.all = !showAll; draw(); } }, showAll ? 'عرض أقل' : 'عرض المزيد — بقية القوالب (' + fmtNum(rest.length) + ')') : null;
   const none = e('p', { class: 'tfs-none', hidden: true }, 'لا قالب بهذا الاسم أو الرقم');
-  const flt = function () { const q = String(TQFS.q || '').trim().toLowerCase(); let k = 0;
-    Array.prototype.forEach.call(list.querySelectorAll('.tfs-t'), function (b) { const hit = !q || String(b.getAttribute('data-q')).indexOf(q) >= 0, rs = b.classList.contains('is-rest'); b.hidden = !hit || (rs && !showAll && !q); if (!b.hidden) k++; });
-    none.hidden = k > 0; };
-  flt();
-  const tq = e('input', { class: 't2-input', type: 'search', placeholder: 'ابحث برقم القالب أو اسمه', value: TQFS.q || '', autocomplete: 'off', 'aria-label': 'بحث في القوالب', onInput: function (ev) { TQFS.q = ev.target.value; flt(); } });
-  const tb = e('div', { class: 'tfs-tb' }, [e('div', { class: 'tqd-q' }, [frag(ui('magnifying-glass', 16)), tq]), fit ? e('button', { type: 'button', class: 'tfs-tg' + (TQFS.all ? ' is-on' : ''), 'aria-pressed': String(!!TQFS.all), 'data-live-ok': '', onClick: function () { TQFS.all = !TQFS.all; draw(); } }, 'كل القوالب') : null]);
-  const subL = !opts ? null : e('small', { class: 'tfs-subl' }, fit ? 'المناسبة لـ«' + whoN + '» · ' + fmtNum(good.length) + (showAll && rest.length ? ' — ثم البقية' : '') : 'كل القوالب · ' + fmtNum(opts.length));
-  const s2 = e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(2)), e('b', {}, 'ماذا تقول؟')]), !opts ? clWait('القوالب') : [tb, subL, list, none], T && TQFS.who ? scCatFields(TQFS.who !== 'pick') : null]);
-  /* 3) الوسائل والمعاينة */
-  const chSeg = e('div', { class: 'tfs-who' }, SC_CH.map(function (c) { const on = SC.ch === c[0]; return e('button', { type: 'button', class: 'tfs-chip' + (on ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { SC.ch = c[0]; const L = scChans(); if (L.indexOf(SC.pv) < 0) SC.pv = L[0] || 'inbox'; draw(); } }, c[1]); }));
+  const flt = function (q) { q = String(q || '').trim().toLowerCase(); let k = 0;
+    Array.prototype.forEach.call(tl.querySelectorAll('.tfs-g'), function (g) { const rs = g.classList.contains('is-rest'); let v = 0;
+      Array.prototype.forEach.call(g.querySelectorAll('.tfs-t'), function (b) { const hit = !q || String(b.getAttribute('data-q')).indexOf(q) >= 0; b.hidden = !hit; if (hit) v++; });
+      g.hidden = !v || (rs && !showAll && !q); if (!g.hidden) k += v; });
+    none.hidden = k > 0; if (moreB) moreB.hidden = !!q; };
+  flt('');
+  const tq = e('input', { class: 't2-input', type: 'search', placeholder: 'ابحث في القوالب برقمها أو اسمها', autocomplete: 'off', 'aria-label': 'بحث في القوالب', onInput: function (ev) { flt(ev.target.value); } });
+  const autoNote = T && SC_FIN_FLOW.indexOf(T.key) >= 0 ? DS.note('warn', 'قالب تلقائي', 'يُرسله النظام تلقائيًا عند حدثه — تقدر ترسله يدويًا لحالة خاصة (عميل خارج القاعدة أو إرسال لمرة واحدة).') : null;
+  const s2 = e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(2)), e('b', {}, 'ماذا تقول؟')]),
+    !opts ? clWait('القوالب') : [e('div', { class: 'tqd-q' }, [frag(ui('magnifying-glass', 16)), tq]), tl, none, moreB], autoNote, T ? scCatFields(true) : null]);
+  /* ===== 3) الوسائل والمعاينة ===== */
+  const CHT = { all: ['stack', 'teal', 'الأربع معًا'], whatsapp: ['chat-circle-dots', 'green', 'قالب Meta المعتمد'], email: ['envelope-simple', 'blue', 'بهوية تيرا'], push: ['bell-ringing', 'saffron', 'الجوال والويب'], custom: ['users-three', 'navy', 'تختار الوسائل'] };
+  const chc = e('div', { class: 'tfs-chc' }, SC_CH.map(function (c) { const on = SC.ch === c[0], t = CHT[c[0]] || ['paper-plane-tilt', 'teal', '']; return e('button', { type: 'button', class: 'tfs-cc' + (on ? ' is-on' : ''), style: kv(t[1]), 'aria-pressed': String(on), 'data-live-ok': '', onClick: function () { SC.ch = c[0]; const L = scChans(); if (L.indexOf(SC.pv) < 0) SC.pv = L[0] || 'inbox'; draw(); } }, [t3(t[0], t[1]), e('b', {}, c[1]), e('small', {}, t[2])]); }));
   const custom = SC.ch === 'custom' ? e('div', { class: 'tfs-who' }, [['whatsapp', 'واتساب'], ['email', 'البريد'], ['push', 'إشعار الجوال والويب']].map(function (c) { return e('label', { class: 'cf-pick' }, [e('input', { type: 'checkbox', checked: SC.cs.indexOf(c[0]) >= 0 ? 'checked' : null, onChange: function (ev) { SC.cs = ev.target.checked ? SC.cs.concat([c[0]]) : SC.cs.filter(function (x) { return x !== c[0]; }); draw(); } }), e('span', {}, e('b', {}, c[1]))]); })) : null;
-  const s3 = T && TQFS.who ? e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(3)), e('span', {}, [e('b', {}, 'الوسائل والمعاينة'), e('small', {}, 'ونسخة في مركز إشعارات العميل داخل المنصة دائمًا')])]), chSeg, custom, n ? scPvBox(T, C, (P.rows || [])) : null]) : null;
-  /* 4) الإرسال: شريط سفلي ثابت */
-  const payOk = !(T && T.kind === 'cat' && T.pay) || (NI > 0 && NI <= (T.rem ? 30 : 100));
-  const byName = !!(T && T.kind === 'cat' && T.pay && (T.pmode === 'paid' || T.pmode === 'contract') && TQFS.who !== 'pick'), lim = T && T.rem ? 30 : 100;
-  const ready = !!(T && n && TQFS.who) && !byName && T.kind !== 'off' && payOk && (!(T && T.kind === 'cat' && T.reqk) || !!scReqIt()) && !(T.kind === 'cat' && T.bad && T.bad.length) && !(T.kind === 'cat' && T.fields.some(function (k) { return !String((SC.CV || {})[k] || '').trim(); }));
-  const why = !TQFS.who ? 'اختر المستلمين' : !T ? 'اختر نوع الرسالة' : SC.pBusy ? 'جارٍ تحديد المستلمين…' : !n ? (TQFS.who === 'pick' && !SC.ids.length ? 'اختر العملاء' : 'لا مستلمين') : byName ? 'هذا القالب لعملاء بالاسم' : !payOk ? (NI > lim ? 'أكثر من ' + fmtNum(lim) + (T.rem ? ' دفعة' : ' رسالة') + ' — قسّم الإرسال' : 'حدّد الدفعات') : (T.bad && T.bad.length) ? 'هذا القالب يرسله حدثه تلقائيًا' : 'أكمل بيانات القالب';
-  const chip = function (ic, t, ok) { return e('span', { class: 'tfs-bch' + (ok ? '' : ' is-no') }, [frag(ui(ic, 14)), t]); };
-  const chN = (SC_CH.filter(function (c) { return c[0] === SC.ch; })[0] || [])[1] || '';
+  let pvArea = null;
+  if (T && SC.ids.length) {
+    const tabsL = C.concat(['inbox']), pvc = tabsL.indexOf(SC.pv) >= 0 ? SC.pv : tabsL[0];
+    const tabs = e('div', { class: 'tfs-ptabs' }, tabsL.map(function (k) { return e('button', { type: 'button', class: 'tfs-ptab' + (pvc === k ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { SC.pv = k; draw(); } }, SC_CHT[k]); }));
+    const nmU = (SC.PD[pvU] && SC.PD[pvU].name) || SC.nm[pvU] || '—';
+    const who = e('div', { class: 'tfs-pus' }, SC.ids.slice(0, 10).map(function (id) { const nm = (SC.PD[id] && SC.PD[id].name) || SC.nm[id] || '—'; return e('button', { type: 'button', class: 'tfs-pu' + (id === pvU ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { TQFS.pv = id; draw(); } }, String(nm).split(' ').slice(0, 2).join(' ')); }).concat(SC.ids.length > 10 ? [e('small', {}, '+' + fmtNum(SC.ids.length - 10))] : []));
+    let items = [null];
+    if (T.kind === 'cat' && T.pay) items = scItems().filter(function (it) { return it.user_id === pvU; }).slice(0, 6);
+    const D = T.kind === 'cat' && T.pay ? scPays(pvU) : null;
+    const cards = !items.length ? [DS.note('info', 'حدّد دفعة لتظهر معاينتها', 'افتح «' + nmU + '» في «لمن؟» واختر دفعته أو دفعاته — تظهر معاينة لكل دفعة.')] : items.map(function (it) {
+      const R = tqnFsPv(T, pvU, it), p = it && D && D.rows ? D.rows.filter(function (r) { return it.pid ? r.pid === it.pid : r.cid === it.cid; })[0] : null;
+      const st = p ? scDayTxt(scDays(p.due), p.paid) : null, rn = it && it.pid && RN && RN.by ? RN.by[it.pid] : null;
+      const head = e('div', { class: 'tfs-pch' }, [e('b', {}, p ? (p.seq ? 'الدفعة ' + fmtNum(p.seq) + (p.n ? ' من ' + fmtNum(p.n) : '') : 'العقد') + ' · ' + (p.contract || '') : (it ? '…' : nmU)), st ? DS.badge(st[0], st[1]) : null]);
+      let body;
+      if (!R || R.busy) body = clWait('المعاينة');
+      else if (R.err) body = DS.note('warn', 'تعذّرت المعاينة', R.err);
+      else if (R.V.skip) body = DS.note('warn', 'لن تصله هذه الرسالة', R.V.skip);
+      else body = [R.V.sample ? e('small', { class: 'cu-dr-hint' }, 'بيانات مثال — حدّد دفعة لتظهر بياناته') : null, tqnFsPvBody(R.V, pvc, nmU)];
+      return e('div', { class: 'tfs-pc' }, [head, rn ? e('small', { class: 'tfs-pcr' }, [frag(ui('bell-ringing', 12)), ' يصله تذكير تلقائي «' + rn.rule + '» ' + tqnFsDay(rn.day) + (rn.at ? ' · ' + rn.at : '')]) : null, e('div', { class: 'tfs-phone' }, body)]);
+    });
+    pvArea = e('div', { class: 'tfs-pva' }, [e('div', { class: 'tfs-pvt' }, [e('b', {}, 'معاينة لـ ' + nmU + (items.length > 1 ? ' — ' + fmtNum(items.length) + ' رسائل' : '')), tabs]), SC.ids.length > 1 ? who : null, e('div', { class: 'tfs-pcs' }, cards)]);
+  }
+  const s3 = T && TQFS.who ? e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(3)), e('span', {}, [e('b', {}, 'الوسائل والمعاينة'), e('small', {}, 'ونسخة في مركز إشعارات العميل داخل المنصة دائمًا')])]), e('div', { class: 'tfs-lbl' }, 'أرسل عبر'), chc, custom, pvArea]) : null;
+  /* ===== 4) الإرسال ===== */
+  const NI = T && T.kind === 'cat' && T.pay ? scItems().length : 0, lim = T && T.rem ? 30 : 100;
+  const uW = function (k) { return tqnFsW(k, 'مستلم واحد', 'مستلمان', 'مستلمين', 'مستلمًا'); }, mW = function (k) { return tqnFsW(k, 'رسالة واحدة', 'رسالتان', 'رسائل', 'رسالة'); };
+  const payOk = !(T && T.kind === 'cat' && T.pay) || (NI > 0 && NI <= lim);
+  const ready = !!(T && n && TQFS.who) && T.kind !== 'off' && payOk && (!(T && T.kind === 'cat' && T.reqk) || !!scReqIt()) && !(T.kind === 'cat' && T.bad && T.bad.length) && !(T.kind === 'cat' && T.fields.some(function (k) { return !String((SC.CV || {})[k] || '').trim(); }));
+  const why = !TQFS.who ? 'اختر المستلمين' : !T ? 'اختر نوع الرسالة' : SC.pBusy ? 'جارٍ تحديد المستلمين…' : !n ? (TQFS.who === 'pick' && !SC.ids.length ? 'اختر العملاء' : 'لا مستلمين') : !payOk ? (NI > lim ? 'أكثر من ' + fmtNum(lim) + (T.rem ? ' دفعة' : ' رسالة') + ' — قسّم الإرسال' : 'حدّد الدفعات') : (T.bad && T.bad.length) ? 'في القالب بيانات لا تُكتب من هنا' : 'أكمل بيانات القالب';
+  const nRem = RN && RN.byU ? SC.ids.filter(function (id) { return RN.byU[id] && RN.byU[id].length; }).length : 0;
   const T0 = T ? String(T.name || '') : '';
   const bar = e('div', { class: 'tfs-bar' }, [
     SC.err ? DS.note('warn', 'لم يُرسل', SC.err) : null,
     SC.quiet && !SC.busy ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('أرسل رغم أنه خارج أوقات الإرسال', { ui: 'paper-plane-tilt', onClick: function () { SC.force = true; SC.quiet = false; scSend(); } }))]) : null,
-    SC.ask ? e('p', { class: 'tfs-ask' }, 'سيُرسل «' + T0 + '» ' + (NI ? mW(NI) + ' مستقلة' : 'إلى ' + uW(n)) + ' الآن، ولا يمكن التراجع بعد الإرسال.') : null,
+    SC.ask ? e('p', { class: 'tfs-ask' }, 'سيُرسل «' + T0 + '» ' + (NI ? mW(NI) + ' مستقلة' : 'إلى ' + uW(n)) + ' الآن، ولا يمكن التراجع بعد الإرسال.' + (nRem ? ' منهم ' + uW(nRem) + ' مشمولون بالتذكير التلقائي — تصلهم رسالتك إضافةً إليه.' : '')) : null,
     e('div', { class: 'tfs-bar-r' }, [
-      e('div', { class: 'tfs-bc' }, [chip('users', TQFS.who ? whoN + (n ? ' · ' + uW(n) : '') : 'اختر المستلمين', !!TQFS.who), chip('chat-circle-dots', T ? T0 : 'اختر القالب', !!T), chip('paper-plane-tilt', NI ? mW(NI) + ' · ' + chN : chN, true)]),
+      e('span', { class: 'tfs-bsum' }, TQFS.who ? uW(n) + (NI ? ' · ' + mW(NI) : '') + (nRem ? ' · ' + fmtNum(nRem) + ' مشمول بالتذكير' : '') : ''),
       e('div', { class: 'tfs-bb' }, SC.ask ? [liveOk(DS.button(SC.busy ? 'جارٍ الإرسال…' : 'نعم، أرسل الآن', { tone: 'primary', ui: 'paper-plane-tilt', disabled: SC.busy || !ready, onClick: scSend })), liveOk(DS.button('إلغاء', { disabled: SC.busy, onClick: function () { SC.ask = false; draw(); } }))]
-        : [liveOk(DS.button(ready ? 'إرسال ' + (NI ? mW(NI) : 'إلى ' + uW(n)) : why, { tone: 'primary', ui: 'paper-plane-tilt', disabled: !ready, onClick: function () { SC.ask = true; SC.err = ''; SC.quiet = false; draw(); } }))])])]);
+        : [liveOk(DS.button(ready ? 'إرسال' : why, { tone: 'primary', ui: 'paper-plane-tilt', disabled: !ready, onClick: function () { SC.ask = true; SC.err = ''; SC.quiet = false; draw(); } }))])])]);
   return [e('div', { class: 'tfs' }, [e('small', { class: 'tfs-hd' }, 'كل ما يُرسل يظهر في «السجل ← ما أُرسل للعملاء»'), s1, s2, s3, bar])];
 }
 function scPvBox(T, C, rows) { /* v1704: المعاينة مشتركة بين مركز الإرسال و«التحصيل ← الإرسال» */
