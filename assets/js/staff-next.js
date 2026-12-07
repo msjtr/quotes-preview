@@ -1039,7 +1039,7 @@ function geoQ() {
     var no = ch ? txt(ch.querySelector('.rq-no bdi')) : '';
     if (!no) no = title(s).replace(CT, '').split('·')[0].trim();
     var pills = ch ? [].map.call(ch.querySelectorAll('.fx-chead-s .t2-pill'), function (p) { return { t: txt(p), c: tone(p) }; }) : [];
-    var st = pills.filter(function (p) { return !/عقد جديد|مرحّل|منقول|أُعيدت جدولته/.test(p.t); })[0] || pills[pills.length - 1] || { t: count(s), c: '' };
+    var st = pills.filter(function (p) { return !/عقد جديد|مرحّل|منقول|أُعيدت جدولته|^معدّل/.test(p.t); })[0] /* v1722: شارة «معدّل» ليست حالة العقد */ || pills[pills.length - 1] || { t: count(s), c: '' };
     var left = '', pct = -1;
     if (tr) {
       [].forEach.call(tr.querySelectorAll('.fx-trio-i'), function (i) { if (/المتبقي/.test(txt(i.querySelector('span')))) left = txt(i.querySelector('b')); });
