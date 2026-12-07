@@ -389,17 +389,6 @@ function tqnHome(o) {
       (typeof LP !== 'undefined' && LP['comm-rem']) ? liveOk(e('button', { type: 'button', class: 'tqn-up-pl', title: 'رابط سداد هذه الدفعة — من التحصيل', onClick: plFor(r) }, [frag(ui('credit-card', 14)), 'رابط دفع'])) : null,
       liveOk(e('button', { type: 'button', class: 'tqn-tk-go', title: 'صفحة الدفعة والمتابعة', onClick: fdOpenNo(r.c.no) }, ['متابعة', frag(ui('caret-left', 14))]))]);
   };
-  /* تذكير جماعي: يفتح مركز الإرسال على «أشخاص محددون» بعملاء الدفعات — لا يُرسل شيئًا؛ الموظف يختار القالب ويرسل */
-  const remind = function (A) {
-    return function () {
-      try {
-        const ids = [], nm = {};
-        A.forEach(function (r) { const id = r.x && r.x.cid; if (id && ids.indexOf(id) < 0) { ids.push(id); nm[id] = (r.x && r.x.name) || ''; } });
-        SC.mode = 'pick'; SC.ids = ids; SC.nm = Object.assign({}, SC.nm || {}, nm); SC.ex = []; SC.res = null; SC.ask = false; SC.pAt = ''; COMMT.t = 'send';
-      } catch (err) { void err; }
-      go('other', 'comm-send');
-    };
-  };
   const remA = UP.filter(function (r) { return r.d === 1; }).length ? UP.filter(function (r) { return r.d === 1; }) : UP.filter(function (r) { return r.d <= 3; });
   /* v1012: تذكير الدفعات من صفحة «التذكير» وحدها — الزر يفتحها والدفعات محددة، والإرسال بيدك */
   const remR = function (A) { return function () { try { RM.sel = {}; A.forEach(function (r) { const u = r.x && r.x.cid, p = r.p && r.p.pid; if (u && p) { RM.sel[u] = RM.sel[u] || {}; RM.sel[u][p] = true; } }); RMN.t = 'cl'; RMN.seg = 'regular'; RMN.done = null; RMN.send = false; } catch (err) { void err; } go('other', 'comm-rem'); }; };
@@ -36988,6 +36977,7 @@ function scFinSec(r) { const n = Number(r && r.sec); return n >= 1 && n <= 7; }
 const SC_FINK = SC_COLL.concat(['settle_done', 'contract_done', 'pay_void', 'pay_refund', 'op_req', 'op_no', 'bt_received', 'bt_approved', 'bt_rejected', 'sr_settle']);
 function scFinKey(k) { if (!k) return false; const CT = Array.isArray(SC.CT) ? SC.CT : null, r = CT ? CT.filter(function (x) { return x.key === k; })[0] : null; return r ? scFinSec(r) : SC_FINK.indexOf(k) >= 0; }
 /* تُرسل من مساراتها وحدها (المهلة · ملف الإجراءات القانونية · الإيصال من صفحة العميل) */
+const SC_FIN_OLD = /دفع|سداد|تحويل|إيصال|متأخر|مهلة|قانون/; /* v1706: إرسالات قديمة بلا رمز قالب (مثل «تنبيه دفعة متأخرة») تُحسب للتحصيل */
 const SC_FIN_FLOW = ['grace_link', 'grace_ok', 'grace_link_fee', 'grace_ok_fee', 'grace_ext_link', 'grace_ext_ok', 'final_notice', 'legal_start', 'pay_ok'];
 function scTplOpts(TS, SV) { void TS; void SV; return Array.isArray(SC.CT) && Array.isArray(SC.SV) ? scCatOpts(SC.CT, SC.SV) : []; } /* المراجعة المستقلة: لا تظهر الاستبانات «موقوفة» أثناء التحميل */
 /* v641: اختيار القالب — الأقسام قائمة رئيسية: يفتح القسم قوالبه ويُغلق المفتوح قبله تلقائيًا، والبحث يُظهر ما يطابق من كل الأقسام */
@@ -37272,6 +37262,7 @@ function tqnFsApply(who) {
 }
 function tqnFinSend() {
   SC.nm = SC.nm || {}; SC.PD = SC.PD || {};
+  if (SC.owner !== 'fin') { if (SC.owner) { SC.ids = []; SC.sel = {}; SC.CV = {}; SC.PV = null; SC.pvAt = ''; SC.pAt = ''; SC.ask = false; SC.err = ''; TQFS.who = ''; TQFS.ids = ''; } SC.owner = 'fin'; } /* v1706: مستلمو مركز الإرسال لا ينتقلون إلى التحصيل */
   /* المراجعة المستقلة: حالة مركز الإرسال لا تتسرّب إلى هنا — لا فئة جاهزة (كل العملاء)، ولا مستلمون لم تُختر لهم فئة */
   SC.mode = 'pick'; SC.grp = '';
   if (!TQFS.who || (TQFS.who !== 'pick' && SC.ids.join() !== TQFS.ids)) { if (TQFS.who) TQFS.who = ''; if (SC.ids.length) { SC.ids = []; SC.sel = {}; SC.pAt = ''; } }
@@ -37387,6 +37378,7 @@ pv = e('div', { class: 't2-stack-tight' }, [tabs, e('small', { class: 'cu-dr-hin
 return pv;
 }
 function scPage() {
+if (TQN && SC.owner !== 'comm') { if (SC.owner) { SC.ids = []; SC.sel = {}; SC.CV = {}; SC.PV = null; SC.pvAt = ''; SC.pAt = ''; SC.ask = false; SC.err = ''; SC.mode = 'pick'; SC.grp = ''; TQFS.who = ''; TQFS.ids = ''; } SC.owner = 'comm'; } /* v1706: مستلمو «التحصيل ← الإرسال» لا ينتقلون إلى مركز الإرسال */
 scOverrides(); scTpls(); scLoad(); scPeople();
 if (SC_UUID[SC.tpl]) SC.tpl = SC_UUID[SC.tpl];
 if (TQN && SC.tpl && Array.isArray(SC.CT) && Array.isArray(SC.SV)) { const o0 = scTplOpts(); if (o0.length && !o0.some(function (o) { return o[0] === SC.tpl; })) SC.tpl = ''; } /* v1703: قالب من القسم الآخر لا يبقى مختارًا */
@@ -37480,7 +37472,7 @@ if (TQN) { /* v1703: رسائل الأقسام المالية في «التحص�
   if (!Array.isArray(SC.CT)) return [axTop(scFin() ? 'تقرير إرسال التحصيل' : 'تقرير الإرسال', ''), clWait('تقرير الإرسال')];
   const FT = {}; SC.CT.forEach(function (r) { if (scFinSec(r)) FT[String(r.title || '').trim()] = 1; });
   const fin = scFin(); L = L.filter(function (b) { const nm = String(b.tpl_name || '').replace(/^تلقائي — /, '').trim(), m = nm.match(/^(\d+)\.\d+\s*—\s*(.*)$/);
-    const isF = m ? (Number(m[1]) >= 1 && Number(m[1]) <= 7) : !!FT[nm]; return isF === fin; }); } /* اسم الإرسال «رمز القالب — عنوانه»: القسم من الرمز */
+    const isF = m ? (Number(m[1]) >= 1 && Number(m[1]) <= 7) : !!FT[nm] || SC_FIN_OLD.test(nm); return isF === fin; }); } /* اسم الإرسال «رمز القالب — عنوانه»: القسم من الرمز */
 /* v645: عرض أوضح — نسبة الوصول لكل وسيلة، ولكل مستلم دفعته وعقده، وشارة لكل وسيلة، وسبب عدم الوصول في سطر مستقل (بلا الأسماء التقنية) */
 const lab = function (k) { return SC_CHT[k] || (k === 'error' ? 'الإرسال' : k === 'skipped' ? 'تخطٍّ' : k); };
 const good = function (r) { return !!(r && (r.ok || (r.state && !/فشل|لم ي|تعذّر|مرفوض|failed|undeliver|error/i.test(String(r.state))))); };
