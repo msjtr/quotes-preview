@@ -6808,3 +6808,10 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .tfs-atx { grid-column: 1 / -1; font-weight: 700; color: #5B3FD1 !important; }
 .tq-next .tqn-tbi.is-lg, .tq-next .tqn-tbi.is-lg .t2-tile { width: 52px; height: 57px; }
 @media (max-width: 560px) { .tq-next .tfs-wh, .tq-next .tfs-at { grid-template-columns: 1fr; } }
+
+/* v1720: العقود المكتملة في صفحة العميل بالتحصيل */
+.tq-next .tqcc { display: grid; gap: 14px; margin-top: 10px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(180deg, #F3FBF7, #EAF7F0); border: 1px solid #B9E2CD; }
+.tq-next .tqcc-h { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.tq-next .tqcc .tqc-rc { margin: 0; }
+.tq-next .tqd-done { display: grid; gap: 10px; margin-top: 18px; }
+.tq-next .t2.is-dark .tqcc { background: transparent; }
