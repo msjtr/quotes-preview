@@ -17029,7 +17029,7 @@ function keepAnchor() {
   const byAk = a.ak ? ROOT.querySelector('[data-ak="' + a.ak.replace(/"/g, '') + '"]') : null;
   const el = byAk || nodeAt(a.path); if (!el || el === ROOT) return;
   const d = el.getBoundingClientRect().top - (byAk ? a.akTop : a.top);
-  if (Math.abs(d) > 1) { const cur = SCROLLER === window ? window.scrollY : SCROLLER.scrollTop, max = SCROLLER === window ? document.documentElement.scrollHeight - window.innerHeight : SCROLLER.scrollHeight - SCROLLER.clientHeight; if (cur + d > max) ROOT.appendChild(e('div', { class: 'anch-sp', 'aria-hidden': 'true', style: 'height:' + Math.ceil(cur + d - max) + 'px' })); if (SCROLLER === window) window.scrollBy(0, d); else SCROLLER.scrollTop += d; }
+  if (Math.abs(d) > 1) { try { window.__tqnAnchAt = Date.now(); } catch (err) { void err; } /* v1713: شريط القسم يعوّض بعده فقط */ const cur = SCROLLER === window ? window.scrollY : SCROLLER.scrollTop, max = SCROLLER === window ? document.documentElement.scrollHeight - window.innerHeight : SCROLLER.scrollHeight - SCROLLER.clientHeight; if (cur + d > max) ROOT.appendChild(e('div', { class: 'anch-sp', 'aria-hidden': 'true', style: 'height:' + Math.ceil(cur + d - max) + 'px' })); if (SCROLLER === window) window.scrollBy(0, d); else SCROLLER.scrollTop += d; }
   return true;
 }
 /* v403: ثبات الصفحة — (1) إعادة رسم الصفحة نفسها (وصول بيانات، فتح قسم أو إغلاقه) تُبقي موضع التمرير كما هو،

@@ -330,7 +330,9 @@ function strip() {
   var ref0 = page.firstChild, same = window.__tqnStripK === k, y0 = ref0 && ref0.getBoundingClientRect ? ref0.getBoundingClientRect().top : null;
   page.insertBefore(d, page.firstChild);
   window.__tqnStripK = k;
-  if (same && y0 != null && (window.scrollY || 0) > 0) { try { var dy = ref0.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } catch (err) { void err; } }
+  /* v1713: يُعوَّض فقط بعد تثبيت موضع الضغطة (keepAnchor) — إعادة الرسم بعد تحميل البيانات لا تحتاجه */
+  var ka = window.__tqnAnchAt && Date.now() - window.__tqnAnchAt < 1500; window.__tqnAnchAt = 0;
+  if (same && ka && y0 != null && (window.scrollY || 0) > 0) { try { var dy = ref0.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } catch (err) { void err; } }
   /* v724: صفحات القسم الواحد تُختار من «العرض» — قائمة اختيار صغيرة بدل صف تبويبات فوق الصفحة */
   var vt = d.querySelector('.tqn-vt');
   if (vt && !TABS[V.g[0]]) { /* v1699: «التحصيل» تبويبات ظاهرة — التذكير لا يُخفى في قائمة «العرض» */
