@@ -37313,8 +37313,10 @@ function tqnFinSend() {
   const whoN = (WHO.filter(function (w) { return w[0] === TQFS.who; })[0] || [])[1] || '';
   const s1 = e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(1)), e('b', {}, 'لمن؟')]), aud, pickBox]);
   /* 2) ماذا تقول: القوالب المناسبة للفئة أولًا، والباقي بزر «كل القوالب» */
-  const FIT = { late: ['3', '7', '6', '5'], def: ['3', '7', '6'], reg: ['2', '7', '6'] }, fit = FIT[TQFS.who] || null;
-  const okT = function (o) { return !fit || fit.indexOf(secOf(o)) >= 0; };
+  /* v1705: المناسب للفئة بالرمز لا بالقسم كله — «3.» كل قسم المتأخرات، و«7.01» قالب بعينه */
+  const FIT = { late: ['3.', '7.01', '6.01', '6.02', '5.01'], def: ['3.', '7.01', '6.01', '6.02'], reg: ['2.', '7.01', '6.01'] }, fit = FIT[TQFS.who] || null;
+  const codeOf = function (o) { const m = String(o[1]).match(/^([\d.]+)\s*—/); return m ? m[1] : ''; };
+  const okT = function (o) { const c = codeOf(o); return !fit || fit.some(function (f) { return f.slice(-1) === '.' ? c.indexOf(f) === 0 : c === f; }); };
   const good = (opts || []).filter(okT), rest = (opts || []).filter(function (o) { return !okT(o); });
   const showAll = !fit || TQFS.all || rest.some(function (o) { return o[0] === SC.tpl; });
   const pickT = function (id) { return function () { if (SC.tpl === id) return; SC.tpl = id; SC.CV = {}; SC.PV = null; SC.pvAt = ''; SC.ask = false; SC.err = ''; if (TQFS.who && TQFS.who !== 'pick') tqnFsApply(TQFS.who); else { SC.sel = {}; draw(); } }; };
@@ -37342,7 +37344,7 @@ function tqnFinSend() {
   const payOk = !(T && T.kind === 'cat' && T.pay) || (NI > 0 && NI <= (T.rem ? 30 : 100));
   const byName = !!(T && T.kind === 'cat' && T.pay && (T.pmode === 'paid' || T.pmode === 'contract') && TQFS.who !== 'pick'), lim = T && T.rem ? 30 : 100;
   const ready = !!(T && n && TQFS.who) && !byName && T.kind !== 'off' && payOk && (!(T && T.kind === 'cat' && T.reqk) || !!scReqIt()) && !(T.kind === 'cat' && T.bad && T.bad.length) && !(T.kind === 'cat' && T.fields.some(function (k) { return !String((SC.CV || {})[k] || '').trim(); }));
-  const why = !TQFS.who ? 'اختر المستلمين' : !T ? 'اختر نوع الرسالة' : SC.pBusy ? 'جارٍ تحديد المستلمين…' : !n ? 'لا مستلمين' : byName ? 'هذا القالب لعملاء بالاسم' : !payOk ? (NI > lim ? 'أكثر من ' + fmtNum(lim) + (T.rem ? ' دفعة' : ' رسالة') + ' — قسّم الإرسال' : 'حدّد الدفعات') : (T.bad && T.bad.length) ? 'هذا القالب يرسله حدثه تلقائيًا' : 'أكمل بيانات القالب';
+  const why = !TQFS.who ? 'اختر المستلمين' : !T ? 'اختر نوع الرسالة' : SC.pBusy ? 'جارٍ تحديد المستلمين…' : !n ? (TQFS.who === 'pick' && !SC.ids.length ? 'اختر العملاء' : 'لا مستلمين') : byName ? 'هذا القالب لعملاء بالاسم' : !payOk ? (NI > lim ? 'أكثر من ' + fmtNum(lim) + (T.rem ? ' دفعة' : ' رسالة') + ' — قسّم الإرسال' : 'حدّد الدفعات') : (T.bad && T.bad.length) ? 'هذا القالب يرسله حدثه تلقائيًا' : 'أكمل بيانات القالب';
   const chip = function (ic, t, ok) { return e('span', { class: 'tfs-bch' + (ok ? '' : ' is-no') }, [frag(ui(ic, 14)), t]); };
   const chN = (SC_CH.filter(function (c) { return c[0] === SC.ch; })[0] || [])[1] || '';
   const T0 = T ? String(T.name || '') : '';
@@ -37354,7 +37356,7 @@ function tqnFinSend() {
       e('div', { class: 'tfs-bc' }, [chip('users', TQFS.who ? whoN + (n ? ' · ' + uW(n) : '') : 'اختر المستلمين', !!TQFS.who), chip('chat-circle-dots', T ? T0 : 'اختر القالب', !!T), chip('paper-plane-tilt', NI ? mW(NI) + ' · ' + chN : chN, true)]),
       e('div', { class: 'tfs-bb' }, SC.ask ? [liveOk(DS.button(SC.busy ? 'جارٍ الإرسال…' : 'نعم، أرسل الآن', { tone: 'primary', ui: 'paper-plane-tilt', disabled: SC.busy || !ready, onClick: scSend })), liveOk(DS.button('إلغاء', { disabled: SC.busy, onClick: function () { SC.ask = false; draw(); } }))]
         : [liveOk(DS.button(ready ? 'إرسال ' + (NI ? mW(NI) : 'إلى ' + uW(n)) : why, { tone: 'primary', ui: 'paper-plane-tilt', disabled: !ready, onClick: function () { SC.ask = true; SC.err = ''; SC.quiet = false; draw(); } }))])])]);
-  return [e('div', { class: 'tfs' }, [e('div', { class: 'tfs-hd' }, [e('b', {}, 'إرسال التحصيل'), e('small', {}, 'كل ما يُرسل يظهر في «السجل»')]), s1, s2, s3, bar])];
+  return [e('div', { class: 'tfs' }, [e('small', { class: 'tfs-hd' }, 'كل ما يُرسل يظهر في «السجل ← ما أُرسل للعملاء»'), s1, s2, s3, bar])];
 }
 function scPvBox(T, C, rows) { /* v1704: المعاينة مشتركة بين مركز الإرسال و«التحصيل ← الإرسال» */
 /* 4) المعاينة — كما تصل فعلًا */
