@@ -44891,7 +44891,7 @@ function tqnCuPage(cid, o) {
     next: !ROWS.length ? { t: 'لا مستحقات', d: 'كل عقوده مسدّدة — لا يصله تذكير، ويدخل التذكير تلقائيًا إن صار له عقد جديد.', acts: [] }
       : { t: pids.length ? 'المحدَّد: ' + o.pw(pids.length) : 'حدّد الدفعات', d: pids.length ? sar(amtSel) + ' — يفتح «الإرسال» بالعميل ودفعاته ومعاينة الرسالة، ولا يُرسل إلا بزرك.' : 'حدّد دفعة أو أكثر من القائمة.',
       acts: [pids.length ? tqnTB('إرسال تذكير', 'bell-ringing', 'saffron', function () { tqnCuRemind(cid, x.name, PSEL); }, true) : null] }, /* v1720: «طلب تحويل بنكي» قالب في «الإرسال»، و«ملف العميل» خارج التحصيل */
-    side: [tqnRemCu(cid, x.name)]
+    side: [ROWS.length ? tqnRemCu(cid, x.name) : null] /* v1721: لا بطاقة «التذكير التلقائي: يعمل» لعميل بلا مستحقات */
   });
 }
 /* نموذج ملاحظة واحد للعميل — يختار الموظف العقد والدفعة (بدل نموذج في كل عقد) */
