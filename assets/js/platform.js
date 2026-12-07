@@ -27,7 +27,7 @@ function tqnFx(o) {
   const crumb = e('nav', { class: 'tqn-fx-crumb', 'aria-label': 'المسار' }, [
     e('button', { type: 'button', class: 'tqn-fx-back', 'data-live-ok': '', onClick: o.back }, [frag(ui('caret-right', 14)), o.backT]),
     e('span', { 'aria-hidden': 'true' }, '›'), e('span', {}, o.crumb || o.title)]);
-  const tags = (o.tags || []).filter(Boolean).map(function (t) { return e('span', { class: 'tqn-fx-tag' + (t[1] ? ' is-' + t[1] : '') }, t[0]); });
+  const tags = (o.tags || []).filter(Boolean).map(function (t) { if (t.nodeType) return t; return e('span', { class: 'tqn-fx-tag' + (t[1] ? ' is-' + t[1] : '') }, t[0]); });
   const facts = e('dl', { class: 'tqn-fx-facts' }, (o.facts || []).filter(Boolean).map(function (f) {
     return e('div', { class: 'tqn-fx-f' + (f[2] ? ' is-' + f[2] : '') }, [e('dt', {}, f[0]), e('dd', {}, f[1])]);
   }));
@@ -44662,20 +44662,43 @@ const tqnClAt = function (t) { const d = new Date(t); return isNaN(d.getTime()) 
 const TQCL_ST = { open: ['الرابط مفتوح', 'info'], paid: ['سُدّد بالرابط', 'ok'], expired: ['انتهت صلاحيته', 'warn'], cancelled: ['أُلغي', 'n'] };
 function tqnClAct(L, act, nm) {
   if (TQCL.act[L.id]) return;
-  const q = act === 'send' ? 'إعادة إرسال الرابط ' + L.ref_no + ' إلى «' + (nm || '') + '»؟ يصله بالوسائل المتاحة له.' : 'إلغاء الرابط ' + L.ref_no + '؟ لن يستطيع العميل السداد به بعد الإلغاء.';
-  if (!tqConfirm(q)) return;
+  if (act === 'cancel' && !tqConfirm('إلغاء الرابط ' + L.ref_no + '؟ لن يستطيع العميل السداد به بعد الإلغاء.')) return; /* v1715: الإرسال بعد المعاينة */
   TQCL.act[L.id] = act; draw();
   clPost('/admin/api/pay/links/' + L.id + '/' + act, {}).then(function (j) {
-    delete TQCL.act[L.id];
+    delete TQCL.act[L.id]; delete TQPV['ln:' + L.id];
     if (j && j.ok) snack(act === 'send' ? 'أُعيد إرسال الرابط ' + L.ref_no + '.' : 'أُلغي الرابط ' + L.ref_no + '.');
     else snack((j && j.message) || (act === 'send' ? 'تعذّر إرسال الرابط.' : 'تعذّر إلغاء الرابط.'));
     TQCL.cid = ''; draw();
   }).catch(function (err) { delete TQCL.act[L.id]; snack((err && err.message) || 'تعذّر التنفيذ.'); TQCL.cid = ''; draw(); });
 }
+/* v1715: معاينة ما سيصل العميل قبل أي إعادة إرسال (الرابط · الإيصال) — بالقالب نفسه الذي يُرسل */
+const TQPV = {};
+function tqnPvToggle(k, req) {
+  if (TQPV[k]) { delete TQPV[k]; draw(); return; }
+  TQPV[k] = { busy: true, ch: 'whatsapp' }; draw();
+  clPost('/admin/api/send-center/preview', req).then(function (j) { if (!TQPV[k]) return; TQPV[k] = j && j.ok ? { V: j, ch: 'whatsapp' } : { err: (j && j.message) || 'تعذّرت المعاينة.' }; draw(); })
+    .catch(function (err) { if (!TQPV[k]) return; TQPV[k] = { err: (err && err.message) || 'تعذّرت المعاينة.' }; draw(); });
+}
+function tqnPvBox(k, nm, sendLbl, busy, onSend) {
+  const P = TQPV[k]; if (!P) return null;
+  const CH = [['whatsapp', 'واتساب', 'chat-circle-dots', 'green'], ['email', 'البريد', 'envelope-simple', 'blue'], ['push', 'الجوال والويب', 'bell', 'saffron'], ['inbox', 'داخل المنصة', 'tray', 'slate']];
+  const tabs = P.V ? e('div', { class: 'tqpv-ch' }, CH.map(function (c) {
+    return e('button', { type: 'button', class: 'tqpv-c' + (P.ch === c[0] ? ' is-on' : ''), 'aria-pressed': String(P.ch === c[0]), 'data-live-ok': '', 'data-ak': 'tqpv:' + k + ':' + c[0], onClick: function () { P.ch = c[0]; draw(); } },
+      [e('span', { class: 'tqpv-ci', 'aria-hidden': 'true' }, frag(tqnTile(c[2], c[3]))), c[1]]);
+  })) : null;
+  const body = P.busy ? DS.note('info', 'جارٍ تجهيز المعاينة…', '') : P.err ? DS.note('warn', 'تعذّرت المعاينة', P.err) : tqnFsPvBody(P.V, P.ch, nm);
+  return e('div', { class: 'tqpv' }, [e('div', { class: 'tqpv-h' }, [e('b', {}, 'معاينة ما سيصله'), e('small', {}, 'يصله بالوسائل المتاحة له — راجع الرسالة ثم أرسل')]), tabs, e('div', { class: 'tqpv-b' }, body),
+    e('div', { class: 'tqpv-a' }, [liveOk(DS.button(busy ? 'جارٍ الإرسال…' : sendLbl, { tone: 'primary', ui: 'paper-plane-tilt', disabled: !!busy || !P.V, onClick: onSend })),
+      liveOk(DS.button('إغلاق', { ui: 'x', onClick: function () { delete TQPV[k]; draw(); } }))])]);
+}
+/* زر ببلاطة ثلاثية الأبعاد */
+const tqnTB = function (t, g, c, fn, primary) { return liveOk(e('button', { type: 'button', class: 't2-btn tqn-tb' + (primary ? ' is-primary' : ''), 'data-ak': 'tb:' + t, onClick: fn }, [e('span', { class: 'tqn-tbi', 'aria-hidden': 'true' }, frag(tqnTile(g, c))), e('span', {}, t)])); };
+const TQCL_K = { done: 'green', cur: 'saffron', warn: 'red', next: 'blue', off: 'slate' };
 /* بطاقة الرابط: أربع خطوات من البيانات — أُرسل · فُتحت صفحة السداد · السداد · الصلاحية — ثم أزراره */
-function tqnClCard(L, cid, nm, pid) {
+function tqnClCard(L, cid, nm, r) {
+  const pid = r && r.p && r.p.pid;
   const st = TQCL_ST[L.status] || [L.status, 'n'], open = L.status === 'open', busy = TQCL.act[L.id];
-  const step = function (ic, t, d, k) { return e('div', { class: 'tqcl-s is-' + k }, [e('span', { class: 'tqcl-si', 'aria-hidden': 'true' }, frag(ui(ic, 18))), e('b', {}, t), e('small', {}, d)]); };
+  const step = function (ic, t, d, k) { return e('div', { class: 'tqcl-s is-' + k }, [e('span', { class: 'tqcl-si', 'aria-hidden': 'true' }, frag(tqnTile(ic, TQCL_K[k] || 'slate'))), e('b', {}, t), e('small', {}, d)]); };
   const pay = L.status === 'paid' ? step('check-circle', 'سُدّد', L.paid_at ? tqnClAt(L.paid_at) : '', 'done')
     : L.pending ? step('hourglass-medium', 'عملية قيد التحقق', 'تُحدَّث حالتها تلقائيًا', 'cur')
     : L.failed ? step('warning', L.failed === 1 ? 'محاولة سداد لم تنجح' : fmtNum(L.failed) + ' محاولات لم تنجح', L.failed_at ? 'آخرها ' + tqnClAt(L.failed_at) : '', 'warn')
@@ -44684,25 +44707,27 @@ function tqnClCard(L, cid, nm, pid) {
     : L.status === 'expired' ? step('timer', 'انتهت صلاحيته', tqnClAt(L.expires_at), 'warn')
     : L.status === 'paid' ? step('timer', 'لا حاجة له', '', 'done')
     : step('timer', 'صالح حتى', tqnClAt(L.expires_at), 'next');
-  const acts = open ? [liveOk(DS.button(busy === 'send' ? 'جارٍ الإرسال…' : 'إعادة إرسال الرابط', { tone: 'primary', ui: 'arrows-clockwise', disabled: !!busy, onClick: function () { tqnClAct(L, 'send', nm); } })),
-      liveOk(DS.button(busy === 'cancel' ? 'جارٍ الإلغاء…' : 'إلغاء الرابط', { ui: 'x-circle', disabled: !!busy, onClick: function () { tqnClAct(L, 'cancel', nm); } }))]
-    : (pid && L.status !== 'paid' ? [liveOk(DS.button('رابط جديد لهذه الدفعة', { tone: 'primary', ui: 'link-simple', onClick: function () { remOpenSel([{ uid: cid, pids: [pid] }], 'gateway'); } }))] : []);
+  const pk = 'ln:' + L.id, due = (function () { const d = new Date(L.expires_at); return isNaN(d.getTime()) ? '' : d.toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' }); })();
+  const acts = open ? [tqnTB(TQPV[pk] ? 'إخفاء المعاينة' : 'إعادة إرسال الرابط', 'arrows-clockwise', 'teal', function () { tqnPvToggle(pk, { tpl_id: 'cat:pay_link', user_id: cid, vars: { amount: Number(L.amount || 0).toFixed(2), note: L.description || 'سداد', due: due, ref: L.ref_no } }); }, true),
+      tqnTB(busy === 'cancel' ? 'جارٍ الإلغاء…' : 'إلغاء الرابط', 'x-circle', 'red', function () { tqnClAct(L, 'cancel', nm); })]
+    : (pid && L.status !== 'paid' ? [tqnTB('إرسال تذكير لهذه الدفعة', 'bell-ringing', 'saffron', function () { tqnCuRemind(cid, nm, [r]); }, true)] : []); /* v1715: التذكير فيه زر السداد — لا مسار إرسال ثانٍ */
   return e('section', { class: 'tqcl is-' + L.status, 'aria-label': 'رابط الدفع ' + L.ref_no }, [
-    e('div', { class: 'tqcl-h' }, [e('span', { class: 'tqcl-hi', 'aria-hidden': 'true' }, frag(ui('link-simple', 20))),
+    e('div', { class: 'tqcl-h' }, [e('span', { class: 'tqcl-hi', 'aria-hidden': 'true' }, frag(tqnTile('link-simple', 'saffron'))),
       e('span', { class: 'tqcl-ht' }, [e('b', {}, 'رابط دفع لهذه الدفعة'), e('small', {}, [ltr(L.ref_no), ' · ', sar(L.amount)])]),
       e('span', { class: 'tqn-fd-st is-' + st[1] }, st[0])]),
     e('div', { class: 'tqcl-steps' }, [
       L.sent_at ? step('paper-plane-tilt', 'أُرسل للعميل', tqnClAt(L.sent_at), 'done') : step('paper-plane-tilt', 'لم يُرسل', 'أُنشئ ' + tqnClAt(L.created_at), 'off'),
       L.opened_at ? step('credit-card', 'فُتحت صفحة السداد', tqnClAt(L.opened_at) + (L.opens > 1 ? ' · ' + fmtNum(L.opens) + ' مرات' : ''), 'done') : step('credit-card', 'لم تُفتح صفحة السداد', '', open ? 'cur' : 'off'),
       pay, exp]),
-    acts.length ? e('div', { class: 'tqcl-a' }, acts) : null]);
+    acts.length ? e('div', { class: 'tqcl-a' }, acts) : null,
+    open ? tqnPvBox(pk, nm, 'إرسال الرابط الآن', busy === 'send', function () { tqnClAct(L, 'send', nm); }) : null]);
 }
 /* «إرسال تذكير» — يفتح «التحصيل ← الإرسال» بالعميل ودفعاته المحدّدة وقالب التذكير */
-function tqnCuRemind(cid, nm, R) {
+function tqnCuRemind(cid, nm, R, key) {
   SC.owner = 'fin'; SC.res = null; SC.mode = 'pick'; SC.grp = ''; SC.ex = []; SC.ids = [cid]; SC.sel = {}; SC.CV = {}; SC.PV = null; SC.pvAt = ''; SC.pAt = ''; SC.ask = false; SC.err = '';
   SC.nm = SC.nm || {}; SC.nm[cid] = nm || '';
   TQFS.who = 'pick'; TQFS.ids = cid; TQFS.open = cid; TQFS.pv = cid; TQFS.PVM = {}; TQFS.PVN = 0;
-  SC.tpl = 'cat:' + (R.length && R.every(function (r) { return r.d < 0; }) ? 'pay_late' : 'pay_due'); /* المعاينة تعرض لكل دفعة القالب الذي يناسب حالتها */
+  SC.tpl = 'cat:' + (key || (R.length && R.every(function (r) { return r.d < 0; }) ? 'pay_late' : 'pay_due')); /* المعاينة تعرض لكل دفعة القالب الذي يناسب حالتها */
   R.forEach(function (r) { if (r.p && r.p.pid) scSelSet({ user_id: cid, pid: r.p.pid }, true); });
   go('other', 'fin-send'); tqnFxTop();
 }
@@ -44715,7 +44740,7 @@ function tqnClSent(CL, cid, nm) {
   return tqnFxCard('روابط الدفع', R.map(function (L) {
     const st = TQCL_ST[L.status] || [L.status, 'n'];
     const what = L.status === 'paid' ? 'سُدّد ' + (L.paid_at ? tqnClAt(L.paid_at) : '') : L.failed ? (L.failed === 1 ? 'محاولة لم تنجح' : fmtNum(L.failed) + ' محاولات لم تنجح') : L.opened_at ? 'فُتحت صفحة السداد ولم يُسدَّد' : 'لم تُفتح صفحة السداد';
-    return e('div', { class: 'tqcl-r' }, [e('span', { class: 'tqcl-hi', 'aria-hidden': 'true' }, frag(ui('link-simple', 18))),
+    return e('div', { class: 'tqcl-r' }, [e('span', { class: 'tqcl-hi', 'aria-hidden': 'true' }, frag(tqnTile('link-simple', 'saffron'))),
       e('span', { class: 'tqcl-ht' }, [e('b', {}, [L.contract_no ? [ltr(L.contract_no), ' · '] : null, sar(L.amount)]), e('small', {}, [ltr(L.ref_no), ' · ', L.sent_at ? 'أُرسل ' + tqnClAt(L.sent_at) : 'لم يُرسل', ' · ', what])]),
       e('span', { class: 'tqn-fd-st is-' + st[1] }, st[0])]);
   }), e('small', { class: 'tqd-cs' }, fmtNum(R.length) + (R.length === 1 ? ' رابط' : ' روابط') + ' · آخر 90 يومًا'));
@@ -44750,7 +44775,7 @@ function tqnCuPage(cid, o) {
         !closed && r.p.pid ? e('input', { type: 'checkbox', checked: TQCU.sel[r.p.pid] ? 'checked' : null, 'aria-label': 'تحديد الدفعة ' + fmtNum(r.p.i), onChange: tog(r.p.pid) }) : e('span', { class: 'tqc-x' }),
         e('span', { class: 'tqc-pi' }, [e('b', {}, 'الدفعة ' + fmtNum(r.p.i) + ' من ' + fmtNum(n)), e('small', {}, bdiD(iso(r.p.due)))]),
         e('b', { class: 'tqc-pa' }, sar(r.left)), e('span', { class: 'tqn-fd-st is-' + tn }, closed ? 'عقد مغلق' : o.stt(r))]);
-    }).reduce(function (a, el, i) { const r = g.rows[i], L = r.p.pid && LKP[r.p.pid]; return a.concat(L ? [el, tqnClCard(L, cid, x.name, r.p.pid)] : [el]); }, []);
+    }).reduce(function (a, el, i) { const r = g.rows[i], L = r.p.pid && LKP[r.p.pid]; return a.concat(L ? [el, tqnClCard(L, cid, x.name, r)] : [el]); }, []);
     return e('section', { class: 'tqc-k' }, [e('div', { class: 'tqc-kh' }, [e('b', {}, ltr(g.c.no)), e('small', {}, o.pw(g.rows.length) + ' غير مسدّدة · ' + sar(lf(g.rows)))]),
       CF_TRP_ALL(g.rows), closed ? DS.note('warn', 'عقد مغلق عليه متبقٍّ', 'لا يُرسل له تذكير — يُراجع من ملف العميل.') : null].concat(rows, [tqnRcList(g, x)]));
   };
@@ -44760,21 +44785,19 @@ function tqnCuPage(cid, o) {
   }))) : null;
   const body = TQCU.t === 'pay' ? GS.map(sec).concat(grSec ? [grSec] : [])
     : (TQCU.t === 'notes' ? [tqnCuNote(OPEN)] : [tqnClSent(CL, cid, x.name)]).concat(OPEN.map(function (g) { const f = tqnFollowSec(g, TQCU.t); return f ? e('section', { class: 'tqc-k' }, [e('div', { class: 'tqc-kh' }, [e('b', {}, ltr(g.c.no))]), f]) : null; }));
-  const toNotes = function () { TQCU.t = 'notes'; draw(); tqnFxTop(); };
+  const phL = ph ? (function () { const d = ph.replace(/\D/g, ''); return /^966/.test(d) ? '0' + d.slice(3) : d; })() : '';
+  const phT = ph ? e('a', { class: 'tqn-fx-tag is-call', href: ph, 'data-live-ok': '', 'aria-label': 'اتصال ' + phL }, [e('span', { class: 'tqn-tbi', 'aria-hidden': 'true' }, frag(tqnTile('phone', 'green'))), 'اتصال · ', ltr(phL)]) : null; /* v1715: الاتصال في رأس الصفحة وحده */
   const amtSel = qr2(PSEL.reduce(function (a, r) { return a + (r.left || 0); }, 0));
   return tqnFx({
     back: back, backT: 'المستحقات', crumb: x.name || '',
-    tags: [[st[0], st[1]], [OPEN.length === 1 ? 'عقد واحد' : OPEN.length === 2 ? 'عقدان' : fmtNum(OPEN.length) + (OPEN.length <= 10 ? ' عقود' : ' عقدًا'), ''], OD.length ? [o.pw(OD.length) + ' متأخرة', 'warn'] : null],
+    tags: [[st[0], st[1]], phT, [OPEN.length === 1 ? 'عقد واحد' : OPEN.length === 2 ? 'عقدان' : fmtNum(OPEN.length) + (OPEN.length <= 10 ? ' عقود' : ' عقدًا'), ''], OD.length ? [o.pw(OD.length) + ' متأخرة', 'warn'] : null],
     title: x.name || '—',
     facts: [OD.length ? ['المستحق الآن', sar(lf(OD)), 'big'] : ['الدفعة القادمة', sar((ROWS.slice().sort(function (a, b) { return a.d - b.d; })[0] || {}).left || 0), 'big'], [dMin < 0 ? 'أقدم تأخر' : 'أقرب استحقاق', dMin < 0 ? dayWord(-dMin) : dMin === 0 ? 'اليوم' : 'بعد ' + dayWord(dMin)], ['المتبقي غير المسدَّد', sar(lf(ROWS))], ['الدفعات غير المسدّدة', fmtNum(ROWS.length)]],
     main: [tqnSendDrawer(), tabs].concat(body),
-    next: { t: pids.length ? 'المحدَّد: ' + o.pw(pids.length) : 'حدّد الدفعات', d: pids.length ? sar(amtSel) + ' — «إرسال تذكير» يفتح الإرسال بالعميل ودفعاته ومعاينة الرسالة، ولا يُرسل إلا بزرك.' : 'حدّد دفعة أو أكثر من القائمة.',
-      acts: [pids.length ? tqnFxBtn('إرسال تذكير', 'bell-ringing', function () { tqnCuRemind(cid, x.name, PSEL); }, 'primary') : null,
-        pids.length ? tqnFxBtn('رابط دفع للمحدَّد', 'link-simple', function () { remOpenSel([{ uid: cid, pids: pids }], 'gateway'); }) : null,
-        pids.length ? tqnFxBtn('طلب تحويل', 'bank', function () { remOpenSel([{ uid: cid, pids: pids }], 'bank'); }) : null,
-        ph ? e('a', { class: 't2-btn', href: ph, 'data-live-ok': '' }, [frag(ui('phone', 16)), 'اتصال']) : null,
-        tqnFxBtn('تسجيل متابعة', 'note-pencil', toNotes),
-        tqnFxBtn('ملف العميل', 'user', tqnFxCu(cid))] },
+    next: { t: pids.length ? 'المحدَّد: ' + o.pw(pids.length) : 'حدّد الدفعات', d: pids.length ? sar(amtSel) + ' — يفتح «الإرسال» بالعميل ودفعاته ومعاينة الرسالة، ولا يُرسل إلا بزرك.' : 'حدّد دفعة أو أكثر من القائمة.',
+      acts: [pids.length ? tqnTB('إرسال تذكير', 'bell-ringing', 'saffron', function () { tqnCuRemind(cid, x.name, PSEL); }, true) : null,
+        pids.length ? tqnTB('طلب تحويل بنكي', 'bank', 'teal', function () { tqnCuRemind(cid, x.name, PSEL, 'bt_request'); }) : null,
+        tqnTB('ملف العميل', 'user', 'blue', tqnFxCu(cid))] }, /* v1715: بلا تكرار — «رابط دفع» = التذكير، «تسجيل متابعة» = تبويب الملاحظات، والاتصال في الرأس */
     side: [tqnRemCu(cid, x.name)]
   });
 }
@@ -44817,15 +44840,17 @@ function tqnRcList(g, x) {
   const paidL = P.filter(function (p) { return p && p.pid && p.rc && (p.rv || 'ok') === 'ok' && !p.deferTo && (Number(p.amount) || 0) > 0 && (Number(p.paid) || 0) >= (Number(p.amount) || 0) - 0.005; });
   if (!paidL.length || !x || !x.cid) return null;
   return e('details', { class: 'tqc-rc' }, [e('summary', {}, 'المسدّدة بإيصال (' + fmtNum(paidL.length) + ')')].concat(paidL.map(function (p) {
-    const st = TQRC[p.pid];
-    const btn = st && st.done ? DS.badge('بدأ الإرسال', 'ok') : liveOk(DS.button(st && st.busy ? 'جارٍ…' : 'إعادة إرسال الإيصال', { size: 'sm', ui: 'file-pdf', disabled: !!(st && st.busy), onClick: async function () {
-      if (!tqConfirm('إعادة إرسال إيصال الدفعة ' + fmtNum(p.i) + ' إلى «' + (x.name || '') + '»؟')) return;
+    const st = TQRC[p.pid], pk = 'rc:' + p.pid, vars = { method: String(p.method || '').trim() || 'سداد' };
+    const doSend = async function () {
+      if (TQRC[p.pid] && TQRC[p.pid].busy) return;
       TQRC[p.pid] = { busy: true }; draw();
       const r = await clPost('/admin/api/send-center/send', { groups: [], ids: [x.cid], exclude: [], tpl_id: 'cat:pay_ok', vars: { method: String(p.method || '').trim() || 'سداد' }, items: [{ user_id: x.cid, pid: p.pid }], channels: ['whatsapp', 'email', 'push', 'inbox'] }).catch(function (err) { return { ok: false, message: (err && err.message) || '' }; });
-      TQRC[p.pid] = r && r.ok ? { done: true, ok: true } : undefined;
-      if (!(r && r.ok)) snack('تعذّر إرسال الإيصال — ' + ((r && r.message) || 'حاول مرة أخرى.')); else snack('بدأ إرسال إيصال الدفعة ' + fmtNum(p.i) + ' — تابعه في تقرير الإرسال.'); draw();
-    } }));
-    return e('div', { class: 'tqd-rc' }, [e('span', {}, ['الدفعة ' + fmtNum(p.i) + ' · ', sar(Number(p.amount) || 0), p.at ? [' · ', bdiD(iso(p.at))] : null]), btn]);
+      TQRC[p.pid] = r && r.ok ? { done: true, ok: true } : undefined; if (r && r.ok) delete TQPV[pk];
+      if (!(r && r.ok)) snack('تعذّر إرسال الإيصال — ' + ((r && r.message) || 'حاول مرة أخرى.')); else snack('بدأ إرسال إيصال الدفعة ' + fmtNum(p.i) + ' — تابعه في السجل.'); draw();
+    };
+    const btn = st && st.done ? DS.badge('بدأ الإرسال', 'ok') : tqnTB(TQPV[pk] ? 'إخفاء المعاينة' : 'إعادة إرسال الإيصال', 'file-pdf', 'teal', function () { tqnPvToggle(pk, { tpl_id: 'cat:pay_ok', user_id: x.cid, vars: vars, items: [{ user_id: x.cid, pid: p.pid }] }); });
+    return e('div', { class: 'tqd-rcw' }, [e('div', { class: 'tqd-rc' }, [e('span', {}, ['الدفعة ' + fmtNum(p.i) + ' · ', sar(Number(p.amount) || 0), p.at ? [' · ', bdiD(iso(p.at))] : null]), btn]),
+      st && st.done ? null : tqnPvBox(pk, x.name, 'إرسال الإيصال الآن', !!(st && st.busy), doSend)]); /* v1715: معاينة قبل الإرسال */
   })));
 }
 function tqnFdView(o) {
