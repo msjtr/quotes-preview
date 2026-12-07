@@ -44839,7 +44839,9 @@ function tqnRcList(g, x) {
   const P = (g.c.payments || []);
   const paidL = P.filter(function (p) { return p && p.pid && p.rc && (p.rv || 'ok') === 'ok' && !p.deferTo && (Number(p.amount) || 0) > 0 && (Number(p.paid) || 0) >= (Number(p.amount) || 0) - 0.005; });
   if (!paidL.length || !x || !x.cid) return null;
-  return e('details', { class: 'tqc-rc' }, [e('summary', {}, 'المسدّدة بإيصال (' + fmtNum(paidL.length) + ')')].concat(paidL.map(function (p) {
+  TQCU.rcO = TQCU.rcO || {}; const rk = g.c.no; /* v1716: تبقى القائمة مفتوحة بعد إعادة الرسم — المعاينة لا تختفي */
+  const keep = TQCU.rcO[rk] || paidL.some(function (p) { return TQPV['rc:' + p.pid] || (TQRC[p.pid] && TQRC[p.pid].busy); });
+  return e('details', { class: 'tqc-rc', open: keep ? 'open' : null, onToggle: function (ev) { TQCU.rcO[rk] = ev.target.open; } }, [e('summary', {}, 'المسدّدة بإيصال (' + fmtNum(paidL.length) + ')')].concat(paidL.map(function (p) {
     const st = TQRC[p.pid], pk = 'rc:' + p.pid, vars = { method: String(p.method || '').trim() || 'سداد' };
     const doSend = async function () {
       if (TQRC[p.pid] && TQRC[p.pid].busy) return;
