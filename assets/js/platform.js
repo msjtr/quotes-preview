@@ -37358,8 +37358,10 @@ function tqnFinSend() {
         frag(ui(open ? 'caret-up' : 'caret-down', 14))])]);
     let body = null;
     if (open) {
-      const remNote = R && R.length ? DS.note('warn', 'مشمول بالتذكير التلقائي', R.slice(0, 4).map(function (r) { return (r.seq ? 'الدفعة ' + r.seq + (r.n ? ' من ' + r.n : '') + ' · ' : '') + (r.contract_no || '') + ' — «' + r.rule + '» ' + tqnFsDay(r.day) + (r.at ? ' · ' + r.at : ''); }).join(' | ') + ' — رسالتك اليدوية تصله إضافةً إلى هذا التذكير.') : null;
-      body = e('div', { class: 'tfs-cub' }, [remNote, T && T.kind === 'cat' && !T.pay ? e('small', { class: 'cu-dr-hint' }, 'القالب المختار لا يرتبط بدفعة — تصله رسالة واحدة.') : scPayPick(TP0, id)]);
+      const remNote = R && R.length ? DS.note('warn', 'مشمول بالتذكير التلقائي', 'موعد التذكير القادم بجانب كل دفعة — رسالتك اليدوية تصله إضافةً إليه.') : null;
+      const blk = T && T.kind === 'cat' && !T.pay ? e('small', { class: 'cu-dr-hint' }, 'القالب المختار لا يرتبط بدفعة — تصله رسالة واحدة.') : scPayPick(TP0, id);
+      if (R && R.length && blk && blk.querySelector) R.forEach(function (r) { const c = blk.querySelector('[data-sk="p:' + r.payment_id + '"] .sc-pr-st'); if (c) c.appendChild(e('span', { class: 'tfs-bd is-rem', title: 'التذكير التلقائي القادم' }, [frag(ui('bell-ringing', 12)), ' «' + r.rule + '» ' + tqnFsDay(r.day) + (r.at ? ' · ' + r.at : '')])); }); /* v1710: موعد كل دفعة بجانبها */
+      body = e('div', { class: 'tfs-cub' }, [remNote, blk]);
     }
     return e('div', { class: 'tfs-cu' + (on ? ' is-sel' : '') + (open ? ' is-open' : '') + (pvU === id ? ' is-pv' : '') }, [head, body]);
   };
@@ -37412,7 +37414,7 @@ function tqnFinSend() {
     none.hidden = k > 0; if (moreB) moreB.hidden = !!q; };
   flt('');
   const tq = e('input', { class: 't2-input', type: 'search', placeholder: 'ابحث في القوالب برقمها أو اسمها', autocomplete: 'off', 'aria-label': 'بحث في القوالب', onInput: function (ev) { flt(ev.target.value); } });
-  const autoNote = T && SC_FIN_FLOW.indexOf(T.key) >= 0 ? DS.note('warn', 'قالب تلقائي', 'يُرسله النظام تلقائيًا عند حدثه — تقدر ترسله يدويًا لحالة خاصة (عميل خارج القاعدة أو إرسال لمرة واحدة).') : null;
+  const autoNote = T && SC_FIN_FLOW.indexOf(T.key) >= 0 ? DS.note('warn', 'قالب تلقائي', 'يُرسله النظام تلقائيًا عند حدثه — تقدر ترسله يدويًا لحالة خاصة (عميل خارج القاعدة أو إرسال لمرة واحدة).' + (/^grace_(link|link_fee|ext_link)$/.test(T.key) ? ' تنبيه: زر «حدد الموعد» في الإرسال اليدوي يفتح حساب العميل فقط، لا صفحة توقيع المهلة — لرابط مهلة حقيقي أنشئ المهلة من «المؤجلون».' : /^grace_(ok|ok_fee|ext_ok)$/.test(T.key) ? ' تنبيه: زر «تفاصيل المهلة» في الإرسال اليدوي يفتح حساب العميل.' : '')) : null; /* v1710 */
   const s2 = e('section', { class: 'tfs-st' }, [e('div', { class: 'tfs-sh' }, [e('span', { class: 'tfs-n' }, fmtNum(2)), e('b', {}, 'ماذا تقول؟')]),
     !opts ? clWait('القوالب') : [e('div', { class: 'tqd-q' }, [frag(ui('magnifying-glass', 16)), tq]), tl, none, moreB], autoNote, T ? scCatFields(true) : null]);
   /* ===== 3) الوسائل والمعاينة ===== */
@@ -37431,7 +37433,7 @@ function tqnFinSend() {
     const cards = !items.length ? [DS.note('info', 'حدّد دفعة لتظهر معاينتها', 'افتح «' + nmU + '» في «لمن؟» واختر دفعته أو دفعاته — تظهر معاينة لكل دفعة.')] : items.map(function (it) {
       const R = tqnFsPv(T, pvU, it), p = it && D && D.rows ? D.rows.filter(function (r) { return it.pid ? r.pid === it.pid : r.cid === it.cid; })[0] : null;
       const st = p ? scDayTxt(scDays(p.due), p.paid) : null, rn = it && it.pid && RN && RN.by ? RN.by[it.pid] : null;
-      const head = e('div', { class: 'tfs-pch' }, [e('b', {}, p ? (p.seq ? 'الدفعة ' + fmtNum(p.seq) + (p.n ? ' من ' + fmtNum(p.n) : '') : 'العقد') + ' · ' + (p.contract || '') : (it ? '…' : nmU)), st ? DS.badge(st[0], st[1]) : null]);
+      const head = e('div', { class: 'tfs-pch' }, [e('span', {}, [e('b', {}, p ? (p.seq ? 'الدفعة ' + fmtNum(p.seq) + (p.n ? ' من ' + fmtNum(p.n) : '') : 'العقد') : (it ? '…' : nmU)), p && p.contract ? e('small', {}, ['العقد ', ltr(p.contract)]) : null]), st ? DS.badge(st[0], st[1]) : null]);
       let body;
       if (!R || R.busy) body = clWait('المعاينة');
       else if (R.err) body = DS.note('warn', 'تعذّرت المعاينة', R.err);
@@ -37455,7 +37457,7 @@ function tqnFinSend() {
     SC.quiet && !SC.busy ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('أرسل رغم أنه خارج أوقات الإرسال', { ui: 'paper-plane-tilt', onClick: function () { SC.force = true; SC.quiet = false; scSend(); } }))]) : null,
     SC.ask ? e('p', { class: 'tfs-ask' }, 'سيُرسل «' + T0 + '» ' + (NI ? mW(NI) + ' مستقلة' : 'إلى ' + uW(n)) + ' الآن، ولا يمكن التراجع بعد الإرسال.' + (nRem ? ' منهم ' + uW(nRem) + ' مشمولون بالتذكير التلقائي — تصلهم رسالتك إضافةً إليه.' : '')) : null,
     e('div', { class: 'tfs-bar-r' }, [
-      e('span', { class: 'tfs-bsum' }, TQFS.who ? uW(n) + (NI ? ' · ' + mW(NI) : '') + (nRem ? ' · ' + fmtNum(nRem) + ' مشمول بالتذكير' : '') : ''),
+      e('span', { class: 'tfs-bsum' }, TQFS.who && n ? uW(n) + (NI ? ' · ' + mW(NI) : '') + (nRem ? ' · ' + tqnFsW(nRem, 'واحد مشمول بالتذكير', 'اثنان مشمولان بالتذكير', 'مشمولون بالتذكير', 'مشمولًا بالتذكير') : '') : ''),
       e('div', { class: 'tfs-bb' }, SC.ask ? [liveOk(DS.button(SC.busy ? 'جارٍ الإرسال…' : 'نعم، أرسل الآن', { tone: 'primary', ui: 'paper-plane-tilt', disabled: SC.busy || !ready, onClick: scSend })), liveOk(DS.button('إلغاء', { disabled: SC.busy, onClick: function () { SC.ask = false; draw(); } }))]
         : [liveOk(DS.button(ready ? 'إرسال' : why, { tone: 'primary', ui: 'paper-plane-tilt', disabled: !ready, onClick: function () { SC.ask = true; SC.err = ''; SC.quiet = false; draw(); } }))])])]);
   return [e('div', { class: 'tfs' }, [e('small', { class: 'tfs-hd' }, 'كل ما يُرسل يظهر في «السجل ← ما أُرسل للعملاء»'), s1, s2, s3, bar])];

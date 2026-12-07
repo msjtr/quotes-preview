@@ -6728,3 +6728,7 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .tfs-phone .comm-mail-f { width: 100%; min-height: 360px; border: 0; background: #fff; border-radius: 8px; }
 .tq-next .tfs-bsum { font-size: 13px; font-weight: 600; }
 @media (max-width: 640px) { .tq-next .tfs-aud { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tq-next .tfs-pcs { grid-template-columns: 1fr; } }
+.tq-next .tfs-cub .sc-pr-st { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; align-items: center; }
+.tq-next .tfs-pch > span { display: grid; gap: 1px; min-width: 0; }
+.tq-next .tfs-pch small { font-size: 11.5px; color: var(--t2-muted, #66748C); white-space: nowrap; }
+.tq-next .tfs-pch .t2-badge { white-space: nowrap; flex: none; }
