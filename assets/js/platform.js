@@ -41390,14 +41390,16 @@ function rmnLog(L) {
     const st = !x.done ? 'run' : x.ok ? 'ok' : 'bad';
     const chs = CH.filter(function (k) { return o[k] && !o[k].skip; }), fl = chs.filter(function (k) { return !o[k].ok; });
     const n = x.rating && Number(x.rating.score) ? Math.max(1, Math.min(5, Math.round(Number(x.rating.score)))) : 0;
-    const after = x.paid ? e('span', { class: 'rlg-st-p is-ok' }, [ic('check-circle'), 'سُدِّدت', n ? e('em', {}, [' · ', '★'.repeat(n)]) : e('em', { class: 'is-wait' }, ' · لم يقيّم')])
+    const nop = x.src === 'center' && x.amount == null;
+    const after = nop ? null : x.paid ? e('span', { class: 'rlg-st-p is-ok' }, [ic('check-circle'), 'سُدِّدت', n ? e('em', {}, [' · ', '★'.repeat(n)]) : e('em', { class: 'is-wait' }, ' · لم يقيّم')])
       : e('span', { class: 'rlg-st-p' }, [ic('hourglass-medium'), 'لم تُسدَّد بعد']);
     const body = e('button', { type: 'button', class: 'rlg-card', 'aria-expanded': open ? 'true' : 'false', onClick: function () { F.open = open ? '' : id; rlgPaint(); } }, [
       e('span', { class: 'rlg-badge is-' + st, 'aria-label': st === 'ok' ? 'وصل' : st === 'bad' ? 'لم يصل' : 'جارٍ' }, frag(ui(st === 'ok' ? 'check-circle' : st === 'bad' ? 'x-circle' : 'clock', 22))),
       e('span', { class: 'rlg-c-main' }, [
         e('span', { class: 'rlg-c-top' }, [e('b', { class: 'rlg-name' }, x.name || '—'), x.tera_id ? e('bdi', { class: 'rlg-tid', dir: 'ltr' }, x.tera_id) : null,
           e('span', { class: 'rlg-kind' + (x.manual ? '' : ' is-auto') }, [ic(x.manual ? 'paper-plane-tilt' : 'bell-ringing', 12), x.manual ? 'يدوي' : (x.rule || 'تلقائي')])]),
-        e('span', { class: 'rlg-facts' }, [
+        e('span', { class: 'rlg-facts' }, nop ? [e('span', {}, [ic('chat-circle-dots'), x.rule || 'رسالة تحصيل'])] /* v1707: رسالة «التحصيل ← الإرسال» بلا دفعة — اسم القالب بدل «0.00 · تستحق اليوم» */ : [
+          x.src === 'center' && x.rule ? e('span', {}, [ic('chat-circle-dots'), x.rule]) : null,
           e('span', {}, [ic('file-text'), e('bdi', { dir: 'ltr' }, x.contract_no || '—'), x.seq != null ? ' · الدفعة ' + fmtNum(x.seq) + (x.n ? ' من ' + fmtNum(x.n) : '') : '']),
           e('span', {}, [ic('currency-circle-dollar'), e('b', {}, rmnSar(x.amount))]),
           e('span', { class: late > 0 ? 'rmn-late' : 'rmn-ok' }, [ic('calendar-blank'), rmLate(late)])]),
