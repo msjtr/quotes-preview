@@ -38845,9 +38845,10 @@ function rgrPage(S, key, rows, sorts, pre) {
   return { rows: cut, bar: bar, nav: nav, sort: P.s, tot: tot };
 }
 function rgrSaved() { const S = RMN.gsv; if (!S || Date.now() - S.at > 8000) return null; return DS.note('ok', S.t, S.s === undefined ? 'تجدها في تبويب «المسودات» في المؤجلين.' : S.s); } /* v1552: نص فرعي حسب الإجراء */
-function rgrMaxTx(N, y, base) {
+function rgrMaxTx(N, y, base, EX, today) {
   const late = y && String(y.due_date).slice(0, 10) < base;
-  return rgrDays(N.max) + ' — آخر موعد يختاره العميل ' + rgrDate(rgrAdd(base, N.max)) + (late ? ' (تُحسب من اليوم لأن الدفعة متأخرة)' : ' (تُحسب من تاريخ استحقاق الدفعة)');
+  const why = EX ? (rgrExtLive(EX, today) ? ' (تُحسب من نهاية المهلة الحالية ' + rgrDate(EX.until) + ')' : ' (تُحسب من اليوم — يوم التمديد)') : late ? ' (تُحسب من اليوم لأن الدفعة متأخرة)' : ' (تُحسب من تاريخ استحقاق الدفعة)'; /* v1764 */
+  return rgrDays(N.max) + ' — آخر موعد يختاره العميل ' + rgrDate(rgrAdd(base, N.max)) + why;
 }
 /* v1306 (stf_448): مسودات المهلة — حفظ بلا إرسال، وفتح للمراجعة والاعتماد */
 function rgrDraftCfg(N) { return { kind: N.kind === 'fee' ? 'fee' : 'free', mode: N.ext ? 'link' : N.mode, max: N.max, hrs: N.hrs, fee: N.fee, vat: N.vat !== false, lbl: N.lbl || 'svc', until: N.until || '', note: N.note || '', ext: N.ext ? { id: N.ext.id, ref: N.ext.ref, until: N.ext.until, no: N.ext.no } : undefined }; }
@@ -39138,7 +39139,7 @@ function rgrNew(L, G) {
       e('label', { class: 'rgr-note rgr-fee' }, [e('small', {}, 'المبلغ قبل الضريبة (ريال)'), DS.input({ value: N.fee, numeric: true, placeholder: 'مثال: 120', onInput: ty('.rgr-fee input', function (v) { N.fee = v; }, 700) })]),
       lr('ضريبة القيمة المضافة 15%', [chip(N.vat !== false, 'تُضاف', function () { N.vat = true; rmnPaint(); }), chip(N.vat === false, 'لا تُضاف', function () { N.vat = false; rmnPaint(); })]),
       lr('اسمها عند العميل', [chip((N.lbl || 'svc') === 'svc', '«رسوم الخدمة»', function () { N.lbl = 'svc'; rmnPaint(); }), chip(N.lbl === 'grace', '«رسوم المهلة»', function () { N.lbl = 'grace'; rmnPaint(); })])]) : null,
-    fs(++k, 'المدة', y ? rgrMaxTx(N, y, base) : null, [lr('أقصى مهلة', [7, 10, 15].map(function (d) { return chip(!N.mx && N.max === d, rgrDays(d), function () { N.max = d; N.mx = ''; if (N.until && N.until > rgrAdd(base, d)) N.until = ''; rmnPaint(); }); })
+    fs(++k, 'المدة', y ? rgrMaxTx(N, y, base, EX, today) : null, [lr('أقصى مهلة', [7, 10, 15].map(function (d) { return chip(!N.mx && N.max === d, rgrDays(d), function () { N.max = d; N.mx = ''; if (N.until && N.until > rgrAdd(base, d)) N.until = ''; rmnPaint(); }); })
       .concat([chip(!!N.mx, 'مدة أخرى', function () { N.mx = N.mx || String(N.max || ''); rmnPaint(); rgrFocus('.rgr-hx.is-d input'); }), N.mx ? e('label', { class: 'rgr-hx is-d' }, [DS.input({ value: N.mx, numeric: true, placeholder: 'عدد الأيام', onInput: ty('.rgr-hx.is-d input', function (v) { N.mx = v; const n = Math.floor(Number(v)); if (n >= 1 && n <= RGR_MAXD) { N.max = n; if (N.until && N.until > rgrAdd(base, n)) N.until = ''; } }) }), e('small', {}, 'يوم'), N.mx && !(Math.floor(Number(N.mx)) >= 1 && Math.floor(Number(N.mx)) <= RGR_MAXD) ? e('small', { class: 'rgr-mx-err' }, 'اكتب عدد أيام صحيحًا (يوم واحد على الأقل)') : null]) : null]))]),
     fs(++k, 'الطريقة', N.mode === 'link' ? 'يصل العميل رابط يختار فيه الموعد ويوقّع' : 'تُسجَّل فورًا بلا توقيع العميل', [
       lr('الطريقة', [chip(N.mode === 'link', 'رابط للعميل', function () { N.mode = 'link'; rmnPaint(); }), N.kind === 'fee' || EX ? null : chip(N.mode === 'direct', 'تسجيل مباشر (طلب هاتفي)', function () { N.mode = 'direct'; rmnPaint(); })]),
