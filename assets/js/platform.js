@@ -39054,7 +39054,7 @@ function rgrExtNote(EX, today) {
 function rgrNew(L, G) {
   const N = G.n, today = (L && L.today) || iso(new Date());
   const back = function () { G.n = null; RM.err = ''; rmnPaint(); };
-  if (!Array.isArray(RM.C)) { rmLoadC(false); return [clWait('العملاء')]; }
+  if (!Array.isArray(RM.C)) { if (RM.C && RM.C.fail) return [DS.note('warn', 'تعذّر تحميل العملاء', RM.C.fail, DS.button('إعادة المحاولة', { size: 'sm', ui: 'arrows-clockwise', onClick: function () { RM.C = null; rmLoadC(true); rmnPaint(); } })), DS.button('رجوع', { onClick: back })]; rmLoadC(false); return [clWait('العملاء')]; }
   const x = N.uid ? rmnCliOf(N.uid) : null, pays = x ? rmnPays(x) : [], y = pays.filter(function (p) { return p.pid === N.pid; })[0] || null;
   const used = {}; (G.L.rows || []).forEach(function (r) { if (r.state === 'active' && !(N.ext && r.id === N.ext.id)) used[r.payment_id] = r; });
   const EX = N.ext || null; /* v1493 (stf_536): وضع تمديد المهلة */
@@ -42028,7 +42028,7 @@ function rmLoadC(force) {
   if (!force && RM.C && RM.C !== 'loading' && Date.now() - RM.ca < 30000) return;
   if (RM.C === null) RM.C = 'loading';
   RM.ca = Date.now();
-  clApi('/admin/api/reminders/clients').then(function (j) { RM.C = (j && j.rows) || []; draw(); }).catch(function (err) { if (err && err.message === 'auth') return; RM.C = { fail: (err && err.message) || 'تعذّر التحميل.' }; draw(); });
+  clApi('/admin/api/reminders/clients').then(function (j) { RM.C = (j && j.rows) || []; rmnPaint(); }).catch(function (err) { if (err && err.message === 'auth') return; RM.C = { fail: (err && err.message) || 'تعذّر التحميل.' }; rmnPaint(); }); /* v1763: rmnPaint بدل draw — في المنصة الجديدة لا يعيد draw رسم «التحصيل» فتعلق شاشة «تمديد المهلة» على «جارٍ التحميل»؛ وفي غيرها يرجع rmnPaint إلى draw */
 }
 function rmLoadLists() {
   if (RM.lists !== null) return;
