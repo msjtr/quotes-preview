@@ -51,7 +51,15 @@ function calc(cfg, q) {
   if (g.k) cl.push(g);
   var each = Math.floor(total / n * 100) / 100, plan = [], acc = 0;
   for (var i = 0; i < n; i++) { var a2 = i === n - 1 ? r2(total - acc) : each; acc = r2(acc + a2); plan.push({ no: i + 1, due: addMonths(first, i), amount: a2 }); }
-  return { lines: lines, value: value, pvat: pvat, pv: pvat ? r2(value * rate) : 0, items: items, L: L, hide: hide, svc_label: svc, cl: cl, fees: fees, sub: r2(value + fees), vat: vat, vat_rate: rate * 100, total: total, n: n, first: first, plan: plan, per: plan[0].amount, last: plan[n - 1].due, lastAmt: plan[n - 1].amount, qty: lines.reduce(function (a, l) { return a + l.qty; }, 0) || 1 };
+  var pm = q.pm === 'man' ? 'man' : 'eq', pins = {}, planErr = '';
+  if (pm === 'man') { Object.keys(q.pins || {}).forEach(function (k) { var ii = Math.floor(Number(k)), a = r2(Number(q.pins[k]) || 0); if (ii >= 1 && ii <= n && a > 0) pins[ii] = a; });
+    var S0 = r2(Object.keys(pins).reduce(function (a, k) { return a + pins[k]; }, 0)), free = []; for (var j = 1; j <= n; j++) if (!pins[j]) free.push(j);
+    var rem = r2(total - S0), amt = Object.assign({}, pins);
+    if (!free.length) { if (Math.abs(rem) > 0.004) planErr = 'مجموع الدفعات ' + nn(S0) + ' ولا يساوي الإجمالي ' + nn(total) + ' — الفرق ' + nn(rem) + '. ألغِ تثبيت دفعة ليُوزَّع عليها الباقي.'; }
+    else if (rem < 0.01 * free.length) planErr = 'المثبّت ' + nn(S0) + ' يتجاوز الإجمالي ' + nn(total) + ' أو لا يترك للدفعات الأخرى شيئًا.';
+    else { var e2 = Math.floor(rem / free.length * 100) / 100; free.forEach(function (ii, jj) { amt[ii] = jj === free.length - 1 ? r2(rem - e2 * (free.length - 1)) : e2; }); }
+    if (!planErr) plan = plan.map(function (p) { return { no: p.no, due: p.due, amount: r2(amt[p.no] || 0), pin: !!pins[p.no] }; }); }
+  return { lines: lines, value: value, pvat: pvat, pv: pvat ? r2(value * rate) : 0, items: items, L: L, hide: hide, svc_label: svc, cl: cl, fees: fees, sub: r2(value + fees), vat: vat, vat_rate: rate * 100, total: total, n: n, first: first, plan: plan, pm: pm, pins: pins, planErr: planErr, planSum: r2(plan.reduce(function (a, p) { return a + p.amount; }, 0)), per: plan[0].amount, last: plan[n - 1].due, lastAmt: plan[n - 1].amount, qty: lines.reduce(function (a, l) { return a + l.qty; }, 0) || 1 };
 }
 async function api(method, path, body) {
   var t = await window.__teraApp.token();
@@ -265,7 +273,7 @@ function reqProd(x) {
 function initQt(x) {
   var q = x.quote || {}, p = reqProd(x), v2 = q.v === 2;
   var lines = q.lines && q.lines.length ? clone(q.lines).map(function (l) { return { name: l.name, sku: l.sku || '', unit: l.unit, qty: l.qty, type: l.type, br: l.br, other: !!l.other, value: l.amt !== undefined ? String(l.amt) : undefined }; }) : [(function () { var f = x.form || {}, ed = !!x.req_edit; return { name: p.name, sku: p.sku, unit: '', qty: p.qty, value: '', type: ed || p.sku ? undefined : f.qType || undefined, br: ed ? '' : f.qBr || '', other: !ed && f.qSku === '__other_p' }; })()];
-  return { lines: lines, pvat: q.pvat !== false, items: v2 ? (q.items || []).map(function (i) { return { id: i.id, t: i.t, amt: i.amt, vat: i.vat, man: !!i.man || !i.cfg }; }) : null, hide: v2 ? clone(q.hide || []) : [], svc_label: v2 && q.svc_label !== EQ_SVC ? q.svc_label || '' : '', n: q.n || 12, first: q.first || addMonths(new Date().toISOString().slice(0, 10), 1) };
+  return { lines: lines, pvat: q.pvat !== false, items: v2 ? (q.items || []).map(function (i) { return { id: i.id, t: i.t, amt: i.amt, vat: i.vat, man: !!i.man || !i.cfg }; }) : null, hide: v2 ? clone(q.hide || []) : [], svc_label: v2 && q.svc_label !== EQ_SVC ? q.svc_label || '' : '', n: q.n || 12, first: q.first || addMonths(new Date().toISOString().slice(0, 10), 1), pm: q.pm === 'man' ? 'man' : 'eq', pins: clone(q.pins || {}) };
 }
 async function receive() {
   ST.busy = true; draw();
@@ -289,12 +297,14 @@ function askCard(x) {
 }
 /* ── محاكاة رحلة العميل ببيانات هذا الطلب (إطار صفحة الرابط نفسها /pq/?preview=sim) — لا يُرسل شيء ── */
 function fillNote(t, x, c) { return String(t || '').split('{الاسم}').join(x.name || 'عميلنا العزيز').split('{رقم الطلب}').join(x.no || '').split('{المبلغ}').join(c && c.value > 0 ? money(c.value).replace(' ر.س', ' ريال') : 'المعتمد'); }
+function simOrig(x, c) { var f = x.form || {}, o = String(f.product || '').trim(), L = c.lines || []; if (!o || !L.length) return undefined; var sk = f.qType === 'prepaid' && f.cCarrier ? 'pp:' + f.cCarrier : f.qSku && f.qSku !== '__other_p' ? f.qSku : '';
+  return L.length > 1 || (sk ? L[0].sku !== sk : String(L[0].name || '').trim() !== o) ? o : undefined; }
 function simData() {
   var x = ST.x, cfg = (ST.cfg && ST.cfg.cfg) || {}, c = calc(cfg, x.st === 'filled' || !x.quote ? ST.qt : x.quote), dec = ST.res.dec || x.decision || 'elig', p = reqProd(x);
   var DT = { elig: 'مؤهَّل مبدئيًا', less: 'مؤهَّل مبدئيًا بمبلغ أقل', no: 'غير مؤهَّل' }, ph = String(x.phone || '');
   return { no: x.no, name: x.name, me: { name: x.name, phone: x.phone, email: x.email }, email: x.email || '', wam: ph.slice(3, 5) + '•••' + ph.slice(-2), emm: x.email ? x.email.slice(0, 2) + '•••' + x.email.slice(x.email.indexOf('@')) : '',
     decision: dec, dec_t: DT[dec] || '', note: fillNote(ST.res.note || x.team_note || '', x, c), account: !!ST.account, reasons: cfg.reasons || [], offer_ack: cfg.offer_ack || '', offer_h: (ST.cfg && ST.cfg.offer_h) || 48,
-    quote: dec === 'no' ? null : { product: p.name, value: c.value, sub: c.sub, vat_rate: c.vat_rate, vat: c.vat, total: c.total, lines: c.lines.map(function (l) { return { name: l.name || p.name, unit: l.unit, qty: l.qty, amt: l.amt, tax: c.pvat ? r2(l.amt * c.vat_rate / 100) : 0 }; }), items: c.cl.map(function (i) { return { t: i.t, amt: i.amt, tax: i.tax }; }), plan: c.plan.map(function (q) { return { due: q.due, amount: q.amount }; }), n: c.n, per: c.per, first: c.first, last: c.last } };
+    quote: dec === 'no' ? null : { product: p.name, value: c.value, sub: c.sub, vat_rate: c.vat_rate, vat: c.vat, total: c.total, lines: c.lines.map(function (l) { return { name: l.name || p.name, unit: l.unit, qty: l.qty, amt: l.amt, tax: c.pvat ? r2(l.amt * c.vat_rate / 100) : 0 }; }), items: c.cl.map(function (i) { return { t: i.t, amt: i.amt, tax: i.tax }; }), plan: c.plan.map(function (q) { return { due: q.due, amount: q.amount }; }), n: c.n, per: c.per, first: c.first, last: c.last, orig: simOrig(x, c) } };
 }
 function simOpen() {
   var x = ST.x, dec = ST.res.dec || x.decision || 'elig';
@@ -318,6 +328,10 @@ function simOpen() {
 function kit() { try { return window.__teraApp && window.__teraApp.eqKit ? window.__teraApp.eqKit() : null; } catch (e) { return null; } }
 function nn(v) { return (Math.round((Number(v) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function dmy(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : '—'; }
+/* عقود العميل المفتوحة (admin_client_open_plans — نفس eqOpenPlans) لمن له حساب */
+function openPlans() { var uid = ST.uid; if (!uid) return { st: 'ok', L: [] }; var S0 = (ST.opc = ST.opc || {})[uid] || (ST.opc[uid] = { st: '', L: [] });
+  if (!S0.st && window.__teraApp && window.__teraApp.rpc) { S0.st = 'load'; window.__teraApp.rpc('admin_client_open_plans', { p_user: uid }).then(function (j) { S0.L = j && j.ok ? (j.contracts || []) : []; S0.st = 'ok'; draw(); }, function () { S0.st = 'err'; draw(); }); }
+  return S0; }
 /* موضع المنتج في قوائم النموذج من رمزه */
 function prodLoc(l) { var CAT = (ST.cfg || {}).cat || {}, sku = l.sku || ''; l.type = ''; l.br = ''; l.other = false;
   if (/^pp:/.test(sku)) { l.type = 'prepaid'; return; }
@@ -429,10 +443,23 @@ function qtTab(x) {
   var itB = blk('البنود', 'list', el('div', { class: 'eg13-its' }, [edit ? distBox(Q, c, K) : null].concat(RD.length ? rdRows : [K.wait('لا بنود في إعدادات «عرض سعر مبدئي» ← البنود والأسعار.')]).concat(custRows, [addIt, mrgFld])));
   /* ── خطة الدفع ── */
   var ns = []; for (var n0 = 1; n0 <= 36; n0++) ns.push([String(n0), n0 === 1 ? 'دفعة واحدة' : n0 + ' دفعات']);
-  var planTbl = el('details', { class: 'eg13-pld', open: ST.planOpen ? 'open' : null, ontoggle: function (e) { ST.planOpen = e.target.open; } }, [el('summary', { text: 'جدول الدفعات (' + c.plan.length + ')' }), el('div', { class: 'eg12-tw' }, [el('table', { class: 'eg11-tbl' }, [el('thead', {}, [el('tr', {}, ['الدفعة', 'الاستحقاق', 'المبلغ', 'المتبقي بعدها'].map(function (h) { return el('th', { scope: 'col', text: h }); }))]),
-    el('tbody', {}, (function () { var left = c.total; return c.plan.map(function (p) { left = r2(left - p.amount); return el('tr', {}, [el('td', { text: String(p.no) }), el('td', {}, [ltr(dmy(p.due))]), el('td', {}, [mo(p.amount)]), el('td', {}, [mo(Math.max(0, left))])]); }); })())])])]);
+  /* خطة الدفع بمحرّر الأهلية نفسه (eg11PlanEd): «بالتساوي» أو «توزيع يدوي» — تكتب مبلغ أي دفعة فتُثبَّت والباقي بالتساوي، مع العقود المفتوحة للعميل إن كان له حساب */
+  var man = c.pm === 'man', O = openPlans(), mon = {};
+  (O.L || []).forEach(function (k0) { (k0.pays || []).forEach(function (y) { var mk = String(y.due || '').slice(0, 7); mon[mk] = r2((mon[mk] || 0) + (Number(y.amt) || 0)); }); });
+  var ocard = O.st === 'load' ? K.wait('جارٍ قراءة العقود المفتوحة…') : (O.L || []).length ? el('div', { class: 'eg16-oc' }, [el('div', { class: 'eg16-oc-h' }, [el('b', { text: 'العقود المفتوحة للعميل' }), el('small', {}, ['الالتزام الشهري الآن ', el('b', { text: nn((O.L || []).reduce(function (a, k0) { return a + (Number(k0.amount) || 0); }, 0)) })])]),
+    el('div', { class: 'eg16-oc-l' }, O.L.map(function (k0) { return el('div', { class: 'eg16-oc-i' }, [el('div', {}, [ltr(k0.no || '—'), el('span', { text: nn(k0.amount) + ' / شهر' })]), el('small', { text: 'متبقٍ ' + k0.rem_n + ' من ' + k0.n + ' دفعات · آخر دفعة ' + dmy(k0.last_due) })]); }))]) : null;
+  var tog = edit ? el('div', { class: 'eg16-tog' }, [K.btn('بالتساوي', { cls: man ? '' : 'is-on', on: function () { Q.pm = 'eq'; ch(); } }), K.btn('توزيع يدوي', { cls: man ? 'is-on' : '', on: function () { Q.pm = 'man'; Q.pins = Q.pins || {}; ch(); } })]) : null;
+  var hasOC = (O.L || []).length > 0;
+  var prow = c.plan.map(function (y) { var no = y.no, oc = mon[String(y.due || '').slice(0, 7)] || 0, pinned = man && !!(Q.pins || {})[no], cell;
+    if (man && edit) { var inp = el('input', { class: 'eg11-in eg16-amt' + (pinned ? ' is-pin' : ''), type: 'text', inputmode: 'decimal', dir: 'ltr', 'aria-label': 'مبلغ الدفعة ' + no, value: y.amount ? String(y.amount) : '' });
+      inp.addEventListener('change', function () { var v = r2(Number(String(inp.value).replace(/[^0-9.]/g, '')) || 0); Q.pins = Q.pins || {}; if (v > 0) Q.pins[no] = v; else delete Q.pins[no]; ch(); });
+      cell = el('div', { class: 'eg16-ac' }, [inp, pinned ? el('button', { type: 'button', class: 'eg16-unpin', 'aria-label': 'إلغاء تثبيت الدفعة ' + no, title: 'إلغاء التثبيت', 'data-live-ok': '', text: '×', onclick: function () { delete Q.pins[no]; ch(); } }) : null]); }
+    else cell = mo(y.amount);
+    return el('tr', { class: pinned ? 'is-pin' : '' }, [el('td', { text: String(no) }), el('td', {}, [ltr(dmy(y.due))]), el('td', {}, [cell])].concat(hasOC ? [el('td', {}, [oc ? mo(oc) : '—']), el('td', {}, [el('b', {}, [mo(r2((Number(y.amount) || 0) + oc))])])] : [])); });
+  var ptbl = el('div', { class: 'eg12-tw' }, [el('table', { class: 'eg11-tbl eg16-pt' }, [el('thead', {}, [el('tr', {}, ['#', 'الاستحقاق', 'الدفعة'].concat(hasOC ? ['العقود المفتوحة', 'على العميل'] : []).map(function (h) { return el('th', { scope: 'col', text: h }); }))]), el('tbody', {}, prow)])]);
+  var psum = man ? (c.planErr ? el('div', { class: 'eg10-warn', text: c.planErr }) : el('div', { class: 'eg16-ok', text: 'مجموع الخطة ' + nn(c.planSum) + ' = الإجمالي شامل الضريبة' + (Object.keys(c.pins).length ? ' · المثبّت ' + Object.keys(c.pins).length + ' والباقي بالتساوي' : ' · اكتب مبلغ أي دفعة لتثبيتها') })) : null;
   var planB = blk('خطة الدفع', 'calendar-blank', el('div', {}, [el('div', { class: 'eg12-g2' }, [fld('عدد الدفعات', edit ? K.sel(String(c.n), ns, function (v) { Q.n = v; ch(); }, { label: 'عدد الدفعات' }) : ro(String(c.n))),
-    fld('تاريخ أول دفعة', edit ? K.inp(c.first, function (v) { Q.first = v; }, { type: 'date', label: 'أول دفعة', change: function () { ch(); } }) : ro(dmy(c.first)))]), planTbl]));
+    fld('تاريخ أول دفعة', edit ? K.inp(c.first, function (v) { Q.first = v; }, { type: 'date', label: 'أول دفعة', change: function () { ch(); } }) : ro(dmy(c.first)))]), el('div', { class: 'eg16-plan' }, [ocard, tog, ptbl, psum].filter(Boolean))]));
   /* ── الملخص الجانبي ── */
   var sr = function (t, v, cls, sub) { return el('div', { class: 'eg13-sr' + (cls ? ' is-' + cls : '') }, [el('span', {}, [t, sub ? el('small', { text: sub }) : null]), el('b', {}, [v])]); };
   var ciCard = function (nm, q, u, a, t) { return el('div', { class: 'eg13-ci' }, [el('b', { class: 'eg13-ci-n', text: nm }), el('div', { class: 'eg13-ci-g' }, [el('span', {}, [el('small', { text: 'العدد' }), el('b', { text: String(q) })]), el('span', {}, [el('small', { text: 'سعر الوحدة' }), el('b', {}, [mo(u)])]), el('span', {}, [el('small', { text: 'المبلغ' }), el('b', {}, [mo(a)])]), el('span', {}, [el('small', { text: 'الضريبة' }), el('b', {}, [t > 0.004 ? mo(t) : 'غير خاضع'])])])]); };
@@ -481,10 +508,7 @@ function resTab(x) {
     ST.res.dec && can ? el('div', { class: 'pq-ch', text: 'الردود الجاهزة' }) : null, cards,
     ST.res.dec || ST.res.note ? el('label', { class: 'pq-fld' }, ['نص الرد للعميل', el('small', { text: 'عدّل عليه إن احتجت — {الاسم} و{رقم الطلب} و{المبلغ} تُستبدل عند الإرسال' }), el('textarea', { disabled: !can, rows: '3', maxlength: '600', oninput: function (e) { ST.res.note = e.target.value; } }, [ST.res.note || ''])]) : null,
     el('label', { class: 'pq-fld' }, ['ملاحظة داخلية', el('small', { text: 'لا تصل العميل' }), chips, el('textarea', { disabled: !can, maxlength: '1000', oninput: function (e) { ST.res.internal = e.target.value; } }, [ST.res.internal])]),
-    can && ST.res.dec ? el('div', { class: 'pq-acts2' }, [btn(ST.pvOn ? 'إخفاء معاينة الرسالة' : 'معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { ST.pvOn = !ST.pvOn; draw(); } }),
-      btn('جرّب ما سيراه العميل', { ic: 'device-mobile', on: simOpen })]) : null,
-    can && ST.res.dec && ST.pvOn ? (function () { var bx = el('div', { id: 'pq-ofpv' }); msgPreview(bx, { slot: ST.res.dec === 'no' ? 'noelig' : 'offer', id: x.id, note: ST.res.note }); return bx; })() : null,
-    can ? el('div', { class: 'pq-acts2' }, [btn(ST.res.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة للعميل', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !ST.res.dec || ST.busy, on: offer }),
+    can ? el('div', { class: 'pq-acts2' }, [ST.res.dec ? btn('معاينة قبل الإرسال', { ic: 'device-mobile', on: simOpen }) : null, btn(ST.res.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة للعميل', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !ST.res.dec || ST.busy, on: offer }),
       btn('حفظ والإكمال لاحقًا', { ic: 'download-simple', disabled: ST.busy, on: saveRes })]) : null,
     x.st === 'sent' ? el('div', { class: 'pq-note', text: 'يتاح بعد أن يعبّئ العميل بياناته.' }) : null]);
 }
@@ -603,7 +627,7 @@ function msgPreview(box, o) {
   var paintPv = function (j) {
     box.innerHTML = '';
     if (!j || !j.ok) { box.appendChild(el('div', { class: 'pq-note', text: (j && j.message) || 'تعذّر تحميل المعاينة.' })); return; }
-    var w = j.wa || {}, K = kit(), txt = [w.title, w.status].concat(w.lines || []).filter(Boolean).join('\n');
+    var w = j.wa || {}, K = kit(), txt = w.text || [w.title, w.status].concat(w.lines || []).filter(Boolean).join('\n'); /* نص واتساب كما يُرسل فعلًا (render().wa.text) */
     /* قالب معاينة المنصة نفسه: فقاعة واتساب (scWaMsg) والبريد في إطاره بصوره (comm-mail-f) */
     var wa = K && K.wa ? el('div', { class: 'comm-wa sc-wa' }, [K.wa({ img: w.img || '', text: txt, buttons: w.btn ? [w.btn] : [] })])
       : el('div', { class: 'pq-wa' }, [el('div', { class: 'pq-bub' }, [el('div', { class: 't', text: txt })])]);
