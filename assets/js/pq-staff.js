@@ -276,10 +276,10 @@ function setView() {
     var tp = ST.cfg.tpls || [];
     b = Object.keys(MSG_T).map(function (slot) {
       var m = (C.msgs = C.msgs || {})[slot] = C.msgs[slot] || { key: '', product: 'عرض سعر مبدئي' }, need = MSG_T[slot][1], list = tp.filter(function (t) { return !need || t.link; }), cur = tp.filter(function (t) { return t.key === m.key; })[0], pv = cur && cur.pv;
-      var sub = function (s) { return String(s || '').split('عرض سعر مبدئي').join(m.product || ''); };
+      var sub = function (s) { return String(s || '').split('عرض سعر مبدئي').join(String(m.product || '').split('{منتج العميل}').join('آيفون 17 برو ماكس')); };
       return el('div', { class: 'pq-g2', style: 'align-items:start;border-bottom:1px solid #EEF2F6;padding-bottom:14px' }, [el('div', { style: 'display:flex;flex-direction:column;gap:10px' }, [el('b', { text: MSG_T[slot][0] }),
         el('label', { class: 'pq-fld' }, ['القالب من فهرس القوالب (المعتمد فقط)', el('select', { disabled: dis, onchange: function (e) { m.key = e.target.value; draw(); } }, list.map(function (t) { return el('option', { value: t.key, text: t.code + ' · ' + t.title, selected: t.key === m.key ? 'selected' : null }); }))]),
-        el('label', { class: 'pq-fld' }, ['قيمة المتغير {product}', inp(m, 'product', { maxlength: '80', onchange: function () { draw(); } })]), need ? el('small', { class: 'pq-mut', text: 'تظهر هنا القوالب التي يحمل زرّها الرابط فقط.' }) : null]),
+        el('label', { class: 'pq-fld' }, ['قيمة المتغير {product}', inp(m, 'product', { maxlength: '80', onchange: function () { draw(); } }), slot !== 'link' ? el('small', { text: 'اكتب {منتج العميل} ليُستبدل باسم المنتج الذي كتبه العميل (المعاينة بمثال).' }) : null]), need ? el('small', { class: 'pq-mut', text: 'تظهر هنا القوالب التي يحمل زرّها الرابط فقط.' }) : null]),
         el('div', { class: 'pq-wa' }, [pv ? el('div', { class: 'pq-bub' }, [el('div', { class: 't' }, [el('b', { text: sub(pv.title) }), el('br'), sub(pv.status)].concat((pv.lines || []).filter(Boolean).map(function (l) { return el('div', { text: sub(l) }); }))), pv.btn ? el('div', { class: 'b', text: pv.btn }) : null]) : el('div', { class: 'pq-mut', text: 'اختر قالبًا لتظهر معاينته.' })])]);
     }).concat([el('div', { class: 'pq-note', text: 'لا يُنشأ هنا أي قالب: تختار من القوالب المعتمدة في فهرس القوالب وتغيّر قيمة المتغير فقط. المعاينة كما تصل العميل.' })]);
   }
