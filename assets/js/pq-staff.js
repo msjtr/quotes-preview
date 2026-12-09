@@ -121,15 +121,15 @@ function cdOf(T) { if (!T || !T.exp) return null; var end = Date.parse(T.exp), s
 function waTxt(w) { if (!w) return null; return { read: ['قرأ الرسالة', 'is-ok'], delivered: ['وصلته الرسالة', 'is-ok'], sent: ['أُرسلت الرسالة', ''], failed: ['لم تصل الرسالة', 'is-bad'] }[w.st] || [w.ok ? 'أُرسلت الرسالة' : 'لم تصل الرسالة', w.ok ? '' : 'is-bad']; }
 function trackCard(x) {
   var T = x.track; if (!T) return null;
-  var cd = cdOf(T), wt = waTxt(T.wa), dead = T.dec === 'decline' || (!T.dec && cd && cd.done);
+  var cd = cdOf(T), wt = waTxt(T.wa), dead = T.dec === 'decline' || (!T.dec && cd && cd.done), seen = T.seen_at || T.ver_at; /* بعد التحقق تُفتح صفحة العرض مباشرة */
   var S5 = [['أُرسل العرض', 'paper-plane-tilt', 'saffron', T.sent_at, at(T.sent_at)],
     ['الرسالة', 'chat-circle-dots', 'blue', T.wa && (T.wa.st === 'read' || T.wa.st === 'delivered') ? T.wa.at : null, wt ? wt[0] + (T.wa && T.wa.at && (T.wa.st === 'read' || T.wa.st === 'delivered') ? ' · ' + at(T.wa.at) : '') : (T.email && T.email.ok ? 'وصلت بالبريد' : '')],
     ['دخل وتحقق', 'shield-check', 'violet', T.ver_at, T.ver_at ? at(T.ver_at) : ''],
-    ['اطّلع على العرض', 'file-text', 'teal', T.seen_at, T.seen_at ? at(T.seen_at) : ''],
+    ['اطّلع على العرض', 'file-text', 'teal', seen, seen ? at(seen) : ''],
     ['قراره', 'seal-check', 'green', T.dec ? T.dec_at || T.sent_at : null, T.dec === 'accept' ? 'وافق · ' + at(T.dec_at) : T.dec === 'decline' ? 'اعتذر' + (T.reason ? ': ' + T.reason : '') : '']];
   /* الخطوة: منجزة إن وُجد وقتها، والأولى غير المنجزة «الآن» — وعند الاعتذار أو انتهاء الرابط تتوقف */
   var firstOpen = -1; S5.forEach(function (z, i) { if (firstOpen < 0 && !z[3]) firstOpen = i; });
-  var sts = S5.map(function (z, i) { if (T.dec === 'decline' && i === 4) return 'is-stop'; if (z[3] || (i === 1 && T.wa && T.wa.st === 'sent')) return 'is-ok'; if (i === firstOpen) return dead ? 'is-stop' : 'is-now'; return 'is-todo'; });
+  var sts = S5.map(function (z, i) { if (T.dec === 'decline' && i === 4) return 'is-stop'; if (T.dec && i < 4) return 'is-ok'; if (z[3] || (i === 1 && T.wa && T.wa.st === 'sent')) return 'is-ok'; if (i === firstOpen) return dead ? 'is-stop' : 'is-now'; return 'is-todo'; });
   var trkEl = el('div', { class: 'egl-trk8 egl-trk7' + (T.dec === 'accept' ? ' is-done' : dead ? ' is-dead' : ''), role: 'list', style: rowsVar(S5.length), 'aria-label': 'ما فعله العميل' }, S5.map(function (z, i) {
     var s0 = sts[i], cn = s0 === 'is-stop' ? 'red' : s0 === 'is-todo' ? 'slate' : z[2], nt = s0 === 'is-now' ? 'متوقف هنا' : s0 === 'is-stop' ? (T.dec === 'decline' ? z[4] : 'توقف قبل انتهاء الرابط') : z[4];
     return el('div', { class: 'egl-stp ' + s0 + (i >= Math.ceil(S5.length / 2) ? ' is-r2' : ''), role: 'listitem', style: '--sc:' + HEX[cn], title: z[0] + (nt ? ' — ' + nt : '') }, [
@@ -149,7 +149,7 @@ function trackChips(r) { var T = r.track; if (!T || ['offered', 'approved', 'dec
   var cd = cdOf(T), wt = waTxt(T.wa), out = [];
   if (cd && !cd.done) out.push(el('span', { class: 'egl-tag pq-cdt is-' + cd.c }, [ui('clock-countdown', 13), 'ينتهي ' + cd.s]));
   if (!T.dec && wt) out.push(el('span', { class: 'egl-tag ' + wt[1] }, [ui('chat-circle-dots', 13), wt[0]]));
-  if (!T.dec && T.seen_at) out.push(el('span', { class: 'egl-tag is-ok' }, [ui('file-text', 13), 'اطّلع على العرض']));
+  if (!T.dec && (T.seen_at || T.ver_at)) out.push(el('span', { class: 'egl-tag is-ok' }, [ui('file-text', 13), 'اطّلع على العرض']));
   return out; }
 function pill(st, t) { return el('span', { class: 'pq-pill is-' + (TONE_ST[st] || 'slate'), text: t }); }
 
