@@ -52,7 +52,7 @@ var NEXT = { sent: 'العميل يعبّئ بياناته من الرابط', f
 var WORK = { gov_civil: 'موظف مدني', gov_military: 'موظف عسكري', company: 'موظف قطاع خاص', investor: 'مستثمر', retired: 'متقاعد', housewife: 'ربة منزل', student: 'طالب' };
 var INCOME = { salary: 'راتب', assets_investments: 'أصول / استثمارات', student_reward: 'مكافأة طلاب', citizen_account: 'حساب المواطن', social_security: 'الضمان' };
 var SUSP = { traffic_violations: 'مخالفات مرورية', financial_claims: 'مطالبات مالية' };
-var FLD = [['city', 'المدينة'], ['salaryStart', 'الراتب يُودع في حسابك منذ'], ['expenses', 'المصروفات الشهرية الشخصية'], ['add', 'قسم «مصدر دخل إضافي»'], ['susp', 'قسم «إيقاف الخدمات»'], ['qMore', 'تفاصيل إضافية (المنتج)'], ['amt', 'المبلغ المطلوب'], ['payDate', 'تاريخ سداد أول دفعة'], ['recv', 'طريقة الاستلام'], ['ref', 'قسم «كيف عرفت عنا»']];
+var FLD = [['city', 'المدينة'], ['salaryStart', 'تاريخ نزول الراتب'], ['expenses', 'المصروفات الشهرية الشخصية'], ['add', 'قسم «مصدر دخل إضافي»'], ['susp', 'قسم «إيقاف الخدمات»'], ['qMore', 'تفاصيل إضافية (المنتج)'], ['amt', 'المبلغ المطلوب'], ['payDate', 'تاريخ سداد أول دفعة'], ['recv', 'طريقة الاستلام'], ['ref', 'قسم «كيف عرفت عنا»']];
 var REF = { search_engine: 'محرك بحث', whatsapp: 'واتساب', social_media: 'مواقع التواصل الاجتماعي', ad: 'إعلان', friend_referral: 'صديق أو أحد المعارف', employee: 'عن طريق موظفنا', marketer: 'عن طريق مسوقنا', other: 'أخرى' };
 var RECV = { ship: 'شحن إلى عنواني', pickup: 'استلام من مقر المنصة', proxy: 'استلام بالتوكيل (وكيل)', sellproxy: 'توكيل بالبيع لطرف ثالث نيابة عنكم', digital: 'تسليم إلكتروني (للمنتجات الرقمية)' };
 var OINM = { bank: 'تحويل بنكي', cash: 'نقدًا', wallet: 'محفظة إلكترونية', cheque: 'شيك' };
@@ -186,7 +186,7 @@ function formCards(x) {
   var f = x.form || {}, sal = !!f.salary, R = function (v) { return v ? money(v) : ''; };
   return el('div', {}, [f.edited_at ? el('div', { class: 'pq-now', style: 'margin-bottom:12px', text: 'عدّل العميل بياناته بعد الإرسال — ' + at(f.edited_at) + '. راجعها قبل تجهيز العرض.' }) : null, el('div', { class: 'pq-g3' }, [
     card('user-circle', 'navy', 'البيانات الشخصية', [kv('الاسم', f.name), kv('البريد', f.email ? ltr(f.email) : ''), kv('المدينة', f.city), kv('الحالة الوظيفية', WORK[f.job])]),
-    card('wallet', 'green', 'المالية', (sal ? [kv('الراتب المودع', R(f.salary)), kv('يُودع منذ', f.salaryStart)] : (f.src || []).map(function (k) { return kv(INCOME[k] || k, R((f.srcAmt || {})[k])); }))
+    card('wallet', 'green', 'المالية', (sal ? [kv('الراتب المودع', R(f.salary)), kv('تاريخ نزول الراتب', f.salaryStart === 'last' ? 'آخر يوم في الشهر' : f.salaryStart === 'var' ? 'غير ثابت' : /^\d+$/.test(f.salaryStart || '') ? 'يوم ' + f.salaryStart + ' من كل شهر' : f.salaryStart)] : (f.src || []).map(function (k) { return kv(INCOME[k] || k, R((f.srcAmt || {})[k])); }))
       .concat([kv('إجمالي الدخل', R(f.total)), kv('التزامات شهرية', f.obl === 'yes' ? R(f.totObl) : f.obl === 'no' ? 'لا' : ''), kv('المصروفات الشخصية', R(f.expenses))])),
     card('device-mobile', 'teal', 'المنتج والمبلغ', [kv('المنتج', f.product), kv('الكمية', f.qQty || ''), f.qMore ? kv('تفاصيل إضافية', f.qMore) : null, kv('المبلغ المطلوب', R(f.amt)), kv('أول دفعة', f.payDate), kv('الاستلام', RECV[f.recv])]),
     card('coins', 'amber', 'الدخل الإضافي والإيقاف', [kv('دخل إضافي', f.add === 'yes' ? (f.oinc || []).map(function (k) { var o = (f.oi || {})[k] || {}; return (INCOME[k] || k) + ' ' + money(o.amt || 0) + (o.method ? ' · ' + OINM[o.method] : '') + (o.entity ? ' · ' + o.entity : ''); }).join('، ') : f.add === 'no' ? 'لا' : ''),
