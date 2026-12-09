@@ -163,6 +163,7 @@ function css() {
     + '.pq-qt .eg11-fld,.pq-qt .eg12-g2>*{min-width:0}.pq-qt .eg12-g2:has(.eg15-mn){grid-template-columns:minmax(0,1fr) !important}.pq-qt .eg13-f{display:flex;flex-direction:column;gap:14px}.pq-qt .eg13-pld{margin-top:18px}.pq-qt .eg13-ds{margin-bottom:6px}.pq-qt .eg12-foot{gap:14px}'
     + '.pq-pv2{display:grid;grid-template-columns:minmax(0,24rem) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}.pq-pv2>div{display:flex;flex-direction:column;gap:8px;min-width:0}.pq-pv2 .comm-wa{max-width:24rem}.pq-pv2 .comm-mail-f{height:30rem}@media(max-width:900px){.pq-pv2{grid-template-columns:minmax(0,1fr)}}.pq-acts2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}'
     + '.pq-qt .eg13-it2-c{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}.pq-qt .eg13-it2-c>.eg11-fld:first-child{grid-column:1/-1}'
+    + '.pq-qn{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}'
     + '.pq-pn{display:flex;flex-direction:column;gap:8px}.pq-pn select{min-height:44px;width:100%;border:1px solid #CFD8E3;border-radius:12px;padding:0 12px;background:#fff;font:inherit;font-size:14px}.pq-asg{margin:0 22px 8px}.pq-qt .eg12-foot{flex-wrap:wrap}';
   document.head.appendChild(s);
 }
@@ -411,7 +412,13 @@ function qtyCalc(l, src) {
   var V = Number(l.vbase) || 0, q = Number(l.qty) || 0, u = Number(l.unit) || 0; l.qnote = null;
   var up = function (n) { return Math.ceil(n * 100 - 1e-6) / 100; };
   var put = function (nv) { l.value = String(nv); if (Math.abs(nv - V) > 0.004) l.qnote = { from: V, to: nv, q: q, u: u }; };
-  if (src === 'unit') { if (V > 0 && u > 0) { q = Math.max(1, Math.ceil(V / u - 1e-9)); l.qty = String(q); put(r2(q * u)); } }
+  /* بطاقات مسبقة الدفع: سعر البطاقة ثابت والعدد صحيح دائمًا — القيمة تُقرَّب لأقرب عدد كامل من البطاقات (للأعلى افتراضيًا، ويمكن اختيار الأقل) */
+  if (l.type === 'prepaid' && u > 0 && src !== 'unit') {
+    if (src === 'value' && V > 0) { q = Math.max(1, Math.ceil(V / u - 1e-9)); l.qty = String(q); put(r2(q * u)); if (l.qnote && q > 1) l.qnote.down = { q: q - 1, v: r2((q - 1) * u) }; }
+    else { if (!(q > 0)) { q = 1; l.qty = '1'; } l.value = String(r2(q * u)); l.vbase = r2(q * u); }
+    return;
+  }
+  if (src === 'unit') { if (V > 0 && u > 0) { q = Math.max(1, Math.ceil(V / u - 1e-9)); l.qty = String(q); put(r2(q * u)); if (l.type === 'prepaid' && l.qnote && q > 1) l.qnote.down = { q: q - 1, v: r2((q - 1) * u) }; } }
   else { if (!(q > 0)) { q = 1; l.qty = '1'; } if (V > 0) { u = up(V / q); l.unit = String(u); put(r2(q * u)); } else if (src === 'qty' && u > 0) l.value = String(r2(q * u)); }
 }
 /* «توزيع مبلغ» — نفس eg11Dist وخوارزمية elig_quote_calc (dist): مبلغ واحد يوزَّع على البنود المختارة بالتساوي أو حسب مبالغها، بالهللة والباقي للأولى، والأساس البنود أو الإجمالي شامل الضريبة */
@@ -480,10 +487,12 @@ function qtTab(x) {
     return el('div', { class: 'pq-pl1' }, [L.length > 1 ? el('div', { class: 'pq-pl1-h' }, [el('b', { text: 'المنتج ' + (i + 1) }), edit ? el('button', { type: 'button', class: 'eg13-it-x', 'aria-label': 'حذف المنتج', 'data-live-ok': '', onclick: function () { L.splice(i, 1); ch(); } }, [ui('trash', 16)]) : null]) : null,
       el('div', { class: 'eg12-g2' }, pick),
       fld('قيمة المنتج', edit ? K.money(l.value, function (v) { l.value = v; }, { label: 'قيمة المنتج', change: function () { qtyCalc(l, 'value'); ch(); } }) : ro(nn(cl.amt))),
-      el('div', { class: 'eg12-g2' }, [fld('الكمية', edit ? K.inp(l.qty, function (v) { l.qty = String(v).replace(/[^0-9]/g, ''); }, { num: true, ph: '1', label: 'الكمية', change: function () { qtyCalc(l, 'qty'); ch(); } }) : ro(String(l.qty))),
+      el('div', { class: 'eg12-g2' }, [fld(l.type === 'prepaid' ? 'عدد البطاقات' : 'الكمية', edit ? K.inp(l.qty, function (v) { l.qty = String(v).replace(/[^0-9]/g, ''); }, { num: true, ph: '1', label: 'الكمية', change: function () { qtyCalc(l, 'qty'); ch(); } }) : ro(String(l.qty))),
         i === 0 ? fld('ضريبة المنتج', edit ? K.sel(Q.pvat !== false ? 'yes' : 'no', [['yes', pct], ['no', 'بلا ضريبة']], function (v) { Q.pvat = v === 'yes'; ch(); }, { label: 'ضريبة المنتج' }) : ro(Q.pvat !== false ? pct : 'بلا ضريبة')) : el('span')]),
-      fld('سعر الوحدة', edit ? K.money(l.unit, function (v) { l.unit = v; }, { label: 'سعر الوحدة', change: function () { qtyCalc(l, 'unit'); ch(); } }) : ro(nn(l.unit)), 'يُحسب من القيمة والكمية'),
-      l.qnote ? el('div', { class: 'eg10-warn', text: 'رُفعت قيمة المنتج من ' + nn(l.qnote.from) + ' إلى ' + nn(l.qnote.to) + ' ر.س لتكتمل الكمية: ' + l.qnote.q + ' × ' + nn(l.qnote.u) + ' ر.س.' }) : null]); });
+      fld(l.type === 'prepaid' ? 'سعر البطاقة' : 'سعر الوحدة', edit ? K.money(l.unit, function (v) { l.unit = v; }, { label: 'سعر الوحدة', change: function () { qtyCalc(l, 'unit'); ch(); } }) : ro(nn(l.unit)), l.type === 'prepaid' ? 'ثابت — يحدد عدد البطاقات' : 'يُحسب من القيمة والكمية'),
+      l.qnote ? el('div', { class: 'eg10-warn pq-qn' }, [el('span', { text: (l.type === 'prepaid' ? 'عدد البطاقات صحيح دائمًا — ' : '') + 'رُفعت قيمة المنتج من ' + nn(l.qnote.from) + ' إلى ' + nn(l.qnote.to) + ' ر.س: ' + (l.qty) + ' × ' + nn(l.unit) + ' ر.س.' }),
+        edit && l.qnote.down ? btn('بدلًا منه: ' + l.qnote.down.q + ' بطاقة = ' + nn(l.qnote.down.v) + ' ر.س', { ic: 'arrow-down', on: function () { l.qty = String(l.qnote.down.q); l.value = String(l.qnote.down.v); l.vbase = l.qnote.down.v; l.qnote = null; ch(); } }) : null]) : null,
+      l.type === 'prepaid' && edit ? el('small', { class: 'eg9-hint', text: 'بطاقات مسبقة الدفع: اكتب سعر البطاقة ثم القيمة أو العدد — العدد يبقى صحيحًا والقيمة = العدد × سعر البطاقة.' }) : null]); });
   var prodB = blk('المنتج', 'storefront', el('div', { class: 'eg13-f' }, prodRows.concat([edit ? el('button', { type: 'button', class: 'eg13-it-add', 'data-live-ok': '', onclick: function () { L.push({ type: '', br: '', name: '', sku: '', unit: '', qty: 1, value: '' }); draw(); } }, [ui('plus', 16), el('span', { text: 'إضافة منتج' })]) : null])));
   /* ── البنود ── */
   var IT = Q.items, H = Q.hide = Q.hide || [];
