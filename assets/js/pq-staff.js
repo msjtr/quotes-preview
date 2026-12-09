@@ -88,7 +88,7 @@ function css() {
   if (document.getElementById('pq-css')) return;
   var s = document.createElement('style'); s.id = 'pq-css';
   s.textContent = '.pq{display:flex;flex-direction:column;gap:16px}'
-    + '.pq .egl-kpi-ic.is-s{width:34px;height:38px}'
+    + '.pq .egl-kpi-ic.is-s{width:34px;height:38px}.pq .egl-kpis.pq-k6{grid-template-columns:repeat(6,minmax(0,1fr))}.pq .egl-kpis.pq-k7{grid-template-columns:repeat(7,minmax(0,1fr))}@media(max-width:1200px){.pq .egl-kpis.pq-k6{grid-template-columns:repeat(3,minmax(0,1fr))}.pq .egl-kpis.pq-k7{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.pq .egl-kpis.pq-k6,.pq .egl-kpis.pq-k7{grid-template-columns:repeat(2,minmax(0,1fr))}}'
     + '.pq-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.pq-sp{margin-inline-start:auto}.pq-mut{font-size:12.5px;color:var(--egl-mut,#5B6B7C)}'
     + '.pq-pill{font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px;white-space:nowrap}.pq-pill.is-saffron{background:#FFF1DA;color:#8A5300}.pq-pill.is-blue{background:#EAF1FE;color:#1D4FD1}.pq-pill.is-violet{background:#F0EBFF;color:#5A3FB0}.pq-pill.is-green{background:#E5F6EC;color:#1A7F45}.pq-pill.is-red{background:#FCE9E7;color:#B0342B}.pq-pill.is-slate{background:#EEF2F6;color:#5B6B7C}'
     + '.pq-ch{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--egl-ink,#0E2A47);font-size:15px}'
@@ -100,11 +100,11 @@ function css() {
     + '.pq-now{border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;background:#FFF3DE;color:#7A4A00}.pq-now.is-ok{background:#E5F6EC;color:#14603A}'
     + '.pq-dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:760px){.pq-dec{grid-template-columns:minmax(0,1fr)}}'
     + '.pq-lg{display:flex;gap:12px;padding:10px 0;border-top:1px solid #EEF2F6;align-items:center}.pq-lg:first-child{border:0}'
-    + '.pq-ov{position:fixed;inset:0;background:rgba(11,22,38,.45);display:flex;align-items:center;justify-content:center;z-index:9000;padding:16px}.pq-dlg{background:#fff;border-radius:22px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);direction:rtl}'
+    + '.pq-ov{position:fixed;inset:0;background:rgba(11,22,38,.45);display:flex;align-items:center;justify-content:center;z-index:2147483000;padding:16px}.pq-dlg{background:#fff;border-radius:22px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);direction:rtl}'
     + '.pq-dlg .hd{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #E1E7EE}.pq-dlg .hd b{font-size:17px;color:#0E2A47}.pq-dlg .bd{padding:18px 20px;display:flex;flex-direction:column;gap:14px}.pq-dlg .ft{display:flex;gap:10px;padding:14px 20px 20px;border-top:1px solid #E1E7EE}'
     + '.pq-pop{background:#fff;border-radius:22px;padding:24px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;min-width:280px;max-width:440px;direction:rtl}.pq-pop b{font-size:17px;color:#0E2A47}'
     + '.pq-wa{background:#E9DFD5;border-radius:14px;padding:12px}.pq-bub{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.12)}.pq-bub .t{padding:10px 12px;font-size:13px;line-height:1.8}.pq-bub .b{border-top:1px solid #EEE;min-height:40px;display:flex;align-items:center;justify-content:center;color:#0B7FD1;font-weight:700;font-size:13px}'
-    + '.pq-sw{width:20px;height:20px;accent-color:#0FA3A8}.pq-cc{display:flex;align-items:center;gap:8px}.pq-cc input{flex:1}.pq-cc span{border:1px solid #CFD8E3;border-radius:12px;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-weight:700}';
+    + '.pq .pq-sw,.pq-sw{width:22px!important;height:22px!important;min-height:0!important;accent-color:#0FA3A8;margin:0}.pq-cc{display:flex;align-items:center;gap:8px}.pq-cc input{flex:1}.pq-cc span{border:1px solid #CFD8E3;border-radius:12px;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-weight:700}';
   document.head.appendChild(s);
 }
 
@@ -131,7 +131,7 @@ async function openReq(id) {
 /* ── القائمة (نفس قالب «طلبات التحقق من الأهلية») ── */
 var KPI = [['all', 'كل الطلبات', 'stack', 'k-char', null], ['sent', 'بانتظار تعبئة العميل', 'hourglass-medium', 'k-yellow', ['sent']], ['filled', 'بانتظار المراجعة', 'magnifying-glass', 'k-blue', ['filled']], ['offered', 'أُرسل العرض', 'paper-plane-tilt', 'k-purple', ['offered']], ['approved', 'وافق العميل', 'check-circle', 'k-green', ['approved', 'done']], ['closed', 'مغلقة', 'x-circle', 'k-grey', ['declined', 'noelig', 'expired', 'cancelled']]];
 function head() {
-  return el('div', { class: 'egl-head' }, [el('div', { class: 'egl-head-t' }, [tile('currency-circle-dollar', 'teal', true), el('div', {}, [el('b', { text: 'عرض سعر مبدئي' }), el('small', { text: 'رابط لعميل محتمل يعبّئ بياناته ← عرض سعر ونتيجة مبدئية ← رد العميل. القرار النهائي في «طلبات التحقق من الأهلية».' })])]),
+  return el('div', { class: 'egl-head' }, [el('div', { class: 'egl-head-t' }, [tile('currency-circle-dollar', 'teal', true), el('div', {}, [el('b', { text: 'روابط عرض السعر للعملاء المحتملين' }), el('small', { text: 'رابط لعميل محتمل يعبّئ بياناته ← عرض سعر ونتيجة مبدئية ← رد العميل. القرار النهائي في «طلبات التحقق من الأهلية».' })])]),
     el('div', { class: 'egl-head-a' }, [btn('الإعدادات', { ic: 'gear-six', on: function () { ST.view = 'set'; ST.set = null; draw(); openSet(); } }), btn('إرسال رابط عرض سعر', { cls: 'is-pri', ic: 'paper-plane-tilt', on: function () { ST.dlg = 'send'; draw(); } })])]);
 }
 function row(r) {
@@ -149,7 +149,7 @@ function row(r) {
 function listView() {
   var rows = ST.rows || [], f = KPI.filter(function (c) { return c[0] === (ST.f || 'all'); })[0], q = ST.q.trim();
   var vis = rows.filter(function (r) { return (!f[4] || f[4].indexOf(r.st) >= 0) && (!q || [r.name, r.no, r.phone, r.product].join(' ').indexOf(q) >= 0); });
-  var kpis = el('div', { class: 'egl-kpis', role: 'group', 'aria-label': 'تصفية حسب الحالة' }, KPI.map(function (c) {
+  var kpis = el('div', { class: 'egl-kpis pq-k6', role: 'group', 'aria-label': 'تصفية حسب الحالة' }, KPI.map(function (c) {
     var n = c[4] ? rows.filter(function (r) { return c[4].indexOf(r.st) >= 0; }).length : rows.length, on = (ST.f || 'all') === c[0];
     return el('button', { type: 'button', class: 'egl-kpi is-' + c[3] + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { ST.f = c[0]; draw(); } }, [tile(c[2], c[3]), el('span', { class: 'egl-kpi-t' }, [el('b', { text: String(n) }), el('small', { text: c[1] })])]);
   }));
@@ -293,8 +293,8 @@ function setView() {
   var cur = SECS.filter(function (s) { return s[0] === ST.sec; })[0];
   return [el('div', { class: 'pq-row' }, [btn('قائمة الطلبات', { ic: 'caret-right', on: function () { ST.view = 'list'; loadList(); } }), can ? el('span', { class: 'pq-sp' }, [btn('حفظ الإعدادات', { cls: 'is-pri', ic: 'check', disabled: ST.busy, on: saveSet })]) : el('span', { class: 'pq-mut pq-sp', text: 'للقراءة — الحفظ لصاحب صلاحية إعدادات النظام' })]),
     el('div', { class: 'egl-head' }, [el('div', { class: 'egl-head-t' }, [tile('gear-six', 'teal', true), el('div', {}, [el('b', { text: 'إعدادات عرض السعر المبدئي' }), el('small', { text: 'كل ما يخص «عرض سعر مبدئي» هنا — مستقل عن إعدادات الأهلية.' })])])]),
-    el('div', { class: 'egl-kpis', role: 'tablist', 'aria-label': 'أقسام الإعدادات' }, SECS.map(function (s) { var on = ST.sec === s[0]; return el('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'egl-kpi is-' + s[3] + (on ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { ST.sec = s[0]; draw(); } }, [tile(s[2], s[3]), el('span', { class: 'egl-kpi-t' }, [el('b', { style: 'font-size:14px', text: s[1] })])]); })),
-    card(cur[2], cur[3], cur[1], b)];
+    el('div', { class: 'egl-kpis pq-k7', role: 'tablist', 'aria-label': 'أقسام الإعدادات' }, SECS.map(function (s) { var on = ST.sec === s[0]; return el('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'egl-kpi is-' + s[3] + (on ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { ST.sec = s[0]; draw(); } }, [tile(s[2], s[3]), el('span', { class: 'egl-kpi-t' }, [el('b', { style: 'font-size:14px', text: s[1] })])]); })),
+    el('section', { class: 'egl-card', 'aria-label': cur[1] }, b)];
 }
 async function saveSet() {
   ST.busy = true; draw();
