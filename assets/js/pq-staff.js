@@ -27,12 +27,20 @@ var r2 = function (n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 
 function addMonths(s, k) { var a = String(s).split('-').map(Number); var t = new Date(Date.UTC(a[0], a[1] - 1 + k, 1)); var last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(a[2], last)); return t.toISOString().slice(0, 10); }
 /* الحسبة نفسها في الخادم (pqapi.calc) — هنا للمعاينة الحيّة فقط، والمحفوظ ما يحسبه الخادم */
 function calc(cfg, q) {
-  var unit = r2(Math.max(0, Number(q.unit) || 0)), qty = Math.max(1, Math.floor(Number(q.qty) || 1)), n = Math.max(1, Math.floor(Number(q.n) || 1)), first = q.first || addMonths(new Date().toISOString().slice(0, 10), 1), value = r2(unit * qty), man = q.man || {};
-  var items = (cfg.fees || []).filter(function (f) { return f.active !== false; }).map(function (f) { var v = Number(f.value) || 0, st = Number(f.step) || 0; var amt = f.kind === 'fixed' ? v : f.kind === 'step' ? (st > 0 ? Math.floor(value / st + 1e-9) * v : 0) : f.kind === 'pct' ? value * v / 100 : Math.max(0, Number(man[f.k]) || 0); return { k: f.k, t: f.name, kind: f.kind, tax: f.taxable !== false, amt: r2(amt) }; });
-  var shown = items.filter(function (x) { return x.kind !== 'manual' || x.amt > 0; });
-  var fees = r2(shown.reduce(function (a, x) { return a + x.amt; }, 0)), rate = cfg.vat && cfg.vat.on ? (Number(cfg.vat.rate) || 0) / 100 : 0;
-  var vat = r2((value + shown.filter(function (x) { return x.tax; }).reduce(function (a, x) { return a + x.amt; }, 0)) * rate), total = r2(value + fees + vat), base = r2(Math.floor(total / n * 100) / 100);
-  return { value: value, items: items, fees: fees, vat: vat, vat_rate: rate * 100, total: total, n: n, per: base, last: addMonths(first, n - 1), lastAmt: r2(total - base * (n - 1)), first: first };
+  q = q || {};
+  var lines = (q.lines || []).map(function (l) { var u = r2(Math.max(0, Number(l.unit) || 0)), n = Math.max(1, Math.min(999, Math.floor(Number(l.qty) || 1))); return { name: l.name || '', sku: l.sku || '', unit: u, qty: n, amt: r2(u * n) }; });
+  var incl = q.incl === true, n = Math.max(1, Math.floor(Number(q.n) || 1)), first = q.first || addMonths(new Date().toISOString().slice(0, 10), 1);
+  var value = r2(lines.reduce(function (a, l) { return a + l.amt; }, 0)), man = q.man || {}, fv = q.fv || {}, off = q.off || {};
+  var items = (cfg.fees || []).filter(function (f) { return f.active !== false; }).map(function (f) {
+    var v = Number(f.value) || 0, st = Number(f.step) || 0;
+    var def = f.kind === 'fixed' ? v : f.kind === 'step' ? (st > 0 ? Math.floor(value / st + 1e-9) * v : 0) : f.kind === 'pct' ? value * v / 100 : Math.max(0, Number(man[f.k]) || 0);
+    var set = fv[f.k] !== undefined && fv[f.k] !== null && fv[f.k] !== '' && isFinite(Number(fv[f.k])), amt = off[f.k] === true ? 0 : set ? Math.max(0, Number(fv[f.k])) : def;
+    return { k: f.k, t: f.name, kind: f.kind, tax: f.taxable !== false, def: r2(def), amt: r2(amt), off: off[f.k] === true, set: set };
+  });
+  var shown = items.filter(function (x) { return !x.off && x.amt > 0; }), fees = r2(shown.reduce(function (a, x) { return a + x.amt; }, 0));
+  var rate = cfg.vat && cfg.vat.on ? (Number(cfg.vat.rate) || 0) / 100 : 0, tb = value + shown.filter(function (x) { return x.tax; }).reduce(function (a, x) { return a + x.amt; }, 0);
+  var vat = r2(incl ? tb - tb / (1 + rate) : tb * rate), total = r2(incl ? value + fees : value + fees + vat), base = r2(Math.floor(total / n * 100) / 100);
+  return { lines: lines, incl: incl, value: value, items: items, shown: shown, fees: fees, vat: vat, vat_rate: rate * 100, net: r2(total - vat), total: total, n: n, per: base, last: addMonths(first, n - 1), lastAmt: r2(total - base * (n - 1)), first: first, qty: lines.reduce(function (a, l) { return a + l.qty; }, 0) || 1 };
 }
 
 async function api(method, path, body) {
@@ -101,6 +109,9 @@ function css() {
     + '.pq-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.pq-tbl th{background:#F3F6F9;color:#5B6B7C;font-weight:700;text-align:right;padding:9px 10px}.pq-tbl td{padding:9px 10px;border-top:1px solid #EEF2F6;vertical-align:middle}.pq-tbl td.n{white-space:nowrap}.pq-tbl input,.pq-tbl select{min-height:38px;border:1px solid #CFD8E3;border-radius:8px;padding:0 8px;font:inherit;width:100%;box-sizing:border-box;background:#fff}'
     + '.pq-note{font-size:12.5px;color:#5B6B7C;background:#F3F6F9;border-radius:10px;padding:8px 12px;line-height:1.8}.pq-err{color:#B0342B;background:#FCE9E7}'
     + '.pq-now{border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;background:#FFF3DE;color:#7A4A00}.pq-now.is-ok{background:#E5F6EC;color:#14603A}'
+    + '.pq-span3{grid-column:1/-1}.pq-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--line,#E3E8F0);background:var(--card,#fff);font:inherit;font-size:13px;font-weight:700;color:inherit;white-space:nowrap}.pq-chip.is-btn{cursor:pointer}.pq-chip.is-btn:hover,.pq-chip.is-on{border-color:#0E7C7B;color:#0E7C7B;background:rgba(14,124,123,.08)}.egl-head-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
+    + '.pq-lines td{vertical-align:middle}.pq-pcell{min-width:220px}.pq-pcell select,.pq-pcell input{width:100%;margin:2px 0}.pq-lines input[type=number]{max-width:130px}.pq-tbl tr.is-off td{opacity:.5}.pq-edit{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--line,#E3E8F0);border-radius:14px;margin-top:8px}.pq-ask{border:1.5px solid #0E7C7B}'
+    + '.pq-dlg.pq-sim{width:min(980px,96vw);max-height:94vh}.pq-sim .bd{display:flex;flex-direction:column;gap:12px}.pq-simw{border:1px solid var(--line,#E3E8F0);border-radius:18px;overflow:hidden;background:#F3F6FA;display:flex;justify-content:center}.pq-simf{width:420px;max-width:100%;height:70vh;border:0;background:#fff}.pq-simf[hidden],.pq-simm[hidden],.pq-simw[hidden]{display:none}'
     + '.pq-rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.pq-rc{display:flex;flex-direction:column;gap:6px;text-align:start;padding:12px 14px;border:1.5px solid var(--line,#E3E8F0);border-radius:14px;background:var(--card,#fff);font:inherit;color:inherit;cursor:pointer;line-height:1.6}.pq-rc b{font-size:14px;font-weight:800}.pq-rc span{font-size:12.5px;opacity:.75;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pq-rc:hover{border-color:#0E7C7B}.pq-rc.is-on{border-color:#0E7C7B;background:rgba(14,124,123,.08);box-shadow:0 0 0 3px rgba(14,124,123,.12)}.pq-rc.is-o{border-style:dashed}'
     + '.pq-chp{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.pq-chp button{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:99px;border:1px solid var(--line,#E3E8F0);background:var(--card,#fff);color:inherit;cursor:pointer}.pq-chp button.is-on{background:rgba(14,124,123,.1);border-color:#0E7C7B;color:#0E7C7B;font-weight:700}'
     + '.pq-seg{display:flex;gap:6px;flex-wrap:wrap}.pq-seg button{font:inherit;font-weight:700;padding:8px 14px;border-radius:12px;border:1px solid var(--line,#E3E8F0);background:var(--card,#fff);color:inherit;cursor:pointer}.pq-seg button.is-on{background:#0B2552;color:#fff;border-color:#0B2552}'
@@ -125,15 +136,15 @@ function sentLines(j) { var s = j.sent || {}, p = []; /* لا يظهر إلا م
   return [p.join(' · ') || 'لم تُرسل رسالة'].concat(j.code && !s.whatsapp && !s.email ? ['السبب: ' + j.code] : []); }
 function sentOk(j) { return j.sent && (j.sent.whatsapp || j.sent.email) ? true : 'warn'; }
 
-async function loadList() { try { var j = await api('GET', '/admin/api/pq/list'); ST.rows = j.rows || []; ST.err = ''; } catch (e) { ST.err = e.message; ST.rows = ST.rows || []; } draw(); }
+async function loadList() { try { var j = await api('GET', '/admin/api/pq/list'); ST.rows = j.rows || []; ST.meId = j.me || ''; ST.err = ''; } catch (e) { ST.err = e.message; ST.rows = ST.rows || []; } draw(); }
 async function loadCfg(force) { if (ST.cfg && !force) return; try { ST.cfg = await api('GET', '/admin/api/pq/settings'); } catch (e) { ST.err = e.message; } }
 async function openReq(id) {
   ST.view = 'req'; ST.id = id; ST.x = null; ST.err = ''; draw();
   try {
     await loadCfg(); var j = await api('GET', '/admin/api/pq/req/' + id); ST.x = j.row; ST.log = j.log || [];
-    var q = ST.x.quote || {}; ST.qt = { unit: q.unit || '', qty: q.qty || (ST.x.form && ST.x.form.qty) || 1, n: q.n || 12, first: q.first || addMonths(new Date().toISOString().slice(0, 10), 1), man: q.man || {} };
+    ST.qt = initQt(ST.x); ST.me = j.me || {}; ST.staff = j.staff || []; ST.account = !!j.account; ST.ed = null; ST.asg = null;
     ST.res = { dec: ST.x.decision || '', note: ST.x.team_note || '', other: '', internal: ST.x.internal_note || '' };
-    ST.tab = ST.x.st === 'sent' ? 'req' : ST.x.st === 'filled' ? 'qt' : 'res';
+    if (!ST.keepTab) ST.tab = ST.x.st === 'sent' || (ST.x.st === 'filled' && !ST.x.recv_at) ? 'req' : ST.x.st === 'filled' ? 'qt' : 'res'; ST.keepTab = false;
   } catch (e) { ST.err = e.message; }
   draw();
 }
@@ -149,7 +160,7 @@ function row(r) {
   return el('article', { class: 'egl-row egl-row4 is-' + tone, tabindex: '0', onclick: function (ev) { if (ev.target.closest('button')) return; open(); }, onkeydown: function (ev) { if (ev.key === 'Enter') open(); } }, [
     el('span', { class: 'egl-av', 'aria-hidden': 'true', text: (String(r.name || '؟').trim().charAt(0) || '؟') }),
     el('div', { class: 'egl-body' }, [
-      el('div', { class: 'egl-l1 egl-l1v' }, [el('b', { class: 'egl-nm', text: r.name }), el('span', { class: 'egl-tags' }, [el('span', { class: 'egl-tag' }, [ltr(r.no)]), el('span', { class: 'egl-tag is-dt' }, [ui('calendar-blank', 13), 'أُرسل ', ltr(at(r.at))]), r.by ? el('span', { class: 'egl-tag is-mut' }, [ui('user', 13), r.by]) : null, r.edited ? el('span', { class: 'egl-tag is-un', text: 'عدّل بياناته' }) : null])]),
+      el('div', { class: 'egl-l1 egl-l1v' }, [el('b', { class: 'egl-nm', text: r.name }), el('span', { class: 'egl-tags' }, [el('span', { class: 'egl-tag' }, [ltr(r.no)]), el('span', { class: 'egl-tag is-dt' }, [ui('calendar-blank', 13), 'أُرسل ', ltr(at(r.at))]), r.by ? el('span', { class: 'egl-tag is-mut' }, [ui('user', 13), r.by]) : null, r.edited ? el('span', { class: 'egl-tag is-un', text: 'عدّل بياناته' }) : null, r.st === 'filled' && !r.recv_at ? el('span', { class: 'egl-tag is-un', text: 'بانتظار الاستلام' }) : null, el('span', { class: 'egl-tag' + (r.assigned_t ? '' : ' is-mut') }, [ui('users-three', 13), r.assigned_t || 'غير مسند'])])]),
       r.product || r.total || r.dec_t ? el('div', { class: 'egl-l2' }, [r.product ? el('span', { class: 'egl-mny' }, [el('small', { text: 'المنتج' }), el('b', { text: r.product })]) : null, r.total ? el('span', { class: 'egl-mny' }, [el('small', { text: 'الإجمالي' }), el('b', {}, [ltr(money(r.total))])]) : null,
         r.dec_t ? el('span', { class: 'egl-mny' + (r.decision === 'no' ? ' is-rej' : ' is-ok') }, [el('b', { text: r.dec_t })]) : null]) : null,
       trk(r),
@@ -158,7 +169,7 @@ function row(r) {
 }
 function listView() {
   var rows = ST.rows || [], f = KPI.filter(function (c) { return c[0] === (ST.f || 'all'); })[0], q = ST.q.trim();
-  var vis = rows.filter(function (r) { return (!f[4] || f[4].indexOf(r.st) >= 0) && (!q || [r.name, r.no, r.phone, r.product].join(' ').indexOf(q) >= 0); });
+  var vis = rows.filter(function (r) { return (!ST.mine || r.assigned_to === ST.meId) && (!f[4] || f[4].indexOf(r.st) >= 0) && (!q || [r.name, r.no, r.phone, r.product].join(' ').indexOf(q) >= 0); });
   var kpis = el('div', { class: 'egl-kpis pq-k6', role: 'group', 'aria-label': 'تصفية حسب الحالة' }, KPI.map(function (c) {
     var n = c[4] ? rows.filter(function (r) { return c[4].indexOf(r.st) >= 0; }).length : rows.length, on = (ST.f || 'all') === c[0];
     return el('button', { type: 'button', class: 'egl-kpi is-' + c[3] + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { ST.f = c[0]; draw(); } }, [tile(c[2], c[3]), el('span', { class: 'egl-kpi-t' }, [el('b', { text: String(n) }), el('small', { text: c[1] })])]);
@@ -166,7 +177,7 @@ function listView() {
   var qIn = el('input', { class: 'egl-q-in', type: 'search', placeholder: 'ابحث بالاسم أو رقم الطلب أو الجوال أو المنتج', 'aria-label': 'بحث في طلبات عرض السعر المبدئي', value: ST.q, oninput: function (e) { ST.q = e.target.value; clearTimeout(ST.qT); ST.qT = setTimeout(function () { draw(); var i = R.querySelector('.egl-q-in'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); } });
   var list = el('div', { class: 'egl-list' }, ST.rows === null ? [el('div', { class: 'egl-empty' }, [el('b', { text: 'جارٍ التحميل…' })])] : vis.length ? vis.map(row)
     : [el('div', { class: 'egl-empty' }, [tile('check-circle', 'green'), el('b', { text: rows.length ? 'لا طلبات في «' + f[1] + '»' : 'لا طلبات بعد' }), el('small', { text: rows.length ? 'لا شيء هنا الآن.' : 'ابدأ بـ«إرسال رابط عرض سعر».' })])]);
-  return [ST.err ? el('div', { class: 'pq-note pq-err', role: 'alert', text: ST.err }) : null, head(), kpis, el('section', { class: 'egl-card' }, [el('div', { class: 'egl-tools' }, [el('label', { class: 'egl-q' }, [ui('magnifying-glass', 18), qIn])]), list])];
+  return [ST.err ? el('div', { class: 'pq-note pq-err', role: 'alert', text: ST.err }) : null, head(), kpis, el('section', { class: 'egl-card' }, [el('div', { class: 'egl-tools' }, [el('label', { class: 'egl-q' }, [ui('magnifying-glass', 18), qIn]), el('button', { type: 'button', class: 'pq-chip is-btn' + (ST.mine ? ' is-on' : ''), 'aria-pressed': ST.mine ? 'true' : 'false', 'data-live-ok': '', onclick: function () { ST.mine = !ST.mine; draw(); } }, [ui('user', 14), 'المسند إليّ (' + rows.filter(function (r) { return r.assigned_to === ST.meId && ['sent', 'filled', 'offered'].indexOf(r.st) >= 0; }).length + ')'])]), list])];
 }
 
 /* ── صفحة الطلب ── */
@@ -176,8 +187,11 @@ function reqView() {
   var x = ST.x; if (!x) return [el('div', { class: 'egl-card pq-mut', text: ST.err || 'جارٍ التحميل…' })];
   var f = x.form || {}, open = ['sent', 'filled', 'offered'].indexOf(x.st) >= 0, done = ['approved', 'done', 'noelig'].indexOf(x.st) >= 0;
   var top = el('div', { class: 'pq-row' }, [btn('قائمة الطلبات', { ic: 'caret-right', on: function () { ST.view = 'list'; ST.x = null; loadList(); } }), el('span', { class: 'pq-sp pq-row' }, [
+    x.st === 'filled' && !x.recv_at ? btn('استلام الطلب', { cls: 'is-pri', ic: 'check-circle', disabled: ST.busy, on: receive }) : null,
     x.st === 'sent' ? btn('إعادة إرسال الرابط', { ic: 'paper-plane-tilt', on: resend }) : null, x.st === 'offered' ? btn('سحب العرض للتعديل', { ic: 'arrow-counter-clockwise', on: withdraw }) : null, open ? btn('إلغاء الطلب', { ic: 'x-circle', on: cancel }) : null])]);
-  var hd = el('div', { class: 'egl-head' }, [el('div', { class: 'egl-head-t' }, [tile('user-circle', 'navy', true), el('div', {}, [el('b', { text: x.name }), el('small', {}, [ltr('+' + x.phone), x.email ? ' · ' : '', x.email ? ltr(x.email) : '', ' · ', ltr(x.no), x.by ? ' · أرسله ' + x.by : ''])])]), el('div', { class: 'egl-head-a' }, [pill(x.st, x.st_t)])]);
+  var hd = el('div', { class: 'egl-head' }, [el('div', { class: 'egl-head-t' }, [tile('user-circle', 'navy', true), el('div', {}, [el('b', { text: x.name }), el('small', {}, [ltr('+' + x.phone), x.email ? ' · ' : '', x.email ? ltr(x.email) : '', ' · ', ltr(x.no), x.by ? ' · أرسله ' + x.by : ''])])]), el('div', { class: 'egl-head-a' }, [x.recv_at ? el('span', { class: 'pq-chip', title: at(x.recv_at) }, [ui('check-circle', 14), 'استلمه ' + (x.recv_t || '')]) : null,
+    (ST.me || {}).super && open ? el('button', { type: 'button', class: 'pq-chip is-btn', 'data-live-ok': '', title: 'تغيير الإسناد', onclick: function () { ST.asg = { to: x.assigned_to || '' }; draw(); } }, [ui('users-three', 14), x.assigned_t || 'غير مسند']) : x.assigned_t ? el('span', { class: 'pq-chip' }, [ui('users-three', 14), x.assigned_t]) : null,
+    pill(x.st, x.st_t)])]);
   var path = el('section', { class: 'egl-card' }, [trk(x), el('div', { class: 'pq-now' + (done ? ' is-ok' : ''), text: 'المطلوب الآن: ' + (NEXT[x.st] || '') })]);
   var TABS = [['req', 'الطلب'], ['qt', 'عرض السعر'], ['res', 'النتيجة المبدئية'], ['log', 'السجل']];
   var tabs = el('div', { class: 'egl-seg', role: 'tablist', 'aria-label': 'أقسام الطلب' }, TABS.map(function (t) { return el('button', { type: 'button', role: 'tab', 'aria-selected': ST.tab === t[0] ? 'true' : 'false', class: ST.tab === t[0] ? 'is-on' : '', 'data-live-ok': '', text: t[1], onclick: function () { ST.tab = t[0]; draw(); } }); }));
@@ -186,33 +200,136 @@ function reqView() {
   else if (ST.tab === 'qt') body = qtTab(x);
   else if (ST.tab === 'res') body = resTab(x);
   else body = card('list-bullets', 'navy', 'السجل', ST.log.slice().reverse().map(function (l) { return el('div', { class: 'pq-lg' }, [tile(l.kind === 'client' ? 'user' : l.kind === 'msg' ? 'chat-circle-dots' : 'clock', l.kind === 'client' ? 'blue' : l.kind === 'msg' ? 'purple' : 'teal'), el('div', {}, [el('b', { style: 'font-size:13.5px', text: l.text }), el('div', { class: 'pq-mut', text: at(l.at) + (l.by ? ' · ' + l.by : l.kind === 'client' ? ' · العميل' : '') })])]); }));
-  return [top, hd, path, tabs, body];
+  return [top, hd, asgBox(), path, tabs, body];
 }
 function formCards(x) {
   var f = x.form || {}, sal = !!f.salary, R = function (v) { return v ? money(v) : ''; };
-  return el('div', {}, [f.edited_at ? el('div', { class: 'pq-now', style: 'margin-bottom:12px', text: 'عدّل العميل بياناته بعد الإرسال — ' + at(f.edited_at) + '. راجعها قبل تجهيز العرض.' }) : null, el('div', { class: 'pq-g3' }, [
+  return el('div', {}, [el('div', { class: 'pq-g3', style: 'margin-bottom:16px' }, [askCard(x)]), f.edited_at ? el('div', { class: 'pq-now', style: 'margin-bottom:12px', text: 'عدّل العميل بياناته بعد الإرسال — ' + at(f.edited_at) + '. راجعها قبل تجهيز العرض.' }) : null, el('div', { class: 'pq-g3' }, [
     card('user-circle', 'navy', 'البيانات الشخصية', [kv('الاسم', f.name), kv('البريد', f.email ? ltr(f.email) : ''), kv('المدينة', f.city), kv('الحالة الوظيفية', WORK[f.job])]),
     card('wallet', 'green', 'المالية', (sal ? [kv('الراتب المودع', R(f.salary)), kv('تاريخ نزول الراتب', f.salaryStart === 'last' ? 'آخر يوم في الشهر' : f.salaryStart === 'var' ? 'غير ثابت' : /^\d+$/.test(f.salaryStart || '') ? 'يوم ' + f.salaryStart + ' من كل شهر' : f.salaryStart)] : (f.src || []).map(function (k) { return kv(INCOME[k] || k, R((f.srcAmt || {})[k])); }))
       .concat([kv('إجمالي الدخل', R(f.total)), kv('التزامات شهرية', f.obl === 'yes' ? R(f.totObl) : f.obl === 'no' ? 'لا' : ''), kv('المصروفات الشخصية', R(f.expenses))])),
-    card('device-mobile', 'teal', 'المنتج والمبلغ', [kv('المنتج', f.product), kv('الكمية', f.qQty || ''), f.qMore ? kv('تفاصيل إضافية', f.qMore) : null, kv('المبلغ المطلوب', R(f.amt)), kv('أول دفعة', f.payDate), kv('الاستلام', RECV[f.recv])]),
     card('coins', 'amber', 'الدخل الإضافي والإيقاف', [kv('دخل إضافي', f.add === 'yes' ? (f.oinc || []).map(function (k) { var o = (f.oi || {})[k] || {}; return (INCOME[k] || k) + ' ' + money(o.amt || 0) + (o.method ? ' · ' + OINM[o.method] : '') + (o.entity ? ' · ' + o.entity : ''); }).join('، ') : f.add === 'no' ? 'لا' : ''),
       kv('إيقاف خدمات', f.susp === 'yes' ? (f.suspT || []).map(function (k) { return SUSP[k] + (k === 'traffic_violations' && f.suspTraffic ? ' ' + money(f.suspTraffic) : k === 'financial_claims' && f.suspClaims ? ' ' + money(f.suspClaims) : ''); }).join('، ') : f.susp === 'no' ? 'لا' : '')]),
     card('megaphone-simple', 'purple', 'كيف عرفت عنا', [kv('المصدر', REF[f.ref]), f.empCode ? kv('رمز الموظف', ltr(f.empCode)) : null, f.mktCode ? kv('رمز المسوق', ltr(f.mktCode)) : null, f.frName ? kv('الصديق أو المعرف', f.frName) : null]),
     card('seal-check', 'green', 'الإقرارات', [kv('المبلغ قيد الدراسة', f.acks ? '✓' : ''), kv('عدم الإلزام', f.acks ? '✓' : ''), kv('صحة البيانات ومشاركتها', f.acks ? '✓' : ''), kv('الاستعلام من سمة', f.acks && f.acks.bureau ? '✓ موافق' : '')])])]);
 }
-function qtTab(x) {
-  var cfg = (ST.cfg && ST.cfg.cfg) || { fees: [] }, edit = x.st === 'filled', Q = edit || !x.quote ? ST.qt : x.quote, c = calc(cfg, Q);
-  var set = function (k) { return function (e) { ST.qt[k] = e.target.value; saveQuote(); draw(); }; };
-  var inputs = el('div', { class: 'pq-g2' }, [el('label', { class: 'pq-fld' }, ['سعر الوحدة (ريال)', el('input', { type: 'number', min: '0', step: '0.01', dir: 'ltr', value: Q.unit, disabled: !edit, onchange: set('unit') })]), el('label', { class: 'pq-fld' }, ['الكمية', el('input', { type: 'number', min: '1', dir: 'ltr', value: Q.qty, disabled: !edit, onchange: set('qty') })]),
-    el('label', { class: 'pq-fld' }, ['عدد الدفعات', el('select', { disabled: !edit, onchange: set('n') }, Array.from({ length: 36 }, function (_, i) { return el('option', { value: String(i + 1), text: String(i + 1), selected: Number(Q.n) === i + 1 ? 'selected' : null }); }))]),
-    el('label', { class: 'pq-fld' }, ['تاريخ أول دفعة', el('input', { type: 'date', value: Q.first, disabled: !edit, onchange: set('first') })])]);
-  var rows = [el('tr', {}, [el('td', { text: 'قيمة المنتج' }), el('td', { class: 'n' }, [ltr(money(c.value))]), el('td', { text: 'خاضع' })])].concat(c.items.map(function (i) {
-    return el('tr', {}, [el('td', {}, [i.t, i.kind === 'manual' ? el('small', { class: 'pq-mut', text: ' (يدوي)' }) : null]), el('td', { class: 'n' }, [i.kind === 'manual' && edit ? el('input', { type: 'number', min: '0', step: '0.01', dir: 'ltr', value: (Q.man || {})[i.k] || '', style: 'max-width:130px', onchange: function (e) { ST.qt.man = ST.qt.man || {}; ST.qt.man[i.k] = e.target.value; saveQuote(); draw(); } }) : ltr(money(i.amt))]), el('td', { text: i.tax ? 'خاضع' : 'غير خاضع' })]);
-  }));
-  return el('div', { class: 'pq-g3' }, [card('currency-circle-dollar', 'teal', 'الحاسبة', [x.st === 'sent' ? el('div', { class: 'pq-note', text: 'تُفتح الحاسبة بعد أن يعبّئ العميل بياناته.' }) : null, !edit && x.st !== 'sent' ? el('div', { class: 'pq-note', text: x.st === 'offered' ? 'أُرسل العرض — للقراءة فقط. لتعديله اسحبه أولًا.' : 'للقراءة فقط.' }) : null, inputs,
-    el('table', { class: 'pq-tbl' }, [el('thead', {}, [el('tr', {}, [el('th', { text: 'البند' }), el('th', { text: 'المبلغ' }), el('th', { text: 'الضريبة' })])]), el('tbody', {}, rows)]), el('div', { class: 'pq-mut', id: 'pq-save', text: ST.saveMsg || 'البنود من إعدادات «عرض سعر مبدئي».' })], 'pq-span2'),
-    card('receipt', 'green', 'الملخص', [kv('قبل الضريبة', ltr(money(c.value + c.fees))), kv('الضريبة ' + Math.round(c.vat_rate) + '%', ltr(money(c.vat))), kv('الإجمالي', el('b', {}, [ltr(money(c.total))])), kv('عدد الدفعات', String(c.n)), kv('قيمة الدفعة', el('b', {}, [ltr(money(c.per))])), kv('أول دفعة', ltr(c.first)), kv('آخر دفعة', ltr(c.last))])]);
+/* ── المنتج: من قائمة المنتجات نفسها في النموذج (الفئة · العلامة · المنتج) + بطاقات مسبقة الدفع + «منتج آخر» ── */
+function prodIdx() {
+  var c = ST.cfg || {}, cat = c.cat || {}, idx = {}, groups = [];
+  var pp = (c.carriers || []).map(function (o) { var v = 'pp:' + o[0], t = 'بطاقات مسبقة الدفع — ' + o[1]; idx[v] = t; return [v, t]; });
+  if (pp.length) groups.push(['بطاقات مسبقة الدفع', pp]);
+  Object.keys(cat.cats || {}).forEach(function (ck) { var C = cat.cats[ck] || {}; (C.br || []).forEach(function (b) { var it = (b.p || []).map(function (p) { idx[p.sku] = p.t; return [p.sku, p.t]; }); if (it.length) groups.push([(C.t || ck) + ' · ' + b.n, it]); }); });
+  return { idx: idx, groups: groups };
 }
+function prodSel(sku, name, onPick, dis) {
+  var P = prodIdx(), known = !!(sku && P.idx[sku]), v = known ? sku : name || sku ? '__o' : '';
+  var s = el('select', { 'aria-label': 'المنتج', disabled: dis ? true : null, onchange: function (e) { var k = e.target.value; if (k === '__o') onPick('', name && !known ? name : ''); else onPick(k, P.idx[k] || ''); } },
+    [el('option', { value: '', text: 'اختر المنتج' })].concat(P.groups.map(function (g) { return el('optgroup', { label: g[0] }, g[1].map(function (o) { return el('option', { value: o[0], text: o[1], selected: v === o[0] ? 'selected' : null }); })); }), [el('option', { value: '__o', text: 'منتج آخر — أكتب اسمه', selected: v === '__o' ? 'selected' : null })]));
+  return s;
+}
+/* ما طلبه العميل (وتعديل الفريق إن وُجد) */
+function typeT(k) { var t = (((ST.cfg || {}).cat || {}).types || []).filter(function (o) { return o[0] === k; })[0]; return t ? t[1] : ''; }
+function reqProd(x) {
+  var f = x.form || {}, e = x.req_edit;
+  if (e) return { name: e.product, sku: e.sku || '', qty: Number(e.qty) || 1 };
+  return { name: f.product || '', sku: f.qType === 'prepaid' && f.cCarrier ? 'pp:' + f.cCarrier : f.qSku && f.qSku !== '__other_p' ? f.qSku : '', qty: Number(f.qty || f.qQty) || 1 };
+}
+function initQt(x) {
+  var q = x.quote || {}, p = reqProd(x);
+  var lines = q.lines && q.lines.length ? clone(q.lines) : [{ name: p.name, sku: p.sku, unit: q.unit || '', qty: q.qty || p.qty }];
+  return { lines: lines, incl: !!q.incl, n: q.n || 12, first: q.first || addMonths(new Date().toISOString().slice(0, 10), 1), fv: clone(q.fv || {}), off: clone(q.off || {}), man: clone(q.man || {}) };
+}
+async function receive() {
+  ST.busy = true; draw();
+  try { var j = await api('POST', '/admin/api/pq/req/' + ST.id + '/receive', {}); ST.busy = false; pop(sentOk(j), 'استُلم الطلب', ['وصلت العميل رسالة «استلمنا طلبك».'].concat(sentLines(j))); ST.tab = 'qt'; openReq(ST.id); }
+  catch (e) { ST.busy = false; draw(); pop(false, 'تعذّر الاستلام', [e.message]); }
+}
+async function assignTo(to) {
+  ST.busy = true; draw();
+  try { var j = await api('POST', '/admin/api/pq/req/' + ST.id + '/assign', { to: to || null }); ST.busy = false; ST.asg = null; pop(true, to ? 'أُسند الطلب إلى ' + j.name : 'أُلغي الإسناد', to ? ['يصل الموظف إشعار في المنصة والجوال.'] : []); openReq(ST.id); }
+  catch (e) { ST.busy = false; draw(); pop(false, 'تعذّر الإسناد', [e.message]); }
+}
+function asgBox() {
+  var A = ST.asg; if (!A) return null;
+  return el('section', { class: 'egl-card pq-ask', role: 'dialog', 'aria-label': 'إسناد الطلب' }, [el('div', { class: 'pq-ch' }, [tile('users-three', 'blue'), 'إسناد الطلب']), el('div', { class: 'pq-mut', text: 'يظهر الطلب للموظف في «المسند إليّ»، ويصله إشعار.' }),
+    el('label', { class: 'pq-fld' }, ['الموظف', el('select', { onchange: function (e) { A.to = e.target.value; } }, [el('option', { value: '', text: '— بلا إسناد —' })].concat((ST.staff || []).map(function (s) { return el('option', { value: s.id, text: s.name, selected: A.to === s.id ? 'selected' : null }); })))]),
+    el('div', { class: 'pq-row' }, [btn('حفظ الإسناد', { cls: 'is-pri', ic: 'check-circle', disabled: ST.busy, on: function () { assignTo(A.to); } }), btn('إلغاء', { on: function () { ST.asg = null; draw(); } })])]);
+}
+async function saveEdit(reset) {
+  var E = ST.ed || {}; ST.busy = true; draw();
+  try { await api('POST', '/admin/api/pq/req/' + ST.id + '/edit', reset ? { reset: true } : { product: E.name, sku: E.sku, qty: E.qty, note: E.note }); ST.busy = false; ST.ed = null; pop(true, reset ? 'أُعيد لطلب العميل' : 'حُفظ تعديل الطلب', ['التعديل في السجل، وطلب العميل الأصلي باقٍ.']); openReq(ST.id); }
+  catch (e) { ST.busy = false; draw(); pop(false, 'تعذّر الحفظ', [e.message]); }
+}
+function askCard(x) {
+  var f = x.form || {}, e = x.req_edit, can = x.st === 'filled', E = ST.ed, R = function (v) { return v ? money(v) : ''; };
+  var kids = [kv('المنتج', f.product), kv('نوع المنتج', typeT(f.qType)), kv('الكمية', String(f.qty || f.qQty || 1)), f.qMore ? kv('تفاصيل إضافية', f.qMore) : null, kv('المبلغ المطلوب', R(f.amt)), kv('أول دفعة', f.payDate), kv('الاستلام', RECV[f.recv])];
+  if (e) kids.unshift(el('div', { class: 'pq-now', style: 'margin-bottom:8px' }, [el('b', { text: 'تعديل الفريق: ' + e.product + (e.qty > 1 ? ' × ' + e.qty : '') }), e.note ? el('div', { class: 'pq-mut', text: e.note }) : null, el('div', { class: 'pq-mut', text: 'وطلب العميل الأصلي أدناه كما هو.' })]));
+  if (E) kids.push(el('div', { class: 'pq-edit' }, [el('label', { class: 'pq-fld' }, ['المنتج', prodSel(E.sku, E.name, function (k, t) { E.sku = k; E.name = t; draw(); })]), !E.sku ? el('label', { class: 'pq-fld' }, ['اسم المنتج', el('input', { value: E.name || '', maxlength: '120', oninput: function (ev) { E.name = ev.target.value; } })]) : null,
+    el('label', { class: 'pq-fld' }, ['الكمية', el('input', { type: 'number', min: '1', max: '999', dir: 'ltr', value: E.qty, oninput: function (ev) { E.qty = ev.target.value; } })]), el('label', { class: 'pq-fld' }, ['سبب التعديل', el('small', { text: 'اختياري — للسجل' }), el('input', { value: E.note || '', maxlength: '300', oninput: function (ev) { E.note = ev.target.value; } })]),
+    el('div', { class: 'pq-row' }, [btn('حفظ التعديل', { cls: 'is-pri', ic: 'check-circle', disabled: ST.busy, on: function () { saveEdit(false); } }), btn('إلغاء', { on: function () { ST.ed = null; draw(); } })])]));
+  else if (can) kids.push(el('div', { class: 'pq-row' }, [btn('تعديل الطلب', { ic: 'pencil-simple', on: function () { var p = reqProd(x); ST.ed = { sku: p.sku, name: p.name, qty: p.qty, note: '' }; draw(); } }), e ? btn('إرجاع لطلب العميل', { ic: 'arrow-counter-clockwise', on: function () { saveEdit(true); } }) : null]));
+  return card('shopping-cart', 'teal', 'ما طلبه العميل', kids, 'pq-span3');
+}
+/* ── محاكاة رحلة العميل ببيانات هذا الطلب (إطار صفحة الرابط نفسها /pq/?preview=sim) — لا يُرسل شيء ── */
+function fillNote(t, x, c) { return String(t || '').split('{الاسم}').join(x.name || 'عميلنا العزيز').split('{رقم الطلب}').join(x.no || '').split('{المبلغ}').join(c && c.value > 0 ? money(c.value).replace(' ر.س', ' ريال') : 'المعتمد'); }
+function simData() {
+  var x = ST.x, cfg = (ST.cfg && ST.cfg.cfg) || {}, c = calc(cfg, x.st === 'filled' || !x.quote ? ST.qt : x.quote), dec = ST.res.dec || x.decision || 'elig', p = reqProd(x);
+  var DT = { elig: 'مؤهَّل مبدئيًا', less: 'مؤهَّل مبدئيًا بمبلغ أقل', no: 'غير مؤهَّل' }, ph = String(x.phone || '');
+  return { no: x.no, name: x.name, me: { name: x.name, phone: x.phone, email: x.email }, email: x.email || '', wam: ph.slice(3, 5) + '•••' + ph.slice(-2), emm: x.email ? x.email.slice(0, 2) + '•••' + x.email.slice(x.email.indexOf('@')) : '',
+    decision: dec, dec_t: DT[dec] || '', note: fillNote(ST.res.note || x.team_note || '', x, c), account: !!ST.account, reasons: cfg.reasons || [], offer_ack: cfg.offer_ack || '', offer_h: (ST.cfg && ST.cfg.offer_h) || 48,
+    quote: dec === 'no' ? null : { product: p.name, qty: c.qty, value: c.value, lines: c.lines.map(function (l) { return { name: l.name || p.name, unit: l.unit, qty: l.qty, amt: l.amt }; }), incl: c.incl, net: c.net, items: c.shown.map(function (i) { return { t: i.t, amt: i.amt }; }), vat_rate: c.vat_rate, vat: c.vat, total: c.total, n: c.n, per: c.per, first: c.first, last: c.last } };
+}
+function simOpen() {
+  var x = ST.x, dec = ST.res.dec || x.decision || 'elig';
+  var stages = [['msg', dec === 'no' ? 'رسالة النتيجة' : 'رسالة العرض'], ['verify', 'التحقق'], ['offer', dec === 'no' ? 'صفحة النتيجة' : 'صفحة العرض']].concat(dec === 'no' ? [] : [['approved', 'بعد الموافقة'], ['declined', 'بعد الاعتذار']]);
+  var cur = 'msg', fr = el('iframe', { class: 'pq-simf', title: 'محاكاة صفحة العميل', src: '/pq/?preview=sim', hidden: true }), mbox = el('div', { class: 'pq-simm' }), ready = false;
+  var post = function () { if (!ready || cur === 'msg') return; try { fr.contentWindow.postMessage({ type: 'pq-sim', page: cur, d: simData() }, location.origin); } catch (e) { void e; } };
+  var onMsg = function (ev) { if (ev.origin === location.origin && ev.data && ev.data.type === 'pq-sim-ready' && ev.source === fr.contentWindow) { ready = true; post(); } };
+  window.addEventListener('message', onMsg);
+  var chips = el('div', { class: 'pq-seg', role: 'tablist', 'aria-label': 'مراحل رحلة العميل' }), paintS = function () {
+    chips.innerHTML = ''; stages.forEach(function (s2, i) { chips.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': cur === s2[0] ? 'true' : 'false', class: cur === s2[0] ? 'is-on' : '', onclick: function () { cur = s2[0]; paintS(); } }, [(i + 1) + '. ' + s2[1]])); });
+    mbox.hidden = cur !== 'msg'; fr.hidden = cur === 'msg'; if (fr.parentNode) fr.parentNode.hidden = cur === 'msg';
+    if (cur === 'msg') msgPreview(mbox, { slot: dec === 'no' ? 'noelig' : 'offer', id: x.id, note: fillNote(ST.res.note || x.team_note || '', x, calc((ST.cfg && ST.cfg.cfg) || {}, ST.qt)) }); else post();
+  };
+  var close = function () { window.removeEventListener('message', onMsg); ov.remove(); };
+  var ov = el('div', { class: 'pq-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'جرّب ما سيراه العميل' }, [el('div', { class: 'pq-dlg pq-sim' }, [
+    el('div', { class: 'hd' }, [tile('device-mobile', 'teal'), el('b', { text: 'جرّب ما سيراه العميل — ' + x.no }), el('span', { class: 'pq-sp' }, [btn('', { ic: 'x', aria: 'إغلاق', on: close })])]),
+    el('div', { class: 'bd' }, [el('div', { class: 'pq-note', text: 'محاكاة ببيانات هذا الطلب والحسبة والرد الحاليين — تتنقل فيها كالعميل تمامًا (رمز التحقق في المحاكاة أي 6 أرقام)، ولا يُرسل أي شيء.' }), chips, mbox, el('div', { class: 'pq-simw' }, [fr])])])]);
+  document.body.appendChild(ov); paintS();
+}
+function qtTab(x) {
+  var cfg = (ST.cfg && ST.cfg.cfg) || { fees: [] }, edit = x.st === 'filled' && !!x.recv_at, Q = x.st === 'filled' || !x.quote ? ST.qt : x.quote, c = calc(cfg, Q), dis = !edit;
+  if (x.st === 'sent') return card('currency-circle-dollar', 'teal', 'الحسبة', [el('div', { class: 'pq-note', text: 'تُفتح الحسبة بعد أن يعبّئ العميل بياناته ويستلم الفريق الطلب.' })]);
+  if (x.st === 'filled' && !x.recv_at) return card('currency-circle-dollar', 'teal', 'الحسبة', [el('div', { class: 'pq-note', text: 'استلم الطلب أولًا — تصل العميل رسالة «استلمنا طلبك» وتُفتح الحسبة.' }), el('div', { class: 'pq-row' }, [btn('استلام الطلب', { cls: 'is-pri', ic: 'check-circle', disabled: ST.busy, on: receive })])]);
+  var ch = function () { saveQuote(); draw(); };
+  var L = ST.qt.lines = ST.qt.lines || [];
+  var lineRows = (edit ? L : c.lines).map(function (l, i) {
+    var cl = c.lines[i] || {};
+    return el('tr', {}, [el('td', { class: 'pq-pcell' }, edit ? [prodSel(l.sku, l.name, function (k, t) { l.sku = k; l.name = t; ch(); }), !l.sku ? el('input', { value: l.name || '', placeholder: 'اسم المنتج', maxlength: '120', onchange: function (e) { l.name = e.target.value; ch(); } }) : null] : [el('b', { text: l.name || '—' })]),
+      el('td', {}, [edit ? el('input', { type: 'number', min: '0', step: '0.01', dir: 'ltr', value: l.unit, 'aria-label': 'سعر الوحدة', onchange: function (e) { l.unit = e.target.value; ch(); } }) : ltr(money(l.unit))]),
+      el('td', {}, [edit ? el('input', { type: 'number', min: '1', max: '999', dir: 'ltr', value: l.qty, 'aria-label': 'الكمية', style: 'max-width:90px', onchange: function (e) { l.qty = e.target.value; ch(); } }) : ltr(String(l.qty))]),
+      el('td', { class: 'n' }, [ltr(money(cl.amt || 0))]), el('td', {}, [edit && L.length > 1 ? btn('', { ic: 'trash', aria: 'حذف البند', on: function () { L.splice(i, 1); ch(); } }) : null])]);
+  });
+  var prods = card('shopping-cart', 'teal', 'المنتجات', [el('table', { class: 'pq-tbl pq-lines' }, [el('thead', {}, [el('tr', {}, [el('th', { text: 'المنتج' }), el('th', { text: 'سعر الوحدة' }), el('th', { text: 'الكمية' }), el('th', { text: 'الإجمالي' }), el('th', {})])]), el('tbody', {}, lineRows)]),
+    edit ? el('div', { class: 'pq-row' }, [btn('إضافة منتج', { ic: 'plus', on: function () { L.push({ name: '', sku: '', unit: '', qty: 1 }); draw(); } })]) : null,
+    el('div', { class: 'pq-seg', role: 'radiogroup', 'aria-label': 'الضريبة' }, [[false, 'الأسعار غير شاملة الضريبة'], [true, 'الأسعار شاملة الضريبة']].map(function (o) { var on = !!c.incl === o[0]; return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: on ? 'is-on' : '', disabled: dis ? true : null, onclick: function () { ST.qt.incl = o[0]; ch(); } }, [o[1]]); })),
+    el('div', { class: 'pq-g2' }, [el('label', { class: 'pq-fld' }, ['عدد الدفعات', el('select', { disabled: dis ? true : null, onchange: function (e) { ST.qt.n = e.target.value; ch(); } }, Array.from({ length: 36 }, function (_, i) { return el('option', { value: String(i + 1), text: String(i + 1), selected: Number(c.n) === i + 1 ? 'selected' : null }); }))]),
+      el('label', { class: 'pq-fld' }, ['تاريخ أول دفعة', el('input', { type: 'date', value: c.first, disabled: dis ? true : null, onchange: function (e) { ST.qt.first = e.target.value; ch(); } })])])], 'pq-span2');
+  var feeRows = c.items.map(function (i) {
+    return el('tr', { class: i.off ? 'is-off' : '' }, [el('td', {}, [i.t, el('small', { class: 'pq-mut', style: 'display:block', text: KIND_T[i.kind] + (i.kind !== 'manual' ? ' · الافتراضي ' + money(i.def) : '') })]),
+      el('td', {}, [edit ? el('input', { type: 'number', min: '0', step: '0.01', dir: 'ltr', value: i.set ? ST.qt.fv[i.k] : i.kind === 'manual' ? ((ST.qt.man || {})[i.k] || '') : '', placeholder: i.kind === 'manual' ? '0' : String(i.def), disabled: i.off ? true : null, 'aria-label': 'قيمة ' + i.t, style: 'max-width:130px',
+        onchange: function (e) { var v = e.target.value; ST.qt.fv = ST.qt.fv || {}; if (v === '' || v === null) delete ST.qt.fv[i.k]; else ST.qt.fv[i.k] = v; ch(); } }) : ltr(money(i.amt))]),
+      el('td', { text: i.tax ? 'خاضع' : 'غير خاضع' }),
+      el('td', {}, [edit ? el('label', { class: 'pq-row', style: 'gap:6px' }, [el('input', { type: 'checkbox', class: 'pq-sw', checked: !i.off, onchange: function (e) { ST.qt.off = ST.qt.off || {}; if (e.target.checked) delete ST.qt.off[i.k]; else ST.qt.off[i.k] = true; ch(); } }), i.off ? 'ملغى' : 'مفعّل']) : (i.off ? 'ملغى' : '✓')])]);
+  });
+  var fees = card('receipt', 'amber', 'الرسوم في هذا العرض', [el('table', { class: 'pq-tbl' }, [el('thead', {}, [el('tr', {}, [el('th', { text: 'البند' }), el('th', { text: 'المبلغ' }), el('th', { text: 'الضريبة' }), el('th', { text: 'في العرض' })])]), el('tbody', {}, feeRows)]),
+    el('div', { class: 'pq-mut', text: 'القيم الافتراضية من الإعدادات — تعديلها أو إلغاؤها هنا لهذا العرض فقط.' })], 'pq-span2');
+  var sum = card('calculator', 'green', 'الملخص', [kv('قيمة المنتجات', ltr(money(c.value))), kv('الرسوم', ltr(money(c.shown.reduce(function (a, i) { return a + i.amt; }, 0)))), kv('قبل الضريبة', ltr(money(c.net))), kv('الضريبة ' + Math.round(c.vat_rate) + '%' + (c.incl ? ' (ضمن الأسعار)' : ''), ltr(money(c.vat))), kv('الإجمالي', el('b', {}, [ltr(money(c.total))])),
+    kv('عدد الدفعات', String(c.n)), kv('قيمة الدفعة', el('b', {}, [ltr(money(c.per))])), c.lastAmt !== c.per ? kv('الدفعة الأخيرة', ltr(money(c.lastAmt))) : null, kv('أول دفعة', ltr(c.first)), kv('آخر دفعة', ltr(c.last)),
+    el('div', { class: 'pq-mut', id: 'pq-save', text: edit ? (ST.saveMsg || 'تُحفظ الحسبة تلقائيًا.') : x.st === 'offered' ? 'أُرسل العرض — للقراءة فقط. لتعديله اسحبه أولًا.' : 'للقراءة فقط.' })]);
+  return el('div', { class: 'pq-g3' }, [prods, sum, fees]);
+}
+
 function saveQuote() {
   clearTimeout(ST.saveT); ST.saveMsg = 'جارٍ الحفظ…';
   ST.saveT = setTimeout(async function () { try { await api('POST', '/admin/api/pq/req/' + ST.id + '/quote', ST.qt); ST.saveMsg = 'حُفظت الحسبة ✓'; } catch (e) { ST.saveMsg = 'تعذّر حفظ الحسبة: ' + e.message; } var m = document.getElementById('pq-save'); if (m) m.textContent = ST.saveMsg; }, 600);
@@ -231,7 +348,7 @@ function resTab(x) {
     ST.res.dec || ST.res.note ? el('label', { class: 'pq-fld' }, ['نص الرد للعميل', el('small', { text: 'عدّل عليه إن احتجت — {الاسم} و{رقم الطلب} و{المبلغ} تُستبدل عند الإرسال' }), el('textarea', { disabled: !can, rows: '3', maxlength: '600', oninput: function (e) { ST.res.note = e.target.value; } }, [ST.res.note || ''])]) : null,
     el('label', { class: 'pq-fld' }, ['ملاحظة داخلية', el('small', { text: 'لا تصل العميل' }), chips, el('textarea', { disabled: !can, maxlength: '1000', oninput: function (e) { ST.res.internal = e.target.value; } }, [ST.res.internal])]),
     can && ST.res.dec ? el('div', { class: 'pq-row' }, [btn('معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { var bx = document.getElementById('pq-ofpv'); if (bx) msgPreview(bx, { slot: ST.res.dec === 'no' ? 'noelig' : 'offer', id: x.id, note: ST.res.note }); } }),
-      el('a', { class: 'eg9-btn', href: pvLink(ST.res.dec === 'no' ? 'noelig' : 'offer'), target: '_blank', rel: 'noopener' }, [ui('link-simple', 16), 'معاينة الصفحة التي يفتحها العميل'])]) : null,
+      btn('جرّب ما سيراه العميل', { ic: 'device-mobile', on: simOpen })]) : null,
     el('div', { id: 'pq-ofpv' }),
     can ? el('div', { class: 'pq-row' }, [btn(ST.res.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة للعميل', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !ST.res.dec || ST.busy, on: offer })]) : null,
     x.st === 'sent' ? el('div', { class: 'pq-note', text: 'يتاح بعد أن يعبّئ العميل بياناته.' }) : null]);
@@ -239,7 +356,7 @@ function resTab(x) {
 async function offer() {
   var x = ST.x, note = String(ST.res.note || '').trim();
   if (!note) { ST.tab = 'res'; draw(); return pop(false, 'اختر ردًا للعميل', ['اختر ردًا من «الردود الجاهزة» أو اكتب ردك.']); }
-  if (ST.res.dec !== 'no' && !(Number(ST.qt.unit) > 0)) { ST.tab = 'qt'; draw(); return pop(false, 'أدخل سعر المنتج', ['جهّز الحسبة أولًا من تبويب «عرض السعر».']); }
+  if (ST.res.dec !== 'no' && !(calc((ST.cfg && ST.cfg.cfg) || {}, ST.qt).value > 0)) { ST.tab = 'qt'; draw(); return pop(false, 'أدخل سعر المنتج', ['جهّز الحسبة أولًا من تبويب «عرض السعر».']); }
   ST.busy = true; draw();
   try { var j = await api('POST', '/admin/api/pq/req/' + x.id + '/offer', { decision: ST.res.dec, note: note, internal: ST.res.internal, quote: ST.qt }); ST.busy = false; pop(sentOk(j), ST.res.dec === 'no' ? 'أُرسلت النتيجة' : 'أُرسل العرض والنتيجة', sentLines(j)); openReq(x.id); }
   catch (e) { ST.busy = false; draw(); pop(false, 'تعذّر الإرسال', [e.message]); }
