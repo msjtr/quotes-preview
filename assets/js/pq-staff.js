@@ -57,7 +57,7 @@ var REF = { search_engine: 'محرك بحث', whatsapp: 'واتساب', social_m
 var RECV = { ship: 'شحن إلى عنواني', pickup: 'استلام من مقر المنصة', proxy: 'استلام بالتوكيل (وكيل)', sellproxy: 'توكيل بالبيع لطرف ثالث نيابة عنكم', digital: 'تسليم إلكتروني (للمنتجات الرقمية)' };
 var OINM = { bank: 'تحويل بنكي', cash: 'نقدًا', wallet: 'محفظة إلكترونية', cheque: 'شيك' };
 var KIND_T = { fixed: 'مبلغ ثابت', step: 'لكل شريحة', pct: 'نسبة من القيمة', manual: 'يدوي في كل عرض' };
-var MSG_T = { link: ['إرسال الرابط', true], offer: ['إرسال العرض', true], noelig: ['نتيجة «غير مؤهَّل»', false], declined: ['تأكيد الاعتذار', false] };
+var MSG_T = { link: ['إرسال الرابط', true], submitted: ['عند تقديم العميل طلبه', false], received: ['عند بدء الفريق الدراسة', false], offer: ['إرسال العرض', true], noelig: ['نتيجة «غير مؤهَّل»', false], declined: ['تأكيد الاعتذار', false] };
 
 function tile3(g, c) { var h = typeof window.__tqTile === 'function' ? window.__tqTile(g, TONEK[c] || c) : ''; return h ? svgOf(h) : ui(g, 16); }
 function rowsVar(n) { var a = Math.ceil(n / 2), b = Math.max(1, n - a); return '--egc:' + (2 * a * b) + ';--eg1:' + (2 * b) + ';--eg2:' + (2 * a) + ';--egt:' + (a * b); }
