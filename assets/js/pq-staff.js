@@ -229,14 +229,35 @@ function reqView() {
     el('div', { class: 'eg12-id' }, [el('small', {}, [el('span', { class: 'eg-nw', text: 'عرض سعر مبدئي' }), ' · ', ltr(x.no), ' · ', el('span', { class: 'eg-nw', text: 'أُرسل ' + at(x.at) })]), el('h2', { text: x.name || '—' })])]),
     el('div', { class: 'eg12-chips' }, chips.filter(Boolean)), bar, asg]);
   var path = el('section', { class: 'egl-card' }, [trk(x), el('div', { class: 'pq-now' + (done ? ' is-ok' : ''), text: 'المطلوب الآن: ' + (NEXT[x.st] || '') })]);
-  var TABS = [['req', 'الطلب'], ['qt', 'عرض السعر'], ['res', 'النتيجة المبدئية'], ['log', 'السجل']];
-  var tabs = el('div', { class: 'egl-seg', role: 'tablist', 'aria-label': 'أقسام الطلب' }, TABS.map(function (t) { return el('button', { type: 'button', role: 'tab', 'aria-selected': ST.tab === t[0] ? 'true' : 'false', class: ST.tab === t[0] ? 'is-on' : '', 'data-live-ok': '', text: t[1], onclick: function () { ST.tab = t[0]; draw(); } }); }));
+  /* أقسام الطلب بقالب مسار طلب «التحقق من الأهلية» (eg13-path): مراحل بأيقونة ولون وحالة، ثم أداة «السجل» */
+  var tabs = pathNav(x);
   var body;
   if (ST.tab === 'req') body = !x.form ? el('div', { class: 'egl-card' }, [el('div', { class: 'egl-empty' }, [tile('hourglass-medium', 'amber'), el('b', { text: 'لم يعبّئ العميل بياناته بعد' }), el('small', { text: 'تظهر هنا فور إرسالها.' })])]) : formCards(x);
   else if (ST.tab === 'qt') body = qtTab(x);
   else if (ST.tab === 'res') body = resTab(x);
-  else body = card('list-bullets', 'navy', 'السجل', ST.log.slice().reverse().map(function (l) { return el('div', { class: 'pq-lg' }, [tile(l.kind === 'client' ? 'user' : l.kind === 'msg' ? 'chat-circle-dots' : 'clock', l.kind === 'client' ? 'blue' : l.kind === 'msg' ? 'purple' : 'teal'), el('div', {}, [el('b', { style: 'font-size:13.5px', text: l.text }), el('div', { class: 'pq-mut', text: at(l.at) + (l.by ? ' · ' + l.by : l.kind === 'client' ? ' · العميل' : '') })])]); }));
+  else body = logView();
   return [top, hd, path, tabs, body];
+}
+/* المسار: الطلب ← عرض السعر ← النتيجة المبدئية (مرحلة لكل تبويب بحالتها) ثم «السجل» أداة منفصلة — كمسار طلب الأهلية */
+function pathNav(x) {
+  var K = kit(), recv = !!x.recv_at, sent = ['offered', 'noelig', 'approved', 'declined', 'done'].indexOf(x.st) >= 0, filled = !!x.form;
+  var q = x.quote && Number(x.quote.value) > 0;
+  var S3 = [['req', 'الطلب', 'clipboard-text', !filled ? ['w', 'بانتظار تعبئة العميل'] : !recv && x.st === 'filled' ? ['w', 'استلمه للبدء'] : ['ok', 'عبّأه العميل' + (recv ? ' · استُلم' : '')]],
+    ['qt', 'عرض السعر', 'receipt', !recv ? ['off', 'بعد الاستلام'] : sent ? ['ok', q ? 'أُرسل للعميل' : 'بلا عرض'] : q ? ['w', 'الحسبة جاهزة'] : ['w', 'جهّز الحسبة']],
+    ['res', 'النتيجة المبدئية', 'seal-check', sent ? ['ok', x.dec_t || 'أُرسلت'] : !recv ? ['off', 'بعد الحسبة'] : x.decision ? ['w', 'محفوظة — لم تُرسل'] : ['w', 'القرار والإرسال']]];
+  var COL = { req: 'k-blue', qt: 'k-teal', res: 'k-green' }, N = S3.length;
+  var st = S3.map(function (t, i) { var on = ST.tab === t[0], d = t[3][0], done = d === 'ok', now = d === 'w';
+    return el('button', { type: 'button', class: 'eg13-st' + (done ? ' is-done' : now ? ' is-now' : ' is-off') + (on ? ' is-on' : '') + (done && i + 1 < N ? ' is-lk' : '') + (K ? K.r2(i, N) : '') + (i + 1 === Math.ceil(N / 2) ? ' is-r1e' : ''), 'aria-current': on ? 'page' : null, 'data-live-ok': '', onclick: function () { ST.tab = t[0]; draw(); } },
+      [el('i', { 'aria-hidden': 'true', class: 'eg13-st-ic' }, [K ? K.tile3(t[2], d === 'off' ? 'k-grey' : COL[t[0]]) : ui(t[2], 18)]), el('b', { text: t[1] }), el('small', { text: t[3][1] })]); });
+  var lg = el('button', { type: 'button', class: 'eg13-tool' + (ST.tab === 'log' ? ' is-on' : ''), 'aria-current': ST.tab === 'log' ? 'page' : null, 'data-live-ok': '', onclick: function () { ST.tab = 'log'; draw(); } },
+    [el('span', { class: 'eg13-tic', 'aria-hidden': 'true' }, [ui('clock-counter-clockwise', 18)]), el('b', { text: 'السجل' }), el('small', { text: 'الأحداث والرسائل' })]);
+  return el('nav', { class: 'eg13-path pq-path', 'aria-label': 'أقسام الطلب', style: K ? K.rows(N) : '' }, st.concat([el('span', { class: 'eg13-sep', 'aria-hidden': 'true' }), lg]));
+}
+/* السجل بقالب سجل طلب الأهلية (eg13LogList): مجمّع بالأيام، لكل حدث وقت وأيقونة ولون حسب نوعه، ومن قام به (العميل أو الموظف) */
+function logView() {
+  var K = kit(), U = ST.log.map(function (l) { return [l.at, l.text, l.kind === 'client' ? 'العميل' : l.by || (l.kind === 'msg' ? 'النظام' : 'الفريق')]; }).sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); });
+  if (K && K.logList) return el('section', { class: 'eg9-card pq-logc' }, [el('div', { class: 'eg9-card-h' }, [el('span', { class: 'eg9-card-ic', 'aria-hidden': 'true' }, [ui('clock-counter-clockwise', 18)]), el('h3', { text: 'السجل' })]), K.logList(U)]);
+  return card('list-bullets', 'navy', 'السجل', U.map(function (r) { return el('div', { class: 'pq-lg' }, [el('div', {}, [el('b', { style: 'font-size:13.5px', text: r[1] }), el('div', { class: 'pq-mut', text: at(r[0]) + ' · ' + r[2] })])]); }));
 }
 function formCards(x) {
   var f = x.form || {}, sal = !!f.salary, R = function (v) { return v ? money(v) : ''; };
@@ -303,7 +324,7 @@ function simData() {
   var x = ST.x, cfg = (ST.cfg && ST.cfg.cfg) || {}, c = calc(cfg, x.st === 'filled' || !x.quote ? ST.qt : x.quote), dec = ST.res.dec || x.decision || 'elig', p = reqProd(x);
   var DT = { elig: 'مؤهَّل مبدئيًا', less: 'مؤهَّل مبدئيًا بمبلغ أقل', no: 'غير مؤهَّل' }, ph = String(x.phone || '');
   return { no: x.no, name: x.name, me: { name: x.name, phone: x.phone, email: x.email }, email: x.email || '', wam: ph.slice(3, 5) + '•••' + ph.slice(-2), emm: x.email ? x.email.slice(0, 2) + '•••' + x.email.slice(x.email.indexOf('@')) : '',
-    decision: dec, dec_t: DT[dec] || '', note: fillNote(ST.res.note || x.team_note || '', x, c), account: !!ST.account, reasons: cfg.reasons || [], offer_ack: cfg.offer_ack || '', offer_h: (ST.cfg && ST.cfg.offer_h) || 48,
+    decision: dec, dec_t: DT[dec] || '', note: fillNote(ST.res.note || x.team_note || '', x, c), account: !!ST.account, reasons: undefined, offer_ack: cfg.offer_ack || '', offer_h: (ST.cfg && ST.cfg.offer_h) || 48,
     quote: dec === 'no' ? null : { product: p.name, value: c.value, sub: c.sub, vat_rate: c.vat_rate, vat: c.vat, total: c.total, lines: c.lines.map(function (l) { return { name: l.name || p.name, unit: l.unit, qty: l.qty, amt: l.amt, tax: c.pvat ? r2(l.amt * c.vat_rate / 100) : 0 }; }), items: c.cl.map(function (i) { return { t: i.t, amt: i.amt, tax: i.tax }; }), plan: c.plan.map(function (q) { return { due: q.due, amount: q.amount }; }), n: c.n, per: c.per, first: c.first, last: c.last, orig: simOrig(x, c) } };
 }
 function simOpen() {
@@ -311,12 +332,12 @@ function simOpen() {
   var stages = [['msg', dec === 'no' ? 'رسالة النتيجة' : 'رسالة العرض'], ['verify', 'التحقق'], ['offer', dec === 'no' ? 'صفحة النتيجة' : 'صفحة العرض']].concat(dec === 'no' ? [] : [['approved', 'بعد الموافقة'], ['declined', 'بعد الاعتذار']]);
   var cur = 'msg', fr = el('iframe', { class: 'pq-simf', title: 'محاكاة صفحة العميل', src: '/pq/?preview=sim', hidden: true }), mbox = el('div', { class: 'pq-simm' }), ready = false;
   var post = function () { if (!ready || cur === 'msg') return; try { fr.contentWindow.postMessage({ type: 'pq-sim', page: cur, d: simData() }, location.origin); } catch (e) { void e; } };
-  var onMsg = function (ev) { if (ev.origin === location.origin && ev.data && ev.data.type === 'pq-sim-ready' && ev.source === fr.contentWindow) { ready = true; post(); } };
+  var onMsg = function (ev) { if (ev.origin !== location.origin || !ev.data || ev.source !== fr.contentWindow) return; if (ev.data.type === 'pq-sim-ready') { ready = true; post(); } else if (ev.data.type === 'pq-sim-at' && ev.data.page && ev.data.page !== cur && stages.some(function (s2) { return s2[0] === ev.data.page; })) { cur = ev.data.page; paintS(true); } }; /* المرحلة تتبع العميل داخل المحاكاة */
   window.addEventListener('message', onMsg);
-  var chips = el('div', { class: 'pq-seg', role: 'tablist', 'aria-label': 'مراحل رحلة العميل' }), paintS = function () {
+  var chips = el('div', { class: 'pq-seg', role: 'tablist', 'aria-label': 'مراحل رحلة العميل' }), paintS = function (quiet) {
     chips.innerHTML = ''; stages.forEach(function (s2, i) { chips.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': cur === s2[0] ? 'true' : 'false', class: cur === s2[0] ? 'is-on' : '', onclick: function () { cur = s2[0]; paintS(); } }, [(i + 1) + '. ' + s2[1]])); });
     mbox.hidden = cur !== 'msg'; fr.hidden = cur === 'msg'; if (fr.parentNode) fr.parentNode.hidden = cur === 'msg';
-    if (cur === 'msg') msgPreview(mbox, { slot: dec === 'no' ? 'noelig' : 'offer', id: x.id, note: fillNote(ST.res.note || x.team_note || '', x, calc((ST.cfg && ST.cfg.cfg) || {}, ST.qt)) }); else post();
+    if (cur === 'msg') msgPreview(mbox, { slot: dec === 'no' ? 'noelig' : 'offer', id: x.id, note: fillNote(ST.res.note || x.team_note || '', x, calc((ST.cfg && ST.cfg.cfg) || {}, ST.qt)) }); else if (!quiet) post();
   };
   var close = function () { window.removeEventListener('message', onMsg); ov.remove(); };
   var ov = el('div', { class: 'pq-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'جرّب ما سيراه العميل' }, [el('div', { class: 'pq-dlg pq-sim' }, [
