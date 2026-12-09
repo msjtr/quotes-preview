@@ -277,7 +277,7 @@ function simData() {
   var DT = { elig: 'مؤهَّل مبدئيًا', less: 'مؤهَّل مبدئيًا بمبلغ أقل', no: 'غير مؤهَّل' }, ph = String(x.phone || '');
   return { no: x.no, name: x.name, me: { name: x.name, phone: x.phone, email: x.email }, email: x.email || '', wam: ph.slice(3, 5) + '•••' + ph.slice(-2), emm: x.email ? x.email.slice(0, 2) + '•••' + x.email.slice(x.email.indexOf('@')) : '',
     decision: dec, dec_t: DT[dec] || '', note: fillNote(ST.res.note || x.team_note || '', x, c), account: !!ST.account, reasons: cfg.reasons || [], offer_ack: cfg.offer_ack || '', offer_h: (ST.cfg && ST.cfg.offer_h) || 48,
-    quote: dec === 'no' ? null : { product: p.name, qty: c.qty, value: c.value, lines: c.lines.map(function (l) { return { name: l.name || p.name, unit: l.unit, qty: l.qty, amt: l.amt }; }), incl: c.incl, net: c.net, items: c.shown.map(function (i) { return { t: i.t, amt: i.amt }; }), vat_rate: c.vat_rate, vat: c.vat, total: c.total, n: c.n, per: c.per, first: c.first, last: c.last } };
+    quote: dec === 'no' ? null : { product: p.name, qty: c.qty, value: c.value, lines: c.lines.map(function (l) { return { name: l.name || p.name, unit: l.unit, qty: l.qty, amt: l.amt }; }), incl: c.incl, net: c.net, items: c.shown.map(function (i) { return { t: i.t, amt: i.amt }; }), vat_rate: c.vat_rate, vat: c.vat, total: c.total, last_amt: c.lastAmt, n: c.n, per: c.per, first: c.first, last: c.last } };
 }
 function simOpen() {
   var x = ST.x, dec = ST.res.dec || x.decision || 'elig';
