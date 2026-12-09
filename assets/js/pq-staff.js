@@ -101,6 +101,9 @@ function css() {
     + '.pq-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.pq-tbl th{background:#F3F6F9;color:#5B6B7C;font-weight:700;text-align:right;padding:9px 10px}.pq-tbl td{padding:9px 10px;border-top:1px solid #EEF2F6;vertical-align:middle}.pq-tbl td.n{white-space:nowrap}.pq-tbl input,.pq-tbl select{min-height:38px;border:1px solid #CFD8E3;border-radius:8px;padding:0 8px;font:inherit;width:100%;box-sizing:border-box;background:#fff}'
     + '.pq-note{font-size:12.5px;color:#5B6B7C;background:#F3F6F9;border-radius:10px;padding:8px 12px;line-height:1.8}.pq-err{color:#B0342B;background:#FCE9E7}'
     + '.pq-now{border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;background:#FFF3DE;color:#7A4A00}.pq-now.is-ok{background:#E5F6EC;color:#14603A}'
+    + '.pq-rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.pq-rc{display:flex;flex-direction:column;gap:6px;text-align:start;padding:12px 14px;border:1.5px solid var(--line,#E3E8F0);border-radius:14px;background:var(--card,#fff);font:inherit;color:inherit;cursor:pointer;line-height:1.6}.pq-rc b{font-size:14px;font-weight:800}.pq-rc span{font-size:12.5px;opacity:.75;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pq-rc:hover{border-color:#0E7C7B}.pq-rc.is-on{border-color:#0E7C7B;background:rgba(14,124,123,.08);box-shadow:0 0 0 3px rgba(14,124,123,.12)}.pq-rc.is-o{border-style:dashed}'
+    + '.pq-chp{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.pq-chp button{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:99px;border:1px solid var(--line,#E3E8F0);background:var(--card,#fff);color:inherit;cursor:pointer}.pq-chp button.is-on{background:rgba(14,124,123,.1);border-color:#0E7C7B;color:#0E7C7B;font-weight:700}'
+    + '.pq-seg{display:flex;gap:6px;flex-wrap:wrap}.pq-seg button{font:inherit;font-weight:700;padding:8px 14px;border-radius:12px;border:1px solid var(--line,#E3E8F0);background:var(--card,#fff);color:inherit;cursor:pointer}.pq-seg button.is-on{background:#0B2552;color:#fff;border-color:#0B2552}'
     + '.pq-dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:760px){.pq-dec{grid-template-columns:minmax(0,1fr)}}'
     + '.pq-lg{display:flex;gap:12px;padding:10px 0;border-top:1px solid #EEF2F6;align-items:center}.pq-lg:first-child{border:0}'
     + '.pq-ov{position:fixed;inset:0;background:rgba(11,22,38,.45);display:flex;align-items:center;justify-content:center;z-index:2147483000;padding:16px}.pq-dlg{background:#fff;border-radius:22px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);direction:rtl}'
@@ -116,7 +119,10 @@ function pop(ok, title, lines) {
   var box = el('div', { class: 'pq-ov', role: 'dialog', 'aria-modal': 'true' }, [el('div', { class: 'pq-pop' }, [tile(ok === true ? 'check-circle' : ok === 'warn' ? 'warning' : 'x-circle', ok === true ? 'green' : ok === 'warn' ? 'amber' : 'red', true), el('b', { text: title })].concat((lines || []).map(function (l) { return el('span', { class: 'pq-mut', text: l }); }), [btn('حسنًا', { cls: 'is-pri', on: function () { box.remove(); } })]))]);
   document.body.appendChild(box);
 }
-function sentLines(j) { var s = j.sent || {}; return ['واتساب: ' + (s.whatsapp ? 'وصل ✓' : 'لم يصل ✗') + ' · البريد: ' + (s.email ? 'وصل ✓' : 'لم يصل ✗')].concat(j.code && !s.whatsapp && !s.email ? ['السبب: ' + j.code] : []); }
+function sentLines(j) { var s = j.sent || {}, p = []; /* لا يظهر إلا ما أُرسل فعلًا — بلا بريد لا سطر للبريد */
+  if (s.whatsapp !== null && s.whatsapp !== undefined) p.push('واتساب: ' + (s.whatsapp ? 'وصل ✓' : 'لم يصل ✗'));
+  if (s.email !== null && s.email !== undefined) p.push('البريد: ' + (s.email ? 'وصل ✓' : 'لم يصل ✗'));
+  return [p.join(' · ') || 'لم تُرسل رسالة'].concat(j.code && !s.whatsapp && !s.email ? ['السبب: ' + j.code] : []); }
 function sentOk(j) { return j.sent && (j.sent.whatsapp || j.sent.email) ? true : 'warn'; }
 
 async function loadList() { try { var j = await api('GET', '/admin/api/pq/list'); ST.rows = j.rows || []; ST.err = ''; } catch (e) { ST.err = e.message; ST.rows = ST.rows || []; } draw(); }
@@ -214,23 +220,25 @@ function saveQuote() {
 function resTab(x) {
   var cfg = (ST.cfg && ST.cfg.cfg) || {}, sent = ['offered', 'noelig', 'approved', 'declined', 'done'].indexOf(x.st) >= 0, can = x.st === 'filled';
   var D = [['elig', 'مؤهَّل مبدئيًا', 'check-circle', 'k-green'], ['less', 'مؤهَّل مبدئيًا بمبلغ أقل', 'minus', 'k-yellow'], ['no', 'غير مؤهَّل', 'x-circle', 'k-red']];
-  var opts = ST.res.dec === 'less' ? (cfg.less || []).map(function (t) { return [t, t]; }) : (cfg.replies || []).map(function (r) { return [r.b || r.t, r.t]; });
-  var known = opts.some(function (o) { return o[0] === ST.res.note; }), other = ST.res.note === '__o' || (ST.res.note && !known);
-  var noteSel = el('select', { disabled: !can, onchange: function (e) { ST.res.note = e.target.value; draw(); } }, [el('option', { value: '', text: 'اختر' })].concat(opts.map(function (o) { return el('option', { value: o[0], text: o[1], selected: ST.res.note === o[0] ? 'selected' : null }); }), [el('option', { value: '__o', text: 'أخرى', selected: other ? 'selected' : null })]));
+  var LB = ((cfg.lib || {})[ST.res.dec] || []).filter(function (r) { return r.on !== false; }), IN = (cfg.inner || {})[ST.res.dec] || [];
+  var cards = ST.res.dec && can ? el('div', { class: 'pq-rl' }, LB.map(function (r) { var on = ST.res.pick === r.t; return el('button', { type: 'button', class: 'pq-rc' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { ST.res.pick = r.t; ST.res.note = r.b; draw(); } }, [el('b', { text: r.t }), el('span', { text: r.b })]); })
+    .concat([el('button', { type: 'button', class: 'pq-rc is-o' + (ST.res.pick === '__o' ? ' is-on' : ''), onclick: function () { ST.res.pick = '__o'; ST.res.note = ''; draw(); } }, [el('b', { text: 'أخرى' }), el('span', { text: 'أكتب الرد بنفسي' })])])) : null;
+  var chips = ST.res.dec && can && IN.length ? el('div', { class: 'pq-chp' }, IN.map(function (t) { var on = String(ST.res.internal || '').indexOf(t) >= 0; return el('button', { type: 'button', class: on ? 'is-on' : '', onclick: function () { if (on) return; ST.res.internal = (String(ST.res.internal || '').trim() ? String(ST.res.internal).trim() + '\n' : '') + t; draw(); } }, [t]); })) : null;
   return card('seal-check', 'teal', 'النتيجة المبدئية', [el('div', { class: 'pq-note', text: 'مبدئية قبل المرفقات والتقرير الائتماني — القرار النهائي يصدر في «طلبات التحقق من الأهلية».' }),
     sent ? el('div', { class: 'pq-now is-ok', text: 'أُرسلت للعميل: ' + (x.dec_t || '') + (x.decline_reason ? ' · سبب الاعتذار: ' + x.decline_reason : '') }) : null,
-    el('div', { class: 'pq-dec', role: 'radiogroup', 'aria-label': 'النتيجة' }, D.map(function (d) { var on = ST.res.dec === d[0]; return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: 'egl-kpi is-' + d[3] + (on ? ' is-on' : ''), disabled: !can, 'data-live-ok': '', onclick: function () { ST.res.dec = d[0]; ST.res.note = ''; draw(); } }, [tile(d[2], d[3]), el('span', { class: 'egl-kpi-t' }, [el('b', { style: 'font-size:15px', text: d[1] })])]); })),
-    el('label', { class: 'pq-fld' }, [ST.res.dec === 'less' ? 'سبب المبلغ الأقل' : 'رأي الفريق', el('small', { text: 'يظهر للعميل في الرابط' }), noteSel]),
-    other ? el('label', { class: 'pq-fld' }, ['اكتب النص', el('textarea', { disabled: !can, maxlength: '600', oninput: function (e) { ST.res.other = e.target.value; } }, [ST.res.note && ST.res.note !== '__o' ? ST.res.note : ST.res.other])]) : null,
-    el('label', { class: 'pq-fld' }, ['ملاحظة داخلية', el('small', { text: 'لا تصل العميل' }), el('textarea', { disabled: !can, maxlength: '1000', oninput: function (e) { ST.res.internal = e.target.value; } }, [ST.res.internal])]),
-    can && ST.res.dec ? el('div', { class: 'pq-row' }, [btn('معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { var bx = document.getElementById('pq-ofpv'); if (bx) msgPreview(bx, { slot: ST.res.dec === 'no' ? 'noelig' : 'offer', id: x.id, note: ST.res.note === '__o' ? ST.res.other : ST.res.note }); } }),
+    el('div', { class: 'pq-dec', role: 'radiogroup', 'aria-label': 'النتيجة' }, D.map(function (d) { var on = ST.res.dec === d[0]; return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: 'egl-kpi is-' + d[3] + (on ? ' is-on' : ''), disabled: !can, 'data-live-ok': '', onclick: function () { ST.res.dec = d[0]; ST.res.note = ''; ST.res.pick = ''; draw(); } }, [tile(d[2], d[3]), el('span', { class: 'egl-kpi-t' }, [el('b', { style: 'font-size:15px', text: d[1] })])]); })),
+    ST.res.dec && can ? el('div', { class: 'pq-ch', text: 'الردود الجاهزة' }) : null, cards,
+    ST.res.dec || ST.res.note ? el('label', { class: 'pq-fld' }, ['نص الرد للعميل', el('small', { text: 'عدّل عليه إن احتجت — {الاسم} و{رقم الطلب} و{المبلغ} تُستبدل عند الإرسال' }), el('textarea', { disabled: !can, rows: '3', maxlength: '600', oninput: function (e) { ST.res.note = e.target.value; } }, [ST.res.note || ''])]) : null,
+    el('label', { class: 'pq-fld' }, ['ملاحظة داخلية', el('small', { text: 'لا تصل العميل' }), chips, el('textarea', { disabled: !can, maxlength: '1000', oninput: function (e) { ST.res.internal = e.target.value; } }, [ST.res.internal])]),
+    can && ST.res.dec ? el('div', { class: 'pq-row' }, [btn('معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { var bx = document.getElementById('pq-ofpv'); if (bx) msgPreview(bx, { slot: ST.res.dec === 'no' ? 'noelig' : 'offer', id: x.id, note: ST.res.note }); } }),
       el('a', { class: 'eg9-btn', href: pvLink(ST.res.dec === 'no' ? 'noelig' : 'offer'), target: '_blank', rel: 'noopener' }, [ui('link-simple', 16), 'معاينة الصفحة التي يفتحها العميل'])]) : null,
     el('div', { id: 'pq-ofpv' }),
     can ? el('div', { class: 'pq-row' }, [btn(ST.res.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة للعميل', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !ST.res.dec || ST.busy, on: offer })]) : null,
     x.st === 'sent' ? el('div', { class: 'pq-note', text: 'يتاح بعد أن يعبّئ العميل بياناته.' }) : null]);
 }
 async function offer() {
-  var x = ST.x, note = ST.res.note === '__o' ? ST.res.other : ST.res.note;
+  var x = ST.x, note = String(ST.res.note || '').trim();
+  if (!note) { ST.tab = 'res'; draw(); return pop(false, 'اختر ردًا للعميل', ['اختر ردًا من «الردود الجاهزة» أو اكتب ردك.']); }
   if (ST.res.dec !== 'no' && !(Number(ST.qt.unit) > 0)) { ST.tab = 'qt'; draw(); return pop(false, 'أدخل سعر المنتج', ['جهّز الحسبة أولًا من تبويب «عرض السعر».']); }
   ST.busy = true; draw();
   try { var j = await api('POST', '/admin/api/pq/req/' + x.id + '/offer', { decision: ST.res.dec, note: note, internal: ST.res.internal, quote: ST.qt }); ST.busy = false; pop(sentOk(j), ST.res.dec === 'no' ? 'أُرسلت النتيجة' : 'أُرسل العرض والنتيجة', sentLines(j)); openReq(x.id); }
@@ -249,7 +257,7 @@ function sendDlg() {
   var s = ST.send, close = function () { ST.dlg = null; draw(); };
   return el('div', { class: 'pq-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'إرسال رابط عرض سعر' }, [el('div', { class: 'pq-dlg' }, [
     el('div', { class: 'hd' }, [tile('paper-plane-tilt', 'navy'), el('b', { text: 'إرسال رابط عرض سعر' }), el('span', { class: 'pq-sp' }, [btn('', { ic: 'x', aria: 'إغلاق', on: close })])]),
-    el('div', { class: 'bd' }, [el('label', { class: 'pq-fld' }, ['اسم العميل', el('input', { value: s.name, maxlength: '80', oninput: function (e) { s.name = e.target.value; } })]),
+    el('div', { class: 'bd' }, [el('label', { class: 'pq-fld' }, ['اسم العميل', el('small', { text: 'اختياري' }), el('input', { value: s.name, maxlength: '80', oninput: function (e) { s.name = e.target.value; } })]),
       el('label', { class: 'pq-fld' }, ['رقم الجوال', el('div', { class: 'pq-cc' }, [el('input', { dir: 'ltr', inputmode: 'numeric', placeholder: '5XXXXXXXX', value: s.phone, oninput: function (e) { s.phone = e.target.value; } }), el('span', { dir: 'ltr', text: '+966' })]), el('small', { text: 'بدون صفر في البداية' })]),
       el('label', { class: 'pq-fld' }, ['البريد الإلكتروني', el('small', { text: 'اختياري' }), el('input', { dir: 'ltr', value: s.email, oninput: function (e) { s.email = e.target.value; } })]),
       el('label', { class: 'pq-fld' }, ['وسيلة الإرسال', el('select', { onchange: function (e) { s.via = e.target.value; } }, [['both', 'واتساب والبريد'], ['wa', 'واتساب'], ['email', 'البريد']].map(function (o) { return el('option', { value: o[0], text: o[1], selected: s.via === o[0] ? 'selected' : null }); }))]),
@@ -288,8 +296,15 @@ function setView() {
     }))])]), can ? el('div', {}, [btn('إضافة بند', { ic: 'plus', on: function () { C.fees.push({ k: 'u' + Date.now().toString(36), name: '', kind: 'manual', value: 0, step: 0, taxable: true, active: true }); draw(); } })]) : null,
       el('div', { class: 'pq-note', text: 'بدأت القيم منسوخة من إعدادات الأهلية، وتعديلها هنا لا يغيّر الأهلية. «لكل شريحة»: القيمة × عدد الشرائح الكاملة من قيمة المنتج. الضريبة ' + Math.round(((ST.cfg.cfg || {}).vat || {}).rate || 0) + '% من إعداد المنصة الموحّد.' })];
   }
-  if (ST.sec === 'replies') b = [el('div', { class: 'pq-ch', text: 'ردود «مؤهَّل مبدئيًا»' })].concat((C.replies = C.replies || []).map(function (r, i) { return el('div', { class: 'egl-card' }, [el('label', { class: 'pq-fld' }, ['العنوان', inp(r, 't')]), el('label', { class: 'pq-fld' }, ['النص الذي يظهر للعميل', el('textarea', { disabled: dis, oninput: function (e) { r.b = e.target.value; } }, [r.b || ''])]), can ? el('div', {}, [btn('حذف', { ic: 'trash', on: function () { C.replies.splice(i, 1); draw(); } })]) : null]); }),
-    [can ? el('div', {}, [btn('إضافة رد', { ic: 'plus', on: function () { C.replies.push({ t: '', b: '' }); draw(); } })]) : null, el('div', { class: 'pq-ch', style: 'margin-top:8px', text: 'أسباب «بمبلغ أقل»' })], listEd(C.less = C.less || [], 'إضافة سبب'));
+  if (ST.sec === 'replies') { /* مكتبة الردود الجاهزة لكل نتيجة + ملاحظات داخلية جاهزة */
+    C.lib = C.lib || { elig: [], less: [], no: [] }; C.inner = C.inner || { elig: [], less: [], no: [] };
+    var rk = ST.rsec || 'elig', RL = C.lib[rk] = C.lib[rk] || [], IL = C.inner[rk] = C.inner[rk] || [];
+    b = [el('div', { class: 'pq-seg', role: 'tablist' }, [['elig', 'مؤهَّل مبدئيًا'], ['less', 'بمبلغ أقل'], ['no', 'غير مؤهَّل']].map(function (o) { return el('button', { type: 'button', role: 'tab', 'aria-selected': rk === o[0] ? 'true' : 'false', class: rk === o[0] ? 'is-on' : '', onclick: function () { ST.rsec = o[0]; draw(); } }, [o[1] + ' (' + (C.lib[o[0]] || []).length + ')']); })),
+      el('div', { class: 'pq-note', text: 'تظهر بطاقات للموظف عند اختيار النتيجة، ويصل نص الرد للعميل. المتغيرات: {الاسم} · {رقم الطلب} · {المبلغ} (قيمة المنتج المعتمدة).' })]
+      .concat(RL.map(function (r, i) { return el('div', { class: 'egl-card' }, [el('div', { class: 'pq-row', style: 'justify-content:space-between' }, [el('label', { class: 'pq-fld', style: 'flex:1' }, ['العنوان', inp(r, 't')]), el('label', { class: 'pq-row', style: 'gap:6px' }, [chk(r, 'on'), 'مفعّل'])]),
+        el('label', { class: 'pq-fld' }, ['النص الذي يصل العميل', el('textarea', { disabled: dis, rows: '3', oninput: function (e) { r.b = e.target.value; } }, [r.b || ''])]), can ? el('div', {}, [btn('حذف', { ic: 'trash', on: function () { RL.splice(i, 1); draw(); } })]) : null]); }),
+      [can ? el('div', {}, [btn('إضافة رد', { ic: 'plus', on: function () { RL.push({ t: '', b: '', on: true }); draw(); } })]) : null, el('div', { class: 'pq-ch', style: 'margin-top:8px', text: 'ملاحظات داخلية جاهزة (لا تصل العميل)' })], listEd(IL, 'إضافة ملاحظة'));
+  }
   if (ST.sec === 'reasons') b = [(C.reasons || []).length ? null : el('div', { class: 'pq-note', text: 'لا أسباب بعد — يظهر للعميل «أخرى» فقط ويكتب سببه.' })].concat(listEd(C.reasons = C.reasons || [], 'إضافة سبب'), [el('div', { class: 'pq-note', text: '«أخرى» تظهر دائمًا في آخر القائمة.' })]);
   if (ST.sec === 'msgs') {
     var tp = ST.cfg.tpls || [];
