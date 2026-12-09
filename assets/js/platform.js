@@ -30061,7 +30061,8 @@ e('div', { class: 'eg12-id' }, [e('small', {}, [e('span', { class: 'eg-nw' }, '�
 e('div', { class: 'eg12-chips' }, chips), eg13ActBar(C, asg, menu, st), path]); /* v1419: شريط الإجراء — الخطوة التالية وأزرارها (استلام · رفض · قرار …) والمسؤول وملف العميل */
 }
 /* ═══ v1256: الإسناد — سطر خاص في البطاقة وصفحة الطلب: الحالة · مسار (طلب الإسناد · الموافقة · الإسناد · الاستلام) · الإجراء حسب الصلاحية · السجل بالوقت (stf_431) ═══ */
-const EGAS = { m: {}, q: {}, busy: false, P: null, open: '', rf: [], act: '' };
+const EGAS = { m: {}, q: {}, busy: false, P: null, open: '', rf: [], act: '', pq: {} }; /* stf_662: pq = طلبات «عرض سعر مبدئي» بنفس المنظومة (admin_pq_*) */
+function egAsgFn(fn, id) { return EGAS.pq[id] ? String(fn).replace(/^admin_sr_/, 'admin_pq_') : fn; }
 function egAsgGet(x, paint) {
 const h = EGAS.m[x.id];
 if (paint && EGAS.rf.indexOf(paint) < 0) { EGAS.rf.push(paint); if (EGAS.rf.length > 6) EGAS.rf.shift(); }
@@ -30069,9 +30070,11 @@ if ((!h || Date.now() - h.at > 45000) && !EGAS.q[x.id]) { EGAS.q[x.id] = 1; if (
 return (h && h.d) || null;
 }
 function egAsgRun() {
-const ids = Object.keys(EGAS.q).slice(0, 200); ids.forEach(function (id) { delete EGAS.q[id]; });
+let ids = Object.keys(EGAS.q).slice(0, 200);
+if (ids.length) { const pq0 = !!EGAS.pq[ids[0]]; ids = ids.filter(function (id) { return !!EGAS.pq[id] === pq0; }); } /* stf_662: كل نداء لنوع واحد */
+ids.forEach(function (id) { delete EGAS.q[id]; });
 if (!ids.length) { EGAS.busy = false; return; }
-eg9Rpc('admin_sr_asg_board', { p_ids: ids }).then(function (j) {
+eg9Rpc(egAsgFn('admin_sr_asg_board', ids[0]), { p_ids: ids }).then(function (j) {
 if (!j || j.ok === false) throw new Error('asg');
 const R = j.rows || {}, now = Date.now(); EGAS.P = { me: j.me, sup: !!j.sup, assign: !!j.can_assign, approve: !!j.can_approve, act: !!j.can_act };
 ids.forEach(function (id) { EGAS.m[id] = { at: now, d: R[id] || null }; });
@@ -30156,9 +30159,10 @@ return { S: S, title: title, chip: chip, tone: tone, F: F };
 }
 function egAsgDo(x, fn, args, title, line, paint) {
 if (EGAS.act) return; EGAS.act = fn; paint();
-eg9Rpc(fn, args).then(async function (j) {
+eg9Rpc(egAsgFn(fn, x.id), args).then(async function (j) {
 EGAS.act = ''; egAsgDrop(x.id); EGAS.open = '';
 if (!j || j.ok === false) { paint(); eg9Note('لم يُنفَّذ', [(j && j.message) || 'تعذّر تنفيذ الإجراء.'], 'warn'); return; }
+if (x.__after) { try { await x.__after(title, line); } catch (err) { void err; } eg9Note(title, [line], 'ok'); paint(); return; } /* stf_662 */
 await eg11After(x, title, [line]); paint();
 }).catch(function (err) { EGAS.act = ''; paint(); eg9Note('لم يُنفَّذ', [(err && err.message) || 'تعذّر تنفيذ الإجراء.'], 'warn'); });
 }
@@ -33895,6 +33899,14 @@ window.__teraApp.who = function (uid) { try { return typeof srName === 'function
 window.__teraApp.staff = function (uid) { try { return srAsName(uid); } catch (err) { return ''; } };
 /* v1194: صفحة «طلبات التحقق من الأهلية» هي الأصلية (lvEligPage · eg9–eg13) بقوالبها؛ elig-staff.js يعطيها محتوى «المطلوب من العميل» ومسار الرحلة فقط */
 window.__teraApp.ic = function (n, sz) { return frag(ui(n, sz || 17)); };
+/* stf_662: منظومة الإسناد بالمهمة نفسها (egAsg*) لطلبات «عرض سعر مبدئي» — x: { id, req_no, user_id, created_at, __after } */
+window.__teraApp.asgLine = function (x, paint) { EGAS.pq[x.id] = 1; return egAsgLine(x, paint); };
+window.__teraApp.asgData = function (x, paint) { EGAS.pq[x.id] = 1; return { A: egAsgGet(x, paint), P: EGAS.P }; };
+window.__teraApp.asgDrop = function (id) { egAsgDrop(id); };
+window.__teraApp.asgOpen = function (id) { EGAS.open = id; };
+window.__teraApp.clientFile = function (uid) { if (uid) eg12Cl({ user_id: uid }); };
+/* stf_662: مكوّنات محرّر «عرض سعر منتج» في الأهلية نفسها (الحقل · المقطع · المدخل · القائمة · المبلغ ريال/هللة · الأزرار) لمحرّر «عرض سعر مبدئي» — بلا قالب جديد */
+window.__teraApp.eqKit = function () { return { fld: eg11Fld, seg: eg11Seg, inp: eg11In, sel: eg11Sel, money: eg15Money, main: eg11Main, btn: eg9Btn, acts: eg11Acts, foot: eg12Foot, wait: eg12Wait, N: eg10N, svc: EQ_SVC, ic: function (n, sz) { return frag(ui(n, sz || 16)); } }; };
 window.__teraApp.eligNote = function (t, lines, tone) { eg9Note(t, lines, tone); };
 window.__teraApp.eligAfter = async function (id, title, lines) { try { await lvSrLoad(); } catch (err) { void err; } try { if (id && id !== '_') eg9BdDrop(id); } catch (err) { void err; } EG9.busy = ''; eg9Note(title, lines, 'ok'); };
 window.__teraApp.eligHub = function (g, id) { try { eghOpen(g || ''); if (id) EG9.hit = { g: g, id: id }; } catch (err) { void err; } }; /* stf_491: فتح قسم من «مركز إعدادات الأهلية» من الصفحات الأخرى */
