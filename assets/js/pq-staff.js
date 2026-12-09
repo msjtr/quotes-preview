@@ -135,7 +135,9 @@ function css() {
     + '.pq-pvw{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.pq-pvh{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:#33475B}.pq-mail{width:100%;height:420px;border:1px solid #E1E7EE;border-radius:12px;background:#fff}.pq-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.pq .egl-kpis.pq-k7{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}'
     + '.pq .pq-sw,.pq-sw{width:22px!important;height:22px!important;min-height:0!important;accent-color:#0FA3A8;margin:0}.pq-cc{display:flex;align-items:center;gap:8px}.pq-cc input{flex:1}.pq-cc span{border:1px solid #CFD8E3;border-radius:12px;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-weight:700}';
   s.textContent += '.pq-pl1{display:flex;flex-direction:column;gap:10px;padding:0 0 12px;border-bottom:1px dashed #E3E8F0}.pq-pl1:last-of-type{border-bottom:0}.pq-pl1-h{display:flex;align-items:center;justify-content:space-between;color:var(--t2-navy,#0E2A47)}'
-    + '.pq-qt .eg11-fld,.pq-qt .eg12-g2>*{min-width:0}.pq-qt .eg15-mn{grid-template-columns:minmax(0,1fr) minmax(118px,36%)}.pq-qt .eg13-it2-c{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}.pq-qt .eg13-it2-c>.eg11-fld:first-child{grid-column:1/-1}'
+    + '.pq-qt .eg11-fld,.pq-qt .eg12-g2>*{min-width:0}.pq-qt .eg12-g2:has(.eg15-mn){grid-template-columns:minmax(0,1fr) !important}.pq-qt .eg13-f{display:flex;flex-direction:column;gap:14px}.pq-qt .eg13-pld{margin-top:18px}.pq-qt .eg13-ds{margin-bottom:6px}.pq-qt .eg12-foot{gap:14px}'
+    + '.pq-pv2{display:grid;grid-template-columns:minmax(0,24rem) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}.pq-pv2>div{display:flex;flex-direction:column;gap:8px;min-width:0}.pq-pv2 .comm-wa{max-width:24rem}.pq-pv2 .comm-mail-f{height:30rem}@media(max-width:900px){.pq-pv2{grid-template-columns:minmax(0,1fr)}}.pq-acts2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}'
+    + '.pq-qt .eg13-it2-c{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}.pq-qt .eg13-it2-c>.eg11-fld:first-child{grid-column:1/-1}'
     + '.pq-pn{display:flex;flex-direction:column;gap:8px}.pq-pn select{min-height:44px;width:100%;border:1px solid #CFD8E3;border-radius:12px;padding:0 12px;background:#fff;font:inherit;font-size:14px}.pq-asg{margin:0 22px 8px}.pq-qt .eg12-foot{flex-wrap:wrap}';
   document.head.appendChild(s);
 }
@@ -216,7 +218,7 @@ function reqView() {
     el('div', { class: 'eg13-act-s' }, [who, ST.uid ? btn('ملف العميل', { ic: 'user-circle', cls: 'eg13-cl', on: function () { window.__teraApp.clientFile(ST.uid); } }) : null])]);
   var asg = null; try { if (window.__teraApp && window.__teraApp.asgLine) asg = el('div', { class: 'pq-asg' }, [window.__teraApp.asgLine({ id: x.id, req_no: x.no, user_id: ST.uid || null, created_at: x.at, __after: async function () { await openReq(x.id); } }, function () { if (ST.view === 'req' && ST.x && ST.x.id === x.id) draw(); })]); } catch (e) { asg = null; }
   var hd = el('section', { class: 'eg12-hd eg13-hd' }, [el('div', { class: 'eg12-hd-r' }, [el('span', { class: 'eg12-av', 'aria-hidden': 'true', text: String(x.name || '؟').trim().charAt(0) || '؟' }),
-    el('div', { class: 'eg12-id' }, [el('small', {}, [el('span', { class: 'eg-nw', text: 'عرض سعر مبدئي' }), ' · ', ltr(x.no), ' · ', el('span', { class: 'eg-nw' }, ['أُرسل ', ltr(at(x.at))])]), el('h2', { text: x.name || '—' })])]),
+    el('div', { class: 'eg12-id' }, [el('small', {}, [el('span', { class: 'eg-nw', text: 'عرض سعر مبدئي' }), ' · ', ltr(x.no), ' · ', el('span', { class: 'eg-nw', text: 'أُرسل ' + at(x.at) })]), el('h2', { text: x.name || '—' })])]),
     el('div', { class: 'eg12-chips' }, chips.filter(Boolean)), bar, asg]);
   var path = el('section', { class: 'egl-card' }, [trk(x), el('div', { class: 'pq-now' + (done ? ' is-ok' : ''), text: 'المطلوب الآن: ' + (NEXT[x.st] || '') })]);
   var TABS = [['req', 'الطلب'], ['qt', 'عرض السعر'], ['res', 'النتيجة المبدئية'], ['log', 'السجل']];
@@ -367,7 +369,7 @@ function distBox(Q, c, K) {
     el('div', { class: 'eg12-g2' }, [K.fld('قيمة المنتج', sg('prod', [['inc', 'المبلغ يشملها'], ['exc', 'خارج المبلغ']])), K.fld('الضريبة', sg('vat', [['inc', 'شامل الضريبة'], ['exc', 'قبل الضريبة']]))]),
     el('small', { class: 'eg9-hint', text: what + ' يُوزَّع على البنود المختارة في «البنود»: ' + (n === 1 ? 'بند واحد' : n === 2 ? 'بندان' : n + (n <= 10 ? ' بنود' : ' بندًا')) + '.' }),
     Z.err ? el('div', { class: 'eg10-warn', role: 'alert', text: Z.err }) : null, Z.res ? el('div', { class: 'eg13-ds-ok' }, [ui('check-circle', 16), Z.res]) : null,
-    K.acts([K.main('توزيع المبلغ', { ic: 'sliders-horizontal', on: function () { Z.res = ''; Z.err = distRun(Q, calc((ST.cfg && ST.cfg.cfg) || {}, Q), Z); saveQuote(); draw(); } })])]);
+    K.acts([K.main('توزيع المبلغ', { ic: 'coins', on: function () { Z.res = ''; Z.err = distRun(Q, calc((ST.cfg && ST.cfg.cfg) || {}, Q), Z); saveQuote(); draw(); } })])]);
 }
 /* عرض السعر: نفس محرّر «عرض سعر منتج» في طلبات التحقق من الأهلية — المنتج ← البنود ← خطة الدفع، والملخص الجانبي «ما يظهر للعميل» و«تفصيل البنود»، والإجمالي الحي في شريط الحفظ */
 function qtTab(x) {
@@ -395,10 +397,10 @@ function qtTab(x) {
       : [fld('اسم المنتج', el('div', { class: 'eg11-in is-ro', text: l.name || '—' }))];
     return el('div', { class: 'pq-pl1' }, [L.length > 1 ? el('div', { class: 'pq-pl1-h' }, [el('b', { text: 'المنتج ' + (i + 1) }), edit ? el('button', { type: 'button', class: 'eg13-it-x', 'aria-label': 'حذف المنتج', 'data-live-ok': '', onclick: function () { L.splice(i, 1); ch(); } }, [ui('trash', 16)]) : null]) : null,
       el('div', { class: 'eg12-g2' }, pick),
-      el('div', { class: 'eg12-g2' }, [fld('قيمة المنتج', edit ? K.money(l.value, function (v) { l.value = v; }, { label: 'قيمة المنتج', change: function () { qtyCalc(l, 'value'); ch(); } }) : ro(nn(cl.amt))),
-        i === 0 ? fld('ضريبة المنتج', edit ? K.sel(Q.pvat !== false ? 'yes' : 'no', [['yes', pct], ['no', 'بلا ضريبة']], function (v) { Q.pvat = v === 'yes'; ch(); }, { label: 'ضريبة المنتج' }) : ro(Q.pvat !== false ? pct : 'بلا ضريبة')) : el('span')]),
+      fld('قيمة المنتج', edit ? K.money(l.value, function (v) { l.value = v; }, { label: 'قيمة المنتج', change: function () { qtyCalc(l, 'value'); ch(); } }) : ro(nn(cl.amt))),
       el('div', { class: 'eg12-g2' }, [fld('الكمية', edit ? K.inp(l.qty, function (v) { l.qty = String(v).replace(/[^0-9]/g, ''); }, { num: true, ph: '1', label: 'الكمية', change: function () { qtyCalc(l, 'qty'); ch(); } }) : ro(String(l.qty))),
-        fld('سعر الوحدة', edit ? K.money(l.unit, function (v) { l.unit = v; }, { label: 'سعر الوحدة', change: function () { qtyCalc(l, 'unit'); ch(); } }) : ro(nn(l.unit)), 'يُحسب من القيمة والكمية')]),
+        i === 0 ? fld('ضريبة المنتج', edit ? K.sel(Q.pvat !== false ? 'yes' : 'no', [['yes', pct], ['no', 'بلا ضريبة']], function (v) { Q.pvat = v === 'yes'; ch(); }, { label: 'ضريبة المنتج' }) : ro(Q.pvat !== false ? pct : 'بلا ضريبة')) : el('span')]),
+      fld('سعر الوحدة', edit ? K.money(l.unit, function (v) { l.unit = v; }, { label: 'سعر الوحدة', change: function () { qtyCalc(l, 'unit'); ch(); } }) : ro(nn(l.unit)), 'يُحسب من القيمة والكمية'),
       l.qnote ? el('div', { class: 'eg10-warn', text: 'رُفعت قيمة المنتج من ' + nn(l.qnote.from) + ' إلى ' + nn(l.qnote.to) + ' ر.س لتكتمل الكمية: ' + l.qnote.q + ' × ' + nn(l.qnote.u) + ' ر.س.' }) : null]); });
   var prodB = blk('المنتج', 'storefront', el('div', { class: 'eg13-f' }, prodRows.concat([edit ? el('button', { type: 'button', class: 'eg13-it-add', 'data-live-ok': '', onclick: function () { L.push({ type: '', br: '', name: '', sku: '', unit: '', qty: 1, value: '' }); draw(); } }, [ui('plus', 16), el('span', { text: 'إضافة منتج' })]) : null])));
   /* ── البنود ── */
@@ -447,11 +449,21 @@ function qtTab(x) {
   function updLive() { var L2 = calc(cfg, Q), ok = L2.value > 0; liveV.sub.textContent = ok ? nn(L2.sub) : '—'; liveV.vat.textContent = ok ? nn(L2.vat) : '—'; liveV.tot.textContent = ok ? nn(L2.total) : '—'; liveV.inst.textContent = ok ? nn(L2.per) : '—'; live.classList.toggle('is-empty', !ok); }
   updLive();
   var note = el('small', { class: 'eg12-foot-n', id: 'pq-save', text: edit ? (ST.saveMsg || 'تُحفظ الحسبة تلقائيًا.') : x.st === 'offered' ? 'أُرسل العرض — للقراءة فقط. لتعديله «سحب العرض للتعديل» أعلى الصفحة.' : 'للقراءة فقط.' });
-  var foot = el('div', { class: 'eg12-foot' }, [edit ? K.acts([K.main('النتيجة المبدئية وإرسال العرض', { ic: 'paper-plane-tilt', disabled: !(c.value > 0), on: function () { ST.tab = 'res'; draw(); } }), K.btn('جرّب ما سيراه العميل', { ic: 'device-mobile', disabled: !(c.value > 0), on: simOpen })]) : null, live, note]);
+  var foot = el('div', { class: 'eg12-foot' }, [edit ? K.acts([K.main(ST.saving ? 'جارٍ الحفظ…' : 'حفظ الحسبة', { ic: 'download-simple', disabled: !!ST.saving, on: saveNowQ })]) : null, live, note]); /* الإرسال والمحاكاة مكانهما «النتيجة المبدئية» وحدها — لا تكرار */
   return el('section', { class: 'eg9-card pq-qt' }, [el('div', { class: 'eg9-card-h' }, [el('span', { class: 'eg9-card-ic', 'aria-hidden': 'true' }, [ui('receipt', 18)]), el('h3', { text: 'عرض سعر مبدئي' })]),
     el('div', { class: 'eg13-qg' }, [el('div', { class: 'eg13-qm' }, [prodB, itB, planB]), el('aside', { class: 'eg13-qs' }, sum)]), foot]);
 }
 
+async function saveNowQ() {
+  clearTimeout(ST.saveT); ST.saving = true; draw();
+  try { await api('POST', '/admin/api/pq/req/' + ST.id + '/quote', ST.qt); ST.saving = false; ST.saveMsg = 'حُفظت الحسبة ✓ ' + new Date().toLocaleTimeString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' }); draw(); pop(true, 'حُفظت الحسبة', ['ترجع لها متى شئت وتكملها من «عرض السعر».']); }
+  catch (e) { ST.saving = false; draw(); pop(false, 'تعذّر حفظ الحسبة', [e.message]); }
+}
+async function saveRes() {
+  ST.busy = true; draw();
+  try { await api('POST', '/admin/api/pq/req/' + ST.id + '/res-save', { decision: ST.res.dec || null, note: ST.res.note || '', internal: ST.res.internal || '' }); ST.busy = false; ST.x.decision = ST.res.dec; ST.x.team_note = ST.res.note; ST.x.internal_note = ST.res.internal; draw(); pop(true, 'حُفظت النتيجة', ['لم يُرسل شيء للعميل — ترجع لها وتكملها ثم ترسلها.']); }
+  catch (e) { ST.busy = false; draw(); pop(false, 'تعذّر الحفظ', [e.message]); }
+}
 function saveQuote() {
   clearTimeout(ST.saveT); ST.saveMsg = 'جارٍ الحفظ…';
   ST.saveT = setTimeout(async function () { try { await api('POST', '/admin/api/pq/req/' + ST.id + '/quote', ST.qt); ST.saveMsg = 'حُفظت الحسبة ✓'; } catch (e) { ST.saveMsg = 'تعذّر حفظ الحسبة: ' + e.message; } var m = document.getElementById('pq-save'); if (m) m.textContent = ST.saveMsg; }, 600);
@@ -469,10 +481,11 @@ function resTab(x) {
     ST.res.dec && can ? el('div', { class: 'pq-ch', text: 'الردود الجاهزة' }) : null, cards,
     ST.res.dec || ST.res.note ? el('label', { class: 'pq-fld' }, ['نص الرد للعميل', el('small', { text: 'عدّل عليه إن احتجت — {الاسم} و{رقم الطلب} و{المبلغ} تُستبدل عند الإرسال' }), el('textarea', { disabled: !can, rows: '3', maxlength: '600', oninput: function (e) { ST.res.note = e.target.value; } }, [ST.res.note || ''])]) : null,
     el('label', { class: 'pq-fld' }, ['ملاحظة داخلية', el('small', { text: 'لا تصل العميل' }), chips, el('textarea', { disabled: !can, maxlength: '1000', oninput: function (e) { ST.res.internal = e.target.value; } }, [ST.res.internal])]),
-    can && ST.res.dec ? el('div', { class: 'pq-row' }, [btn('معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { var bx = document.getElementById('pq-ofpv'); if (bx) msgPreview(bx, { slot: ST.res.dec === 'no' ? 'noelig' : 'offer', id: x.id, note: ST.res.note }); } }),
+    can && ST.res.dec ? el('div', { class: 'pq-acts2' }, [btn(ST.pvOn ? 'إخفاء معاينة الرسالة' : 'معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { ST.pvOn = !ST.pvOn; draw(); } }),
       btn('جرّب ما سيراه العميل', { ic: 'device-mobile', on: simOpen })]) : null,
-    el('div', { id: 'pq-ofpv' }),
-    can ? el('div', { class: 'pq-row' }, [btn(ST.res.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة للعميل', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !ST.res.dec || ST.busy, on: offer })]) : null,
+    can && ST.res.dec && ST.pvOn ? (function () { var bx = el('div', { id: 'pq-ofpv' }); msgPreview(bx, { slot: ST.res.dec === 'no' ? 'noelig' : 'offer', id: x.id, note: ST.res.note }); return bx; })() : null,
+    can ? el('div', { class: 'pq-acts2' }, [btn(ST.res.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة للعميل', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !ST.res.dec || ST.busy, on: offer }),
+      btn('حفظ والإكمال لاحقًا', { ic: 'download-simple', disabled: ST.busy, on: saveRes })]) : null,
     x.st === 'sent' ? el('div', { class: 'pq-note', text: 'يتاح بعد أن يعبّئ العميل بياناته.' }) : null]);
 }
 async function offer() {
@@ -590,10 +603,13 @@ function msgPreview(box, o) {
   var paintPv = function (j) {
     box.innerHTML = '';
     if (!j || !j.ok) { box.appendChild(el('div', { class: 'pq-note', text: (j && j.message) || 'تعذّر تحميل المعاينة.' })); return; }
-    var w = j.wa || {};
-    box.appendChild(el('div', { class: 'pq-pvw' }, [el('div', { class: 'pq-pvh' }, [ui('whatsapp-logo', 16), 'واتساب', el('small', { text: j.code ? ' · ' + j.code : '' })]),
-      el('div', { class: 'pq-wa' }, [el('div', { class: 'pq-bub' }, [w.img ? el('img', { src: w.img, alt: '', style: 'display:block;width:100%;max-height:160px;object-fit:cover' }) : null, el('div', { class: 't' }, [el('b', { text: w.title || '' }), el('br'), w.status || ''].concat((w.lines || []).map(function (l) { return el('div', { text: l }); }))), w.btn ? el('div', { class: 'b', text: w.btn }) : null])])]));
-    if (j.email) { var fr = el('iframe', { class: 'pq-mail', title: 'معاينة البريد', sandbox: '', referrerpolicy: 'no-referrer' }); fr.srcdoc = j.email.html; box.appendChild(el('div', { class: 'pq-pvw' }, [el('div', { class: 'pq-pvh' }, [ui('envelope-simple', 16), 'البريد', el('small', { text: ' · ' + (j.email.subject || '') })]), fr])); }
+    var w = j.wa || {}, K = kit(), txt = [w.title, w.status].concat(w.lines || []).filter(Boolean).join('\n');
+    /* قالب معاينة المنصة نفسه: فقاعة واتساب (scWaMsg) والبريد في إطاره بصوره (comm-mail-f) */
+    var wa = K && K.wa ? el('div', { class: 'comm-wa sc-wa' }, [K.wa({ img: w.img || '', text: txt, buttons: w.btn ? [w.btn] : [] })])
+      : el('div', { class: 'pq-wa' }, [el('div', { class: 'pq-bub' }, [el('div', { class: 't', text: txt })])]);
+    var mail = null; if (j.email && j.email.html) { mail = el('iframe', { class: 'comm-mail-f', title: 'معاينة البريد', sandbox: 'allow-same-origin', referrerpolicy: 'no-referrer' }); mail.srcdoc = j.email.html; }
+    box.appendChild(el('div', { class: 'pq-pv2' }, [el('div', {}, [el('small', { class: 'pq-pvh' }, [ui('chat-circle-dots', 15), 'واتساب كما يصل العميل' + (j.code ? ' · ' + j.code : '')]), wa]),
+      mail ? el('div', {}, [el('small', { class: 'pq-pvh' }, [ui('envelope-simple', 15), 'البريد كما يصل العميل' + (j.email.subject ? ' — ' + j.email.subject : '')]), mail]) : null]));
   };
   if (PVC[k]) return paintPv(PVC[k]);
   box.appendChild(el('div', { class: 'pq-mut', text: 'جارٍ تحميل المعاينة…' }));
@@ -605,7 +621,12 @@ async function saveSet() {
   catch (e) { ST.busy = false; draw(); pop(false, 'تعذّر الحفظ', [e.message]); }
 }
 
+/* مسار الصفحة (الرئيسية › … › عرض سعر مبدئي › الطلب) — من هذه الصفحة وحدها، لا يبقى مسار صفحة أخرى */
+function crumbs() { window.__tqnSub = function () { if (!document.body.contains(R)) return null; var back = function () { ST.view = 'list'; ST.x = null; loadList(); };
+  if (ST.view === 'req') { var A = [[ST.x ? ST.x.no + ' — ' + (ST.x.name || '') : 'الطلب', null]]; A.root = back; return A; }
+  if (ST.view === 'set') { var B = [['الإعدادات', null]]; B.root = back; return B; } return null; }; }
 function draw() {
+  crumbs();
   css(); R.innerHTML = '';
   var kids = ST.view === 'req' ? reqView() : ST.view === 'set' ? setView() : listView();
   kids.forEach(function (k) { if (k) R.appendChild(k); });

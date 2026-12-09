@@ -33906,7 +33906,7 @@ window.__teraApp.asgDrop = function (id) { egAsgDrop(id); };
 window.__teraApp.asgOpen = function (id) { EGAS.open = id; };
 window.__teraApp.clientFile = function (uid) { if (uid) eg12Cl({ user_id: uid }); };
 /* stf_662: مكوّنات محرّر «عرض سعر منتج» في الأهلية نفسها (الحقل · المقطع · المدخل · القائمة · المبلغ ريال/هللة · الأزرار) لمحرّر «عرض سعر مبدئي» — بلا قالب جديد */
-window.__teraApp.eqKit = function () { return { fld: eg11Fld, seg: eg11Seg, inp: eg11In, sel: eg11Sel, money: eg15Money, main: eg11Main, btn: eg9Btn, acts: eg11Acts, foot: eg12Foot, wait: eg12Wait, N: eg10N, svc: EQ_SVC, dist: egUiDist, err: eg11Err, ic: function (n, sz) { return frag(ui(n, sz || 16)); } }; };
+window.__teraApp.eqKit = function () { return { fld: eg11Fld, seg: eg11Seg, inp: eg11In, sel: eg11Sel, money: eg15Money, main: eg11Main, btn: eg9Btn, acts: eg11Acts, foot: eg12Foot, wait: eg12Wait, N: eg10N, svc: EQ_SVC, dist: egUiDist, err: eg11Err, wa: scWaMsg, ic: function (n, sz) { return frag(ui(n, sz || 16)); } }; };
 window.__teraApp.eligNote = function (t, lines, tone) { eg9Note(t, lines, tone); };
 window.__teraApp.eligAfter = async function (id, title, lines) { try { await lvSrLoad(); } catch (err) { void err; } try { if (id && id !== '_') eg9BdDrop(id); } catch (err) { void err; } EG9.busy = ''; eg9Note(title, lines, 'ok'); };
 window.__teraApp.eligHub = function (g, id) { try { eghOpen(g || ''); if (id) EG9.hit = { g: g, id: id }; } catch (err) { void err; } }; /* stf_491: فتح قسم من «مركز إعدادات الأهلية» من الصفحات الأخرى */
