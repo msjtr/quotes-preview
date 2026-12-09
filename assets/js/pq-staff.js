@@ -107,6 +107,7 @@ function css() {
     + '.pq-dlg .hd{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #E1E7EE}.pq-dlg .hd b{font-size:17px;color:#0E2A47}.pq-dlg .bd{padding:18px 20px;display:flex;flex-direction:column;gap:14px}.pq-dlg .ft{display:flex;gap:10px;padding:14px 20px 20px;border-top:1px solid #E1E7EE}'
     + '.pq-pop{background:#fff;border-radius:22px;padding:24px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;min-width:280px;max-width:440px;direction:rtl}.pq-pop b{font-size:17px;color:#0E2A47}'
     + '.pq-wa{background:#E9DFD5;border-radius:14px;padding:12px}.pq-bub{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.12)}.pq-bub .t{padding:10px 12px;font-size:13px;line-height:1.8}.pq-bub .b{border-top:1px solid #EEE;min-height:40px;display:flex;align-items:center;justify-content:center;color:#0B7FD1;font-weight:700;font-size:13px}'
+    + '.pq-pvw{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.pq-pvh{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:#33475B}.pq-mail{width:100%;height:420px;border:1px solid #E1E7EE;border-radius:12px;background:#fff}.pq-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.pq .egl-kpis.pq-k7{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}'
     + '.pq .pq-sw,.pq-sw{width:22px!important;height:22px!important;min-height:0!important;accent-color:#0FA3A8;margin:0}.pq-cc{display:flex;align-items:center;gap:8px}.pq-cc input{flex:1}.pq-cc span{border:1px solid #CFD8E3;border-radius:12px;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-weight:700}';
   document.head.appendChild(s);
 }
@@ -222,6 +223,9 @@ function resTab(x) {
     el('label', { class: 'pq-fld' }, [ST.res.dec === 'less' ? 'سبب المبلغ الأقل' : 'رأي الفريق', el('small', { text: 'يظهر للعميل في الرابط' }), noteSel]),
     other ? el('label', { class: 'pq-fld' }, ['اكتب النص', el('textarea', { disabled: !can, maxlength: '600', oninput: function (e) { ST.res.other = e.target.value; } }, [ST.res.note && ST.res.note !== '__o' ? ST.res.note : ST.res.other])]) : null,
     el('label', { class: 'pq-fld' }, ['ملاحظة داخلية', el('small', { text: 'لا تصل العميل' }), el('textarea', { disabled: !can, maxlength: '1000', oninput: function (e) { ST.res.internal = e.target.value; } }, [ST.res.internal])]),
+    can && ST.res.dec ? el('div', { class: 'pq-row' }, [btn('معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { var bx = document.getElementById('pq-ofpv'); if (bx) msgPreview(bx, { slot: ST.res.dec === 'no' ? 'noelig' : 'offer', id: x.id, note: ST.res.note === '__o' ? ST.res.other : ST.res.note }); } }),
+      el('a', { class: 'eg9-btn', href: pvLink(ST.res.dec === 'no' ? 'noelig' : 'offer'), target: '_blank', rel: 'noopener' }, [ui('link-simple', 16), 'معاينة الصفحة التي يفتحها العميل'])]) : null,
+    el('div', { id: 'pq-ofpv' }),
     can ? el('div', { class: 'pq-row' }, [btn(ST.res.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة للعميل', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !ST.res.dec || ST.busy, on: offer })]) : null,
     x.st === 'sent' ? el('div', { class: 'pq-note', text: 'يتاح بعد أن يعبّئ العميل بياناته.' }) : null]);
 }
@@ -249,7 +253,9 @@ function sendDlg() {
       el('label', { class: 'pq-fld' }, ['رقم الجوال', el('div', { class: 'pq-cc' }, [el('input', { dir: 'ltr', inputmode: 'numeric', placeholder: '5XXXXXXXX', value: s.phone, oninput: function (e) { s.phone = e.target.value; } }), el('span', { dir: 'ltr', text: '+966' })]), el('small', { text: 'بدون صفر في البداية' })]),
       el('label', { class: 'pq-fld' }, ['البريد الإلكتروني', el('small', { text: 'اختياري' }), el('input', { dir: 'ltr', value: s.email, oninput: function (e) { s.email = e.target.value; } })]),
       el('label', { class: 'pq-fld' }, ['وسيلة الإرسال', el('select', { onchange: function (e) { s.via = e.target.value; } }, [['both', 'واتساب والبريد'], ['wa', 'واتساب'], ['email', 'البريد']].map(function (o) { return el('option', { value: o[0], text: o[1], selected: s.via === o[0] ? 'selected' : null }); }))]),
-      el('div', { class: 'pq-note', text: 'الرسالة من قالب «إرسال الرابط» المعتمد في الإعدادات، والرابط في زرّها. يدخل العميل برمز على جواله ثم رمز على بريده (إن أدخلت البريد)، ثم ينتقل مباشرة إلى النموذج وبياناته معبأة.' })]),
+      el('div', { class: 'pq-note', text: 'الرسالة من قالب «إرسال الرابط» المعتمد في الإعدادات، والرابط في زرّها. يدخل العميل برمز على جواله ثم رمز على بريده (إن أدخلت البريد)، ثم ينتقل مباشرة إلى النموذج وبياناته معبأة.' }),
+      el('div', { class: 'pq-row' }, [btn('معاينة الرسالة', { ic: 'eye', on: function () { var bx = document.getElementById('pq-sdpv'); if (bx) msgPreview(bx, { slot: 'link', name: s.name || 'اسم العميل' }); } }),
+        el('a', { class: 'eg9-btn', href: pvLink('verify'), target: '_blank', rel: 'noopener' }, [ui('link-simple', 16), 'معاينة صفحة الرابط'])]), el('div', { id: 'pq-sdpv' })]),
     el('div', { class: 'ft' }, [btn('إرسال الرابط', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: ST.busy, on: doSend }), btn('إلغاء', { on: close })])])]);
 }
 async function doSend() {
@@ -262,7 +268,10 @@ async function doSend() {
 }
 
 /* ── مركز الإعدادات ── */
-var SECS = [['fees', 'البنود والأسعار', 'currency-circle-dollar', 'k-teal'], ['replies', 'ردود الفريق', 'chat-circle-dots', 'k-blue'], ['reasons', 'أسباب الاعتذار', 'x-circle', 'k-red'], ['msgs', 'قوالب الإرسال', 'paper-plane-tilt', 'k-purple'], ['link', 'الرابط', 'link-simple', 'k-char'], ['fields', 'حقول النموذج', 'clipboard-text', 'k-green'], ['num', 'الترقيم', 'hash', 'k-yellow']];
+var SECS = [['fees', 'البنود والأسعار', 'currency-circle-dollar', 'k-teal'], ['replies', 'ردود الفريق', 'chat-circle-dots', 'k-blue'], ['reasons', 'أسباب الاعتذار', 'x-circle', 'k-red'], ['msgs', 'قوالب الإرسال', 'paper-plane-tilt', 'k-purple'], ['link', 'الرابط', 'link-simple', 'k-char'], ['fields', 'حقول النموذج', 'clipboard-text', 'k-green'], ['acks', 'الإقرارات', 'seal-check', 'k-orange'], ['pages', 'معاينة صفحات الرابط', 'eye', 'k-blue'], ['num', 'الترقيم', 'hash', 'k-yellow']];
+/* صفحات رابط العميل — تُفتح معاينتها بالإعدادات الحالية وبيانات مثال، ولا يُرسل شيء */
+var PAGES = [['verify', 'الدخول: التحقق البشري ← رمز الجوال ← رمز البريد', 'shield-check', 'k-char'], ['form', 'نموذج الطلب (8 خطوات) والإقرارات', 'clipboard-text', 'k-blue'], ['filled', 'تم الإرسال — مع «تعديل بياناتي»', 'check-circle', 'k-teal'], ['offer', 'العرض والنتيجة — الموافقة أو الاعتذار', 'receipt', 'k-purple'], ['approved_new', 'بعد الموافقة — عميل جديد (أنشئ حسابك)', 'user-circle', 'k-green'], ['approved_old', 'بعد الموافقة — عميل حالي (ادخل حسابك)', 'users-three', 'k-green'], ['noelig', 'نتيجة «غير مؤهَّل»', 'x-circle', 'k-red'], ['declined', 'تأكيد الاعتذار', 'chat-circle-dots', 'k-grey']];
+function pvLink(page) { return '/pq/?preview=' + page; }
 async function openSet() { await loadCfg(true); ST.set = clone(ST.cfg ? ST.cfg.cfg : {}); ST.pad = ST.cfg && ST.cfg.num ? ST.cfg.num.padding : 4; draw(); }
 function setView() {
   var back = el('div', { class: 'pq-row' }, [btn('قائمة الطلبات', { ic: 'caret-right', on: function () { ST.view = 'list'; loadList(); } })]);
@@ -285,14 +294,27 @@ function setView() {
   if (ST.sec === 'msgs') {
     var tp = ST.cfg.tpls || [];
     b = Object.keys(MSG_T).map(function (slot) {
-      var m = (C.msgs = C.msgs || {})[slot] = C.msgs[slot] || { key: '', product: 'عرض سعر مبدئي' }, need = MSG_T[slot][1], list = tp.filter(function (t) { return !need || t.link; }), cur = tp.filter(function (t) { return t.key === m.key; })[0], pv = cur && cur.pv;
-      var sub = function (s) { return String(s || '').split('عرض سعر مبدئي').join(String(m.product || '').split('{منتج العميل}').join('آيفون 17 برو ماكس')); };
+      var m = (C.msgs = C.msgs || {})[slot] = C.msgs[slot] || { key: '', product: 'عرض سعر مبدئي' }, need = MSG_T[slot][1], list = tp.filter(function (t) { return !need || t.link; });
+      var box = el('div', {});
+      msgPreview(box, { slot: slot, key: m.key, product: m.product });
       return el('div', { class: 'pq-g2', style: 'align-items:start;border-bottom:1px solid #EEF2F6;padding-bottom:14px' }, [el('div', { style: 'display:flex;flex-direction:column;gap:10px' }, [el('b', { text: MSG_T[slot][0] }),
         el('label', { class: 'pq-fld' }, ['القالب من فهرس القوالب (المعتمد فقط)', el('select', { disabled: dis, onchange: function (e) { m.key = e.target.value; draw(); } }, list.map(function (t) { return el('option', { value: t.key, text: t.code + ' · ' + t.title, selected: t.key === m.key ? 'selected' : null }); }))]),
-        el('label', { class: 'pq-fld' }, ['قيمة المتغير {product}', inp(m, 'product', { maxlength: '80', onchange: function () { draw(); } }), slot !== 'link' ? el('small', { text: 'اكتب {منتج العميل} ليُستبدل باسم المنتج الذي كتبه العميل (المعاينة بمثال).' }) : null]), need ? el('small', { class: 'pq-mut', text: 'تظهر هنا القوالب التي يحمل زرّها الرابط فقط.' }) : null]),
-        el('div', { class: 'pq-wa' }, [pv ? el('div', { class: 'pq-bub' }, [el('div', { class: 't' }, [el('b', { text: sub(pv.title) }), el('br'), sub(pv.status)].concat((pv.lines || []).filter(Boolean).map(function (l) { return el('div', { text: sub(l) }); }))), pv.btn ? el('div', { class: 'b', text: pv.btn }) : null]) : el('div', { class: 'pq-mut', text: 'اختر قالبًا لتظهر معاينته.' })])]);
-    }).concat([el('div', { class: 'pq-note', text: 'لا يُنشأ هنا أي قالب: تختار من القوالب المعتمدة في فهرس القوالب وتغيّر قيمة المتغير فقط. المعاينة كما تصل العميل.' })]);
+        el('label', { class: 'pq-fld' }, ['قيمة المتغير {product}', inp(m, 'product', { maxlength: '80', onchange: function () { draw(); } }), slot !== 'link' ? el('small', { text: 'اكتب {منتج العميل} ليُستبدل باسم المنتج الذي كتبه العميل (المعاينة بمثال).' }) : null]),
+        need ? el('small', { class: 'pq-mut', text: 'تظهر هنا القوالب التي يحمل زرّها الرابط فقط.' }) : null,
+        el('a', { class: 'eg9-btn', href: pvLink(slot === 'link' ? 'verify' : slot === 'offer' ? 'offer' : slot === 'noelig' ? 'noelig' : 'declined'), target: '_blank', rel: 'noopener' }, [ui('eye', 16), 'معاينة الصفحة التي يفتحها العميل'])]), box]);
+    }).concat([el('div', { class: 'pq-note', text: 'لا يُنشأ هنا أي قالب: تختار من القوالب المعتمدة في فهرس القوالب وتغيّر قيمة المتغير فقط. المعاينة كما تصل العميل على واتساب والبريد.' })]);
   }
+  if (ST.sec === 'acks') {
+    var AK = C.acks = (C.acks && C.acks.length ? C.acks : clone(ST.cfg.cfg.acks || []));
+    b = AK.map(function (a) { return el('div', { class: 'egl-card' }, [el('div', { class: 'pq-row' }, [el('b', { text: a.k === 'bureau' ? 'الاستعلام من سمة' : a.k === 'limit' ? 'المبلغ قيد الدراسة' : a.k === 'binding' ? 'عدم الإلزام' : 'صحة البيانات ومشاركتها' }),
+      el('label', { class: 'pq-row pq-sp' }, [el('input', { type: 'checkbox', class: 'pq-sw', checked: a.on !== false, disabled: dis || a.k === 'bureau' ? true : null, onchange: function (e) { a.on = e.target.checked; } }), a.k === 'bureau' ? 'إلزامي دائمًا' : 'يظهر للعميل'])]),
+      el('label', { class: 'pq-fld' }, ['نص الإقرار', el('textarea', { disabled: dis, maxlength: '400', oninput: function (e) { a.t = e.target.value; } }, [a.t || ''])])]); })
+      .concat([el('div', { class: 'egl-card' }, [el('b', { text: 'إقرار صفحة العرض' }), el('label', { class: 'pq-fld' }, ['قبل «أوافق على العرض»', el('textarea', { disabled: dis, maxlength: '300', oninput: function (e) { C.offer_ack = e.target.value; } }, [C.offer_ack || ''])])]),
+        el('div', { class: 'pq-row' }, [el('a', { class: 'eg9-btn', href: pvLink('form'), target: '_blank', rel: 'noopener' }, [ui('eye', 16), 'معاينة النموذج والإقرارات']), el('a', { class: 'eg9-btn', href: pvLink('offer'), target: '_blank', rel: 'noopener' }, [ui('eye', 16), 'معاينة صفحة العرض'])]),
+        el('div', { class: 'pq-note', text: 'تظهر الإقرارات في آخر خطوة من النموذج، ولا يُرسل الطلب إلا بالموافقة عليها كلها. إقرار الاستعلام من الشركة السعودية للمعلومات الائتمانية (سمة) إلزامي ولا يُلغى.' })]);
+  }
+  if (ST.sec === 'pages') b = [el('div', { class: 'pq-pg' }, PAGES.map(function (p) { return el('a', { class: 'egl-kpi is-' + p[3], href: pvLink(p[0]), target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, [tile(p[2], p[3]), el('span', { class: 'egl-kpi-t' }, [el('b', { style: 'font-size:14px', text: p[1] }), el('small', { text: 'فتح المعاينة' })])]); })),
+    el('div', { class: 'pq-note', text: 'كل صفحة تُفتح في تبويب جديد بالإعدادات الحالية (الحقول · الإقرارات · التحقق البشري · مدة الرابط) وببيانات مثال — لا يُرسل أي رمز أو رسالة.' })];
   if (ST.sec === 'link') b = [el('div', { class: 'pq-g2' }, [el('label', { class: 'pq-fld' }, ['مدة صلاحية رابط التعبئة', el('select', { disabled: dis, onchange: function (e) { (C.link = C.link || {}).hours = Number(e.target.value); } }, [12, 24, 48, 72, 96, 168].map(function (n) { return el('option', { value: String(n), text: n + ' ساعة', selected: (C.link || {}).hours === n ? 'selected' : null }); }))]),
     el('label', { class: 'pq-fld' }, ['مدة صلاحية العرض للرد', el('select', { disabled: dis, onchange: function (e) { (C.offer = C.offer || {}).hours = Number(e.target.value); } }, [12, 24, 48, 72, 96, 168].map(function (n) { return el('option', { value: String(n), text: n + ' ساعة', selected: (C.offer || {}).hours === n ? 'selected' : null }); }))])]),
     el('label', { class: 'pq-row egl-card' }, [chk(C.link = C.link || {}, 'human'), el('span', {}, [el('b', { text: 'التحقق البشري' }), ' قبل رمز التحقق (مسألة جمع، والتحقق من Cloudflare إن كان مفعّلًا)'])]), el('div', { class: 'pq-note', text: 'الدخول: التحقق البشري، ثم رمز على الجوال (واتساب)، ثم رمز على البريد إن كان للطلب بريد. الرمز 6 أرقام بصلاحية المنصة الموحّدة. الرابط لا يُعبّأ مرتين.' })];
@@ -305,6 +327,22 @@ function setView() {
     el('div', { class: 'egl-head' }, [el('div', { class: 'egl-head-t' }, [tile('gear-six', 'teal', true), el('div', {}, [el('b', { text: 'إعدادات عرض السعر المبدئي' }), el('small', { text: 'كل ما يخص «عرض سعر مبدئي» هنا — مستقل عن إعدادات الأهلية.' })])])]),
     el('div', { class: 'egl-kpis pq-k7', role: 'tablist', 'aria-label': 'أقسام الإعدادات' }, SECS.map(function (s) { var on = ST.sec === s[0]; return el('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'egl-kpi is-' + s[3] + (on ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { ST.sec = s[0]; draw(); } }, [tile(s[2], s[3]), el('span', { class: 'egl-kpi-t' }, [el('b', { style: 'font-size:14px', text: s[1] })])]); })),
     el('section', { class: 'egl-card', 'aria-label': cur[1] }, b)];
+}
+/* معاينة الرسالة كما تصل العميل: واتساب (الصورة والنص والزر) والبريد — من الخادم بالقالب المعتمد */
+var PVC = {};
+function msgPreview(box, o) {
+  var k = JSON.stringify(o); box.innerHTML = '';
+  var paintPv = function (j) {
+    box.innerHTML = '';
+    if (!j || !j.ok) { box.appendChild(el('div', { class: 'pq-note', text: (j && j.message) || 'تعذّر تحميل المعاينة.' })); return; }
+    var w = j.wa || {};
+    box.appendChild(el('div', { class: 'pq-pvw' }, [el('div', { class: 'pq-pvh' }, [ui('whatsapp-logo', 16), 'واتساب', el('small', { text: j.code ? ' · ' + j.code : '' })]),
+      el('div', { class: 'pq-wa' }, [el('div', { class: 'pq-bub' }, [w.img ? el('img', { src: w.img, alt: '', style: 'display:block;width:100%;max-height:160px;object-fit:cover' }) : null, el('div', { class: 't' }, [el('b', { text: w.title || '' }), el('br'), w.status || ''].concat((w.lines || []).map(function (l) { return el('div', { text: l }); }))), w.btn ? el('div', { class: 'b', text: w.btn }) : null])])]));
+    if (j.email) { var fr = el('iframe', { class: 'pq-mail', title: 'معاينة البريد', sandbox: '', referrerpolicy: 'no-referrer' }); fr.srcdoc = j.email.html; box.appendChild(el('div', { class: 'pq-pvw' }, [el('div', { class: 'pq-pvh' }, [ui('envelope-simple', 16), 'البريد', el('small', { text: ' · ' + (j.email.subject || '') })]), fr])); }
+  };
+  if (PVC[k]) return paintPv(PVC[k]);
+  box.appendChild(el('div', { class: 'pq-mut', text: 'جارٍ تحميل المعاينة…' }));
+  api('POST', '/admin/api/pq/preview', o).then(function (j) { PVC[k] = j; paintPv(j); }, function (e) { paintPv({ ok: false, message: e.message }); });
 }
 async function saveSet() {
   ST.busy = true; draw();
