@@ -38489,7 +38489,7 @@ function rgrLeft(it, today) {
   if (it.status === 'cancelled') return ['أُلغيت المهلة', ''];
   if (it.status === 'withdrawn') return ['سُحب الرابط قبل توقيع العميل — بانتظار قرارك: تعديل وإعادة الإرسال، أو حفظ المسودة، أو إلغاء نهائي', 'wd']; /* v1518 */
   if (it.status === 'pending') return ['تمديد بانتظار اعتماد صاحب الصلاحية — لم يصل العميل شيء بعد', 'warn'];
-  if (it.status === 'extended') return ['انتهت دون سداد ومُدّدت بمهلة إضافية' + (it.cref ? ' ' + it.cref : ''), 'info'];
+  if (it.status === 'extended') return ['مُدّدت بمهلة إضافية' + (it.cref ? ' ' + it.cref : ''), 'info']; /* v1762: التمديد قد يكون قبل انتهاء المهلة */
   if (it.status === 'expired') return ['انتهت صلاحية الرابط ولم يُكمل العميل', 'warn'];
   if (it.status === 'open') return [it.exp ? 'بانتظار العميل · الرابط صالح حتى ' + rmnDT(it.exp) : 'بانتظار العميل', 'info'];
   if (it.status === 'kept') return ['سُدّدت ضمن الموعد' + (it.paid ? ' · ' + rgrDate(it.paid) : ''), 'ok'];
@@ -38663,7 +38663,7 @@ function rgrView(G, x, today) {
   /* v1346 (طلب المشرف 29/11): تفاصيل المهلة بتنسيق احترافي — رأس، مجموعتان، الرسوم بجدول، وثيقة توقيع، بيانات التحقق مفهومة، سجل زمني */
   const r = x.r, log = Array.isArray(r.log) ? r.log : [], can = r.state === 'open' || r.state === 'active' || r.state === 'pending';
   const AP = !!(G.L.perms && G.L.perms.approve), C0 = G.L.cfg || {};
-  /* v1493 (stf_536 · طلب المشرف 2/12): تمديد المهلة التي انتهت دون سداد — عدد مفتوح، وأيامه من اليوم */
+  /* v1493 (stf_536 · طلب المشرف 2/12): تمديد المهلة التي انتهت دون سداد — عدد مفتوح، وأيامه من اليوم · v1762 (stf_664 · 9/12): والمهلة السارية قبل انتهائها — أيامه بعد نهايتها، ويبقى تذكيرها حتى يوقّع العميل */
   const extGo = function () { G.n = { ext: { id: r.id, ref: r.ref_no, until: r.until, no: (Number(r.ext_no) || 0) + 1 }, q: '', f: 'all', uid: r.user_id, pid: r.payment_id, max: Number(C0.staff_days) || 7, mode: 'link', until: '', note: '', step: 1, hrs: Number(C0.link_hours) || 3, hx: '', kind: 'free', fee: '', pv: null, pvk: '', vat: true, lbl: 'svc' }; G.v = null; RM.ask = ''; rmnPaint(); try { window.scrollTo(0, 0); } catch (err) { void err; } };
   const decide = function (ok) { return function () { if (!ok && RM.ask !== 'grj' + r.id) { RM.ask = 'grj' + r.id; rmnPaint(); return; }
     rgrAct('/admin/api/reminders/grace/' + encodeURIComponent(r.id) + '/decide', { ok: ok }, function (j) { const sent = j && j.sent && j.sent.out ? Object.keys(j.sent.out).filter(function (k) { return j.sent.out[k] && j.sent.out[k].ok; }) : [];
@@ -38679,7 +38679,7 @@ function rgrView(G, x, today) {
       e('span', { class: 'rgr-hd-t' }, [e('b', {}, x.name || '—'), e('small', {}, ['المرجع ', ltr(r.ref_no || x.ref || '—'), ' · ', x.src || '', Number(r.ext_no) > 0 ? ' · التمديد رقم ' + fmtNum(r.ext_no) + ' للمهلة ' : '', Number(r.ext_no) > 0 ? ltr(r.parent_ref || '') : '', r.child_ref ? ' · مُدّدت بـ ' : '', r.child_ref ? ltr(r.child_ref) : ''])]), rmnPill(s[0], s[1]),
       e('span', { class: 'rgr-hd-a' }, [e('small', {}, x.due ? 'موعد المهلة' : 'الحالة'), e('b', {}, x.due ? rgrDate(x.due) : 'لم يحدد العميل الموعد')])]),
     e('div', { class: 'rgr-hbox-f' }, [e('div', { class: 'rgr-alert is-' + (lf[1] || 'mute') }, lf[0]),
-    x.status === 'broken' ? e('div', { class: 'rgr-hbox-a' }, [liveOk(DS.button('تمديد المهلة', { tone: 'primary', size: 'sm', ui: 'clock-clockwise', disabled: RM.busy, onClick: extGo }))]) : null,
+    (x.status === 'broken' || (x.status === 'active' && r.state === 'active' && x.due && !x.paid)) ? e('div', { class: 'rgr-hbox-a' }, [liveOk(DS.button('تمديد المهلة', { tone: 'primary', size: 'sm', ui: 'clock-clockwise', disabled: RM.busy, onClick: extGo }))]) : null,
     x.status === 'withdrawn' ? e('div', { class: 'rgr-hbox-a' }, [rgrWdActs(G, x)]) : null, /* v1518 */
     r.state === 'pending' ? e('div', { class: 'rgr-hbox-a' }, AP ? [liveOk(DS.button('اعتماد وإرسال الرابط', { tone: 'primary', size: 'sm', disabled: RM.busy, onClick: decide(true) })),
       liveOk(DS.button(RM.ask === 'grj' + r.id ? 'تأكيد الرفض' : 'رفض', { tone: 'danger', size: 'sm', disabled: RM.busy, onClick: decide(false) })), RM.ask === 'grj' + r.id ? DS.button('تراجع', { size: 'sm', onClick: function () { RM.ask = ''; rmnPaint(); } }) : null]
@@ -39037,7 +39037,7 @@ function rgrAcctBox(N, y, EX) {
     e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'الدفعة المختارة'), rgrRv([['الدفعة', fmtNum(v.seq || y.seq) + ' من ' + fmtNum(v.n || a.count || 0)], ['تاريخ الاستحقاق', rgrDate(y.due_date)],
       Number(y.late) > 0 ? ['الحالة', 'متأخرة ' + rgrDays(y.late), 'warn'] : ['الحالة', 'منتظمة'], ['المبلغ', rmnSar(y.left)]])]),
     e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'العقد'), rgrRv([['رقم العقد', ltr(v.contract_no || y.contract_no || '—')], ['المتبقي في العقد', rmnSar(a.left)], Number(a.late_n) > 0 ? ['الدفعات المتأخرة', fmtNum(a.late_n), 'warn'] : null])]),
-    EX ? e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'المهلة السابقة'), rgrRv([['المرجع', ltr(EX.ref || '—')], ['انتهت', EX.until ? rgrDate(EX.until) : '—', 'warn'], ['النتيجة', 'لم تُسدَّد'], ['هذا التمديد', 'رقم ' + fmtNum(EX.no)]])]) : null]);
+    EX ? e('div', {}, [e('div', { class: 'rgr-calc-h' }, 'المهلة السابقة'), rgrRv(rgrExtLive(EX) ? [['المرجع', ltr(EX.ref || '—')], ['سارية حتى', rgrDate(EX.until)], ['النتيجة', 'لم تنتهِ بعد — لم تُسدَّد'], ['هذا التمديد', 'رقم ' + fmtNum(EX.no)]] : [['المرجع', ltr(EX.ref || '—')], ['انتهت', EX.until ? rgrDate(EX.until) : '—', 'warn'], ['النتيجة', 'لم تُسدَّد'], ['هذا التمديد', 'رقم ' + fmtNum(EX.no)]])]) : null]);
 }
 /* v1506 (طلب المشرف 2/12): حذف المسودة من داخلها — في نموذج المهلة/التمديد وفي المراجعة */
 function rgrDelD(N) {
@@ -39045,8 +39045,11 @@ function rgrDelD(N) {
   if (RM.ask === 'gdn' + N.did) return [liveOk(DS.button('تأكيد حذف المسودة', { tone: 'danger', ui: 'trash', disabled: RM.busy, onClick: function () { RM.ask = ''; rgrDraftDel(N.did, true); } })), DS.button('تراجع', { onClick: function () { RM.ask = ''; rmnPaint(); } })];
   return [liveOk(DS.button('حذف المسودة', { tone: 'danger', ui: 'trash', disabled: RM.busy, onClick: function () { RM.ask = 'gdn' + N.did; rmnPaint(); } }))]; /* v1510: liveOk — وإلا يحجبه حارس الإجراءات */
 }
-function rgrExtNote(EX) {
-  return e('div', { class: 'rgr-extn' }, [e('b', {}, 'التمديد رقم ' + fmtNum(EX.no)), e('span', {}, ['المهلة السابقة ', ltr(EX.ref || ''), ' انتهت ', rgrDate(EX.until), ' دون سداد. يصل العميل رابط مكتوب فيه «تمديد مهلة السداد — مهلة إضافية».'])]);
+function rgrExtLive(EX, today) { return !!(EX && EX.until && String(EX.until).slice(0, 10) >= String(today || iso(new Date())).slice(0, 10)); } /* v1762: مهلة سارية لم تنتهِ */
+function rgrExtNote(EX, today) {
+  return e('div', { class: 'rgr-extn' }, [e('b', {}, 'التمديد رقم ' + fmtNum(EX.no)), e('span', {}, rgrExtLive(EX, today)
+    ? ['المهلة الحالية ', ltr(EX.ref || ''), ' سارية حتى ', rgrDate(EX.until), ' ولم تنتهِ بعد. أيام التمديد تبدأ بعد نهايتها، ويستمر تذكيرها حتى يوقّع العميل على التمديد ثم تُستبدل به. يصل العميل رابط مكتوب فيه «تمديد مهلة السداد — مهلة إضافية».']
+    : ['المهلة السابقة ', ltr(EX.ref || ''), ' انتهت ', rgrDate(EX.until), ' دون سداد. يصل العميل رابط مكتوب فيه «تمديد مهلة السداد — مهلة إضافية».'])]);
 }
 function rgrNew(L, G) {
   const N = G.n, today = (L && L.today) || iso(new Date());
@@ -39055,8 +39058,9 @@ function rgrNew(L, G) {
   const x = N.uid ? rmnCliOf(N.uid) : null, pays = x ? rmnPays(x) : [], y = pays.filter(function (p) { return p.pid === N.pid; })[0] || null;
   const used = {}; (G.L.rows || []).forEach(function (r) { if (r.state === 'active' && !(N.ext && r.id === N.ext.id)) used[r.payment_id] = r; });
   const EX = N.ext || null; /* v1493 (stf_536): وضع تمديد المهلة */
+  const EXL = rgrExtLive(EX, today); /* v1762 (stf_664): تمديد مهلة سارية — أيامه بعد نهايتها */
   const sec = function (t, sub, kids) { return e('section', { class: 'rov-sec' }, [e('div', { class: 'rov-sec-h' }, [e('h3', {}, t), sub ? e('small', {}, sub) : null])].concat(kids)); };
-  const base = y ? (String(y.due_date).slice(0, 10) > today ? String(y.due_date).slice(0, 10) : today) : today;
+  const base = [y ? String(y.due_date).slice(0, 10) : '', today, EXL ? String(EX.until).slice(0, 10) : ''].sort().pop();
   if (N.step === 2 && y) { /* المراجعة قبل التنفيذ */
     const row = function (k, v) { return e('div', { class: 'rmn-done-fr' }, [e('dt', {}, k), e('dd', {}, v)]); };
     const go = function () {
@@ -39064,7 +39068,7 @@ function rgrNew(L, G) {
         const sent = r && r.sent && r.sent.out ? Object.keys(r.sent.out).filter(function (k) { return r.sent.out[k] && r.sent.out[k].ok; }) : [];
         return r && r.pending ? { tone: 'ok', ic: 'hourglass-medium', t: 'أُرسل التمديد للاعتماد', s: 'لا يصل العميل شيء حتى يعتمده صاحب الصلاحية.', facts: [['رقم التمديد', r.ref_no], ['التمديد', 'رقم ' + fmtNum(r.ext_no) + ' للمهلة ' + (r.parent_ref || EX.ref)]], to: 'grace' }
           : { tone: 'ok', ic: 'check-circle', t: 'أُرسل رابط التمديد إلى ' + (x.name || 'العميل'), facts: [['رقم التمديد', r.ref_no], ['التمديد', 'رقم ' + fmtNum(r.ext_no) + ' للمهلة ' + (r.parent_ref || EX.ref)], r.link_expires ? ['الرابط صالح حتى', rmnDT(r.link_expires)] : null, ['وصل عبر', sent.length ? sent.map(function (k) { return RGR_CH[k] || k; }).join('، ') : '—']].filter(Boolean),
-            s: 'يختار العميل موعده خلال ' + rgrDays(N.max) + ' من اليوم ويوقّع.', to: 'grace' };
+            s: 'يختار العميل موعده خلال ' + rgrDays(N.max) + (EXL ? ' بعد نهاية مهلته الحالية ' + rgrDate(EX.until) : ' من اليوم') + ' ويوقّع.', to: 'grace' };
       });
       rgrAct('/admin/api/reminders/grace', { pid: y.pid, max: N.max, hours: N.hrs, mode: N.mode, until: N.mode === 'direct' ? N.until : undefined, note: N.note, fee: N.kind === 'fee' ? rgrFee(N) : undefined, vat: N.kind === 'fee' ? N.vat !== false : undefined, label: N.kind === 'fee' ? (N.lbl || 'svc') : undefined }, function (r) {
         const sent = r && r.sent && r.sent.out ? Object.keys(r.sent.out).filter(function (k) { return r.sent.out[k] && r.sent.out[k].ok; }) : [];
@@ -39079,16 +39083,16 @@ function rgrNew(L, G) {
     return [e('div', { class: 'rov rgr rgr-rvp' }, [
       rgrSaved(), RM.err ? DS.note('warn', RM.err) : null,
       N.did ? DS.note('info', 'مسودة محفوظة', 'راجعها ثم اعتمدها — لا يصل العميل شيء قبل الاعتماد.') : null,
-      EX ? rgrExtNote(EX) : null, N.wd ? DS.note('info', 'تعديل رابط مسحوب ' + (N.wd.ref || ''), 'عند الإرسال يُستبدل الرابط المسحوب بالجديد، وعند حفظ المسودة تنتقل إليها.') : null, 
+      EX ? rgrExtNote(EX, today) : null, N.wd ? DS.note('info', 'تعديل رابط مسحوب ' + (N.wd.ref || ''), 'عند الإرسال يُستبدل الرابط المسحوب بالجديد، وعند حفظ المسودة تنتقل إليها.') : null, 
       e('header', { class: 'rgr-hd' }, [e('span', { class: 'rvi-ns-av', 'aria-hidden': 'true' }, String(x.name || '؟').trim().charAt(0)),
         e('span', { class: 'rgr-hd-t' }, [e('b', {}, x.name || '—'), e('small', {}, ['العقد ', ltr(y.contract_no), ' · الدفعة ', fmtNum(y.seq), y.n ? ' من ' + fmtNum(y.n) : '', ' · تستحق ', rgrDate(y.due_date)])]),
         Number(y.late) > 0 ? rmnPill('متأخرة ' + rgrDays(y.late), 'warn') : rmnPill('منتظمة', 'ok'), e('span', { class: 'rgr-hd-a' }, [e('small', {}, 'المبلغ'), e('b', {}, rmnSar(y.left))])]),
       sec('ملخص المهلة', 'لا يصل العميل شيء قبل الاعتماد', [rgrRv([
         ['النوع', N.kind === 'fee' ? (pv ? 'برسوم — الإجمالي ' + rmnSar(pv.total) + (Number(pv.vat) > 0 ? ' شاملة الضريبة' : ' بلا ضريبة') : 'برسوم — جارٍ الحساب…') : 'مجانية'],
-        EX ? ['التمديد', 'رقم ' + fmtNum(EX.no) + ' للمهلة ' + EX.ref + ' (انتهت ' + rgrDate(EX.until) + ' دون سداد)'] : null,
+        EX ? ['التمديد', 'رقم ' + fmtNum(EX.no) + ' للمهلة ' + EX.ref + (EXL ? ' (سارية حتى ' + rgrDate(EX.until) + ')' : ' (انتهت ' + rgrDate(EX.until) + ' دون سداد)')] : null,
         ['الطريقة', N.mode === 'link' ? 'رابط يختار فيه العميل الموعد ويوقّع' : 'تسجيل مباشر بطلب هاتفي'],
         N.mode === 'link' ? ['أقصى مهلة', rgrDays(N.max) + ' — آخر موعد ' + rgrDate(lastD)] : ['المهلة حتى', rgrDate(N.until)],
-        N.mode === 'link' ? ['تُحسب من', EX ? 'اليوم (يوم التمديد)' : late ? 'اليوم، لأن الدفعة متأخرة' : 'تاريخ الاستحقاق'] : null,
+        N.mode === 'link' ? ['تُحسب من', EXL ? 'نهاية المهلة الحالية ' + rgrDate(EX.until) : EX ? 'اليوم (يوم التمديد)' : late ? 'اليوم، لأن الدفعة متأخرة' : 'تاريخ الاستحقاق'] : null,
         EX && !((G.L.perms || {}).approve) ? ['الاعتماد', 'يُرسل لصاحب الصلاحية أولًا — لا يصل العميل شيء قبل اعتماده'] : null,
         N.mode === 'link' ? ['صلاحية الرابط', rgrHrs(N.hrs) + ' من الإرسال'] : null,
         N.note ? ['ملاحظة داخلية', N.note] : null])]),
@@ -39161,8 +39165,8 @@ function rgrNew(L, G) {
   })) : e('p', { class: 'rmn-sm rsc-empty' }, C0.length ? 'لا نتائج بهذا البحث أو الفئة.' : 'لا دفعات قائمة الآن.');
   if (EX) {
     if (!y) return [e('div', { class: 'rov rgr' }, [rmxHd('تمديد المهلة', ''), DS.note('warn', 'الدفعة غير متاحة للتمديد', 'ربما سُدّدت أو لم يكتمل تحميل بيانات العميل.'), DS.button('رجوع', { onClick: back })])];
-    return [e('div', { class: 'rov rgr' }, [rmxHd('تمديد المهلة', 'مهلة إضافية للدفعة بعد انتهاء مهلتها دون سداد — تُحسب أيامها من اليوم، ويختار العميل موعده ويوقّع.'),
-      rgrSaved(), RM.err ? DS.note('warn', RM.err) : null, rgrExtNote(EX), N.wd ? DS.note('info', 'تعديل رابط مسحوب ' + (N.wd.ref || ''), 'عند الإرسال يُستبدل الرابط المسحوب بالجديد، وعند حفظ المسودة تنتقل إليها.') : null, 
+    return [e('div', { class: 'rov rgr' }, [rmxHd('تمديد المهلة', EXL ? 'مهلة إضافية للدفعة قبل انتهاء مهلتها الحالية — تبدأ أيامها بعد ' + rgrDate(EX.until) + '، ويختار العميل موعده ويوقّع.' : 'مهلة إضافية للدفعة بعد انتهاء مهلتها دون سداد — تُحسب أيامها من اليوم، ويختار العميل موعده ويوقّع.'),
+      rgrSaved(), RM.err ? DS.note('warn', RM.err) : null, rgrExtNote(EX, today), N.wd ? DS.note('info', 'تعديل رابط مسحوب ' + (N.wd.ref || ''), 'عند الإرسال يُستبدل الرابط المسحوب بالجديد، وعند حفظ المسودة تنتقل إليها.') : null, 
       e('header', { class: 'rgr-hd' }, [e('span', { class: 'rvi-ns-av', 'aria-hidden': 'true' }, String(x.name || '؟').trim().charAt(0)),
         e('span', { class: 'rgr-hd-t' }, [e('b', {}, x.name || '—'), e('small', {}, ['العقد ', ltr(y.contract_no), ' · الدفعة ', fmtNum(y.seq), y.n ? ' من ' + fmtNum(y.n) : '', ' · الاستحقاق الأصلي ', rgrDate(y.due_date)])]),
         Number(y.late) > 0 ? rmnPill('متأخرة ' + rgrDays(y.late), 'warn') : null, e('span', { class: 'rgr-hd-a' }, [e('small', {}, 'المبلغ'), e('b', {}, rmnSar(y.left))])]),
