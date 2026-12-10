@@ -282,8 +282,8 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
           if (g[2]) html += '<div class="t2-side-g tqn-g tqn-sec"><button class="t2-side-gh tqn-gh tqn-sec-h" type="button" aria-expanded="true"><span>' + esc(g[2]) + '</span><span class="t2-chev" aria-hidden="true"></span></button><div class="t2-side-gb tqn-sec-b">';
           secOpen = g[2];
         }
-        html += '<div class="t2-side-g tqn-g' + (g[2] ? ' tqn-sub-g' : '') + '">' +
-          (g[0] ? '<button class="t2-side-gh tqn-gh" type="button" aria-expanded="true"><span>' + esc(g[0]) + '</span><span class="t2-chev" aria-hidden="true"></span></button>' : '') +
+        html += '<div class="t2-side-g tqn-g' + (g[2] ? ' tqn-sub-g is-closed' : '') + '">' + /* v1777: مجموعات القسم مطويّة حتى تُضغط (ومجموعة الصفحة الحالية تُفتح تلقائيًا) */
+          (g[0] ? '<button class="t2-side-gh tqn-gh" type="button" aria-expanded="' + (g[2] ? 'false' : 'true') + '"><span>' + esc(g[0]) + '</span><span class="t2-chev" aria-hidden="true"></span></button>' : '') +
           '<div class="t2-side-gb">' + g[1].map(function (i) {
             var ic = iconOf(A, i[0]);
             return '<button class="t2-side-i tqn-i' + (ic ? '' : ' tqn-sub') + '" type="button" data-next-nav="' + esc(i[0]) + '">' +
