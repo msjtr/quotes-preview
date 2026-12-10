@@ -6817,3 +6817,12 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .t2.is-dark .tqcc { background: transparent; }
 /* v1776: القسم الرئيسي (قسم العملاء · قسم الشركاء) يضم مجموعاته — رأسه برأس المجموعة نفسه، ومجموعاته تحته بإزاحة بسيطة لتمييز التسلسل */
 .tq-next #pv-host .tqn-nav .tqn-sec-b > .tqn-sub-g { margin-inline-start: 10px; }
+/* v1778: «قسم العملاء» و«قسم الشركاء» عنوان بارز كبير، وتحته مباشرة مجموعاته بأيقوناتها ثلاثية الأبعاد — مسافة آمنة بين الأيقونة والكتابة */
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-sec > .tqn-sec-h { margin: 12px 0 4px; padding: 11px 12px; font-size: 16.5px !important; color: #fff !important; background: rgba(255, 255, 255, .05) !important; border-radius: 12px; }
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-sec > .tqn-sec-h span:first-child { font-size: 16.5px !important; font-weight: 900 !important; line-height: 1.5; }
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-sec > .tqn-sec-h:hover { background: rgba(255, 255, 255, .1) !important; }
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-gh.has-gi { gap: 10px; padding: 5px 10px; min-height: 42px; margin: 2px 0; }
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-gh.has-gi > .tqn-gi { order: -1; display: inline-grid; place-items: center; font-style: normal; }
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-gh.has-gi > span:first-child { font-size: 14px !important; font-weight: 800 !important; }
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-sec-b > .tqn-sub-0 { margin-inline-start: 10px; }
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-sub-g:not(.is-closed) > .t2-side-gb { padding-inline-start: 8px; }

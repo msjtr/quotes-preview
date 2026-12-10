@@ -57,9 +57,10 @@
       ['cx', 'تجربة العملاء', ['comm-hub']]
     ], 'قسم العملاء'],
     /* v1771 · v1774: الشركاء بترتيب منصة الشريك وأسمائها نفسها — الاستثمار · المحفظة · التقارير، كل مجموعة تنزل بصفحاتها (قرار المشرف العام) */
-    ['الاستثمار', [['par-opp', 'سوق الفرص', ['par']], ['par-rec-opp', 'سجل فرص الشراكة', ['par']], ['par-rec-ext', 'سجل الشراكة الممتدة', ['par']], ['par-ctr', 'سجل العقود', ['par']]], 'قسم الشركاء'],
-    ['المحفظة', [['par-ov', 'نظرة عامة', ['par']], ['par-dep', 'مركز الإيداعات', ['par']], ['par-tx', 'المعاملات المالية', ['par']], ['par-profit', 'الأرباح الدورية', ['par']], ['par-wd', 'طلب سحب', ['par']], ['par-wdh', 'سجل السحوبات', ['par']], ['par-stmt', 'كشف الحساب الموثق', ['par']]], 'قسم الشركاء'],
-    ['تقارير الشركاء', [['par-rep', 'لوحة التقارير', ['par']], /* v1775: تمييزها عن «تقارير العملاء» */ ['par-rep-pf', 'تقرير المحفظة', ['par']], ['par-rep-inv', 'تقرير الاستثمارات', ['par']], ['par-rep-profit', 'تقرير الأرباح الصافية', ['par']], ['par-rep-wd', 'تقرير السحوبات', ['par']]], 'قسم الشركاء'],
+    ['', [['par-list', 'الشركاء', ['par']]], 'قسم الشركاء'], /* v1778: قائمة الحسابات التي لها دور الشريك (قرار المشرف العام) */
+    ['الاستثمار', [['par-opp', 'سوق الفرص', ['par']], ['par-rec-opp', 'سجل فرص الشراكة', ['par']], ['par-rec-ext', 'سجل الشراكة الممتدة', ['par']], ['par-ctr', 'سجل العقود', ['par']], ['par-set-inv', 'إعدادات الاستثمار', ['par']]], 'قسم الشركاء'],
+    ['المحفظة', [['par-ov', 'نظرة عامة', ['par']], ['par-dep', 'مركز الإيداعات', ['par']], ['par-tx', 'المعاملات المالية', ['par']], ['par-profit', 'الأرباح الدورية', ['par']], ['par-wd', 'طلب سحب', ['par']], ['par-wdh', 'سجل السحوبات', ['par']], ['par-stmt', 'كشف الحساب الموثق', ['par']], ['par-set-pf', 'إعدادات المحفظة', ['par']]], 'قسم الشركاء'],
+    ['تقارير الشركاء', [['par-rep', 'لوحة التقارير', ['par']], /* v1775: تمييزها عن «تقارير العملاء» */ ['par-rep-pf', 'تقرير المحفظة', ['par']], ['par-rep-inv', 'تقرير الاستثمارات', ['par']], ['par-rep-profit', 'تقرير الأرباح الصافية', ['par']], ['par-rep-wd', 'تقرير السحوبات', ['par']], ['par-set-rep', 'إعدادات التقارير', ['par']]], 'قسم الشركاء'], /* v1778: لكل مجموعة إعداداتها في آخرها (قرار المشرف العام) */
     ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
@@ -164,6 +165,11 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'file-text', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-rep-pf': 'chart-bar', 'pt-rep-inv': 'chart-bar', 'pt-rep-profit': 'chart-bar', 'pt-rep-wd': 'chart-bar' }); /* v1773 */
   Object.assign(COLK, { 'pt-home': 'teal', 'pt-opp': 'violet', 'pt-rec-opp': 'violet', 'pt-rec-ext': 'violet', 'pt-ctr': 'violet', 'pt-ov': 'saffron', 'pt-dep': 'saffron', 'pt-tx': 'saffron', 'pt-profit': 'saffron', 'pt-wd': 'saffron', 'pt-wdh': 'saffron', 'pt-stmt': 'saffron', 'pt-rep': 'blue', 'pt-rep-pf': 'blue', 'pt-rep-inv': 'blue', 'pt-rep-profit': 'blue', 'pt-rep-wd': 'blue' });
   Object.assign(GLY, { 'par-opp': 'storefront', 'par-rec-opp': 'handshake', 'par-rec-ext': 'arrows-clockwise', 'par-ctr': 'file-text', 'par-ov': 'wallet', 'par-dep': 'arrow-down', 'par-tx': 'list-checks', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-wdh': 'receipt', 'par-stmt': 'file-text', 'par-rep': 'chart-bar', 'par-rep-pf': 'chart-bar', 'par-rep-inv': 'chart-bar', 'par-rep-profit': 'chart-bar', 'par-rep-wd': 'chart-bar' }); /* v1771: قسم الشركاء */
+  Object.assign(GLY, { 'par-list': 'users-three', 'par-set-inv': 'gear-six', 'par-set-pf': 'gear-six', 'par-set-rep': 'gear-six' }); /* v1778 */
+  Object.assign(COLK, { 'par-list': 'teal', 'par-set-inv': 'slate', 'par-set-pf': 'slate', 'par-set-rep': 'slate' });
+  /* v1778: أيقونة لكل مجموعة داخل القسم — بلاطة ثلاثية الأبعاد بلون المجموعة، ورمز من مكتبة المنصة */
+  var GRPI = { 'العملاء': ['users-three', 'blue'], 'أمن العملاء': ['shield-check', 'teal'], 'الطلبات والعقود': ['clipboard-text', 'violet'], 'المالية': ['coins', 'saffron'], 'التواصل': ['paper-plane-tilt', 'red'],
+    'الاستثمار': ['storefront', 'violet'], 'المحفظة': ['wallet', 'saffron'], 'تقارير الشركاء': ['chart-bar', 'blue'] };
   /* v1678: أيقونات المالية مجسّمة بلون لكل نوع مبلغ — داخل أخضر · منقول بلا نقد بنفسجي · مستحق زعفراني · خارج أحمر · مراجعة كحلي */
   Object.assign(GLY, { 'fin-pay': 'list-checks', 'fin-req': 'handshake' });
   Object.assign(COLK, { 'fin-cin': 'green', 'fin-xfer': 'green', 'fin-rec-merge': 'violet', 'fin-rec-defer': 'violet', 'fin-rec-settle': 'violet',
@@ -276,14 +282,15 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     if (nav.getAttribute('data-sig') !== sig) {
       var html = PTN ? '' : FLAG; /* v1773: لا شريط «المنصة الجديدة — قيد البناء» في منصة الشريك */
       var secOpen = ''; /* v1776: قسم رئيسي يضم مجموعاته — رأس بقالب رأس المجموعة نفسه، والمجموعات تحته بالتصميم نفسه */
-      groups(A).forEach(function (g) {
+      groups(A).forEach(function (g, gx, GA) {
         if (g[2] !== secOpen) {
           if (secOpen) html += '</div></div>';
-          if (g[2]) html += '<div class="t2-side-g tqn-g tqn-sec"><button class="t2-side-gh tqn-gh tqn-sec-h" type="button" aria-expanded="true"><span>' + esc(g[2]) + '</span><span class="t2-chev" aria-hidden="true"></span></button><div class="t2-side-gb tqn-sec-b">';
+          if (g[2]) html += '<div class="t2-side-g tqn-g tqn-sec is-closed"><button class="t2-side-gh tqn-gh tqn-sec-h" type="button" aria-expanded="false"><span>' /* v1778: القسم مطويّ عند الفتح والتحديث */ + esc(g[2]) + '</span><span class="t2-chev" aria-hidden="true"></span></button><div class="t2-side-gb tqn-sec-b">';
           secOpen = g[2];
         }
-        html += '<div class="t2-side-g tqn-g' + (g[2] ? ' tqn-sub-g is-closed' : '') + '">' + /* v1777: مجموعات القسم مطويّة حتى تُضغط (ومجموعة الصفحة الحالية تُفتح تلقائيًا) */
-          (g[0] ? '<button class="t2-side-gh tqn-gh" type="button" aria-expanded="' + (g[2] ? 'false' : 'true') + '"><span>' + esc(g[0]) + '</span><span class="t2-chev" aria-hidden="true"></span></button>' : '') +
+        var gi = g[2] && g[0] && GRPI[g[0]] ? (tile3c(GRPI[g[0]][0], GRPI[g[0]][1]) || iconOf(A, g[1][0][0])) : '';
+        html += '<div class="t2-side-g tqn-g' + (g[2] ? (g[0] ? ' tqn-sub-g is-closed' : ' tqn-sub-0') : (g[0] && gx < GA.length - 1 ? ' is-closed' : '')) + '">' + /* v1777 · v1778: كل المجموعات مطويّة عند الفتح والتحديث */
+          (g[0] ? '<button class="t2-side-gh tqn-gh' + (gi ? ' has-gi' : '') + '" type="button" aria-expanded="' + (g[2] || gx < GA.length - 1 ? 'false' : 'true') + '"><span>' + esc(g[0]) + '</span>' + (gi ? '<i class="tqn-gi t2-side-ic tqn-ic" aria-hidden="true">' + gi + '</i>' : '') + '<span class="t2-chev" aria-hidden="true"></span></button>' : '') +
           '<div class="t2-side-gb">' + g[1].map(function (i) {
             var ic = iconOf(A, i[0]);
             return '<button class="t2-side-i tqn-i' + (ic ? '' : ' tqn-sub') + '" type="button" data-next-nav="' + esc(i[0]) + '">' +
@@ -600,7 +607,8 @@ function geoQ() {
 /* v728: طيّ القائمة الجانبية وفتحها بزرّها في رأس القائمة، وطيّ كل قسم وفتحه بعنوانه — الحالتان تُحفظان على هذا الجهاز ·
    الشعار المختصر عند طيّ القائمة · اسم كل عنصر يظهر عند المرور */
 (function () {
-  var K = 'tqn.sideMin', KG = 'tqn.sideClosed', busy = false;
+  var K = 'tqn.sideMin', KG = 'tqn.sideClosed', busy = false, USR = false;
+  ['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { USR = true; }, true); }); /* v1778 */
   function closedList() { try { var a = JSON.parse(localStorage.getItem(KG) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function ghName(g) { var h = g.querySelector(':scope > .tqn-gh span'); return h ? h.textContent.trim() : ''; }
   function T2() { return document.querySelector('#pv-host .t2'); }
@@ -624,7 +632,7 @@ function geoQ() {
     }
     /* v1267: القائمة الجانبية أكورديون — يُفتح قسم الصفحة الحالية وتُطوى البقية عند كل انتقال؛ وفتح قسم يدويًا يطوي غيره */
     var onI = t.querySelector('.tqn-nav .tqn-i.is-on'), onG = onI ? onI.closest('.tqn-nav > .tqn-g') : null, onS = onI ? onI.closest('.tqn-sub-g') : null, onK = (onG ? (ghName(onG) || '#home') : '#none') + '|' + (onS ? ghName(onS) : '');
-    if (t.__tqnAcc !== onK) { t.__tqnAcc = onK; grpOnly(onG && ghName(onG) ? onG : null); if (onS) subOnly(onS); } /* v1776: ويُفتح القسم الفرعي للصفحة الحالية داخل قسمه */
+    if (t.__tqnAcc !== onK) { t.__tqnAcc = onK; if (!USR) { grpOnly(null); t.querySelectorAll('.tqn-nav .tqn-sub-g').forEach(function (g) { g.classList.add('is-closed'); var h = g.querySelector(':scope > .tqn-gh'); if (h) h.setAttribute('aria-expanded', 'false'); }); } else { grpOnly(onG && ghName(onG) ? onG : null); if (onS) subOnly(onS); } } /* v1778: عند الفتح والتحديث تبقى كل القوائم مطويّة — الفتح التلقائي بعد تنقّل المستخدم فقط */ /* v1776: ويُفتح القسم الفرعي للصفحة الحالية داخل قسمه */
     t.querySelectorAll('.tqn-nav .t2-side-i').forEach(function (i) {
       if (!i.title) { var s = i.querySelector('.t2-side-l'); if (s) i.title = s.textContent.trim(); }
     });

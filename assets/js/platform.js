@@ -46363,6 +46363,28 @@ if (LIVE.on) {
     lp('par', 'قسم الشركاء', null, 'par', parHub);
     PAR.forEach(function (x) { if (x[0] === 'par-opp') return; lp(x[0], x[1], 'par', x[0], parSoon(x[1], x[2])); });
     lp('par-opp', 'فرصة شراكة', 'par', 'par-opp', parSoon('فرصة شراكة', 'storefront')); lp('par-opp-ext', 'شراكة ممتدة', 'par', 'par-opp', parSoon('شراكة ممتدة', 'storefront')); /* v1772: صفحتا «سوق الفرص» */
+    /* v1778: «الشركاء» — الحسابات التي لها دور الشريك، للاطلاع (المصدر: admin_accounts_list بصلاحية الموظف في القاعدة) — منح الدور وسحبه من إعدادات النظام العامة لا من هنا */
+    const PAR_RL = { client: 'عميل', staff: 'موظف', marketer: 'مسوّق', investor: 'شريك' };
+    const parList = function () {
+      return admMount('parl', 'الشركاء', function () { return admRpc('admin_accounts_list', { p_q: null }).then(function (L) { return (Array.isArray(L) ? L : []).filter(function (a) { return (a.roles || []).indexOf('investor') >= 0; }); }); }, function (L) {
+        const q = String(ADM.parQ || '').trim().toLowerCase(), has = function (a, r) { return (a.roles || []).indexOf(r) >= 0; };
+        const R = L.filter(function (a) { return !q || [a.full_name, a.email, a.tera_id].join(' ').toLowerCase().indexOf(q) >= 0; });
+        const qi = e('input', { class: 't2-input m3-q-i', type: 'search', placeholder: 'ابحث بالاسم أو البريد أو رقم تيرا', value: ADM.parQ || '', 'aria-label': 'بحث في الشركاء', onKeydown: function (ev) { if (ev.key === 'Enter') { ADM.parQ = ev.target.value; draw(); } } });
+        return axPage({ title: 'الشركاء', hint: 'الحسابات التي لها دور الشريك — مع أدوارها الأخرى في المنصة', can: false, perm: null,
+          K: [['الشركاء', fmtNum(L.length), '', 'handshake'], ['منهم عملاء', fmtNum(L.filter(function (a) { return has(a, 'client'); }).length), '', 'user'], ['منهم موظفون', fmtNum(L.filter(function (a) { return has(a, 'staff'); }).length), '', 'briefcase']],
+          chips: null,
+          filter: e('div', { class: 'm3-q' }, [qi, DS.button('بحث', { size: 'sm', ui: 'magnifying-glass', onClick: function () { ADM.parQ = qi.value; draw(); } }), ADM.parQ ? DS.button('مسح', { size: 'sm', onClick: function () { ADM.parQ = ''; draw(); } }) : null]),
+          list: axList(R.map(function (a) {
+            const rl = (a.roles || []).map(function (r) { return PAR_RL[r] || r; }).join(' · ');
+            return axRow({ ic: 'handshake:teal', t: a.full_name || '—', sub: (a.tera_id || '—') + (a.email ? ' — ' + a.email : '') + (rl ? ' — ' + rl : ''), go: function () { lvAcctOpen(a.user_id, a.full_name); } }); }), 'لا شركاء') });
+      });
+    };
+    const parSet = function (t) { return function () { return [LDS.emptyState({ icon: 'gear-six', title: t + ' — قيد الإعداد', body: 'تُحدَّد بنودها باعتماد المشرف العام.' })]; }; };
+    Object.assign(ICON, { 'par-list': ['users-three', 'teal'], 'par-set-inv': ['gear-six', 'slate'], 'par-set-pf': ['gear-six', 'slate'], 'par-set-rep': ['gear-six', 'slate'] });
+    lp('par-list', 'الشركاء', 'par', 'par-list', parList);
+    lp('par-set-inv', 'إعدادات الاستثمار', 'par', 'par-set-inv', parSet('إعدادات الاستثمار'));
+    lp('par-set-pf', 'إعدادات المحفظة', 'par', 'par-set-pf', parSet('إعدادات المحفظة'));
+    lp('par-set-rep', 'إعدادات التقارير', 'par', 'par-set-rep', parSet('إعدادات التقارير'));
     const uni = function (keys) { const L = []; for (let i = 0; i < keys.length; i++) { const p = CU_NAV_PERM[keys[i]]; if (!p) return null; p.forEach(function (x) { if (L.indexOf(x) < 0) L.push(x); }); } return L; };
     const cp = uni(['cu', 'comm', 'cx']), tp = uni(['soon-emp', 'soon-mkt']); /* v1771: الشركاء خارج «الفريق» */
     if (cp) CU_NAV_PERM['comm-hub'] = cp; if (tp) CU_NAV_PERM['team-hub'] = tp;
