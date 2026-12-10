@@ -6815,3 +6815,5 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next .tqcc .tqc-rc { margin: 0; }
 .tq-next .tqd-done { display: grid; gap: 10px; margin-top: 18px; }
 .tq-next .t2.is-dark .tqcc { background: transparent; }
+/* v1776: القسم الرئيسي (قسم العملاء · قسم الشركاء) يضم مجموعاته — رأسه برأس المجموعة نفسه، ومجموعاته تحته بإزاحة بسيطة لتمييز التسلسل */
+.tq-next #pv-host .tqn-nav .tqn-sec-b > .tqn-sub-g { margin-inline-start: 10px; }

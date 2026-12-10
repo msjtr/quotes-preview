@@ -20,11 +20,11 @@
       ['cu-pf-req', 'طلبات تحديث الملف', ['cu']],
       ['cu-pf-launch', 'تدشين الحساب', ['cu']],
       ['cu-mem', 'العضويات والنقاط', ['cu']]
-    ]],
+    ], 'قسم العملاء'],
     ['أمن العملاء', [
       ['cu-secc', 'مركز الأمن', ['cu']],
       ['cpg', 'صفحة العميل', ['cu']]
-    ]],
+    ], 'قسم العملاء'],
     ['الطلبات والعقود', [
       ['cu-quote', 'عرض سعر مبدئي', ['cu']],
       ['cu-crq-defer', 'طلبات تأجيل دفعة', ['cu']], ['cu-crq-merge', 'طلبات توحيد العقود', ['cu']], /* v946 */ ['fin-req', 'طلبات السداد المبكر', ['fin', 'cu']], /* v1678: من «الطلبات المالية» */
@@ -35,7 +35,7 @@
       ['cu-docs-pc', 'عقود العملاء', ['cu']],
       ['cu-docs-sq', 'عروض المتاجر', ['cu']],
     ['cu-docs-tl', 'الخطابات الرسمية', ['cu']]
-    ]],
+    ], 'قسم العملاء'],
     ['المالية', [
     /* v707: خمس صفحات لكل منها عمل واحد — وما تفرّع عنها تبويبات أعلى الصفحة نفسها (VIEWS) لا بنود في القائمة ولا صفحات فهرس */
     /* v1678: المالية للمبالغ فقط — كل مبلغ في بند واحد بحسب نوعه، والطلبات وقراراتها في «الطلبات والعقود» */
@@ -47,19 +47,19 @@
     ['fin-due', 'التحصيل', ['fin']], /* لم يُسدَّد بعد — v1699: ومعه «التذكير» تبويبًا (والمؤجلون/مهلة السداد تبويب داخله) */
     ['fin-out', 'صرف العملاء', ['fin']], /* مال خرج منا */
     ['fin-case', 'مطابقة العملاء', ['fin']], /* مراجعة ومستندات */
-    ['cu-admx-rp', 'التقارير', ['fin']]
-  ]],
+    ['cu-admx-rp', 'تقارير العملاء', ['fin']] /* v1775: تمييزها عن «تقارير الشركاء» (قرار المشرف العام) */
+  ], 'قسم العملاء'],
     /* v814: «التواصل» بنود مباشرة لكل عمل — بلا «كل صفحات التواصل» (كانت تكرّر مركز الإرسال والتذاكر وتجربة العملاء)، و«تقرير الإرسال» تبويب داخل «مركز الإرسال» */
     ['التواصل', [
       ['comm-send', 'مركز الإرسال', ['comm-hub']],
       ['cs-tickets', 'التذاكر والمراسلات', ['comm-hub']],
       ['comm-dir', 'جهات الاتصال', ['comm-hub']],
       ['cx', 'تجربة العملاء', ['comm-hub']]
-    ]],
+    ], 'قسم العملاء'],
     /* v1771 · v1774: الشركاء بترتيب منصة الشريك وأسمائها نفسها — الاستثمار · المحفظة · التقارير، كل مجموعة تنزل بصفحاتها (قرار المشرف العام) */
-    ['الاستثمار', [['par-opp', 'سوق الفرص', ['par']], ['par-rec-opp', 'سجل فرص الشراكة', ['par']], ['par-rec-ext', 'سجل الشراكة الممتدة', ['par']], ['par-ctr', 'سجل العقود', ['par']]]],
-    ['المحفظة', [['par-ov', 'نظرة عامة', ['par']], ['par-dep', 'مركز الإيداعات', ['par']], ['par-tx', 'المعاملات المالية', ['par']], ['par-profit', 'الأرباح الدورية', ['par']], ['par-wd', 'طلب سحب', ['par']], ['par-wdh', 'سجل السحوبات', ['par']], ['par-stmt', 'كشف الحساب الموثق', ['par']]]],
-    ['التقارير', [['par-rep', 'لوحة التقارير', ['par']], ['par-rep-pf', 'تقرير المحفظة', ['par']], ['par-rep-inv', 'تقرير الاستثمارات', ['par']], ['par-rep-profit', 'تقرير الأرباح الصافية', ['par']], ['par-rep-wd', 'تقرير السحوبات', ['par']]]],
+    ['الاستثمار', [['par-opp', 'سوق الفرص', ['par']], ['par-rec-opp', 'سجل فرص الشراكة', ['par']], ['par-rec-ext', 'سجل الشراكة الممتدة', ['par']], ['par-ctr', 'سجل العقود', ['par']]], 'قسم الشركاء'],
+    ['المحفظة', [['par-ov', 'نظرة عامة', ['par']], ['par-dep', 'مركز الإيداعات', ['par']], ['par-tx', 'المعاملات المالية', ['par']], ['par-profit', 'الأرباح الدورية', ['par']], ['par-wd', 'طلب سحب', ['par']], ['par-wdh', 'سجل السحوبات', ['par']], ['par-stmt', 'كشف الحساب الموثق', ['par']]], 'قسم الشركاء'],
+    ['تقارير الشركاء', [['par-rep', 'لوحة التقارير', ['par']], /* v1775: تمييزها عن «تقارير العملاء» */ ['par-rep-pf', 'تقرير المحفظة', ['par']], ['par-rep-inv', 'تقرير الاستثمارات', ['par']], ['par-rep-profit', 'تقرير الأرباح الصافية', ['par']], ['par-rep-wd', 'تقرير السحوبات', ['par']]], 'قسم الشركاء'],
     ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
@@ -228,7 +228,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
 
   function groups(A) {
     var out = TREE.map(function (g) {
-      return [g[0], g[1].filter(function (i) { return visible(A, i); })];
+      return [g[0], g[1].filter(function (i) { return visible(A, i); }), g[2] || '']; /* v1776: g[2] اسم القسم الرئيسي (قسم العملاء · قسم الشركاء) */
     }).filter(function (g) { return g[1].length; });
     /* لا يضيع قسم: ما في القائمة الأصلية ولا تغطيه الشجرة */
     var rest = A.order.filter(function (k) { return !COVER[k]; }).map(function (k) { return [k, A.name[k] || k, [k]]; });
@@ -261,6 +261,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
         if (gh) {
           var c = gh.parentNode.classList.toggle('is-closed');
           gh.setAttribute('aria-expanded', c ? 'false' : 'true');
+          if (gh.parentNode.classList.contains('tqn-sub-g')) { if (!c && window.__tqnSubOnly) window.__tqnSubOnly(gh.parentNode); return; } /* v1776: مجموعة داخل قسم — تُطوى أخواتها فقط */
           if (!c && window.__tqnGrpOnly) window.__tqnGrpOnly(gh.parentNode); /* v1267→v1268: فتح قسم يطوي البقية (أكورديون) — الدالة في وحدة أخرى */
           return;
         }
@@ -274,8 +275,14 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     var sig = A.order.join(',') + (window.__PGL ? '|g' : '');
     if (nav.getAttribute('data-sig') !== sig) {
       var html = PTN ? '' : FLAG; /* v1773: لا شريط «المنصة الجديدة — قيد البناء» في منصة الشريك */
+      var secOpen = ''; /* v1776: قسم رئيسي يضم مجموعاته — رأس بقالب رأس المجموعة نفسه، والمجموعات تحته بالتصميم نفسه */
       groups(A).forEach(function (g) {
-        html += '<div class="t2-side-g tqn-g">' +
+        if (g[2] !== secOpen) {
+          if (secOpen) html += '</div></div>';
+          if (g[2]) html += '<div class="t2-side-g tqn-g tqn-sec"><button class="t2-side-gh tqn-gh tqn-sec-h" type="button" aria-expanded="true"><span>' + esc(g[2]) + '</span><span class="t2-chev" aria-hidden="true"></span></button><div class="t2-side-gb tqn-sec-b">';
+          secOpen = g[2];
+        }
+        html += '<div class="t2-side-g tqn-g' + (g[2] ? ' tqn-sub-g' : '') + '">' +
           (g[0] ? '<button class="t2-side-gh tqn-gh" type="button" aria-expanded="true"><span>' + esc(g[0]) + '</span><span class="t2-chev" aria-hidden="true"></span></button>' : '') +
           '<div class="t2-side-gb">' + g[1].map(function (i) {
             var ic = iconOf(A, i[0]);
@@ -284,6 +291,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
               '<span class="t2-side-l">' + esc(i[1]) + '</span></button>';
           }).join('') + '</div></div>';
       });
+      if (secOpen) html += '</div></div>';
       nav.setAttribute('data-sig', sig);
       nav.innerHTML = html;
     }
@@ -467,7 +475,7 @@ function geoQ() {
     closeSheet(false);
     var k = cur(), html = '';
     groups(LAST).forEach(function (g) {
-      html += '<section class="tqn-sg">' + (g[0] ? '<h3 class="tqn-sh">' + esc(g[0]) + '</h3>' : '') +
+      html += '<section class="tqn-sg">' + (g[0] ? '<h3 class="tqn-sh">' + esc(g[2] ? g[2] + ' · ' + g[0] : g[0]) + '</h3>' : '') + /* v1776 */
         '<div class="tqn-sl">' + g[1].map(function (i) {
           var on = i[0] === k;
           return '<button type="button" class="tqn-row' + (on ? ' is-on' : '') + '"' + (on ? ' aria-current="page"' : '') +
@@ -615,8 +623,8 @@ function geoQ() {
       if (m) { var im = document.createElement('img'); im.className = 'tqn-brand-mark'; im.alt = 'تيرا'; im.src = m; br.insertBefore(im, br.firstChild); }
     }
     /* v1267: القائمة الجانبية أكورديون — يُفتح قسم الصفحة الحالية وتُطوى البقية عند كل انتقال؛ وفتح قسم يدويًا يطوي غيره */
-    var onI = t.querySelector('.tqn-nav .tqn-i.is-on'), onG = onI ? onI.closest('.tqn-nav > .tqn-g') : null, onK = onG ? (ghName(onG) || '#home') : '#none';
-    if (t.__tqnAcc !== onK) { t.__tqnAcc = onK; grpOnly(onG && ghName(onG) ? onG : null); }
+    var onI = t.querySelector('.tqn-nav .tqn-i.is-on'), onG = onI ? onI.closest('.tqn-nav > .tqn-g') : null, onS = onI ? onI.closest('.tqn-sub-g') : null, onK = (onG ? (ghName(onG) || '#home') : '#none') + '|' + (onS ? ghName(onS) : '');
+    if (t.__tqnAcc !== onK) { t.__tqnAcc = onK; grpOnly(onG && ghName(onG) ? onG : null); if (onS) subOnly(onS); } /* v1776: ويُفتح القسم الفرعي للصفحة الحالية داخل قسمه */
     t.querySelectorAll('.tqn-nav .t2-side-i').forEach(function (i) {
       if (!i.title) { var s = i.querySelector('.t2-side-l'); if (s) i.title = s.textContent.trim(); }
     });
@@ -633,14 +641,24 @@ function geoQ() {
   /* v1267: «الطلبات والعقود» في المسار — يفتح قسمه في القائمة (ويفتح «الأقسام» على الجوال) */
   function grpGo(name) {
     var t = T2(); if (!t) return;
-    var g = [].filter.call(t.querySelectorAll('.tqn-nav > .tqn-g'), function (x) { return ghName(x) === name; })[0]; if (!g) return;
-    grpOnly(g);
+    var g = [].filter.call(t.querySelectorAll('.tqn-nav .tqn-g'), function (x) { return ghName(x) === name; })[0]; if (!g) return;
+    if (g.classList.contains('tqn-sub-g')) { var sc = g.closest('.tqn-nav > .tqn-g'); grpOnly(sc); if (sc) { sc.classList.remove('is-closed'); } subOnly(g); } else grpOnly(g); /* v1776 */
     if (t.classList.contains('is-side-min')) { var sb = t.querySelector('.t2-side-t'); if (sb) sb.click(); }
     if (!g.offsetParent) { var mb = [].filter.call(document.querySelectorAll('button, a'), function (x) { return /^الأقسام$/.test((x.textContent || '').trim()); })[0]; if (mb) mb.click(); return; }
     try { g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { void e; }
     var f = g.querySelector('.tqn-i'); if (f) { g.classList.add('tqn-g-flash'); setTimeout(function () { g.classList.remove('tqn-g-flash'); }, 1400); }
   }
-  window.__tqnGrpGo = grpGo; window.__tqnGrpOnly = grpOnly;
+  /* v1776: داخل القسم الرئيسي — تُفتح مجموعة وتُطوى أخواتها */
+  function subOnly(keep) {
+    if (!keep || !keep.parentNode) return;
+    [].forEach.call(keep.parentNode.children, function (g) {
+      if (!g.classList.contains('tqn-sub-g')) return;
+      var c = g !== keep;
+      if (c !== g.classList.contains('is-closed')) g.classList.toggle('is-closed', c);
+      var h = g.querySelector(':scope > .tqn-gh'); if (h) h.setAttribute('aria-expanded', String(!c));
+    });
+  }
+  window.__tqnGrpGo = grpGo; window.__tqnGrpOnly = grpOnly; window.__tqnSubOnly = subOnly;
   function soon() { if (busy) return; busy = true; (window.requestAnimationFrame || setTimeout)(apply); }
   document.addEventListener('click', function (ev) {
     var gh = ev.target && ev.target.closest && ev.target.closest('#pv-host .tqn-nav .tqn-gh');
