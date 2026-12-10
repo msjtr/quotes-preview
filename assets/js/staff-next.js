@@ -6,7 +6,8 @@
    أو ظهرت فيها كل الأقسام التي يتبعها. وما في القائمة الأصلية ولا تغطيه الشجرة يظهر في «أقسام أخرى». */
 (function () {
   'use strict';
-  if (!/^\/staff\/next(\/|$)/.test(location.pathname)) return;
+  if (!/^\/(staff\/next|clients\/partner)(\/|$)/.test(location.pathname)) return;
+  var PTN = /^\/clients\/partner(\/|$)/.test(location.pathname); /* v1773: منصة الشريك بالغلاف نفسه وقائمتها */
   document.documentElement.classList.add('tq-next');
 
   /* الشجرة: [عنوان المجموعة, [[مفتاح الصفحة, الاسم, [الأقسام التي يلزم ظهورها كلها في القائمة الأصلية]]]] */
@@ -58,7 +59,7 @@
     /* v1771: «الشركاء» قسم مستقل بتفريعاته (docs/partners/PLAN.md — الخطوة 10) */
     ['الشركاء', [
       ['par-files', 'ملفات الشركاء', ['par']],
-      ['par-opp', 'سوق الفرص والشراكات المطروحة', ['par']],
+      ['par-opp', 'سوق الفرص', ['par']], /* v1772: بند واحد وتحته صفحتان تبويبين أعلى الصفحة (VIEWS): فرصة شراكة · شراكة ممتدة */
       ['par-ctr', 'عقود الشركاء', ['par']],
       ['par-dep', 'مركز الإيداعات', ['par']],
       ['par-profit', 'الأرباح الدورية', ['par']],
@@ -67,6 +68,13 @@
     ]],
     ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
+  ];
+  /* v1773: قائمة منصة الشريك — الأقسام الأربعة بصفحاتها المعتمدة (docs/partners/PLAN.md — القسم 3) */
+  if (PTN) TREE = [
+    ['', [['pt-home', 'الرئيسية', ['pt-home']]]],
+    ['الاستثمار', [['pt-opp', 'سوق الفرص', ['pt-opp']], ['pt-rec-opp', 'سجل فرص الشراكة', ['pt-rec-opp']], ['pt-rec-ext', 'سجل الشراكة الممتدة', ['pt-rec-ext']], ['pt-ctr', 'سجل العقود', ['pt-ctr']]]],
+    ['المحفظة', [['pt-ov', 'نظرة عامة', ['pt-ov']], ['pt-dep', 'مركز الإيداعات', ['pt-dep']], ['pt-tx', 'المعاملات المالية', ['pt-tx']], ['pt-profit', 'الأرباح الدورية', ['pt-profit']], ['pt-wd', 'طلب سحب', ['pt-wd']], ['pt-wdh', 'سجل السحوبات', ['pt-wdh']], ['pt-stmt', 'كشف الحساب الموثق', ['pt-stmt']]]],
+    ['التقارير', [['pt-rep', 'لوحة التقارير', ['pt-rep']], ['pt-rep-pf', 'تقرير المحفظة', ['pt-rep-pf']], ['pt-rep-inv', 'تقرير الاستثمارات', ['pt-rep-inv']], ['pt-rep-profit', 'تقرير الأرباح الصافية', ['pt-rep-profit']], ['pt-rep-wd', 'تقرير السحوبات', ['pt-rep-wd']]]]
   ];
 
   /* اسم بديل للقسم نفسه في القائمة الأصلية (المفتاح القديم للقسم ذاته فقط) */
@@ -89,7 +97,7 @@
     'cu-admx-fee': 'fin', 'pay-center': 'fin-xfer', 'cu-paylinks': 'fin-xfer',
     'comm': 'comm-hub', 'comm-dir': 'comm-hub', 'comm-rep': 'comm-send', 'sys-push': 'comm-send',
     'cs-ticket': 'cs-tickets', 'cx-dash': 'cx', 'cx-review': 'cx', 'cx-send': 'comm-send', 'cx-log': 'comm-send',
-    'soon-emp': 'team-hub', 'soon-par': 'par-files', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-files' /* v1771 */
+    'soon-emp': 'team-hub', 'soon-par': 'par-files', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-files' /* v1771 */, 'par-opp-ext': 'par-opp' /* v1772 */, 'pt-opp-ext': 'pt-opp' /* v1773 */
   };
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
@@ -113,6 +121,8 @@ var VIEWS = [
   /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
   ['fin-req', [['fin-req', 'طلبات السداد المبكر'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
   ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]],
+  ['par-opp', [['par-opp', 'فرصة شراكة'], ['par-opp-ext', 'شراكة ممتدة']]], /* v1772: سوق الفرص */
+  ['pt-opp', [['pt-opp', 'فرصة شراكة'], ['pt-opp-ext', 'شراكة ممتدة']]], /* v1773: سوق الفرص في منصة الشريك */
   ['comm-send', [['comm-send', 'الإرسال'], ['comm-rep', 'تقرير الإرسال'], ['cx-log', 'دعوات الاستبانة']]], /* v1012: كل سجل إرسال في مكانه — ودعوات الاستبانة مع الإرسال */
   ['cx', [['cx', 'المؤشرات'], ['cx-review', 'التقييمات'], ['cx-rate', 'إعادة التقييم']]] /* v1012: تجربة العملاء للنتائج — بلا صفحة فهرس · v1699: + إعادة التقييم (من التذكير) */
 ];
@@ -157,6 +167,8 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-files': 'violet', 'par-opp': 'violet', 'par-ctr': 'violet', 'par-dep': 'violet', 'par-profit': 'violet', 'par-wd': 'violet', 'par-rep': 'violet', /* v1771 */ 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
   };
   GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
+  Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'file-text', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-rep-pf': 'chart-bar', 'pt-rep-inv': 'chart-bar', 'pt-rep-profit': 'chart-bar', 'pt-rep-wd': 'chart-bar' }); /* v1773 */
+  Object.assign(COLK, { 'pt-home': 'teal', 'pt-opp': 'violet', 'pt-rec-opp': 'violet', 'pt-rec-ext': 'violet', 'pt-ctr': 'violet', 'pt-ov': 'saffron', 'pt-dep': 'saffron', 'pt-tx': 'saffron', 'pt-profit': 'saffron', 'pt-wd': 'saffron', 'pt-wdh': 'saffron', 'pt-stmt': 'saffron', 'pt-rep': 'blue', 'pt-rep-pf': 'blue', 'pt-rep-inv': 'blue', 'pt-rep-profit': 'blue', 'pt-rep-wd': 'blue' });
   Object.assign(GLY, { 'par-files': 'identification-card', 'par-opp': 'storefront', 'par-ctr': 'file-text', 'par-dep': 'arrow-down', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-rep': 'chart-bar' }); /* v1771: قسم الشركاء */
   /* v1678: أيقونات المالية مجسّمة بلون لكل نوع مبلغ — داخل أخضر · منقول بلا نقد بنفسجي · مستحق زعفراني · خارج أحمر · مراجعة كحلي */
   Object.assign(GLY, { 'fin-pay': 'list-checks', 'fin-req': 'handshake' });
@@ -267,7 +279,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     }
     var sig = A.order.join(',') + (window.__PGL ? '|g' : '');
     if (nav.getAttribute('data-sig') !== sig) {
-      var html = FLAG;
+      var html = PTN ? '' : FLAG; /* v1773: لا شريط «المنصة الجديدة — قيد البناء» في منصة الشريك */
       groups(A).forEach(function (g) {
         html += '<div class="t2-side-g tqn-g">' +
           (g[0] ? '<button class="t2-side-gh tqn-gh" type="button" aria-expanded="true"><span>' + esc(g[0]) + '</span><span class="t2-chev" aria-hidden="true"></span></button>' : '') +
@@ -475,7 +487,7 @@ function geoQ() {
       '<div class="tqn-panel" role="dialog" aria-modal="true" aria-labelledby="tqn-st" dir="rtl">' +
       '<div class="tqn-grip" aria-hidden="true"></div>' +
       '<div class="tqn-head"><h2 id="tqn-st">الأقسام</h2><button type="button" class="tqn-x" data-close="1">رجوع</button></div>' +
-      FLAG + '<div class="tqn-body">' + html + '</div></div>';
+      (PTN ? '' : FLAG) + '<div class="tqn-body">' + html + '</div></div>';
     s.__from = from;
     s.addEventListener('click', function (ev) {
       if (ev.target.closest('[data-close]')) { closeSheet(true); return; }
@@ -516,7 +528,7 @@ function geoQ() {
   if (stop && !stop.querySelector('.tqn-brand')) {
     var bd = document.createElement('div');
     bd.className = 'tqn-brand';
-    bd.innerHTML = '<span class="tqn-brand-l" aria-hidden="true">TERA</span><span class="tqn-brand-t"><b>تيرا</b><small>منصة الموظفين</small></span>';
+    bd.innerHTML = '<span class="tqn-brand-l" aria-hidden="true">TERA</span><span class="tqn-brand-t"><b>تيرا</b><small>' + (PTN ? 'منصة الشريك' : 'منصة الموظفين') + '</small></span>';
     stop.insertBefore(bd, stop.firstChild);
   }
     /* v707: تبويبات الصفحة تُعاد بعد كل رسم داخلها، وموضع لوحة التفاصيل يتبع الشريط والقائمة */
@@ -545,12 +557,13 @@ function geoQ() {
    · زر ثابت في الشريط العلوي للانتقال إلى المنصة الحالية (/staff/) — الصفحة المفتوحة محفوظة في الجلسة فتُفتح هناك إن وُجدت.
    · بطاقة المستخدم أسفل القائمة الجانبية (الاسم والدور، وزر الخروج) — تضغط أزرار الشريط الأصلية نفسها، فلا منطق جديد. */
 (function () {
+  var PT1 = /^\/clients\/partner(\/|$)/.test(location.pathname); /* v1773 */
   function put() {
     var r = document.querySelector('#pv-host .t2-hd-r');
     /* v726: شعار تيرا الرسمي الأبيض في رأس القائمة */
     var br = document.querySelector('#pv-host .tqn-brand');
-    if (br && window.__tqLogo && window.__tqLogo.w && !br.classList.contains('has-logo')) { br.classList.add('has-logo'); br.innerHTML = '<img class="tqn-brand-img" alt="تيرا" src="' + window.__tqLogo.w + '"><small>منصة الموظفين</small>'; }
-    if (r && !r.querySelector('.tqn-sw')) {
+    if (br && window.__tqLogo && window.__tqLogo.w && !br.classList.contains('has-logo')) { br.classList.add('has-logo'); br.innerHTML = '<img class="tqn-brand-img" alt="تيرا" src="' + window.__tqLogo.w + '"><small>' + (PT1 ? 'منصة الشريك' : 'منصة الموظفين') + '</small>'; }
+    if (r && !PT1 && !r.querySelector('.tqn-sw')) { /* v1773: لا زر «المنصة الحالية» في منصة الشريك */
       var a = document.createElement('a');
       a.className = 'tqn-sw';
       a.href = '/staff/' + location.search;
