@@ -178,7 +178,9 @@ function draw(k) {
   kids.forEach(function (c) { if (c) p.R.appendChild(c); });
 }
 function reload(k) { var p = P[k]; if (!p || !p.load) { draw(k); return Promise.resolve(); } p.at = Date.now(); p.err = '';
-  return Promise.resolve().then(function () { return p.load(p.S, k); }).then(function () { /* */ }, function (e) { p.err = (e && e.message) || 'تعذّر تحميل البيانات.'; }).then(function () { draw(k); }); }
+  /* أول فتح قد يسبق جاهزية الجلسة (دور الحساب) — يُعاد التحميل مرة واحدة تلقائيًا، ولا يُحفظ الخطأ لزيارة لاحقة */
+  return Promise.resolve().then(function () { return p.load(p.S, k); }).then(function () { p.retry = 0; }, function (e) { p.err = (e && e.message) || 'تعذّر تحميل البيانات.'; p.at = 0;
+    if (!p.retry) { p.retry = 1; setTimeout(function () { if (document.body.contains(p.R)) reload(k); }, 2000); } }).then(function () { draw(k); }); }
 function crumbs(k) { var p = P[k]; window.__tqnSub = function () { if (!document.body.contains(p.R)) return null; var S = p.S; if (!S.id || !S.crumb) return null; var A = [[S.crumb, null]]; A.root = function () { S.id = null; S.x = null; S.tab = ''; draw(k); }; return A; }; }
 function page(k, t, ic, up, view, load) {
   P[k] = { R: el('div', { class: 'par', 'data-par': k }), S: { f: 'all', q: '', sort: 'new' }, view: view, load: load, at: 0 };
