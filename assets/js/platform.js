@@ -13073,7 +13073,7 @@ function cuRegister() {
   lp('soon-par', 'الشركاء', null, 'soon-par', cuSoon('الشركاء', 'handshake', 'قسم مستقل للشركاء وعروضهم وتسوياتهم — مرحلة قادمة.'));
   lp('soon-mkt', 'المسوّقون', null, 'soon-mkt', cuSoon('المسوّقون', 'megaphone-simple', 'قسم مستقل للمسوّقين وعمولاتهم وروابطهم — مرحلة قادمة.'));
 }
-const cuNavOf = (o) => o === 'comm-tpl' || o === 'sys-pay' || o === 'pay-center' || o === 'sys-cx' || o === 'sys-cx-tpl' ? 'sys' : o === 'cx' || /^cx-/.test(o || '') ? 'cx' : o === 'fin' || /^fin-/.test(o || '') || o === 'pay-center' || /^cu-admx/.test(o || '') ? 'fin' : o === 'cpg' || /^cpg-/.test(o || '') ? 'cpg' : o === 'comm' || /^comm-/.test(o || '') ? 'comm' : o === 'ctr' || /^cu-docs/.test(o || '') ? 'cu' : /^(cu|cu-.*|cs.*)$/.test(o || '') ? 'cu' : /^sys/.test(o || '') ? 'sys' : o === 'adm-more' ? 'adm-more' : /^soon-/.test(o || '') ? o : null; const cuNavOfOld = (o) => o === 'cu-inbox' ? 'cu-inbox' : o === 'cu-mem' || o === 'cu-comms' ? o : (o === 'cu-list' || o === 'cu-file' || o === 'cs-customers' || o === 'cs-customer') ? 'cu-list' : o === 'cu' ? 'cu' : /^soon-/.test(o) ? o : (o === 'cs-tickets' || o === 'cs-ticket' || o === 'cs-complaints') ? 'cs-tickets' : (o === 'cs' || o === 'cs-updates' || o === 'cs-devices' || o === 'cs-requests') ? 'cu' : null;
+const cuNavOf = (o) => o === 'comm-tpl' || o === 'sys-pay' || o === 'pay-center' || o === 'sys-cx' || o === 'sys-cx-tpl' ? 'sys' : o === 'cx' || /^cx-/.test(o || '') ? 'cx' : o === 'fin' || /^fin-/.test(o || '') || o === 'pay-center' || /^cu-admx/.test(o || '') ? 'fin' : o === 'cpg' || /^cpg-/.test(o || '') ? 'cpg' : o === 'comm' || /^comm-/.test(o || '') ? 'comm' : o === 'ctr' || /^cu-docs/.test(o || '') ? 'cu' : /^(cu|cu-.*|cs.*)$/.test(o || '') ? 'cu' : /^sys/.test(o || '') ? 'sys' : o === 'adm-more' ? 'adm-more' : /^par(-|$)/.test(o || '') ? 'par' /* v1771: قسم الشركاء */ : /^soon-/.test(o || '') ? o : null; const cuNavOfOld = (o) => o === 'cu-inbox' ? 'cu-inbox' : o === 'cu-mem' || o === 'cu-comms' ? o : (o === 'cu-list' || o === 'cu-file' || o === 'cs-customers' || o === 'cs-customer') ? 'cu-list' : o === 'cu' ? 'cu' : /^soon-/.test(o) ? o : (o === 'cs-tickets' || o === 'cs-ticket' || o === 'cs-complaints') ? 'cs-tickets' : (o === 'cs' || o === 'cs-updates' || o === 'cs-devices' || o === 'cs-requests') ? 'cu' : null;
 function cuHomeBlock() {
   const IB = cuInbox(), late = IB.filter(function (x) { return x.sla[1] === 'danger'; }).length;
   return sec('قسم العملاء', null, [lvHub([['cu-inbox', 'بانتظار إجراء', fmtNum(IB.length) + ' عنصر' + (late ? ' · ' + fmtNum(late) + ' متأخر' : ''), late ? 'danger' : IB.length ? 'warn' : 'ok', function () { ADM.cuf = ''; go('other', 'cu-inbox'); }, IB.length || null], ['cu-list', 'ملفات العملاء', fmtNum(cuList().length) + ' عملاء', 'ok', function () { go('other', 'cu-list'); }], ['cu', 'قسم العملاء', 'الأدوات والطلبات والإجراءات', 'ok', function () { go('other', 'cu'); }]])], true, 'adm:cu');
@@ -46337,19 +46337,30 @@ if (LIVE.on) {
     /* قسم «التواصل» و«الفريق والشركاء»: رأس ثم بطاقات مباشرة — بلا مجموعة تكرر عنوان الصفحة */
     const commHub = function () { /* v645: «التواصل» صفحة واحدة بأقسامها — بلا صفحة بطاقات وسيطة */ return typeof commHubPage === 'function' ? commHubPage() : []; };
     const teamHub = function () {
+      /* v1771: الشركاء قسم مستقل «قسم الشركاء» — «الفريق» للموظفين والمسوّقين فقط */
       const L = [(typeof cuSecOk !== 'function' || cuSecOk('soon-emp')) ? ['users:navy', 'الموظفون', 'حسابات الفريق وأدوارهم ومسمّياتهم', null, function () { go('other', 'soon-emp'); }] : null,
-        (typeof cuSecOk !== 'function' || cuSecOk('soon-par')) ? ['handshake:teal', 'الشركاء', 'الشركاء وعروضهم وعقودهم ومالياتهم', null, function () { go('other', 'soon-par'); }] : null,
         (typeof cuSecOk !== 'function' || cuSecOk('soon-mkt')) ? ['megaphone-simple:gold', 'المسوّقون', 'المسوّقون ورموزهم وعمولاتهم', null, function () { go('other', 'soon-mkt'); }] : null].filter(Boolean);
-      return [lvHero({ ic: 'team-hub', eye: 'الأقسام', t: 'الفريق والشركاء', sub: 'الموظفون والشركاء والمسوّقون.' }), L.length ? e('div', { 'data-live-ok': '' }, lvHub(L)) : LDS.emptyState({ icon: 'info', title: 'لا أقسام متاحة لصلاحيتك هنا', compact: true })];
+      return [lvHero({ ic: 'team-hub', eye: 'الأقسام', t: 'الفريق', sub: 'الموظفون والمسوّقون.' }), L.length ? e('div', { 'data-live-ok': '' }, lvHub(L)) : LDS.emptyState({ icon: 'info', title: 'لا أقسام متاحة لصلاحيتك هنا', compact: true })];
     };
     Object.assign(ICON, { 'comm-hub': ['chat-circle-dots', 'sky'], 'team-hub': ['users', 'navy'] });
     /* stf_657: «عرض سعر مبدئي» — الصفحة في pq-staff.js (تُسجَّل عبر __teraApp.page)؛ هنا الأيقونة والصلاحية فقط */
     Object.assign(ICON, { 'cu-quote': ['currency-circle-dollar', 'teal'] });
     CU_NAV_PERM['cu-quote'] = CU_NAV_PERM.cu;
     lp('comm-hub', 'التواصل', null, 'comm-hub', commHub);
-    lp('team-hub', 'الفريق والشركاء', null, 'team-hub', teamHub);
+    lp('team-hub', 'الفريق', null, 'team-hub', teamHub);
+    /* v1771: «قسم الشركاء» (docs/partners/PLAN.md — الخطوة 10) — صفحاته قيد الإعداد حتى تُبنى قاعدة الشركاء، بلا بيانات وهمية */
+    const PAR = [['par-files', 'ملفات الشركاء', 'identification-card', 'حسابات الشركاء وأدوارهم وملفاتهم'], ['par-opp', 'سوق الفرص والشراكات المطروحة', 'storefront', 'فرصة شراكة · شراكة ممتدة'],
+      ['par-ctr', 'عقود الشركاء', 'file-text', 'سجل العقود وحالاتها'], ['par-dep', 'مركز الإيداعات', 'arrow-down', 'إيداعات الشركاء واعتمادها'], ['par-profit', 'الأرباح الدورية', 'coins', 'احتساب الأرباح وصرفها'],
+      ['par-wd', 'طلبات السحب', 'arrow-up', 'طلبات السحب وتنفيذها'], ['par-rep', 'تقارير الشركاء', 'chart-bar', 'المحفظة والاستثمارات والأرباح والسحوبات']];
+    const parSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
+    const parHub = function () { const L = PAR.filter(function (x) { return typeof cuSecOk !== 'function' || cuSecOk(x[0]); }).map(function (x) { return [x[2] + ':teal', x[1], x[3], null, function () { go('other', x[0]); }]; });
+      return [lvHero({ ic: 'par', eye: 'الأقسام', t: 'قسم الشركاء', sub: 'الفرص والعقود والإيداعات والأرباح والسحوبات.' }), L.length ? e('div', { 'data-live-ok': '' }, lvHub(L)) : LDS.emptyState({ icon: 'info', title: 'لا أقسام متاحة لصلاحيتك هنا', compact: true })]; };
+    Object.assign(ICON, { par: ['handshake', 'teal'] }); PAR.forEach(function (x) { ICON[x[0]] = [x[2], 'teal']; });
+    CU_NAV_PERM.par = ['investors.view', 'investors.manage', 'investors.finance'];
+    lp('par', 'قسم الشركاء', null, 'par', parHub);
+    PAR.forEach(function (x) { lp(x[0], x[1], 'par', x[0], parSoon(x[1], x[2])); });
     const uni = function (keys) { const L = []; for (let i = 0; i < keys.length; i++) { const p = CU_NAV_PERM[keys[i]]; if (!p) return null; p.forEach(function (x) { if (L.indexOf(x) < 0) L.push(x); }); } return L; };
-    const cp = uni(['cu', 'comm', 'cx']), tp = uni(['soon-emp', 'soon-par', 'soon-mkt']);
+    const cp = uni(['cu', 'comm', 'cx']), tp = uni(['soon-emp', 'soon-mkt']); /* v1771: الشركاء خارج «الفريق» */
     if (cp) CU_NAV_PERM['comm-hub'] = cp; if (tp) CU_NAV_PERM['team-hub'] = tp;
     /* الصفحات الأم: «رجوع إلى …» والتمييز في القائمة */
     ['cs-tickets', 'comm', 'cx'].forEach(function (k) { if (LP[k] && !LP[k].up) LP[k].up = 'comm-hub'; });
@@ -46357,7 +46368,7 @@ if (LIVE.on) {
     if (LP.cpg && !LP.cpg.up) LP.cpg.up = 'cu';
     /* القائمة الجانبية: ستة أقسام */
     NAV_ADM.length = 0;
-    NAV_ADM.push(['الأساسي', [['adm-home', 'لوحة المشرف']]], ['الأقسام', [['cu', 'قسم العملاء'], ['fin', 'قسم المالية'], ['comm-hub', 'التواصل'], ['team-hub', 'الفريق والشركاء']]], ['الإعدادات', [['sys', 'إعدادات النظام']]]);
+    NAV_ADM.push(['الأساسي', [['adm-home', 'لوحة المشرف']]], ['الأقسام', [['cu', 'قسم العملاء'], ['fin', 'قسم المالية'], ['comm-hub', 'التواصل'], ['par', 'قسم الشركاء'], ['team-hub', 'الفريق']]], ['الإعدادات', [['sys', 'إعدادات النظام']]]);
   } catch (err) { try { console.warn('[tq-v588]', err && err.message); } catch (x) { void x; } }
 }
 

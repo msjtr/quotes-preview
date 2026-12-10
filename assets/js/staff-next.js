@@ -55,7 +55,17 @@
       ['comm-dir', 'جهات الاتصال', ['comm-hub']],
       ['cx', 'تجربة العملاء', ['comm-hub']]
     ]],
-    ['', [['team-hub', 'الفريق والشركاء', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه */
+    /* v1771: «الشركاء» قسم مستقل بتفريعاته (docs/partners/PLAN.md — الخطوة 10) */
+    ['الشركاء', [
+      ['par-files', 'ملفات الشركاء', ['par']],
+      ['par-opp', 'سوق الفرص والشراكات المطروحة', ['par']],
+      ['par-ctr', 'عقود الشركاء', ['par']],
+      ['par-dep', 'مركز الإيداعات', ['par']],
+      ['par-profit', 'الأرباح الدورية', ['par']],
+      ['par-wd', 'طلبات السحب', ['par']],
+      ['par-rep', 'تقارير الشركاء', ['par']]
+    ]],
+    ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
 
@@ -79,7 +89,7 @@
     'cu-admx-fee': 'fin', 'pay-center': 'fin-xfer', 'cu-paylinks': 'fin-xfer',
     'comm': 'comm-hub', 'comm-dir': 'comm-hub', 'comm-rep': 'comm-send', 'sys-push': 'comm-send',
     'cs-ticket': 'cs-tickets', 'cx-dash': 'cx', 'cx-review': 'cx', 'cx-send': 'comm-send', 'cx-log': 'comm-send',
-    'soon-emp': 'team-hub', 'soon-par': 'team-hub', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home'
+    'soon-emp': 'team-hub', 'soon-par': 'par-files', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-files' /* v1771 */
   };
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
@@ -144,9 +154,10 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'adm-home': 'teal', 'cu-list': 'blue', 'cu-new': 'blue', 'cu-pf-ver': 'blue', 'cu-pf-launch': 'blue', 'cu-pf-req': 'blue', 'cu-mem': 'blue', 'cu-secc': 'teal', 'cpg': 'teal', 'cu-inbox': 'violet',
     'cu-quote': 'teal', 'cu-svc': 'violet', 'cu-crq-defer': 'violet', 'cu-crq-merge': 'teal', 'cu-elig': 'teal', 'cu-docs-pq': 'violet', 'cu-docs-pc': 'teal', 'cu-docs-sq': 'violet',
     'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'fin-rec-cash': 'saffron', 'fin-rec-merge': 'saffron', 'fin-rec-defer': 'saffron', 'fin-rec-settle': 'saffron', 'fin-grace': 'saffron', 'fin-case': 'saffron', 'cu-admx-rp': 'blue',
-    'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
+    'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-files': 'violet', 'par-opp': 'violet', 'par-ctr': 'violet', 'par-dep': 'violet', 'par-profit': 'violet', 'par-wd': 'violet', 'par-rep': 'violet', /* v1771 */ 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
   };
   GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
+  Object.assign(GLY, { 'par-files': 'identification-card', 'par-opp': 'storefront', 'par-ctr': 'file-text', 'par-dep': 'arrow-down', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-rep': 'chart-bar' }); /* v1771: قسم الشركاء */
   /* v1678: أيقونات المالية مجسّمة بلون لكل نوع مبلغ — داخل أخضر · منقول بلا نقد بنفسجي · مستحق زعفراني · خارج أحمر · مراجعة كحلي */
   Object.assign(GLY, { 'fin-pay': 'list-checks', 'fin-req': 'handshake' });
   Object.assign(COLK, { 'fin-cin': 'green', 'fin-xfer': 'green', 'fin-rec-merge': 'violet', 'fin-rec-defer': 'violet', 'fin-rec-settle': 'violet',
