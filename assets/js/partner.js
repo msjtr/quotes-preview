@@ -1,4 +1,4 @@
-/* v1769 — منصة الشريك (clients/partner/) — الخطوة 1 من docs/partners/PLAN.md
+/* v1770 — منصة الشريك (clients/partner/) — الخطوة 1 من docs/partners/PLAN.md
    صفحة مستقلة بتصميم المنصة الجديدة /staff/next/، لا تحمّل platform.js ولا تغيّر شيئًا في منصة الموظف أو العميل.
    • الجلسة نفسها (tera.admin.session) والإعدادات من /admin/api/config — لا مفاتيح ولا أسرار في هذا الملف.
    • تظهر لمن يملك دور الشريك (investor في user_roles) فقط، وتضبط دور الجلسة عليه بـ set_active_role.
@@ -97,12 +97,12 @@
   function sec(k) { return SECS.filter(function (s) { return s.k === k; })[0] || SECS[0]; }
 
   function side() {
-    return '<aside class="tqp-side" aria-label="قائمة منصة الشريك"><div class="tqp-brand"><img src="/assets/brand/logo-white.png?v=1769" alt="تيرا"><small>منصة الشريك</small></div>' +
+    return '<aside class="tqp-side" aria-label="قائمة منصة الشريك"><div class="tqp-brand"><img src="/assets/brand/logo-white.png?v=1770" alt="تيرا"><small>منصة الشريك</small></div>' +
       SECS.map(function (s) { return '<button type="button" class="tqp-si' + (ST.sec === s.k ? ' is-on' : '') + '" data-sec="' + s.k + '"' + (ST.sec === s.k ? ' aria-current="page"' : '') + '>' + tile(s.g, s.c) + '<span>' + s.t + '</span></button>'; }).join('') +
       '</aside>';
   }
   function bar() {
-    return '<header class="tqp-bar"><img class="tqp-bar-logo" src="/assets/brand/logo-hd.png?v=1769" alt="تيرا"><span class="tqp-bar-sp"></span>' +
+    return '<header class="tqp-bar"><img class="tqp-bar-logo" src="/assets/brand/logo-hd.png?v=1770" alt="تيرا"><span class="tqp-bar-sp"></span>' +
       '<button type="button" class="tqp-who" data-menu="1" aria-haspopup="dialog"><span class="tqp-av">' + esc(first()) + '</span><span class="tqp-nm">' + esc((ST.me && ST.me.full_name) || '') + '</span><span class="tqp-role">الشريك</span></button>' +
       '<button type="button" class="tqp-out" data-out="1">' + ic('sign-out') + '<span>تسجيل الخروج</span></button></header>';
   }

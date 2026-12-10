@@ -86,7 +86,8 @@ html, body { margin: 0; background: #F4F7FB; }
   .tqp-side { display: none; }
   .tqp-bar { padding: 10px 12px; }
   .tqp-bar-logo { display: block; }
-  .tqp-who .tqp-nm, .tqp-who .tqp-role, .tqp-out span { display: none; }
+  .tqp-who { display: none; } /* v1770: في الجوال «حسابك» في الشريط السفلي وحده — بلا زر مكرر في الأعلى */
+  .tqp-out span { display: none; }
   .tqp-pg { padding: 12px 12px 96px; gap: 12px; }
   .tqp-hero { padding: 18px; gap: 14px; }
   .tqp-hero-av { width: 58px; height: 58px; flex-basis: 58px; font-size: 22px; }
