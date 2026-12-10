@@ -80,7 +80,7 @@ function head(t, sub, g, tone, acts) {
 }
 /* بطاقات الملخص: [مفتاح, العنوان, العدد/القيمة, أيقونة, لون] — قابلة للنقر = الفلتر */
 function kpis(items, cur, pick) {
-  return el('div', { class: 'egl-kpis par-k', style: '--n:' + Math.min(items.length, 4), role: pick ? 'group' : null, 'aria-label': pick ? 'تصفية' : null }, items.map(function (c) {
+  return el('div', { class: 'egl-kpis par-k', style: '--n:' + Math.min(items.length, 6), role: pick ? 'group' : null, 'aria-label': pick ? 'تصفية' : null }, items.map(function (c) {
     var on = pick && cur === c[0], kids = [tile(c[3], c[4]), el('span', { class: 'egl-kpi-t' }, [el('b', {}, [typeof c[2] === 'object' && c[2] ? c[2] : ltr(c[2])]), el('small', { text: c[1] })])];
     return pick ? el('button', { type: 'button', class: 'egl-kpi is-' + c[4] + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { pick(c[0]); } }, kids)
       : el('div', { class: 'egl-kpi is-' + c[4] }, kids);
@@ -405,7 +405,7 @@ if (PTN) {
   }, function () { return getP('par_my_schedule', 'sch'); });
   page('pt-rep-wd', 'تقرير السحوبات', ['chart-bar', 'teal'], 'pt-rep', function () {
     var R = D.wd ? D.wd.rows || [] : null; if (!R) return [note('جارٍ التحميل…')];
-    return [card('السحوبات حسب الحالة', 'arrow-up', 'blue', [bars(Object.keys(WD_ST).filter(function (s) { return R.some(function (r) { return r.status === s; }); }).map(function (s) { return [WD_ST[s][0], sum(R.filter(function (r) { return r.status === s; }), function (r) { return r.amount; }), WD_ST[s][1]]; }), money)])];
+    return [card('السحوبات حسب الحالة', 'arrow-up', 'blue', [R.length ? bars(Object.keys(WD_ST).filter(function (s) { return R.some(function (r) { return r.status === s; }); }).map(function (s) { return [WD_ST[s][0], sum(R.filter(function (r) { return r.status === s; }), function (r) { return r.amount; }), WD_ST[s][1]]; }), money) : empty('لا سحوبات بعد', '')])];
   }, function () { return getP('par_my_withdrawals', 'wd'); });
 }
 
@@ -738,7 +738,7 @@ function css() {
   if (document.getElementById('par-css')) return;
   var s = document.createElement('style'); s.id = 'par-css';
   s.textContent = '.par{display:flex;flex-direction:column;gap:14px;--pi:#0F1B33;--pm:#66748C;--pl:#E3E8F0}'
-    + '.par .par-k{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}@media(max-width:900px){.par .par-k{grid-template-columns:repeat(2,minmax(0,1fr))}}.par .egl-kpi{cursor:default}.par button.egl-kpi{cursor:pointer}.par .egl-kpi-t b{font-size:19px}'
+    + '.par .par-k{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}@media(max-width:1200px){.par .par-k[style*="--n:5"],.par .par-k[style*="--n:6"]{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.par .par-k{grid-template-columns:repeat(2,minmax(0,1fr))}}.par .egl-kpi{cursor:default}.par button.egl-kpi{cursor:pointer}.par .egl-kpi-t b{font-size:19px}'
     + '.par .egl-kpi-ic.is-lg{width:52px;height:58px}.par .egl-kpi-ic.is-s{width:30px;height:34px}.par-mut{font-size:12px;color:var(--pm)}'
     + '.par-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.par-acts.is-end{justify-content:flex-end}.par-ch .par-acts{margin-inline-start:auto}'
     + '.par-ltb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px;border:1px solid var(--pl);border-radius:16px;background:#fff}.par-q{flex:1 1 240px;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:11px;background:#F8FAFC;border:1px solid #EEF2F7;color:var(--pm)}.par-q-in{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:13.5px;color:var(--pi);outline:0}'
