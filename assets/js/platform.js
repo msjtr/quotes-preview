@@ -30067,7 +30067,7 @@ e('div', { class: 'eg12-chips' }, chips), eg13ActBar(C, asg, menu, st), path]); 
 }
 /* ═══ v1256: الإسناد — سطر خاص في البطاقة وصفحة الطلب: الحالة · مسار (طلب الإسناد · الموافقة · الإسناد · الاستلام) · الإجراء حسب الصلاحية · السجل بالوقت (stf_431) ═══ */
 const EGAS = { m: {}, q: {}, busy: false, P: null, open: '', rf: [], act: '', pq: {} }; /* stf_662: pq = طلبات «عرض سعر مبدئي» بنفس المنظومة (admin_pq_*) */
-function egAsgFn(fn, id) { return EGAS.pq[id] ? String(fn).replace(/^admin_sr_/, 'admin_pq_') : fn; }
+function egAsgFn(fn, id) { const k = EGAS.pq[id]; return k ? String(fn).replace(/^admin_sr_/, k === 1 ? 'admin_pq_' : 'admin_' + k + '_') : fn; } /* v1785: نوع الطلب — 1 عرض سعر · 'par_dep' طلب إيداع */
 function egAsgGet(x, paint) {
 const h = EGAS.m[x.id];
 if (paint && EGAS.rf.indexOf(paint) < 0) { EGAS.rf.push(paint); if (EGAS.rf.length > 6) EGAS.rf.shift(); }
@@ -30076,7 +30076,7 @@ return (h && h.d) || null;
 }
 function egAsgRun() {
 let ids = Object.keys(EGAS.q).slice(0, 200);
-if (ids.length) { const pq0 = !!EGAS.pq[ids[0]]; ids = ids.filter(function (id) { return !!EGAS.pq[id] === pq0; }); } /* stf_662: كل نداء لنوع واحد */
+if (ids.length) { const pq0 = EGAS.pq[ids[0]] || 0; ids = ids.filter(function (id) { return (EGAS.pq[id] || 0) === pq0; }); } /* stf_662: كل نداء لنوع واحد */
 ids.forEach(function (id) { delete EGAS.q[id]; });
 if (!ids.length) { EGAS.busy = false; return; }
 eg9Rpc(egAsgFn('admin_sr_asg_board', ids[0]), { p_ids: ids }).then(function (j) {
@@ -33908,7 +33908,7 @@ window.__teraApp.staff = function (uid) { try { return srAsName(uid); } catch (e
 /* v1194: صفحة «طلبات التحقق من الأهلية» هي الأصلية (lvEligPage · eg9–eg13) بقوالبها؛ elig-staff.js يعطيها محتوى «المطلوب من العميل» ومسار الرحلة فقط */
 window.__teraApp.ic = function (n, sz) { return frag(ui(n, sz || 17)); };
 /* stf_662: منظومة الإسناد بالمهمة نفسها (egAsg*) لطلبات «عرض سعر مبدئي» — x: { id, req_no, user_id, created_at, __after } */
-window.__teraApp.asgLine = function (x, paint) { EGAS.pq[x.id] = 1; return egAsgLine(x, paint); };
+window.__teraApp.asgLine = function (x, paint, kind) { EGAS.pq[x.id] = kind || 1; return egAsgLine(x, paint); };
 window.__teraApp.asgData = function (x, paint) { EGAS.pq[x.id] = 1; return { A: egAsgGet(x, paint), P: EGAS.P }; };
 window.__teraApp.asgDrop = function (id) { egAsgDrop(id); };
 window.__teraApp.asgOpen = function (id) { EGAS.open = id; };
