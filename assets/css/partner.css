@@ -5,3 +5,7 @@
 .tq-next .tqn-hk.pt-hk.is-violet::after { background: #7559F0; }
 .tq-next .tqn-hk.pt-hk.is-saffron::after { background: #F0A12B; }
 .tq-next .tqn-hk.pt-hk .tqn-hk-v b { color: #9AA6B8; }
+/* v1774: «التقارير» آخر مجموعات الشريك — تبقى بعنوانها في مكانها (في منصة الموظف آخر مجموعة «الإعدادات» تُثبَّت أسفل القائمة بلا عنوان) */
+.tq-partner.tq-next #pv-host .t2-app > .t2-side .tqn-nav > .tqn-g:last-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.tq-partner.tq-next #pv-host .t2-app > .t2-side .tqn-nav > .tqn-g:last-child > .tqn-gh { display: flex !important; }
+.tq-partner.tq-next #pv-host .t2-app > .t2-side .tqn-nav > .tqn-g:last-child.is-closed > .t2-side-gb { display: none !important; }

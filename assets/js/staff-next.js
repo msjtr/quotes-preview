@@ -56,16 +56,10 @@
       ['comm-dir', 'جهات الاتصال', ['comm-hub']],
       ['cx', 'تجربة العملاء', ['comm-hub']]
     ]],
-    /* v1771: «الشركاء» قسم مستقل بتفريعاته (docs/partners/PLAN.md — الخطوة 10) */
-    ['الشركاء', [
-      ['par-files', 'ملفات الشركاء', ['par']],
-      ['par-opp', 'سوق الفرص', ['par']], /* v1772: بند واحد وتحته صفحتان تبويبين أعلى الصفحة (VIEWS): فرصة شراكة · شراكة ممتدة */
-      ['par-ctr', 'عقود الشركاء', ['par']],
-      ['par-dep', 'مركز الإيداعات', ['par']],
-      ['par-profit', 'الأرباح الدورية', ['par']],
-      ['par-wd', 'طلبات السحب', ['par']],
-      ['par-rep', 'تقارير الشركاء', ['par']]
-    ]],
+    /* v1771 · v1774: الشركاء بترتيب منصة الشريك وأسمائها نفسها — الاستثمار · المحفظة · التقارير، كل مجموعة تنزل بصفحاتها (قرار المشرف العام) */
+    ['الاستثمار', [['par-opp', 'سوق الفرص', ['par']], ['par-rec-opp', 'سجل فرص الشراكة', ['par']], ['par-rec-ext', 'سجل الشراكة الممتدة', ['par']], ['par-ctr', 'سجل العقود', ['par']]]],
+    ['المحفظة', [['par-ov', 'نظرة عامة', ['par']], ['par-dep', 'مركز الإيداعات', ['par']], ['par-tx', 'المعاملات المالية', ['par']], ['par-profit', 'الأرباح الدورية', ['par']], ['par-wd', 'طلب سحب', ['par']], ['par-wdh', 'سجل السحوبات', ['par']], ['par-stmt', 'كشف الحساب الموثق', ['par']]]],
+    ['التقارير', [['par-rep', 'لوحة التقارير', ['par']], ['par-rep-pf', 'تقرير المحفظة', ['par']], ['par-rep-inv', 'تقرير الاستثمارات', ['par']], ['par-rep-profit', 'تقرير الأرباح الصافية', ['par']], ['par-rep-wd', 'تقرير السحوبات', ['par']]]],
     ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
@@ -97,7 +91,7 @@
     'cu-admx-fee': 'fin', 'pay-center': 'fin-xfer', 'cu-paylinks': 'fin-xfer',
     'comm': 'comm-hub', 'comm-dir': 'comm-hub', 'comm-rep': 'comm-send', 'sys-push': 'comm-send',
     'cs-ticket': 'cs-tickets', 'cx-dash': 'cx', 'cx-review': 'cx', 'cx-send': 'comm-send', 'cx-log': 'comm-send',
-    'soon-emp': 'team-hub', 'soon-par': 'par-files', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-files' /* v1771 */, 'par-opp-ext': 'par-opp' /* v1772 */, 'pt-opp-ext': 'pt-opp' /* v1773 */
+    'soon-emp': 'team-hub', 'soon-par': 'par-opp', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-opp' /* v1771 · v1774 */, 'par-opp-ext': 'par-opp' /* v1772 */, 'pt-opp-ext': 'pt-opp' /* v1773 */
   };
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
@@ -164,12 +158,12 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'adm-home': 'teal', 'cu-list': 'blue', 'cu-new': 'blue', 'cu-pf-ver': 'blue', 'cu-pf-launch': 'blue', 'cu-pf-req': 'blue', 'cu-mem': 'blue', 'cu-secc': 'teal', 'cpg': 'teal', 'cu-inbox': 'violet',
     'cu-quote': 'teal', 'cu-svc': 'violet', 'cu-crq-defer': 'violet', 'cu-crq-merge': 'teal', 'cu-elig': 'teal', 'cu-docs-pq': 'violet', 'cu-docs-pc': 'teal', 'cu-docs-sq': 'violet',
     'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'fin-rec-cash': 'saffron', 'fin-rec-merge': 'saffron', 'fin-rec-defer': 'saffron', 'fin-rec-settle': 'saffron', 'fin-grace': 'saffron', 'fin-case': 'saffron', 'cu-admx-rp': 'blue',
-    'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-files': 'violet', 'par-opp': 'violet', 'par-ctr': 'violet', 'par-dep': 'violet', 'par-profit': 'violet', 'par-wd': 'violet', 'par-rep': 'violet', /* v1771 */ 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
+    'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', 'par-rep-pf': 'blue', 'par-rep-inv': 'blue', 'par-rep-profit': 'blue', 'par-rep-wd': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
   };
   GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
   Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'file-text', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-rep-pf': 'chart-bar', 'pt-rep-inv': 'chart-bar', 'pt-rep-profit': 'chart-bar', 'pt-rep-wd': 'chart-bar' }); /* v1773 */
   Object.assign(COLK, { 'pt-home': 'teal', 'pt-opp': 'violet', 'pt-rec-opp': 'violet', 'pt-rec-ext': 'violet', 'pt-ctr': 'violet', 'pt-ov': 'saffron', 'pt-dep': 'saffron', 'pt-tx': 'saffron', 'pt-profit': 'saffron', 'pt-wd': 'saffron', 'pt-wdh': 'saffron', 'pt-stmt': 'saffron', 'pt-rep': 'blue', 'pt-rep-pf': 'blue', 'pt-rep-inv': 'blue', 'pt-rep-profit': 'blue', 'pt-rep-wd': 'blue' });
-  Object.assign(GLY, { 'par-files': 'identification-card', 'par-opp': 'storefront', 'par-ctr': 'file-text', 'par-dep': 'arrow-down', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-rep': 'chart-bar' }); /* v1771: قسم الشركاء */
+  Object.assign(GLY, { 'par-opp': 'storefront', 'par-rec-opp': 'handshake', 'par-rec-ext': 'arrows-clockwise', 'par-ctr': 'file-text', 'par-ov': 'wallet', 'par-dep': 'arrow-down', 'par-tx': 'list-checks', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-wdh': 'receipt', 'par-stmt': 'file-text', 'par-rep': 'chart-bar', 'par-rep-pf': 'chart-bar', 'par-rep-inv': 'chart-bar', 'par-rep-profit': 'chart-bar', 'par-rep-wd': 'chart-bar' }); /* v1771: قسم الشركاء */
   /* v1678: أيقونات المالية مجسّمة بلون لكل نوع مبلغ — داخل أخضر · منقول بلا نقد بنفسجي · مستحق زعفراني · خارج أحمر · مراجعة كحلي */
   Object.assign(GLY, { 'fin-pay': 'list-checks', 'fin-req': 'handshake' });
   Object.assign(COLK, { 'fin-cin': 'green', 'fin-xfer': 'green', 'fin-rec-merge': 'violet', 'fin-rec-defer': 'violet', 'fin-rec-settle': 'violet',
