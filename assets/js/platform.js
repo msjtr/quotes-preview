@@ -33895,7 +33895,9 @@ return [e('div', { class: 'eg9' }, eg9List(paint))];
 if (window.__teraApp) {
 window.__teraApp.page = function (k, t, ic, run, up) { try { ICON[k] = ic; lp(k, t, up || null, k, run); /* v862: الأصل للمسار ورأس الصفحة */ LIVE_PAGES.admin[k] = run; return true; } catch (err) { return false; } };
 window.__teraApp.token = function () { return liveToken(); };
-window.__teraApp.me = function () { try { return LIVE.me || {}; } catch (err) { return {}; } }; /* v1779: اسم الحساب لرئيسية منصة الشريك (par-pages.js) */
+window.__teraApp.me = function () { try { return LIVE.me || {}; } catch (err) { return {}; } };
+/* v1784: مكوّنات المنصة نفسها للوحدات المستقلة (par-pages.js) — حقول وقوائم بحث وتقويم ومرفقات بالهوية الموحّدة */
+window.__teraApp.kit = function () { return { DS: DS, datePick: datePick, combo: combo, e: e, frag: frag, ui: ui, tile: tile, DOC_ACCEPT: typeof DOC_ACCEPT !== 'undefined' ? DOC_ACCEPT : '' }; }; /* v1779: اسم الحساب لرئيسية منصة الشريك (par-pages.js) */
 /* v1152→v1179: جسر تصميم صفحة «طلبات التحقق من الأهلية» (assets/js/elig-staff.js): نداء الدوال وقائمة الطلبات والمرفقات فقط — بلا منطق هنا */
 window.__teraApp.rpc = function (fn, args) { return eg9Rpc(fn, args); };
 window.__teraApp.srs = async function (force) { if (force || !LV_SR.ok) { try { await lvSrLoad(); } catch (err) { void err; } } return LV_SR.all || []; };

@@ -477,11 +477,12 @@ function geoQ() {
       else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); }
     }
   }
-  function openSheet(from) {
+  function openSheet(from, only) {
     if (!LAST) return false;
     closeSheet(false);
-    var k = cur(), html = '';
-    groups(LAST).forEach(function (g) {
+    var k = cur(), html = '', G = groups(LAST).filter(function (g) { return !only || g[0] === only; });
+    if (only && !G.length) return false;
+    G.forEach(function (g) {
       html += '<section class="tqn-sg">' + (g[0] ? '<h3 class="tqn-sh">' + esc(g[2] ? g[2] + ' · ' + g[0] : g[0]) + '</h3>' : '') + /* v1776 */
         '<div class="tqn-sl">' + g[1].map(function (i) {
           var on = i[0] === k;
@@ -495,7 +496,7 @@ function geoQ() {
     s.innerHTML = '<div class="tqn-back" data-close="1"></div>' +
       '<div class="tqn-panel" role="dialog" aria-modal="true" aria-labelledby="tqn-st" dir="rtl">' +
       '<div class="tqn-grip" aria-hidden="true"></div>' +
-      '<div class="tqn-head"><h2 id="tqn-st">الأقسام</h2><button type="button" class="tqn-x" data-close="1">رجوع</button></div>' +
+      '<div class="tqn-head"><h2 id="tqn-st">' + esc(only || 'الأقسام') + '</h2><button type="button" class="tqn-x" data-close="1">رجوع</button></div>' +
       (PTN ? '' : FLAG) + '<div class="tqn-body">' + html + '</div></div>';
     s.__from = from;
     s.addEventListener('click', function (ev) {
@@ -518,6 +519,14 @@ function geoQ() {
     var b = ev.target.closest && ev.target.closest('.t2-dock-i[data-nav="adm-more"]');
     if (!b) return;
     if (openSheet(b)) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
+  /* v1784: منصة الشريك على الجوال — زر القسم في الشريط السفلي (الاستثمار · المحفظة · التقارير) يفتح صفحات قسمه كلها (ومنها «مركز الإيداعات») بدل صفحته الأولى وحدها */
+  var PT_DOCK = { 'pt-opp': 'الاستثمار', 'pt-ov': 'المحفظة', 'pt-rep': 'التقارير' };
+  document.addEventListener('click', function (ev) {
+    if (!PTN) return;
+    var b = ev.target.closest && ev.target.closest('.t2-dock-i[data-nav]');
+    if (!b || !PT_DOCK[b.getAttribute('data-nav')]) return;
+    if (openSheet(b, PT_DOCK[b.getAttribute('data-nav')])) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
 
   function scan() {

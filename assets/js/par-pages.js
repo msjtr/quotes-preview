@@ -32,7 +32,7 @@ var ERR = { no_permission: 'لا تملك الصلاحية.', not_found: 'غير
   bad_file: 'الملف غير صالح.', insufficient_balance: 'المبلغ أكبر من الرصيد المتاح للسحب.', no_bank_account: 'أضف حسابك البنكي في ملفك الشخصي أولًا.', reason_required: 'اكتب سبب الرفض.',
   approve_first: 'غيّر الحالة إلى «تمت الموافقة» قبل إضافة الرصيد.', already_credited: 'أُضيف المبلغ إلى الرصيد ولا يمكن رفضه.', closed: 'الطلب مغلق.', self_decision: 'لا يمكنك اتخاذ قرار على طلبك أنت.',
   transfer_first: 'غيّر الحالة إلى «جاري التحويل» أولًا.', receipt_required: 'أرفق إيصال التحويل.', bad_list_value: 'اختر القيم من القوائم.', not_partner: 'الحساب ليس له دور الشريك.',
-  not_editable: 'لا تُعدَّل إلا المشاركة «قيد الانتظار».', bad_input: 'بيانات غير صالحة.' };
+  not_editable: 'لا تُعدَّل إلا المشاركة «قيد الانتظار».', bad_input: 'بيانات غير صالحة.', bad_date: 'تاريخ التحويل غير صحيح — لا يكون بعد اليوم.', bad_account: 'اختر الحساب المحوَّل إليه.', bad_last4: 'آخر 4 أرقام من الحساب: أربعة أرقام.', too_many_files: 'الحد 30 مرفقًا للطلب.' };
 function rpc(fn, args) {
   return window.__teraApp.rpc(fn, args || {}).catch(function (e) { var m = /\(([a-z_]+)\)/.exec((e && e.message) || ''); throw new Error((m && ERR[m[1]]) || (e && e.message) || 'تعذّر تنفيذ الإجراء.'); });
 }
@@ -254,6 +254,91 @@ function printCtr(d, L) {
 }
 function noL(list, code) { return code || ''; }
 
+/* ───────── نموذج «طلب إيداع» الكامل (تصوّر المشرف العام المعتمد 2026-12-10) — بقالب «سداد دفعة» في المنصة نفسها ─────────
+ * حقول المطابقة مع كشف الحساب: الحساب المحوَّل إليه · صاحب الحساب المحوَّل منه (باسمي / باسم شخص آخر) واسمه وآخر 4 أرقام وصلته · البنك · التاريخ · الإيصالات.
+ * الحقول والقوائم والتقويم من مكوّنات المنصة (__teraApp.kit): DS.input · DS.select · datePick · DS.fileGrid. */
+function kit() { try { return window.__teraApp.kit(); } catch (e) { return null; } }
+function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function depNewF(me) { return { amount: '', date: '', time: '', ref: '', payer_type: 'self', payer_name: me || '', payer_last4: '', from_bank: '', payer_relation: '', to_account_id: '', files: [], miss: [] }; }
+function depMiss(F, admin) {
+  var m = [];
+  if (admin && !F.user) m.push('user');
+  if (!(nOf(F.amount) > 0)) m.push('amount');
+  if (!F.date || F.date > todayIso()) m.push('date');
+  if (!F.from_bank) m.push('from_bank');
+  if (blank(F.payer_name)) m.push('payer_name');
+  if (!/^[0-9]{4}$/.test(String(F.payer_last4 || ''))) m.push('payer_last4');
+  if (!F.to_account_id) m.push('to_account_id');
+  if (!F.files.length) m.push('files');
+  return m;
+}
+function depPayload(F) { return { amount: nOf(F.amount), date: F.date, time: F.time || null, ref: F.ref || null, from_bank: F.from_bank, payer_type: F.payer_type, payer_name: String(F.payer_name || '').trim(), payer_last4: F.payer_last4, payer_relation: F.payer_type === 'other' ? (F.payer_relation || null) : null, to_account_id: F.to_account_id }; }
+var DEP_MSG = { user: 'اختر الشريك.', amount: 'أدخل المبلغ المحوَّل.', date: 'اختر تاريخ التحويل (لا يكون بعد اليوم).', from_bank: 'اختر البنك المحوَّل منه.', payer_name: 'اكتب اسم صاحب الحساب المحوَّل منه.',
+  payer_last4: 'أربعة أرقام — آخر 4 أرقام من الحساب المحوَّل منه.', to_account_id: 'اختر الحساب الذي حوّلت إليه.', files: 'أرفق إيصال التحويل وأي أوراق أخرى.' };
+/* حقل بقالب المنصة: t2-field وتسميته وتنبيه النقص تحته */
+function tf(F, k, label, control, hint, wide) {
+  var bad = F.miss.indexOf(k) >= 0;
+  return el('div', { class: 't2-field is-edit' + (wide ? ' is-wide' : '') + (bad ? ' is-missing' : ''), 'data-k': k }, [el('span', { class: 't2-field-k', text: label }), control,
+    bad ? el('span', { class: 't2-field-h is-bad', text: DEP_MSG[k] || 'مطلوب.' }) : hint ? el('span', { class: 't2-field-h', text: hint }) : null]);
+}
+function tsec(title, kids) { return el('section', { class: 't2-sec' }, [el('div', { class: 't2-group-h t2-sec-h' }, [el('span', { class: 't2-sec-tx' }, [el('h2', { class: 't2-group-t', text: title })])]), el('div', { class: 't2-sec-b' }, [el('div', { class: 't2-stack-tight' }, kids.filter(Boolean))])]); }
+function bankCard(a) {
+  if (!a) return null;
+  var copy = el('button', { type: 'button', class: 'fx-copy', 'data-live-ok': '', onclick: function () { try { navigator.clipboard.writeText(String(a.iban || '').replace(/\s/g, '')); copy.textContent = 'نُسخ'; } catch (e) { void e; } } }, ['نسخ الآيبان']);
+  return el('div', { class: 'fx-bankinfo' }, [el('div', { class: 'fx-bankinfo-h' }, [ui('bank', 18), el('b', { text: 'حوّل إلى: ' + (a.bank_name || '') })]),
+    el('div', { class: 'fx-bankinfo-r' }, [el('span', { text: 'اسم المستفيد' }), el('b', { text: a.holder_name || '' })]),
+    el('div', { class: 'fx-bankinfo-r' }, [el('span', { text: 'رقم الحساب (الآيبان)' }), el('b', { dir: 'ltr', text: String(a.iban || '').replace(/\s/g, '').replace(/(.{4})(?=.)/g, '$1 ') }), copy])]);
+}
+/* منطقة السحب والإفلات (t2-drop) لأكثر من ملف، وبطاقات الملفات المختارة (DS.fileCard) بزر إزالة */
+function dropFiles(F, K, redraw) {
+  var add = function (list) { var big = []; [].forEach.call(list || [], function (f) { if (f.size > 5 * 1024 * 1024) big.push(f.name); else F.files.push(f); }); F.miss = F.miss.filter(function (x) { return x !== 'files'; }); redraw(); if (big.length) pop(false, 'ملفات أكبر من 5 ميغابايت', big); };
+  var inpF = el('input', { type: 'file', multiple: true, accept: ACCEPT, onchange: function (e) { add(e.target.files); e.target.value = ''; } });
+  var zone = el('div', { class: 't2-drop', ondragover: function (e) { e.preventDefault(); zone.classList.add('is-over'); }, ondragleave: function () { zone.classList.remove('is-over'); }, ondrop: function (e) { e.preventDefault(); zone.classList.remove('is-over'); add(e.dataTransfer && e.dataTransfer.files); } }, [
+    el('span', { class: 't2-drop-ic', 'aria-hidden': 'true' }, [ui('upload-simple', 20)]),
+    el('span', { class: 't2-drop-b' }, [el('span', { class: 't2-drop-t', text: 'اسحب الإيصالات والأوراق هنا أو اخترها' }), el('span', { class: 't2-drop-h', text: 'أكثر من ملف · كل الصيغ المسموحة في المنصة · حتى 5 ميغابايت للملف' })]),
+    el('span', { class: 't2-drop-btn', 'aria-hidden': 'true', text: 'اختيارُ ملفّ' }), inpF]);
+  var cards = F.files.length ? K.DS.fileGrid(F.files.map(function (f, i) { return K.DS.fileCard({ name: f.name, note: fsize(f.size), status: K.DS.button('إزالة', { size: 'sm', onClick: function () { F.files.splice(i, 1); redraw(); } }) }); })) : null;
+  return el('div', { class: 'par-dropw' }, [zone, cards]);
+}
+/* الأقسام: [بيانات التحويل، الحساب المحوَّل إليه والإيصالات] — o: { accounts, banks, admin, partners, me, redraw, aside } */
+function depSections(F, o) {
+  var K = kit(); if (!K) return [note('تعذّر تحميل مكوّنات المنصة — أعد فتح الصفحة.', true)];
+  var set = function (k, v, full) { F[k] = v; F.miss = F.miss.filter(function (x) { return x !== k; }); if (full) o.redraw(); else if (o.aside) o.aside(); };
+  var acc = (o.accounts || []).filter(function (a) { return a.id === F.to_account_id; })[0];
+  var s1 = [
+    o.admin ? tf(F, 'user', 'الشريك', K.DS.select({ value: F.user || '', ph: 'اختر الشريك', options: (o.partners || []).map(function (p) { return [p.id, (p.full_name || '—') + ' · ' + (p.tera_id || '')]; }), onChange: function (v) { F.user = v; var p = (o.partners || []).filter(function (x) { return x.id === v; })[0]; if (F.payer_type === 'self') F.payer_name = (p && p.full_name) || ''; set('user', v, true); } }), null, true) : null,
+    tf(F, 'amount', 'المبلغ المحوَّل (ريال)', K.DS.input({ value: F.amount, numeric: true, placeholder: '0.00', onInput: function (v) { set('amount', v); } })),
+    tf(F, 'date', 'تاريخ التحويل', K.DS.input({ type: 'date', value: F.date, max: todayIso(), title: 'تاريخ التحويل', onInput: function (v) { set('date', v, true); } })),
+    tf(F, 'time', 'وقت التحويل (اختياري)', K.DS.input({ type: 'time', value: F.time, onInput: function (v) { set('time', v); } })),
+    tf(F, 'ref', 'رقم العملية / المرجع (اختياري)', K.DS.input({ value: F.ref, dir: 'ltr', onInput: function (v) { set('ref', v); } })),
+    tf(F, 'payer_type', 'صاحب الحساب المحوَّل منه', K.DS.select({ value: F.payer_type, options: [['self', o.admin ? 'باسم الشريك' : 'باسمي'], ['other', 'باسم شخص آخر']], onChange: function (v) {
+      if (v === 'self') F.payer_name = o.me || ''; else if (F.payer_name === o.me) F.payer_name = ''; F.payer_relation = v === 'other' ? F.payer_relation : ''; set('payer_type', v, true); } })),
+    tf(F, 'from_bank', 'البنك المحوَّل منه', K.DS.select({ value: F.from_bank, ph: 'اختر البنك', options: (o.banks || []).map(function (b) { return [b, b]; }), onChange: function (v) { set('from_bank', v, true); } })),
+    tf(F, 'payer_name', 'اسم صاحب الحساب المحوَّل منه', K.DS.input({ value: F.payer_name, onInput: function (v) { set('payer_name', v); } }), F.payer_type === 'self' ? (o.admin ? 'اسم الشريك — يُعدَّل إن اختلف في الكشف' : 'اسمك — عدّله إن اختلف عن اسم الحساب في الكشف') : null),
+    tf(F, 'payer_last4', 'آخر 4 أرقام من الحساب المحوَّل منه', K.DS.input({ value: F.payer_last4, numeric: true, placeholder: '0000', onInput: function (v) { set('payer_last4', String(v).replace(/\D/g, '').slice(0, 4)); } }), 'للمطابقة مع كشف الحساب'),
+    F.payer_type === 'other' ? tf(F, 'payer_relation', 'صلته بك أو ملاحظة', el('textarea', { class: 't2-input', rows: '2', placeholder: 'مثل: التحويل من حساب والدي نيابة عني', oninput: function (e) { set('payer_relation', e.target.value); } }, [F.payer_relation || '']), null, true) : null];
+  var s2 = [
+    tf(F, 'to_account_id', o.admin ? 'حساب المنصة المحوَّل إليه' : 'اختر الحساب الذي حوّلت إليه', (o.accounts || []).length ? K.DS.select({ value: F.to_account_id, ph: 'اختر الحساب', options: o.accounts.map(function (a) { return [a.id, a.bank_name + ' · ' + a.holder_name + ' — ' + String(a.iban || '').replace(/\s/g, '').slice(-4)]; }), onChange: function (v) { set('to_account_id', v, true); } }) : note('لا حساب بنكي مفعّل للمنصة الآن.'), null, true),
+    bankCard(acc),
+    tf(F, 'files', 'الإيصالات والمرفقات', dropFiles(F, K, o.redraw), null, true)];
+  return [tsec('بيانات التحويل', s1), tsec(o.admin ? 'الحساب المحوَّل إليه والإيصالات' : 'الحساب المحوَّل إليه والإيصالات', s2)];
+}
+function depAside(F, o, onSend) {
+  var acc = (o.accounts || []).filter(function (a) { return a.id === F.to_account_id; })[0], r = function (l, v) { return el('div', { class: 'fx-osum-r' }, [el('span', { text: l }), el('b', {}, [v || '—'])]); };
+  var a = nOf(F.amount), K = kit();
+  var b = K ? K.DS.button('إرسال طلب الإيداع', { tone: 'primary', ui: 'upload-simple', onClick: onSend }) : btn('إرسال طلب الإيداع', { cls: 'is-pri', on: onSend });
+  b.setAttribute('data-live-ok', '');
+  return el('aside', { class: 'fx-osum' }, [el('div', { class: 'fx-osum-h' }, [el('span', { class: 'fx-card-ic' }, [tile('wallet', 'saffron')]), el('b', { text: 'ملخص الإيداع' })]),
+    el('div', { class: 'fx-osum-b' }, [r('الحساب المحوَّل إليه', acc ? acc.bank_name : ''), r('المحوَّل منه', F.from_bank ? el('span', {}, [F.from_bank, F.payer_last4 ? ' · ' : '', F.payer_last4 ? ltr('•••• ' + F.payer_last4) : '']) : ''),
+      r('صاحب الحساب', F.payer_name ? F.payer_name + (F.payer_type === 'other' ? ' (شخص آخر)' : '') : ''), r('تاريخ التحويل', F.date ? day(F.date) : ''), r('المرفقات', F.files.length ? F.files.length + (F.files.length === 1 ? ' ملف' : ' ملفات') : ''),
+      r('الحالة بعد الإرسال', el('span', { class: 't2-pill is-warn', text: 'بانتظار المراجعة' }))]),
+    el('div', { class: 'fx-osum-t' }, [el('span', { text: 'المبلغ' }), el('b', {}, [ltr(a > 0 ? n2(a) : '0.00'), el('small', { text: ' ريال' })])]),
+    b, el('p', { class: 'fx-osum-c', text: 'بإرسال الطلب تؤكد صحة بيانات التحويل، ويُضاف المبلغ إلى محفظتك بعد مراجعة المالية واعتمادها.' })]);
+}
+function depSteps() { return el('div', { class: 'fx-pstp' }, [el('ol', { class: 'fx-sub', 'aria-label': 'مراحل طلب الإيداع' }, [['1', 'بيانات الإيداع', 1], ['2', 'مراجعة المالية'], ['3', 'إضافة الرصيد']].map(function (x) { return el('li', { class: 'fx-sub-i' + (x[2] ? ' is-now' : ''), 'aria-current': x[2] ? 'step' : null }, [el('span', { class: 'fx-sub-m', text: x[0] }), el('span', { text: x[1] })]); }))]); }
+function depGo(F) { F.miss = depMiss(F, F.__admin); return !F.miss.length; }
+function scrollMiss(root) { setTimeout(function () { var f = (root || document).querySelector('.t2-field.is-missing'); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50); }
+
 /* ═════════════════ منصة الشريك ═════════════════ */
 if (PTN) {
   var D = {};
@@ -318,34 +403,31 @@ if (PTN) {
     var T = S.tab || 'new', rows = D.dep ? D.dep.rows || [] : null;
     var body;
     if (T === 'new') {
-      var B = D.bank || { rows: [], banks: [] }, F = S.F = S.F || { amount: '', bank: '', date: '', time: '', ref: '', notes: '', files: [] };
-      var send = btn('إرسال طلب الإيداع', { cls: 'is-pri', ic: 'paper-plane-tilt', on: function () {
-        var a = nOf(F.amount); if (!(a > 0)) return pop(false, 'تعذّر الإرسال', ['أدخل مبلغ التحويل.']); if (!F.bank || !F.date) return pop(false, 'تعذّر الإرسال', ['اختر البنك المحوَّل منه وتاريخ التحويل.']); if (!F.files.length) return pop(false, 'تعذّر الإرسال', ['أرفق إيصال التحويل وأي أوراق أخرى.']);
-        act(send, null, async function () {
-          var r = await rpc('par_deposit_create', { p_amount: a, p_from_bank: F.bank, p_date: F.date, p_time: F.time || null, p_ref: F.ref || null, p_notes: F.notes || null });
-          var L = await uploadMany(F.files); await rpc('par_deposit_attach', { p_id: r.id, p_files: L });
+      var B = D.bank || { rows: [], banks: [] }, me = ((window.__teraApp.me && window.__teraApp.me()) || {}).full_name || '';
+      var F = S.F = S.F || depNewF(me), AS = null;
+      var o = { accounts: B.rows, banks: B.banks, me: me, redraw: function () { draw('pt-dep'); } };
+      var send = function () {
+        if (!depGo(F)) { draw('pt-dep'); scrollMiss(P['pt-dep'].R); return; }
+        act(AS && AS.querySelector('.t2-btn.is-primary'), null, async function () {
+          var r = await rpc('par_deposit_submit', { p: depPayload(F) }); var L = await uploadMany(F.files); await rpc('par_deposit_attach', { p_id: r.id, p_files: L });
           S.F = null; S.tab = 'log'; pop(true, 'أُرسل طلب الإيداع ' + r.dep_no, ['يراجعه فريق المالية ثم يُضاف المبلغ إلى رصيدك.']);
         }, function () { reload('pt-dep'); });
-      } });
-      body = [el('div', { class: 'par-g2' }, [
-        card('حساب المنصة للتحويل', 'wallet', 'navy', B.rows.length ? B.rows.map(function (a) { return el('div', { class: 'par-bank' }, [kv([['البنك', a.bank_name], ['اسم الحساب', a.holder_name], ['الآيبان', a.iban]]), btn('نسخ الآيبان', { ic: 'copy', on: function () { try { navigator.clipboard.writeText(String(a.iban || '').replace(/\s/g, '')); pop(true, 'نُسخ الآيبان'); } catch (e) { void e; } } })]); }) : [note('لا حساب بنكي مفعّل للمنصة الآن.')]),
-        card('بيانات التحويل', 'arrow-down', 'green', [el('div', { class: 'par-fg' }, [
-          fld('مبلغ التحويل (ر.س)', inp('text', F.amount, { num: true, ltr: true, on: function (e) { F.amount = e.target.value; } })),
-          fld('البنك المحوَّل منه', sel((B.banks || []).map(function (b) { return [b, b]; }), F.bank, 'اختر البنك', function (e) { F.bank = e.target.value; })),
-          fld('تاريخ التحويل', inp('date', F.date, { on: function (e) { F.date = e.target.value; } })), fld('وقت التحويل (اختياري)', inp('time', F.time, { on: function (e) { F.time = e.target.value; } })),
-          fld('رقم المرجع (اختياري)', inp('text', F.ref, { ltr: true, on: function (e) { F.ref = e.target.value; } })), fld('ملاحظات (اختياري)', inp('text', F.notes, { on: function (e) { F.notes = e.target.value; } })),
-          fld('الإيصالات والمرفقات', picker(F), 'أرفق كل الإيصالات وأي أوراق — كل الصيغ المسموحة في المنصة، حتى 5 ميغابايت للملف', true)]), el('div', { class: 'par-acts' }, [send])])])];
+      };
+      o.aside = function () { var n = depAside(F, o, send); if (AS && AS.parentNode) AS.replaceWith(n); AS = n; };
+      o.aside();
+      body = [depSteps(), el('div', { class: 'fx-co' }, [el('div', { class: 'fx-co-m' }, depSections(F, o)), AS])];
     } else {
       var R = rows ? search(rows, S.q, function (d) { return [d.dep_no, d.from_bank, d.ref_no]; }) : null;
       body = [tools('pt-dep', 'بحث برقم الطلب أو البنك…'), list(R && R.map(function (d) {
         var nf = (d.files || []).length, closed = ['credited', 'completed', 'rejected', 'cancelled'].indexOf(d.status) >= 0;
         var up = closed ? null : el('label', { class: 'eg9-btn par-file' }, [ui('upload-simple', 16), nf ? 'إرفاق ملفات أخرى' : 'إرفاق الإيصالات', el('input', { type: 'file', multiple: true, accept: ACCEPT, onchange: function (e) { var fs = [].slice.call(e.target.files || []); if (!fs.length) return; var big = fs.filter(function (f) { return f.size > 5 * 1024 * 1024; }); if (big.length) return pop(false, 'ملفات أكبر من 5 ميغابايت', big.map(function (f) { return f.name; })); act(null, null, async function () { var L = await uploadMany(fs); await rpc('par_deposit_attach', { p_id: d.id, p_files: L }); pop(true, 'أُرفقت ' + L.length + (L.length === 1 ? ' ملف' : ' ملفات'), []); }, function () { reload('pt-dep'); }); } })]);
-        return row({ g: 'arrow-down', tone: 'green', t: d.dep_no, tags: [pill(DEP_ST, d.status), d.created_by && d.created_by !== d.user_id ? el('span', { class: 'egl-pill is-slate', text: 'بإدخال الإدارة' }) : null], meta: [['من', d.from_bank], ['التاريخ', day(d.transfer_date)], d.ref_no ? ['المرجع', d.ref_no] : null, ['المرفقات', String(nf)]], sub: d.status === 'rejected' && d.reject_reason ? 'سبب الرفض: ' + d.reject_reason : '',
+        return row({ g: 'arrow-down', tone: 'green', t: d.dep_no, tags: [pill(DEP_ST, d.status), d.created_by && d.created_by !== d.user_id ? el('span', { class: 'egl-pill is-slate', text: 'بإدخال الإدارة' }) : null], meta: [d.to_account ? ['إلى', d.to_account.bank_name] : null, ['من', d.from_bank + (d.payer_last4 ? ' ••••' + d.payer_last4 : '')], d.payer_name ? ['باسم', d.payer_name] : null, ['التاريخ', day(d.transfer_date)], d.ref_no ? ['المرجع', d.ref_no] : null, ['المرفقات', String(nf)]], sub: d.status === 'rejected' && d.reject_reason ? 'سبب الرفض: ' + d.reject_reason : '',
           side: [el('b', { class: 'par-amt' }, [ltr(money(d.amount))])], acts: [up, nf ? btn('المرفقات (' + nf + ')', { ic: 'file-text', on: function () { filesDr(d); } }) : null,
             ['pending_receipt', 'pending_review'].indexOf(d.status) >= 0 ? btn('إلغاء', { cls: 'par-danger', on: function () { act(null, null, function () { return rpc('par_deposit_cancel', { p_id: d.id }); }, function () { reload('pt-dep'); }); } }) : null] });
       }), 'لا إيداعات بعد', 'ابدأ من تبويب «طلب إيداع».')];
     }
-    return [el('section', { class: 'egl-card par-tw0' }, [tabs([['new', 'طلب إيداع'], ['log', 'سجل الإيداعات', rows ? rows.length : null]], T, function (t) { S.tab = t; draw('pt-dep'); }), el('div', { class: 'par-tb' }, body)])];
+    var bar = el('div', { class: 'par-tabbar' }, [tabs([['new', 'طلب إيداع'], ['log', 'سجل الإيداعات', rows ? rows.length : null]], T, function (t) { S.tab = t; draw('pt-dep'); })]);
+    return T === 'new' ? [bar].concat(body) : [bar, el('section', { class: 'egl-card par-tw0' }, [el('div', { class: 'par-tb' }, body)])];
   }, function () { return Promise.all([getP('par_my_deposits', 'dep'), getP('par_bank_accounts', 'bank')]); });
 
   /* المعاملات المالية — حركات المحفظة */
@@ -611,6 +693,7 @@ if (ADM) {
     var rej = btn('رفض', { cls: 'par-danger', ic: 'x-circle', on: function () { if (blank(F.reason)) return d.msg('اكتب سبب الرفض.'); act(rej, d, function () { return rpc('admin_par_deposit_decide', { p_id: dp.id, p_status: 'rejected', p_reason: F.reason }); }, done); } });
     var d = drawer({ t: dp.dep_no, sub: (dp.partner ? dp.partner.full_name + ' · ' : '') + money(dp.amount), g: 'arrow-down', tone: 'green', body: [
       kv([['الحالة', pill(DEP_ST, dp.status)], ['البنك المحوَّل منه', dp.from_bank], ['تاريخ ووقت التحويل', day(dp.transfer_date) + (dp.transfer_time ? ' · ' + dp.transfer_time : '')], ['رقم المرجع', dp.ref_no], ['ملاحظات', dp.notes], dp.created_by && dp.created_by !== dp.user_id ? ['أدخله', 'فريق المالية'] : null]),
+      dp.payer_name || dp.to_account ? card('بيانات المطابقة مع الكشف', 'list-checks', 'blue', [kv([['الحساب المحوَّل إليه', dp.to_account ? dp.to_account.bank_name + ' · ' + dp.to_account.holder_name + ' ••••' + dp.to_account.iban_last4 : ''], ['صاحب الحساب المحوَّل منه', dp.payer_name ? dp.payer_name + (dp.payer_type === 'other' ? ' — شخص آخر' : ' — الشريك نفسه') : ''], ['آخر 4 أرقام', dp.payer_last4 ? ltr('•••• ' + dp.payer_last4) : ''], dp.payer_type === 'other' ? ['الصلة / ملاحظة', dp.payer_relation] : null])]) : null,
       (dp.files || []).length ? fld('الإيصالات والمرفقات (' + dp.files.length + ')', filesList(dp.files), null, true) : note('لا مرفقات بعد.'),
       el('label', { class: 'eg9-btn par-file' }, [ui('upload-simple', 16), 'إرفاق ملفات', el('input', { type: 'file', multiple: true, accept: ACCEPT, onchange: function (e) { var fs = [].slice.call(e.target.files || []); if (!fs.length) return; var big = fs.filter(function (f) { return f.size > 5 * 1024 * 1024; }); if (big.length) return d.msg('ملفات أكبر من 5 ميغابايت: ' + big.map(function (f) { return f.name; }).join('، '));
         act(null, d, async function () { var L = await uploadMany(fs); await rpc('admin_par_deposit_attach', { p_id: dp.id, p_files: L }); }, done); } })]),
@@ -618,19 +701,17 @@ if (ADM) {
   };
   /* إيداع باسم شريك — من «مركز الإيداعات» وحده؛ يمرّ بالمراجعة والاعتماد نفسيهما */
   var depNew = function (k) {
-    var F = { user: '', amount: '', bank: '', date: '', time: '', ref: '', notes: '', files: [] };
+    var F = depNewF(''); F.__admin = true; F.user = '';
+    var box = el('div', { class: 'par-depdr' }), o = { admin: true, partners: A.pt, accounts: (A.bk && A.bk.rows) || [], banks: (A.bk && A.bk.banks) || [], me: '' };
+    var paint = function () { var p = (A.pt || []).filter(function (x) { return x.id === F.user; })[0]; o.me = p ? p.full_name || '' : ''; box.innerHTML = ''; depSections(F, o).forEach(function (n) { box.appendChild(n); }); };
+    o.redraw = paint;
     var save = btn('حفظ الإيداع', { cls: 'is-pri', ic: 'check', on: function () {
-      var a = nOf(F.amount); if (!F.user) return d.msg('اختر الشريك.'); if (!(a > 0)) return d.msg('أدخل مبلغ التحويل.'); if (!F.bank || !F.date) return d.msg('اختر البنك المحوَّل منه وتاريخ التحويل.'); if (!F.files.length) return d.msg('أرفق إيصال التحويل وأي أوراق أخرى.');
-      act(save, d, async function () { var r = await rpc('admin_par_deposit_create', { p_user: F.user, p_amount: a, p_from_bank: F.bank, p_date: F.date, p_time: F.time || null, p_ref: F.ref || null, p_notes: F.notes || null });
-        var L = await uploadMany(F.files); await rpc('admin_par_deposit_attach', { p_id: r.id, p_files: L }); pop(true, 'أُدخل الإيداع ' + r.dep_no, ['اعتمده من لوحة الطلب لإضافة المبلغ إلى محفظة الشريك.']); }, function () { reload(k); });
+      if (!depGo(F)) { paint(); d.msg('أكمل الحقول المطلوبة.'); scrollMiss(box); return; }
+      act(save, d, async function () { var r = await rpc('admin_par_deposit_submit', { p_user: F.user, p: depPayload(F) }); var L = await uploadMany(F.files); await rpc('admin_par_deposit_attach', { p_id: r.id, p_files: L });
+        pop(true, 'أُدخل الإيداع ' + r.dep_no, ['اعتمده من لوحة الطلب لإضافة المبلغ إلى محفظة الشريك.']); }, function () { reload(k); });
     } });
-    var d = drawer({ t: 'إيداع باسم شريك', sub: 'رقم الطلب يُولَّد تلقائيًا', g: 'arrow-down', tone: 'green', body: [
-      fld('الشريك', sel((A.pt || []).map(function (p) { return [p.id, (p.full_name || '—') + ' · ' + (p.tera_id || '')]; }), '', 'اختر الشريك', function (e) { F.user = e.target.value; }), null, true),
-      el('div', { class: 'par-fg' }, [fld('مبلغ التحويل (ر.س)', inp('text', '', { num: true, ltr: true, on: function (e) { F.amount = e.target.value; } })),
-        fld('البنك المحوَّل منه', sel((A.banks || []).map(function (b) { return [b, b]; }), '', 'اختر البنك', function (e) { F.bank = e.target.value; })),
-        fld('تاريخ التحويل', inp('date', '', { on: function (e) { F.date = e.target.value; } })), fld('وقت التحويل (اختياري)', inp('time', '', { on: function (e) { F.time = e.target.value; } })),
-        fld('رقم المرجع (اختياري)', inp('text', '', { ltr: true, on: function (e) { F.ref = e.target.value; } })), fld('ملاحظات (اختياري)', inp('text', '', { on: function (e) { F.notes = e.target.value; } }))]),
-      fld('الإيصالات والمرفقات', picker(F), 'كل الصيغ المسموحة في المنصة، حتى 5 ميغابايت للملف', true)], foot: [save] });
+    paint();
+    var d = drawer({ t: 'إيداع باسم شريك', sub: 'رقم الطلب يُولَّد تلقائيًا — يمرّ بالمراجعة والاعتماد', g: 'arrow-down', tone: 'green', wide: true, body: [box], foot: [save] });
   };
   page('par-dep', 'مركز الإيداعات', ['arrow-down', 'teal'], 'par', function (S) {
     var J = A.dep, all = J ? J.rows || [] : null;
@@ -639,11 +720,11 @@ if (ADM) {
     var R = all ? search(all.filter(function (d) { return !f[2] || f[2].indexOf(d.status) >= 0; }), S.q, function (d) { return [d.dep_no, d.partner && d.partner.full_name, d.partner && d.partner.tera_id, d.ref_no]; }) : null;
     var openD = ['credited', 'completed', 'rejected', 'cancelled'];
     return [head('مركز الإيداعات', 'إيداعات الشركاء وإيصالاتهم — المراجعة والاعتماد', 'arrow-down', 'green', [J && J.can_decide ? btn('إيداع باسم شريك', { cls: 'is-pri', ic: 'plus', on: function () {
-        Promise.all([partners(), A.banks ? A.banks : rpc('admin_par_banks').then(function (j) { A.banks = j.banks || []; })]).then(function () { depNew('par-dep'); }, function (e) { pop(false, 'تعذّر الفتح', [e.message]); }); } }) : null]),
+        Promise.all([partners(), rpc('admin_par_banks').then(function (j) { A.bk = j; })]).then(function () { depNew('par-dep'); }, function (e) { pop(false, 'تعذّر الفتح', [e.message]); }); } }) : null]),
       kpis(F.map(function (x) { return [x[0], x[1], cnt(all, function (d) { return !x[2] || x[2].indexOf(d.status) >= 0; }), x[3], x[4]]; }), S.f, function (v) { S.f = v; draw('par-dep'); }),
       tools('par-dep', 'بحث برقم الطلب أو اسم الشريك…'),
       list(R && R.map(function (d) { var can = J.can_decide && openD.indexOf(d.status) < 0;
-        return row({ g: 'arrow-down', tone: st(DEP_ST, d.status)[1], t: d.dep_no + ' · ' + ((d.partner && d.partner.full_name) || ''), tags: [pill(DEP_ST, d.status), d.created_by && d.created_by !== d.user_id ? el('span', { class: 'egl-pill is-slate', text: 'بإدخال الإدارة' }) : null], meta: [['من', d.from_bank], ['التاريخ', day(d.transfer_date)], d.ref_no ? ['المرجع', d.ref_no] : null, ['المرفقات', String((d.files || []).length)]], sub: d.status === 'rejected' && d.reject_reason ? 'سبب الرفض: ' + d.reject_reason : '',
+        return row({ g: 'arrow-down', tone: st(DEP_ST, d.status)[1], t: d.dep_no + ' · ' + ((d.partner && d.partner.full_name) || ''), tags: [pill(DEP_ST, d.status), d.created_by && d.created_by !== d.user_id ? el('span', { class: 'egl-pill is-slate', text: 'بإدخال الإدارة' }) : null], meta: [d.to_account ? ['إلى', d.to_account.bank_name] : null, ['من', d.from_bank + (d.payer_last4 ? ' ••••' + d.payer_last4 : '')], d.payer_name ? ['باسم', d.payer_name] : null, ['التاريخ', day(d.transfer_date)], d.ref_no ? ['المرجع', d.ref_no] : null, ['المرفقات', String((d.files || []).length)]], sub: d.status === 'rejected' && d.reject_reason ? 'سبب الرفض: ' + d.reject_reason : '',
           side: [el('b', { class: 'par-amt' }, [ltr(money(d.amount))])], go: can ? function () { depDecide(d, 'par-dep'); } : null, goT: 'القرار', acts: can ? null : [(d.files || []).length ? btn('المرفقات (' + d.files.length + ')', { ic: 'file-text', on: function () { filesDr(d); } }) : null] }); }), 'لا طلبات هنا', '')];
   }, function () { return rpc('admin_par_deposits', { p_status: null }).then(function (j) { A.dep = j; }); });
 
@@ -797,7 +878,7 @@ function css() {
     + '.par-fld input,.par-fld select{min-height:44px;border:1px solid #CFD8E3;border-radius:12px;padding:0 12px;background:#fff;font:inherit;font-weight:500;font-size:14px;width:100%;box-sizing:border-box}.par-fld input[type=file]{padding:9px 12px}.par-fld small{font-weight:500;color:var(--pm);line-height:1.7}'
     + '.par-ro{background:#F4F7FB;border:1px dashed #C9D4E2;border-radius:11px;padding:10px 12px;font-size:13px;color:#33435E;line-height:1.7}.par-bank{display:flex;flex-direction:column;gap:10px;padding-bottom:12px;border-bottom:1px dashed var(--pl)}.par-bank:last-child{border:0;padding:0}.par-bank .eg9-btn{align-self:flex-start}'
     + '.par-chips{display:flex;flex-wrap:wrap;gap:6px}.par-chips button{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:99px;border:1px solid #D4DEEA!important;background:#fff!important;color:#0F1B33!important;cursor:pointer}.par-chips button.is-on{background:#0B2552!important;border-color:#0B2552!important;color:#fff!important}'
-    + '.par-files{display:flex;flex-direction:column;gap:6px}.par-fl{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #D4DEEA;border-radius:12px;background:#fff;font:inherit;font-size:13px;color:#0F1B33;text-align:start;cursor:pointer}.par-fl>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.par-fl small{color:#66748C}.par-fl.is-pick{cursor:default}.par-fl .par-x{width:28px;height:28px}.par-pick{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.par-pick .par-files{align-self:stretch}.par-file{position:relative;overflow:hidden;cursor:pointer}.par-file input{position:absolute;inset:0;opacity:0;cursor:pointer}.eg9-btn.par-danger{color:#B93A2A;border-color:#F3C2BA;background:#FFF5F3}'
+    + '.par-files{display:flex;flex-direction:column;gap:6px}.par-fl{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #D4DEEA;border-radius:12px;background:#fff;font:inherit;font-size:13px;color:#0F1B33;text-align:start;cursor:pointer}.par-fl>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.par-fl small{color:#66748C}.par-fl.is-pick{cursor:default}.par-fl .par-x{width:28px;height:28px}.par-pick{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.par-pick .par-files{align-self:stretch}#t2-shost{position:relative;z-index:2147483001}.par-tabbar{background:#fff;border:1px solid var(--pl);border-radius:16px;padding:0 8px}.par .fx-co{margin:0}.par-dropw{display:flex;flex-direction:column;gap:10px}.t2-drop.is-over{border-color:#0FA3A8;background:#EFFBFB}.par-depdr{display:flex;flex-direction:column;gap:14px}.par-dr-b .t2-sec{margin:0}.par-file{position:relative;overflow:hidden;cursor:pointer}.par-file input{position:absolute;inset:0;opacity:0;cursor:pointer}.eg9-btn.par-danger{color:#B93A2A;border-color:#F3C2BA;background:#FFF5F3}'
     + '.par-x{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--pl);border-radius:10px;background:#fff;color:var(--pm);cursor:pointer;flex:none}.par-x:hover{color:var(--pi);border-color:#B9C4D3}'
     + '.par-ov{position:fixed;inset:0;background:rgba(11,22,38,.45);z-index:2147483000;display:flex;justify-content:flex-end;direction:rtl}.par-ov.is-c{align-items:center;justify-content:center;padding:16px}'
     + '.par-dr{width:min(520px,100%);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(10,31,68,.25);margin-inline-end:auto}'
