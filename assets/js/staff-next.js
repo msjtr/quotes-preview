@@ -1020,6 +1020,9 @@ function geoQ() {
     if (at !== R1) stack.insertBefore(R1, at);
     if (R1.nextSibling !== R2) stack.insertBefore(R2, R1.nextSibling);
     if (h.parentNode !== R1) R1.insertBefore(h, R1.firstChild);
+    /* v1794: شرائح أدوار الحساب داخل بطاقة العميل نفسها (لا سطرًا مستقلًا تحت المسارات) */
+    var RO = stack.querySelector(':scope > .par-roles'), HX = h.querySelector('.lx-tx');
+    if (RO && HX) { [].forEach.call(HX.querySelectorAll(':scope > .par-roles'), function (o) { if (o !== RO) o.parentNode.removeChild(o); }); var HB = HX.__tqnHx; if (HB && HB.parentNode === HX) HX.insertBefore(RO, HB.nextSibling); else HX.appendChild(RO); }
     cls(h.querySelector('.lx-tiles'), 'tqn-hide', true);
     /* مؤشر العميل */
     var C = cfx(), live = null; try { live = C ? C.cnt() : null; } catch (e) { live = null; }
