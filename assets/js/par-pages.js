@@ -1074,7 +1074,9 @@ if (ADM) {
         pop(true, F.c === 'ok' ? 'أُضيف المبلغ إلى محفظة الشريك' : F.c === 'ret' ? 'أُعيد الطلب للشريك' : 'رُفض الطلب', [d.dep_no + ' · وصل الشريك إشعار بالبريد والجوال ومركز الإشعارات']);
       }, refresh); } }) : null;
     return el('section', { class: 'egl-card par-dec' }, [el('div', { class: 'par-ch' }, [tile('seal-check', 'green', 'is-s'), el('b', { text: 'القرار' })]),
-      ret ? el('div', { class: 'par-now', text: 'الطلب عند الشريك للاستكمال — يمكنك رفضه فقط حتى يعيده.' }) : null, cards,
+      ret ? el('div', { class: 'par-now par-rcl' }, [el('span', { text: 'الطلب عند الشريك للاستكمال — اسحبه منه لتكمل قرارك، أو ارفضه.' }),
+        btn('سحب الطلب من الشريك', { ic: 'arrow-counter-clockwise', on: function (ev) { var b0 = ev && ev.currentTarget; /* v1805: يعود الطلب لحالته قبل الإعادة ويُسجَّل «سُحب من الشريك» */
+          act(b0, null, async function () { var r = await rpc('admin_par_deposit_recall', { p_id: d.id }); S.dec = null; pop(true, 'سُحب الطلب من الشريك', [d.dep_no + ' · عاد إلى «' + st(DEP_ST, (r && r.status) || 'verifying')[0] + '» — ولا يعدّله الشريك']); }, refresh); } })]) : null, cards,
       lk ? el('div', { class: 'par-ch2', text: 'الردود الجاهزة — اختر ردًا أو أكثر' }) : null, reps, oth, txt, F.c ? viaRow() : null, go ? el('div', { class: 'par-acts' }, [go, btn('معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { if (F.c !== 'ok' && blank(F.note)) return pop(false, 'اختر ردًا جاهزًا أو اكتب الملاحظة', ['المعاينة بالنص الذي سيصل الشريك.']); depMsgPv(d, F.c, F.note); } })]) : null]);
   };
   var DEP_SEQ = ['pending_receipt', 'pending_review', 'verifying', 'pending_approval', 'approved', 'credited', 'completed'];
@@ -1378,6 +1380,7 @@ function css() {
     + '.par-pf{display:grid;gap:16px}.par-pf .par-pf-k+.par-pf-k{margin-top:10px}.par-pf .egl-pill{white-space:nowrap}.par-pf .cu-mgr-doc-t small{direction:rtl}.par-pf .par-amt{white-space:nowrap}.par-pf .par-pf-st{margin:0}.par-pf .par-pf-go{display:flex;justify-content:flex-start;margin-top:12px}.par-pf .t2-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}'
     + '.par-fl2{flex-wrap:wrap;row-gap:2px}.par-fl2 .par-fl-t{display:inline-flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}.par-fl2 .par-fl-t b{font-weight:800}.par-fl-k{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#EEF3FE;color:#2457C5}.par-fl2>small{flex:1 0 100%;padding-inline-start:24px}.par-fl2.is-on{cursor:default}'
     + '.par-up2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.par-up2-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:1.5px dashed #BEE6E6;border-radius:16px;background:#F4FBFB;color:#06707A;cursor:pointer;font:inherit}.par-up2-b b{font-size:15px;font-weight:800}.par-up2-b small{font-size:11.5px;color:#66748C}.par-up2-b:hover,.par-up2-b:focus-visible{border-color:#0FA3A8;background:#E6F7F7}.par-dropw>.par-mut{display:block;margin:6px 2px 0}'
+    + '.par-rcl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}'
     + '.par-cf-a{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}'
     + '.lx-tx>.par-roles{margin:8px 0 0;gap:6px}.lx-tx>.par-roles>small{font-size:11.5px}.lx-tx .par-role{padding:2px 9px;font-size:11.5px;gap:4px}';
   document.head.appendChild(s);
