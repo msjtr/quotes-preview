@@ -669,7 +669,7 @@ if (ADM) {
     var fin = L && L.some(function (p) { return p.available_balance !== null && p.available_balance !== undefined; }), sum = function (k) { return (L || []).reduce(function (a, p) { return a + (Number(p[k]) || 0); }, 0); };
     var qIn = el('input', { class: 'egl-q-in', type: 'search', placeholder: 'ابحث بالاسم أو رقم تيرا أو البريد أو الجوال', 'aria-label': 'بحث في الشركاء', value: S.q || '', 'data-q': 'par-list', oninput: function (e) { S.q = e.target.value; clearTimeout(S.qT); S.qT = setTimeout(function () { draw('par-list'); var i = P['par-list'].R.querySelector('[data-q]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); } });
     var prow = function (p) {
-      var go = function () { try { window.__teraApp.clientFile(p.id, 'par'); } catch (e) { void e; } }, f = p.available_balance !== null && p.available_balance !== undefined;
+      var go = function () { var o = function () { try { window.__teraApp.clientFile(p.id, 'par'); } catch (e) { void e; } }; if (RL[p.id]) o(); else rpc('admin_account_roles', { p_user: p.id }).then(function (j) { RL[p.id] = (j && j.roles) || []; o(); }, o); }, f = p.available_balance !== null && p.available_balance !== undefined;
       return el('article', { class: 'egl-row egl-row4 is-teal', tabindex: '0', onclick: function (ev) { if (ev.target.closest('button')) return; go(); }, onkeydown: function (ev) { if (ev.key === 'Enter') go(); } }, [
         el('span', { class: 'egl-av', 'aria-hidden': 'true', text: String(p.full_name || '؟').trim().charAt(0) }),
         el('div', { class: 'egl-body' }, [

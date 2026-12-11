@@ -26010,7 +26010,9 @@ function tqnCf(id, RF, L) {
     const T = [['ct', 'العقود والدفعات', [8, 9]], ['req', 'الطلبات', [10, 11, 12, 13]], ['fin', 'السندات والتحويلات', [4, 5, 6, 7]], ['pi', 'البيانات والحساب', [2, 3]], ['ds', 'التواصل', [14]]].filter(function (t) { return t[2].some(function (i) { return !!L[i]; }); });
     if (!T.length) return L.filter(Boolean);
     /* v1791: ملف واحد لكل شخص — تبويبات الأدوار الأخرى (الشريك…) تضيفها وحداتها عبر __teraApp.cfTabs قبل «البيانات والحساب»، وشرائح الأدوار عبر __teraApp.cfHead */
-    const RP = function () { if (RF && typeof RF.paint === 'function') RF.paint(); else draw(); };
+    /* v1793: الرسم بعد وصول الأدوار يكون بأحدث رسّام للملف (قد يُركَّب الملف أكثر من مرة فيبقى الرسّام الأول على نسخة مفصولة) */
+    (TQCF.p || (TQCF.p = {}))[id] = RF;
+    const RP = function () { const R = (TQCF.p && TQCF.p[id]) || RF; if (R && typeof R.paint === 'function') R.paint(); else draw(); };
     ((window.__teraApp && window.__teraApp.cfTabs) || []).forEach(function (h) { try { if (h && h.has(id, RP)) { const at = T.findIndex(function (t) { return t[0] === 'pi'; }); T.splice(at < 0 ? T.length : at, 0, [h.k, h.t, [], h]); } } catch (err) { void err; } });
     let RH = null; try { RH = window.__teraApp && window.__teraApp.cfHead ? window.__teraApp.cfHead(id, RP) : null; } catch (err) { RH = null; }
     const fo = (typeof ADM !== 'undefined' && ADM.svFocus) || '';
