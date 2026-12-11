@@ -188,7 +188,8 @@ function reload(k) { var p = P[k]; if (!p || !p.load) { draw(k); return Promise.
 function crumbs(k) { var p = P[k]; window.__tqnSub = function () { if (!document.body.contains(p.R)) return null; var S = p.S; if (!S.id || !S.crumb) return null; var A = [[S.crumb, null]]; A.root = function () { S.id = null; S.x = null; S.tab = ''; draw(k); }; return A; }; }
 function page(k, t, ic, up, view, load) {
   P[k] = { R: el('div', { class: 'par', 'data-par': k }), S: { f: 'all', q: '', sort: 'new' }, view: view, load: load, at: 0 };
-  var run = function () { var p = P[k]; if (!p.at || Date.now() - p.at > 20000) reload(k); else draw(k); return p.R; };
+  var run = function () { var p = P[k]; if (p.S.id && !document.body.contains(p.R)) { p.S.id = null; p.S.x = null; p.S.tab = ''; p.S.busy = false; } /* الرجوع للصفحة من صفحة أخرى يفتح القائمة لا آخر طلب */
+    if (!p.at || Date.now() - p.at > 20000) reload(k); else draw(k); return p.R; };
   var reg = function () { if (window.__teraApp && typeof window.__teraApp.page === 'function') { window.__teraApp.page(k, t, ic, run, up); return true; } return false; };
   if (!reg()) (window.__crqQ = window.__crqQ || []).push(reg);
 }
@@ -732,7 +733,8 @@ if (ADM) {
   var DEP_DONE = ['credited', 'completed'], DEP_DEAD = ['rejected', 'cancelled'];
   var shortN = function (n) { var a = String(n || '').trim().split(/\s+/); return a.length > 1 ? a[0] + ' ' + a[a.length - 1] : a[0] || ''; };
   var tAgo = function (t) { var m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? 'الآن' : m < 60 ? 'منذ ' + m + ' د' : m < 1440 ? 'منذ ' + Math.round(m / 60) + ' س' : 'منذ ' + Math.round(m / 1440) + ' يوم'; };
-  var noTash = function (t) { return String(t || '').replace(/[\u064B-\u0652]/g, ''); };
+  /* تصنيف أحداث السجل (eg13LogC) بمطابقة نصّية: تُحذف الحركات عدا الشدّة، و«أُنشئ» تبقى بضمّتها كما يطابقها القالب */
+  var noTash = function (t) { return String(t || '').replace(/[\u064B-\u0650\u0652]/g, '').replace(/^أنشئ/, 'أُنشئ'); };
   var depNow = function (d) {
     if (DEP_DEAD.indexOf(d.status) >= 0) return d.status === 'rejected' ? 'رُفض الطلب' + (d.reject_reason ? ': ' + d.reject_reason : '') : 'ألغى الشريك الطلب';
     if (DEP_DONE.indexOf(d.status) >= 0) return 'أُضيف المبلغ إلى محفظة الشريك';
