@@ -26007,6 +26007,10 @@ function tqnCf(id, RF, L) {
   try {
     const T = [['ct', 'العقود والدفعات', [8, 9]], ['req', 'الطلبات', [10, 11, 12, 13]], ['fin', 'السندات والتحويلات', [4, 5, 6, 7]], ['pi', 'البيانات والحساب', [2, 3]], ['ds', 'التواصل', [14]]].filter(function (t) { return t[2].some(function (i) { return !!L[i]; }); });
     if (!T.length) return L.filter(Boolean);
+    /* v1791: ملف واحد لكل شخص — تبويبات الأدوار الأخرى (الشريك…) تضيفها وحداتها عبر __teraApp.cfTabs قبل «البيانات والحساب»، وشرائح الأدوار عبر __teraApp.cfHead */
+    const RP = function () { if (RF && typeof RF.paint === 'function') RF.paint(); else draw(); };
+    ((window.__teraApp && window.__teraApp.cfTabs) || []).forEach(function (h) { try { if (h && h.has(id, RP)) { const at = T.findIndex(function (t) { return t[0] === 'pi'; }); T.splice(at < 0 ? T.length : at, 0, [h.k, h.t, [], h]); } } catch (err) { void err; } });
+    let RH = null; try { RH = window.__teraApp && window.__teraApp.cfHead ? window.__teraApp.cfHead(id, RP) : null; } catch (err) { RH = null; }
     const fo = (typeof ADM !== 'undefined' && ADM.svFocus) || '';
     if (fo && TQCF.f[id] !== fo) {
       TQCF.f[id] = fo;
@@ -26020,7 +26024,8 @@ function tqnCf(id, RF, L) {
       const on = t[0] === cur;
       return e('button', { type: 'button', class: 'tqn-tab' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onClick: function () { if (on) return; TQCF.t[id] = t[0]; if (RF && typeof RF.paint === 'function') RF.paint(); else draw(); } }, t[1]);
     }));
-    return [L[0], L[1], bar].concat(P[2].map(function (i) { return L[i]; })).filter(Boolean);
+    if (P[3]) { let X = null; try { X = P[3].render(id, RP); } catch (err) { X = null; } return [L[0], RH, L[1], bar, X].filter(Boolean); }
+    return [L[0], RH, L[1], bar].concat(P[2].map(function (i) { return L[i]; })).filter(Boolean);
   } catch (err) { return L.filter(Boolean); }
 }
 /* v704: شريط مراحل الطلب والخطوة التالية — للعرض فقط في staff/next/، والإجراءات كما هي داخل بطاقة الطلب */
@@ -33912,7 +33917,7 @@ window.__teraApp.asgLine = function (x, paint, kind) { EGAS.pq[x.id] = kind || 1
 window.__teraApp.asgData = function (x, paint) { EGAS.pq[x.id] = 1; return { A: egAsgGet(x, paint), P: EGAS.P }; };
 window.__teraApp.asgDrop = function (id) { egAsgDrop(id); };
 window.__teraApp.asgOpen = function (id) { EGAS.open = id; };
-window.__teraApp.clientFile = function (uid) { if (uid) eg12Cl({ user_id: uid }); };
+window.__teraApp.clientFile = function (uid, tab) { if (!uid) return; if (tab) TQCF.t[uid] = tab; eg12Cl({ user_id: uid }); }; /* v1791: tab — يفتح الملف على تبويب الدور (مثل par) */
 /* stf_662: مكوّنات محرّر «عرض سعر منتج» في الأهلية نفسها (الحقل · المقطع · المدخل · القائمة · المبلغ ريال/هللة · الأزرار) لمحرّر «عرض سعر مبدئي» — بلا قالب جديد */
 window.__teraApp.eqKit = function () { return { fld: eg11Fld, seg: eg11Seg, inp: eg11In, sel: eg11Sel, money: eg15Money, main: eg11Main, btn: eg9Btn, acts: eg11Acts, foot: eg12Foot, wait: eg12Wait, N: eg10N, svc: EQ_SVC, dist: egUiDist, err: eg11Err, wa: scWaMsg, logList: eg13LogList, rows: eglRows, r2: eglR2, tile3: function (g, c) { const h = typeof window.__tqTile === 'function' ? window.__tqTile(g, c) : ''; return h ? frag(h) : frag(ui(g, 18)); }, ic: function (n, sz) { return frag(ui(n, sz || 16)); } }; };
 window.__teraApp.eligNote = function (t, lines, tone) { eg9Note(t, lines, tone); };

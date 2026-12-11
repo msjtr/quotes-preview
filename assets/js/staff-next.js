@@ -251,7 +251,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
 
   var FLAG = '<div class="tqn-flag" role="note"><b>المنصة الجديدة — قيد البناء</b>' +
     '<span>البيانات والإجراءات حقيقية ومشتركة مع المنصة الحالية.</span>' +
-    '<a href="/staff/">الانتقال إلى المنصة الحالية</a></div>';
+    '<a href="/staff/?classic=1">الانتقال إلى المنصة الحالية</a></div>';
 
   function build(oldNav) {
     var A = readOld(oldNav);
@@ -584,7 +584,7 @@ function geoQ() {
     if (r && !PT1 && !r.querySelector('.tqn-sw')) { /* v1773: لا زر «المنصة الحالية» في منصة الشريك */
       var a = document.createElement('a');
       a.className = 'tqn-sw';
-      a.href = '/staff/' + location.search;
+      a.href = '/staff/' + (location.search ? location.search + '&' : '?') + 'classic=1';
       a.title = 'الانتقال إلى المنصة الحالية';
       a.textContent = 'المنصة الحالية';
       r.insertBefore(a, r.querySelector('.has-new') || r.querySelector('.is-out') || null);

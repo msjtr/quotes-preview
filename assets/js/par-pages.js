@@ -363,7 +363,7 @@ var tAt = function (t) { if (!t) return ''; try { var d0 = new Date(t), o = { ti
 /* أسباب الإعادة/الرفض: النص المرقّم (1) (2) يُعرض قائمة بطاقات قصيرة بدل سطر طويل */
 function depReasons(t) { var a = String(t || '').split(/\(\d+\)\s*/).map(function (x) { return x.trim(); }).filter(Boolean); return a.length ? a : []; }
 function reasonsEl(t, tone) { var R = depReasons(t); if (!R.length) return null;
-  return el('ol', { class: 'par-rs is-' + (tone || 'violet') }, R.map(function (r, i) { return el('li', {}, [el('span', { class: 'par-rs-n', text: String(i + 1) }), el('span', { text: r })]); })); }
+  return el('ol', { class: 'par-rsn is-' + (tone || 'violet') }, R.map(function (r, i) { return el('li', {}, [el('span', { class: 'par-rsn-n', text: String(i + 1) }), el('span', { text: r })]); })); }
 /* مسار الطلب (egl-trk8) — مشترك بين الإدارة والشريك؛ pt: عبارات الشريك */
 var depTrack = function (d, pt) {
   var dead = DEP_DEAD.indexOf(d.status) >= 0, done = DEP_DONE.indexOf(d.status) >= 0;
@@ -631,6 +631,60 @@ if (ADM) {
   var L = function (list, code) { if (!code) return ''; var r = ((A.lists && A.lists.rows) || []).filter(function (x) { return x.list_key === list && x.code === code; })[0]; return r ? r.label : code; };
   var opts = function (list, cur) { return ((A.lists && A.lists.rows) || []).filter(function (x) { return x.list_key === list && (x.active || x.code === cur); }).map(function (x) { return [x.code, x.label]; }); };
   var partners = function () { return A.pt ? Promise.resolve(A.pt) : rpc('admin_investors_list', { p_q: null }).then(function (j) { A.pt = j.rows || []; return A.pt; }); };
+  /* ═══ v1791: ملف واحد لكل شخص — تبويب «الشريك» في ملف الحساب، وشرائح الأدوار، وقائمة الشركاء «حصاد سريع» ═══
+   * القاعدة: البيانات الشخصية والحساب والأمان في «البيانات والحساب» وحده؛ لكل دور تبويب في الملف يظهر لمن له الدور؛
+   * صفحات الأقسام قوائم مختصرة زرها الوحيد «فتح الملف» على تبويب الدور. */
+  var ROLE_T = { client: ['عميل', 'user', 'blue'], investor: ['شريك', 'handshake', 'teal'], marketer: ['مسوّق', 'megaphone-simple', 'violet'], staff: ['موظف', 'briefcase', 'navy'] };
+  var RL = {}, RLQ = {};
+  var rolesOf = function (id, rp) { if (RL[id]) return RL[id]; if (!RLQ[id]) { RLQ[id] = 1; rpc('admin_account_roles', { p_user: id }).then(function (j) { RL[id] = (j && j.roles) || []; if (rp) rp(); }, function () { RL[id] = []; }); } return null; };
+  var PF = {}, PFQ = {};
+  var pfOf = function (id, rp) { if (PF[id]) return PF[id]; if (!PFQ[id]) { PFQ[id] = 1;
+    Promise.all([partners().catch(function () { return []; }), rpc('admin_par_contracts', { p_user: id, p_status: null }).catch(function () { return { rows: [] }; }), A.dep ? A.dep : rpc('admin_par_deposits', { p_status: null }).catch(function () { return { rows: [] }; }), rpc('admin_par_withdrawals', { p_status: null }).catch(function () { return { rows: [] }; })])
+      .then(function (r) { PF[id] = { p: (r[0] || []).filter(function (x) { return x.id === id; })[0] || {}, ct: (r[1].rows || []), dep: (r[2].rows || []).filter(function (d) { return d.user_id === id; }), wd: (r[3].rows || []).filter(function (w) { return w.user_id === id || (w.partner && w.partner.id === id); }) }; PFQ[id] = 0; if (rp) rp(); }); }
+    return null; };
+  var goOpen = function (k, id, crumb) { goTo(k); setTimeout(function () { open(k, id, crumb); }, 0); };
+  window.__teraApp.cfHead = function (id, rp) {
+    var R = rolesOf(id, rp); if (!R || !R.length) return null;
+    return el('div', { class: 'par-roles', 'aria-label': 'أدوار الحساب' }, [el('small', { text: 'الأدوار' })].concat(R.filter(function (r) { return ROLE_T[r]; }).map(function (r) { return el('span', { class: 'par-role is-' + ROLE_T[r][2] }, [ui(ROLE_T[r][1], 14), ROLE_T[r][0]]); })));
+  };
+  (window.__teraApp.cfTabs = window.__teraApp.cfTabs || []).push({ k: 'par', t: 'الشريك',
+    has: function (id, rp) { var R = rolesOf(id, rp); return !!R && R.indexOf('investor') >= 0; },
+    render: function (id, rp) {
+      var X = pfOf(id, rp); if (!X) return el('section', { class: 'egl-card par' }, [note('جارٍ تحميل بيانات الشراكة…')]);
+      var p = X.p, fin = p.available_balance !== null && p.available_balance !== undefined;
+      var depOpen = X.dep.filter(function (d) { return DEP_DONE.concat(DEP_DEAD).indexOf(d.status) < 0; }), wdOpen = X.wd.filter(function (w) { return ['completed', 'rejected'].indexOf(w.status) < 0; });
+      var mini = function (t, g, c, L, e1, kids) { return card(t, g, c, [L.length ? el('div', { class: 'par-list' }, kids) : empty(e1, '')]); };
+      return el('div', { class: 'par par-pf' }, [
+        kpis([['a', 'المتاح للسحب', fin ? money(p.available_balance) : '—', 'wallet', 'k-green'], ['b', 'قيمة المحفظة', fin ? money(p.portfolio_value) : '—', 'chart-bar', 'k-blue'], ['c', 'المستثمر في المشاركات', money(p.contracts_total || 0), 'handshake', 'k-purple'], ['d', 'المشاركات النشطة', num(p.active_contracts || 0), 'check-circle', 'k-char']]),
+        el('div', { class: 'par-g2' }, [
+          mini('المشاركات', 'handshake', 'violet', X.ct, 'لا مشاركات', X.ct.slice(0, 5).map(function (c) { return row({ g: 'handshake', tone: 'violet', t: c.req_no + (c.opp ? ' · ' + (c.opp.title || '') : ''), tags: [pill(CT_ST, c.status)], meta: [['المبلغ', money(c.amount)], ['الاستحقاق', day(c.maturity_date)]], go: function () { goOpen('par-ctr', c.id, c.req_no); }, goT: 'فتح' }); })),
+          mini('الإيداعات', 'arrow-down', 'green', X.dep, 'لا إيداعات', X.dep.slice(0, 5).map(function (d) { return row({ g: 'arrow-down', tone: st(DEP_ST, d.status)[1], t: d.dep_no, tags: [pill(DEP_ST, d.status)], meta: [['المبلغ', money(d.amount)], ['التحويل', day(d.transfer_date)]], go: function () { goOpen('par-dep', d.id, d.dep_no); }, goT: 'فتح الطلب' }); })),
+          mini('السحوبات', 'arrow-up', 'blue', X.wd, 'لا سحوبات', X.wd.slice(0, 5).map(function (w) { return row({ g: 'arrow-up', tone: 'blue', t: w.wd_no, tags: [pill(WD_ST, w.status)], meta: [['المبلغ', money(w.amount)], ['التاريخ', day(w.created_at)]], go: function () { goTo(['completed', 'rejected'].indexOf(w.status) < 0 ? 'par-wd' : 'par-wdh'); }, goT: 'فتح' }); })),
+          card('الحركة المالية', 'coins', 'saffron', [kv([['إجمالي الإيداعات المعتمدة', fin ? money(p.deposits_total) : '—'], ['إجمالي السحوبات المنفّذة', fin ? money(p.withdrawals_total) : '—'], ['الأرباح المصروفة', fin ? money(p.payouts_total) : '—'], ['طلبات مفتوحة', num(depOpen.length + wdOpen.length)]])])])]);
+    } });
+  /* قائمة الشركاء: حصاد سريع لكل شريك بقالب القوائم (egl-row4) — زرها الوحيد «فتح الملف» على تبويب «الشريك» */
+  page('par-list', 'الشركاء', ['users-three', 'teal'], 'par', function (S) {
+    var L = A.pt, rows = L ? search(L, S.q, function (p) { return [p.full_name, p.tera_id, p.email, p.phone]; }) : null;
+    var depBy = {}; ((A.dep && A.dep.rows) || []).forEach(function (d) { if (DEP_DONE.concat(DEP_DEAD).indexOf(d.status) < 0) depBy[d.user_id] = (depBy[d.user_id] || 0) + 1; });
+    var fin = L && L.some(function (p) { return p.available_balance !== null && p.available_balance !== undefined; }), sum = function (k) { return (L || []).reduce(function (a, p) { return a + (Number(p[k]) || 0); }, 0); };
+    var qIn = el('input', { class: 'egl-q-in', type: 'search', placeholder: 'ابحث بالاسم أو رقم تيرا أو البريد أو الجوال', 'aria-label': 'بحث في الشركاء', value: S.q || '', 'data-q': 'par-list', oninput: function (e) { S.q = e.target.value; clearTimeout(S.qT); S.qT = setTimeout(function () { draw('par-list'); var i = P['par-list'].R.querySelector('[data-q]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); } });
+    var prow = function (p) {
+      var go = function () { try { window.__teraApp.clientFile(p.id, 'par'); } catch (e) { void e; } }, f = p.available_balance !== null && p.available_balance !== undefined;
+      return el('article', { class: 'egl-row egl-row4 is-teal', tabindex: '0', onclick: function (ev) { if (ev.target.closest('button')) return; go(); }, onkeydown: function (ev) { if (ev.key === 'Enter') go(); } }, [
+        el('span', { class: 'egl-av', 'aria-hidden': 'true', text: String(p.full_name || '؟').trim().charAt(0) }),
+        el('div', { class: 'egl-body' }, [
+          el('div', { class: 'egl-l1 egl-l1v' }, [el('b', { class: 'egl-nm', text: p.full_name || '—' }), el('span', { class: 'egl-tags' }, [el('span', { class: 'egl-tag' }, [ltr(p.tera_id || '—')])].concat((p.roles || []).filter(function (r) { return ROLE_T[r]; }).map(function (r) { return el('span', { class: 'par-role is-' + ROLE_T[r][2] }, [ui(ROLE_T[r][1], 13), ROLE_T[r][0]]); })))]),
+          el('div', { class: 'egl-l2' }, [el('span', { class: 'egl-mny' }, [el('small', { text: 'المتاح' }), el('b', {}, [f ? ltr(money(p.available_balance)) : '—'])]), el('span', { class: 'egl-mny' }, [el('small', { text: 'قيمة المحفظة' }), el('b', {}, [f ? ltr(money(p.portfolio_value)) : '—'])]),
+            el('span', { class: 'egl-mny' }, [el('small', { text: 'المستثمر' }), el('b', {}, [ltr(money(p.contracts_total || 0))])]), el('span', { class: 'egl-mny' }, [el('small', { text: 'مشاركات نشطة' }), el('b', { text: String(p.active_contracts || 0) })]),
+            depBy[p.id] ? el('span', { class: 'egl-mny is-rej' }, [el('b', { text: depBy[p.id] + ' طلب إيداع مفتوح' })]) : null])]),
+        el('div', { class: 'egl-go4' }, [btn('فتح الملف', { cls: 'is-pri', ic: 'user-circle', on: go })])]);
+    };
+    var lst = el('div', { class: 'egl-list' }, rows === null ? [el('div', { class: 'egl-empty' }, [el('b', { text: 'جارٍ التحميل…' })])] : rows.length ? rows.map(prow) : [el('div', { class: 'egl-empty' }, [tile('users-three', 'teal'), el('b', { text: L.length ? 'لا نتائج' : 'لا شركاء بعد' }), el('small', { text: 'دور الشريك يمنحه المشرف العام من الإعدادات العامة.' })])]);
+    return [head('الشركاء', 'كل شريك بحصاد سريع — وملفه الكامل (بياناته وحسابه وأدواره) في «فتح الملف».', 'users-three', 'teal', []),
+      kpis([['n', 'الشركاء', num(L ? L.length : 0), 'users-three', 'k-char'], ['b', 'أرصدة متاحة', fin ? money(sum('available_balance')) : '—', 'wallet', 'k-green'], ['c', 'المستثمر في المشاركات', money(sum('contracts_total')), 'handshake', 'k-purple'], ['d', 'مشاركات نشطة', num(sum('active_contracts')), 'check-circle', 'k-blue']]),
+      el('section', { class: 'egl-card' }, [el('div', { class: 'egl-tools' }, [el('label', { class: 'egl-q' }, [ui('magnifying-glass', 18), qIn])]), lst])];
+  }, function () { A.pt = null; return Promise.all([partners(), rpc('admin_par_deposits', { p_status: null }).then(function (j) { A.dep = j; })]); });
+
 
   /* «فرصة جديدة» وتعديلها — حقول البوابة الأصلية؛ القوائم من الإعدادات */
   var oppForm = function (o, type, done) {
@@ -1213,11 +1267,13 @@ function css() {
     + '.par-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--pl);background:#fff;font:inherit;font-size:13px;font-weight:700;color:inherit;white-space:nowrap}.par-chip.is-btn{cursor:pointer}.par-chip.is-btn:hover,.par-chip.is-on{border-color:#0E7C7B;color:#0E7C7B;background:rgba(14,124,123,.08)}'
     + '.par .eg13-path{overflow-x:clip}'
     + '.par-fw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.par-fw>small{font-size:12px;font-weight:700;color:var(--pm);margin-inline-end:4px}'
-    + '.par-rs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.par-rs li{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;background:#F6F3FF;border:1px solid #E4DCFF;font-size:12.5px;line-height:1.7;color:#3B2F73}.par-rs.is-red li{background:#FDF0EE;border-color:#F6D2CC;color:#7A2418}.par-rs-n{flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7559F0;color:#fff;font-size:11px;font-weight:800;margin-top:2px}.par-rs.is-red .par-rs-n{background:#EB5A45}'
-    + '.par-rs-w{margin-top:12px}.par-rs-w>small{font-size:12px;font-weight:700;color:var(--pm)}.par-ret .par-rs{margin-top:6px}.par-ret{align-items:flex-start}.par-ret>.eg9-btn{margin-inline-start:auto;align-self:center}'
+    + '.par-rsn{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.par-rsn li{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;background:#F6F3FF;border:1px solid #E4DCFF;font-size:12.5px;line-height:1.7;color:#3B2F73}.par-rsn.is-red li{background:#FDF0EE;border-color:#F6D2CC;color:#7A2418}.par-rsn-n{flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7559F0;color:#fff;font-size:11px;font-weight:800;margin-top:2px}.par-rsn.is-red .par-rsn-n{background:#EB5A45}'
+    + '.par-rs-w{margin-top:12px}.par-rs-w>small{font-size:12px;font-weight:700;color:var(--pm)}.par-ret .par-rsn{margin-top:6px}.par-ret{align-items:flex-start}.par-ret>.eg9-btn{margin-inline-start:auto;align-self:center}'
     + '.par-asg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 4px 12px}.par-asg>small{font-size:12px;font-weight:700;color:var(--pm);margin-inline-end:4px}.par-chip-back{border-color:#C9BDFB;color:#5B3FD1}.par-chip-back.is-on{background:#F2EEFF;border-color:#7559F0;color:#5B3FD1}'
     + '.egl-tag.par-tag-back{background:#F2EEFF;border-color:#C9BDFB;color:#5B3FD1;font-weight:800}.egl-tag.par-tag-asg{background:#EEF6FF;border-color:#C9DDF7;color:#1F4E8C;font-weight:700}'
-    + '.egl-av.par-av{background:none;box-shadow:none;display:grid;place-items:center}.egl-av.par-av svg{width:40px;height:44px}.egl-tag.par-tagb{cursor:pointer;font-family:inherit;line-height:inherit;border:1px solid transparent}@media(max-width:640px){.egl-av.par-av{display:none}}.egl-tag.par-tagb:hover{border-color:#0E7C7B;color:#0E7C7B}.egl-go4 .par-file{white-space:nowrap}';
+    + '.egl-av.par-av{background:none;box-shadow:none;display:grid;place-items:center}.egl-av.par-av svg{width:40px;height:44px}.egl-tag.par-tagb{cursor:pointer;font-family:inherit;line-height:inherit;border:1px solid transparent}@media(max-width:640px){.egl-av.par-av{display:none}}.egl-tag.par-tagb:hover{border-color:#0E7C7B;color:#0E7C7B}.egl-go4 .par-file{white-space:nowrap}'
+    + '.par-roles{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}.par-roles>small{font-size:12px;font-weight:700;color:#66748C}.par-role{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid}.par-role.is-blue{background:#EEF3FE;border-color:#C9D8FB;color:#2457C5}.par-role.is-teal{background:#E6F7F7;border-color:#BEE6E6;color:#06707A}.par-role.is-violet{background:#F2EEFF;border-color:#D9CFFF;color:#5B3FD1}.par-role.is-navy{background:#EEF1F8;border-color:#CBD3E8;color:#14245E}'
+    + '.par-pf{margin-top:4px}';
   document.head.appendChild(s);
 }
 })();
