@@ -321,7 +321,7 @@ function curFiles(F, o, K) {
       if (rep) F.files = F.files.filter(function (x) { return x !== rep; }); F.files.push(n); F.rp[f.id] = n; F.rm[f.id] = 1; F.miss = F.miss.filter(function (x) { return x !== 'files'; }); o.redraw(); } });
     var acts = el('span', { class: 'par-cf-a' }, gone ? [K.DS.button('تراجع', { size: 'sm', onClick: function () { if (rep) F.files = F.files.filter(function (x) { return x !== rep; }); delete F.rp[f.id]; delete F.rm[f.id]; o.redraw(); } })]
       : [K.DS.button('عرض', { size: 'sm', onClick: function () { openFile('depf', f.id); } }), K.DS.button('استبدال', { size: 'sm', onClick: function () { pickI.click(); } }), K.DS.button('حذف', { size: 'sm', tone: 'danger', onClick: function () { F.rm[f.id] = 1; o.redraw(); } }), pickI]);
-    return K.DS.fileCard({ name: f.name || 'مرفق', note: gone ? (rep ? 'يُستبدل بـ ' + rep.name : 'يُحذف عند الإرسال') : (f.size ? fsize(f.size) : ''), status: acts });
+    return K.DS.fileCard({ name: f.name || 'مرفق', note: gone ? (rep ? 'يُستبدل بـ ' + rep.name + ' ويُحذف نهائيًا' : 'يُحذف نهائيًا عند الإرسال') : (f.size ? fsize(f.size) : ''), status: acts });
   }));
 }
 /* الأقسام: [بيانات التحويل، الحساب المحوَّل إليه والإيصالات] — o: { accounts, banks, admin, partners, me, redraw, aside } */
@@ -344,7 +344,7 @@ function depSections(F, o) {
   var s2 = [
     tf(F, 'to_account_id', o.admin ? 'حساب المنصة المحوَّل إليه' : 'اختر الحساب الذي حوّلت إليه', (o.accounts || []).length ? K.DS.select({ value: F.to_account_id, ph: 'اختر الحساب', options: o.accounts.map(function (a) { return [a.id, a.bank_name + ' · ' + a.holder_name + ' — ' + String(a.iban || '').replace(/\s/g, '').slice(-4)]; }), onChange: function (v) { set('to_account_id', v, true); } }) : note('لا حساب بنكي مفعّل للمنصة الآن.'), null, true),
     bankCard(acc),
-    o.cur && o.cur.length ? tf(F, 'cur', 'المرفقات الحالية', curFiles(F, o, K), 'اعرض أي مرفق أو استبدله أو احذفه — يُطبَّق عند الإرسال', true) : null,
+    o.cur && o.cur.length ? tf(F, 'cur', 'المرفقات الحالية', curFiles(F, o, K), 'اعرض أي مرفق أو استبدله أو احذفه — يُطبَّق عند الإرسال، والمحذوف لا يُحفظ', true) : null,
     tf(F, 'files', o.cur && o.cur.length ? 'إضافة مرفقات' : 'الإيصالات والمرفقات', dropFiles(F, K, o.redraw), null, true)];
   return [tsec('بيانات التحويل', s1), tsec(o.admin ? 'الحساب المحوَّل إليه والإيصالات' : 'الحساب المحوَّل إليه والإيصالات', s2)];
 }
@@ -477,7 +477,7 @@ if (PTN) {
         if (!depGo(FX)) { draw('pt-dep'); scrollMiss(P['pt-dep'].R); return; }
         act(AS0 && AS0.querySelector('.t2-btn.is-primary'), null, async function () {
           if (FX.files.length) { var L0 = await uploadMany(FX.files); await rpc('par_deposit_attach', { p_id: fx.id, p_files: L0 }); }
-          var RM = Object.keys(FX.rm || {}); for (var ri = 0; ri < RM.length; ri++) await rpc('par_deposit_file_remove', { p_file: RM[ri] }); /* v1801: الحذف والاستبدال بعد إرفاق الجديد */
+          var RM = Object.keys(FX.rm || {}); for (var ri = 0; ri < RM.length; ri++) await api('POST', BASE + '/file-remove', { file: RM[ri] }); /* v1802: المستبدَل والمحذوف يُحذفان نهائيًا بعد إرفاق الجديد */
           await rpc('par_deposit_resubmit', { p_id: fx.id, p: depPayload(FX) }); depNotify(fx.id);
           S.fix = null; S.FX = null; S.view = 'list'; pop(true, 'أُرسل الطلب ' + fx.dep_no + ' بعد الاستكمال', ['يكمل فريق المالية مراجعته.']);
         }, function () { reload('pt-dep'); });
@@ -994,7 +994,7 @@ if (ADM) {
     var pick = function (accept, fn) { var i = el('input', { type: 'file', accept: ACCEPT, multiple: accept ? true : null, style: 'display:none', onchange: function (e) { var fs = [].slice.call(e.target.files || []); if (!fs.length) return; var big = fs.filter(function (x) { return x.size > MAXB(); }); if (big.length) return pop(false, 'ملفات أكبر من ' + UPMB + ' ميغابايت', big.map(function (x) { return x.name; })); fn(fs); } }); document.body.appendChild(i); i.click(); setTimeout(function () { i.remove(); }, 60000); };
     var fc = function (f, isOld) { return el('button', { type: 'button', class: 'par-fl' + (sel && f.id === sel.id ? ' is-on' : '') + (isOld ? ' is-old' : ''), 'data-live-ok': '', onclick: function () { if (isOld) { openFile('depf', f.id); return; } S.fsel = f.id; S.pv = null; draw(k); } },
       [ui('file-text', 16), el('span', { text: f.name || 'مرفق' }), el('small', {}, [f.size ? ltr(fsize(f.size)) : '', ' · ' + (f.by || '') + (isOld ? ' · مستبدَل ' + day(f.replaced_at) : ' · ' + day(f.at))])]); };
-    var tools0 = can ? [sel ? btn('استبدال الملف', { ic: 'arrows-clockwise', on: function () { pick(false, function (fs) { act(null, null, async function () { var L = await uploadMany(fs.slice(0, 1)); await rpc('admin_par_deposit_replace', { p_file: sel.id, p_new: L[0] }); }, function () { S.fsel = null; refresh(); }); }); } }) : null,
+    var tools0 = can ? [sel ? btn('استبدال الملف', { ic: 'arrows-clockwise', on: function () { pick(false, function (fs) { act(null, null, async function () { var L = await uploadMany(fs.slice(0, 1)); await rpc('admin_par_deposit_attach', { p_id: d.id, p_files: L }); await api('POST', BASE + '/file-remove', { file: sel.id }); /* v1802: الاستبدال يحذف القديم نهائيًا */ }, function () { S.fsel = null; refresh(); }); }); } }) : null,
       btn('إضافة مرفق', { ic: 'plus', on: function () { pick(true, function (fs) { act(null, null, async function () { var L = await uploadMany(fs); await rpc('admin_par_deposit_attach', { p_id: d.id, p_files: L }); }, refresh); }); } })] : [];
     var att = el('section', { class: 'egl-card par-att' }, [el('div', { class: 'par-ch' }, [tile('file-text', 'teal', 'is-s'), el('b', { text: 'الإيصالات والمرفقات' })]),
       cur.length ? el('div', { class: 'par-files' }, cur.map(function (f) { return fc(f, false); })) : empty('لا مرفقات بعد', 'يرفعها الشريك أو تضيفها الإدارة.', 'file-text'),
