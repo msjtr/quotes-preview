@@ -445,10 +445,10 @@ if (PTN) {
       var R = rows ? search(rows, S.q, function (d) { return [d.dep_no, d.from_bank, d.ref_no]; }) : null;
       body = [tools('pt-dep', 'بحث برقم الطلب أو البنك…'), list(R && R.map(function (d) {
         var nf = (d.files || []).length, closed = ['credited', 'completed', 'rejected', 'cancelled'].indexOf(d.status) >= 0;
-        var ret = d.status === 'needs_changes', up = closed || ret ? null : el('label', { class: 'eg9-btn par-file' }, [ui('upload-simple', 16), nf ? 'إرفاق ملفات أخرى' : 'إرفاق الإيصالات', el('input', { type: 'file', multiple: true, accept: ACCEPT, onchange: function (e) { var fs = [].slice.call(e.target.files || []); if (!fs.length) return; var big = fs.filter(function (f) { return f.size > 5 * 1024 * 1024; }); if (big.length) return pop(false, 'ملفات أكبر من 5 ميغابايت', big.map(function (f) { return f.name; })); act(null, null, async function () { var L = await uploadMany(fs); await rpc('par_deposit_attach', { p_id: d.id, p_files: L }); pop(true, 'أُرفقت ' + L.length + (L.length === 1 ? ' ملف' : ' ملفات'), []); }, function () { reload('pt-dep'); }); } })]);
+        var ret = d.status === 'needs_changes', up = closed || ret ? null : el('label', { class: 'eg9-btn par-file' }, [ui('upload-simple', 16), nf ? 'إرفاق ملفات أخرى' : 'إرفاق الإيصالات', el('input', { type: 'file', multiple: true, accept: ACCEPT, onchange: function (e) { var fs = [].slice.call(e.target.files || []); if (!fs.length) return; var big = fs.filter(function (f) { return f.size > 5 * 1024 * 1024; }); if (big.length) return pop(false, 'ملفات أكبر من 5 ميغابايت', big.map(function (f) { return f.name; })); act(null, null, async function () { var L = await uploadMany(fs); await rpc('par_deposit_attach', { p_id: d.id, p_files: L }); depNotify(d.id); pop(true, 'أُرفقت ' + L.length + (L.length === 1 ? ' ملف' : ' ملفات'), []); }, function () { reload('pt-dep'); }); } })]);
         return row({ g: 'arrow-down', tone: 'green', t: d.dep_no, tags: [pill(DEP_ST, d.status), d.created_by && d.created_by !== d.user_id ? el('span', { class: 'egl-pill is-slate', text: 'بإدخال الإدارة' }) : null], meta: [d.to_account ? ['إلى', d.to_account.bank_name] : null, ['من', d.from_bank + (d.payer_last4 ? ' ••••' + d.payer_last4 : '')], d.payer_name ? ['باسم', d.payer_name] : null, ['التاريخ', day(d.transfer_date)], d.ref_no ? ['المرجع', d.ref_no] : null, ['المرفقات', String(nf)]], sub: d.status === 'rejected' && d.reject_reason ? 'سبب الرفض: ' + d.reject_reason : ret && d.return_note ? 'المطلوب: ' + d.return_note : '',
           side: [el('b', { class: 'par-amt' }, [ltr(money(d.amount))])], acts: [ret ? btn('استكمال الطلب', { cls: 'is-pri', ic: 'arrow-counter-clockwise', on: function () { S.fix = d.id; S.FX = null; draw('pt-dep'); } }) : null, up, nf ? btn('المرفقات (' + nf + ')', { ic: 'file-text', on: function () { filesDr(d); } }) : null,
-            ['pending_receipt', 'pending_review'].indexOf(d.status) >= 0 ? btn('إلغاء', { cls: 'par-danger', on: function () { act(null, null, function () { return rpc('par_deposit_cancel', { p_id: d.id }); }, function () { reload('pt-dep'); }); } }) : null] });
+            ['pending_receipt', 'pending_review'].indexOf(d.status) >= 0 ? btn('إلغاء', { cls: 'par-danger', on: function () { act(null, null, function () { return rpc('par_deposit_cancel', { p_id: d.id }).then(function (r) { depNotify(d.id); return r; }); }, function () { reload('pt-dep'); }); } }) : null] });
       }), 'لا إيداعات بعد', 'ابدأ من تبويب «طلب إيداع».')];
     }
     var bar = el('div', { class: 'par-tabbar' }, [tabs([['new', 'طلب إيداع'], ['log', 'سجل الإيداعات', rows ? rows.length : null]], T, function (t) { S.tab = t; draw('pt-dep'); })]);
@@ -720,6 +720,7 @@ if (ADM) {
   var atT = function (t) { if (!t) return ''; try { return new Date(t).toLocaleString('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(t); } };
   var DEP_DONE = ['credited', 'completed'], DEP_DEAD = ['rejected', 'cancelled'];
   var shortN = function (n) { var a = String(n || '').trim().split(/\s+/); return a.length > 1 ? a[0] + ' ' + a[a.length - 1] : a[0] || ''; };
+  var tAgo = function (t) { var m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? 'الآن' : m < 60 ? 'منذ ' + m + ' د' : m < 1440 ? 'منذ ' + Math.round(m / 60) + ' س' : 'منذ ' + Math.round(m / 1440) + ' يوم'; };
   var noTash = function (t) { return String(t || '').replace(/[\u064B-\u0652]/g, ''); };
   var depNow = function (d) {
     if (DEP_DEAD.indexOf(d.status) >= 0) return d.status === 'rejected' ? 'رُفض الطلب' + (d.reject_reason ? ': ' + d.reject_reason : '') : 'ألغى الشريك الطلب';
@@ -743,34 +744,98 @@ if (ADM) {
         el('span', { class: 'egl-stp-h' }, [el('span', { class: 'egl-stp-ic', 'aria-hidden': 'true' }, [tsv(s === 'is-stop' ? 'x-circle' : z[1], cn)]), el('span', { class: 'egl-stp-t' }, [el('span', { class: 'egl-stp-n', text: z[0] })])]),
         el('span', { class: 'egl-stp-bar' }), nt ? el('span', { class: 'egl-stp-st' + (s === 'is-ok' ? ' is-ok' : ''), text: nt }) : null]);
     }));
-    return el('section', { class: 'egl-card' }, [trkEl, el('div', { class: 'par-now' + (done ? ' is-ok' : dead ? ' is-bad' : ''), text: 'المطلوب الآن: ' + depNow(d) })]);
+    return trkEl;
   };
+  var depTrackCard = function (d) { var dead = DEP_DEAD.indexOf(d.status) >= 0, done = DEP_DONE.indexOf(d.status) >= 0;
+    return el('section', { class: 'egl-card' }, [depTrack(d), el('div', { class: 'par-now' + (done ? ' is-ok' : dead ? ' is-bad' : ''), text: 'المطلوب الآن: ' + depNow(d) })]); };
+  /* المعاينة: رابط موقّع صالح 5 دقائق ثم يُقفل — تكبير وتصغير وتحريك بالسحب وتدوير، وفصلها في نافذة عائمة تُسحب وتُغيَّر مقاساتها بجانب أي حقل */
+  var PV_MS = 5 * 60 * 1000;
   var depPreview = function (S, k, f) {
-    var box = el('div', { class: 'par-pv' }, [el('span', { class: 'par-mut', text: 'جارٍ تحميل المعاينة…' })]);
-    api('GET', BASE + '/file/depf/' + f.id).then(function (j) {
-      box.innerHTML = ''; var m = String(f.mime || ''), nm = String(f.name || '').toLowerCase();
-      if (/^image\//.test(m) || /\.(jpe?g|png|webp|gif|bmp)$/.test(nm)) {
-        var rot = S.rot || 0, img = el('img', { src: j.url, alt: f.name || 'مرفق', style: 'transform:rotate(' + rot + 'deg)' });
-        box.appendChild(el('div', { class: 'par-pv-tb' }, [btn('تدوير', { ic: 'arrows-clockwise', on: function () { S.rot = ((S.rot || 0) + 90) % 360; img.style.transform = 'rotate(' + S.rot + 'deg)'; } }), btn('فتح في نافذة', { ic: 'file-text', on: function () { window.open(j.url, '_blank'); } })]));
-        box.appendChild(el('div', { class: 'par-pv-i' }, [img]));
-      } else if (/pdf/.test(m) || /\.pdf$/.test(nm)) box.appendChild(el('iframe', { class: 'par-pv-f', src: j.url, title: f.name || 'مرفق' }));
-      else box.appendChild(el('div', { class: 'egl-empty' }, [tile('file-text', 'slate'), el('b', { text: 'لا معاينة لهذا النوع داخل الصفحة' }), btn('فتح الملف', { ic: 'file-text', on: function () { window.open(j.url, '_blank'); } })]));
-    }, function (e) { box.innerHTML = ''; box.appendChild(note(e.message, true)); });
+    var V = S.pv = S.pv && S.pv.id === f.id ? S.pv : { id: f.id, z: 1, rot: 0 };
+    var box = el('div', { class: 'par-pv' + (S.pvFloat ? ' is-float' : '') }), stage = el('div', { class: 'par-pv-i' }), cd = el('small', { class: 'par-pv-cd' });
+    var img = null, url = '', t0 = 0, tm = null;
+    var apply = function () { if (img) img.style.transform = 'scale(' + V.z + ') rotate(' + V.rot + 'deg)'; };
+    var tick = function () { var left = PV_MS - (Date.now() - t0); if (!document.body.contains(box)) { clearInterval(tm); return; }
+      if (left <= 0) { clearInterval(tm); url = ''; stage.innerHTML = ''; stage.appendChild(el('div', { class: 'egl-empty' }, [tile('clock', 'slate'), el('b', { text: 'انتهت مدة المعاينة (5 دقائق)' }), btn('فتح معاينة جديدة', { ic: 'arrows-clockwise', on: load })])); cd.textContent = 'منتهية'; return; }
+      var m = Math.floor(left / 60000), sx = Math.floor(left % 60000 / 1000); cd.textContent = 'صالحة ' + m + ':' + ('0' + sx).slice(-2); };
+    var load = function () {
+      stage.innerHTML = ''; stage.appendChild(el('span', { class: 'par-mut', text: 'جارٍ تحميل المعاينة…' }));
+      api('GET', BASE + '/file/depf/' + f.id).then(function (j) {
+        url = j.url; t0 = Date.now(); clearInterval(tm); tm = setInterval(tick, 1000); tick(); stage.innerHTML = '';
+        var m = String(f.mime || ''), nm = String(f.name || '').toLowerCase();
+        if (/^image\//.test(m) || /\.(jpe?g|png|webp|gif|bmp)$/.test(nm)) { img = el('img', { src: url, alt: f.name || 'مرفق', draggable: 'false' }); apply(); stage.appendChild(img); }
+        else if (/pdf/.test(m) || /\.pdf$/.test(nm)) { img = null; stage.appendChild(el('iframe', { class: 'par-pv-f', src: url, title: f.name || 'مرفق' })); }
+        else { img = null; stage.appendChild(el('div', { class: 'egl-empty' }, [tile('file-text', 'slate'), el('b', { text: 'لا معاينة لهذا النوع داخل الصفحة' }), btn('فتح الملف', { ic: 'file-text', on: function () { if (url) window.open(url, '_blank'); } })])); }
+      }, function (e) { stage.innerHTML = ''; stage.appendChild(note(e.message, true)); });
+    };
+    /* السحب لتحريك الصورة المكبّرة داخل الإطار */
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) { if (!img) return; drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop }; stage.setPointerCapture(e.pointerId); stage.classList.add('is-grab'); });
+    stage.addEventListener('pointermove', function (e) { if (!drag) return; stage.scrollLeft = drag.l - (e.clientX - drag.x); stage.scrollTop = drag.t - (e.clientY - drag.y); });
+    stage.addEventListener('pointerup', function () { drag = null; stage.classList.remove('is-grab'); });
+    stage.addEventListener('wheel', function (e) { if (!img || !e.ctrlKey) return; e.preventDefault(); V.z = Math.min(5, Math.max(0.3, V.z + (e.deltaY < 0 ? 0.2 : -0.2))); apply(); }, { passive: false });
+    var ib = function (g, lbl, fn) { return el('button', { type: 'button', class: 'par-pv-b', 'aria-label': lbl, title: lbl, 'data-live-ok': '', onclick: fn }, [ui(g, 16)]); };
+    var head = el('div', { class: 'par-pv-tb' }, [el('b', { class: 'par-pv-n', text: f.name || 'مرفق' }), cd,
+      el('span', { class: 'par-pv-tools' }, [ib('magnifying-glass-minus', 'تصغير', function () { V.z = Math.max(0.3, V.z - 0.25); apply(); }), ib('magnifying-glass-plus', 'تكبير', function () { V.z = Math.min(5, V.z + 0.25); apply(); }),
+        ib('arrows-clockwise', 'تدوير', function () { V.rot = (V.rot + 90) % 360; apply(); }), ib('arrows-out', 'حجم الإطار', function () { V.z = 1; V.rot = 0; apply(); stage.scrollTo(0, 0); }),
+        ib('file-text', 'فتح في نافذة جديدة', function () { if (url) window.open(url, '_blank'); else load(); }),
+        ib(S.pvFloat ? 'x' : 'squares-four', S.pvFloat ? 'إرجاع المعاينة مكانها' : 'فصل المعاينة في نافذة عائمة', function () { S.pvFloat = !S.pvFloat; draw(k); })])]);
+    box.appendChild(head); box.appendChild(stage);
+    if (S.pvFloat) { /* نافذة عائمة: تُسحب من شريطها وتُغيَّر مقاساتها من زاويتها، وتبقى ظاهرة أثناء التمرير */
+      var P0 = S.pvPos || { x: 24, y: 96, w: 460, h: 560 }; box.style.cssText = 'left:' + P0.x + 'px;top:' + P0.y + 'px;width:' + P0.w + 'px;height:' + P0.h + 'px';
+      var mv = null;
+      head.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; mv = { x: e.clientX, y: e.clientY, l: box.offsetLeft, t: box.offsetTop }; head.setPointerCapture(e.pointerId); });
+      head.addEventListener('pointermove', function (e) { if (!mv) return; var nx = Math.max(0, Math.min(window.innerWidth - 120, mv.l + e.clientX - mv.x)), ny = Math.max(0, Math.min(window.innerHeight - 60, mv.t + e.clientY - mv.y)); box.style.left = nx + 'px'; box.style.top = ny + 'px'; });
+      head.addEventListener('pointerup', function () { if (!mv) return; mv = null; S.pvPos = { x: box.offsetLeft, y: box.offsetTop, w: box.offsetWidth, h: box.offsetHeight }; });
+      if (window.ResizeObserver) new ResizeObserver(function () { if (S.pvFloat && box.offsetWidth) S.pvPos = { x: box.offsetLeft, y: box.offsetTop, w: box.offsetWidth, h: box.offsetHeight }; }).observe(box);
+    }
+    load();
     return box;
+  };
+  /* «المطابقة والمرفقات» صفحة واحدة: بيانات التحويل مرتّبة (والفارغ «لم يُعبّأ») بجانب المرفقات ومعاينتها */
+  var t12 = function (hm) { var m = /^(\d{1,2}):(\d{2})/.exec(String(hm || '')); if (!m) return ''; var h = +m[1], a = h < 12 ? 'ص' : 'م', h12 = h % 12 || 12; return ('0' + h).slice(-2) + ':' + m[2] + ' · ' + h12 + ':' + m[2] + ' ' + a; };
+  var tAt = function (t) { if (!t) return ''; try { var d0 = new Date(t), o = { timeZone: 'Asia/Riyadh' }; var dd = d0.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', Object.assign({ day: 'numeric', month: 'long', year: 'numeric' }, o)); var hm = d0.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit', hour12: false }, o)); return dd + ' · ' + t12(hm); } catch (e) { return String(t); } };
+  var depFields = function (d) {
+    var ta = d.to_account || {}, admin = d.created_by && d.created_by !== d.user_id;
+    var R = function (l, v) { return el('div', { class: 'par-mf-r' }, [el('span', { text: l }), blank(v) || v === '' ? el('em', { class: 'par-mf-no', text: 'لم يُعبّأ' }) : el('b', {}, [v])]); };
+    var G = function (t, g, c, rows) { return el('div', { class: 'par-mf-g' }, [el('div', { class: 'par-mf-h' }, [tile(g, c, 'is-s'), el('b', { text: t })])].concat(rows.filter(Boolean))); };
+    return el('div', { class: 'par-mf' }, [
+      G('بيانات التحويل', 'coins', 'saffron', [R('المبلغ المحوَّل', ltr(money(d.amount))), R('تاريخ التحويل', d.transfer_date ? day(d.transfer_date) : ''), R('وقت التحويل', d.transfer_time ? ltr(t12(d.transfer_time)) : ''), R('رقم العملية / المرجع', d.ref_no ? ltr(d.ref_no) : '')]),
+      G('المحوَّل منه', 'arrow-down', 'blue', [R('البنك', d.from_bank), R('صاحب الحساب', d.payer_type === 'other' ? 'شخص آخر' : d.payer_type === 'self' ? 'الشريك نفسه' : ''), R('اسم صاحب الحساب', d.payer_name),
+        R('آخر 4 أرقام', d.payer_last4 ? ltr('•••• ' + d.payer_last4) : ''), d.payer_type === 'other' ? R('الصلة / ملاحظة', d.payer_relation) : null]),
+      G('المحوَّل إليه', 'wallet', 'teal', [R('بنك المنصة', ta.bank_name), R('اسم المستفيد', ta.holder_name), R('آخر 4 أرقام', ta.iban_last4 ? ltr('•••• ' + ta.iban_last4) : '')]),
+      G('الطلب', 'clipboard-text', 'violet', [R('أدخله', admin ? 'الإدارة' + (d.created_name ? ' — ' + shortN(d.created_name) : '') : 'الشريك'), R('وقت الإرسال', ltr(tAt(d.created_at))), d.resubmitted_at ? R('آخر استكمال', ltr(tAt(d.resubmitted_at))) : null, R('ملاحظات', d.notes)])]);
   };
   var depAttTab = function (S, k, d, can, refresh) {
     var cur = (d.files || []).filter(function (f) { return !f.replaced_at; }), old = (d.files || []).filter(function (f) { return f.replaced_at; });
     var sel = cur.filter(function (f) { return f.id === S.fsel; })[0] || cur[0];
     var pick = function (accept, fn) { var i = el('input', { type: 'file', accept: ACCEPT, multiple: accept ? true : null, style: 'display:none', onchange: function (e) { var fs = [].slice.call(e.target.files || []); if (!fs.length) return; var big = fs.filter(function (x) { return x.size > 5 * 1024 * 1024; }); if (big.length) return pop(false, 'ملفات أكبر من 5 ميغابايت', big.map(function (x) { return x.name; })); fn(fs); } }); document.body.appendChild(i); i.click(); setTimeout(function () { i.remove(); }, 60000); };
-    var fc = function (f, isOld) { return el('button', { type: 'button', class: 'par-fl' + (sel && f.id === sel.id ? ' is-on' : '') + (isOld ? ' is-old' : ''), 'data-live-ok': '', onclick: function () { if (isOld) { openFile('depf', f.id); return; } S.fsel = f.id; S.rot = 0; draw(k); } },
+    var fc = function (f, isOld) { return el('button', { type: 'button', class: 'par-fl' + (sel && f.id === sel.id ? ' is-on' : '') + (isOld ? ' is-old' : ''), 'data-live-ok': '', onclick: function () { if (isOld) { openFile('depf', f.id); return; } S.fsel = f.id; S.pv = null; draw(k); } },
       [ui('file-text', 16), el('span', { text: f.name || 'مرفق' }), el('small', {}, [f.size ? ltr(fsize(f.size)) : '', ' · ' + (f.by || '') + (isOld ? ' · مستبدَل ' + day(f.replaced_at) : ' · ' + day(f.at))])]); };
     var tools0 = can ? [sel ? btn('استبدال الملف', { ic: 'arrows-clockwise', on: function () { pick(false, function (fs) { act(null, null, async function () { var L = await uploadMany(fs.slice(0, 1)); await rpc('admin_par_deposit_replace', { p_file: sel.id, p_new: L[0] }); }, function () { S.fsel = null; refresh(); }); }); } }) : null,
       btn('إضافة مرفق', { ic: 'plus', on: function () { pick(true, function (fs) { act(null, null, async function () { var L = await uploadMany(fs); await rpc('admin_par_deposit_attach', { p_id: d.id, p_files: L }); }, refresh); }); } })] : [];
-    return el('section', { class: 'egl-card par-att' }, [el('div', { class: 'par-ch' }, [tile('file-text', 'teal', 'is-s'), el('b', { text: 'الإيصالات والمرفقات' })]),
-      cur.length ? el('div', { class: 'par-att-g' }, [el('div', { class: 'par-att-l' }, [el('div', { class: 'par-files' }, cur.map(function (f) { return fc(f, false); })), el('div', { class: 'par-acts' }, tools0.filter(Boolean)),
-        old.length ? el('div', { class: 'par-files' }, [el('small', { class: 'par-mut', text: 'الملفات المستبدَلة — تبقى في سجل الطلب' })].concat(old.map(function (f) { return fc(f, true); }))) : null]), sel ? depPreview(S, k, sel) : null])
-        : el('div', {}, [empty('لا مرفقات بعد', 'يرفعها الشريك أو تضيفها الإدارة.', 'file-text'), el('div', { class: 'par-acts' }, tools0.filter(Boolean))])]);
+    var att = el('section', { class: 'egl-card par-att' }, [el('div', { class: 'par-ch' }, [tile('file-text', 'teal', 'is-s'), el('b', { text: 'الإيصالات والمرفقات' })]),
+      cur.length ? el('div', { class: 'par-files' }, cur.map(function (f) { return fc(f, false); })) : empty('لا مرفقات بعد', 'يرفعها الشريك أو تضيفها الإدارة.', 'file-text'),
+      el('div', { class: 'par-acts' }, tools0.filter(Boolean)),
+      old.length ? el('div', { class: 'par-files' }, [el('small', { class: 'par-mut', text: 'الملفات المستبدَلة — تبقى في سجل الطلب' })].concat(old.map(function (f) { return fc(f, true); }))) : null,
+      sel && !S.pvFloat ? depPreview(S, k, sel) : sel ? el('div', { class: 'par-now', text: 'المعاينة في نافذة عائمة — اسحبها بجانب أي حقل.' }) : null]);
+    var data = el('section', { class: 'egl-card' }, [el('div', { class: 'par-ch' }, [tile('list-checks', 'violet', 'is-s'), el('b', { text: 'بيانات المطابقة مع الكشف' })]), depFields(d)]);
+    return el('div', { class: 'par-mx' }, [data, att, sel && S.pvFloat ? depPreview(S, k, sel) : null]);
   };
+  /* معاينة الرسالة قبل الإرسال — القالب المعتمد بمتغيرات هذا الطلب والنص الحالي: البريد · إشعار الجوال · مركز الإشعارات */
+  var depMsgPv = function (d, kind, note) {
+    var box = el('div', { class: 'par-mpv' }, [note0('جارٍ تحميل المعاينة…')]);
+    drawer({ t: 'معاينة الرسالة قبل الإرسال', sub: d.dep_no + ' · لا يُرسل شيء من هنا', g: 'eye', tone: 'teal', wide: true, body: [box] });
+    api('POST', BASE + '/dep-preview', { id: d.id, kind: kind, note: note || '' }).then(function (j) {
+      box.innerHTML = '';
+      var mail = null; if (j.email && j.email.html) { mail = el('iframe', { class: 'par-mpv-mail', title: 'معاينة البريد', sandbox: 'allow-same-origin', referrerpolicy: 'no-referrer' }); mail.srcdoc = j.email.html; }
+      var card = function (g, c, h, t, x) { return el('div', { class: 'par-mpv-c' }, [el('small', { class: 'par-mpv-h' }, [ui(g, 15), h]), el('div', { class: 'par-mpv-n' }, [tile(c === 'teal' ? 'bell' : 'device-mobile', c, 'is-s'), el('div', {}, [el('b', { text: t || '' }), el('span', { text: x || '' })])])]); };
+      box.appendChild(el('div', { class: 'par-mpv-k' }, [el('span', { class: 'egl-pill is-teal', text: (j.code || '') + ' · ' + (j.title || '') }), el('span', { class: 'par-mut', text: 'إلى: ' + ((j.to && j.to.name) || '') + (j.to && j.to.email ? ' · ' + j.to.email : '') })]));
+      box.appendChild(el('div', { class: 'par-mpv-g' }, [el('div', {}, [el('small', { class: 'par-mpv-h' }, [ui('envelope-simple', 15), 'البريد كما يصل الشريك' + (j.email && j.email.subject ? ' — ' + j.email.subject : '')]), mail || note0('لا معاينة للبريد.')]),
+        el('div', { class: 'par-mpv-s' }, [card('device-mobile', 'blue', 'إشعار الجوال', j.push && j.push.title, j.push && j.push.text), card('bell', 'teal', 'مركز الإشعارات في حسابه', j.app && j.app.title, j.app && j.app.text)])]));
+    }, function (e) { box.innerHTML = ''; box.appendChild(note0(e.message, true)); });
+  };
+  var note0 = function (t, bad) { return el('div', { class: 'par-note' + (bad ? ' is-bad' : ''), text: t }); };
   /* القرار — مكانه الوحيد في الطلب: اعتماد وإضافة الرصيد · إعادة للاستكمال · رفض، بالردود الجاهزة من «إعدادات المحفظة»، ولا قرار مختار مسبقًا */
   var DEC3 = [['ok', 'اعتماد وإضافة الرصيد', 'check-circle', 'green'], ['ret', 'إعادة للاستكمال', 'arrow-counter-clockwise', 'saffron'], ['rej', 'رفض الطلب', 'x-circle', 'red']];
   var VIA = el.bind(null, 'div', { class: 'par-via' });
@@ -781,16 +846,21 @@ if (ADM) {
         el('div', { class: 'par-dc-done is-' + st(DEP_ST, d.status)[1] }, [tile(DEP_DONE.indexOf(d.status) >= 0 ? 'check-circle' : d.status === 'rejected' ? 'x-circle' : 'seal-check', st(DEP_ST, d.status)[1]), el('div', {}, [el('b', { text: st(DEP_ST, d.status)[0] }), el('small', { text: [d.decided_name ? shortN(d.decided_name) : '', d.decided_at ? atT(d.decided_at) : ''].filter(Boolean).join(' · ') }), rs ? el('span', { text: rs }) : null])])]); }
     if (!d.received_at) return el('section', { class: 'egl-card' }, [el('div', { class: 'par-now', text: 'استلم الطلب أولًا من شريط الإجراء — ثم يُتخذ القرار هنا.' })]);
     var ret = d.status === 'needs_changes', OPT = DEC3.filter(function (o) { return !ret || o[0] === 'rej'; });
-    var F = S.dec = S.dec && S.dec.id === d.id ? S.dec : { id: d.id, c: '', pick: '', note: '' };
+    var F = S.dec = S.dec && S.dec.id === d.id ? S.dec : { id: d.id, c: '', picks: [], other: '', note: '' };
     var DESC = { ok: 'يُضاف ' + money(d.amount) + ' إلى محفظة الشريك', ret: 'يعود للشريك ليصحّح ويُرفق ما ينقص', rej: 'يُغلق الطلب ولا يُضاف المبلغ' };
     var cards = el('div', { class: 'par-dc', role: 'radiogroup', 'aria-label': 'القرار' }, OPT.map(function (o) { var on = F.c === o[0];
-      return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: 'par-dc-i is-' + o[3] + (on ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { F.c = o[0]; F.pick = ''; F.note = ''; draw(k); } },
+      return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: 'par-dc-i is-' + o[3] + (on ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { F.c = o[0]; F.picks = []; F.other = ''; F.note = ''; draw(k); } },
         [tile(o[2], o[3]), el('span', {}, [el('b', { text: o[1] }), el('small', { text: DESC[o[0]] })])]); }));
     var lk = F.c === 'ret' ? 'dep_return' : F.c === 'rej' ? 'dep_reject' : '', LR = lk && A.lists ? (A.lists.rows || []).filter(function (r) { return r.list_key === lk && r.active; }) : [];
-    var reps = lk ? el('div', { class: 'par-rl' }, LR.map(function (r) { var on = F.pick === r.code;
-      return el('button', { type: 'button', class: 'par-rc' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { F.pick = r.code; F.note = r.body || r.label; draw(k); } }, [el('b', { text: r.label }), el('span', { text: r.body || '' })]); })
-      .concat([el('button', { type: 'button', class: 'par-rc is-o' + (F.pick === '__o' ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { F.pick = '__o'; F.note = ''; draw(k); } }, [el('b', { text: 'أخرى' }), el('span', { text: 'أكتب الملاحظة بنفسي' })])])) : null;
-    var txt = lk ? fld(F.c === 'ret' ? 'المطلوب من الشريك' : 'سبب الرفض', el('textarea', { class: 't2-input', rows: '3', maxlength: '300', oninput: function (e) { F.note = e.target.value; } }, [F.note || '']), 'عدّل عليه إن احتجت — يصل الشريك كما هو', true) : null;
+    /* أكثر من رد: كل رد يُضاف بترقيمه، و«أخرى» نص يكتبه الموظف معها — والنص النهائي قابل للتعديل */
+    var compose = function () { var B = F.picks.map(function (c) { var r = LR.filter(function (x) { return x.code === c; })[0]; return r ? (r.body || r.label) : ''; }).filter(Boolean);
+      if (F.picks.indexOf('__o') >= 0 && String(F.other || '').trim()) B.push(String(F.other).trim()); F.note = B.length > 1 ? B.map(function (b, i) { return '(' + (i + 1) + ') ' + b; }).join(' ') : (B[0] || ''); };
+    var tog = function (c) { var i = F.picks.indexOf(c); if (i >= 0) F.picks.splice(i, 1); else F.picks.push(c); compose(); draw(k); };
+    var reps = lk ? el('div', { class: 'par-rl' }, LR.map(function (r) { var on = F.picks.indexOf(r.code) >= 0;
+      return el('button', { type: 'button', class: 'par-rc' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { tog(r.code); } }, [el('b', {}, [on ? el('span', { class: 'par-rc-n', text: String(F.picks.indexOf(r.code) + 1) }) : null, r.label]), el('span', { text: r.body || '' })]); })
+      .concat([el('button', { type: 'button', class: 'par-rc is-o' + (F.picks.indexOf('__o') >= 0 ? ' is-on' : ''), 'aria-pressed': F.picks.indexOf('__o') >= 0 ? 'true' : 'false', 'data-live-ok': '', onclick: function () { tog('__o'); } }, [el('b', { text: 'أخرى' }), el('span', { text: 'أكتب سببًا من عندي' })])])) : null;
+    var oth = lk && F.picks.indexOf('__o') >= 0 ? fld('سببك', el('textarea', { class: 't2-input', rows: '2', maxlength: '300', placeholder: 'اكتب السبب أو المطلوب…', oninput: function (e) { F.other = e.target.value; compose(); var t = P[k].R && P[k].R.querySelector('.par-dec-note'); if (t) t.value = F.note; } }, [F.other || '']), null, true) : null;
+    var txt = lk ? fld(F.c === 'ret' ? 'المطلوب من الشريك' : 'سبب الرفض', el('textarea', { class: 't2-input par-dec-note', rows: '4', maxlength: '1000', oninput: function (e) { F.note = e.target.value; } }, [F.note || '']), 'اختر ردًا أو أكثر — يمكنك تعديل النص، ويصل الشريك كما هو', true) : null;
     var LBL = { ok: 'اعتماد وإضافة الرصيد', ret: 'إعادة الطلب للشريك', rej: 'رفض الطلب' };
     var go = F.c ? btn(LBL[F.c], { cls: F.c === 'rej' ? 'par-danger' : 'is-pri', ic: F.c === 'ok' ? 'check-circle' : F.c === 'ret' ? 'paper-plane-tilt' : 'x-circle', on: function () {
       if (F.c !== 'ok' && blank(F.note)) return pop(false, 'اختر ردًا جاهزًا أو اكتب الملاحظة', []);
@@ -803,7 +873,7 @@ if (ADM) {
       }, refresh); } }) : null;
     return el('section', { class: 'egl-card par-dec' }, [el('div', { class: 'par-ch' }, [tile('seal-check', 'green', 'is-s'), el('b', { text: 'القرار' })]),
       ret ? el('div', { class: 'par-now', text: 'عند الشريك للاستكمال: ' + (d.return_note || '') }) : null, cards,
-      lk ? el('div', { class: 'par-ch2', text: 'الردود الجاهزة' }) : null, reps, txt, F.c ? viaRow() : null, go ? el('div', { class: 'par-acts' }, [go]) : null]);
+      lk ? el('div', { class: 'par-ch2', text: 'الردود الجاهزة — اختر ردًا أو أكثر' }) : null, reps, oth, txt, F.c ? viaRow() : null, go ? el('div', { class: 'par-acts' }, [go, btn('معاينة الرسالة قبل الإرسال', { ic: 'eye', on: function () { if (F.c !== 'ok' && blank(F.note)) return pop(false, 'اختر ردًا جاهزًا أو اكتب الملاحظة', ['المعاينة بالنص الذي سيصل الشريك.']); depMsgPv(d, F.c, F.note); } })]) : null]);
   };
   var DEP_SEQ = ['pending_receipt', 'pending_review', 'verifying', 'pending_approval', 'approved', 'credited', 'completed'];
   var depReqView = function (S, k) {
@@ -813,10 +883,11 @@ if (ADM) {
     var refresh = function () { S.x = null; S.busy = false; reload(k); };
     var curF = (d.files || []).filter(function (f) { return !f.replaced_at; });
     var chip = function (g, l, v) { return el('span', { class: 'eg12-chip' }, [ui(g, 16), l + ': ', el('b', {}, [v])]); };
-    var chipsL = [chip('coins', 'المبلغ', ltr(money(d.amount))), d.to_account ? chip('wallet', 'إلى', d.to_account.bank_name) : null, chip('arrow-down', 'من', el('span', {}, [d.from_bank || '—', d.payer_last4 ? ' ' : '', d.payer_last4 ? ltr('•••• ' + d.payer_last4) : ''])),
-      chip('calendar-blank', 'التحويل', day(d.transfer_date) + (d.transfer_time ? ' · ' + d.transfer_time : '')), chip('file-text', 'المرفقات', String(curF.length)), d.created_by && d.created_by !== d.user_id ? el('span', { class: 'eg12-chip' }, ['بإدخال الإدارة']) : null];
+    var chipsL = [chip('coins', 'المبلغ', ltr(money(d.amount))), d.last_partner ? chip('user-circle', 'آخر إجراء للشريك', noTash(d.last_partner.text) + ' · ' + tAgo(d.last_partner.at)) : null,
+      d.created_by && d.created_by !== d.user_id ? el('span', { class: 'eg12-chip' }, ['بإدخال الإدارة']) : null];
     var acts = [];
-    if (can && !d.received_at) acts.push(btn('استلام الطلب', { cls: 'is-pri', ic: 'check-circle', on: function () { act(null, null, function () { return rpc('admin_par_deposit_receive', { p_id: d.id }).then(function (r) { depNotify(d.id); return r; }); }, function () { pop(true, 'استُلم الطلب', ['أصبحت مسؤولًا عنه وحالته «جاري التحقق».']); S.tab = 'att'; refresh(); }); } }));
+    if (can && !d.received_at) acts.push(btn('استلام الطلب', { cls: 'is-pri', ic: 'check-circle', on: function () { act(null, null, function () { return rpc('admin_par_deposit_receive', { p_id: d.id }).then(function (r) { depNotify(d.id); return r; }); }, function () { pop(true, 'استُلم الطلب', ['أصبحت مسؤولًا عنه وحالته «جاري التحقق».']); S.tab = 'req'; refresh(); }); } }));
+    if (can && !d.received_at) acts.push(btn('معاينة رسالة الاستلام', { ic: 'eye', on: function () { depMsgPv(d, 'rcv', ''); } }));
     var asgN = d.assigned_name || '', rcv = !!d.received_at;
     var tone = DEP_DONE.indexOf(d.status) >= 0 || d.status === 'approved' ? 'ok' : DEP_DEAD.indexOf(d.status) >= 0 ? 'bad' : 'warn';
     var who = el('span', { class: 'eg13-who' + (asgN ? ' is-ok' : ' is-none') }, [ui(rcv ? 'seal-check' : 'user-circle', 16), el('span', {}, [el('small', { text: rcv && d.received_name === asgN ? 'استلمه' : 'المسؤول' }), el('b', { text: asgN || 'لم يُسند بعد' })])]);
@@ -826,29 +897,20 @@ if (ADM) {
     var hd = el('section', { class: 'eg12-hd eg13-hd' }, [el('div', { class: 'eg12-hd-r' }, [el('span', { class: 'eg12-av', 'aria-hidden': 'true', text: String((d.partner && d.partner.full_name) || '؟').trim().charAt(0) }),
       el('div', { class: 'eg12-id' }, [el('small', {}, [el('span', { class: 'eg-nw', text: 'طلب إيداع' }), ' · ', ltr(d.dep_no), ' · ', el('span', { class: 'eg-nw', text: 'أُرسل ' + atT(d.created_at) })]), el('h2', { text: (d.partner && d.partner.full_name) || '—' })])]),
       el('div', { class: 'eg12-chips' }, chipsL.filter(Boolean)), bar, asg]);
-    var ST3 = [['req', 'بيانات المطابقة', 'clipboard-text', ['ok', 'المحوِّل · حساب المنصة · المرجع']], ['att', 'المرفقات', 'file-text', [curF.length ? 'ok' : 'w', curF.length + (curF.length === 1 ? ' ملف' : ' ملفات') + ' · عرض واستبدال']],
+    var ST3 = [['req', 'المطابقة والمرفقات', 'list-checks', ['ok', 'بيانات التحويل · ' + curF.length + (curF.length === 1 ? ' ملف' : ' ملفات')]],
       ['dec', 'القرار', 'seal-check', DEP_DONE.indexOf(d.status) >= 0 ? ['ok', 'أُضيف الرصيد'] : DEP_DEAD.indexOf(d.status) >= 0 ? ['ok', st(DEP_ST, d.status)[0]] : !rcv ? ['off', 'بعد الاستلام'] : d.status === 'needs_changes' ? ['w', 'عند الشريك للاستكمال'] : ['w', 'اعتماد · إعادة · رفض']]];
-    var COL = { req: 'blue', att: 'teal', dec: 'green' }, N = ST3.length;
+    var COL = { req: 'violet', dec: 'green' }, N = ST3.length;
     var path = el('nav', { class: 'eg13-path pq-path', 'aria-label': 'أقسام الطلب', style: Q ? Q.rows(N) : '' }, ST3.map(function (t, i) { var on = T === t[0], dd = t[3][0];
       return el('button', { type: 'button', class: 'eg13-st' + (dd === 'ok' ? ' is-done' : dd === 'w' ? ' is-now' : ' is-off') + (on ? ' is-on' : '') + (dd === 'ok' && i + 1 < N ? ' is-lk' : '') + (Q ? Q.r2(i, N) : ''), 'aria-current': on ? 'page' : null, 'data-live-ok': '', onclick: function () { S.tab = t[0]; draw(k); } },
         [el('i', { 'aria-hidden': 'true', class: 'eg13-st-ic' }, [tsv(t[2], dd === 'off' ? 'slate' : COL[t[0]])]), el('b', { text: t[1] }), el('small', { text: t[3][1] })]); }).concat([el('span', { class: 'eg13-sep', 'aria-hidden': 'true' }),
       el('button', { type: 'button', class: 'eg13-tool' + (T === 'log' ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { S.tab = 'log'; draw(k); } }, [el('span', { class: 'eg13-tic', 'aria-hidden': 'true' }, [ui('clock-counter-clockwise', 18)]), el('b', { text: 'السجل' }), el('small', { text: 'أحداث الطلب' })])]));
     var body;
-    if (T === 'att') body = depAttTab(S, k, d, can, refresh);
+    if (T === 'req' || T === 'att') body = depAttTab(S, k, d, can, refresh);
     else if (T === 'dec') body = depDecTab(S, k, d, can, refresh);
     else if (T === 'log') { var U = (x.log || []).map(function (l) { return [l.at, noTash(l.text) + (l.to ? ' — ' + st(DEP_ST, l.to)[0] : '') + (l.files ? ' (' + l.files + ')' : '') + (l.note ? ' · ' + l.note : ''), l.by || 'النظام']; });
       body = Q && Q.logList ? el('section', { class: 'eg9-card pq-logc' }, [el('div', { class: 'eg9-card-h' }, [el('span', { class: 'eg9-card-ic', 'aria-hidden': 'true' }, [ui('clock-counter-clockwise', 18)]), el('h3', { text: 'السجل' })]), Q.logList(U)])
         : card('السجل', 'clock-counter-clockwise', 'navy', [list(U.map(function (r) { return row({ g: 'clock-counter-clockwise', tone: 'slate', t: r[1], meta: [['', atT(r[0])], ['', r[2]]] }); }), 'لا أحداث', '')]); }
-    else { /* بيانات المطابقة: ما ليس في رأس الطلب فقط — بطاقات قصيرة بلا تكرار */
-      var ta = d.to_account, tl = function (g, c, l, v, sub) { return el('div', { class: 'par-dt-i' }, [tile(g, c, 'is-s'), el('span', {}, [el('small', { text: l }), el('b', {}, [v || '—']), sub || null])]); };
-      body = el('section', { class: 'egl-card' }, [el('div', { class: 'par-ch' }, [tile('list-checks', 'violet', 'is-s'), el('b', { text: 'بيانات المطابقة مع الكشف' })]), el('div', { class: 'par-dt' }, [
-        tl('wallet', 'teal', 'حساب المنصة', ta ? ta.holder_name || ta.bank_name : '', ta ? el('small', { class: 'par-dt-s' }, [ta.bank_name + ' ', ltr('•••• ' + (ta.iban_last4 || ''))]) : null),
-        tl('user-circle', 'violet', 'المحوِّل', d.payer_name, el('span', { class: 'egl-pill is-' + (d.payer_type === 'other' ? 'saffron' : 'green'), text: d.payer_type === 'other' ? 'شخص آخر' : 'الشريك نفسه' })),
-        d.payer_type === 'other' ? tl('users', 'blue', 'الصلة', d.payer_relation) : null,
-        d.ref_no ? tl('hash', 'slate', 'المرجع', ltr(d.ref_no)) : null,
-        d.notes ? tl('chat-circle-dots', 'blue', 'ملاحظات', d.notes) : null,
-        d.created_by && d.created_by !== d.user_id ? tl('user-circle', 'slate', 'أدخله', 'الإدارة') : null].filter(Boolean))]); }
-    return [el('div', { class: 'par-acts' }, [btn('قائمة الإيداعات', { ic: 'caret-right', on: function () { S.id = null; S.x = null; S.tab = ''; draw(k); } })]), hd, depTrack(d), path, body];
+    return [el('div', { class: 'par-acts' }, [btn('قائمة الإيداعات', { ic: 'caret-right', on: function () { S.id = null; S.x = null; S.tab = ''; draw(k); } })]), hd, depTrackCard(d), path, body];
   };
   var depNew = function (k) {
     var F = depNewF(''); F.__admin = true; F.user = '';
@@ -863,19 +925,42 @@ if (ADM) {
     paint();
     var d = drawer({ t: 'إيداع باسم شريك', sub: 'رقم الطلب يُولَّد تلقائيًا — يمرّ بالمراجعة والاعتماد', g: 'arrow-down', tone: 'green', wide: true, body: [box], foot: [save] });
   };
+  /* قائمة الطلبات بقالب قائمة «عرض سعر مبدئي» نفسه (egl-row4): الرأس ← بطاقات الحالات ← البحث و«المسند إليّ» ← بطاقة لكل طلب (الاسم والوسوم · المبلغ · مسار المراحل · الحالة والتالي · فتح الطلب) */
+  var DEP_NEXT = { pending_receipt: 'الشريك يرفع الإيصال', pending_review: 'استلم الطلب وابدأ المطابقة', verifying: 'طابق مع الكشف واتخذ القرار', needs_changes: 'بانتظار استكمال الشريك', pending_approval: 'بانتظار الاعتماد', approved: 'أضف المبلغ إلى المحفظة', credited: 'أُضيف المبلغ — اكتمل', completed: 'اكتمل', rejected: 'رُفض الطلب — اكتمل', cancelled: 'ألغاه الشريك' };
+  var depRow = function (d, go) {
+    var tone = st(DEP_ST, d.status)[1], nm = (d.partner && d.partner.full_name) || '—', live = DEP_DONE.concat(DEP_DEAD).indexOf(d.status) < 0, nf = (d.files || []).filter(function (f) { return !f.replaced_at; }).length;
+    var fresh = d.last_partner && d.received_at && new Date(d.last_partner.at) > new Date(d.received_at) && live;
+    var tag = function (kids, cls) { return el('span', { class: 'egl-tag' + (cls ? ' ' + cls : '') }, kids); };
+    return el('article', { class: 'egl-row egl-row4 is-' + tone, tabindex: '0', onclick: function (ev) { if (ev.target.closest('button')) return; go(); }, onkeydown: function (ev) { if (ev.key === 'Enter') go(); } }, [
+      el('span', { class: 'egl-av', 'aria-hidden': 'true', text: String(nm).trim().charAt(0) || '؟' }),
+      el('div', { class: 'egl-body' }, [
+        el('div', { class: 'egl-l1 egl-l1v' }, [el('b', { class: 'egl-nm', text: nm }), el('span', { class: 'egl-tags' }, [tag([ltr(d.dep_no)]), tag([ui('calendar-blank', 13), 'أُرسل ', ltr(tAt(d.created_at))], 'is-dt'),
+          d.created_by && d.created_by !== d.user_id ? tag([ui('user', 13), 'بإدخال الإدارة'], 'is-mut') : null, d.status === 'pending_review' && !d.received_at ? tag(['بانتظار الاستلام'], 'is-un') : null,
+          fresh ? tag([ui('bell', 13), 'جديد من الشريك: ' + noTash(d.last_partner.text) + ' · ' + tAgo(d.last_partner.at)], 'is-un') : null,
+          tag([ui('users-three', 13), d.assigned_name || 'غير مسند'], d.assigned_name ? '' : 'is-mut')])]),
+        el('div', { class: 'egl-l2' }, [el('span', { class: 'egl-mny' }, [el('small', { text: 'المبلغ' }), el('b', {}, [ltr(money(d.amount))])]),
+          el('span', { class: 'egl-mny' }, [el('small', { text: 'من' }), el('b', {}, [d.from_bank || '—', d.payer_last4 ? ' ' : '', d.payer_last4 ? ltr('•••• ' + d.payer_last4) : ''])]),
+          el('span', { class: 'egl-mny' }, [el('small', { text: 'التحويل' }), el('b', {}, [d.transfer_date ? day(d.transfer_date) : '—'])]),
+          el('span', { class: 'egl-mny' }, [el('small', { text: 'المرفقات' }), el('b', { text: String(nf) })]),
+          d.status === 'rejected' ? el('span', { class: 'egl-mny is-rej' }, [el('b', { text: 'رُفض' })]) : DEP_DONE.indexOf(d.status) >= 0 ? el('span', { class: 'egl-mny is-ok' }, [el('b', { text: 'أُضيف الرصيد' })]) : null]),
+        depTrack(d),
+        el('div', { class: 'egl-cap is-' + tone }, [el('b', { text: st(DEP_ST, d.status)[0] }), el('span', { text: 'التالي: ' + (d.status === 'needs_changes' && d.return_note ? 'بانتظار استكمال الشريك — ' + d.return_note : DEP_NEXT[d.status] || '') })])]),
+      el('div', { class: 'egl-go4' }, [btn(live ? 'فتح الطلب' : 'عرض الطلب', { cls: live ? 'is-pri' : '', on: go })])]);
+  };
   page('par-dep', 'مركز الإيداعات', ['arrow-down', 'teal'], 'par', function (S) {
     if (S.id) return depReqView(S, 'par-dep');
-    var J = A.dep, all = J ? (J.rows || []).filter(function (d) { return !S.mine || d.assigned_to === J.me; }) : null;
-    var F = [['all', 'الكل', null, 'arrow-down', 'teal'], ['rev', 'بانتظار المراجعة', ['pending_receipt', 'pending_review'], 'hourglass-medium', 'saffron'], ['ver', 'جاري التحقق', ['verifying', 'pending_approval', 'approved'], 'list-checks', 'blue'], ['ret', 'بانتظار الاستكمال', ['needs_changes'], 'arrow-counter-clockwise', 'violet'], ['done', 'تمت إضافة الرصيد', ['credited', 'completed'], 'check-circle', 'green'], ['rej', 'مرفوضة وملغاة', ['rejected', 'cancelled'], 'x-circle', 'red']];
-    var f = F.filter(function (x) { return x[0] === S.f; })[0] || F[0];
-    var R = all ? search(all.filter(function (d) { return !f[2] || f[2].indexOf(d.status) >= 0; }), S.q, function (d) { return [d.dep_no, d.partner && d.partner.full_name, d.partner && d.partner.tera_id, d.ref_no]; }) : null;
-    return [head('مركز الإيداعات', 'إيداعات الشركاء وإيصالاتهم — المراجعة والاعتماد', 'arrow-down', 'green', [J && J.can_decide ? btn('إيداع باسم شريك', { cls: 'is-pri', ic: 'plus', on: function () {
+    var J = A.dep, rows = J ? J.rows || [] : null;
+    var F = [['all', 'كل الطلبات', null, 'stack', 'teal'], ['rev', 'بانتظار المراجعة', ['pending_receipt', 'pending_review'], 'hourglass-medium', 'saffron'], ['ver', 'جاري التحقق', ['verifying', 'pending_approval', 'approved'], 'list-checks', 'blue'], ['ret', 'بانتظار الاستكمال', ['needs_changes'], 'arrow-counter-clockwise', 'violet'], ['done', 'تمت إضافة الرصيد', ['credited', 'completed'], 'check-circle', 'green'], ['rej', 'مرفوضة وملغاة', ['rejected', 'cancelled'], 'x-circle', 'red']];
+    var f = F.filter(function (x) { return x[0] === S.f; })[0] || F[0], mineN = rows ? rows.filter(function (d) { return d.assigned_to === J.me && DEP_DONE.concat(DEP_DEAD).indexOf(d.status) < 0; }).length : 0;
+    var vis = rows ? search(rows.filter(function (d) { return (!S.mine || d.assigned_to === J.me) && (!f[2] || f[2].indexOf(d.status) >= 0); }), S.q, function (d) { return [d.dep_no, d.partner && d.partner.full_name, d.partner && d.partner.tera_id, d.ref_no, d.payer_name, d.payer_last4]; }) : null;
+    var qIn = el('input', { class: 'egl-q-in', type: 'search', placeholder: 'ابحث برقم الطلب أو اسم الشريك أو اسم المحوِّل أو آخر 4 أرقام', 'aria-label': 'بحث في طلبات الإيداع', value: S.q || '', 'data-q': 'par-dep', oninput: function (e) { S.q = e.target.value; clearTimeout(S.qT); S.qT = setTimeout(function () { draw('par-dep'); var i = P['par-dep'].R.querySelector('[data-q]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); } });
+    var lst = el('div', { class: 'egl-list' }, vis === null ? [el('div', { class: 'egl-empty' }, [el('b', { text: 'جارٍ التحميل…' })])] : vis.length ? vis.map(function (d) { return depRow(d, function () { open('par-dep', d.id, d.dep_no + ' — ' + ((d.partner && d.partner.full_name) || '')); }); })
+      : [el('div', { class: 'egl-empty' }, [tile('check-circle', 'green'), el('b', { text: rows.length ? 'لا طلبات في «' + f[1] + '»' : 'لا طلبات بعد' }), el('small', { text: rows.length ? 'لا شيء هنا الآن.' : 'تظهر هنا إيداعات الشركاء فور إرسالها.' })])]);
+    return [head('إيداعات الشركاء', 'إيداع يرسله الشريك بإيصاله ← الاستلام والمطابقة مع الكشف ← القرار وإضافة الرصيد إلى محفظته.', 'arrow-down', 'green', [btn('الإعدادات', { ic: 'gear-six', on: function () { goTo('par-set-pf'); } }), J && J.can_decide ? btn('إيداع باسم شريك', { cls: 'is-pri', ic: 'plus', on: function () {
         Promise.all([partners(), rpc('admin_par_banks').then(function (j) { A.bk = j; })]).then(function () { depNew('par-dep'); }, function (e) { pop(false, 'تعذّر الفتح', [e.message]); }); } }) : null]),
-      kpis(F.map(function (x) { return [x[0], x[1], cnt(all, function (d) { return !x[2] || x[2].indexOf(d.status) >= 0; }), x[3], x[4]]; }), S.f, function (v) { S.f = v; draw('par-dep'); }),
-      tools('par-dep', 'بحث برقم الطلب أو اسم الشريك…', [seg([['all', 'كل الطلبات'], ['mine', 'المسند إليّ']], S.mine ? 'mine' : 'all', function (v) { S.mine = v === 'mine'; draw('par-dep'); }, 'الإسناد')]),
-      list(R && R.map(function (d) {
-        return row({ g: 'arrow-down', tone: st(DEP_ST, d.status)[1], t: d.dep_no + ' · ' + ((d.partner && d.partner.full_name) || ''), tags: [pill(DEP_ST, d.status), d.created_by && d.created_by !== d.user_id ? el('span', { class: 'egl-pill is-slate', text: 'بإدخال الإدارة' }) : null], meta: [d.to_account ? ['إلى', d.to_account.bank_name] : null, ['من', d.from_bank + (d.payer_last4 ? ' ••••' + d.payer_last4 : '')], d.payer_name ? ['باسم', d.payer_name] : null, ['التاريخ', day(d.transfer_date)], d.ref_no ? ['المرجع', d.ref_no] : null, ['المرفقات', String((d.files || []).filter(function (f) { return !f.replaced_at; }).length)], ['المسؤول', d.assigned_name || 'لم يُسند']], sub: d.status === 'rejected' && d.reject_reason ? 'سبب الرفض: ' + d.reject_reason : d.status === 'needs_changes' && d.return_note ? 'المطلوب من الشريك: ' + d.return_note : '',
-          side: [el('b', { class: 'par-amt' }, [ltr(money(d.amount))])], go: function () { open('par-dep', d.id, d.dep_no + ' — ' + ((d.partner && d.partner.full_name) || '')); }, goT: 'فتح الطلب' }); }), 'لا طلبات هنا', '')];
+      kpis(F.map(function (x) { return [x[0], x[1], cnt(rows, function (d) { return !x[2] || x[2].indexOf(d.status) >= 0; }), x[3], x[4]]; }), S.f || 'all', function (v) { S.f = v; draw('par-dep'); }),
+      el('section', { class: 'egl-card' }, [el('div', { class: 'egl-tools' }, [el('label', { class: 'egl-q' }, [ui('magnifying-glass', 18), qIn]),
+        el('button', { type: 'button', class: 'par-chip is-btn' + (S.mine ? ' is-on' : ''), 'aria-pressed': S.mine ? 'true' : 'false', 'data-live-ok': '', onclick: function () { S.mine = !S.mine; draw('par-dep'); } }, [ui('user', 14), 'المسند إليّ (' + mineN + ')'])]), lst])];
   }, function () { return Promise.all([rpc('admin_par_deposits', { p_status: null }).then(function (j) { A.dep = j; }), lists()]); });
 
   /* المعاملات المالية — دفتر الحركات لكل الشركاء */
@@ -1051,7 +1136,19 @@ function css() {
     + '.par-dc-done{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px;border-radius:16px;background:#F8FAFC}.par-dc-done>div{display:flex;flex-direction:column;gap:4px}.par-dc-done small{font-size:12px;color:var(--pm)}.par-dc-done span{font-size:13px}'
     + '.par-dt{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}.par-dt-i{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--pl);border-radius:14px;min-width:0}.par-dt-i>span{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.par-dt-i small{font-size:12px;color:var(--pm)}.par-dt-i b{font-size:14px;line-height:1.6;overflow-wrap:anywhere}'
     + '.par-ret{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#FFF6E6;border:1px solid #F7D9A6}.par-ret>div{display:flex;flex-direction:column;gap:4px}.par-ret small{font-size:12px;color:#7A4A00}.par-ret b{font-size:14px;color:#4A2E00;line-height:1.7}'
-    + '.par-li.is-rp{align-items:flex-start}.par-li-rp{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.par-li-rp small{font-size:12px;color:var(--pm);line-height:1.6}';
+    + '.par-li.is-rp{align-items:flex-start}.par-li-rp{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.par-li-rp small{font-size:12px;color:var(--pm);line-height:1.6}'
+    + '.par-mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}@media(max-width:1000px){.par-mx{grid-template-columns:minmax(0,1fr)}}.par-mx .par-att{position:sticky;top:84px}'
+    + '.par-mf{display:flex;flex-direction:column;gap:12px;margin-top:12px}.par-mf-g{border:1px solid var(--pl);border-radius:14px;padding:6px 12px 8px}.par-mf-h{display:flex;align-items:center;gap:8px;padding:6px 0 8px;border-bottom:1px dashed var(--pl)}.par-mf-h b{font-size:13.5px}'
+    + '.par-mf-r{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #F1F4F8;font-size:13px}.par-mf-r:last-child{border-bottom:0}.par-mf-r>span{color:var(--pm);flex:0 0 auto}.par-mf-r>b{text-align:end;overflow-wrap:anywhere;line-height:1.6}.par-mf-no{font-style:normal;font-size:12px;font-weight:700;color:#B45309;background:#FFF6E6;border-radius:999px;padding:2px 10px}'
+    + '.par .par-pv{border:1px solid #E3E8F0;border-radius:16px;min-height:380px;background:#F6F8FB;display:flex;flex-direction:column;overflow:hidden;margin-top:12px}.par .par-pv-tb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;border-bottom:1px solid #E3E8F0;background:#fff}.par-pv-n{font-size:12.5px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.par-pv-cd{font-size:11.5px;font-weight:700;color:#13804F;background:#EAF8F0;border-radius:999px;padding:2px 9px}'
+    + '.par-pv-tools{display:flex;gap:6px;margin-inline-start:auto}.par-pv-b{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--pl);background:#fff;color:var(--pi);cursor:pointer}.par-pv-b:hover{background:#F1F5F9}'
+    + '.par .par-pv-i{flex:1;display:block;padding:12px;overflow:auto;max-height:none;text-align:center;cursor:grab;touch-action:none}.par .par-pv-i.is-grab{cursor:grabbing}.par .par-pv-i img{max-width:100%;max-height:none;transform-origin:top center;transition:transform .15s;user-select:none}.par .par-pv-i>.egl-empty,.par .par-pv-i>.par-mut{margin:40px auto}'
+    + '.par-pv.is-float{position:fixed;z-index:2147483000;margin:0;resize:both;min-width:280px;min-height:240px;max-width:96vw;max-height:94vh;box-shadow:0 24px 60px rgba(15,27,51,.28)}.par-pv.is-float .par-pv-tb{cursor:move}'
+    + '.par .par-rc .par-rc-n{color:#fff;font-weight:800;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0FA3A8;color:#fff;font-size:11px;margin-inline-end:6px}'
+    + '.par-mpv{display:flex;flex-direction:column;gap:12px}.par-mpv-k{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.par-mpv-g{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.par-mpv-g{grid-template-columns:minmax(0,1fr)}}'
+    + '.par-mpv-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--pm);margin-bottom:8px}.par-mpv-mail{width:100%;height:620px;border:1px solid var(--pl);border-radius:14px;background:#fff}.par-mpv-s{display:flex;flex-direction:column;gap:14px}'
+    + '.par-mpv-n{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;background:#F1F5F9;border:1px solid var(--pl)}.par-mpv-n>div{display:flex;flex-direction:column;gap:4px;min-width:0}.par-mpv-n b{font-size:13.5px}.par-mpv-n span{font-size:12.5px;line-height:1.7;white-space:pre-line;color:#334155}'
+    + '.par-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--pl);background:#fff;font:inherit;font-size:13px;font-weight:700;color:inherit;white-space:nowrap}.par-chip.is-btn{cursor:pointer}.par-chip.is-btn:hover,.par-chip.is-on{border-color:#0E7C7B;color:#0E7C7B;background:rgba(14,124,123,.08)}';
   document.head.appendChild(s);
 }
 })();
