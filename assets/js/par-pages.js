@@ -57,6 +57,9 @@ async function upload(file) {
 }
 /* صيغ المرفقات الموحّدة في المنصة (filetypes.js) — والحد من «إعدادات المحفظة» (UPMB) */
 var ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.bmp,.tif,.tiff,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv,.zip,.rar,.7z,.mp3,.m4a,.aac,.ogg,.opus,.wav,.mp4,.mov,.3gp,.webm';
+/* v1804: مرفقات الشريك صور أو PDF فقط — زرّان: «صورة» يفتح الصور، و«PDF» يفتح ملفات PDF (قرار المشرف العام 2026-12-11) */
+var ACC_IMG = 'image/*', ACC_PDF = '.pdf,application/pdf', ACC_P = 'image/*,.pdf,application/pdf';
+function pOk(f) { var t = String(f.type || ''), n = String(f.name || '').toLowerCase(); return /^image\//.test(t) || t === 'application/pdf' || /\.(pdf|jpe?g|png|webp|gif|heic|heif|bmp|tiff?)$/.test(n); }
 function fsize(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 async function uploadMany(files) { var out = []; for (var i = 0; i < files.length; i++) { var f = files[i]; out.push({ path: await upload(f), name: f.name, mime: f.type || null, size: f.size }); } return out; }
 /* إشعار الشريك بحالة طلب الإيداع (البريد · إشعار الجوال · مركز الإشعارات) — الخادم يقرّر الإشعار المستحق من حالة الطلب ويرسله مرة واحدة */
@@ -307,8 +310,17 @@ function bankCard(a) {
     el('div', { class: 'fx-bankinfo-r' }, [el('span', { text: 'رقم الحساب (الآيبان)' }), el('b', { dir: 'ltr', text: String(a.iban || '').replace(/\s/g, '').replace(/(.{4})(?=.)/g, '$1 ') }), copy])]);
 }
 /* منطقة السحب والإفلات (t2-drop) لأكثر من ملف، وبطاقات الملفات المختارة (DS.fileCard) بزر إزالة */
-function dropFiles(F, K, redraw) {
-  var add = function (list) { var big = []; [].forEach.call(list || [], function (f) { if (f.size > MAXB()) big.push(f.name); else F.files.push(f); }); F.miss = F.miss.filter(function (x) { return x !== 'files'; }); redraw(); if (big.length) pop(false, 'ملفات أكبر من ' + UPMB + ' ميغابايت', big); };
+function dropFiles(F, K, redraw, partner) {
+  var add = function (list) { var big = [], bad = []; [].forEach.call(list || [], function (f) { if (partner && !pOk(f)) bad.push(f.name); else if (f.size > MAXB()) big.push(f.name); else F.files.push(f); }); F.miss = F.miss.filter(function (x) { return x !== 'files'; }); redraw(); if (bad.length) pop(false, 'صورة أو PDF فقط', bad); else if (big.length) pop(false, 'ملفات أكبر من ' + UPMB + ' ميغابايت', big); };
+  if (partner) { /* v1804: زرّان فقط — كل زر يفتح نوعه */
+    var pk = function (acc) { return el('input', { type: 'file', multiple: true, accept: acc, style: 'display:none', onchange: function (e) { add(e.target.files); e.target.value = ''; } }); };
+    var iI = pk(ACC_IMG), iP = pk(ACC_PDF);
+    var cards0 = F.files.length ? K.DS.fileGrid(F.files.map(function (f, i) { return K.DS.fileCard({ name: f.name, note: fsize(f.size), status: K.DS.button('إزالة', { size: 'sm', onClick: function () { F.files.splice(i, 1); redraw(); } }) }); })) : null;
+    return el('div', { class: 'par-dropw' }, [el('div', { class: 'par-up2' }, [
+      el('button', { type: 'button', class: 'par-up2-b', 'data-live-ok': '', onclick: function () { iI.click(); } }, [ui('image', 20), el('b', { text: 'صورة' }), el('small', { text: 'من المعرض أو الكاميرا' })]),
+      el('button', { type: 'button', class: 'par-up2-b', 'data-live-ok': '', onclick: function () { iP.click(); } }, [ui('file-pdf', 20), el('b', { text: 'PDF' }), el('small', { text: 'ملف إيصال PDF' })]), iI, iP]),
+      el('small', { class: 'par-mut', text: 'أكثر من ملف · حتى ' + UPMB + ' ميغابايت للملف' }), cards0]);
+  }
   var inpF = el('input', { type: 'file', multiple: true, accept: ACCEPT, onchange: function (e) { add(e.target.files); e.target.value = ''; } });
   var zone = el('div', { class: 't2-drop', ondragover: function (e) { e.preventDefault(); zone.classList.add('is-over'); }, ondragleave: function () { zone.classList.remove('is-over'); }, ondrop: function (e) { e.preventDefault(); zone.classList.remove('is-over'); add(e.dataTransfer && e.dataTransfer.files); } }, [
     el('span', { class: 't2-drop-ic', 'aria-hidden': 'true' }, [ui('upload-simple', 20)]),
@@ -322,7 +334,7 @@ function curFiles(F, o, K) {
   F.rm = F.rm || {}; F.rp = F.rp || {};
   return K.DS.fileGrid(o.cur.map(function (f) {
     var gone = !!F.rm[f.id], rep = F.rp[f.id];
-    var pickI = el('input', { type: 'file', accept: ACCEPT, style: 'display:none', onchange: function (e) { var n = e.target.files && e.target.files[0]; e.target.value = ''; if (!n) return; if (n.size > MAXB()) return pop(false, 'ملفات أكبر من ' + UPMB + ' ميغابايت', [n.name]);
+    var pickI = el('input', { type: 'file', accept: ACC_P, style: 'display:none', onchange: function (e) { var n = e.target.files && e.target.files[0]; e.target.value = ''; if (!n) return; if (!pOk(n)) return pop(false, 'صورة أو PDF فقط', [n.name]); if (n.size > MAXB()) return pop(false, 'ملفات أكبر من ' + UPMB + ' ميغابايت', [n.name]);
       if (rep) F.files = F.files.filter(function (x) { return x !== rep; }); F.files.push(n); F.rp[f.id] = n; F.rm[f.id] = 1; F.miss = F.miss.filter(function (x) { return x !== 'files'; }); o.redraw(); } });
     var acts = el('span', { class: 'par-cf-a' }, gone ? [K.DS.button('تراجع', { size: 'sm', onClick: function () { if (rep) F.files = F.files.filter(function (x) { return x !== rep; }); delete F.rp[f.id]; delete F.rm[f.id]; o.redraw(); } })]
       : [K.DS.button('عرض', { size: 'sm', onClick: function () { openFile('depf', f.id); } }), K.DS.button('استبدال', { size: 'sm', onClick: function () { pickI.click(); } }), K.DS.button('حذف', { size: 'sm', tone: 'danger', onClick: function () { F.rm[f.id] = 1; o.redraw(); } }), pickI]);
@@ -350,7 +362,7 @@ function depSections(F, o) {
     tf(F, 'to_account_id', o.admin ? 'حساب المنصة المحوَّل إليه' : 'اختر الحساب الذي حوّلت إليه', (o.accounts || []).length ? K.DS.select({ value: F.to_account_id, ph: 'اختر الحساب', options: o.accounts.map(function (a) { return [a.id, a.bank_name + ' · ' + a.holder_name + ' — ' + String(a.iban || '').replace(/\s/g, '').slice(-4)]; }), onChange: function (v) { set('to_account_id', v, true); } }) : note('لا حساب بنكي مفعّل للمنصة الآن.'), null, true),
     bankCard(acc),
     o.cur && o.cur.length ? tf(F, 'cur', 'المرفقات الحالية', curFiles(F, o, K), 'اعرض أي مرفق أو استبدله أو احذفه — يُطبَّق عند الإرسال، والمحذوف لا يُحفظ', true) : null,
-    tf(F, 'files', o.cur && o.cur.length ? 'إضافة مرفقات' : 'الإيصالات والمرفقات', dropFiles(F, K, o.redraw), null, true)];
+    tf(F, 'files', o.cur && o.cur.length ? 'إضافة مرفقات' : 'الإيصالات والمرفقات', dropFiles(F, K, o.redraw, !o.admin), null, true)];
   return [tsec('بيانات التحويل', s1), tsec(o.admin ? 'الحساب المحوَّل إليه والإيصالات' : 'الحساب المحوَّل إليه والإيصالات', s2)];
 }
 function depAside(F, o, onSend) {
@@ -517,7 +529,7 @@ if (PTN) {
     var prow = function (d) {
       var tone = st(DEP_ST, d.status)[1], nf = (d.files || []).filter(function (f) { return !f.replaced_at; }).length, ret = d.status === 'needs_changes', open0 = DEP_DONE.concat(DEP_DEAD).indexOf(d.status) < 0;
       var tag = function (kids, cls) { return el('span', { class: 'egl-tag' + (cls ? ' ' + cls : '') }, kids); };
-      var up = open0 && !ret ? el('label', { class: 'eg9-btn par-file' }, [ui('upload-simple', 16), 'إرفاق ملفات', el('input', { type: 'file', multiple: true, accept: ACCEPT, onchange: function (e) { var fs = [].slice.call(e.target.files || []); if (!fs.length) return; var big = fs.filter(function (f) { return f.size > MAXB(); }); if (big.length) return pop(false, 'ملفات أكبر من ' + UPMB + ' ميغابايت', big.map(function (f) { return f.name; })); act(null, null, async function () { var L = await uploadMany(fs); await rpc('par_deposit_attach', { p_id: d.id, p_files: L }); depNotify(d.id); pop(true, 'أُرفقت ' + L.length + (L.length === 1 ? ' ملف' : ' ملفات'), []); }, function () { reload('pt-dep'); }); } })]) : null;
+      var up = null; /* v1804: بعد الإرسال لا يعدّله الشريك ولا يرفق عليه — الإرفاق فقط عند الإنشاء أو الاستكمال */
       var go = ret ? btn('استكمال الطلب', { cls: 'is-pri', ic: 'arrow-counter-clockwise', on: function () { S.fix = d.id; S.FX = null; draw('pt-dep'); } })
         : ['pending_receipt', 'pending_review'].indexOf(d.status) >= 0 ? btn('إلغاء الطلب', { cls: 'par-danger', ic: 'x-circle', on: function () { act(null, null, function () { return rpc('par_deposit_cancel', { p_id: d.id }).then(function (r) { depNotify(d.id); return r; }); }, function () { reload('pt-dep'); }); } }) : null;
       if (ret) markSeen(d, 'view');
@@ -525,7 +537,7 @@ if (PTN) {
         el('span', { class: 'egl-av par-av', 'aria-hidden': 'true' }, [tsv(ret ? 'arrow-counter-clockwise' : DEP_DONE.indexOf(d.status) >= 0 ? 'check-circle' : 'arrow-down', tone)]),
         el('div', { class: 'egl-body' }, [
           el('div', { class: 'egl-l1 egl-l1v' }, [el('b', { class: 'egl-nm' }, [ltr(d.dep_no)]), el('span', { class: 'egl-tags' }, [tag([ui('calendar-blank', 13), 'أُرسل ', ltr(tAt(d.created_at))], 'is-dt'),
-            d.created_by && d.created_by !== d.user_id ? tag([ui('user', 13), 'بإدخال الإدارة'], 'is-mut') : null, nf ? el('button', { type: 'button', class: 'egl-tag par-tagb', 'data-live-ok': '', onclick: function () { filesDr(d); } }, [ui('file-text', 13), 'المرفقات ' + nf]) : null])]),
+            d.created_by && d.created_by !== d.user_id ? tag([ui('user', 13), 'بإدخال الإدارة'], 'is-mut') : null, open0 && !ret ? tag([ui('lock-key', 13), 'أُرسل — لا يُعدَّل'], 'is-mut') : null, nf ? el('button', { type: 'button', class: 'egl-tag par-tagb', 'data-live-ok': '', onclick: function () { filesDr(d); } }, [ui('file-text', 13), 'المرفقات ' + nf]) : null])]),
           el('div', { class: 'egl-l2' }, [el('span', { class: 'egl-mny' }, [el('small', { text: 'المبلغ' }), el('b', {}, [ltr(money(d.amount))])]),
             d.to_account ? el('span', { class: 'egl-mny' }, [el('small', { text: 'إلى' }), el('b', { text: d.to_account.bank_name })]) : null,
             el('span', { class: 'egl-mny' }, [el('small', { text: 'من' }), el('b', {}, [d.from_bank || '—', d.payer_last4 ? ' ' : '', d.payer_last4 ? ltr('•••• ' + d.payer_last4) : ''])]),
@@ -1365,6 +1377,7 @@ function css() {
     + '.par-roles{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}.par-roles>small{font-size:12px;font-weight:700;color:#66748C}.par-role{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid}.par-role.is-blue{background:#EEF3FE;border-color:#C9D8FB;color:#2457C5}.par-role.is-teal{background:#E6F7F7;border-color:#BEE6E6;color:#06707A}.par-role.is-violet{background:#F2EEFF;border-color:#D9CFFF;color:#5B3FD1}.par-role.is-navy{background:#EEF1F8;border-color:#CBD3E8;color:#14245E}'
     + '.par-pf{display:grid;gap:16px}.par-pf .par-pf-k+.par-pf-k{margin-top:10px}.par-pf .egl-pill{white-space:nowrap}.par-pf .cu-mgr-doc-t small{direction:rtl}.par-pf .par-amt{white-space:nowrap}.par-pf .par-pf-st{margin:0}.par-pf .par-pf-go{display:flex;justify-content:flex-start;margin-top:12px}.par-pf .t2-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}'
     + '.par-fl2{flex-wrap:wrap;row-gap:2px}.par-fl2 .par-fl-t{display:inline-flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}.par-fl2 .par-fl-t b{font-weight:800}.par-fl-k{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#EEF3FE;color:#2457C5}.par-fl2>small{flex:1 0 100%;padding-inline-start:24px}.par-fl2.is-on{cursor:default}'
+    + '.par-up2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.par-up2-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:1.5px dashed #BEE6E6;border-radius:16px;background:#F4FBFB;color:#06707A;cursor:pointer;font:inherit}.par-up2-b b{font-size:15px;font-weight:800}.par-up2-b small{font-size:11.5px;color:#66748C}.par-up2-b:hover,.par-up2-b:focus-visible{border-color:#0FA3A8;background:#E6F7F7}.par-dropw>.par-mut{display:block;margin:6px 2px 0}'
     + '.par-cf-a{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}'
     + '.lx-tx>.par-roles{margin:8px 0 0;gap:6px}.lx-tx>.par-roles>small{font-size:11.5px}.lx-tx .par-role{padding:2px 9px;font-size:11.5px;gap:4px}';
   document.head.appendChild(s);
