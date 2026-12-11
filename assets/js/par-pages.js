@@ -1301,7 +1301,7 @@ if (ADM) {
     var release = function (h) { var save = btn('فك التعليق', { cls: 'is-pri', ic: 'lock-key-open', on: function () { act(save, d, function () { return rpc('admin_par_hold_release', { p_id: h.id, p_note: F.note.trim() || null }); }, reload0); } }), F = { note: '' };
       var d = drawer({ t: 'فك تعليق ' + money(h.amount), sub: h.reason || '', g: 'lock-key-open', tone: 'green', body: [fld('ملاحظة (اختياري)', inp('text', '', { on: function (e) { F.note = e.target.value; } }), null, true)], foot: [save] }); };
     return [top].concat(stmtView(S, 'par-stmt', S.led.rows || [], 'كشف الحساب', [hold, post], who && who.full_name, { available: S.led.available, held: S.led.held, holds: S.led.holds, admin: true, onRelease: release }));
-  }, function () { A.pt = null; return partners(); });
+  }, function () { A.pt = null; return Promise.all([partners(), lists()]); }); /* v1807: أسباب التعليق */
 
   /* التقارير */
   page('par-rep', 'لوحة التقارير', ['chart-bar', 'teal'], 'par', function () {
