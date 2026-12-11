@@ -13,7 +13,8 @@
   /* الشجرة: [عنوان المجموعة, [[مفتاح الصفحة, الاسم, [الأقسام التي يلزم ظهورها كلها في القائمة الأصلية]]]] */
   var TREE = [
     ['', [['adm-home', 'الرئيسية', ['adm-home']]]],
-    ['العملاء', [
+    /* v1796: القائمة بحسب العمل — أقسام الأدوار (العملاء · الشركاء · الفريق) فيها ما يخص الدور وحده، والأقسام المشتركة (الطلبات والعقود · المالية · التواصل · مركز الأمان) مستقلة، وكل صفحة في مكان واحد (قرار المشرف العام 2026-12-11) */
+    ['', [
       ['cu-list', 'ملفات العملاء', ['cu']],
       ['cu-new', 'العملاء الجدد', ['cu']],
       ['cu-pf-ver', 'طلبات توثيق الملف', ['cu']],
@@ -21,11 +22,7 @@
       ['cu-pf-launch', 'تدشين الحساب', ['cu']],
       ['cu-mem', 'العضويات والنقاط', ['cu']]
     ], 'قسم العملاء'],
-    ['أمن العملاء', [
-      ['cu-secc', 'مركز الأمن', ['cu']],
-      ['cpg', 'صفحة العميل', ['cu']]
-    ], 'قسم العملاء'],
-    ['الطلبات والعقود', [
+    ['', [
       ['cu-quote', 'عرض سعر مبدئي', ['cu']],
       ['cu-crq-defer', 'طلبات تأجيل دفعة', ['cu']], ['cu-crq-merge', 'طلبات توحيد العقود', ['cu']], /* v946 */ ['fin-req', 'طلبات السداد المبكر', ['fin', 'cu']], /* v1678: من «الطلبات المالية» */
 ['cu-elig', 'طلبات التحقق من الأهلية', ['cu']], /* v1194: الصفحة الأصلية (platform.js lvEligPage) بالترتيب الجديد */ /* v916: صفحة مستقلة بأيقونتها */ /* v862: مفتاح cu- ليظهر رأس الصفحة ومسارها — v861: منظومة طلبات العقود الموحّدة — صفحة مستقلة (crq-staff.js) */
@@ -35,8 +32,8 @@
       ['cu-docs-pc', 'عقود العملاء', ['cu']],
       ['cu-docs-sq', 'عروض المتاجر', ['cu']],
     ['cu-docs-tl', 'الخطابات الرسمية', ['cu']]
-    ], 'قسم العملاء'],
-    ['المالية', [
+    ], 'الطلبات والعقود'],
+    ['', [
     /* v707: خمس صفحات لكل منها عمل واحد — وما تفرّع عنها تبويبات أعلى الصفحة نفسها (VIEWS) لا بنود في القائمة ولا صفحات فهرس */
     /* v1678: المالية للمبالغ فقط — كل مبلغ في بند واحد بحسب نوعه، والطلبات وقراراتها في «الطلبات والعقود» */
     ['fin-cin', 'تحويلات العملاء', ['fin']], /* مال دخل لنا */
@@ -48,19 +45,23 @@
     ['fin-out', 'صرف العملاء', ['fin']], /* مال خرج منا */
     ['fin-case', 'مطابقة العملاء', ['fin']], /* مراجعة ومستندات */
     ['cu-admx-rp', 'تقارير العملاء', ['fin']] /* v1775: تمييزها عن «تقارير الشركاء» (قرار المشرف العام) */
-  ], 'قسم العملاء'],
-    /* v814: «التواصل» بنود مباشرة لكل عمل — بلا «كل صفحات التواصل» (كانت تكرّر مركز الإرسال والتذاكر وتجربة العملاء)، و«تقرير الإرسال» تبويب داخل «مركز الإرسال» */
-    ['التواصل', [
-      ['comm-send', 'مركز الإرسال', ['comm-hub']],
-      ['cs-tickets', 'التذاكر والمراسلات', ['comm-hub']],
-      ['comm-dir', 'جهات الاتصال', ['comm-hub']],
-      ['cx', 'تجربة العملاء', ['comm-hub']]
-    ], 'قسم العملاء'],
+  ], 'المالية'],
     /* v1771 · v1774: الشركاء بترتيب منصة الشريك وأسمائها نفسها — الاستثمار · المحفظة · التقارير، كل مجموعة تنزل بصفحاتها (قرار المشرف العام) */
     ['', [['par-list', 'الشركاء', ['par']]], 'قسم الشركاء'], /* v1778: قائمة الحسابات التي لها دور الشريك (قرار المشرف العام) */
     ['الاستثمار', [['par-opp', 'سوق الفرص', ['par']], ['par-rec-opp', 'سجل فرص الشراكة', ['par']], ['par-rec-ext', 'سجل الشراكة الممتدة', ['par']], ['par-ctr', 'سجل العقود', ['par']], ['par-set-inv', 'إعدادات الاستثمار', ['par']]], 'قسم الشركاء'],
     ['المحفظة', [['par-ov', 'نظرة عامة', ['par']], ['par-dep', 'مركز الإيداعات', ['par']], ['par-tx', 'المعاملات المالية', ['par']], ['par-profit', 'الأرباح الدورية', ['par']], ['par-wd', 'طلب سحب', ['par']], ['par-wdh', 'سجل السحوبات', ['par']], ['par-stmt', 'كشف الحساب الموثق', ['par']], ['par-set-pf', 'إعدادات المحفظة', ['par']]], 'قسم الشركاء'],
     ['تقارير الشركاء', [['par-rep', 'لوحة التقارير', ['par']], /* v1775: تمييزها عن «تقارير العملاء» */ ['par-rep-pf', 'تقرير المحفظة', ['par']], ['par-rep-inv', 'تقرير الاستثمارات', ['par']], ['par-rep-profit', 'تقرير الأرباح الصافية', ['par']], ['par-rep-wd', 'تقرير السحوبات', ['par']], ['par-set-rep', 'إعدادات التقارير', ['par']]], 'قسم الشركاء'], /* v1778: لكل مجموعة إعداداتها في آخرها (قرار المشرف العام) */
+    ['', [
+      ['comm-send', 'مركز الإرسال', ['comm-hub']],
+      ['cs-tickets', 'التذاكر والمراسلات', ['comm-hub']],
+      ['comm-dir', 'جهات الاتصال', ['comm-hub']],
+      ['cx', 'تجربة العملاء', ['comm-hub']]
+    ], 'التواصل'],
+    ['', [
+      ['cu-secc', 'مركز الأمن', ['cu']],
+      ['cpg-access', 'الوصول لصفحات العملاء', ['cu']], /* v1796: بلا صفحة «صفحة العميل» الوسيطة — بنداها مباشرة */
+      ['cpg-log', 'سجل توثيق الوصول', ['cu']]
+    ], 'مركز الأمان'],
     ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
@@ -82,8 +83,8 @@
     'cu-comms': 'cu-list', 'cu-acc': 'cu-list', 'cu-secc': 'cu-list', 'cu-sx-sess': 'cu-secc', 'cu-sx-reccode': 'cu-secc',
     'cu-sx-totp': 'cu-secc', 'cu-sx-mail': 'cu-secc', 'cu-wa-pins': 'cu-secc', 'cu-2fa': 'cu-secc',
     'cu-mon-activity': 'cu-secc', 'cu-mon-alerts': 'cu-secc', 'cu-mon-sens': 'cu-secc', 'cu-mon-sec': 'cu-secc',
-    'cu-mon-dev': 'cu-secc', 'cu-mon-live': 'cu-secc', 'cu-audit': 'cu-secc', 'cpg': 'cu-list', 'cpg-access': 'cpg',
-    'cpg-log': 'cpg', 'cs': 'cu-list', 'cs-customers': 'cu-list', 'cs-customer': 'cu-list',
+    'cu-mon-dev': 'cu-secc', 'cu-mon-live': 'cu-secc', 'cu-audit': 'cu-secc', 'cpg': 'cpg-access',
+    'cs': 'cu-list', 'cs-customers': 'cu-list', 'cs-customer': 'cu-list',
     'cs-updates': 'cu-list', 'cs-devices': 'cu-list', 'cs-requests': 'cu-svc', 'cs-complaints': 'cs-tickets',
     'cu-docs-cq': 'cu-docs-sq', 'cu-docs-si': 'cu-docs-sq', 'ctr': 'cu-list',
     'cu-payops': 'fin-xfer', 'fin-gw': 'fin-xfer', 'fin-rec': 'fin-cin', 'fin-pay': 'fin-cin', 'fin-fee': 'fin',
@@ -128,7 +129,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
 
   /* v703: بلاطة ثلاثية الأبعاد لكل بند — رمز من مكتبة رموز المنصة (window.__PGL) بوصفة البلاطة نفسها */
   var GLY = {
-    'cu-list': 'identification-card', 'cu-new': 'user', 'cu-pf-ver': 'seal-check', 'cu-pf-launch': 'rocket-launch', 'cu-pf-req': 'note-pencil', 'cu-mem': 'crown-simple', 'cu-secc': 'shield-check', 'cpg': 'user-circle', 'cu-inbox': 'tray',
+    'cu-list': 'identification-card', 'cu-new': 'user', 'cu-pf-ver': 'seal-check', 'cu-pf-launch': 'rocket-launch', 'cu-pf-req': 'note-pencil', 'cu-mem': 'crown-simple', 'cu-secc': 'shield-check', 'cpg-access': 'user-circle', 'cpg-log': 'clock-counter-clockwise', 'cpg': 'user-circle', 'cu-inbox': 'tray',
     'cu-quote': 'currency-circle-dollar', 'cu-svc': 'clipboard-text', 'cu-crq-defer': 'clock', 'cu-crq-merge': 'stack', 'cu-elig': 'identification-badge', 'cu-docs-pq': 'file-text', 'cu-docs-pc': 'handshake', 'cu-docs-sq': 'storefront', 'cu-docs-tl': 'envelope-simple',
     'fin-due': 'calendar-check', 'cu-trin': 'bank', 'cu-opin': 'arrow-counter-clockwise', 'cu-paylinks': 'link-simple',
     'fin-pay': 'receipt', 'comm-send': 'paper-plane-tilt', 'comm-rem': 'bell-ringing', 'comm-dir': 'users-three', 'cs-tickets': 'ticket', 'cx': 'star'
@@ -156,7 +157,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'k-grey': ['#64748B', '#CBD5E1', '#94A3B8'], 'k-char': ['#0F172A', '#64748B', '#1E293B'] /* v1271: لوحة موحّدة متباعدة (ΔE2000 ≥ 18) للملخص والمسار والتنبيهات */
   };
   var COLK = {
-    'adm-home': 'teal', 'cu-list': 'blue', 'cu-new': 'blue', 'cu-pf-ver': 'blue', 'cu-pf-launch': 'blue', 'cu-pf-req': 'blue', 'cu-mem': 'blue', 'cu-secc': 'teal', 'cpg': 'teal', 'cu-inbox': 'violet',
+    'adm-home': 'teal', 'cu-list': 'blue', 'cu-new': 'blue', 'cu-pf-ver': 'blue', 'cu-pf-launch': 'blue', 'cu-pf-req': 'blue', 'cu-mem': 'blue', 'cu-secc': 'teal', 'cpg': 'teal', 'cpg-access': 'teal', 'cpg-log': 'navy', 'cu-inbox': 'violet',
     'cu-quote': 'teal', 'cu-svc': 'violet', 'cu-crq-defer': 'violet', 'cu-crq-merge': 'teal', 'cu-elig': 'teal', 'cu-docs-pq': 'violet', 'cu-docs-pc': 'teal', 'cu-docs-sq': 'violet',
     'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'fin-rec-cash': 'saffron', 'fin-rec-merge': 'saffron', 'fin-rec-defer': 'saffron', 'fin-rec-settle': 'saffron', 'fin-grace': 'saffron', 'fin-case': 'saffron', 'cu-admx-rp': 'blue',
     'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', 'par-rep-pf': 'blue', 'par-rep-inv': 'blue', 'par-rep-profit': 'blue', 'par-rep-wd': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'

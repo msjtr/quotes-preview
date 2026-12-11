@@ -644,12 +644,14 @@ if (ADM) {
     return null; };
   var goOpen = function (k, id, crumb) { goTo(k); setTimeout(function () { open(k, id, crumb); }, 0); };
   window.__teraApp.cfHead = function (id, rp) {
+    css(); /* v1795: أنماط الوحدة تُحقن أيضًا داخل ملف العميل — كانت تُحقن عند فتح صفحة من قسم الشركاء فقط */
     var R = rolesOf(id, rp); if (!R || !R.length) return null;
     return el('div', { class: 'par-roles', 'aria-label': 'أدوار الحساب' }, [el('small', { text: 'الأدوار' })].concat(R.filter(function (r) { return ROLE_T[r]; }).map(function (r) { return el('span', { class: 'par-role is-' + ROLE_T[r][2] }, [ui(ROLE_T[r][1], 14), ROLE_T[r][0]]); })));
   };
   (window.__teraApp.cfTabs = window.__teraApp.cfTabs || []).push({ k: 'par', t: 'الشريك',
     has: function (id, rp) { var R = rolesOf(id, rp); return !!R && R.indexOf('investor') >= 0; },
     render: function (id, rp) {
+      css();
       /* v1794: تبويب «الشريك» بتبويبات فرعية — كل تبويب أداة من أدوات منصة الشريك نفسها، ببيانات هذا الشريك، وبقالب ملف العميل (t2-sec · fx-kpis · cu-mgr-doc · cu-log) */
       var sec = function (t, n, kids, acts) { return el('section', { class: 't2-sec tqn-sec tqn-top' }, [el('div', { class: 't2-group-h t2-sec-h tqn-sec-h' }, [el('span', { class: 't2-sec-tx' }, [el('h2', { class: 't2-group-t', text: t }), n === null || n === undefined ? null : el('span', { class: 'lv-cnt', text: num(n) })]), acts ? el('span', { class: 'par-sec-a' }, acts) : null]), el('div', { class: 't2-sec-b' }, kids)]); };
       var kp = function (l, v, g, tone, sub, cls) { var h = typeof window.__tqTile === 'function' ? window.__tqTile(g, tone) : ''; return el('div', { class: 'fx-kpi' + (cls ? ' ' + cls : '') }, [el('span', { class: 'fx-kpi-ic' }, [h ? svgOf(h) : ui(g, 22)]), el('div', { class: 'fx-kpi-b' }, [el('span', { class: 'fx-kpi-l', text: l }), el('b', { class: 'fx-kpi-v' }, [ltr(v)]), sub ? el('span', { class: 'fx-kpi-s', text: sub }) : null])]); };
@@ -658,7 +660,7 @@ if (ADM) {
       var X = pfOf(id, rp); if (!X) return sec('الشريك', null, [hint('جارٍ تحميل بيانات الشراكة…')]);
       var p = X.p, fin = p.available_balance !== null && p.available_balance !== undefined, M = function (k) { return fin ? money(p[k]) : '—'; };
       var amt = function (v, cr) { return el('b', { class: 'par-amt' + (cr === true ? ' is-cr' : cr === false ? ' is-db' : '') }, [ltr((cr === true ? '+' : cr === false ? '−' : '') + n2(v) + ' ر.س')]); };
-      var drow = function (t, sub, right, on) { return el('div', { class: 'cu-mgr-doc' }, [el('span', { class: 'cu-mgr-doc-t' }, [el('b', {}, [ltr(t)]), el('small', {}, sub)]), el('span', { class: 'adm-doc-a' }, right.concat(on ? [el('button', { type: 'button', class: 't2-btn is-sm', 'data-live-ok': '', onclick: on }, ['فتح'])] : []))]); };
+      var drow = function (t, sub, right, on) { return el('div', { class: 'cu-mgr-doc' }, [el('span', { class: 'cu-mgr-doc-t' }, [el('b', {}, [ltr(t)]), el('small', { text: sub })]), el('span', { class: 'adm-doc-a' }, right.concat(on ? [el('button', { type: 'button', class: 't2-btn is-sm', 'data-live-ok': '', onclick: on }, ['فتح'])] : []))]); };
       var rows = function (L, none, map) { return L.length ? el('div', { class: 'cu-mgr-docs' }, L.map(map)) : hint(none); };
       var depOpen = X.dep.filter(function (d) { return DEP_DONE.concat(DEP_DEAD).indexOf(d.status) < 0; }), wdOpen = X.wd.filter(function (w) { return ['completed', 'rejected'].indexOf(w.status) < 0; });
       var byStat = function (L, MAP) { var o = {}; L.forEach(function (x) { o[x.status] = (o[x.status] || 0) + 1; }); return Object.keys(MAP).filter(function (k) { return o[k]; }).map(function (k) { return kp(MAP[k][0], num(o[k]), 'tag', MAP[k][1]); }); };
@@ -1301,7 +1303,7 @@ function css() {
     + '.egl-av.par-av{background:none;box-shadow:none;display:grid;place-items:center}.egl-av.par-av svg{width:40px;height:44px}.egl-tag.par-tagb{cursor:pointer;font-family:inherit;line-height:inherit;border:1px solid transparent}@media(max-width:640px){.egl-av.par-av{display:none}}.egl-tag.par-tagb:hover{border-color:#0E7C7B;color:#0E7C7B}.egl-go4 .par-file{white-space:nowrap}'
     + '.par-roles{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}.par-roles>small{font-size:12px;font-weight:700;color:#66748C}.par-role{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid}.par-role.is-blue{background:#EEF3FE;border-color:#C9D8FB;color:#2457C5}.par-role.is-teal{background:#E6F7F7;border-color:#BEE6E6;color:#06707A}.par-role.is-violet{background:#F2EEFF;border-color:#D9CFFF;color:#5B3FD1}.par-role.is-navy{background:#EEF1F8;border-color:#CBD3E8;color:#14245E}'
     + '.par-pf{display:grid;gap:16px}.par-pf .par-pf-k+.par-pf-k{margin-top:10px}.par-pf .egl-pill{white-space:nowrap}.par-pf .cu-mgr-doc-t small{direction:rtl}.par-pf .par-amt{white-space:nowrap}.par-pf .par-pf-st{margin:0}.par-pf .par-pf-go{display:flex;justify-content:flex-start;margin-top:12px}.par-pf .t2-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}'
-    + '.lx-tx>.par-roles{margin:10px 0 0}';
+    + '.lx-tx>.par-roles{margin:8px 0 0;gap:6px}.lx-tx>.par-roles>small{font-size:11.5px}.lx-tx .par-role{padding:2px 9px;font-size:11.5px;gap:4px}';
   document.head.appendChild(s);
 }
 })();
