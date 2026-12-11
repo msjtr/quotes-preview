@@ -6829,3 +6829,6 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 
 /* v1799: تبويبات «طلبات الحسابات» أعلى الصفحة دائمًا (صفحات adm-live مرتبة بـ order) */
 .tq-next #pv-root .adm-live > .tqn-views { order: -1 !important; grid-column: 1 / -1; }
+/* v1800: «طلبات الحسابات» أربع بلاطات تملأ العرض (كانت ست أعمدة فتضيق الأسماء) */
+.tq-next #pv-root .adm-live > .tqn-views .tqn-vt.is-tiles:has(> .tqn-v:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .tq-next #pv-root .adm-live > .tqn-views .tqn-vt.is-tiles:has(> .tqn-v:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
