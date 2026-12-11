@@ -61,7 +61,12 @@ function fsize(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFi
 async function uploadMany(files) { var out = []; for (var i = 0; i < files.length; i++) { var f = files[i]; out.push({ path: await upload(f), name: f.name, mime: f.type || null, size: f.size }); } return out; }
 /* إشعار الشريك بحالة طلب الإيداع (البريد · إشعار الجوال · مركز الإشعارات) — الخادم يقرّر الإشعار المستحق من حالة الطلب ويرسله مرة واحدة */
 function depNotify(id) { if (!id) return; api('POST', BASE + '/dep-notify', { id: id }).catch(function () { /* الإشعار لا يوقف الإجراء */ }); }
-function filesList(files) { return el('div', { class: 'par-files' }, (files || []).map(function (f) { return el('button', { type: 'button', class: 'par-fl', 'data-live-ok': '', onclick: function () { openFile('depf', f.id); } }, [ui('file-text', 16), el('span', { text: f.name || 'مرفق' }), f.size ? el('small', {}, [ltr(fsize(f.size))]) : null]); })); }
+/* v1803: اسم المرفق في المنصة بنوعه وترتيبه — لا باسم ملف الشريك: أول مرفق قائم = «إيصال التحويل» (receipt_path)، والبقية «مرفق إضافي ١، ٢…»، ونوعه من صيغته. اسمه الأصلي في التلميح فقط */
+var FKIND = [[/^image\//, /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/, 'صورة'], [/pdf/, /\.pdf$/, 'PDF'], [/word|msword|officedocument\.wordprocessing/, /\.(docx?|rtf|odt)$/, 'مستند'], [/sheet|excel|csv/, /\.(xlsx?|csv|ods)$/, 'جدول'], [/zip|rar|7z|compressed/, /\.(zip|rar|7z)$/, 'ملف مضغوط'], [/^audio\//, /\.(mp3|m4a|wav|ogg|aac)$/, 'صوت'], [/^video\//, /\.(mp4|mov|webm|m4v)$/, 'فيديو']];
+function fKind(f) { var m = String(f.mime || ''), n = String(f.name || '').toLowerCase(); for (var i = 0; i < FKIND.length; i++) if (FKIND[i][0].test(m) || FKIND[i][1].test(n)) return FKIND[i][2]; return 'ملف'; }
+function attNames(files) { var o = {}, n = 0; (files || []).filter(function (f) { return !f.replaced_at; }).slice().sort(function (a, b) { return String(a.at || '') < String(b.at || '') ? -1 : 1; }).forEach(function (f, i) { o[f.id] = i === 0 ? 'إيصال التحويل' : 'مرفق إضافي ' + num(++n); }); return o; }
+function attName(files, f) { return attNames(files)[f.id] || 'مرفق'; }
+function filesList(files) { return el('div', { class: 'par-files' }, (files || []).map(function (f) { var NM = attNames(files); return el('button', { type: 'button', class: 'par-fl', title: f.name || '', 'data-live-ok': '', onclick: function () { openFile('depf', f.id); } }, [ui('file-text', 16), el('span', { text: NM[f.id] || 'مرفق' }), el('small', {}, [fKind(f), f.size ? ' · ' : '', f.size ? ltr(fsize(f.size)) : ''])]); })); }
 function filesDr(d) { drawer({ t: 'مرفقات ' + d.dep_no, sub: money(d.amount), g: 'file-text', tone: 'teal', body: [filesList(d.files)] }); }
 /* اختيار ملفات متعددة قبل الإرسال: يُضاف إلى القائمة ويُحذف منها قبل الرفع */
 function picker(F, onChange) {
@@ -321,7 +326,7 @@ function curFiles(F, o, K) {
       if (rep) F.files = F.files.filter(function (x) { return x !== rep; }); F.files.push(n); F.rp[f.id] = n; F.rm[f.id] = 1; F.miss = F.miss.filter(function (x) { return x !== 'files'; }); o.redraw(); } });
     var acts = el('span', { class: 'par-cf-a' }, gone ? [K.DS.button('تراجع', { size: 'sm', onClick: function () { if (rep) F.files = F.files.filter(function (x) { return x !== rep; }); delete F.rp[f.id]; delete F.rm[f.id]; o.redraw(); } })]
       : [K.DS.button('عرض', { size: 'sm', onClick: function () { openFile('depf', f.id); } }), K.DS.button('استبدال', { size: 'sm', onClick: function () { pickI.click(); } }), K.DS.button('حذف', { size: 'sm', tone: 'danger', onClick: function () { F.rm[f.id] = 1; o.redraw(); } }), pickI]);
-    return K.DS.fileCard({ name: f.name || 'مرفق', note: gone ? (rep ? 'يُستبدل بـ ' + rep.name + ' ويُحذف نهائيًا' : 'يُحذف نهائيًا عند الإرسال') : (f.size ? fsize(f.size) : ''), status: acts });
+    return K.DS.fileCard({ name: attName(o.cur, f) + ' · ' + fKind(f), note: gone ? (rep ? 'يُستبدل بـ ' + rep.name + ' ويُحذف نهائيًا' : 'يُحذف نهائيًا عند الإرسال') : (f.size ? fsize(f.size) : ''), status: acts });
   }));
 }
 /* الأقسام: [بيانات التحويل، الحساب المحوَّل إليه والإيصالات] — o: { accounts, banks, admin, partners, me, redraw, aside } */
@@ -959,7 +964,7 @@ if (ADM) {
     stage.addEventListener('pointerup', function () { drag = null; stage.classList.remove('is-grab'); });
     stage.addEventListener('wheel', function (e) { if (!img || !e.ctrlKey) return; e.preventDefault(); V.z = Math.min(5, Math.max(0.3, V.z + (e.deltaY < 0 ? 0.2 : -0.2))); apply(); }, { passive: false });
     var ib = function (g, lbl, fn) { return el('button', { type: 'button', class: 'par-pv-b', 'aria-label': lbl, title: lbl, 'data-live-ok': '', onclick: fn }, [ui(g, 16)]); };
-    var head = el('div', { class: 'par-pv-tb' }, [el('b', { class: 'par-pv-n', text: f.name || 'مرفق' }), cd,
+    var head = el('div', { class: 'par-pv-tb' }, [cd, /* v1803: بلا اسم الملف — ظاهر في بطاقته فوق */
       el('span', { class: 'par-pv-tools' }, [ib('magnifying-glass-minus', 'تصغير', function () { V.z = Math.max(0.3, V.z - 0.25); apply(); }), ib('magnifying-glass-plus', 'تكبير', function () { V.z = Math.min(5, V.z + 0.25); apply(); }),
         ib('arrows-clockwise', 'تدوير', function () { V.rot = (V.rot + 90) % 360; apply(); }), ib('arrows-out', 'حجم الإطار', function () { V.z = 1; V.rot = 0; apply(); stage.scrollTo(0, 0); }),
         ib('file-text', 'فتح في نافذة جديدة', function () { if (url) window.open(url, '_blank'); else load(); }),
@@ -992,8 +997,11 @@ if (ADM) {
     var cur = (d.files || []).filter(function (f) { return !f.replaced_at; }), old = (d.files || []).filter(function (f) { return f.replaced_at; });
     var sel = cur.filter(function (f) { return f.id === S.fsel; })[0] || cur[0];
     var pick = function (accept, fn) { var i = el('input', { type: 'file', accept: ACCEPT, multiple: accept ? true : null, style: 'display:none', onchange: function (e) { var fs = [].slice.call(e.target.files || []); if (!fs.length) return; var big = fs.filter(function (x) { return x.size > MAXB(); }); if (big.length) return pop(false, 'ملفات أكبر من ' + UPMB + ' ميغابايت', big.map(function (x) { return x.name; })); fn(fs); } }); document.body.appendChild(i); i.click(); setTimeout(function () { i.remove(); }, 60000); };
-    var fc = function (f, isOld) { return el('button', { type: 'button', class: 'par-fl' + (sel && f.id === sel.id ? ' is-on' : '') + (isOld ? ' is-old' : ''), 'data-live-ok': '', onclick: function () { if (isOld) { openFile('depf', f.id); return; } S.fsel = f.id; S.pv = null; draw(k); } },
-      [ui('file-text', 16), el('span', { text: f.name || 'مرفق' }), el('small', {}, [f.size ? ltr(fsize(f.size)) : '', ' · ' + (f.by || '') + (isOld ? ' · مستبدَل ' + day(f.replaced_at) : ' · ' + day(f.at))])]); };
+    var NM = attNames(d.files);
+    /* v1803: بطاقة المرفق — اسمه في المنصة ونوعه في السطر الأول، والحجم والرافع والتاريخ في الثاني؛ والضغط على المعروض لا يعيد تحميله */
+    var fc = function (f, isOld) { var on = sel && f.id === sel.id && !isOld; return el('button', { type: 'button', class: 'par-fl par-fl2' + (on ? ' is-on' : '') + (isOld ? ' is-old' : ''), title: f.name || '', 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { if (isOld) { openFile('depf', f.id); return; } if (on) return; S.fsel = f.id; S.pv = null; draw(k); } },
+      [ui('file-text', 16), el('span', { class: 'par-fl-t' }, [el('b', { text: isOld ? 'مرفق مستبدَل' : (NM[f.id] || 'مرفق') }), el('em', { class: 'par-fl-k', text: fKind(f) })]),
+        el('small', {}, [f.size ? ltr(fsize(f.size)) : '', f.size ? ' · ' : '', (f.by || '') + ' · ' + day(isOld ? f.replaced_at : f.at)])]); };
     var tools0 = can ? [sel ? btn('استبدال الملف', { ic: 'arrows-clockwise', on: function () { pick(false, function (fs) { act(null, null, async function () { var L = await uploadMany(fs.slice(0, 1)); await rpc('admin_par_deposit_attach', { p_id: d.id, p_files: L }); await api('POST', BASE + '/file-remove', { file: sel.id }); /* v1802: الاستبدال يحذف القديم نهائيًا */ }, function () { S.fsel = null; refresh(); }); }); } }) : null,
       btn('إضافة مرفق', { ic: 'plus', on: function () { pick(true, function (fs) { act(null, null, async function () { var L = await uploadMany(fs); await rpc('admin_par_deposit_attach', { p_id: d.id, p_files: L }); }, refresh); }); } })] : [];
     var att = el('section', { class: 'egl-card par-att' }, [el('div', { class: 'par-ch' }, [tile('file-text', 'teal', 'is-s'), el('b', { text: 'الإيصالات والمرفقات' })]),
@@ -1356,6 +1364,7 @@ function css() {
     + '.egl-av.par-av{background:none;box-shadow:none;display:grid;place-items:center}.egl-av.par-av svg{width:40px;height:44px}.egl-tag.par-tagb{cursor:pointer;font-family:inherit;line-height:inherit;border:1px solid transparent}@media(max-width:640px){.egl-av.par-av{display:none}}.egl-tag.par-tagb:hover{border-color:#0E7C7B;color:#0E7C7B}.egl-go4 .par-file{white-space:nowrap}'
     + '.par-roles{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}.par-roles>small{font-size:12px;font-weight:700;color:#66748C}.par-role{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid}.par-role.is-blue{background:#EEF3FE;border-color:#C9D8FB;color:#2457C5}.par-role.is-teal{background:#E6F7F7;border-color:#BEE6E6;color:#06707A}.par-role.is-violet{background:#F2EEFF;border-color:#D9CFFF;color:#5B3FD1}.par-role.is-navy{background:#EEF1F8;border-color:#CBD3E8;color:#14245E}'
     + '.par-pf{display:grid;gap:16px}.par-pf .par-pf-k+.par-pf-k{margin-top:10px}.par-pf .egl-pill{white-space:nowrap}.par-pf .cu-mgr-doc-t small{direction:rtl}.par-pf .par-amt{white-space:nowrap}.par-pf .par-pf-st{margin:0}.par-pf .par-pf-go{display:flex;justify-content:flex-start;margin-top:12px}.par-pf .t2-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}'
+    + '.par-fl2{flex-wrap:wrap;row-gap:2px}.par-fl2 .par-fl-t{display:inline-flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}.par-fl2 .par-fl-t b{font-weight:800}.par-fl-k{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#EEF3FE;color:#2457C5}.par-fl2>small{flex:1 0 100%;padding-inline-start:24px}.par-fl2.is-on{cursor:default}'
     + '.par-cf-a{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}'
     + '.lx-tx>.par-roles{margin:8px 0 0;gap:6px}.lx-tx>.par-roles>small{font-size:11.5px}.lx-tx .par-role{padding:2px 9px;font-size:11.5px;gap:4px}';
   document.head.appendChild(s);
