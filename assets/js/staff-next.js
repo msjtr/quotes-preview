@@ -16,10 +16,7 @@
     /* v1796: القائمة بحسب العمل — أقسام الأدوار (العملاء · الشركاء · الفريق) فيها ما يخص الدور وحده، والأقسام المشتركة (الطلبات والعقود · المالية · التواصل · مركز الأمان) مستقلة، وكل صفحة في مكان واحد (قرار المشرف العام 2026-12-11) */
     ['', [
       ['cu-list', 'ملفات العملاء', ['cu']],
-      ['cu-new', 'العملاء الجدد', ['cu']],
-      ['cu-pf-ver', 'طلبات توثيق الملف', ['cu']],
-      ['cu-pf-req', 'طلبات تحديث الملف', ['cu']],
-      ['cu-pf-launch', 'تدشين الحساب', ['cu']],
+      ['cu-new', 'طلبات الحسابات', ['cu']], /* v1798: العملاء الجدد · التوثيق · التحديث · التدشين صفحة واحدة بتبويبات (VIEWS) — قرار المشرف العام 2026-12-11 */
       ['cu-mem', 'العضويات والنقاط', ['cu']]
     ], 'قسم العملاء'],
     ['', [
@@ -79,7 +76,7 @@
   /* الصفحة الفرعية ← أقرب بند في الشجرة (من سجل صفحات المنصة) — لتمييز البند الحالي فقط */
   var UP = {
     'cu-file': 'cu-list', 'cu-pf-files': 'cu-list', 'cu-pf-file': 'cu-list', 'cu-pf': 'cu-list',
-    'cu-pf-req': 'cu-list', 'cu-pf-mig': 'cu-pf-ver', 'cu-pf-acct': 'cu-list', 'cu-inbox': 'cu-list', 'cu-mem': 'cu-list',
+    'cu-pf-req': 'cu-new', 'cu-pf-ver': 'cu-new', 'cu-pf-launch': 'cu-new', 'cu-pf-mig': 'cu-new', 'cu-pf-acct': 'cu-list', 'cu-inbox': 'cu-list', 'cu-mem': 'cu-list',
     'cu-comms': 'cu-list', 'cu-acc': 'cu-list', 'cu-secc': 'cu-list', 'cu-sx-sess': 'cu-secc', 'cu-sx-reccode': 'cu-secc',
     'cu-sx-totp': 'cu-secc', 'cu-sx-mail': 'cu-secc', 'cu-wa-pins': 'cu-secc', 'cu-2fa': 'cu-secc',
     'cu-mon-activity': 'cu-secc', 'cu-mon-alerts': 'cu-secc', 'cu-mon-sens': 'cu-secc', 'cu-mon-sec': 'cu-secc',
@@ -115,6 +112,9 @@ var VIEWS = [
     ['fin-bond', 'الضمانات', null, [['fin-bond', 'السندات'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']], ['shield-check', 'blue', 'السندات والاستقطاع والشيكات']],
     ['fin-legal', 'القانوني', null, null, ['gavel', 'red', 'الملفات والإنذارات']], ['fin-log', 'السجل', null, null, ['clock-counter-clockwise', 'slate', 'ما أُرسل · ملاحظات الموظفين']]]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
   /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
+  /* v1798: طلبات الحسابات — أربع صفحات بتبويبات أعلى الصفحة، والوصف من بطاقات قسم العملاء نفسها */
+  ['cu-new', [['cu-new', 'العملاء الجدد', null, null, ['user', 'blue', 'سجّلوا خلال آخر 14 يومًا']], ['cu-pf-ver', 'طلبات توثيق الملف', null, null, ['seal-check', 'teal', 'مراجعة البنود واعتمادها أو إعادتها']],
+    ['cu-pf-req', 'طلبات تحديث الملف', null, null, ['note-pencil', 'saffron', 'تعديلات على ملف معتمد']], ['cu-pf-launch', 'تدشين الحساب', null, null, ['rocket-launch', 'violet', 'المعتمدة بانتظار التدشين']]]],
   ['fin-req', [['fin-req', 'طلبات السداد المبكر'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
   ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]],
   ['par-opp', [['par-opp', 'فرصة شراكة'], ['par-opp-ext', 'شراكة ممتدة']]], /* v1772: سوق الفرص */
@@ -122,7 +122,7 @@ var VIEWS = [
   ['comm-send', [['comm-send', 'الإرسال'], ['comm-rep', 'تقرير الإرسال'], ['cx-log', 'دعوات الاستبانة']]], /* v1012: كل سجل إرسال في مكانه — ودعوات الاستبانة مع الإرسال */
   ['cx', [['cx', 'المؤشرات'], ['cx-review', 'التقييمات'], ['cx-rate', 'إعادة التقييم']]] /* v1012: تجربة العملاء للنتائج — بلا صفحة فهرس · v1699: + إعادة التقييم (من التذكير) */
 ];
-var TABS = { 'fin-due': true }; /* v1699: مجموعات تبقى تبويباتها ظاهرة بدل قائمة «العرض» */
+var TABS = { 'fin-due': true, 'cu-new': true }; /* v1699: مجموعات تبقى تبويباتها ظاهرة بدل قائمة «العرض» */
 /* سجل السداد حسب الطريقة — اختيارات داخل التبويب نفسه */
 var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'], ['cash', 'نقدًا'], ['settle', 'سداد قيمة المنتج'], ['merge', 'توحيد'], ['defer', 'تأجيل'], ['waive', 'إعفاء فرق'], ['round', 'فرق تقريب'], ['oth', 'بلا طريقة مسجّلة']];
   
@@ -325,9 +325,10 @@ function viewsOf(k) {
   }
   return null;
 }
+var ACCV = { 'cu-new': 1, 'cu-pf-ver': 1, 'cu-pf-req': 1, 'cu-pf-launch': 1 }; /* v1798: صفحات «طلبات الحسابات» تُرسم في adm-live */
 function strip() {
   /* v708: صفحات «إجراءات الإدارة» (cu-admx-*) تُرسم في حاوية adm-live لا lv-page */
-  var k = window.__lvKey || '', page = document.querySelector('#pv-root .lv-page') || ((/^cu-admx-/.test(k) || k === 'fin-bond') ? document.querySelector('#pv-root > .t2-stack.adm-live') : null); /* v1701: «الضمانات» (السندات) في حاوية adm-live */
+  var k = window.__lvKey || '', page = document.querySelector('#pv-root .lv-page') || ((/^cu-admx-/.test(k) || k === 'fin-bond' || ACCV[k]) ? document.querySelector('#pv-root > .t2-stack.adm-live') : null); /* v1701: «الضمانات» (السندات) في حاوية adm-live */
   var had = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('.tqn-views'));
   document.querySelectorAll('.tqn-views').forEach(function (x) { if (x.parentNode !== page || x.getAttribute('data-k') !== k) x.remove(); });
   if (!page || !k) return;
@@ -620,8 +621,6 @@ function geoQ() {
   var K = 'tqn.sideMin', KG = 'tqn.sideClosed', busy = false, USR = false;
   ['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { USR = true; }, true); }); /* v1778 */
   function closedList() { try { var a = JSON.parse(localStorage.getItem(KG) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  /* v1797: اسم مجموعة البند — رأس المجموعة، أو اسم القسم إن كان البند مباشرًا في القسم (بعد ترتيب القائمة بحسب العمل v1796) */
-  function grpOf(el) { var g = el && el.closest('.tqn-g'), t = g ? txt(g.querySelector(':scope > .tqn-gh')) : ''; if (!t && el) { var sc = el.closest('.tqn-sec'); t = sc ? txt(sc.querySelector(':scope > .tqn-sec-h')) : ''; } return t; }
   function ghName(g) { var h = g.querySelector(':scope > .tqn-gh span'); return h ? h.textContent.trim() : ''; }
   function T2() { return document.querySelector('#pv-host .t2'); }
   function want() { try { return localStorage.getItem(K) === '1'; } catch (e) { return false; } }
@@ -747,6 +746,8 @@ function geoQ() {
   var AG = [['التحصيل والسداد', ['pset', 'plink', 'btr', 'gwop']], ['تعديل الدفعات', ['edit', 'waive', 'link', 'unset']], ['حالة العقد', ['settle', 'close', 'reopen', 'cedit']]];
   var AIC = { pset: '✓', plink: '⛓', btr: '⇄', settle: '◎', gwop: '↺', edit: '✎', waive: '½', link: '⤳', unset: '↶', close: '■', reopen: '□', cedit: '✎' };
   function txt(el) { return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  /* v1797: اسم مجموعة البند — رأس المجموعة، أو اسم القسم إن كان البند مباشرًا في القسم (بعد ترتيب القائمة بحسب العمل v1796) */
+  function grpOf(el) { var g = el && el.closest('.tqn-g'), t = g ? txt(g.querySelector(':scope > .tqn-gh')) : ''; if (!t && el) { var sc = el.closest('.tqn-sec'); t = sc ? txt(sc.querySelector(':scope > .tqn-sec-h')) : ''; } return t; }
   function head(sec) { return sec ? sec.querySelector(':scope > .t2-sec-h') : null; }
   function body(sec) { return sec ? sec.querySelector(':scope > .t2-sec-b') : null; }
   function title(sec) { var h = head(sec); return h ? txt(h.querySelector('.t2-group-t, h2, h3')) : ''; }
