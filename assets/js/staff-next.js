@@ -620,6 +620,8 @@ function geoQ() {
   var K = 'tqn.sideMin', KG = 'tqn.sideClosed', busy = false, USR = false;
   ['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { USR = true; }, true); }); /* v1778 */
   function closedList() { try { var a = JSON.parse(localStorage.getItem(KG) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  /* v1797: اسم مجموعة البند — رأس المجموعة، أو اسم القسم إن كان البند مباشرًا في القسم (بعد ترتيب القائمة بحسب العمل v1796) */
+  function grpOf(el) { var g = el && el.closest('.tqn-g'), t = g ? txt(g.querySelector(':scope > .tqn-gh')) : ''; if (!t && el) { var sc = el.closest('.tqn-sec'); t = sc ? txt(sc.querySelector(':scope > .tqn-sec-h')) : ''; } return t; }
   function ghName(g) { var h = g.querySelector(':scope > .tqn-gh span'); return h ? h.textContent.trim() : ''; }
   function T2() { return document.querySelector('#pv-host .t2'); }
   function want() { try { return localStorage.getItem(K) === '1'; } catch (e) { return false; } }
@@ -810,7 +812,7 @@ function geoQ() {
     /* v808: صفحة فُتحت من بطاقة في صفحة أقسام (إعدادات النظام · مركز الأمن …) — المسار: الرئيسية › المجموعة › الصفحة الأم › الصفحة */
     var hf = ST.__hubFrom;
     if (!on && hf && document.body.contains(hf)) {
-      var hi = hf.getAttribute('title') || txt(hf), hgr = hf.closest('.tqn-g'), hgl = hgr ? txt(hgr.querySelector('.tqn-gh')) : '', hp = txt(document.getElementById('pv-title')) || srcLast;
+      var hi = hf.getAttribute('title') || txt(hf), hgl = grpOf(hf), hp = txt(document.getElementById('pv-title')) || srcLast;
       if (hp && hp !== hi) {
         L.push({ t: 'الرئيسية', home: 1, go: function () { if (homeBtn) homeBtn.click(); else if (srcBtns[0]) srcBtns[0].click(); } });
         if (hgl && hgl !== hi) L.push({ t: hgl, grp: 1 });
@@ -823,7 +825,7 @@ function geoQ() {
     /* v755: ملف فُتح من «العملاء الجدد» — المسار يرجع إليها لا إلى «ملفات العملاء» */
     var ncB = null;
     if (ST.fromNc && document.querySelector('#pv-root .tqn-cf')) { ncB = [].filter.call(document.querySelectorAll('.tqn-nav .tqn-i'), function (x) { return /^العملاء الجدد$/.test(x.getAttribute('title') || txt(x)); })[0] || null; if (ncB) item = 'العملاء الجدد'; }
-    var g = on.closest('.tqn-g'), gl = g ? txt(g.querySelector('.tqn-gh')) : '';
+    var gl = grpOf(on);
     L.push({ t: 'الرئيسية', home: 1, go: function () { if (srcBtns[0]) srcBtns[0].click(); else if (homeBtn) homeBtn.click(); } });
     if (gl && gl !== item) L.push({ t: gl, grp: 1, go: function () { if (window.__tqnGrpGo) window.__tqnGrpGo(gl); } });
     var pt = txt(document.getElementById('pv-title')) || srcLast, deep = src.querySelectorAll('.t2-crumb-li').length >= 3;
@@ -1657,7 +1659,7 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
   /* v819: البند المفتوح في القائمة إن كان من مجموعة «الطلبات والعقود» */
   function rqOn() {
     var on = document.querySelector('.tqn-nav .tqn-i.is-on'); if (!on) return null;
-    var g = on.closest('.tqn-g'), gl = g ? txt(g.querySelector('.tqn-gh')) : '';
+    var gl = grpOf(on);
     return gl === 'الطلبات والعقود' ? { g: gl, t: on.getAttribute('title') || txt(on), el: on } : null;
   }
   /* v819: صفحة الطلب أو العرض — تبويب لكل قسم (الإجراء أولًا)، وأزرار الصفحة ظاهرة دائمًا */

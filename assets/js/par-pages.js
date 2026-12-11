@@ -691,6 +691,33 @@ if (ADM) {
       };
       return el('div', { class: 'par-pf' }, [bar].concat((V[cur] || V.sum)()));
     } });
+  /* v1797: تبويب «الموظف» في ملف الشخص — من سجل الموظف نفسه (admin_staff_detail) بقالب الملف، بلا بيانات شخصية ولا مالية (تبقى في «البيانات والحساب») */
+  var EMP = {}, EMPQ = {}, ESUB = {};
+  var empOf = function (id, rp) { if (EMP[id]) return EMP[id]; if (!EMPQ[id]) { EMPQ[id] = 1; Promise.all([rpc('admin_staff_detail', { p_id: id }).catch(function (e) { return { ok: false, error: e.message }; }), rpc('admin_staff_access_report', { p_staff: id }).catch(function () { return null; })]).then(function (r) { EMP[id] = { d: r[0] || {}, a: r[1] || {} }; EMPQ[id] = 0; if (rp) rp(); }); } return null; };
+  window.__teraApp.cfTabs.push({ k: 'emp', t: 'الموظف',
+    has: function (id, rp) { var R = rolesOf(id, rp); return !!R && R.indexOf('staff') >= 0; },
+    render: function (id, rp) {
+      css();
+      var sec = function (t, n, kids) { return el('section', { class: 't2-sec tqn-sec tqn-top' }, [el('div', { class: 't2-group-h t2-sec-h tqn-sec-h' }, [el('span', { class: 't2-sec-tx' }, [el('h2', { class: 't2-group-t', text: t }), n === null || n === undefined ? null : el('span', { class: 'lv-cnt', text: num(n) })])]), el('div', { class: 't2-sec-b' }, kids)]); };
+      var kp = function (l, v, g, tone, cls) { var h = typeof window.__tqTile === 'function' ? window.__tqTile(g, tone) : ''; return el('div', { class: 'fx-kpi' + (cls ? ' ' + cls : '') }, [el('span', { class: 'fx-kpi-ic' }, [h ? svgOf(h) : ui(g, 22)]), el('div', { class: 'fx-kpi-b' }, [el('span', { class: 'fx-kpi-l', text: l }), el('b', { class: 'fx-kpi-v', text: blank(v) ? '—' : String(v) })])]); };
+      var hint = function (t) { return el('small', { class: 'cu-dr-hint', text: t }); };
+      var X = empOf(id, rp); if (!X) return el('div', { class: 'par-pf' }, [sec('الموظف', null, [hint('جارٍ تحميل بيانات الموظف…')])]);
+      var D = X.d, f = D.staff;
+      if (!D.ok || !f) return el('div', { class: 'par-pf' }, [sec('الموظف', null, [hint(D.error === 'no_permission' ? 'لا صلاحية لعرض بيانات هذا الموظف.' : 'تعذّر تحميل بيانات الموظف.')])]);
+      var TY = { admin: 'مشرف', employee: 'موظف', marketer: 'مسوّق' }, roles = D.roles || [], ov = D.overrides || [];
+      var cur = ESUB[id] || 'work';
+      var SUB = [['work', 'بيانات العمل', null], ['roles', 'الأدوار والصلاحيات', roles.length]];
+      var bar = el('div', { class: 'tqn-st is-s par-pf-st', role: 'tablist', 'aria-label': 'أقسام الموظف' }, SUB.map(function (t) { var on = t[0] === cur; return el('button', { type: 'button', class: 'tqn-st-b' + (on ? ' is-on' : ''), role: 'tab', 'aria-selected': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { if (on) return; ESUB[id] = t[0]; rp(); } }, [el('span', { text: t[1] }), t[2] ? el('i', { text: num(t[2]) }) : null]); }));
+      var V = {
+        work: function () { return sec('بيانات العمل', null, [
+          el('div', { class: 'fx-kpis cf-kpis par-pf-k' }, [kp('المسمّى الوظيفي', f.job_title, 'identification-badge', 'navy'), kp('القسم', f.department, 'users', 'teal'), kp('نوع الحساب', TY[f.staff_type] || f.staff_type, 'briefcase', 'violet')]),
+          el('div', { class: 'fx-kpis cf-kpis par-pf-k' }, [kp('الرقم الوظيفي', f.employee_code, 'identification-card', 'blue'), kp('تاريخ الالتحاق', f.join_date ? day(f.join_date) : '', 'clock', 'saffron'), kp('حالة الحساب', f.status === 'active' ? 'نشط' : f.status, 'shield-check', f.status === 'active' ? 'green' : 'red', f.status === 'active' ? 'is-ok' : 'is-bad')])]); },
+        roles: function () { return sec('الأدوار والصلاحيات', roles.length, [
+          roles.length ? el('div', { class: 'cu-mgr-docs' }, roles.map(function (r) { return el('div', { class: 'cu-mgr-doc' }, [el('span', { class: 'cu-mgr-doc-t' }, [el('b', { text: r.label || r.key }), el('small', { dir: 'ltr', text: r.key })])]); })) : hint('لا أدوار مسندة.'),
+          ov.length ? hint(num(ov.length) + ' صلاحية مخصّصة لهذا الموظف خارج أدواره.') : null]); }
+      };
+      return el('div', { class: 'par-pf' }, [bar, V[cur]()]);
+    } });
   /* قائمة الشركاء: حصاد سريع لكل شريك بقالب القوائم (egl-row4) — زرها الوحيد «فتح الملف» على تبويب «الشريك» */
   page('par-list', 'الشركاء', ['users-three', 'teal'], 'par', function (S) {
     var L = A.pt, rows = L ? search(L, S.q, function (p) { return [p.full_name, p.tera_id, p.email, p.phone]; }) : null;
