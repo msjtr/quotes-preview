@@ -6826,3 +6826,6 @@ html .srd .sh.sh :focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-gh.has-gi > span:first-child { font-size: 14px !important; font-weight: 800 !important; }
 .tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-sec-b > .tqn-sub-0 { margin-inline-start: 10px; }
 .tq-next #pv-host .t2-app > .t2-side .tqn-nav .tqn-sub-g:not(.is-closed) > .t2-side-gb { padding-inline-start: 8px; }
+
+/* v1799: تبويبات «طلبات الحسابات» أعلى الصفحة دائمًا (صفحات adm-live مرتبة بـ order) */
+.tq-next #pv-root .adm-live > .tqn-views { order: -1 !important; grid-column: 1 / -1; }

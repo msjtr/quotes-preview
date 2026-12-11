@@ -1593,6 +1593,7 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
     }
     [].forEach.call(L.querySelectorAll(':scope > .cu-bd-form'), function (f) { cls(f, 'tqn-nc-flt', true); });
     var acts = L.querySelector(':scope > .t2-pb-actions'); cls(acts, 'tqn-nc-act', !!acts);
+    if (acts) [].forEach.call(acts.querySelectorAll('button'), function (b) { if (txt(b) === 'طلبات توثيق الملف') cls(b, 'tqn-hide', true); }); /* v1799: صار تبويبًا في «طلبات الحسابات» — بلا زر مكرر */
     cls(L.querySelector(':scope > .cu-kpis'), 'tqn-nc-k', true);
     var gl = L.querySelector(':scope > .nr-gl');
     if (gl) {
