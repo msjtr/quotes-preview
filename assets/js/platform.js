@@ -13134,7 +13134,7 @@ window.__TMWALDONE = function (name, gift) { S.toast = gift ? 'أُضيفت ال
  * المقاس يُختار تلقائيًا: جوال/شاشة طولية ← 1080×1920، وغير ذلك ← 1920×1080. عند أول تدشين: التخطّي بعد 10 ثوانٍ، وعند الإعادة: إغلاق متاح.
  * الفيلم باسم العميل يُجهَّز عند طلبه فقط (GitHub Actions) ويبقى 30 يومًا في R2 ثم يُحذف تلقائيًا. */
 const FILM_CDN = 'https://media.tera-services.com.sa/';
-const FILM_V = '?v=2'; /* رقم نسخة أفلام المكتبة — يُرفع عند استبدال أي فيلم حتى لا تبقى نسخة مخزّنة قديمة */
+const FILM_V = '?v=3'; /* رقم نسخة أفلام المكتبة — يُرفع عند استبدال أي فيلم حتى لا تبقى نسخة مخزّنة قديمة */
 const FILM_LIB = [
   { k: 'launch-l', t: 'فيلم التدشين الجديد — أفقي', d: '«صُنعت لك» · 32 ثانية · 1920×1080 · للويب والشاشات', l: 'library/launch-landscape', tag: ['المعتمد', 'ok'] },
   { k: 'launch-p', t: 'فيلم التدشين الجديد — طولي', d: '«صُنعت لك» · 32 ثانية · 1080×1920 · للجوال والتواصل الاجتماعي', l: 'library/launch-portrait', por: true, tag: ['المعتمد', 'ok'] },
@@ -13143,7 +13143,7 @@ const FILM_LIB = [
   { k: 'membership-p', t: 'فيلم العضويات — طولي', d: 'المستويات والنقاط والمزايا · دقيقة و15 ثانية · 1080×1920 · للجوال والتواصل الاجتماعي', l: 'library/membership-portrait', por: true, share: true, tag: ['معتمد', 'ok'] },
   { k: 'families-p', t: 'فيلم «احتياجك» — طولي', d: '«نوفّره لك مع شركائنا» · لكل أسرة حل · دقيقة و11 ثانية · 1080×1920 · للجوال والتواصل الاجتماعي', l: 'library/families-portrait', por: true, share: true, tag: ['معتمد', 'ok'] },
   { k: 'abusaud-p', t: 'فيلم «أبو سعود» — طولي', d: 'قصة برسائل واتساب · «من الاحتياج إلى الحل» · دقيقة و39 ثانية · 1080×1920 · النسخة الأصلية الكاملة للجوال والعرض', l: 'library/abusaud-portrait', por: true, share: true, tag: ['معتمد', 'ok'] },
-  { k: 'abusaud-s', t: 'فيلم «أبو سعود» — نسخة النشر', d: 'مختصر · دقيقة و14 ثانية · 720×1280 · حبيبات أخف ليقلّ أثر الضغط · مصمَّم لحالة واتساب وسناب شات', l: 'library/abusaud-short', por: true, share: true, tag: ['معتمد', 'ok'] },
+  { k: 'abusaud-s', t: 'فيلم «أبو سعود» — نسخة النشر', d: 'مختصر · دقيقة و17 ثانية · 720×1280 · حبيبات أخف ليقلّ أثر الضغط · مصمَّم لحالة واتساب وسناب شات', l: 'library/abusaud-short', por: true, share: true, tag: ['معتمد', 'ok'] },
   { k: 'home-old', t: 'فيلم الصفحة الرئيسية السابق', d: 'محفوظ للأرشيف · أفقي وطولي', l: 'library/home-old-landscape', p: 'library/home-old-portrait', tag: ['أرشيف', null] },
   { k: 'ref', t: 'الفيلم المرجعي v12', d: 'عيّنة مرجعية لأي فيلم قادم · 3 دقائق · 1920×1080', l: 'library/reference-v12', tag: ['مرجع', 'info'] }];
 const FILM_LAUNCH = { l: 'library/launch-landscape', p: 'library/launch-portrait' };
