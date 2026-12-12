@@ -1351,7 +1351,8 @@ if (ADM) {
     var top = el('div', { class: 'par-ltb' }, [fld('الشريك', pk)]);
     if (!S.u) return [top, empty('اختر الشريك لعرض كشفه', '', 'user')];
     if (!S.led) return [top, note('جارٍ التحميل…')];
-    var reload0 = function () { S.led = null; draw('par-stmt'); rpc('admin_par_ledger', { p_user: S.u }).then(function (j) { S.led = j; A.pt = null; partners(); draw('par-stmt'); }); };
+    /* v1816: بعد أي إجراء يُعاد تحميل الكشف وقائمة الشركاء معًا ثم يُرسم — كان يُرسم قبل وصول القائمة فيبقى «جارٍ التحميل» */
+    var reload0 = function () { S.led = null; A.pt = null; draw('par-stmt'); Promise.all([rpc('admin_par_ledger', { p_user: S.u }), partners()]).then(function (x) { S.led = x[0]; draw('par-stmt'); }, function (e) { P['par-stmt'].err = e.message; draw('par-stmt'); }); };
     /* v1814: صاحب «إعداد وتجهيز واعتماد» ينفّذ مباشرة، وصاحب «إعداد وتجهيز» يُرسل طلبًا بانتظار الاعتماد (يقرّر الخادم) */
     var CAN = !!S.led.can_approve, GO = function (t) { return CAN ? t : 'إرسال للاعتماد'; };
     var fin = function (r, ev) { if (r && r.pending) { pop(true, 'أُرسل للاعتماد', [r.req_no + ' · يُنفَّذ بعد اعتماد صاحب الصلاحية، ولا يصل الشريك شيء قبله.']); return; } if (ev && r && r.id) wNotify(r.ev || ev, r.id); };
