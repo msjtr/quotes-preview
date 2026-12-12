@@ -181,8 +181,8 @@ async function act(b, d, fn, done) {
 }
 function printDoc(title, sub, secs) {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var h = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:#0F1B33;margin:28px}h1{font-size:20px;margin:0 0 4px}p{color:#5B6B7C;margin:0 0 18px;font-size:13px}h2{font-size:15px;margin:18px 0 8px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #D4DEEA;padding:7px 8px;text-align:right}th{background:#F3F6F9}td.n{direction:ltr;text-align:left;white-space:nowrap}footer{margin-top:24px;font-size:11px;color:#7C8899}</style></head><body><h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p>';
-  secs.forEach(function (s) { h += (s.t ? '<h2>' + esc(s.t) + '</h2>' : '') + '<table><thead><tr>' + s.hd.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + s.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (s.n && s.n.indexOf(i) >= 0 ? ' class="n"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; });
+  var h = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:#0F1B33;margin:28px}h1{font-size:20px;margin:0 0 4px}p{color:#5B6B7C;margin:0 0 18px;font-size:13px}h2{font-size:15px;margin:18px 0 8px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #D4DEEA;padding:7px 8px;text-align:right}th{background:#F3F6F9}td.n{direction:ltr;text-align:left;white-space:nowrap}footer{margin-top:24px;font-size:11px;color:#7C8899}.tx{font-size:13px;line-height:1.9}.tx .egl-kpi-ic,.tx svg{display:none}.tx h4{font-size:14px;margin:14px 0 4px}.tx h4 i{display:none}.tx h5{font-size:13px;margin:8px 0 2px;color:#0E7C70}.tx ol{padding-inline-start:22px;margin:4px 0}.tx ul{margin:2px 0}.tx .ivs-li{margin:4px 0}.tx .ivs-bt{display:none}.tx .par-mut{color:#334155}</style></head><body><h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p>';
+  secs.forEach(function (s) { if (s.html != null) { h += (s.t ? '<h2>' + esc(s.t) + '</h2>' : '') + '<div class="tx">' + s.html + '</div>'; return; } h += (s.t ? '<h2>' + esc(s.t) + '</h2>' : '') + '<table><thead><tr>' + s.hd.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + s.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (s.n && s.n.indexOf(i) >= 0 ? ' class="n"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; });
   h += '<footer>منصة تيرا للخدمات المتكاملة — صدر في ' + esc(day(new Date().toISOString())) + '</footer></body></html>';
   var w = window.open('', '_blank'); if (!w) { pop(false, 'تعذّر فتح نافذة الطباعة', ['اسمح بالنوافذ المنبثقة لهذا الموقع.']); return; }
   w.document.open(); w.document.write(h); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { void e; } }, 300);
@@ -254,6 +254,13 @@ function partKV(c, o, L) {
 function schTable(rows) { return rows.length ? table(['#', 'تاريخ التحصيل', 'رأس المال', 'الربح', 'إجمالي الدفعة', 'الحالة'], rows.map(function (s) { return [String(s.seq), day(s.due_date), money(s.capital), money(s.profit), money(s.total), pill(SC_ST, s.status)]; })) : empty('لا جدول تحصيل بعد', ''); }
 function feeTable(rows, L) { return rows.length ? table(['البند', 'القيمة شاملة الضريبة', 'عدد الأقساط', 'القسط', 'الحالة'], rows.map(function (f) { return [f.item_label || L('fee_item', f.item), money(f.amount_vat), f.months, money(f.monthly), pill(FEE_ST, f.status)]; })) : empty('لا رسوم على المشاركة', ''); }
 /* v1819: الإقرارات التي وافق عليها الشريك عند دخوله — نسخة محفوظة بنصها وقت الموافقة */
+/* v1826 (الإصدار الثالث): لقطة المشاركة وقت الدخول — الباقة والرسوم والقواعد والدليل كما وافق عليها الشريك، بقوالب العرض نفسها */
+function snapSrc(d) { var sn = (d.contract && d.contract.snap) || {}; return { items: (d.guide || []).map(function (x) { return Object.assign({ grp: 'guide', active: true, locs: ['join'] }, x); }).concat((sn.rules || []).map(function (x) { return Object.assign({ grp: 'rules', active: true, locs: ['join'] }, x); })), lists: [] }; }
+function snapCard(d) { var c = d.contract || {}, sn = c.snap || {}, pk = sn.pkg, F = sn.fees || [], vat = Number(sn.vat) || 0, tot = F.reduce(function (a, f) { return a + (Number(f.amount) || 0); }, 0) * (1 + vat / 100), n = Number(sn.payouts) || 0;
+  if (!c.snap) return null;
+  var h = '<div class="ivs-sum">' + [['الباقة', pk ? pk.label : 'بلا باقة'], ['سعر الباقة', pk && Number(pk.price) ? n2(pk.price) + ' ر.س' : 'مجانًا'], ['الرسوم مع الضريبة', n2(tot) + ' ر.س'], ['عدد الصرفات', n || '—'], ['يُخصم من كل صرف', n ? n2(tot / n) + ' ر.س' : '—']].map(function (k) { return '<div><small>' + k[0] + '</small><b>' + ivE(String(k[1])) + '</b></div>'; }).join('') + '</div>';
+  h += pk && pk.body ? '<div class="par-mut">' + ivE(pk.body) + '</div>' : '';
+  var x = el('div', { class: 'ivs ivs-pt' }); x.innerHTML = ivBlk('crown-simple', 'saffron', 'الباقة والرسوم وقت الدخول', h, '<span class="ivs-bd is-b">' + day(sn.at) + '</span>'); return x; }
 function termsList(R) { return R.length ? el('div', { class: 'par-trm' }, R.map(function (t) { return el('div', { class: 'par-trm-i' }, [tile('check-circle', 'green', 'is-s'), el('div', {}, [el('b', { text: t.title }), t.body ? el('p', { text: t.body }) : null, el('small', { class: 'par-mut', text: 'وافق ' + day(t.accepted_at) })])]); })) : empty('لا إقرارات محفوظة', 'تُحفظ هنا الإقرارات التي يوافق عليها الشريك عند طلب الدخول.', 'check-circle'); }
 function ctrDetail(S, k, d, o) {
   /* d: { contract, opp, client, schedule, fees } — o: { L, admin, acts, schEdit, feeEdit } */
@@ -261,21 +268,29 @@ function ctrDetail(S, k, d, o) {
   var hd = el('section', { class: 'egl-card par-dh' }, [el('div', { class: 'par-dh-r' }, [tile('handshake', 'violet', 'is-lg'), el('div', {}, [el('small', { class: 'par-mut' }, [ltr(c.req_no), o.admin && c.partner ? ' · ' + (c.partner.full_name || '') : '']), el('h2', { text: (d.opp && (d.opp.title || d.opp.opp_no)) || c.req_no })]), pill(CT_ST, c.status)]),
     el('div', { class: 'par-acts' }, (o.acts || []).filter(Boolean))]);
   var body;
-  if (T === 'part') body = [partKV(c, d.opp, o.L)];
+  if (T === 'part') body = [partKV(c, d.opp, o.L), snapCard(d)];
   else if (T === 'cl') body = clientCard(d.client);
   else if (T === 'hist') body = histCard(d.client);
   else if (T === 'req') body = reqCard(d.client, o.admin);
   else if (T === 'sch') body = [o.schEdit ? el('div', { class: 'par-acts is-end' }, [o.schEdit]) : null, schTable(d.schedule || [])];
-  else if (T === 'trm') body = [termsList(d.terms || []), (d.guide || []).length ? (function () { var g = el('div', { class: 'ivs ivs-pt' }); g.innerHTML = ivWith({ items: d.guide.map(function (x) { return Object.assign({ grp: 'guide', active: true, locs: ['join'] }, x); }), lists: [] }, function () { return ivTerms('join', true); }); return g; })() : null];
+  else if (T === 'trm') body = [termsList(d.terms || []), (function () { var src = snapSrc(d); if (!src.items.length) return null; var g = el('div', { class: 'ivs ivs-pt' }); g.innerHTML = ivWith(src, function () { return ivRules({ t: d.opp && d.opp.opp_type }, 'join') + ivTerms('join', true); }); return g; })()];
   else body = [o.feeEdit ? el('div', { class: 'par-acts is-end' }, [o.feeEdit]) : null, feeTable(d.fees || [], o.L)];
   return [hd, el('section', { class: 'egl-card par-tw0' }, [tabs([['part', 'الشراكة']].concat(d.opp && d.opp.opp_type === 'extended' ? [] : [['cl', 'العميل'], ['hist', 'سجل العميل'], ['req', 'الطلب']], [['sch', d.opp && d.opp.opp_type === 'extended' ? 'جدول الصرف' : 'جدول التحصيل', (d.schedule || []).length], ['fee', 'الرسوم', (d.fees || []).length], ['trm', 'الإقرارات والشروط', (d.terms || []).length]]), T, function (t) { S.tab = t; draw(k); }), el('div', { class: 'par-tb' }, body.filter(Boolean))])];
 }
+function snapPrint(d) { var sn = (d.contract && d.contract.snap) || null; if (!sn) return null; var vat = Number(sn.vat) || 0, n = Number(sn.payouts) || 0;
+  return { t: 'الباقة والرسوم وقت الدخول', hd: ['البند', 'الرسوم', 'مع الضريبة', 'قسط كل صرف'], n: [1, 2, 3], rows: [['الباقة: ' + (sn.pkg ? sn.pkg.label : 'بلا باقة'), '', '', '']].concat((sn.fees || []).map(function (f) { var a = Number(f.amount) || 0, v = a * (1 + vat / 100); return [f.label, n2(a), n2(v), n ? n2(v / n) : '—']; })) }; }
+function snapPrintTx(d) { var sn = (d.contract && d.contract.snap) || {}, src = snapSrc(d), R = [];
+  var rl = ivWith(src, function () { return ivRules({ t: d.opp && d.opp.opp_type }, 'join'); }); if (rl) R.push({ t: 'قواعد المشاركة', html: rl });
+  if (sn.pledge) R.push({ t: 'الإقرار النهائي', html: '<p>' + ivE(sn.pledge) + '</p><p>وافق عليه الشريك في ' + day(sn.at) + '</p>' });
+  var tr = (d.guide || []).length ? ivWith(src, function () { return ivTerms('join', false); }) : ''; if (tr) R.push({ t: 'الدليل الاسترشادي والشروط والأحكام', html: tr });
+  return R; }
 function printCtr(d, L) {
   var c = d.contract, o = d.opp || {}, cl = (d.client && d.client.client) || {}, r = (d.client && d.client.request) || {};
   printDoc('تفاصيل المشاركة ' + c.req_no, (o.opp_no || '') + ' — ' + (o.title || ''), [
     { t: 'الشراكة', hd: ['البند', 'القيمة'], n: [1], rows: [['عدد الأسهم', num(c.shares)], ['قيمة السهم', money(c.share_price)], ['رأس المال', money(c.amount)], ['الربح الشهري', money(c.monthly_profit)], ['إجمالي الأرباح', money(c.total_profit)], ['رأس المال + الأرباح', money(c.total_with_capital)], ['تاريخ أول ربح', day(c.first_profit_date)], ['تاريخ الاستحقاق', day(c.maturity_date)], ['الباقة', c.sub_type_label || '—'], ['الضمانات', o.guarantee_label || L('guarantee', o.guarantee) || '—'], ['قوة الضمانات', o.guar_strength_label || '—'], ['فئة المخاطرة', o.risk_label || L('risk', o.risk) || '—']] },
     { t: 'العميل', hd: ['البند', 'القيمة'], rows: [['العمر', cl.age || '—'], ['الحالة الوظيفية', WORK[cl.work_type] || cl.work_type || '—'], ['جهة العمل', cl.employer || '—'], ['نوع المنتج', r.product || '—']] },
-    { t: 'جدول التحصيل', hd: ['#', 'التاريخ', 'رأس المال', 'الربح', 'الإجمالي', 'الحالة'], n: [2, 3, 4], rows: (d.schedule || []).map(function (s) { return [s.seq, day(s.due_date), n2(s.capital), n2(s.profit), n2(s.total), st(SC_ST, s.status)[0]]; }) }]);
+    snapPrint(d),
+    { t: 'جدول التحصيل', hd: ['#', 'التاريخ', 'رأس المال', 'الربح', 'الإجمالي', 'الحالة'], n: [2, 3, 4], rows: (d.schedule || []).map(function (s) { return [s.seq, day(s.due_date), n2(s.capital), n2(s.profit), n2(s.total), st(SC_ST, s.status)[0]]; }) }].concat(snapPrintTx(d)).filter(Boolean));
 }
 function noL(list, code) { return code || ''; }
 
@@ -435,6 +450,7 @@ var IV_G = [
   { id: 'fees', t: 'رسوم المشاركة والضريبة', d: 'تُضاف على كل مشاركة، وعليها الضريبة، وتُقسَّم على مرات الصرف', g: 'receipt', tone: 'red', pv: 'join', parts: [{ l: 'fee_item' }, { i: function (x) { return x.id === 'fees.vat'; } }] },
   { id: 'pay', t: 'طرق دفع رأس المال', d: 'كيف يدفع الشريك عند الدخول', g: 'credit-card', tone: 'blue', pv: 'join', parts: [{ i: function (x) { return x.grp === 'pay'; } }] },
   { id: 'guide', t: 'الدليل الاسترشادي والشروط والأحكام', d: 'سبعة أقسام — لكل قسم ولكل فقرة مفتاح، والترقيم تلقائي لما يظهر', g: 'clipboard-text', tone: 'navy', pv: 'join', guide: true },
+  { id: 'rules', t: 'قواعد المشاركة', d: 'التجديد والسحب المبكر وتعويض تأخر الصرف — موقوفة حتى تفعّلها وتضع نسبها', g: 'gavel', tone: 'blue', pv: 'join', parts: [{ i: function (x) { return x.grp === 'rules'; } }] },
   { id: 'final', t: 'الإقرار النهائي', d: 'يوافق عليه الشريك قبل إرسال طلب الدخول', g: 'seal-check', tone: 'violet', pv: 'join', parts: [{ i: function (x) { return x.grp === 'final'; } }] }];
 var IV_LG = { payout: 'freq', risk: 'risk', guarantee: 'guar', guar_strength: 'guar', sub_type: 'pkg', fee_item: 'fees' };
 var IV_SG = ['gavel', 'list-checks', 'warning', 'shield-check', 'receipt', 'lock-key', 'user-circle'];
@@ -504,13 +520,16 @@ var ivHd = function (g, tone, t, s) { return '<div class="ivs-h">' + ivT(g, tone
 var ivFin = function (S, L, chk) { var x = ivI('final.pledge'); if (!x || !ivSh(x, L)) return ''; return chk ? '<label class="ivs-fin"><input type="checkbox" data-iv-ok="1"' + (S.ok ? ' checked' : '') + '><span>' + ivE(x.body) + '</span></label>' : '<div class="ivs-fin">' + ivU('check-circle', 18) + '<span>' + ivE(x.body) + ' <small class="par-mut">— وافق عليه الشريك</small></span></div>'; };
 var ivPay = function (S, L) { var W = ['pay.wallet', 'pay.gateway'].map(ivI).filter(function (x) { return x && ivSh(x, L); }); if (!W.length) return '';
   return ivBlk('credit-card', 'blue', 'طريقة الدفع والتأكيد', '<div class="ivs-pay">' + W.map(function (x) { return '<button type="button" class="' + (S.pay === x.id ? 'is-on' : '') + '" data-iv-pay="' + x.id + '">' + ivU(x.id === 'pay.wallet' ? 'wallet' : 'credit-card', 18) + ivE(x.title) + '</button>'; }).join('') + '</div>' + (W.filter(function (x) { return x.id === S.pay; })[0] ? '<div class="par-mut">' + ivE(ivI(S.pay).body) + '</div>' : '')); };
+/* v1826: قواعد المشاركة (التجديد · السحب المبكر · تعويض تأخر الصرف) — تظهر ما فُعِّل منها، وتعويض التأخر للعائد الثابت فقط */
+var ivRules = function (S, L) { var R = ivEls().filter(function (x) { return x.src === 'i' && x.grp === 'rules' && x.kind !== 'group' && ivSh(x, L) && !(x.id === 'rules.late' && S.t && S.t !== 'extended'); }).sort(function (a, b) { return a.sort - b.sort; });
+  if (!R.length) return ''; return ivBlk('gavel', 'blue', 'قواعد المشاركة', R.map(function (x) { var v = x.kind === 'value' && x.value != null && x.value !== '' ? '<span class="ivs-bd is-b">' + x.value + '٪</span> ' : ''; return '<div class="ivs-li"><b>' + ivE(String(x.title || '').split(' — ')[0]) + ':</b> ' + v + '<span class="par-mut">' + ivE(x.body) + '</span></div>'; }).join('')); };
 var ivPv = function (S) { var L = S.pv, c = ivCalc(S, L), h = '';
-  if (L === 'opp') h = ivHd(S.t === 'extended' ? 'coins' : 'users-three', S.t === 'extended' ? 'saffron' : 'blue', ivTN(S), 'رقم الفرصة · مثال') + ivMech(S, L) + ivRisk(S, L) + ivGuar(S, L) + ivPkg(S, L, true) + ivTerms(L, true);
+  if (L === 'opp') h = ivHd(S.t === 'extended' ? 'coins' : 'users-three', S.t === 'extended' ? 'saffron' : 'blue', ivTN(S), 'رقم الفرصة · مثال') + ivMech(S, L) + ivRisk(S, L) + ivGuar(S, L) + ivPkg(S, L, true) + ivRules(S, L) + ivTerms(L, true);
   else if (L === 'join') { h = ivHd('note-pencil', 'teal', 'طلب الانضمام وتأكيد الاستثمار', ivTN(S)) + ivPkg(S, L, true) + ivSum(c) + ivFees(c) + ivSch(c, S, L) + ivRisk(S, L) + ivGuar(S, L) + ivMech(S, L);
-    h += ivPay(S, L) + ivTerms(L, true) + ivFin(S, L, true); var rq = ivI('final.required'), lock = ivI('final.pledge') && ivSh(ivI('final.pledge'), L) && rq && ivSh(rq, L) && !S.ok;
+    h += ivRules(S, L) + ivPay(S, L) + ivTerms(L, true) + ivFin(S, L, true); var rq = ivI('final.required'), lock = ivI('final.pledge') && ivSh(ivI('final.pledge'), L) && rq && ivSh(rq, L) && !S.ok;
     h += '<button type="button" class="ivs-go"' + (lock ? ' disabled' : '') + '>إرسال طلب الدخول — ' + n2(c.cap) + ' ر.س</button>'; }
-  else if (L === 'ctr') h = ivHd('handshake', 'violet', 'المشاركة · قائمة', ivTN(S) + ' · مثال بعد الاعتماد') + ivSum(c) + ivSch(c, S, L, true) + ivPkg(S, L, false) + ivFees(c) + ivRisk(S, L) + ivGuar(S, L) + ivMech(S, L);
-  else h = '<div class="ivs-pdf"><div class="ivs-pdfh"><b>تيرا</b><span>تفاصيل المشاركة</span><span class="par-mut">' + ivTN(S) + '</span></div>' + ivSum(c) + ivSch(c, S, L) + ivPkg(S, L, false) + ivFees(c) + ivRisk(S, L) + ivGuar(S, L) + ivMech(S, L) + ivTerms(L) + ivFin(S, L) + '</div>';
+  else if (L === 'ctr') h = ivHd('handshake', 'violet', 'المشاركة · قائمة', ivTN(S) + ' · مثال بعد الاعتماد') + ivSum(c) + ivSch(c, S, L, true) + ivPkg(S, L, false) + ivFees(c) + ivRisk(S, L) + ivGuar(S, L) + ivMech(S, L) + ivRules(S, L);
+  else h = '<div class="ivs-pdf"><div class="ivs-pdfh"><b>تيرا</b><span>تفاصيل المشاركة</span><span class="par-mut">' + ivTN(S) + '</span></div>' + ivSum(c) + ivSch(c, S, L) + ivPkg(S, L, false) + ivFees(c) + ivRisk(S, L) + ivGuar(S, L) + ivMech(S, L) + ivRules(S, L) + ivTerms(L) + ivFin(S, L) + '</div>';
   return h; };
 var ivSim = function (S) { var E = ivEls(), opt = function (A2, cur) { return A2.map(function (x) { return '<option value="' + ivE(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + ivE(x[1]) + '</option>'; }).join(''); }, ls = function (k) { return E.filter(function (x) { return x.src === 'l' && x.list_key === k; }); };
   return '<div class="ivs-sim"><label>نوع الشراكة<select data-iv-s="t">' + opt([['partnership', 'مرتبطة بعميل'], ['extended', 'العائد الثابت']], S.t) + '</select></label>'
@@ -557,7 +576,7 @@ if (PTN) {
   var ivSimOf = function (o, J) { var mo = Number(o.months) || 0; return { t: o.opp_type, sh: nOf(J.shares) > 0 ? nOf(J.shares) : 0, sp: Number(o.share_price) || 0, rt: Number(o.rate_total) || 0, mr: mo ? (Number(o.rate_total) || 0) / mo : 0, mo: mo, fq: o.payout_code,
     rk: o.risk, gs: (o.guarantees && o.guarantees.length ? o.guarantees : o.guarantee ? [o.guarantee] : []), st: o.guar_strength, pkgs: o.pkgs || null, pk: J.pk, pay: J.pay, ok: J.ok }; };
   var ivHtml = function (h) { var d0 = el('div', { class: 'ivs ivs-pt' }); d0.innerHTML = h; return d0; };
-  var oppInfo = function (o, src) { var J0 = ivSimOf(o, {}); return ivHtml(ivWith(src, function () { return ivMech(J0, 'opp') + ivRisk(J0, 'opp') + ivGuar(J0, 'opp'); }).replace(/<div class="ivs-hid">[^<]*<\/div>/g, '')); };
+  var oppInfo = function (o, src) { var J0 = ivSimOf(o, {}); return ivHtml(ivWith(src, function () { return ivMech(J0, 'opp') + ivRisk(J0, 'opp') + ivGuar(J0, 'opp') + (o.status !== 'active' ? ivRules(J0, 'opp') : ''); }).replace(/<div class="ivs-hid">[^<]*<\/div>/g, '')); };
   var joinCard = function (S, k, o, src) {
     var left = Math.max(0, (Number(o.shares) || 0) - (Number(o.subscribed_shares) || 0));
     if (o.status !== 'active') return card('الدخول في الفرصة', 'handshake', 'slate', [note(o.status === 'upcoming' ? 'تُفتح للدخول عند طرحها.' : 'الفرصة غير مطروحة للدخول الآن.')]);
@@ -570,7 +589,7 @@ if (PTN) {
     var paint = function () { var n = nOf(J.shares), Sx = ivSimOf(o, J), EP = ivWith(src, function () { return ivPkgs(Sx, 'join'); });
       if (!EP.some(function (x) { return x.code === J.pk; })) J.pk = EP.length ? (EP.filter(function (x) { return !ivPkgPrice(x, n * Number(o.share_price)); })[0] || EP[0]).code : null; Sx.pk = J.pk;
       amt.textContent = 'رأس المال = الأسهم × قيمة السهم: ' + (n > 0 ? money(n * Number(o.share_price)) : '—') + ' · المتبقي ' + num(left) + ' سهم';
-      box.innerHTML = ivWith(src, function () { var c = ivCalc(Sx, 'join'); return (EP.length ? ivPkg(Sx, 'join', true) : '') + (n > 0 ? ivSum(c) + ivFees(c) + ivSch(c, Sx, 'join') : '') + ivPay(Sx, 'join') + ivTerms('join', true) + ivFin(Sx, 'join', true); }).replace(/<div class="ivs-hid">[^<]*<\/div>/g, ''); };
+      box.innerHTML = ivWith(src, function () { var c = ivCalc(Sx, 'join'); return (EP.length ? ivPkg(Sx, 'join', true) : '') + (n > 0 ? ivSum(c) + ivFees(c) + ivSch(c, Sx, 'join') : '') + ivRules(Sx, 'join') + ivPay(Sx, 'join') + ivTerms('join', true) + ivFin(Sx, 'join', true); }).replace(/<div class="ivs-hid">[^<]*<\/div>/g, ''); };
     box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.ivPk) { J.pk = b.dataset.ivPk; paint(); } else if (b.dataset.ivPay) { J.pay = b.dataset.ivPay; paint(); } });
     box.addEventListener('change', function (e) { if (e.target.dataset.ivOk) { J.ok = e.target.checked; msg.textContent = ''; } });
     var sh = inp('text', J.shares, { num: true, ltr: true, on: function (e) { J.shares = e.target.value; clearTimeout(sh.__t); sh.__t = setTimeout(paint, 250); } });
