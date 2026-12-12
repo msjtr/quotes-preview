@@ -17083,7 +17083,7 @@ function navHist() { try { if (!window.__navReady || window.__navPop) return; co
 function navReady() { try { window.__navSig = navSig(); history.replaceState({ tqn: sessionStorage.getItem(NAVKEY) || '', sig: window.__navSig }, '', location.pathname + location.search + location.hash); window.__navReady = true; } catch (err) { void err; } }
 /* الصفحة تطابق دور المنصة: صفحات الإدارة لا تُفتح في دور العميل والعكس */
 function navFit() { try { if (S.role === 'admin' && S.tab !== 'other') { S.tab = 'other'; S.other = 'adm-home'; } else if (S.role === 'client' && S.tab === 'other' && typeof cuNavOf === 'function' && cuNavOf(S.other)) { S.tab = 'dash'; S.other = ''; } } catch (err) { void err; } }
-window.addEventListener('popstate', function (ev) { const st = ev.state; if (!st || typeof st.tqn !== 'string' || !st.tqn) return; try { window.__navPop = true; sessionStorage.setItem(NAVKEY, st.tqn); loadNav(); navFit(); window.__navSig = st.sig || navSig(); draw(); if (typeof toTop === 'function') toTop(); } catch (err) { void err; } finally { window.__navPop = false; } });
+window.addEventListener('popstate', function (ev) { if (Date.now() - (window.__tqovSkip || 0) < 800) return; const st = ev.state; if (!st || typeof st.tqn !== 'string' || !st.tqn) return; try { window.__navPop = true; sessionStorage.setItem(NAVKEY, st.tqn); loadNav(); navFit(); window.__navSig = st.sig || navSig(); draw(); if (typeof toTop === 'function') toTop(); } catch (err) { void err; } finally { window.__navPop = false; } });
 function saveNav() { try { saveNav0(); } finally { navHist(); } }
 function saveNav0() {
   try { const pf = {}; PROFK.forEach(function (k) { if (k in F) pf[k] = F[k]; }); sessionStorage.setItem('tera-preview-prof', JSON.stringify(pf)); } catch (err) { void err; }
@@ -35118,6 +35118,7 @@ async function lvFileView(getUrl, name) {
 dlBtn.disabled = true; tools.appendChild(dlBtn); /* v509 */
 tools.appendChild(fsBtn);
 wrap.__close = close; document.body.appendChild(wrap); document.addEventListener('keydown', onKey, true); document.addEventListener('fullscreenchange', onFs);
+const relBack = tqBackGuard(function () { close(); }); const close0 = close; wrap.__close = function () { close0(); }; new MutationObserver(function (m, o) { if (!document.body.contains(wrap)) { o.disconnect(); relBack(); } }).observe(document.body, { childList: true }); /* v1864: زر الرجوع في الجوال يغلق العارض بدل الخروج من الصفحة */
   const tick = function () { const m = Math.floor(left / 60), s = left % 60; tm.textContent = m + ':' + String(s).padStart(2, '0'); if (left-- <= 0) { close(); snack('انتهت مدة عرض المرفق — افتحه من جديد عند الحاجة.'); } };
   tick(); iv = setInterval(tick, 1000);
   try {
@@ -35133,6 +35134,57 @@ url = URL.createObjectURL(b); fvBlob = b; dlBtn.disabled = false; const mime = b
   } catch (err) { box.replaceChildren(DS.note('danger', 'تعذّر فتح الملف', (err && err.message) || '')); }
 }
 try { window.__teraFV = lvFileView; } catch (err) { void err; }
+/* v1864: الرجوع من الطباعة والمعاينة في تطبيق الجوال.
+ * تطبيق الجوال المثبَّت (standalone) بلا شريط متصفح ولا زر رجوع؛ فكان window.open يفتح الطباعة أو الملف في نافذة لا رجوع منها.
+ * الآن: كل عارض داخل المنصة يضيف خطوة في سجل التنقل — زر الرجوع في الجوال يغلقه ويبقى العميل في صفحته،
+ * وفي التطبيق المثبَّت تُفتح الملفات في عارض المنصة، وصفحات الطباعة في نافذة داخلية فيها «رجوع» و«طباعة». */
+function tqBackGuard(onBack) {
+  let done = false; const tag = Date.now() + Math.random();
+  try { history.pushState(Object.assign({}, history.state || {}, { tqov: tag }), '', location.href); } catch (err) { void err; }
+  const onPop = function () { if (done) return; done = true; window.removeEventListener('popstate', onPop); try { window.__tqovSkip = Date.now(); } catch (err) { void err; } onBack(); };
+  window.addEventListener('popstate', onPop);
+  return function () { if (done) return; done = true; window.removeEventListener('popstate', onPop); try { if (history.state && history.state.tqov === tag) { window.__tqovSkip = Date.now(); history.back(); } } catch (err) { void err; } };
+}
+try { window.tqBackGuard = tqBackGuard; } catch (err) { void err; }
+function tqHtmlView(o) {
+  document.querySelectorAll('.lv-fv').forEach(function (x) { if (x.__close) x.__close(); });
+  const root = document.querySelector('#pv-host .t2') || document.querySelector('.t2');
+  const fr = e('iframe', { title: o.title || 'معاينة', style: 'width:100%;height:100%;border:0;background:#fff' });
+  if (o.html != null) fr.srcdoc = o.html; else fr.src = o.url;
+  let rel = null, wrap = null;
+  const close = function () { if (!wrap) return; const w = wrap; wrap = null; w.remove(); document.removeEventListener('keydown', onKey, true); if (rel) rel(); };
+  const onKey = function (ev) { if (ev.key === 'Escape') { close(); ev.preventDefault(); ev.stopPropagation(); } };
+  const pr = DS.button('طباعة', { size: 'sm', ui: 'file-text', onClick: function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (err) { try { window.print(); } catch (er) { void er; } } } });
+  const back = DS.button('رجوع', { size: 'sm', ui: 'caret-right', onClick: function () { close(); } });
+  wrap = e('div', { class: (root ? root.className : 't2') + ' t2-shost lv-fv', 'data-live-ok': '', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title || 'معاينة' }, e('div', { class: 'lv-fv-p' }, [
+    e('header', { class: 'cu-dr-h' }, [back, e('div', {}, [e('b', {}, o.title || 'معاينة'), e('span', {}, 'داخل المنصة — اضغط «رجوع» للعودة إلى صفحتك')]), o.html != null ? pr : null]),
+    e('div', { class: 'cu-mgr-pv lv-fv-b', style: 'flex:1;min-height:0;padding:0' }, fr)]));
+  wrap.__close = close; wrap.__frame = fr; document.body.appendChild(wrap); document.addEventListener('keydown', onKey, true);
+  rel = tqBackGuard(function () { rel = null; close(); });
+  return { frame: fr, close: close, print: function () { setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (err) { void err; } }, 400); } };
+}
+try { window.tqHtmlView = tqHtmlView; } catch (err) { void err; }
+(function () {
+  const isApp = function () { try { if (sessionStorage.getItem('tq-app-test') === '1') return true; return (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches)) || navigator.standalone === true; } catch (err) { return false; } };
+  const nat = window.open ? window.open.bind(window) : null; if (!nat) return;
+  const kind = function (u) { try { const x = new URL(u, location.href); if (x.protocol === 'blob:' || x.protocol === 'data:') return 'file'; if (/\/storage\/v1\/object\//.test(x.pathname) || /\.(pdf|png|jpe?g|webp|gif|bmp)$/i.test(x.pathname)) return 'file'; if (x.origin === location.origin) return 'page'; return 'ext'; } catch (err) { return 'ext'; } };
+  const show = function (u) { const k = kind(u); if (k === 'file' && window.tqView) { window.tqView(u, 'الملف'); return true; } if (k === 'page') { tqHtmlView({ url: u, title: 'معاينة' }); return true; } return false; };
+  window.open = function (u, t, f) {
+    if (!isApp()) return nat(u, t, f);
+    u = u == null ? '' : String(u);
+    if (!u || u === 'about:blank') { /* فتح مسبق ثم كتابة صفحة أو توجيه إلى ملف */
+      let html = '', v = null; const fake = { closed: false, opener: null, focus: function () {}, blur: function () {},
+        close: function () { fake.closed = true; if (v) v.close(); },
+        print: function () { if (v) v.print(); },
+        document: { open: function () { html = ''; }, write: function (x) { html += x; }, writeln: function (x) { html += x + '\n'; }, close: function () { const m = /<title>([^<]*)<\/title>/i.exec(html); v = tqHtmlView({ html: html, title: m ? m[1] : 'معاينة' }); } },
+        location: { assign: function (x) { if (!show(x)) nat(x, '_blank', 'noopener'); }, replace: function (x) { this.assign(x); } } };
+      Object.defineProperty(fake.location, 'href', { set: function (x) { fake.location.assign(x); }, get: function () { return 'about:blank'; } });
+      return fake;
+    }
+    if (show(u)) return { closed: false, focus: function () {}, close: function () {}, location: { href: u } };
+    return nat(u, t, f);
+  };
+})();
 /* v509: كل مرفق في المنصة يُعرض في نافذة العرض نفسها (lvFileView) خمس دقائق ثم تنتهي — عرض وتكبير وملء الشاشة وتنزيل وإغلاق.
 * المصدر رابط موقَّع، أو دالة تعيده، أو الملف نفسه (Blob) لما يُجلب بترويسة الجلسة. */
 window.tqView = function (src, name) {
@@ -38326,7 +38378,7 @@ async function pxvUpGo(paint, RF) {
 function pxvGo(t) { PXV.st.push(t); try { history.pushState({ pxv: PXV.st.length }, '', location.href); } catch (err) { void err; } if (PXV.paint) PXV.paint(); try { window.scrollTo(0, 0); } catch (err) { void err; } }
 function pxvHook() {
   if (PXV.hook) return; PXV.hook = true;
-  window.addEventListener('popstate', function () { if (!PXV.st.length || !document.querySelector('.pxv')) return; PXV.st.pop(); if (PXV.paint) PXV.paint(); try { window.scrollTo(0, 0); } catch (err) { void err; } });
+  window.addEventListener('popstate', function () { if (Date.now() - (window.__tqovSkip || 0) < 800) return; if (!PXV.st.length || !document.querySelector('.pxv')) return; PXV.st.pop(); if (PXV.paint) PXV.paint(); try { window.scrollTo(0, 0); } catch (err) { void err; } });
   window.addEventListener('hashchange', function () { if (!/fin-xfer/.test(location.hash)) PXV.st = []; });
 }
 function lvFinXfer() {
@@ -43250,7 +43302,7 @@ if (LIVE.on) {
   const FV = { cin: { tab: 'l', q: '', pn: 25, pp: 0, f: 'all', st: [] }, out: { tab: 'l', q: '', pn: 25, pp: 0, f: 'all', st: [] }, bd: { tab: 'l', q: '', pn: 25, pp: 0, f: 'all', st: [] }, cur: null, paint: null, hook: false, nm: {} };
   const fvHook = function () {
     if (FV.hook) return; FV.hook = true;
-    window.addEventListener('popstate', function () { const S = FV.cur; if (!S || !S.st.length || !document.querySelector('.fv')) return; S.st.pop(); if (FV.paint) FV.paint(); try { window.scrollTo(0, 0); } catch (err) { void err; } });
+    window.addEventListener('popstate', function () { if (Date.now() - (window.__tqovSkip || 0) < 800) return; const S = FV.cur; if (!S || !S.st.length || !document.querySelector('.fv')) return; S.st.pop(); if (FV.paint) FV.paint(); try { window.scrollTo(0, 0); } catch (err) { void err; } });
     window.addEventListener('hashchange', function () { FV.cin.st = []; FV.out.st = []; FV.bd.st = []; });
   };
   const fvGo = function (S, t) { S.st.push(t); try { history.pushState({ fv: S.st.length }, '', location.href); } catch (err) { void err; } if (FV.paint) FV.paint(); try { window.scrollTo(0, 0); } catch (err) { void err; } };
