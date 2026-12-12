@@ -171,7 +171,7 @@ function escDr(e) { if (e.key === 'Escape') closeDr(); }
 function drawer(o) {
   closeDr();
   var msg = el('div', { class: 'par-dr-m', role: 'status' });
-  var ov = el('div', { class: 'par-ov' + (o.fit ? ' is-c' : ''), onclick: function (e) { if (e.target === ov) closeDr(); } }, [el('aside', { class: 'par-dr' + (o.wide ? ' is-wide' : '') + (o.fit ? ' is-fit' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': o.t }, [
+  var ov = el('div', { class: 'par-ov' + (o.fit ? ' is-c' : ''), 'data-live-ok': '', onclick: function (e) { if (e.target === ov) closeDr(); } }, [el('aside', { class: 'par-dr' + (o.wide ? ' is-wide' : '') + (o.fit ? ' is-fit' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': o.t }, [
     el('div', { class: 'par-dr-h' }, [tile(o.g, o.tone), el('div', {}, [el('b', { text: o.t }), o.sub ? el('small', { text: o.sub }) : null]), el('button', { type: 'button', class: 'par-x', 'aria-label': 'إغلاق', 'data-live-ok': '', onclick: closeDr }, [ui('x', 18)])]),
     el('div', { class: 'par-dr-b' }, o.body.filter(Boolean)), msg, el('div', { class: 'par-dr-f' }, (o.foot || []).filter(Boolean))])]);
   DR = ov; document.body.appendChild(ov); document.addEventListener('keydown', escDr);
@@ -208,7 +208,8 @@ function reload(k) { var p = P[k]; if (!p || !p.load) { draw(k); return Promise.
     if (!p.retry) { p.retry = 1; setTimeout(function () { if (document.body.contains(p.R)) reload(k); }, 2000); } }).then(function () { draw(k); }); }
 function crumbs(k) { var p = P[k]; window.__tqnSub = function () { if (!document.body.contains(p.R)) return null; var S = p.S; if (!S.id || !S.crumb) return null; var A = [[S.crumb, null]]; A.root = function () { S.id = null; S.x = null; S.tab = ''; draw(k); }; return A; }; }
 function page(k, t, ic, up, view, load) {
-  P[k] = { R: el('div', { class: 'par', 'data-par': k }), S: { f: 'all', q: '', sort: 'new' }, view: view, load: load, at: 0 };
+  /* v1860: صفحات الشركاء مربوطة بالخادم فعلًا — data-live-ok يمنع حاجز «لم يُنفَّذ شيء» من اعتراض أزرارها (كان يمنع «إرسال الرمز» و«إرسال الطلب») */
+  P[k] = { R: el('div', { class: 'par', 'data-par': k, 'data-live-ok': '' }), S: { f: 'all', q: '', sort: 'new' }, view: view, load: load, at: 0 };
   var run = function () { var p = P[k]; if (!document.body.contains(p.R)) { p.S.fInit = false; p.S.view = ''; if (p.S.id) { p.S.id = null; p.S.x = null; p.S.tab = ''; p.S.busy = false; } } /* الرجوع للصفحة من صفحة أخرى يفتح القائمة لا آخر طلب */
     if (!p.at || Date.now() - p.at > 20000) reload(k); else draw(k); return p.R; };
   var reg = function () { if (window.__teraApp && typeof window.__teraApp.page === 'function') { window.__teraApp.page(k, t, ic, run, up); return true; } return false; };
@@ -801,7 +802,7 @@ var joinFlow = function (o, cfg) { var J = cfg.J || {}; if (J.step == null) J.st
   var IXN = function (nm) { for (var i = 0; i < ST.length; i++) if (ST[i][0] === nm) return i; return -1; };
   var SGI = function () { return IXN('التوقيع والتوثيق'); }, I_SH = function () { return IXN('الأسهم والباقة'); }, I_PAY = function () { return IXN('طريقة الدفع'); }, I_TRM = function () { return IXN('الشروط والإقرار'); };
 
-  var root = el('div', { class: 'ivs jf' }), bar = el('div'), body = el('div', { class: 'jf-b' }), msg = el('div', { class: 'par-now', role: 'alert' });
+  var root = el('div', { class: 'ivs jf', 'data-live-ok': '' }), bar = el('div'), body = el('div', { class: 'jf-b' }), msg = el('div', { class: 'par-now', role: 'alert' });
   var lim = function () { return (o.min_shares ? 'من ' + o.min_shares + ' ' : '') + (o.max_shares ? 'إلى ' + o.max_shares + ' سهمًا' : o.min_shares ? 'سهمًا فأكثر' : 'من سهم واحد'); };
   var check = function (to) { var S = Sx(), n = S.sh, amt = n * S.sp;
     var ish = I_SH(), ipy = I_PAY(), itr = I_TRM();
@@ -2617,7 +2618,7 @@ function css() {
     + '.wz-dl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wz-dl>small{flex-basis:100%;font-size:13px;font-weight:700;color:#31415A}.wz-dl>span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#F4F7FB;border:1px solid #E3E8F0;font-size:12.5px;font-weight:700;color:#0F1B33}.wz-dl em{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:6px;background:#0F1B33;color:#fff;font-size:11px}'
     + '#wz-pm{display:flex;flex-direction:column;gap:10px}.par-dr .ivs-wzr .ivs-err{display:inline-flex;gap:6px;align-items:center}.ivs-wzv .oc-mk{height:auto}'
     /* v1851: عنوان البطاقة سطر واحد */
-    + '.ivs-oc .ivs-grow2{min-width:0}.ivs-oc .ivs-h h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.ivs-oc .ivs-grow2{min-width:0}.ivs-oc .ivs-h h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.ivs-oc .ivs-h h3{white-space:normal;font-size:15px;line-height:1.5;overflow:visible;text-overflow:clip}}'
     /* v1853: قوالب نموذج الفرصة — بلاطات الإدخال والنتيجة، الخط الزمني، شريط الدرجات، بطاقات الاختيار، المفتاح */
     + '.wz-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:420px){.wz-g2{grid-template-columns:minmax(0,1fr)}}'
     + '.wz-ti{display:flex;align-items:center;gap:12px;min-width:0;background:#fff;border:1px solid #E3E8F0;border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px rgba(15,27,51,.04)}.wz-ti>span{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.wz-ti small{font-size:12px;color:#66748C;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wz-ti b{font-size:17px;font-weight:800;color:#0F1B33;white-space:nowrap}'
