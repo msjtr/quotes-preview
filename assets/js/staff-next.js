@@ -45,7 +45,7 @@
   ], 'المالية'],
     /* v1771 · v1774: الشركاء بترتيب منصة الشريك وأسمائها نفسها — الاستثمار · المحفظة · التقارير، كل مجموعة تنزل بصفحاتها (قرار المشرف العام) */
     ['', [['par-list', 'الشركاء', ['par']]], 'قسم الشركاء'], /* v1778: قائمة الحسابات التي لها دور الشريك (قرار المشرف العام) */
-    ['الاستثمار', [['par-opp', 'سوق الفرص', ['par']], ['par-rec-opp', 'سجل فرص الشراكة', ['par']], ['par-rec-ext', 'سجل الشراكة الممتدة', ['par']], ['par-ctr', 'سجل العقود', ['par']], ['par-set-inv', 'إعدادات الاستثمار', ['par']]], 'قسم الشركاء'],
+    ['الاستثمار', [['par-opp', 'سوق الفرص', ['par']], ['par-ctr', 'المشاركات', ['par']], ['par-set-inv', 'إعدادات الاستثمار', ['par']]], 'قسم الشركاء'], /* v1819: ثلاث صفحات بلا تكرار — «سجل فرص الشراكة» و«سجل الشراكة الممتدة» صارا مقطع النوع داخل «المشاركات» (قرار المشرف العام 2026-12-12) */
     ['المحفظة', [['par-ov', 'نظرة عامة', ['par']], ['par-dep', 'مركز الإيداعات', ['par']], ['par-tx', 'المعاملات المالية', ['par']], ['par-profit', 'الأرباح الدورية', ['par']], ['par-wd', 'طلب سحب', ['par']], ['par-wdh', 'سجل السحوبات', ['par']], ['par-stmt', 'كشف الحساب الموثق', ['par']], ['par-acct', 'حالة الحساب', ['par']], ['par-fin', 'طلبات العمليات المالية', ['par']], ['par-set-pf', 'إعدادات المحفظة', ['par']]], 'قسم الشركاء'],
     ['تقارير الشركاء', [['par-rep', 'لوحة التقارير', ['par']], /* v1775: تمييزها عن «تقارير العملاء» */ ['par-rep-pf', 'تقرير المحفظة', ['par']], ['par-rep-inv', 'تقرير الاستثمارات', ['par']], ['par-rep-profit', 'تقرير الأرباح الصافية', ['par']], ['par-rep-wd', 'تقرير السحوبات', ['par']], ['par-set-rep', 'إعدادات التقارير', ['par']]], 'قسم الشركاء'], /* v1778: لكل مجموعة إعداداتها في آخرها (قرار المشرف العام) */
     ['', [
@@ -65,7 +65,7 @@
   /* v1773: قائمة منصة الشريك — الأقسام الأربعة بصفحاتها المعتمدة (docs/partners/PLAN.md — القسم 3) */
   if (PTN) TREE = [
     ['', [['pt-home', 'الرئيسية', ['pt-home']]]],
-    ['الاستثمار', [['pt-opp', 'سوق الفرص', ['pt-opp']], ['pt-rec-opp', 'سجل فرص الشراكة', ['pt-rec-opp']], ['pt-rec-ext', 'سجل الشراكة الممتدة', ['pt-rec-ext']], ['pt-ctr', 'سجل العقود', ['pt-ctr']]]],
+    ['الاستثمار', [['pt-opp', 'سوق الفرص', ['pt-opp']], ['pt-ctr', 'المشاركات', ['pt-ctr']]]],
     ['المحفظة', [['pt-ov', 'نظرة عامة', ['pt-ov']], ['pt-dep', 'مركز الإيداعات', ['pt-dep']], ['pt-tx', 'المعاملات المالية', ['pt-tx']], ['pt-profit', 'الأرباح الدورية', ['pt-profit']], ['pt-wd', 'طلب سحب', ['pt-wd']], ['pt-wdh', 'سجل السحوبات', ['pt-wdh']], ['pt-stmt', 'كشف الحساب الموثق', ['pt-stmt']]]],
     ['التقارير', [['pt-rep', 'لوحة التقارير', ['pt-rep']], ['pt-rep-pf', 'تقرير المحفظة', ['pt-rep-pf']], ['pt-rep-inv', 'تقرير الاستثمارات', ['pt-rep-inv']], ['pt-rep-profit', 'تقرير الأرباح الصافية', ['pt-rep-profit']], ['pt-rep-wd', 'تقرير السحوبات', ['pt-rep-wd']]]]
   ];
@@ -90,7 +90,7 @@
     'cu-admx-fee': 'fin', 'pay-center': 'fin-xfer', 'cu-paylinks': 'fin-xfer',
     'comm': 'comm-hub', 'comm-dir': 'comm-hub', 'comm-rep': 'comm-send', 'sys-push': 'comm-send',
     'cs-ticket': 'cs-tickets', 'cx-dash': 'cx', 'cx-review': 'cx', 'cx-send': 'comm-send', 'cx-log': 'comm-send',
-    'soon-emp': 'team-hub', 'soon-par': 'par-opp', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-opp' /* v1771 · v1774 */, 'par-opp-ext': 'par-opp' /* v1772 */, 'pt-opp-ext': 'pt-opp' /* v1773 */
+    'soon-emp': 'team-hub', 'soon-par': 'par-opp', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-opp' /* v1771 · v1774 */, 'par-opp-ext': 'par-opp' /* v1772 */, 'pt-opp-ext': 'pt-opp' /* v1773 */, 'par-rec-opp': 'par-ctr', 'par-rec-ext': 'par-ctr', 'pt-rec-opp': 'pt-ctr', 'pt-rec-ext': 'pt-ctr' /* v1819 */
   };
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
@@ -117,8 +117,6 @@ var VIEWS = [
     ['cu-pf-req', 'طلبات تحديث الملف', null, null, ['note-pencil', 'saffron', 'تعديلات على ملف معتمد']], ['cu-pf-launch', 'تدشين الحساب', null, null, ['rocket-launch', 'violet', 'المعتمدة بانتظار التدشين']]]],
   ['fin-req', [['fin-req', 'طلبات السداد المبكر'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد']]],
   ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]],
-  ['par-opp', [['par-opp', 'فرصة شراكة'], ['par-opp-ext', 'شراكة ممتدة']]], /* v1772: سوق الفرص */
-  ['pt-opp', [['pt-opp', 'فرصة شراكة'], ['pt-opp-ext', 'شراكة ممتدة']]], /* v1773: سوق الفرص في منصة الشريك */
   ['comm-send', [['comm-send', 'الإرسال'], ['comm-rep', 'تقرير الإرسال'], ['cx-log', 'دعوات الاستبانة']]], /* v1012: كل سجل إرسال في مكانه — ودعوات الاستبانة مع الإرسال */
   ['cx', [['cx', 'المؤشرات'], ['cx-review', 'التقييمات'], ['cx-rate', 'إعادة التقييم']]] /* v1012: تجربة العملاء للنتائج — بلا صفحة فهرس · v1699: + إعادة التقييم (من التذكير) */
 ];
@@ -163,9 +161,9 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', 'par-rep-pf': 'blue', 'par-rep-inv': 'blue', 'par-rep-profit': 'blue', 'par-rep-wd': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
   };
   GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
-  Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'file-text', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-rep-pf': 'chart-bar', 'pt-rep-inv': 'chart-bar', 'pt-rep-profit': 'chart-bar', 'pt-rep-wd': 'chart-bar' }); /* v1773 */
+  Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'handshake', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-rep-pf': 'chart-bar', 'pt-rep-inv': 'chart-bar', 'pt-rep-profit': 'chart-bar', 'pt-rep-wd': 'chart-bar' }); /* v1773 */
   Object.assign(COLK, { 'pt-home': 'teal', 'pt-opp': 'violet', 'pt-rec-opp': 'violet', 'pt-rec-ext': 'violet', 'pt-ctr': 'violet', 'pt-ov': 'saffron', 'pt-dep': 'saffron', 'pt-tx': 'saffron', 'pt-profit': 'saffron', 'pt-wd': 'saffron', 'pt-wdh': 'saffron', 'pt-stmt': 'saffron', 'pt-rep': 'blue', 'pt-rep-pf': 'blue', 'pt-rep-inv': 'blue', 'pt-rep-profit': 'blue', 'pt-rep-wd': 'blue' });
-  Object.assign(GLY, { 'par-opp': 'storefront', 'par-rec-opp': 'handshake', 'par-rec-ext': 'arrows-clockwise', 'par-ctr': 'file-text', 'par-ov': 'wallet', 'par-dep': 'arrow-down', 'par-tx': 'list-checks', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-wdh': 'receipt', 'par-stmt': 'file-text', 'par-rep': 'chart-bar', 'par-rep-pf': 'chart-bar', 'par-rep-inv': 'chart-bar', 'par-rep-profit': 'chart-bar', 'par-rep-wd': 'chart-bar' }); /* v1771: قسم الشركاء */
+  Object.assign(GLY, { 'par-opp': 'storefront', 'par-rec-opp': 'handshake', 'par-rec-ext': 'arrows-clockwise', 'par-ctr': 'handshake', 'par-ov': 'wallet', 'par-dep': 'arrow-down', 'par-tx': 'list-checks', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-wdh': 'receipt', 'par-stmt': 'file-text', 'par-rep': 'chart-bar', 'par-rep-pf': 'chart-bar', 'par-rep-inv': 'chart-bar', 'par-rep-profit': 'chart-bar', 'par-rep-wd': 'chart-bar' }); /* v1771: قسم الشركاء */
   Object.assign(GLY, { 'par-acct': 'shield-check', 'par-fin': 'hourglass-medium', 'par-list': 'users-three', 'par-set-inv': 'gear-six', 'par-set-pf': 'gear-six', 'par-set-rep': 'gear-six' }); /* v1778 */
   Object.assign(COLK, { 'par-acct': 'red', 'par-fin': 'violet', 'par-list': 'teal', 'par-set-inv': 'slate', 'par-set-pf': 'slate', 'par-set-rep': 'slate' });
   /* v1778: أيقونة لكل مجموعة داخل القسم — بلاطة ثلاثية الأبعاد بلون المجموعة، ورمز من مكتبة المنصة */

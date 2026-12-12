@@ -46364,7 +46364,7 @@ if (LIVE.on) {
     lp('team-hub', 'الفريق', null, 'team-hub', teamHub);
     /* v1771: «قسم الشركاء» (docs/partners/PLAN.md — الخطوة 10) — صفحاته قيد الإعداد حتى تُبنى قاعدة الشركاء، بلا بيانات وهمية */
     /* v1774: صفحات الإدارة بترتيب منصة الشريك وأسمائها نفسها (قرار المشرف العام) — الاستثمار · المحفظة · التقارير، بلا بنود من خارج البوابة الأصلية */
-    const PAR = [['par-opp', 'سوق الفرص', 'storefront', 'فرصة شراكة · شراكة ممتدة'], ['par-rec-opp', 'سجل فرص الشراكة', 'handshake', 'الاستثمار'], ['par-rec-ext', 'سجل الشراكة الممتدة', 'arrows-clockwise', 'الاستثمار'], ['par-ctr', 'سجل العقود', 'file-text', 'الاستثمار'],
+    const PAR = [['par-opp', 'سوق الفرص', 'storefront', 'العائد الثابت · المرتبطة بعميل'], ['par-ctr', 'المشاركات', 'handshake', 'الاستثمار'], /* v1819 */
       ['par-ov', 'نظرة عامة', 'wallet', 'المحفظة'], ['par-dep', 'مركز الإيداعات', 'arrow-down', 'المحفظة'], ['par-tx', 'المعاملات المالية', 'list-checks', 'المحفظة'], ['par-profit', 'الأرباح الدورية', 'coins', 'المحفظة'], ['par-wd', 'طلب سحب', 'arrow-up', 'المحفظة'], ['par-wdh', 'سجل السحوبات', 'receipt', 'المحفظة'], ['par-stmt', 'كشف الحساب الموثق', 'file-text', 'المحفظة'],
       ['par-rep', 'لوحة التقارير', 'chart-bar', 'التقارير'], ['par-rep-pf', 'تقرير المحفظة', 'chart-bar', 'التقارير'], ['par-rep-inv', 'تقرير الاستثمارات', 'chart-bar', 'التقارير'], ['par-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar', 'التقارير'], ['par-rep-wd', 'تقرير السحوبات', 'chart-bar', 'التقارير']];
     const parSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
@@ -46374,7 +46374,7 @@ if (LIVE.on) {
     CU_NAV_PERM.par = ['investors.view', 'investors.manage', 'investors.finance'];
     lp('par', 'قسم الشركاء', null, 'par', parHub);
     PAR.forEach(function (x) { if (x[0] === 'par-opp') return; lp(x[0], x[1], 'par', x[0], parSoon(x[1], x[2])); });
-    lp('par-opp', 'فرصة شراكة', 'par', 'par-opp', parSoon('فرصة شراكة', 'storefront')); lp('par-opp-ext', 'شراكة ممتدة', 'par', 'par-opp', parSoon('شراكة ممتدة', 'storefront')); /* v1772: صفحتا «سوق الفرص» */
+    lp('par-opp', 'سوق الفرص', 'par', 'par-opp', parSoon('سوق الفرص', 'storefront')); /* v1772: صفحتا «سوق الفرص» */
     /* v1778: «الشركاء» — الحسابات التي لها دور الشريك، للاطلاع (المصدر: admin_accounts_list بصلاحية الموظف في القاعدة) — منح الدور وسحبه من إعدادات النظام العامة لا من هنا */
     const PAR_RL = { client: 'عميل', staff: 'موظف', marketer: 'مسوّق', investor: 'شريك' };
     const parList = function () {
@@ -46427,7 +46427,7 @@ if (TQP && LIVE.on) {
     };
     /* الأقسام وصفحاتها بأسمائها المعتمدة (PLAN.md — القسم 3) */
     const PT = [['pt-home', 'الرئيسية', 'house'],
-      ['pt-opp', 'فرصة شراكة', 'storefront'], ['pt-opp-ext', 'شراكة ممتدة', 'storefront'], ['pt-rec-opp', 'سجل فرص الشراكة', 'handshake'], ['pt-rec-ext', 'سجل الشراكة الممتدة', 'arrows-clockwise'], ['pt-ctr', 'سجل العقود', 'file-text'],
+      ['pt-opp', 'سوق الفرص', 'storefront'], ['pt-opp-ext', 'سوق الفرص', 'storefront'], ['pt-rec-opp', 'المشاركات', 'handshake'], ['pt-rec-ext', 'المشاركات', 'handshake'], ['pt-ctr', 'المشاركات', 'handshake'],
       ['pt-ov', 'نظرة عامة', 'wallet'], ['pt-dep', 'مركز الإيداعات', 'arrow-down'], ['pt-tx', 'المعاملات المالية', 'list-checks'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-wd', 'طلب سحب', 'arrow-up'], ['pt-wdh', 'سجل السحوبات', 'receipt'], ['pt-stmt', 'كشف الحساب الموثق', 'file-text'],
       ['pt-rep', 'لوحة التقارير', 'chart-bar'], ['pt-rep-pf', 'تقرير المحفظة', 'chart-bar'], ['pt-rep-inv', 'تقرير الاستثمارات', 'chart-bar'], ['pt-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar'], ['pt-rep-wd', 'تقرير السحوبات', 'chart-bar']];
     PT.forEach(function (x) { ICON[x[0]] = [x[2], 'teal']; });
@@ -46445,7 +46445,7 @@ if (TQP && LIVE.on) {
     PT.slice(1).forEach(function (x) { lp(x[0], x[1], 'pt-home', x[0], ptSoon(x[1], x[2])); });
     /* القائمة الأصلية (مصدر بنود المنصة الجديدة): مفاتيح الشريك وحدها */
     NAV_ADM.length = 0;
-    NAV_ADM.push(['', [['pt-home', 'الرئيسية']]], ['الاستثمار', [['pt-opp', 'سوق الفرص'], ['pt-rec-opp', 'سجل فرص الشراكة'], ['pt-rec-ext', 'سجل الشراكة الممتدة'], ['pt-ctr', 'سجل العقود']]],
+    NAV_ADM.push(['', [['pt-home', 'الرئيسية']]], ['الاستثمار', [['pt-opp', 'سوق الفرص'], ['pt-ctr', 'المشاركات']]],
       ['المحفظة', PT.slice(6, 13).map(function (x) { return [x[0], x[1]]; })], ['التقارير', PT.slice(13).map(function (x) { return [x[0], x[1]]; })]);
     /* قائمة الحساب: الدور الحالي «منصة الشريك» والتبديل إلى أدوار الحساب الأخرى — كل منصة تُفتح في رابطها */
     const toRole = function (role, url) { liveSb('rpc/set_active_role', { body: { p_role: role, p_user_agent: navigator.userAgent } }).catch(function () { return null; }).then(function () { location.assign(url); }); };
