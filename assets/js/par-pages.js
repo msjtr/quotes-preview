@@ -1787,7 +1787,7 @@ if (ADM) {
   /* v1846: «الطروحات» — الطرح الأول ثم الطروحات الإضافية، وإنشاء طرح إضافي (مواعيد خاصة أو لحاق بالطرح الأول) */
   var TR_ST = { draft: ['مسودة', 'is-s'], active: ['مطروح الآن', 'is-g'], closed: ['مغلق', ''] };
   /* v1881: «طرح الآن» للطرح الإضافي — تنبيهات التواريخ (لا تمنع) ومعاينة إشعار «فرصة شراكة جديدة» ثم الإرسال للمشمولين */
-  var trPublish = function (o, t, done) { var td = ocToday(), W = [], pv = el('div', { class: 'par-dpv' }), n = o.partners == null ? 'كل الشركاء' : (o.partners || []).length + ' شركاء محددون';
+  var trPublish = function (o, t, done) { var td = ocToday(), W = [], pv = el('div', { class: 'par-dpv' }), n = o.partners == null ? 'كل الشركاء' : ocCnt((o.partners || []).length, 'شريك واحد محدد', 'شريكان محددان', 'شركاء محددون', 'شريكًا محددًا');
     if (t.offer_to && t.offer_to < td) W.push(['انتهت فترة الطرح', 'نهاية الطرح ' + ocD(t.offer_to) + ' — تاريخ ماضٍ، عدّلها من «تعديل» إن أردت']);
     if (t.start_date && t.start_date < td) W.push(['بداية المشاركة في تاريخ ماضٍ', ocD(t.start_date)]);
     if (t.first_payout && t.first_payout < td) W.push(['أول صرف في تاريخ ماضٍ', ocD(t.first_payout)]);
@@ -1819,7 +1819,7 @@ if (ADM) {
       if (b.dataset.trs) { var q = b.dataset.trs.split('|'); if (q[1] === 'active') { var t1 = T0.filter(function (x) { return x.id === q[0]; })[0]; if (t1) trPublish(o, t1, again); return; } act(b, null, function () { return rpc('admin_par_tranche_status', { p_id: q[0], p_status: q[1] }); }, again); } });
     return [box, can && o.status !== 'draft' ? el('div', { class: 'par-acts' }, [btn('طرح إضافي', { cls: 'is-pri', ic: 'plus', on: function () { trForm(o, null, again); } })]) : null]; };
   /* v1850: «طرح الفرصة» — مكانه الوحيد رأس صفحة الفرصة ما دامت مسودة أو قادمة، مع معاينة إشعار «فرصة جديدة» (19.10) قبل الطرح */
-  var oppPublish = function (o, d, done) { var pv = el('div', { class: 'par-dpv' }), n = o.partners == null ? 'كل الشركاء' : (o.partners || []).length + ' شركاء محددون';
+  var oppPublish = function (o, d, done) { var pv = el('div', { class: 'par-dpv' }), n = o.partners == null ? 'كل الشركاء' : ocCnt((o.partners || []).length, 'شريك واحد محدد', 'شريكان محددان', 'شركاء محددون', 'شريكًا محددًا');
     /* v1851: تنبيهات قبل الطرح — التواريخ الماضية وموعد الصرف — لا تمنع الطرح */
     var t = ocToday(), PL = ocPlan(o), W = [];
     if (o.offer_to && o.offer_to < t) W.push(['انتهت فترة الطرح', 'نهاية الطرح ' + ocD(o.offer_to) + ' — تاريخ ماضٍ']);
