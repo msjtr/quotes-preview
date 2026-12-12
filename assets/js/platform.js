@@ -46417,7 +46417,7 @@ if (LIVE.on) {
     /* v1771: «قسم الشركاء» (docs/partners/PLAN.md — الخطوة 10) — صفحاته قيد الإعداد حتى تُبنى قاعدة الشركاء، بلا بيانات وهمية */
     /* v1774: صفحات الإدارة بترتيب منصة الشريك وأسمائها نفسها (قرار المشرف العام) — الاستثمار · المحفظة · التقارير، بلا بنود من خارج البوابة الأصلية */
     const PAR = [['par-opp', 'سوق الفرص', 'storefront', 'العائد الثابت · المرتبطة بعميل'], ['par-ctr', 'المشاركات', 'handshake', 'الشراكات'], /* v1819 */
-      ['par-ov', 'نظرة عامة', 'wallet', 'المحفظة'], ['par-dep', 'مركز الإيداعات', 'arrow-down', 'المحفظة'], ['par-tx', 'المعاملات المالية', 'list-checks', 'المحفظة'], ['par-profit', 'الأرباح الدورية', 'coins', 'المحفظة'], ['par-wd', 'طلب سحب', 'arrow-up', 'المحفظة'], ['par-wdh', 'سجل السحوبات', 'receipt', 'المحفظة'], ['par-stmt', 'كشف الحساب الموثق', 'file-text', 'المحفظة'],
+      ['par-ov', 'نظرة عامة', 'wallet', 'المحفظة'], ['par-dep', 'طلب إيداع', 'arrow-down', 'المحفظة'], ['par-wd', 'طلب سحب', 'arrow-up', 'المحفظة'], ['par-profit', 'الأرباح الدورية', 'coins', 'المحفظة'], ['par-stmt', 'كشف الحساب', 'file-text', 'المحفظة'],
       ['par-rep', 'لوحة التقارير', 'chart-bar', 'التقارير'], ['par-rep-pf', 'تقرير المحفظة', 'chart-bar', 'التقارير'], ['par-rep-inv', 'تقرير المشاركات', 'chart-bar', 'التقارير'], ['par-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar', 'التقارير'], ['par-rep-wd', 'تقرير السحوبات', 'chart-bar', 'التقارير']];
     const parSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
     const parHub = function () { const L = PAR.filter(function (x) { return typeof cuSecOk !== 'function' || cuSecOk(x[0]); }).map(function (x) { return [x[2] + ':teal', x[1], x[3], null, function () { go('other', x[0]); }]; });
@@ -46480,7 +46480,7 @@ if (TQP && LIVE.on) {
     /* الأقسام وصفحاتها بأسمائها المعتمدة (PLAN.md — القسم 3) */
     const PT = [['pt-home', 'الرئيسية', 'house'],
       ['pt-opp', 'سوق الفرص', 'storefront'], ['pt-opp-ext', 'سوق الفرص', 'storefront'], ['pt-rec-opp', 'المشاركات', 'handshake'], ['pt-rec-ext', 'المشاركات', 'handshake'], ['pt-ctr', 'المشاركات', 'handshake'],
-      ['pt-ov', 'نظرة عامة', 'wallet'], ['pt-dep', 'مركز الإيداعات', 'arrow-down'], ['pt-tx', 'المعاملات المالية', 'list-checks'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-wd', 'طلب سحب', 'arrow-up'], ['pt-wdh', 'سجل السحوبات', 'receipt'], ['pt-stmt', 'كشف الحساب الموثق', 'file-text'],
+      ['pt-ov', 'نظرة عامة', 'wallet'], ['pt-dep', 'طلب إيداع', 'arrow-down'], ['pt-wd', 'طلب سحب', 'arrow-up'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-stmt', 'كشف الحساب', 'file-text'],
       ['pt-rep', 'لوحة التقارير', 'chart-bar'], ['pt-rep-pf', 'تقرير المحفظة', 'chart-bar'], ['pt-rep-inv', 'تقرير المشاركات', 'chart-bar'], ['pt-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar'], ['pt-rep-wd', 'تقرير السحوبات', 'chart-bar']];
     PT.forEach(function (x) { ICON[x[0]] = [x[2], 'teal']; });
     const ptSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
