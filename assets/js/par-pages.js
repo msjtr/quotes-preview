@@ -308,13 +308,18 @@ function lifeCards(d, admin, S, k) { var c = d.contract || {}, end = c.end_date,
     var paint = function () { var ms = Math.max(0, tgt - Date.now()), dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
       cd.innerHTML = '<div class="lc-cdh">' + ivT('clock', 'blue', 'is-s') + '<span><em>المتبقي على نهاية الشراكة</em><b>تنتهي ' + ocD(end) + '</b></span></div><div class="lc-cdg">' + [[dd, 'يوم'], [hh, 'ساعة'], [mm, 'دقيقة']].map(function (x) { return '<span><b>' + x[0] + '</b><small>' + x[1] + '</small></span>'; }).join('') + '</div>'; };
     paint(); var tk = setInterval(function () { if (!cd.isConnected && cd.__on) { clearInterval(tk); return; } cd.__on = 1; paint(); }, 30000); out.push(cd); }
-  /* قرار التجديد قبل النهاية */
-  if (c.status === 'active' && end && daysTo != null && daysTo > 0) { var rd = Number(c.renew_days) || 60, open = daysTo <= rd, ch = c.renew_choice, chL = ch === 'renew' ? 'اخترت التجديد' : ch === 'no_renew' ? 'اخترت عدم التجديد' : 'لم يُختر بعد';
+  /* قرار التجديد قبل النهاية — وإن لم يختر الشريك حتى النهاية يقرر المشرف (v1849) */
+  if (c.status === 'active' && end && daysTo != null) { var rd = Number(c.renew_days) || 60, open = daysTo > 0 && daysTo <= rd, ch = c.renew_choice, byA = c.renew_by === 'admin', chW = ch === 'renew' ? 'التجديد' : 'عدم التجديد';
     var note = String(c.renew_note || '').replace(/\{أيام\}/g, rd);
-    if (admin) out.push(lcBox(ch ? 'is-ok' : 'is-info', 'arrows-clockwise', ch === 'renew' ? 'green' : 'blue', 'قرار التجديد', ch ? (ch === 'renew' ? 'الشريك اختار التجديد' : 'الشريك اختار عدم التجديد') : 'لم يختر الشريك بعد', open ? 'نافذة القرار مفتوحة — تبقّى ' + daysTo + ' يومًا' : 'يظهر للشريك قبل النهاية بـ ' + rd + ' يومًا'));
-    else if (open) { var bx = el('span', { class: 'jf-dra' }), pick = function (v) { return btn(v === 'renew' ? 'تجديد الشراكة' : 'عدم التجديد', { cls: ch === v ? 'is-pri' : '', ic: v === 'renew' ? 'arrows-clockwise' : 'x-circle', on: function () { act(null, null, function () { return rpc('par_contract_renew', { p_id: c.id, p_choice: v }); }, again); } }); };
+    if (admin) { var ab = el('span', { class: 'jf-dra' }), setA = function (v) { return btn(v === 'renew' ? 'تحديد: تجديد' : 'تحديد: عدم التجديد', { cls: ch === v ? 'is-pri' : '', ic: v === 'renew' ? 'arrows-clockwise' : 'x-circle', on: function () { act(null, null, function () { return rpc('admin_par_contract_renew_set', { p_id: c.id, p_choice: v }); }, again); } }); };
+      if (daysTo <= 0 || open || ch) { ab.appendChild(setA('renew')); ab.appendChild(setA('no_renew')); }
+      out.push(lcBox(ch ? 'is-ok' : daysTo <= 0 ? 'is-warn' : 'is-info', 'arrows-clockwise', ch === 'renew' ? 'green' : ch ? 'slate' : 'blue', 'قرار التجديد', ch ? (byA ? 'قرّر المشرف ' : 'اختار الشريك ') + chW : daysTo <= 0 ? 'انتهت المدة ولم يختر الشريك — القرار للمشرف' : 'لم يختر الشريك بعد',
+        daysTo > 0 ? (open ? 'نافذة القرار مفتوحة — تبقّى ' + daysTo + ' يومًا' : 'يظهر للشريك قبل النهاية بـ ' + rd + ' يومًا') : 'انتهت المدة ' + ocD(end), ab)); }
+    else if (open && !byA) { var bx = el('span', { class: 'jf-dra' }), pick = function (v) { return btn(v === 'renew' ? 'تجديد الشراكة' : 'عدم التجديد', { cls: ch === v ? 'is-pri' : '', ic: v === 'renew' ? 'arrows-clockwise' : 'x-circle', on: function () { act(null, null, function () { return rpc('par_contract_renew', { p_id: c.id, p_choice: v }); }, again); } }); };
       bx.appendChild(pick('renew')); bx.appendChild(pick('no_renew'));
-      out.push(lcBox(ch ? 'is-ok' : 'is-warn', 'arrows-clockwise', ch ? 'green' : 'saffron', 'تبقّى ' + daysTo + ' يومًا على نهاية المدة', ch ? chL + ' — يمكنك تغييره قبل ' + ocD(end) : 'هل تريد تجديد شراكتك؟', note, bx)); } }
+      out.push(lcBox(ch ? 'is-ok' : 'is-warn', 'arrows-clockwise', ch ? 'green' : 'saffron', 'تبقّى ' + daysTo + ' يومًا على نهاية المدة', ch ? 'اخترت ' + chW + ' — يمكنك تغييره قبل ' + ocD(end) : 'هل تريد تجديد شراكتك؟', note, bx)); }
+    else if (byA && ch) out.push(lcBox('is-ok', 'arrows-clockwise', 'green', 'قرار التجديد', 'حدّد الفريق ' + chW + ' لمشاركتك', ''));
+    else if (daysTo <= 0 && !ch) out.push(lcBox('is-info', 'arrows-clockwise', 'blue', 'انتهت مدة الشراكة', 'سيتواصل معك الفريق ويُحدَّد ما يتم في مشاركتك', '')); }
   /* إنهاء الشراكة قبل المدة */
   var ex = c.exit, es = ex && EX_ST[ex.status];
   if (ex) { var info = []; if (ex.reason) info.push('السبب: ' + ex.reason); if (ex.penalty != null) info.push('الغرامة ' + n2(ex.penalty) + ' ر.س · الرسوم ' + n2(ex.fees) + ' ر.س · المستحق لك ' + n2(ex.net) + ' ر.س'); if (ex.admin_note) info.push(ex.admin_note);
@@ -1522,7 +1527,7 @@ if (ADM) {
   var LG_STEP = { requested: 'طلب الشريك إنهاء الشراكة', offered: 'عُرضت الغرامات والرسوم', accepted: 'وافق الشريك على الإنهاء', declined: 'رفض الشريك العرض', rejected: 'رُفض طلب الإنهاء', cancelled: 'سحب الشريك طلب الإنهاء', settled: 'تمت تسوية الإنهاء' };
   var lgText = function (r) { var dt = r.details || {}, t = r.label;
     if (r.key === 'partner.contract.status') t = dt.by === 'partner' && dt.to === 'cancelled' ? 'ألغى الشريك طلب الانضمام' : 'تغيّرت حالة المشاركة' + (dt.to ? ' إلى «' + ((CT_ST[dt.to] || [dt.to])[0]) + '»' : '');
-    else if (r.key === 'partner.contract.exit') t = LG_STEP[dt.step] || t; else if (r.key === 'partner.contract.renewal') t = dt.choice === 'renew' ? 'اختار الشريك التجديد' : 'اختار الشريك عدم التجديد';
+    else if (r.key === 'partner.contract.exit') t = LG_STEP[dt.step] || t; else if (r.key === 'partner.contract.renewal') t = (dt.by === 'admin' ? 'قرّر المشرف ' : 'اختار الشريك ') + (dt.choice === 'renew' ? 'التجديد' : 'عدم التجديد');
     else if (r.entity_type === 'partner_tranche') t = dt.to ? 'تغيّرت حالة الطرح ' + (dt.no || '') + ' إلى «' + ((TR_ST[dt.to] || [dt.to])[0]) + '»' : 'حُفظ الطرح ' + (dt.no || '');
     return t + (dt.req_no ? ' · ' + dt.req_no : ''); };
   var lgAt = function (t) { var x = new Date(t); if (isNaN(x)) return ''; var p = function (n) { return (n < 10 ? '0' : '') + n; }, r = new Date(x.getTime() + 3 * 36e5); return ocD(r.getUTCFullYear() + '-' + p(r.getUTCMonth() + 1) + '-' + p(r.getUTCDate())) + ' · ' + p(r.getUTCHours()) + ':' + p(r.getUTCMinutes()); };
