@@ -1751,7 +1751,8 @@ html.tq-next.pv-dark { --tqn-bg: #0A1120; --tqn-line: #1F2C44; --tqn-ink: #E7EDF
 }
 @media (max-width: 640px) {
   .tq-next #pv-root .tqn-r1 > .lx-hero::before { width: 100%; height: 96px !important; bottom: auto; }
-  .tq-next #pv-root .tqn-r1 > .lx-hero .lx-top { padding: 112px 18px 18px !important; }
+  .tq-next #pv-root .tqn-r1 > .lx-hero .lx-top { padding: 152px 18px 18px !important; } /* v1863: الاسم تحت الصورة لا تحتها */
+  .tq-next #pv-root .tqn-r1 > .lx-hero h1, .tq-next #pv-root .tqn-r1 > .lx-hero h2 { padding-inline-end: 0; }
   .tq-next #pv-root .tqn-r1 > .lx-hero .lx-av { top: 48px; transform: none; inset-inline-start: 18px; }
   .tq-next #pv-root .tqn-r1 > .lx-hero .lx-tx { padding-inline-end: 0; }
   .tq-next #pv-root .tqn-r1 .tqn-hx-f { grid-template-columns: minmax(0, 1fr); }
