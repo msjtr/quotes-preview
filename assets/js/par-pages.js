@@ -2225,6 +2225,7 @@ if (ADM) {
   var ctCancel = function (c, x, done) { var CX = ((A.cxr && A.cxr.rows) || []).filter(function (r) { return r.contract_id === c.id; })[0];
     var paid = (x.schedule || []).filter(function (s) { return s.status === 'paid'; }), capBack = paid.some(function (s) { return Number(s.capital) > 0; });
     var amt0 = Number(c.amount) || 0, prof = cfgN('cancel_profit_deduct', 1) === 1 ? sum(paid, function (s) { return s.profit; }) : 0, fpct = cfgN('cancel_fee_pct', 0), fee = Math.round(amt0 * fpct) / 100, back = amt0 - fee - prof;
+    var dropCx = function () { if (A.cxr && A.cxr.rows) A.cxr.rows = A.cxr.rows.filter(function (r) { return r.contract_id !== c.id; }); }; /* v1901: الزر يرجع «إلغاء المشاركة» بعد القرار مباشرة */
     var F = { dec: CX ? '' : 'exec', src: CX ? 'partner' : 'admin', rs: CX ? ['partner'] : [], note: '', rnote: '' }, box = el('div');
     var paint = function () { box.innerHTML = '';
       if (CX) { box.appendChild(psTiles([['hash', 'طلب الشريك', CX.no], ['calendar-blank', 'أُرسل', day(CX.at) + ' · ' + dt12(CX.at)], CX.note ? ['note-pencil', 'ملاحظة الشريك', CX.note] : null].filter(Boolean)));
@@ -2239,9 +2240,9 @@ if (ADM) {
       box.appendChild(fld('ملاحظة', inp('text', F.note, { on: function (e) { F.note = e.target.value; } }))); };
     var save = btn('حفظ', { cls: 'is-pri', ic: 'check', on: function () {
       if (!F.dec) return d.msg('اختر قرارك في طلب الشريك.');
-      if (F.dec === 'rej') { if (blank(F.rnote)) return d.msg('اكتب سبب الرفض.'); return act(save, d, async function () { var r = await rpc('admin_par_cxr_reject', { p_id: CX.id, p_note: F.rnote.trim() }); pop(true, 'رُفض طلب الشريك', [r.no + ' — بقيت المشاركة كما هي.']); }, done); }
+      if (F.dec === 'rej') { if (blank(F.rnote)) return d.msg('اكتب سبب الرفض.'); return act(save, d, async function () { var r = await rpc('admin_par_cxr_reject', { p_id: CX.id, p_note: F.rnote.trim() }); dropCx(); pop(true, 'رُفض طلب الشريك', [r.no + ' — بقيت المشاركة كما هي.']); }, done); }
       if (!F.rs.length) return d.msg('اختر سببًا.'); if (F.rs.indexOf('other') >= 0 && blank(F.note)) return d.msg('اكتب الملاحظة مع «أخرى».');
-      act(save, d, async function () { var r = await rpc('admin_par_contract_cancel', { p_id: c.id, p_src: F.src, p_reasons: F.rs, p_note: F.note.trim() || null }); pop(true, 'أُلغيت المشاركة', [r.no + ' — أُعيد ' + n2(r.refund) + ' ريال إلى المحفظة' + (Number(r.fee) > 0 ? ' بعد رسوم ' + n2(r.fee) : '') + (Number(r.profits) > 0 ? ' وخصم أرباح ' + n2(r.profits) : '') + '.']); }, done); } });
+      act(save, d, async function () { var r = await rpc('admin_par_contract_cancel', { p_id: c.id, p_src: F.src, p_reasons: F.rs, p_note: F.note.trim() || null }); dropCx(); pop(true, 'أُلغيت المشاركة', [r.no + ' — أُعيد ' + n2(r.refund) + ' ريال إلى المحفظة' + (Number(r.fee) > 0 ? ' بعد رسوم ' + n2(r.fee) : '') + (Number(r.profits) > 0 ? ' وخصم أرباح ' + n2(r.profits) : '') + '.']); }, done); } });
     paint();
     var d = drawer({ t: (CX ? 'طلب إلغاء المشاركة ' : 'إلغاء المشاركة ') + c.req_no, sub: (c.partner && c.partner.full_name) || '', g: 'arrow-counter-clockwise', tone: CX ? 'red' : 'green', fit: true, body: [box, viaRow()], foot: [save] }); };
   /* v1819: «المشاركات» صفحة واحدة بدل «سجل العقود» والسجلين المكررين — بلاطات الحالة (ومنها طلبات الدخول) ومقطع النوع */
@@ -2481,7 +2482,7 @@ if (ADM) {
       act(save, d, async function () { var rp = await upload(F.file); var r = await rpc('admin_par_payout_create', { p: { user_id: F.u, transfer_at: F.date + 'T' + (F.time || '12:00') + ':00+03:00', provider: F.prov === 'other' ? F.provO : F.prov, method: F.mth, txn_id: F.txn, ref_no: F.ref, bank_name: F.mth === 'cash' ? '' : F.bank, iban_last4: F.mth === 'cash' ? '' : F.last4,
         sent_sar: se, recv_amount: F.cur === 'SAR' ? se : nOf(F.recv) || null, recv_currency: F.cur, fx_rate: F.cur === 'SAR' ? 1 : nOf(F.rate) || null, fees: nOf(F.fees) || 0, vat: nOf(F.vat) || 0, receipt: rp, receipt_name: F.file.name, note: F.note,
         rows: P0.map(function (x) { return F.cap[x.id] ? { id: x.id, capital: Number((x.ct || {}).amount) || 0 } : { id: x.id }; }) } });
-        pop(true, 'سُجّلت الحوالة ' + r.pay_no, ['المستحق ' + n2(r.due) + ' ريال' + (Number(r.diff) > 0 ? '، وفروقات التحويل ' + n2(r.diff) + ' ريال بانتظار القرار' : ''), 'رسالة الحوالة وقرار فروقاتها من «الأرباح الدورية».']); }, done); } });
+        pop(true, 'سُجّلت الحوالة ' + r.pay_no, ['المستحق ' + n2(r.due) + ' ريال' + (Number(r.diff) > 0 ? '، وفروقات التحويل ' + n2(r.diff) + ' ريال بانتظار القرار' : ''), Number(r.diff) !== 0 ? 'قرار الفروقات من «المحفظة ← فروقات التحويل»، ورسالة الحوالة من تفاصيلها هناك.' : 'رسالة الحوالة من تفاصيل الدفعة في «الأرباح الدورية».']); }, done); } });
     var d = drawer({ t: 'تسجيل حوالة', sub: 'حوالة واحدة لعدة دفعات وإيصال واحد', g: 'paper-plane-tilt', tone: 'teal', wide: true, body: [body], foot: [save] }); paint(); };
   /* قرار فروقات التحويل — منحها للشريك أو خصمها، ثم رسالة القرار بعد معاينتها */
   /* v1889 (stf_729): قرار فروقات التحويل — منح · خصم · تعليق، بأكثر من سبب من قائمة القرار في «إعدادات المحفظة»، و«أخرى» تُلزم بالملاحظة */
@@ -2910,7 +2911,7 @@ if (ADM) {
         act(go, d, async function () { for (var i = 0; i < L.length; i++) await rpc('admin_par_payout_diff', { p_id: L[i].id, p_decision: F.dec, p_note: F.note, p_reasons: F.rs }); }, function () { pop(true, 'حُفظ القرار', [num(L.length) + (one ? ' حوالة' : ' حوالات') + ' — ' + n2(sum0) + ' ريال · رسالة القرار من «رسالة الحوالة» في تفاصيلها.']); reloadD(); }); } });
       var d = drawer({ t: one ? 'قرار فرق ' + L[0].no : 'قرار ' + num(L.length) + ' حوالات', sub: 'إجمالي الفرق ' + n2(sum0) + ' ريال', g: 'scales', tone: 'saffron', fit: true, body: [
         psTiles(L.map(function (h) { return ['arrows-left-right', h.no + ' · ' + day(h.at), n2v(h.diff) + (P1 ? '' : ' · ' + h.full_name)]; })),
-        fld('القرار', kb, '', true), box, cb, viaRow()], foot: [go] });
+        fld('القرار', kb, '', true), box, cb, note('رسالة القرار للشريك تُرسل من «رسالة الحوالة» في تفاصيل الحوالة بعد معاينتها.')], foot: [go] });
     };
     var K = [['pending', 'بانتظار القرار', all.filter(function (h) { return byP(h) && h.diff_status === 'pending'; }).length, 'warning', 'saffron'], ['held', 'معلّقة', all.filter(function (h) { return byP(h) && h.diff_status === 'held'; }).length, 'pause', 'violet'], ['done', 'تم القرار', all.filter(function (h) { return byP(h) && !open(h); }).length, 'check-circle', 'green']];
     var P0 = Object.keys(who);
