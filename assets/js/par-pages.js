@@ -888,7 +888,7 @@ var ocMarket = function (o) { o = oppView(o); var sp = Number(o.share_price) || 
     h += '<div class="oc-sec"><div class="oc-hd2">' + ivU('flag', 15) + 'مواعيد الفرصة</div>' + cd + '<div class="oc-trs">'
       + ocRow('storefront', 'blue', 'الطرح', o.offer_from ? (o.offer_to && o.offer_to !== o.offer_from ? (o.offer_to.slice(0, 4) === o.offer_from.slice(0, 4) ? ocD(o.offer_from).replace(/ \d{4}$/, '') : ocD(o.offer_from)) + ' – ' + ocD(o.offer_to) : ocD(o.offer_from)) : 'يُحدَّد عند الطرح')
       + ocRow('flag', 'green', 'بداية الشراكة', PL.start ? ocD(PL.start) : 'تُحدَّد لاحقًا') + ocRow('check-circle', 'violet', 'نهاية الشراكة', PL.end ? ocD(PL.end) : '—') + '</div>'
-      + (on ? '<div class="oc-st is-warn oc-stl">' + ivT('info', 'saffron', 'is-s') + '<span><b>قد يُغلق الطرح قبل موعده عند اكتمال الأسهم</b></span></div>' : '') + '</div>'; }
+      + (o.status === 'active' ? '<div class="oc-st is-warn oc-stl">' + ivT('info', 'saffron', 'is-s') + '<span><b>قد يُغلق الطرح قبل موعده عند اكتمال الأسهم</b></span></div>' : '') + '</div>'; }
   return h + ocFill(o, n, left, pct, sp, true) + '<span class="oc-cta">عرض الفرصة' + ivU('caret-left', 15) + '</span></div>'; };
 var oppCardHtml = function (o, full) { var adm = full === 'adm'; if (adm) full = 'jf'; /* v1856: في صفحة الفرصة عند المشرف بلا رأس مكرر — العنوان والحالة في رأس الصفحة */ var jf = full === 'jf'; if (jf) full = false; var sp = Number(o.share_price) || 0, n = Number(o.shares) || 0, tot = sp * n, R = ocR(o), fx = o.opp_type === 'extended', st = OC_ST[o.status] || ['', ''], PL = ocPlan(o);
   var one = ocMoney(sp, R, 1), G = o.guarantees_labels || [], sub = Number(o.subscribed_shares) || 0, left = Math.max(0, n - sub), pct = Math.max(0, Math.min(100, Number(o.fill_pct) || 0));
