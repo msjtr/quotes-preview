@@ -865,12 +865,11 @@ var ocMarket = function (o) { o = oppView(o); var sp = Number(o.share_price) || 
     + '<div class="oc-g is-2">' + tiles + '</div>';
   if (PL && !PL.day && R.b !== 'term') { var ev = PL.ev || 1, per = sp * R.m * ev / 100, tot = sp * n;
     var hl = function (x) { return x.replace('class="oc-tr"', 'class="oc-tr is-hl"'); };
-    h += '<div class="oc-sec"><div class="oc-hd2">' + ivU('calendar-check', 15) + 'بيانات الصرف</div><div class="oc-trs">' /* v1908: صفوف بسطر واحد — لا تخرج القيم عن البلاطة على عرض البطاقة */
-      + ocRow('arrows-clockwise', 'blue', 'الصرف', PL.lb + (o.payout_day ? ' · يوم ' + o.payout_day : '')) + ocRow('calendar-check', 'green', 'أول صرف', PL.first ? ocD(PL.first) : 'يُحدَّد لاحقًا')
-      + ocRow('coins', 'saffron', ev === 1 ? 'ربح السهم شهريًا' : 'ربح السهم ' + PL.lb, ocN(Math.round(per * 100) / 100) + ' ر.س') + (yr ? hl(ocRow('trend-up', 'green', 'ربح السهم سنويًا', ocN(Math.round(sp * R.y) / 100) + ' ر.س')) : '')
-      + ocRow('hourglass-medium', 'violet', 'المدة', R.mo ? ocMo(R.mo) : '—') + hl(ocRow('wallet', 'green', 'إجمالي أرباح الفرصة', ocN(Math.round(tot * R.tot) / 100) + ' ر.س')) + '</div></div>'; }
-  var on = o.status === 'active' || o.status === 'upcoming';
-  var cdOn = ['draft', 'upcoming', 'active'].indexOf(o.status) >= 0; if (PL && (PL.start || o.offer_from) && ['cancelled', 'past'].indexOf(o.status) < 0) { ocCdRun();
+    h += '<div class="oc-sec"><div class="oc-hd2">' + ivU('calendar-check', 15) + 'بيانات الصرف</div><div class="oc-trs">' /* v1910: أرقام الفرصة نفسها بلا تكرار لنسب البلاطات — رأس المال والربح الدوري والإجمالي وما يعود */
+      + ocRow('coins', 'saffron', 'رأس مال الفرصة', ocN(tot) + ' ر.س · ' + ocN(n) + ' سهمًا') + ocRow('arrows-clockwise', 'blue', 'الصرف', PL.lb + (o.payout_day ? ' · يوم ' + o.payout_day : '')) + ocRow('calendar-check', 'green', 'أول صرف', PL.first ? ocD(PL.first) : 'يُحدَّد لاحقًا')
+      + ocRow('trend-up', 'green', ev === 1 ? 'الربح الشهري' : 'الربح ' + PL.lb, ocN(Math.round(tot * R.m * ev) / 100) + ' ر.س') + ocRow('hourglass-medium', 'violet', 'المدة', R.mo ? ocMo(R.mo) : '—')
+      + hl(ocRow('wallet', 'green', 'إجمالي الأرباح', ocN(Math.round(tot * R.tot) / 100) + ' ر.س')) + hl(ocRow('check-circle', 'green', 'يعود كاملًا', ocN(Math.round(tot * (100 + R.tot)) / 100) + ' ر.س')) + '</div></div>'; }
+  var cdOn = ['draft', 'upcoming', 'active'].indexOf(o.status) >= 0; var t0 = ocToday(), fut = (PL && PL.start && PL.start >= t0) || (o.offer_to && o.offer_to >= t0) || (o.offer_from && o.offer_from >= t0); /* v1910: «مواعيد الفرصة» للمستقبل فقط — الفرصة بتواريخ قديمة بلا مواعيد ولا عدّاد */ if (PL && fut && ['cancelled', 'past'].indexOf(o.status) < 0) { ocCdRun();
     var cd = '<div class="oc-cd" data-of="' + ivE(o.offer_from || '') + '" data-ot="' + ivE(o.offer_to || '') + '" data-st="' + ivE(PL.start || '') + '" data-en="' + ivE(PL.end || '') + '" data-on="' + (cdOn ? '1' : '0') + '"><div class="oc-cd-l">' + ivU('clock', 15) + '<span data-cd="l"></span></div><div class="oc-cd-b"><span><b data-cd="d">0</b><small>يوم</small></span><span><b data-cd="h">0</b><small>ساعة</small></span><span><b data-cd="m">0</b><small>دقيقة</small></span><span><b data-cd="s">0</b><small>ثانية</small></span></div></div>';
     var tmp = document.createElement('div'); tmp.innerHTML = cd; ocCdPaint(tmp.firstChild); cd = tmp.innerHTML;
     h += '<div class="oc-sec"><div class="oc-hd2">' + ivU('flag', 15) + 'مواعيد الفرصة</div>' + cd + '<div class="oc-trs">'
