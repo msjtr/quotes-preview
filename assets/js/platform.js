@@ -18344,7 +18344,7 @@ function admPfFilePage() {
     const vs = D.V ? (VS[D.V.status] || [D.V.status, null]) : ['غير موثَّق', 'warn'];
     const C = (LIVE_ADM.ct[id] || []).slice().sort(function (a, b) { return b.req - a.req; }), BD = CU_BONDS.filter(function (b) { return b.cid === id; });
     const rem = C.reduce(function (a, c) { return a + (c.n ? cInfo(c).remain : 0); }, 0), late = C.filter(function (c) { return c.n && cInfo(c).late.length; }).length;
-    const hero = lvHero({ avatar: String(P.name || '؟').slice(0, 1), eye: 'ملف العميل', t: P.name || '—', sub: 'رقم تيرا ' + (P.no || '—') + ' · عميل منذ ' + String(P.at || '').slice(0, 10) + (tqLive() && !MIG2.rows && MIG2.st === 'idle' ? (mig2Load(), '') : '') + (mig2Of(id) ? ' · منقول من النظام السابق' : ''), 
+    const hero = lvHero({ avatar: String(P.name || '؟').slice(0, 1), eye: 'ملف العميل', t: P.name || '—', sub: 'رقم تيرا ' + (P.no || '—') + (P.at ? ' · عميل منذ ' + String(P.at).slice(0, 10) : '') /* v1906: بلا تاريخ لا تظهر التسمية وحدها */ + (tqLive() && !MIG2.rows && MIG2.st === 'idle' ? (mig2Load(), '') : '') + (mig2Of(id) ? ' · منقول من النظام السابق' : ''), 
       tiles: [['العقود', fmtNum(C.length), 'contract', late ? 'warn' : 'ok'], ['المتبقي', SR(rem), 'wallet', null], ['المتأخرة', fmtNum(late), 'warning', late ? 'warn' : 'ok'], ['السندات', fmtNum(BD.length), 'seal-check', null],
         ['حالة الحساب', (ADM_USER_ST[P.status] || [P.status || '—'])[0], 'shield-check', P.status === 'active' ? 'ok' : 'warn'], ['توثيق الملف', vs[0], 'seal-check', vs[1] === 'ok' ? 'ok' : 'warn']],
       acts: [DS.button('تحديث', { size: 'sm', ui: 'arrows-clockwise', onClick: function () { LIVE_ADM.at = 0; ADM.trAt = 0; refetch(); } })] });
