@@ -1326,13 +1326,13 @@ function ledDetail(l, admin, M) { var d = l.d || {}, F = d.from || {}, T = d.to 
     kv('scales', 'المستحق في الحوالة', money(H.due)), Number(H.diff) > 0 ? kv('arrows-left-right', 'فروقات التحويل', money(H.diff) + ' — ' + (HW_DS[H.diff_status] || [''])[0] + (H.diff_reason_label ? ' (' + H.diff_reason_label + ')' : '')) : null]); if (d.covers) info.push(kv('list-checks', 'تغطي', d.covers.map(function (x) { return x.req_no + (Number(x.capital) > 0 ? ' (أرباح ورأس مال)' : ' الدفعة ' + x.seq); }).join('، '))); }
   if (admin && d.by) info.push(kv('user', 'المنفّذ', d.by));
   var steps = dep ? [step('arrows-left-right', 'التحويل', d.op_date ? day(d.op_date) + (d.op_time ? ' · ' + h12(d.op_time) : '') : ''), step('tray', 'الاستلام', d.received_at ? day(d.received_at) : ''), step('seal-check', 'الاعتماد', d.decided_at ? day(d.decided_at) : ''), step('check-circle', 'القيد في المحفظة', day(l.recorded_at || l.at), true)]
-    : [step('calendar-check', 'تاريخ العملية', day(l.at)), rec ? step('check-circle', 'سُجّل في المنصة', day(l.recorded_at), true) : step('check-circle', 'القيد في المحفظة', day(l.at) + ' · ' + dt12(l.at), true)];
+    : []; /* v1888: التاريخان في «تفاصيل العملية» وحدها — لا تكرار في شريط المراحل */
   return el('div', { class: 'par-ld par-lx0 ' + (cr ? 'is-cr' : 'is-db') }, [
     el('div', { class: 'par-lxs' }, [amt('المبلغ', gross), fee ? amt('الرسوم والضريبة', fee, 'is-fee') : null, amt(off ? (cr ? 'المستحق — خارج المحفظة' : 'المحوَّل للحساب — خارج المحفظة') : cr ? 'الصافي المضاف للمحفظة' : 'المخصوم من المحفظة', net, cr ? 'is-cr' : 'is-db')].filter(Boolean)),
     route ? el('div', { class: 'par-ldr' }, [route[0], el('span', { class: 'par-ldr-a', 'aria-hidden': 'true' }, [ui('caret-left', 20)]), route[1]]) : null,
     sec('list-checks', 'navy', 'تفاصيل العملية', [el('div', { class: 'par-lxg' }, info.filter(Boolean))]),
     wdn && (d.items || []).length ? sec('list-numbers', 'teal', 'بنود الطلب', [el('div', { class: 'par-wdi' }, d.items.map(function (x) { return el('div', {}, [el('span', {}, [offL(x) + ' · ', ltr(x.req_no), ' · الدفعة ' + num(x.seq) + (x.due ? ' · ' + day(x.due) : '')]), el('b', {}, [ltr(n2(x.amount))])]); }).concat([el('div', { class: 'is-t' }, [el('span', { text: 'الإجمالي' }), el('b', {}, [ltr(n2(l.amount))])])]))]) : null,
-    el('ol', { class: 'par-lxt' }, steps.filter(Boolean)),
+    steps.length ? el('ol', { class: 'par-lxt' }, steps.filter(Boolean)) : null,
     h && !h.active ? el('div', { class: 'par-ldh' }, [tile('lock-key', 'slate', 'is-s'), el('div', {}, [el('b', { text: 'فُك التقييد' }), el('small', { text: holdState(h) + (h.dur ? ' · المدة: ' + h.dur : '') + (h.reason ? ' · ' + h.reason : '') })])]) : null,
     el('div', { class: 'par-lxn' }, [ui('note', 16), el('span', {}, [el('b', { text: 'البيان' }), el('span', { text: stmtText(l) })])]),
     el('div', { class: 'par-acts' }, [H && H.file && (wdn || l.ref_type === 'payout') ? btn('عرض إيصال الحوالة', { ic: 'file-text', on: function () { openFile('hw', H.id); } }) : !H && d.file ? btn('عرض إيصال التحويل', { ic: 'file-text', on: function () { openFile(sch ? 'pay' : dep ? 'depf' : 'wd', d.file); } }) : null,
