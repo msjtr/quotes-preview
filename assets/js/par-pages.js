@@ -105,7 +105,7 @@ function profitView(all, S, k, M) { M = M || {};
   if (!all) return [note('جارٍ التحميل…')];
   var amt = function (L) { return sum(L, function (s) { return s.total; }); }, by = function (f) { return all.filter(function (s) { return scSt(s) === f; }); };
   var Du = by('due'), Ex = by('expected'), Pd = by('paid');
-  var K = [['all', 'المتبقي · ' + num(Du.length + Ex.length) + ' دفعة', money(amt(Du) + amt(Ex)), 'stack', 'navy'], ['due', SC_ST.due[0] + ' · ' + num(Du.length), money(amt(Du)), 'coins', 'saffron'],
+  var K = [['all', 'المتبقي · ' + ocCnt(Du.length + Ex.length, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة'), money(amt(Du) + amt(Ex)), 'stack', 'navy'], ['due', SC_ST.due[0] + ' · ' + num(Du.length), money(amt(Du)), 'coins', 'saffron'],
     ['expected', SC_ST.expected[0] + ' · ' + num(Ex.length), money(amt(Ex)), 'clock', 'blue'], ['paid', SC_ST.paid[0] + ' · ' + num(Pd.length), money(amt(Pd)), 'check-circle', 'green']];
   var G = [], byC = {}; all.forEach(function (s) { var id = s.contract_id; if (!byC[id]) { byC[id] = { ct: s.ct || { req_no: s.req_no }, partner: s.partner, rows: [] }; G.push(byC[id]); } byC[id].rows.push(s); });
   G = search(G, S.q, function (g) { return [g.ct.req_no, g.ct.opp_no, g.ct.title, g.partner && g.partner.full_name, g.partner && g.partner.tera_id]; });
