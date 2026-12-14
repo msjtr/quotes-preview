@@ -286,8 +286,8 @@ function payView(all, S, k, M) { M = M || {};
             var row = function (g0, t0, kids) { return el('div', { class: 'prf-cw' }, [tile(g0, t0, 'is-s'), el('span', {}, kids)]); };
             return el('section', { class: 'prf-capc' }, [el('div', { class: 'prf-capt' }, [tile('wallet', 'green', 'is-s'), el('b', { text: 'إتاحة رأس المال' })]),
               row('calendar-check', 'blue', [el('b', {}, w ? [el('span', { class: 'prf-nw', text: day(w[0]) }), ' – ', el('span', { class: 'prf-nw', text: day(w[1]) })] : ['بعد نهاية المدة']), el('small', { text: 'الموعد المتوقع' })]),
-              row('check-circle', 'green', [el('em', { text: 'قد يصلك قبل هذا الموعد' })]),
-              row('hourglass-medium', 'saffron', [el('em', { text: 'وقد يتأخر عن الموعد المتوقع لأسباب قد ترتبط بالتحصيل أو التسوية من قبل العميل أو إجراءات خارجية' })])]); })() : null,
+              c.cap_early ? row('check-circle', 'green', [el('em', { text: c.cap_early })]) : null, /* v1997: النصان من الإعدادات freq.cap_early / freq.cap_late */
+              c.cap_late ? row('hourglass-medium', 'saffron', [el('em', { text: c.cap_late })]) : null]); })() : null,
           U0.length ? grpEl(key + 'u', { ic: tile('hourglass-medium', 'blue', 'is-s'), t: 'غير المصروفة', s: [cn(U0.length, DF), 'أرباح ' + n2(prf(U0)), !M.partner ? capP + n2(cap(U0)) : ''], v: amt(U0) }, null, function () { return U0.map(function (s) { return rowEl(s, s.seq, 'الدفعة ' + num(s.seq) + (s === R0[R0.length - 1] ? ' — الأخيرة' : ''), day(s.due_date)); }); }) : null,
           P0.length ? grpEl(key + 'p', { ic: tile('check-circle', 'green', 'is-s'), t: 'المصروفة', s: [cn(P0.length, DF), 'أرباح ' + n2(prf(P0)), cap(P0) > 0 || !M.partner ? capP + n2(cap(P0)) : ''], v: amt(P0) }, null, function () { return P0.map(function (s) { return rowEl(s, s.seq, 'الدفعة ' + num(s.seq), [day(s.due_date), pi(s).wd || (s.hw && s.hw.no) || '']); }); }) : null,
           M.edit && U0.length ? el('div', { class: 'prf-scf' }, [el('button', { type: 'button', class: 'prf-lk', 'data-live-ok': '', onclick: function () { M.edit({ ct: c, rows: g.L }); } }, [ui('pencil-simple', 14), 'تعديل الجدول'])]) : null]) : null]); }); }
