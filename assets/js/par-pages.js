@@ -1309,7 +1309,7 @@ if (PTN) {
     var J = D.bank1; if (!J) return [note('جارٍ التحميل…')];
     var b = J.bank, M = { bank: 'تحويل بنكي', wallet: 'محفظة إلكترونية', cash: 'نقدًا' };
     var acc = b ? card('حساب الاستلام', 'bank', 'blue', [tiles([['طريقة الاستلام', M[b.payout_method] || b.payout_method || '—'], b.bank_name ? ['البنك', b.bank_name] : null, b.wallet_name ? ['المحفظة', b.wallet_name] : null, ['صاحب الحساب', b.account_holder || '—'],
-      b.iban_last4 ? ['الآيبان', el('bdi', { dir: 'ltr', class: 'par-nw', text: '•••• ' + b.iban_last4 })] : null, ['عملة الحساب', b.account_currency || '—']])]) : card('حساب الاستلام', 'bank', 'saffron', [note('لا حساب بنكي في ملفك الشخصي — أضفه من «بياناتي» في منصة العميل.', true)]);
+      b.iban_last4 ? ['الآيبان', ltr('•••• ' + b.iban_last4)] : null, ['عملة الحساب', b.account_currency || '—']])]) : card('حساب الاستلام', 'bank', 'saffron', [note('لا حساب بنكي في ملفك الشخصي — أضفه من «بياناتي» في منصة العميل.', true)]);
     var how = el('section', { class: 'par-hbs' }, [el('div', { class: 'par-hb is-solo' }, [el('div', { class: 'par-hb-h' }, [tile('check-circle', 'teal', 'is-s'), el('div', {}, [el('b', { text: 'حساب واحد للنظام كله' }), el('small', { text: 'يُغيَّر من «بياناتي» في منصة العميل، وبعد اعتماده يحلّ محل القديم في كل مكان. طلبات السحب التي لم تُحوَّل بعد تُحوَّل إليه، والحوالات السابقة تبقى بالحساب الذي حُوّلت إليه.' })])])])]);
     var go = btn('تغيير الحساب', { cls: 'is-pri', ic: 'pencil-simple', on: function () { rpc('set_active_role', { p_role: 'client', p_user_agent: navigator.userAgent }).catch(function () { return null; }).then(function () { location.assign('/clients/'); }); } });
     return [acc, how, el('div', { class: 'par-acts' }, [go])];
@@ -1444,7 +1444,7 @@ if (PTN) {
     var TB = [['o', 'قيد المعالجة', ['draft', 'review', 'approved', 'transferring']], ['c', 'مكتمل', ['completed']], ['r', 'مرفوض', ['rejected']]], tb = TB.filter(function (x) { return x[0] === S.tb; })[0] || TB[0];
     var all = w.rows || [], R = search(all.filter(function (r) { return tb[2].indexOf(r.status) >= 0; }), S.q, function (r) { return [r.wd_no, r.ref_no]; });
     return [rsW].concat(prop).concat([
-      card('طلب سحب جديد', 'arrow-up', 'saffron', [tiles([['المتاح للسحب', money(av)], ['إلى حسابك', w.bank ? el('span', {}, [(w.bank.bank_name || '') + ' ', el('bdi', { dir: 'ltr', class: 'par-nw', text: '•••• ' + w.bank.iban_last4 })]) : 'لا حساب في ملفك']]), wdNote, el('div', { class: 'par-acts' }, [btn('تقديم طلب سحب', { cls: 'is-pri', ic: 'plus', disabled: !w.bank || !!rsW, on: openF })])]),
+      card('طلب سحب جديد', 'arrow-up', 'saffron', [tiles([['المتاح للسحب', money(av)], ['إلى حسابك', w.bank ? el('span', {}, [(w.bank.bank_name || '') + ' ', ltr('•••• ' + w.bank.iban_last4)]) : 'لا حساب في ملفك']]), wdNote, el('div', { class: 'par-acts' }, [btn('تقديم طلب سحب', { cls: 'is-pri', ic: 'plus', disabled: !w.bank || !!rsW, on: openF })])]),
       card('طلباتي', 'list-checks', 'blue', [tabs(TB.map(function (x) { return [x[0], x[1], num(cnt(all, function (r) { return x[2].indexOf(r.status) >= 0; }))]; }), tb[0], function (v) { S.tb = v; draw('pt-wd'); }),
         tools('pt-wd', 'بحث برقم الطلب أو المرجع…'), list(R.map(function (r) { return wdRow(r, false); }), 'لا طلبات هنا', '')])]);
   }, function () { return getP('par_my_withdrawals', 'wd'); });
