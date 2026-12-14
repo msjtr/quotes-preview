@@ -132,7 +132,7 @@ function profitView(all, S, k, M) { M = M || {}; S.f = S.f || 'all';
     return el('div', { class: 'prf-cb' }, [el('small', { text: lab }), wrapT(K9 && K9.combo ? K9.combo({ options: opts, value: S[key], title: lab, onChange: on }) : sel(opts.map(function (o) { return [o[0], o[1]]; }), S[key], null, function (e) { on(e.target.value); }))]); };
   var CTO = [['all', 'الكل', 'handshake:teal']].concat(Object.keys(CT0).sort().map(function (x) { return [x, x, 'handshake:teal', CT0[x] ? { sub: CT0[x] } : null]; }));
   var OPO = [['all', 'الكل', 'briefcase:teal']].concat(Object.keys(OP0).sort().map(function (x) { return [x, x, 'briefcase:teal', OP0[x] ? { sub: OP0[x] } : null]; }));
-  var ORO = [['def', 'الأقرب استحقاقًا', 'arrows-clockwise:teal'], ['old', 'الأقدم أولًا', 'arrow-up:teal'], ['new', 'الأحدث أولًا', 'arrow-down:teal'], ['amt', 'الأعلى أرباحًا', 'coins:teal']];
+  var ORO = [['def', 'الأقرب أولًا', 'arrows-clockwise:teal'], ['old', 'الأقدم أولًا', 'arrow-up:teal'], ['new', 'الأحدث أولًا', 'arrow-down:teal'], ['amt', 'الأعلى أرباحًا', 'coins:teal']];
   var PERS = [['all', 'كل الفترات'], ['m', 'هذا الشهر'], ['nm', 'الشهر القادم'], ['q', 'آخر 3 أشهر'], ['c', 'فترة مخصصة']];
   var dpk = function (key, t) { return el('div', { class: 'prf-cb' }, [el('small', { text: t }), wrapT(K9 && K9.datePick ? K9.datePick({ value: S[key] || '', title: t, onChange: function (v) { S[key] = v || ''; draw(k); } }) : inp('date', S[key] || '', { on: function (e) { S[key] = e.target.value; draw(k); } }))]); };
   var lbl = function (L, v) { return ((L.filter(function (o) { return o[0] === v; })[0]) || [])[1] || v; };
@@ -1568,7 +1568,7 @@ if (PTN) {
 
   /* الأرباح الدورية — جدول التحصيل لكل المشاركات */
   page('pt-profit', 'الأرباح الدورية', ['coins', 'teal'], 'pt-home', function (S) {
-    return profitView(D.sch ? D.sch.rows || [] : null, S, 'pt-profit', { ph: 'بحث برقم المشاركة أو الفرصة…', diffs: null }); /* v1936: الفروقات لا تُعرض للشريك بصيغة الإدارة — تنبيهها المبهم في «محفظتي» */
+    return profitView(D.sch ? D.sch.rows || [] : null, S, 'pt-profit', { ph: 'ابحث برقم المشاركة…', diffs: null }); /* v1936: الفروقات لا تُعرض للشريك بصيغة الإدارة — تنبيهها المبهم في «محفظتي» */
   }, function () { return getP('par_my_schedule', 'sch'); });
 
   /* طلب سحب */
