@@ -1873,6 +1873,11 @@ function stmtView(S, k, rows, title, extra, who, M) {
     mini('طلبات سحب بانتظار موافقة الشريك', wdS, null, cW(wdP, RQW), wdP.length ? function () { goTo(M.admin ? 'par-wd' : 'pt-wd'); } : null),
     mini('حوالات مستردة من البنك بانتظار المعالجة', 0), mini('حوالات مرفوضة من البنك بانتظار المعالجة', 0)],
     M.admin ? ['مجموع ما يحتاج معالجة', dS(pd) + dS(hd) + depS + wdS] : null);
+  /* v1957: أعداد الأرباح — عمليات الإضافة ودفعاتها، والدفعات المتبقية، وعدد المشاركات */
+  var prfSet = {}, prfI = R.filter(inK('profit')); prfI.forEach(function (x) { var w0 = ((x.l.d || {}).wd || {}).no; if (w0) prfSet[w0] = 1; });
+  var prfOps = Object.keys(prfSet).length, prfN = prfI.length ? (prfOps ? ocCnt(prfOps, 'إضافة واحدة', 'إضافتان', 'إضافات', 'إضافة') + ' · ' : '') + ocCnt(prfI.length, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') : null;
+  var futL = (M.sch || []).filter(function (s0) { return ['expected', 'due'].indexOf(s0.status) >= 0 && ['active', 'extended'].indexOf(((s0.ct || {}).status)) >= 0 && Number(s0.profit) > 0; }), futN = futL.length ? ocCnt(futL.length, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة') : null;
+  var ctSet = {}; (M.sch || []).forEach(function (s0) { var c0 = s0.ct || {}; if (['active', 'extended', 'completed'].indexOf(c0.status) >= 0) ctSet[c0.id || s0.contract_id] = 1; }); var ctN = Object.keys(ctSet).length ? ocCnt(Object.keys(ctSet).length, 'مشاركة واحدة', 'مشاركتان', 'مشاركات', 'مشاركة') : null;
   var sIn = wIn('deposit') + wIn('profit') + capIn + wIn('cancel'), sOut = wOut('participation') + wOut('withdrawal') + wOut('refund');
   /* v1953: رأس المال القائم مع أرباحه — المضافة، والقادمة من مشاركاته القائمة */
   var capFut = sum((M.sch || []).filter(function (s0) { return ['expected', 'due'].indexOf(s0.status) >= 0 && ['active', 'extended'].indexOf(((s0.ct || {}).status)) >= 0; }), function (s0) { return s0.profit; });
@@ -1880,8 +1885,8 @@ function stmtView(S, k, rows, title, extra, who, M) {
     grp('ما دخل المحفظة', 'arrow-down', 'green', IN, ['مجموع ما دخل', sIn]),
     grp('ما خرج من المحفظة', 'arrow-up', 'red', OUT, ['مجموع ما خرج', sOut]),
     /* v1956: الأرباح — المستلمة وأين ذهبت، ثم القادمة، ثم مجموعهما (بقرار المشرف العام) */
-    grp('الأرباح', 'coins', 'saffron', [mini('أرباح استلمتها', wIn('profit'), 'cr', nOf2(inK('profit'), DF)), mini('سحبتها لحسابك', wdOf('profit'), 'db', nOf2(wdK('profit'), OP)), mini('أعدت استثمارها في فرص', kept - keptW, 'cr'), mini('باقية في محفظتك', keptW, 'cr'),
-      S.p === 'all' && M.sch ? mini('أرباح قادمة', capFut, null) : null, S.p === 'all' && M.sch ? mini('إجمالي الأرباح المستلمة والقادمة', wIn('profit') + capFut, 'cr') : null]),
+    grp('الأرباح', 'coins', 'saffron', [mini('الأرباح المستلمة', wIn('profit'), 'cr', prfN), mini('سُحب منها لحسابك', wdOf('profit'), 'db', nOf2(wdK('profit'), ['عملية سحب واحدة', 'عمليتا سحب', 'عمليات سحب', 'عملية سحب'])), mini('أُعيد استثمار منها', kept - keptW, 'cr'), mini('باقٍ منها في المحفظة', keptW, 'cr'),
+      S.p === 'all' && M.sch ? mini('أرباح متبقية حتى نهاية المشاركات', capFut, null, futN) : null, S.p === 'all' && M.sch ? mini('إجمالي أرباح المشاركات كاملة', wIn('profit') + capFut, 'cr', ctN) : null]),
     grp('رأس المال', 'handshake', 'violet', [mini('سُحب من رأس المال', wdOf('capital'), 'db', nOf2(wdK('capital'), OP)), mini('رأس مال أُعيد ولم يُسحب', capK, 'cr'), mini('رأس مال أُعيد استثماره', capK - capW, 'cr'), mini('رأس مال باقٍ في المحفظة', capW, 'cr'), S.p === 'all' ? mini('رأس مال في مشاركات قائمة', capA, 'db') : null]),
     grp('قرارات الإدارة', 'scales', 'navy', ADM, [admNet < 0 ? 'صافي ما خُصم' : 'صافي ما أُضيف', Math.abs(admNet)]),
     sumA(R, function (x) { return x.off && x.amt > 0; }) ? grp('حُوّل لحسابك مباشرة', 'bank', 'blue', [mini('أرباح', sumA(R, function (x) { return x.off && x.amt > 0 && x.k === 'profit'; })), sumA(R, function (x) { return x.off && x.amt > 0 && x.k !== 'profit'; }) ? mini('رأس مال أُعيد', sumA(R, function (x) { return x.off && x.amt > 0 && x.k !== 'profit'; })) : null], ['المجموع', sumA(R, function (x) { return x.off && x.amt > 0; })]) : null,
