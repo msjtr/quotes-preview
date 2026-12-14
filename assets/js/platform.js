@@ -46447,7 +46447,7 @@ if (LIVE.on) {
     Object.assign(ICON, { 'par-list': ['users-three', 'teal'], 'par-set-inv': ['gear-six', 'slate'], 'par-set-pf': ['gear-six', 'slate'], 'par-set-rep': ['gear-six', 'slate'] });
     lp('par-list', 'الشركاء', 'par', 'par-list', parList);
     lp('par-set-inv', 'إعدادات الشراكات', 'par', 'par-set-inv', parSet('إعدادات الشراكات'));
-    lp('par-set-pf', 'إعدادات الحساب', 'par', 'par-set-pf', parSet('إعدادات الحساب'));
+    lp('par-set-pf', 'إعدادات المالية', 'par', 'par-set-pf', parSet('إعدادات المالية'));
     lp('par-set-rep', 'إعدادات التقارير', 'par', 'par-set-rep', parSet('إعدادات التقارير'));
     const uni = function (keys) { const L = []; for (let i = 0; i < keys.length; i++) { const p = CU_NAV_PERM[keys[i]]; if (!p) return null; p.forEach(function (x) { if (L.indexOf(x) < 0) L.push(x); }); } return L; };
     const cp = uni(['cu', 'comm', 'cx']), tp = uni(['soon-emp', 'soon-mkt']); /* v1771: الشركاء خارج «الفريق» */

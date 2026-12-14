@@ -3243,7 +3243,7 @@ if (ADM) {
     var decide = function (L) { var F = { dec: '', rs: [], note: '' }, box = el('div'), cb = el('div'), sum0 = tot(L), one = L.length === 1, P1 = L.every(function (h) { return h.user_id === L[0].user_id; }) ? L[0] : null;
       var D0 = function () { return DIFF_D.filter(function (x) { return x[0] === F.dec; })[0]; };
       var paint = function () { box.innerHTML = ''; cb.innerHTML = ''; var dd = D0(); if (!dd) return;
-        var ops = opts(dd[2]); box.appendChild(fld('الأسباب', el('div', { class: 'par-chips' }, ops.map(function (o) { var on = F.rs.indexOf(o[0]) >= 0; return el('button', { type: 'button', class: on ? 'is-on' : '', 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { var i = F.rs.indexOf(o[0]); if (i >= 0) F.rs.splice(i, 1); else F.rs.push(o[0]); paint(); } }, [on ? '✓ ' + o[1] : o[1]]); })), 'اختر سببًا أو أكثر — القائمة من «إعدادات المحفظة»', true));
+        var ops = opts(dd[2]); box.appendChild(fld('الأسباب', el('div', { class: 'par-chips' }, ops.map(function (o) { var on = F.rs.indexOf(o[0]) >= 0; return el('button', { type: 'button', class: on ? 'is-on' : '', 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { var i = F.rs.indexOf(o[0]); if (i >= 0) F.rs.splice(i, 1); else F.rs.push(o[0]); paint(); } }, [on ? '✓ ' + o[1] : o[1]]); })), 'اختر سببًا أو أكثر — القائمة من «إعدادات المالية»', true));
         box.appendChild(fld(F.rs.indexOf('other') >= 0 ? 'الملاحظة (إلزامية مع «أخرى»)' : 'ملاحظة للشريك', inp('text', F.note, { on: function (e) { F.note = e.target.value; } }), 'تُكتب في البيان وفي رسالة الشريك', F.rs.indexOf('other') >= 0));
         if (F.dec === 'deducted' && P1) { var b = Number(P1.balance) || 0; cb.appendChild(psCalc(['أثره على محفظة ' + P1.full_name, ['الرصيد الآن', n2v(b)], '−', ['الخصم', n2v(sum0)], ['بعد الخصم', n2v(b - sum0)]])); if (b - sum0 < 0) cb.appendChild(el('div', { class: 'ps-a is-warn' }, [el('i', { text: '!' }), el('span', {}, [el('b', { text: 'انتبه' }), el('small', { text: 'الخصم أكبر من رصيد المحفظة، فيصير بالسالب. وإن أردت فأكمل.' })])])); }
         else if (F.dec === 'granted') cb.appendChild(psCalc(['المنحة — لا تمس الرصيد', ['المحوَّل', n2v(sum(L, function (h) { return h.sent_sar; }))], '−', ['المستحق', n2v(sum(L, function (h) { return h.due; }))], ['المنحة', n2v(sum0)]]));
@@ -3298,8 +3298,8 @@ if (ADM) {
       var tb2 = el('div'), paintT = function () { tb2.innerHTML = ''; tb2.appendChild(chips(FT.map(function (r) { return [r.code, r.label]; }), F.type, function (v) { F.type = v; F.f = {}; paintF(); paintT(); })); }; paintT();
       var save = btn('خصم الرسوم', { cls: 'is-pri', ic: 'check', on: function () { if (!F.type || !(nOf(F.amount) > 0)) return d.msg('اختر النوع واكتب المبلغ.'); act(save, d, async function () { var r = await rpc('admin_par_fee_charge', { p_user: S.u, p_type: F.type, p_amount: nOf(F.amount), p_fields: F.f, p_note: F.note.trim() || null }); pop(true, 'خُصمت الرسوم', [r.no + ' — تظهر في كشف الحساب بقالبها.']); }, reload0); } });
       var d = drawer({ t: 'خصم رسوم', sub: WHO + ' · الرصيد ' + money(bal), g: 'receipt', tone: 'violet', fit: true, body: [
-        fld('نوع الرسوم', tb2, 'القائمة من «إعدادات المحفظة ← القوالب»', true), box,
-        fld('قيمة الرسوم (ر.س)', inp('text', '', { num: true, ltr: true, on: function (e) { F.amount = e.target.value; paintPv(); } }), 'الضريبة تُضاف بنسبتها في «إعدادات المحفظة ← القوالب»', true), pv,
+        fld('نوع الرسوم', tb2, 'القائمة من «إعدادات المالية ← القوالب»', true), box,
+        fld('قيمة الرسوم (ر.س)', inp('text', '', { num: true, ltr: true, on: function (e) { F.amount = e.target.value; paintPv(); } }), 'الضريبة تُضاف بنسبتها في «إعدادات المالية ← القوالب»', true), pv,
         fld('ملاحظة', inp('text', '', { on: function (e) { F.note = e.target.value; } }))], foot: [CAN ? save : note('خصم الرسوم لصاحب صلاحية الاعتماد فقط.')] });
       paintPv(); };
     var R = S.adj.rows || [];
@@ -3579,7 +3579,7 @@ if (ADM) {
   }, function () { return rpc('admin_par_inv_center').then(function (j) { IVR.inv = j; }); });
 
 
-  aset('par-set-pf', 'إعدادات الحساب', ['deposit_fee', 'dep_return', 'dep_reject', 'hold_reason', 'hold_dur', 'hold_release', 'restr_release']); /* v1902: «أسباب رفع التقييد» قائمة مستقلة */ /* v1890: أنواع الرسوم والأسباب وقيم القوالب في تبويب «القوالب» */ /* v1821: «بنود رسوم الخدمة» انتقلت إلى «مركز إعدادات الشراكات ← رسوم المشاركة» */
+  aset('par-set-pf', 'إعدادات المالية', ['deposit_fee', 'dep_return', 'dep_reject', 'hold_reason', 'hold_dur', 'hold_release', 'restr_release']); /* v1902: «أسباب رفع التقييد» قائمة مستقلة */ /* v1890: أنواع الرسوم والأسباب وقيم القوالب في تبويب «القوالب» */ /* v1821: «بنود رسوم الخدمة» انتقلت إلى «مركز إعدادات الشراكات ← رسوم المشاركة» */
 }
 
 /* ───────── الأنماط ───────── */
