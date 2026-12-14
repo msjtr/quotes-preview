@@ -46417,7 +46417,7 @@ if (LIVE.on) {
     /* v1771: «قسم الشركاء» (docs/partners/PLAN.md — الخطوة 10) — صفحاته قيد الإعداد حتى تُبنى قاعدة الشركاء، بلا بيانات وهمية */
     /* v1774: صفحات الإدارة بترتيب منصة الشريك وأسمائها نفسها (قرار المشرف العام) — الاستثمار · المحفظة · التقارير، بلا بنود من خارج البوابة الأصلية */
     const PAR = [['par-opp', 'سوق الفرص', 'storefront', 'العائد الثابت · المرتبطة بعميل'], ['par-ctr', 'المشاركات', 'handshake', 'الشراكات'], /* v1819 */
-      ['par-ov', 'لوحة المالية', 'wallet', 'مالية الشركاء'], ['par-dep', 'طلبات الإيداع', 'arrow-down', 'مالية الشركاء'], ['par-wd', 'طلبات السحب', 'arrow-up', 'مالية الشركاء'], ['par-profit', 'صرف الأرباح', 'coins', 'مالية الشركاء'], ['par-stmt', 'كشف الحساب', 'file-text', 'مالية الشركاء'],
+      ['par-ov', 'لوحة المالية', 'wallet', 'مالية الشركاء'], ['par-dep', 'طلبات الإيداع', 'arrow-down', 'مالية الشركاء'], ['par-wd', 'طلبات السحب', 'arrow-up', 'مالية الشركاء'], ['par-tr', 'التحويلات البنكية', 'bank', 'مالية الشركاء'], ['par-profit', 'صرف الأرباح', 'coins', 'مالية الشركاء'], ['par-stmt', 'كشف الحساب', 'file-text', 'مالية الشركاء'],
       ['par-rep', 'لوحة التقارير', 'chart-bar', 'التقارير'], ['par-rep-pf', 'تقرير المحفظة', 'chart-bar', 'التقارير'], ['par-rep-inv', 'تقرير المشاركات', 'chart-bar', 'التقارير'], ['par-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar', 'التقارير'], ['par-rep-wd', 'تقرير السحوبات', 'chart-bar', 'التقارير']];
     const parSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
     const parHub = function () { const L = PAR.filter(function (x) { return typeof cuSecOk !== 'function' || cuSecOk(x[0]); }).map(function (x) { return [x[2] + ':teal', x[1], x[3], null, function () { go('other', x[0]); }]; });
@@ -46480,7 +46480,7 @@ if (TQP && LIVE.on) {
     /* الأقسام وصفحاتها بأسمائها المعتمدة (PLAN.md — القسم 3) */
     const PT = [['pt-home', 'الرئيسية', 'house'],
       ['pt-opp', 'سوق الفرص', 'storefront'], ['pt-opp-ext', 'سوق الفرص', 'storefront'], ['pt-rec-opp', 'المشاركات', 'handshake'], ['pt-rec-ext', 'المشاركات', 'handshake'], ['pt-ctr', 'المشاركات', 'handshake'],
-      ['pt-ov', 'محفظتي', 'wallet'], ['pt-dep', 'إيداع رصيد', 'arrow-down'], ['pt-wd', 'سحب إلى حسابي', 'arrow-up'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-stmt', 'كشف الحساب', 'file-text'],
+      ['pt-ov', 'محفظتي', 'wallet'], ['pt-dep', 'إيداع رصيد', 'arrow-down'], ['pt-wd', 'سحب إلى حسابي', 'arrow-up'], ['pt-bank', 'حسابي البنكي', 'bank'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-stmt', 'كشف الحساب', 'file-text'],
       ['pt-rep', 'لوحة التقارير', 'chart-bar'], ['pt-rep-pf', 'تقرير المحفظة', 'chart-bar'], ['pt-rep-inv', 'تقرير المشاركات', 'chart-bar'], ['pt-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar'], ['pt-rep-wd', 'تقرير السحوبات', 'chart-bar']];
     PT.forEach(function (x) { ICON[x[0]] = [x[2], 'teal']; });
     const ptSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
@@ -46498,7 +46498,7 @@ if (TQP && LIVE.on) {
     /* القائمة الأصلية (مصدر بنود المنصة الجديدة): مفاتيح الشريك وحدها */
     NAV_ADM.length = 0;
     NAV_ADM.push(['', [['pt-home', 'الرئيسية']]], ['الشراكات', [['pt-opp', 'سوق الفرص'], ['pt-ctr', 'المشاركات']]],
-      ['المالية', PT.slice(6, 11).map(function (x) { return [x[0], x[1]]; })], ['التقارير', PT.slice(11).map(function (x) { return [x[0], x[1]]; })]);
+      ['المالية', PT.slice(6, 12).map(function (x) { return [x[0], x[1]]; })], ['التقارير', PT.slice(12).map(function (x) { return [x[0], x[1]]; })]);
     /* قائمة الحساب: الدور الحالي «منصة الشريك» والتبديل إلى أدوار الحساب الأخرى — كل منصة تُفتح في رابطها */
     const toRole = function (role, url) { liveSb('rpc/set_active_role', { body: { p_role: role, p_user_agent: navigator.userAgent } }).catch(function () { return null; }).then(function () { location.assign(url); }); };
     ptWhoMenu = function () {
