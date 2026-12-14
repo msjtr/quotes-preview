@@ -1413,7 +1413,7 @@ if (PTN) {
 
   /* طلب سحب */
   page('pt-wd', 'سحب إلى حسابي', ['arrow-up', 'teal'], 'pt-home', function (S) {
-    var w = D.wd; if (!w) return [note('جارٍ التحميل…')];
+    var w = D.wd; if (!w) return [note('جارٍ التحميل…')]; w = Object.assign({}, w, { rows: (w.rows || []).filter(function (r) { return r.dest !== 'wallet'; }) }); /* v1949 */
     if (!D.rs) getP('par_my_restrictions', 'rs').then(function () { if (rsBand('withdraw')) draw('pt-wd'); }, function () { /* */ });
     var rsW = rsBand('withdraw');
     /* v1842: مدة تنفيذ السحب بأيام العمل — ملاحظة ثابتة، وتنبيه إذا كان اليوم عطلة أسبوعية أو رسمية */
@@ -1527,7 +1527,7 @@ function stmtText(l) { var d = l.d || {}, F = d.from || {}, T = d.to || {}, s, Y
   if (l.ref_type === 'schedule' && d.req_no && l.kind !== 'withdrawal') { var W0 = d.wd || {}, H1 = d.hw, cp = l.kind === 'participation';
     var s0 = (cp ? 'رد رأس مال ' : 'أرباح ') + offL(d) + (d.opp_no ? ' من الفرصة ' + d.opp_no : '') + '، المشاركة ' + d.req_no + (cp ? '' : '، الدفعة ' + d.seq + (d.n ? ' من ' + d.n : '')) + '، بمبلغ ' + n2(l.amount) + ' ريال' + (d.due && !cp ? '، استحقاقها ' + day(d.due) : '');
     if (d.pay_to === 'bank') return s0 + ' — ' + (cp ? 'حُوّل' : 'حُوّلت') + ' لحساب الشريك مباشرة' + (W0.no ? ' بطلب السحب ' + W0.no : '') + (H1 ? ' ضمن الحوالة المجمّعة ' + H1.no + ' بمبلغ ' + n2(H1.sent_sar) + ' ريال' : '');
-    return s0 + ' — ' + (cp ? 'أُضيف' : 'أُضيفت') + ' إلى المحفظة' + (W0.no ? ' بالطلب ' + W0.no + (W0.origin === 'partner' ? ' بطلب الشريك' : '') : ''); }
+    return s0 + ' — ' + (cp ? 'أُضيف' : 'أُضيفت') + ' إلى المحفظة' + (W0.no ? ' بالقيد ' + W0.no + (W0.origin === 'partner' ? ' بطلب الشريك' : '') : ''); }
   if (l.ref_type === 'schedule' && d.req_no) { var dn = 'الدفعة ' + d.seq + ' من ' + d.req_no + (d.due ? ' (استحقاقها ' + day(d.due) + ')' : '');
     if (l.kind === 'withdrawal') return 'حوالة أرباح ' + dn + ' إلى حساب الشريك البنكي' + (Y.method ? ' · ' + Y.method : '') + (Y.currency && Y.currency !== 'SAR' ? ' · ' + curF(Y.amount, Y.currency) + ' بسعر ' + Y.rate : '') + (Y.ref ? ' · مرجع ' + Y.ref : '') + (Y.date ? ' · بتاريخ ' + day(Y.date) : '');
     return (l.kind === 'participation' ? 'رأس مال ' : 'أرباح ') + dn + (d.pay_to === 'bank' ? ' — حُوّلت مباشرة إلى حساب الشريك' : ' — أُضيفت إلى المحفظة'); }
@@ -1562,9 +1562,9 @@ function ledDetail(l, admin, M) { var d = l.d || {}, F = d.from || {}, T = d.to 
   var info = [kv('hash', 'رقم الطلب', d.req_no), kv('tag', 'نوع العملية', wdn ? WDT[d.wd_type] : (LK[vk(l)] || [l.kind])[0]), wdn ? kv(d.dest === 'wallet' ? 'wallet' : 'bank', 'الوجهة', d.dest === 'wallet' ? 'محفظة الشريك' + (d.origin === 'partner' ? ' — بطلبه' : '') : 'حساب الشريك مباشرة') : null, off ? kv('wallet', 'المحفظة', 'لا يمس رصيد المحفظة') : null, kv('calendar-check', 'تاريخ العملية', day(l.at)), rec ? kv('clock', 'سُجّل في المنصة', day(l.recorded_at) + ' · ' + dt12(l.recorded_at)) : null];
   if (dep || (l.kind === 'withdrawal' && !sch && !wdn)) info = info.concat([kv('bank', 'الطريقة', d.method ? METH[d.method] || d.method : ''), d.req_no ? kv('receipt', 'رقم العملية / المرجع', d.ref || 'لم يُعبّأ') : null]);
   if (ctr) info = info.concat([kv('storefront', 'الفرصة', d.opp_no ? d.opp_no + (d.title ? ' — ' + d.title : '') : ''), kv('stack', 'الأسهم', d.shares ? ocCnt(d.shares, 'سهم واحد', 'سهمان', 'أسهم', 'سهمًا') : ''), kv('coins', 'قيمة السهم', d.price ? n2(d.price) + ' ر.س' : ''), kv('calendar-blank', 'مدة الفرصة', d.start ? day(d.start) + (d.end ? ' – ' + day(d.end) : '') : '')]);
-  if (sch) info = info.concat([kv('storefront', 'الطرح', offL(d) + (d.opp_no ? ' · ' + d.opp_no : '')), W1.no ? kv('arrow-up', 'طلب السحب', W1.no) : null, kv('list-numbers', 'الدفعة', d.seq ? 'الدفعة ' + d.seq + (d.n ? ' من ' + d.n : '') + ' — ' + d.req_no : ''), kv('calendar-blank', 'استحقاقها', d.due ? day(d.due) : ''), kv('wallet', 'طريقة الصرف', d.pay_to === 'bank' ? 'تحويل مباشر لحساب الشريك' : 'إلى المحفظة'),
+  if (sch) info = info.concat([kv('storefront', 'الطرح', offL(d) + (d.opp_no ? ' · ' + d.opp_no : '')), W1.no ? kv(/^(PRF|CAP)-/.test(W1.no) ? 'wallet' : 'arrow-up', /^(PRF|CAP)-/.test(W1.no) ? 'رقم الإضافة' : 'طلب السحب', W1.no) : null, kv('list-numbers', 'الدفعة', d.seq ? 'الدفعة ' + d.seq + (d.n ? ' من ' + d.n : '') + ' — ' + d.req_no : ''), kv('calendar-blank', 'استحقاقها', d.due ? day(d.due) : ''), kv('wallet', 'طريقة الصرف', d.pay_to === 'bank' ? 'تحويل مباشر لحساب الشريك' : 'إلى المحفظة'),
     Y.amount != null && Y.currency ? kv('coins', 'المبلغ المحوّل', curF(Y.amount, Y.currency)) : null, Y.currency && Y.currency !== 'SAR' ? kv('arrows-left-right', 'سعر الصرف', String(Y.rate)) : null, Y.amount_sar != null && Y.currency && Y.currency !== 'SAR' ? kv('coins', 'المعادل بالريال', money(Y.amount_sar)) : null, Y.ref ? kv('receipt', 'المرجع', Y.ref) : null]);
-  var H = d.hw; if (H) { info = info.concat([kv('send', 'الحوالة', H.no), kv('calendar-check', 'تاريخ التحويل', day(H.at) + ' · ' + dt12(H.at)), kv('bank', 'الطريقة', hwHow(H)), kv('coins', 'المبلغ المحوَّل', hwAmt(H)), H.fx_rate ? kv('arrows-left-right', 'سعر الصرف', '1 ريال = ' + H.fx_rate + ' ' + hwCur(H.recv_currency)) : null, Number(H.fees) || Number(H.vat) ? kv('receipt', 'الرسوم والضريبة', n2((Number(H.fees) || 0) + (Number(H.vat) || 0)) + ' ريال') : null, H.txn_id ? kv('hash', 'رقم العملية', H.txn_id) : null, H.ref ? kv('barcode', 'المرجع / MTCN', H.ref) : null,
+  var H = sch && l.direction === 'credit' ? null : d.hw; /* v1949: بيانات الحوالة لطلب السحب وحده، لا لسطر الدخول */ if (H) { info = info.concat([kv('send', 'الحوالة', H.no), kv('calendar-check', 'تاريخ التحويل', day(H.at) + ' · ' + dt12(H.at)), kv('bank', 'الطريقة', hwHow(H)), kv('coins', 'المبلغ المحوَّل', hwAmt(H)), H.fx_rate ? kv('arrows-left-right', 'سعر الصرف', '1 ريال = ' + H.fx_rate + ' ' + hwCur(H.recv_currency)) : null, Number(H.fees) || Number(H.vat) ? kv('receipt', 'الرسوم والضريبة', n2((Number(H.fees) || 0) + (Number(H.vat) || 0)) + ' ريال') : null, H.txn_id ? kv('hash', 'رقم العملية', H.txn_id) : null, H.ref ? kv('barcode', 'المرجع / MTCN', H.ref) : null,
     kv('scales', 'المستحق في الحوالة', money(H.due)), Number(H.diff) > 0 ? kv('arrows-left-right', 'فروقات التحويل', money(H.diff) + ' — ' + (HW_DS[H.diff_status] || [''])[0] + (H.diff_reason_label ? ' (' + H.diff_reason_label + ')' : '')) : null]); if (d.covers) info.push(kv('list-checks', 'تغطي', d.covers.map(function (x) { return x.req_no + (Number(x.capital) > 0 ? ' (أرباح ورأس مال)' : ' الدفعة ' + x.seq); }).join('، '))); }
   if (admin && d.by) info.push(kv('user', 'المنفّذ', d.by));
   var steps = dep ? [step('arrows-left-right', 'التحويل', d.op_date ? day(d.op_date) + (d.op_time ? ' · ' + h12(d.op_time) : '') : ''), step('tray', 'الاستلام', d.received_at ? day(d.received_at) : ''), step('seal-check', 'الاعتماد', d.decided_at ? day(d.decided_at) : ''), step('check-circle', 'القيد في المحفظة', day(l.recorded_at || l.at), true)]
@@ -1650,7 +1650,7 @@ function psHw(H) { if (!H) return []; var cash = H.method === 'cash';
 /* نموذج العملية الواحد: كل قيد ← { عنوان القائمة، عنوان التفاصيل، المبلغ، البطاقات، الاحتساب، البنود، التنبيه } */
 function psModel(l, all, M) {
   var d = l.d || {}, F = d.from || {}, T = d.to || {}, cr = l.direction === 'credit', off = l.wallet === false, k = vk(l), W = d.wd || {}, H = d.hw, x = { l: l, id: l.id, at: l.at, k: k, amt: (cr ? 1 : -1) * Number(l.amount), off: off, bal: off ? null : l.balance_after, tiles: [], items: null };
-  var req = function (no, src, cat) { return [no ? ['hash', 'رقم الطلب', no] : null, ['check-circle', 'حالة الطلب', 'تم التنفيذ'], null, src ? ['user', 'مصدر الطلب', src] : null, cat ? ['tag', 'الفئة', cat] : null]; };
+  var req = function (no, src, cat) { return [no ? ['hash', /^(PRF|CAP|CNL|GRT|DED|RFD|RPG)-/.test(no) ? 'رقم القيد' : 'رقم الطلب', no] : null, ['check-circle', 'حالة الطلب', 'تم التنفيذ'], null, src ? ['user', 'مصدر الطلب', src] : null, cat ? ['tag', 'الفئة', cat] : null]; };
   var balT = off ? null : ['wallet', 'رصيد المحفظة بعدها', n2v(l.balance_after)];
   x.st = off ? (cr ? 'صُرف إلى حسابك مباشرة' : 'صُرف إلى حسابك مباشرة') : cr ? 'أُضيف إلى محفظتك' : 'خُصم من محفظتك';
   if (l.kind === 'deposit') {
@@ -1676,7 +1676,7 @@ function psModel(l, all, M) {
   } else if (l.ref_type === 'schedule' && l.kind !== 'withdrawal') {
     var cp2 = k === 'capital', bank = d.pay_to === 'bank';
     var wr = all.filter(function (y) { return isWdn(y) && (y.d.wd_type === 'capital') === cp2 && (y.d.items || []).some(function (i) { return i.req_no === d.req_no && Number(i.seq) === Number(d.seq); }); })[0];
-    if (wr) W = { no: wr.d.req_no, origin: wr.d.origin }; var src = W.origin === 'partner' ? 'طلبك' : 'الإدارة';
+    if (wr && !W.no) W = { no: wr.d.req_no, origin: wr.d.origin }; var src = W.origin === 'partner' ? 'طلبك' : 'الإدارة';
     x.t = (cp2 ? 'رد رأس مال · ' : 'أرباح · ') + d.req_no + (cp2 ? '' : ' · الدفعة ' + d.seq); x.dt = cp2 ? 'رد رأس مال' : 'أرباح · الدفعة ' + d.seq; x.sub = [d.opp_no, psOff(d) ? 'الطرح ' + psOff(d) : ''].filter(Boolean).join(' · ');
     x.st = bank ? (cp2 ? 'صُرف إلى حسابك مباشرة' : 'صُرفت إلى حسابك مباشرة') : cp2 ? 'أُضيف إلى محفظتك' : 'أُضيفت إلى محفظتك'; x.stK = cp2 ? 'الإجراء' : 'حالة الأرباح';
     x.tiles = req(W.no, src, cp2 ? 'رد رأس مال' : 'أرباح').concat(psCt(d), [cp2 ? null : ['list-checks', 'رقم الدفعة', d.seq + (d.n ? ' من ' + d.n : '')], !cp2 && d.due ? ['calendar-blank', 'تاريخ الاستحقاق', day(d.due)] : null,
@@ -3068,7 +3068,7 @@ if (ADM) {
   var awd = function (k, t, OPEN) {
     page(k, t, [OPEN ? 'arrow-up' : 'receipt', 'teal'], 'par', function (S) { if (!OPEN) return toStmt('par-stmt', 'withdrawal');
       /* v1889: كل طلبات السحب في صفحة واحدة — المفتوحة والمكتملة والمرفوضة — والمكتملة بتاريخ حوالتها */
-      var J = A.wd, all = J ? (J.rows || []) : null, GRP = { review: ['draft', 'review'], transferring: ['approved', 'transferring'] };
+      var J = A.wd, all = J ? (J.rows || []).filter(function (w) { return w.dest !== 'wallet'; }) : null, GRP = /* v1949: الإضافة للمحفظة (PRF/CAP) ليست طلب سحب */ { review: ['draft', 'review'], transferring: ['approved', 'transferring'] };
       var inF = function (w, f) { return f === 'all' || w.status === f || (GRP[f] || []).indexOf(w.status) >= 0; };
       var F = [['all', 'الكل', 'stack', 'teal'], ['partner', WD_ST.partner[0], 'user-circle', 'violet'], ['review', WD_ST.review[0], 'hourglass-medium', 'saffron'], ['transferring', 'قيد التنفيذ', 'arrows-clockwise', 'blue'], ['completed', WD_ST.completed[0], 'check-circle', 'green'], ['rejected', WD_ST.rejected[0], 'x-circle', 'red']];
       var R = all ? search(all.filter(function (w) { return inF(w, S.f); }), S.q, function (w) { return [w.wd_no, w.ref_no, w.hw && w.hw.no, w.partner && w.partner.full_name, w.partner && w.partner.tera_id]; }) : null;
@@ -3487,12 +3487,20 @@ if (ADM) {
       can ? [btn('حفظ', { cls: 'is-pri', ic: 'check', on: function (ev) { save(ev.currentTarget, 'إعدادات طلبات السحب'); } })] : null);
     paintH(); paintN(); if (!can) { prof.appendChild(note('يغيّرها المشرف العام.')); }
     return [el('div', { class: 'par-g2' }, [prof, wd])]; };
+  /* v1949 (stf_760): رموز العمليات المالية — جداول مرتبة بالأقسام، من سجل الرموز op_code */
+  var OPG = [['req', 'الطلبات والملفات', 'files', 'slate'], ['dep', 'الإيداع', 'arrow-down', 'green'], ['wd', 'السحب والتحويل', 'arrow-up', 'red'], ['rf', 'الاسترداد', 'arrow-counter-clockwise', 'violet'], ['pc', 'الأرباح ورأس المال', 'coins', 'saffron'], ['fee', 'الرسوم', 'receipt', 'red'], ['adm', 'قرارات الإدارة', 'scales', 'navy'], ['cl', 'للعملاء فقط', 'users', 'blue']];
+  var codesTab = function (J) { var R = ((J && J.rows) || []).filter(function (r) { return r.list_key === 'op_code' && r.active; });
+    if (!R.length) return [empty('لا رموز مسجّلة', '')];
+    return [el('div', { class: 'oc-st is-info' }, [tile('info', 'blue', 'is-s'), el('span', {}, [el('em', { text: 'القاعدة' }), el('b', { text: 'كل عملية تحرّك مالًا لها رمز ورقم يصدر معها. المرفوض والملغي حالة على الطلب نفسه، لا رقم جديد.' })])])]
+      .concat(OPG.map(function (g) { var L = R.filter(function (r) { return ((r.cfg || {}).g) === g[0]; }).sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); }); if (!L.length) return null;
+        return card(g[1], g[2], g[3], [table(['الرمز', 'معناه', 'مثال'], L.map(function (r) { return [el('b', {}, [ltr(r.body)]), el('span', { text: r.label }), ltr(r.body + '-000001')]; }))]); }).filter(Boolean)); };
   var aset = function (k, t, keys) {
     page(k, t, ['gear-six', 'slate'], 'par', function (S) {
       var J = A.lists; if (!J) return [note('جارٍ التحميل…')];
       var wallet = k === 'par-set-pf', tab = wallet ? S.tab || 'gen' : 'gen';
-      var top = wallet ? tabs([['gen', 'الإعدادات العامة'], ['tpl', 'القوالب']], tab, function (v) { S.tab = v; draw(k); }) : null;
+      var top = wallet ? tabs([['gen', 'الإعدادات العامة'], ['tpl', 'القوالب'], ['codes', 'الرموز']], tab, function (v) { S.tab = v; draw(k); }) : null;
       if (tab === 'tpl') return [top].concat(tplTab(k, J));
+      if (tab === 'codes') return [top].concat(codesTab(J));
       return [top].concat(wallet ? finCards(k, J) : []).concat([el('div', { class: 'par-g2' }, keys.filter(function (key) { return !wallet || TPL_KEYS.indexOf(key) < 0; }).map(function (key) { return lcard(key, J, k); }).concat(wallet ? [upCard(J.can_manage)] : []))]);
     }, function () { return Promise.all([lists(true)]); });
   };
