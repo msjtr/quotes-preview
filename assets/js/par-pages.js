@@ -1281,7 +1281,7 @@ if (PTN) {
     return el('section', { class: 'par-hbs' }, R.map(function (r) { var t = r.kind === 'withdraw' ? ['السحب', 'arrow-up', 'طلب سحب'] : ['الإيداع', 'arrow-down', 'رفع طلب إيداع جديد'];
       return el('div', { class: 'par-hb is-solo is-red' }, [el('div', { class: 'par-hb-h' }, [tile(t[1], 'red', 'is-s'), el('div', {}, [el('b', { text: t[0] + ' مقيّد على محفظتك — لا يمكنك ' + t[2] + ' الآن' }), el('small', { text: (r.reason || '') + (r.note ? ' · ' + r.note : '') })])]),
         el('div', { class: 'par-hb-g' }, [el('span', { class: 'par-hb-c' }, [ui('clock', 15), el('span', {}, [el('small', { text: 'منذ' }), el('b', { text: holdAge(r) })])]), el('span', { class: 'par-hb-c' }, [ui('calendar-check', 15), el('span', {}, [el('small', { text: r.until_at ? 'يُرفع تلقائيًا' : 'الرفع' }), el('b', { text: r.until_at ? day(r.until_at) + ' · ' + dt12(r.until_at) : 'من الإدارة' })])])])]); })); };
-  page('pt-ov', 'نظرة عامة', ['wallet', 'teal'], 'pt-home', function () {
+  page('pt-ov', 'محفظتي', ['wallet', 'teal'], 'pt-home', function () {
     var h = D.home; if (!h) return [note('جارٍ التحميل…')];
     var HL = (D.led && D.led.holds) || []; /* v1806: المعلّق وأسبابه */
     return [kpis([['b', 'الرصيد', money(h.balance), 'wallet', 'saffron'], ['a', 'المتاح للسحب', money(h.available), 'arrow-up', 'green'], Number(h.held) > 0 ? ['h', 'المعلّق', money(h.held), 'lock-key', 'saffron'] : null, ['i', 'رؤوس الأموال في المشاركات', money(h.invested), 'handshake', 'violet'], ['v', 'قيمة المحفظة', money((Number(h.balance) || 0) + (Number(h.invested) || 0)), 'chart-bar', 'blue']]),
@@ -1291,7 +1291,7 @@ if (PTN) {
   }, function () { return Promise.all([getP('par_my_home', 'home'), getP('par_my_ledger', 'led'), getP('par_my_restrictions', 'rs').catch(function () { D.rs = null; })]); });
 
   /* مركز الإيداعات */
-  page('pt-dep', 'طلب إيداع', ['arrow-down', 'teal'], 'pt-home', function (S) {
+  page('pt-dep', 'إيداع رصيد', ['arrow-down', 'teal'], 'pt-home', function (S) {
     var V = S.view || 'list', rows = D.dep ? D.dep.rows || [] : null;
     if (FIXQ && rows) { S.fix = FIXQ; S.FX = null; FIXQ = null; }
     var body, fx = S.fix && rows ? rows.filter(function (d) { return d.id === S.fix && d.status === 'needs_changes'; })[0] : null;
@@ -1380,7 +1380,7 @@ if (PTN) {
   }, function () { return getP('par_my_schedule', 'sch'); });
 
   /* طلب سحب */
-  page('pt-wd', 'طلب سحب', ['arrow-up', 'teal'], 'pt-home', function (S) {
+  page('pt-wd', 'سحب إلى حسابي', ['arrow-up', 'teal'], 'pt-home', function (S) {
     var w = D.wd; if (!w) return [note('جارٍ التحميل…')];
     if (!D.rs) getP('par_my_restrictions', 'rs').then(function () { if (rsBand('withdraw')) draw('pt-wd'); }, function () { /* */ });
     var rsW = rsBand('withdraw');
@@ -2515,7 +2515,7 @@ if (ADM) {
   /* المحفظة: نظرة عامة */
   /* v1817: نظرة عامة — كل ما في المحفظة ينعكس هنا بأرقام حقيقية: الأرصدة والمتاح والمقيّد والتقييدات والطلبات المعلّقة، ولشريك واحد حالته كاملة */
   var openAcct = function (id) { var T = P['par-acct'].S; T.u = id; T.led = null; T.acc = null; goTo('par-acct'); };
-  page('par-ov', 'نظرة عامة', ['wallet', 'teal'], 'par', function (S) {
+  page('par-ov', 'لوحة المالية', ['wallet', 'teal'], 'par', function (S) {
     var s = A.sum; if (!s) return [note('جارٍ التحميل…')];
     var pt = A.pt || [], Fl = A.flags && A.flags.ok ? A.flags : null;
     var pk = sel(pt.map(function (p) { return [p.id, (p.full_name || '—') + ' · ' + (p.tera_id || '')]; }), S.u || '', 'كل الشركاء', function (e) { S.u = e.target.value; S.led = null; S.acc = null; draw('par-ov'); if (S.u) Promise.all([rpc('admin_par_ledger', { p_user: S.u }), rpc('admin_par_account', { p_user: S.u }).catch(function () { return null; })]).then(function (x) { S.led = x[0]; S.acc = x[1]; draw('par-ov'); }); });
@@ -2864,7 +2864,7 @@ if (ADM) {
         d.status === 'needs_changes' ? reasonsEl(d.return_note, 'violet') : null]),
       el('div', { class: 'egl-go4' }, [btn(live ? 'فتح الطلب' : 'عرض الطلب', { cls: live ? 'is-pri' : '', on: go })])]);
   };
-  page('par-dep', 'طلب إيداع', ['arrow-down', 'teal'], 'par', function (S) {
+  page('par-dep', 'طلبات الإيداع', ['arrow-down', 'teal'], 'par', function (S) {
     if (S.id) return depReqView(S, 'par-dep');
     var J = A.dep, rows = J ? J.rows || [] : null;
     if (!S.fInit) { S.f = 'rev'; S.fInit = true; } /* تفتح دائمًا على الطلبات الجديدة */
@@ -2897,7 +2897,7 @@ if (ADM) {
   }, function () { return rpc('admin_par_ledger', { p_user: null }).then(function (j) { A.led = j; }); });
 
   /* الأرباح الدورية — صرف دفعات الجداول (هنا وحده) */
-  page('par-profit', 'الأرباح الدورية', ['coins', 'teal'], 'par', function (S) {
+  page('par-profit', 'صرف الأرباح', ['coins', 'teal'], 'par', function (S) {
     var J = A.due, all = J ? J.rows || [] : null;
     /* v1874: صرف الدفعة — نافذة واحدة (التاريخ · المحفظة أو تحويل مباشر بإيصال) */
     var payDr = function (s) {
@@ -2979,7 +2979,7 @@ if (ADM) {
         tools(k, 'بحث برقم الطلب أو الحوالة أو اسم الشريك…'), list(R && R.map(function (w) { return wdRow(w, true, J.can_decide && ['partner', 'draft', 'review', 'approved', 'transferring'].indexOf(w.status) >= 0 ? function () { wdDecide(w, k); } : null); }), 'لا طلبات سحب هنا', '')];
     }, function () { return rpc('admin_par_withdrawals', { p_status: null }).then(function (j) { A.wd = j; }); });
   };
-  awd('par-wd', 'طلب سحب', true); awd('par-wdh', 'سجل السحوبات', false);
+  awd('par-wd', 'طلبات السحب', true); awd('par-wdh', 'سجل السحوبات', false);
 
   /* كشف الحساب الموثق — لكل شريك، والقيد اليدوي هنا وحده */
   /* كشف الحساب الموثق — للعرض فقط (v1817): العمليات والفلاتر والتحديد والطباعة والتفاصيل؛ والإجراءات وسجلها في «حالة الحساب» */
@@ -3478,7 +3478,7 @@ if (ADM) {
   }, function () { return rpc('admin_par_inv_center').then(function (j) { IVR.inv = j; }); });
 
 
-  aset('par-set-pf', 'إعدادات المحفظة', ['deposit_fee', 'dep_return', 'dep_reject', 'hold_reason', 'hold_dur', 'hold_release', 'restr_release']); /* v1902: «أسباب رفع التقييد» قائمة مستقلة */ /* v1890: أنواع الرسوم والأسباب وقيم القوالب في تبويب «القوالب» */ /* v1821: «بنود رسوم الخدمة» انتقلت إلى «مركز إعدادات الشراكات ← رسوم المشاركة» */
+  aset('par-set-pf', 'إعدادات الحساب', ['deposit_fee', 'dep_return', 'dep_reject', 'hold_reason', 'hold_dur', 'hold_release', 'restr_release']); /* v1902: «أسباب رفع التقييد» قائمة مستقلة */ /* v1890: أنواع الرسوم والأسباب وقيم القوالب في تبويب «القوالب» */ /* v1821: «بنود رسوم الخدمة» انتقلت إلى «مركز إعدادات الشراكات ← رسوم المشاركة» */
 }
 
 /* ───────── الأنماط ───────── */

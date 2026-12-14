@@ -17001,7 +17001,7 @@ function shell() {
     return '<div class="t2-side-g">' + (g[0] ? '<button class="t2-side-gh" type="button"><span>' + g[0] + '</span><span class="t2-chev" aria-hidden="true"></span></button>' : '') + '<div class="t2-side-gb">' +
       (g[1].map(function (i) { return '<button class="t2-side-i' + (i[0] === on ? ' is-on' : '') + '" type="button" data-nav="' + i[0] + '"><span class="t2-side-ic">' + tile(i[0]) + '</span><span class="t2-side-l">' + (i[0] === 'adm-home' ? admHomeT() : i[1]) + '</span></button>'; }).join('')) + '</div></div>';
   }).join('');
-  const dock = (ADMIN ? (TQP ? [['pt-home', 'الرئيسية'], ['pt-opp', 'الشراكات'], ['pt-ov', 'المحفظة'], ['pt-rep', 'التقارير'], ['tq-account', 'حسابك']] /* v1773 */ : (typeof cuDockAdm === 'function' ? cuDockAdm : function (x) { return x; })([['adm-home', admHomeT()], ['adm-more', 'الأقسام'], ['sys', 'الإعدادات'], ['tq-account', 'حسابك']])) : (window.__clPre && window.__clPre() ? window.__CL_PRE_DOCK : [['dash', 'الرئيسية'], ['store', 'المتجر'], ['more', 'الأقسام'], ['tq-account', 'حسابك']])).map(function (i) { return '<button type="button" class="t2-dock-i' + (i[0] === on ? ' is-on' : '') + '" data-nav="' + i[0] + '">' + tile(i[0]) + '<span class="t2-dock-l">' + i[1] + '</span></button>'; }).join('');
+  const dock = (ADMIN ? (TQP ? [['pt-home', 'الرئيسية'], ['pt-opp', 'الشراكات'], ['pt-ov', 'المالية'], ['pt-rep', 'التقارير'], ['tq-account', 'حسابك']] /* v1773 */ : (typeof cuDockAdm === 'function' ? cuDockAdm : function (x) { return x; })([['adm-home', admHomeT()], ['adm-more', 'الأقسام'], ['sys', 'الإعدادات'], ['tq-account', 'حسابك']])) : (window.__clPre && window.__clPre() ? window.__CL_PRE_DOCK : [['dash', 'الرئيسية'], ['store', 'المتجر'], ['more', 'الأقسام'], ['tq-account', 'حسابك']])).map(function (i) { return '<button type="button" class="t2-dock-i' + (i[0] === on ? ' is-on' : '') + '" data-nav="' + i[0] + '">' + tile(i[0]) + '<span class="t2-dock-l">' + i[1] + '</span></button>'; }).join('');
   return '<div class="t2 t2-app ' + (ADMIN ? 'is-admin' : 'is-client') + '"><header class="t2-head is-v3"><div class="t2-hd-brand"><img class="t2-hd-logo" src="' + IMG.logo + '" alt="تيرا"><span class="t2-hd-name">منصةُ الخدمات</span></div>' +
     '<button type="button" class="t2-hcmd" aria-label="البحث"><span class="t2-hcmd-i" aria-hidden="true"></span><span class="t2-hcmd-t">ابحث عن منتج أو قسم…</span><kbd class="t2-kbd">Ctrl K</kbd></button><div class="t2-hd-sp"></div>' +
     '<div class="t2-hd-r"><button type="button" class="t2-hwho lv-who" aria-haspopup="dialog" aria-expanded="false"><span class="t2-avatar">' + (ADMIN ? 'م' : 'ع') + '</span><span class="t2-hwho-n">' + (ADMIN && !TQP ? 'المشرف العام' : ME.name) + '</span><span class="t2-hwho-r">' + (TQP ? 'الشريك' : ADMIN ? (typeof cuCtxLabel === 'function' ? cuCtxLabel() : 'المشرف') : 'العميل') + '</span><span class="lv-caret" aria-hidden="true">' + ui('caret-down', 12) + '</span></button>' +
@@ -46417,7 +46417,7 @@ if (LIVE.on) {
     /* v1771: «قسم الشركاء» (docs/partners/PLAN.md — الخطوة 10) — صفحاته قيد الإعداد حتى تُبنى قاعدة الشركاء، بلا بيانات وهمية */
     /* v1774: صفحات الإدارة بترتيب منصة الشريك وأسمائها نفسها (قرار المشرف العام) — الاستثمار · المحفظة · التقارير، بلا بنود من خارج البوابة الأصلية */
     const PAR = [['par-opp', 'سوق الفرص', 'storefront', 'العائد الثابت · المرتبطة بعميل'], ['par-ctr', 'المشاركات', 'handshake', 'الشراكات'], /* v1819 */
-      ['par-ov', 'نظرة عامة', 'wallet', 'المحفظة'], ['par-dep', 'طلب إيداع', 'arrow-down', 'المحفظة'], ['par-wd', 'طلب سحب', 'arrow-up', 'المحفظة'], ['par-profit', 'الأرباح الدورية', 'coins', 'المحفظة'], ['par-stmt', 'كشف الحساب', 'file-text', 'المحفظة'],
+      ['par-ov', 'لوحة المالية', 'wallet', 'مالية الشركاء'], ['par-dep', 'طلبات الإيداع', 'arrow-down', 'مالية الشركاء'], ['par-wd', 'طلبات السحب', 'arrow-up', 'مالية الشركاء'], ['par-profit', 'صرف الأرباح', 'coins', 'مالية الشركاء'], ['par-stmt', 'كشف الحساب', 'file-text', 'مالية الشركاء'],
       ['par-rep', 'لوحة التقارير', 'chart-bar', 'التقارير'], ['par-rep-pf', 'تقرير المحفظة', 'chart-bar', 'التقارير'], ['par-rep-inv', 'تقرير المشاركات', 'chart-bar', 'التقارير'], ['par-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar', 'التقارير'], ['par-rep-wd', 'تقرير السحوبات', 'chart-bar', 'التقارير']];
     const parSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
     const parHub = function () { const L = PAR.filter(function (x) { return typeof cuSecOk !== 'function' || cuSecOk(x[0]); }).map(function (x) { return [x[2] + ':teal', x[1], x[3], null, function () { go('other', x[0]); }]; });
@@ -46447,7 +46447,7 @@ if (LIVE.on) {
     Object.assign(ICON, { 'par-list': ['users-three', 'teal'], 'par-set-inv': ['gear-six', 'slate'], 'par-set-pf': ['gear-six', 'slate'], 'par-set-rep': ['gear-six', 'slate'] });
     lp('par-list', 'الشركاء', 'par', 'par-list', parList);
     lp('par-set-inv', 'إعدادات الشراكات', 'par', 'par-set-inv', parSet('إعدادات الشراكات'));
-    lp('par-set-pf', 'إعدادات المحفظة', 'par', 'par-set-pf', parSet('إعدادات المحفظة'));
+    lp('par-set-pf', 'إعدادات الحساب', 'par', 'par-set-pf', parSet('إعدادات الحساب'));
     lp('par-set-rep', 'إعدادات التقارير', 'par', 'par-set-rep', parSet('إعدادات التقارير'));
     const uni = function (keys) { const L = []; for (let i = 0; i < keys.length; i++) { const p = CU_NAV_PERM[keys[i]]; if (!p) return null; p.forEach(function (x) { if (L.indexOf(x) < 0) L.push(x); }); } return L; };
     const cp = uni(['cu', 'comm', 'cx']), tp = uni(['soon-emp', 'soon-mkt']); /* v1771: الشركاء خارج «الفريق» */
@@ -46480,7 +46480,7 @@ if (TQP && LIVE.on) {
     /* الأقسام وصفحاتها بأسمائها المعتمدة (PLAN.md — القسم 3) */
     const PT = [['pt-home', 'الرئيسية', 'house'],
       ['pt-opp', 'سوق الفرص', 'storefront'], ['pt-opp-ext', 'سوق الفرص', 'storefront'], ['pt-rec-opp', 'المشاركات', 'handshake'], ['pt-rec-ext', 'المشاركات', 'handshake'], ['pt-ctr', 'المشاركات', 'handshake'],
-      ['pt-ov', 'نظرة عامة', 'wallet'], ['pt-dep', 'طلب إيداع', 'arrow-down'], ['pt-wd', 'طلب سحب', 'arrow-up'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-stmt', 'كشف الحساب', 'file-text'],
+      ['pt-ov', 'محفظتي', 'wallet'], ['pt-dep', 'إيداع رصيد', 'arrow-down'], ['pt-wd', 'سحب إلى حسابي', 'arrow-up'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-stmt', 'كشف الحساب', 'file-text'],
       ['pt-rep', 'لوحة التقارير', 'chart-bar'], ['pt-rep-pf', 'تقرير المحفظة', 'chart-bar'], ['pt-rep-inv', 'تقرير المشاركات', 'chart-bar'], ['pt-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar'], ['pt-rep-wd', 'تقرير السحوبات', 'chart-bar']];
     PT.forEach(function (x) { ICON[x[0]] = [x[2], 'teal']; });
     const ptSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
@@ -46498,7 +46498,7 @@ if (TQP && LIVE.on) {
     /* القائمة الأصلية (مصدر بنود المنصة الجديدة): مفاتيح الشريك وحدها */
     NAV_ADM.length = 0;
     NAV_ADM.push(['', [['pt-home', 'الرئيسية']]], ['الشراكات', [['pt-opp', 'سوق الفرص'], ['pt-ctr', 'المشاركات']]],
-      ['المحفظة', PT.slice(6, 13).map(function (x) { return [x[0], x[1]]; })], ['التقارير', PT.slice(13).map(function (x) { return [x[0], x[1]]; })]);
+      ['المالية', PT.slice(6, 11).map(function (x) { return [x[0], x[1]]; })], ['التقارير', PT.slice(11).map(function (x) { return [x[0], x[1]]; })]);
     /* قائمة الحساب: الدور الحالي «منصة الشريك» والتبديل إلى أدوار الحساب الأخرى — كل منصة تُفتح في رابطها */
     const toRole = function (role, url) { liveSb('rpc/set_active_role', { body: { p_role: role, p_user_agent: navigator.userAgent } }).catch(function () { return null; }).then(function () { location.assign(url); }); };
     ptWhoMenu = function () {
