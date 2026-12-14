@@ -1473,8 +1473,8 @@ if (PTN) {
 
   /* كشف الحساب الموثق */
   page('pt-stmt', 'كشف الحساب', ['file-text', 'teal'], 'pt-home', function (S) {
-    var Lg = D.led || {}; return stmtView(S, 'pt-stmt', D.led ? Lg.rows || [] : null, 'كشف الحساب', null, null, { available: Lg.available, held: Lg.held, holds: Lg.holds, payouts: Lg.payouts, fee_types: Lg.fee_types, dep_fees: Lg.dep_fees, cts: Lg.cts, upcoming: Lg.upcoming, cfg: Lg.cfg, wd_closed: Lg.wd_closed, cx_req: Lg.cx_req, pending_withdrawals: Lg.pending_withdrawals, deps: D.dep && D.dep.rows, wds: D.wd && D.wd.rows });
-  }, function () { return Promise.all([getP('par_my_ledger', 'led'), getP('par_my_deposits', 'dep').catch(function () { return null; }), getP('par_my_withdrawals', 'wd').catch(function () { return null; })]); });
+    var Lg = D.led || {}; return stmtView(S, 'pt-stmt', D.led ? Lg.rows || [] : null, 'كشف الحساب', null, null, { available: Lg.available, held: Lg.held, holds: Lg.holds, payouts: Lg.payouts, fee_types: Lg.fee_types, dep_fees: Lg.dep_fees, cts: Lg.cts, upcoming: Lg.upcoming, cfg: Lg.cfg, wd_closed: Lg.wd_closed, cx_req: Lg.cx_req, pending_withdrawals: Lg.pending_withdrawals, deps: D.dep && D.dep.rows, wds: D.wd && D.wd.rows, sch: D.sch && D.sch.rows });
+  }, function () { return Promise.all([getP('par_my_ledger', 'led'), getP('par_my_deposits', 'dep').catch(function () { return null; }), getP('par_my_withdrawals', 'wd').catch(function () { return null; }), getP('par_my_schedule', 'sch').catch(function () { return null; })]); });
 
   /* التقارير */
   page('pt-rep', 'لوحة التقارير', ['chart-bar', 'teal'], 'pt-home', function () {
@@ -1851,9 +1851,12 @@ function stmtView(S, k, rows, title, extra, who, M) {
   /* v1946: الملخص أقسام — ما دخل · ما خرج · الأرباح · رأس المال · الرسوم؛ كل بطاقة ظاهرة دائمًا (صفر إن لم يوجد) بقرار المشرف العام 2026-12-14 */
   var inD = function (k2, d) { return sumA(R, function (x) { return x.k === k2 && !x.off && (d === 'cr' ? x.amt > 0 : x.amt < 0); }); }, feeT = sumA(R, isK('fee'));
   var IN = [mini('إجمالي الإيداعات', wIn('deposit'), 'cr', nOf2(inK('deposit'), OP)), mini('إجمالي الأرباح المضافة', wIn('profit'), 'cr', nOf2(inK('profit'), DF)), mini('إجمالي رأس المال المعاد', capIn, 'cr', nOf2(function (x) { return inK('participation')(x) || inK('capital')(x); }, OP)),
-    mini('أُعيد من إلغاء مشاركات', wIn('cancel'), 'cr', nOf2(inK('cancel'), OP)), mini('حوالات مستردة من البنك', 0, 'cr'), mini('حوالات مرفوضة من البنك', 0, 'cr'), mini('منح فروقات', inD('diff', 'cr'), 'cr', nOf2(inK('diff'), OP)), mini('إضافة من الإدارة', inD('deduction', 'cr'), 'cr', nOf2(inK('deduction'), OP))];
+    mini('أُعيد من إلغاء مشاركات', wIn('cancel'), 'cr', nOf2(inK('cancel'), OP)), mini('حوالات مستردة من البنك', 0, 'cr'), mini('حوالات مرفوضة من البنك', 0, 'cr')];
+  /* v1953: كل بند في قسمه مرة واحدة — قرارات الإدارة قسم مستقل، والرسوم في قسمها وحده */
+  var ADM = [mini('منح فروقات', inD('diff', 'cr'), 'cr', nOf2(inK('diff'), OP)), mini('إضافة من الإدارة', inD('deduction', 'cr'), 'cr', nOf2(inK('deduction'), OP)), mini('خصم فروقات', wOut('diff'), 'db', nOf2(outK('diff'), OP)), mini('خصم من الإدارة', wOut('deduction'), 'db', nOf2(outK('deduction'), OP))];
+  var admNet = inD('diff', 'cr') + inD('deduction', 'cr') - wOut('diff') - wOut('deduction');
   var OUT = [mini('إجمالي المشاركات', wOut('participation'), 'db', nOf2(outK('participation'), PR)), mini('إجمالي ما سُحب', wOut('withdrawal'), 'db', nOf2(outK('withdrawal'), OP)), mini('سُحب من الرصيد', wdOf('wallet'), 'db', nOf2(wdK('wallet'), OP)),
-    mini('استرداد إيداعات', wOut('refund'), 'db', nOf2(outK('refund'), OP)), mini('خصم فروقات', wOut('diff'), 'db', nOf2(outK('diff'), OP)), mini('خصم من الإدارة', wOut('deduction'), 'db', nOf2(outK('deduction'), OP)), mini('إجمالي الرسوم', feeT, 'db', nOf2(isK('fee'), OP))];
+    mini('استرداد إيداعات', wOut('refund'), 'db', nOf2(outK('refund'), OP))];
   /* v1947: «مبالغ تحتاج معالجة» — ما لم يُتخذ فيه قرار ولا يظهر في مكان آخر من الملخص؛ الفروقات للشريك بلا مبلغ (قرار المشرف العام) */
   var DOP = ['pending_receipt', 'pending_review', 'verifying', 'needs_changes', 'pending_approval', 'approved'], HWW = ['حوالة واحدة', 'حوالتان', 'حوالات', 'حوالة'], RQW = ['طلب واحد', 'طلبان', 'طلبات', 'طلبًا'];
   var depO = (M.deps || []).filter(function (d) { return DOP.indexOf(d.status) >= 0; }), wdP = (M.wds || []).filter(function (w) { return w.status === 'partner'; });
@@ -1866,12 +1869,15 @@ function stmtView(S, k, rows, title, extra, who, M) {
     mini('طلبات سحب بانتظار موافقة الشريك', wdS, null, cW(wdP, RQW), wdP.length ? function () { goTo(M.admin ? 'par-wd' : 'pt-wd'); } : null),
     mini('حوالات مستردة من البنك بانتظار المعالجة', 0), mini('حوالات مرفوضة من البنك بانتظار المعالجة', 0)],
     M.admin ? ['مجموع ما يحتاج معالجة', dS(pd) + dS(hd) + depS + wdS] : null);
-  var sIn = sumA(R, function (x) { return !x.off && x.amt > 0; }), sOut = sumA(R, function (x) { return !x.off && x.amt < 0; });
+  var sIn = wIn('deposit') + wIn('profit') + capIn + wIn('cancel'), sOut = wOut('participation') + wOut('withdrawal') + wOut('refund');
+  /* v1953: رأس المال القائم مع أرباحه — المضافة، والقادمة من مشاركاته القائمة */
+  var capFut = sum((M.sch || []).filter(function (s0) { return ['expected', 'due'].indexOf(s0.status) >= 0 && ['active', 'extended'].indexOf(((s0.ct || {}).status)) >= 0; }), function (s0) { return s0.profit; });
   var groups = psRows([
     grp('ما دخل المحفظة', 'arrow-down', 'green', IN, ['مجموع ما دخل', sIn]),
     grp('ما خرج من المحفظة', 'arrow-up', 'red', OUT, ['مجموع ما خرج', sOut]),
     grp('الأرباح', 'coins', 'saffron', [mini('سُحب من الأرباح', wdOf('profit'), 'db', nOf2(wdK('profit'), OP)), mini('أرباح لم تُسحب', kept, 'cr'), mini('أرباح أُعيد استثمارها', kept - keptW, 'cr'), mini('أرباح باقية في المحفظة', keptW, 'cr')]),
-    grp('رأس المال', 'handshake', 'violet', [mini('سُحب من رأس المال', wdOf('capital'), 'db', nOf2(wdK('capital'), OP)), mini('رأس مال أُعيد ولم يُسحب', capK, 'cr'), mini('رأس مال أُعيد استثماره', capK - capW, 'cr'), mini('رأس مال باقٍ في المحفظة', capW, 'cr'), S.p === 'all' ? mini('رأس مال في مشاركات قائمة', capA, 'db') : null]),
+    grp('رأس المال', 'handshake', 'violet', [mini('سُحب من رأس المال', wdOf('capital'), 'db', nOf2(wdK('capital'), OP)), mini('رأس مال أُعيد ولم يُسحب', capK, 'cr'), mini('رأس مال أُعيد استثماره', capK - capW, 'cr'), mini('رأس مال باقٍ في المحفظة', capW, 'cr'), S.p === 'all' ? mini('رأس مال في مشاركات قائمة', capA, 'db') : null, S.p === 'all' ? mini('رأس المال مع الأرباح المضافة', capA + wIn('profit'), 'cr') : null, S.p === 'all' && M.sch ? mini('رأس المال مع أرباحه القادمة', capA + capFut, 'cr') : null]),
+    grp('قرارات الإدارة', 'scales', 'navy', ADM, [admNet < 0 ? 'صافي ما خُصم' : 'صافي ما أُضيف', Math.abs(admNet)]),
     sumA(R, function (x) { return x.off && x.amt > 0; }) ? grp('حُوّل لحسابك مباشرة', 'bank', 'blue', [mini('أرباح', sumA(R, function (x) { return x.off && x.amt > 0 && x.k === 'profit'; })), sumA(R, function (x) { return x.off && x.amt > 0 && x.k !== 'profit'; }) ? mini('رأس مال أُعيد', sumA(R, function (x) { return x.off && x.amt > 0 && x.k !== 'profit'; })) : null], ['المجموع', sumA(R, function (x) { return x.off && x.amt > 0; })]) : null,
     grp('الرسوم', 'receipt', 'red', fees, ['إجمالي الرسوم', feeT]), need].filter(Boolean));
   var balT = [mini('المتاح', av), mini('محجوز لمشاركة', hj), pw > 0 ? mini('سحب قيد التنفيذ', pw) : null, hr > 0 ? mini('معلّق', hr) : null].filter(Boolean);
@@ -3159,8 +3165,8 @@ if (ADM) {
     var top = pickPartner(S, 'par-stmt', function () { rpc('admin_par_ledger', { p_user: S.u }).then(function (j) { S.led = j; draw('par-stmt'); }, function (er) { P['par-stmt'].err = er.message; draw('par-stmt'); }); });
     if (!S.u) return [top, empty('اختر الشريك لعرض كشفه', '', 'user')];
     if (!S.led) return [top, note('جارٍ التحميل…')];
-    return [top].concat(stmtView(S, 'par-stmt', S.led.rows || [], 'كشف الحساب', [], who && who.full_name, { uid: S.u, available: S.led.available, held: S.led.held, holds: S.led.holds, pending: S.led.pending, admin: true, payouts: S.led.payouts, fee_types: S.led.fee_types, dep_fees: S.led.dep_fees, cts: S.led.cts, upcoming: S.led.upcoming, cfg: S.led.cfg, wd_closed: S.led.wd_closed, cx_req: S.led.cx_req, pending_withdrawals: S.led.pending_withdrawals, deps: ((A.dep && A.dep.rows) || []).filter(function (d) { return (d.user_id || (d.partner || {}).id) === S.u; }), wds: ((A.wd && A.wd.rows) || []).filter(function (w) { return (w.user_id || (w.partner || {}).id) === S.u; }) }));
-  }, function () { A.pt = null; var S0 = P['par-stmt'].S; return Promise.all([partners(), lists(), rpc('admin_par_deposits', { p_status: null }).then(function (j) { A.dep = j; }, function () { return null; }), rpc('admin_par_withdrawals', { p_status: null }).then(function (j) { A.wd = j; }, function () { return null; }), S0.u ? rpc('admin_par_ledger', { p_user: S0.u }).then(function (j) { S0.led = j; }) : null]); });
+    return [top].concat(stmtView(S, 'par-stmt', S.led.rows || [], 'كشف الحساب', [], who && who.full_name, { uid: S.u, available: S.led.available, held: S.led.held, holds: S.led.holds, pending: S.led.pending, admin: true, payouts: S.led.payouts, fee_types: S.led.fee_types, dep_fees: S.led.dep_fees, cts: S.led.cts, upcoming: S.led.upcoming, cfg: S.led.cfg, wd_closed: S.led.wd_closed, cx_req: S.led.cx_req, pending_withdrawals: S.led.pending_withdrawals, deps: ((A.dep && A.dep.rows) || []).filter(function (d) { return (d.user_id || (d.partner || {}).id) === S.u; }), wds: ((A.wd && A.wd.rows) || []).filter(function (w) { return (w.user_id || (w.partner || {}).id) === S.u; }), sch: A.due ? (A.due.rows || []).filter(function (r) { return (r.partner || {}).id === S.u; }) : null }));
+  }, function () { A.pt = null; var S0 = P['par-stmt'].S; return Promise.all([partners(), lists(), rpc('admin_par_deposits', { p_status: null }).then(function (j) { A.dep = j; }, function () { return null; }), rpc('admin_par_withdrawals', { p_status: null }).then(function (j) { A.wd = j; }, function () { return null; }), rpc('admin_par_due', { p_status: null }).then(function (j) { A.due = j; }, function () { return null; }), S0.u ? rpc('admin_par_ledger', { p_user: S0.u }).then(function (j) { S0.led = j; }) : null]); });
 
   /* v1896 (stf_733): حالة الحساب — مكانها قسم الشركاء، وفيها فقط: تقييد الطلبات · تعليق مبلغ · فكّهما · سجلّهما بالتفاصيل · اعتماد ما جُهّز لهما.
      التسمية الموحّدة: «تقييد» = منع الطلبات ← «رفع التقييد» · «تعليق» = حجز مبلغ ← «فك التعليق».
