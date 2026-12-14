@@ -1854,7 +1854,7 @@ function stmtView(S, k, rows, title, extra, who, M) {
   var capIn = wIn('participation') + wIn('capital'), capK = Math.max(0, Math.round((capIn - wdOf('capital')) * 100) / 100), capW = Math.min(capK, Math.max(0, (Number(endB) || 0) - keptW)), capA = Math.max(0, Math.round((wOut('participation') - capIn - wIn('cancel')) * 100) / 100);
   /* v1946: الملخص أقسام — ما دخل · ما خرج · الأرباح · رأس المال · الرسوم؛ كل بطاقة ظاهرة دائمًا (صفر إن لم يوجد) بقرار المشرف العام 2026-12-14 */
   var inD = function (k2, d) { return sumA(R, function (x) { return x.k === k2 && !x.off && (d === 'cr' ? x.amt > 0 : x.amt < 0); }); }, feeT = sumA(R, isK('fee'));
-  var IN = [mini('إجمالي الإيداعات', wIn('deposit'), 'cr', nOf2(inK('deposit'), OP)), mini('إجمالي الأرباح المضافة', wIn('profit'), 'cr', nOf2(inK('profit'), DF)), mini('إجمالي رأس المال المعاد', capIn, 'cr', nOf2(function (x) { return inK('participation')(x) || inK('capital')(x); }, OP)),
+  var IN = [mini('إجمالي الإيداعات', wIn('deposit'), 'cr', nOf2(inK('deposit'), OP)), mini('إجمالي رأس المال المعاد', capIn, 'cr', nOf2(function (x) { return inK('participation')(x) || inK('capital')(x); }, OP)),
     mini('أُعيد من إلغاء مشاركات', wIn('cancel'), 'cr', nOf2(inK('cancel'), OP)), mini('حوالات مستردة من البنك', 0, 'cr'), mini('حوالات مرفوضة من البنك', 0, 'cr')];
   /* v1953: كل بند في قسمه مرة واحدة — قرارات الإدارة قسم مستقل، والرسوم في قسمها وحده */
   var ADM = [mini('منح فروقات', inD('diff', 'cr'), 'cr', nOf2(inK('diff'), OP)), mini('إضافة من الإدارة', inD('deduction', 'cr'), 'cr', nOf2(inK('deduction'), OP)), mini('خصم فروقات', wOut('diff'), 'db', nOf2(outK('diff'), OP)), mini('خصم من الإدارة', wOut('deduction'), 'db', nOf2(outK('deduction'), OP))];
@@ -1879,8 +1879,10 @@ function stmtView(S, k, rows, title, extra, who, M) {
   var groups = psRows([
     grp('ما دخل المحفظة', 'arrow-down', 'green', IN, ['مجموع ما دخل', sIn]),
     grp('ما خرج من المحفظة', 'arrow-up', 'red', OUT, ['مجموع ما خرج', sOut]),
-    grp('الأرباح', 'coins', 'saffron', [mini('سُحب من الأرباح', wdOf('profit'), 'db', nOf2(wdK('profit'), OP)), mini('أرباح لم تُسحب', kept, 'cr'), mini('أرباح أُعيد استثمارها', kept - keptW, 'cr'), mini('أرباح باقية في المحفظة', keptW, 'cr'), S.p === 'all' && M.sch ? mini('الأرباح القادمة', capFut, null) : null]),
-    grp('رأس المال', 'handshake', 'violet', [mini('سُحب من رأس المال', wdOf('capital'), 'db', nOf2(wdK('capital'), OP)), mini('رأس مال أُعيد ولم يُسحب', capK, 'cr'), mini('رأس مال أُعيد استثماره', capK - capW, 'cr'), mini('رأس مال باقٍ في المحفظة', capW, 'cr'), S.p === 'all' ? mini('رأس مال في مشاركات قائمة', capA, 'db') : null, S.p === 'all' ? mini('رأس المال مع الأرباح حتى اليوم', capA + wIn('profit'), 'cr') : null]), /* v1955: بطاقة واحدة بدل اثنتين — والأرباح القادمة في قسم الأرباح */
+    /* v1956: الأرباح — المستلمة وأين ذهبت، ثم القادمة، ثم مجموعهما (بقرار المشرف العام) */
+    grp('الأرباح', 'coins', 'saffron', [mini('أرباح استلمتها', wIn('profit'), 'cr', nOf2(inK('profit'), DF)), mini('سحبتها لحسابك', wdOf('profit'), 'db', nOf2(wdK('profit'), OP)), mini('أعدت استثمارها في فرص', kept - keptW, 'cr'), mini('باقية في محفظتك', keptW, 'cr'),
+      S.p === 'all' && M.sch ? mini('أرباح قادمة', capFut, null) : null, S.p === 'all' && M.sch ? mini('إجمالي الأرباح المستلمة والقادمة', wIn('profit') + capFut, 'cr') : null]),
+    grp('رأس المال', 'handshake', 'violet', [mini('سُحب من رأس المال', wdOf('capital'), 'db', nOf2(wdK('capital'), OP)), mini('رأس مال أُعيد ولم يُسحب', capK, 'cr'), mini('رأس مال أُعيد استثماره', capK - capW, 'cr'), mini('رأس مال باقٍ في المحفظة', capW, 'cr'), S.p === 'all' ? mini('رأس مال في مشاركات قائمة', capA, 'db') : null]),
     grp('قرارات الإدارة', 'scales', 'navy', ADM, [admNet < 0 ? 'صافي ما خُصم' : 'صافي ما أُضيف', Math.abs(admNet)]),
     sumA(R, function (x) { return x.off && x.amt > 0; }) ? grp('حُوّل لحسابك مباشرة', 'bank', 'blue', [mini('أرباح', sumA(R, function (x) { return x.off && x.amt > 0 && x.k === 'profit'; })), sumA(R, function (x) { return x.off && x.amt > 0 && x.k !== 'profit'; }) ? mini('رأس مال أُعيد', sumA(R, function (x) { return x.off && x.amt > 0 && x.k !== 'profit'; })) : null], ['المجموع', sumA(R, function (x) { return x.off && x.amt > 0; })]) : null,
     grp('الرسوم', 'receipt', 'red', fees, ['إجمالي الرسوم', feeT]), need].filter(Boolean));
