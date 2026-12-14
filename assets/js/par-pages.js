@@ -1887,9 +1887,13 @@ function psWin(title, body) { /* v1954: الإشعار داخل المنصة (ط
   var st = document.getElementById('par-css'), TTL = 5 * 60, left = TTL, alive = true;
   var docCss = (st ? st.textContent : '') + 'body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;margin:0;color:#0F1B33;background:#fff}.ps-doc{max-width:760px;margin:0 auto;padding:18px}@media print{.ps-doc{max-width:none;padding:0}.ps-tb tr{break-inside:avoid}}';
   var tm = el('small', { class: 'pw-t' }), box = el('div', { class: 'pw-b' }, [body]);
+  /* v1976: الطباعة والتنزيل بنفس شكل الإشعار على الشاشة — أوراق أنماط المنصة كلها وتدرّجات البلاطات (الأيقونات) تُنقل للإطار، ولا يُطبع قبل تحميلها */
   var printIt = function () { var fr = el('iframe', { 'aria-hidden': 'true', style: 'position:fixed;width:0;height:0;border:0;left:-9999px' }); document.body.appendChild(fr); var d = fr.contentWindow.document;
-    d.open(); d.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + el('i', { text: title }).innerHTML + '</title><style>' + docCss + '</style></head><body>' + body.outerHTML + '</body></html>'); d.close();
-    setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { void e; } setTimeout(function () { fr.remove(); }, 60000); }, 300); };
+    var heads = Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"],style'), function (n) { return n.tagName === 'LINK' ? '<link rel="stylesheet" href="' + n.href + '">' : n.outerHTML; }).join('');
+    var defs = Array.prototype.filter.call(document.querySelectorAll('svg'), function (v) { var r = v.getBoundingClientRect(); return v.querySelector(':scope > defs') && r.width < 2 && r.height < 2; }).map(function (v) { return v.outerHTML; }).join(''), done = false;
+    var go = function () { if (done) return; done = true; setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { void e; } setTimeout(function () { fr.remove(); }, 60000); }, 250); };
+    fr.addEventListener('load', go); setTimeout(go, 2500);
+    d.open(); d.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + el('i', { text: title }).innerHTML + '</title>' + heads + '<style>' + docCss + 'html,body{background:#fff!important;overflow:visible!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body class="ps-print">' + defs + body.outerHTML + '</body></html>'); d.close(); };
   var share = function (ev) { var d = { title: title, text: title + '\n' + box.innerText.replace(/\n{2,}/g, '\n').trim().slice(0, 3000) };
     if (navigator.share) { navigator.share(d).catch(function () { return null; }); return; }
     try { navigator.clipboard.writeText(d.text).then(function () { ev.target.textContent = 'نُسخ النص'; }); } catch (e) { void e; } };
