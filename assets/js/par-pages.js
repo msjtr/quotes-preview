@@ -1129,7 +1129,7 @@ if (PTN) {
       ['v', 'clock', 'violet', 'أرباح بانتظار قرار', h.upcoming_profit, 'أرباح استحقت ولم يُحدَّد صرفها بعد', dueS.map(function (s) { return [money(s.profit), phB(s.req_no) + ' · ' + ocD(s.due_date)]; })]];
     if (DF.length) WB.push(['r', 'warning', 'red', 'فروقات لم تُحسم', null, 'بانتظار قرار الإدارة — لا يلزمك إجراء', [[ocCnt(DF.length, 'عملية تحويل واحدة', 'عمليتا تحويل', 'عمليات تحويل', 'عملية تحويل'), 'فيها فرق بانتظار القرار']]]);
     var walH = '<div class="ph-box"><div class="ph-tot"><small>قيمة المحفظة</small><b>' + money((Number(h.balance) || 0) + (Number(h.invested) || 0)) + '</b></div><div class="ph-wb' + (WB.length === 4 ? ' n4' : '') + '">' + WB.map(function (x) {
-      return '<div class="ph-wc ' + x[0] + '"><div class="h">' + phT(x[1], x[2]) + '<div><small>' + x[3] + '</small><b>' + (x[4] == null ? '—' : money(x[4])) + '</b></div></div><p>' + x[5] + '</p>' + (x[6].length ? '<div class="ph-wr">' + x[6].slice(0, 3).map(function (r) { return '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('') + (x[6].length > 3 ? '<div style="text-align:center"><span>و' + ocCnt(x[6].length - 3, 'بند آخر', 'بندان آخران', 'بنود أخرى', 'بندًا آخر') + '</span></div>' : '') + '</div>' : '<div class="ph-we">لا يوجد الآن</div>') + '</div>'; }).join('') + '</div></div>';
+      return '<div class="ph-wc ' + x[0] + '"><div class="h">' + phT(x[1], x[2]) + '<div><small>' + x[3] + '</small><b>' + (x[4] == null ? ocCnt(x[6].length, 'عملية', 'عمليتان', 'عمليات', 'عملية') : money(x[4])) + '</b></div></div></div>'; }).join('') + '</div><button type="button" class="eg9-btn" data-go="pt-ov" style="margin-top:10px;width:100%;justify-content:center">تفاصيل محفظتي</button></div>'; /* v1930: ملخص يفتح «محفظتي» — التفاصيل هناك وحدها */
     /* المطلوب منك */
     var bh = Number(PH.bh) || 24, AC = [];
     DP.filter(function (d) { return d.status === 'needs_changes'; }).forEach(function (d) { AC.push('<div class="ph-ac v"><div class="h">' + phT('arrow-counter-clockwise', 'violet') + '<b>طلب إيداع أُعيد للاستكمال</b></div><div class="am">' + money(d.amount) + '</div><p>' + phB(d.dep_no) + ' · راجع المطلوب في الطلب</p><div class="sp"></div><button type="button" class="eg9-btn is-pri" data-fix="' + ivE(d.id) + '">استكمال الطلب</button></div>'); });
@@ -1281,14 +1281,27 @@ if (PTN) {
     return el('section', { class: 'par-hbs' }, R.map(function (r) { var t = r.kind === 'withdraw' ? ['السحب', 'arrow-up', 'طلب سحب'] : ['الإيداع', 'arrow-down', 'رفع طلب إيداع جديد'];
       return el('div', { class: 'par-hb is-solo is-red' }, [el('div', { class: 'par-hb-h' }, [tile(t[1], 'red', 'is-s'), el('div', {}, [el('b', { text: t[0] + ' مقيّد على محفظتك — لا يمكنك ' + t[2] + ' الآن' }), el('small', { text: (r.reason || '') + (r.note ? ' · ' + r.note : '') })])]),
         el('div', { class: 'par-hb-g' }, [el('span', { class: 'par-hb-c' }, [ui('clock', 15), el('span', {}, [el('small', { text: 'منذ' }), el('b', { text: holdAge(r) })])]), el('span', { class: 'par-hb-c' }, [ui('calendar-check', 15), el('span', {}, [el('small', { text: r.until_at ? 'يُرفع تلقائيًا' : 'الرفع' }), el('b', { text: r.until_at ? day(r.until_at) + ' · ' + dt12(r.until_at) : 'من الإدارة' })])])])]); })); };
+  /* v1930: «محفظتي» — الرصيد وأين هو الآن (المتاح · محجوز لطلب سحب · محجوز للمشاركة في الفرص · معلّق بقرار الإدارة)، والتقييد والفروقات، وقيمة المحفظة، والإيداعات قيد المراجعة — كل رقم مرة واحدة (تصور مالية الشركاء المعتمد 2026-12-14) */
   page('pt-ov', 'محفظتي', ['wallet', 'teal'], 'pt-home', function () {
     var h = D.home; if (!h) return [note('جارٍ التحميل…')];
-    var HL = (D.led && D.led.holds) || []; /* v1806: المعلّق وأسبابه */
-    return [kpis([['b', 'الرصيد', money(h.balance), 'wallet', 'saffron'], ['a', 'المتاح للسحب', money(h.available), 'arrow-up', 'green'], Number(h.held) > 0 ? ['h', 'المعلّق', money(h.held), 'lock-key', 'saffron'] : null, ['i', 'رؤوس الأموال في المشاركات', money(h.invested), 'handshake', 'violet'], ['v', 'قيمة المحفظة', money((Number(h.balance) || 0) + (Number(h.invested) || 0)), 'chart-bar', 'blue']]),
-      rsBand(null), holdsCard(HL, false, null, true),
-      card('تفاصيل المحفظة', 'list-checks', 'teal', [kv([['إيداعات قيد المعالجة', money(h.pending_deposits)], ['سحوبات قيد المعالجة', money(h.pending_withdrawals)], ['إجمالي الإيداعات المعتمدة', money(h.deposits_total)], ['الأرباح المحققة', money(h.realized_profit)],
-        ['الأرباح المتوقعة', money(h.expected_profit)], ['أرباح قادمة للصرف', money(h.upcoming_profit)], ['المشاركات النشطة', num(h.contracts_active)], ['إجمالي المشاركات', num(h.contracts_total)]])])];
-  }, function () { return Promise.all([getP('par_my_home', 'home'), getP('par_my_ledger', 'led'), getP('par_my_restrictions', 'rs').catch(function () { D.rs = null; })]); });
+    phCss();
+    var HL = ((D.led && D.led.holds) || []).filter(function (x) { return x.active && !x.ledger_id; }), OPP = HL.filter(function (x) { return x.contract; }), ADM = HL.filter(function (x) { return !x.contract; });
+    var WO = ((D.wd && D.wd.rows) || []).filter(function (w) { return ['draft', 'review', 'approved', 'transferring'].indexOf(w.status) >= 0; }), DF = (D.sch && D.sch.diffs) || [];
+    var sm = function (L) { return L.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); };
+    var rowsH = function (L) { return L.length ? '<div class="ph-wr">' + L.slice(0, 3).map(function (r) { return '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('') + (L.length > 3 ? '<div style="text-align:center"><span>و' + ocCnt(L.length - 3, 'بند آخر', 'بندان آخران', 'بنود أخرى', 'بندًا آخر') + '</span></div>' : '') + '</div>' : '<div class="ph-we">لا يوجد الآن</div>'; };
+    var WB = [['g', 'check-circle', 'green', 'المتاح للسحب', h.available, '<p>تسحبه إلى حسابك أو تشارك به في فرصة.</p>'],
+      ['s', 'arrow-up', 'saffron', 'محجوز لطلب سحب', h.pending_withdrawals, rowsH(WO.map(function (w) { return [phB(w.wd_no) + ' · ' + money(w.amount), (WD_ST[w.status] || [w.status])[0]]; }))],
+      ['v', 'handshake', 'violet', 'محجوز للمشاركة في الفرص', sm(OPP), rowsH(OPP.map(function (x) { return [money(x.amount), phB(x.contract.req_no || '') + ' · ' + phB(x.contract.opp_no || '') + ' · يُخصم عند اعتماد انضمامك']; }))],
+      ['r', 'lock-key', 'red', 'معلّق بقرار الإدارة', sm(ADM), rowsH(ADM.map(function (x) { return [money(x.amount) + ' · ' + ivE(x.reason || ''), 'منذ ' + holdAge(x) + ' · ' + holdWhen(x)]; }))]];
+    var bt = function (g, t, go) { return '<button type="button" class="eg9-btn" data-go="' + go + '" style="flex:1;justify-content:center;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">' + t + '</button>'; };
+    var H = '<section class="tqn-hero pt-hero" style="margin:0"><div style="display:flex;flex-direction:column;gap:2px"><small style="opacity:.85;font-size:12.5px">رصيد المحفظة</small><b style="font-size:30px;line-height:1.2;white-space:nowrap">' + money(h.balance) + '</b></div><div style="display:flex;gap:8px;margin-top:12px">' + bt('arrow-down', 'إيداع رصيد', 'pt-dep') + bt('arrow-up', 'سحب إلى حسابي', 'pt-wd') + '</div></section>'
+      + '<div class="ph-sec">' + phSh('wallet', 'saffron', 'أين رصيدك الآن') + '<div class="ph-wb n4">' + WB.map(function (x) { return '<div class="ph-wc ' + x[0] + '"><div class="h">' + phT(x[1], x[2]) + '<div><small>' + x[3] + '</small><b>' + money(x[4]) + '</b></div></div>' + x[5] + '</div>'; }).join('') + '</div></div>'
+      + (DF.length ? '<div class="ph-sec"><div class="ph-ac s"><div class="h">' + phT('warning', 'saffron') + '<b>يوجد فرق في ' + ocCnt(DF.length, 'عملية تحويل واحدة', 'عمليتي تحويل', 'عمليات تحويل', 'عملية تحويل') + '</b></div><p>بانتظار قرار الإدارة — يُقيَّد بعد القرار، ولا يلزمك إجراء.</p></div></div>' : '')
+      + '<div class="ph-sec">' + phSh('chart-bar', 'blue', 'قيمة محفظتك') + '<div class="ph-s2"><div><small>رأس المال في المشاركات</small><b>' + money(h.invested) + '</b></div><div><small>قيمة المحفظة</small><b>' + money((Number(h.balance) || 0) + (Number(h.invested) || 0)) + '</b></div></div></div>'
+      + (Number(h.pending_deposits) > 0 ? '<div class="ph-sec">' + phSh('clock', 'violet', 'قيد المعالجة') + '<div class="ph-s2"><div><small>إيداعات قيد المراجعة</small><b>' + money(h.pending_deposits) + '</b></div></div></div>' : '');
+    var box = el('div', { class: 'ph', 'data-live-ok': '', onclick: function (e) { var b = e.target.closest('[data-go]'); if (b) goTo(b.getAttribute('data-go')); } }); box.innerHTML = H;
+    return [rsBand(null), box];
+  }, function () { return Promise.all([getP('par_my_home', 'home'), getP('par_my_ledger', 'led'), getP('par_my_withdrawals', 'wd'), getP('par_my_schedule', 'sch').catch(function () { D.sch = null; }), getP('par_my_restrictions', 'rs').catch(function () { D.rs = null; })]); });
 
   /* مركز الإيداعات */
   page('pt-dep', 'إيداع رصيد', ['arrow-down', 'teal'], 'pt-home', function (S) {
@@ -1403,15 +1416,25 @@ if (PTN) {
       return el('section', { class: 'par-prop' }, [el('div', { class: 'par-prop-h' }, [tile('arrow-up', 'violet'), el('span', {}, [el('em', { text: 'طلب سحب من الإدارة بانتظار موافقتك' }), el('b', {}, [ltr(money(r.amount))]), el('small', { text: r.wd_no + ' · ' + day(r.created_at) })])]),
         el('div', { class: 'par-prop-g' }, [el('span', {}, [el('small', { text: 'إلى حسابك' }), el('b', {}, [(r.bank_name || '') + ' ', ltr('•••• ' + String(r.iban || '').replace(/\s/g, '').slice(-4))])]), el('span', {}, [el('small', { text: 'السبب' }), el('b', { text: r.notes || '—' })])]),
         fld('سبب الرفض (عند الرفض)', inp('text', '', { on: function (e) { why.v = e.target.value; } }), null, true), el('div', { class: 'par-acts' }, [ok, no])]); });
-    var send = btn('تقديم الطلب', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !w.bank, on: function () {
-      var a = nOf(F.amount); if (!(a > 0)) return pop(false, 'تعذّر الإرسال', ['أدخل المبلغ المطلوب سحبه.']);
-      act(send, null, async function () { var r = await rpc('par_withdraw_create', { p_amount: a, p_notes: F.notes || null }); S.F = null; pop(true, 'أُرسل طلب السحب ' + r.wd_no, ['يراجعه فريق المالية ويحوّل المبلغ إلى حسابك.']); }, function () { reload('pt-wd'); });
-    } });
-    return [rsW].concat(prop).concat([kpis([['a', 'الرصيد المتاح للسحب', money(w.available), 'wallet', 'saffron']]), wdNote,
-      card('بيانات الطلب', 'arrow-up', 'blue', [el('div', { class: 'par-fg' }, [fld('المبلغ المطلوب سحبه (ر.س)', inp('text', F.amount, { num: true, ltr: true, on: function (e) { F.amount = e.target.value; } })),
-        fld('الحساب البنكي', el('div', { class: 'par-ro' }, w.bank ? [w.bank.bank_name || '', ' · ', ltr('•••• ' + w.bank.iban_last4)] : ['لا حساب بنكي في ملفك الشخصي']), 'من ملفك الشخصي — يُغيَّر بطلب تغيير الحساب البنكي'),
-        fld('ملاحظات (اختياري)', inp('text', F.notes, { on: function (e) { F.notes = e.target.value; } }), null, true)]), el('div', { class: 'par-acts' }, [send])]),
-      card('طلباتي الحالية', 'hourglass-medium', 'saffron', [list(open.map(function (r) { return wdRow(r, false); }), 'لا طلبات قيد المعالجة', '')])]);
+    /* v1930: «سحب إلى حسابي» — الطلب في نافذة، والطلبات والسجل في الصفحة نفسها بتبويبات (تصور مالية الشركاء المعتمد) */
+    var av = Number(w.available) || 0, bankT = w.bank ? [w.bank.bank_name || '', ' · ', ltr('•••• ' + w.bank.iban_last4)] : ['لا حساب بنكي في ملفك الشخصي'];
+    var openF = function () { var F = { amount: '', notes: '' }, hint = el('div');
+      var paintH = function () { var a = nOf(F.amount); hint.innerHTML = ''; if (!(a > 0)) return;
+        hint.appendChild(a > av ? el('div', { class: 'oc-st is-warn' }, [tile('warning', 'red', 'is-s'), el('span', {}, [el('em', { text: 'أكبر من المتاح' }), el('b', { text: 'المتاح للسحب ' + money(av) })])])
+          : el('div', { class: 'oc-st is-warn' }, [tile('lock-key', 'saffron', 'is-s'), el('span', {}, [el('em', { text: 'يُحجز فور الإرسال' }), el('b', { text: 'سيُحجز ' + money(a) + ' ويبقى متاحًا لك ' + money(Math.round((av - a) * 100) / 100) }), el('small', { text: 'حتى يُنفَّذ الطلب أو يُرفض.' })])])); };
+      var send = btn('تقديم الطلب', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !w.bank, on: function () {
+        var a = nOf(F.amount); if (!(a > 0)) return d.msg('أدخل المبلغ المطلوب سحبه.'); if (a > av) return d.msg('المبلغ أكبر من المتاح للسحب ' + money(av) + '.');
+        act(send, d, async function () { var r = await rpc('par_withdraw_create', { p_amount: a, p_notes: F.notes || null }); pop(true, 'أُرسل طلب السحب ' + r.wd_no, ['حُجز ' + money(a) + ' في محفظتك حتى التنفيذ.', 'يراجعه فريق المالية ويحوّله إلى حسابك.']); }, function () { reload('pt-wd'); }); } });
+      var d = drawer({ t: 'تقديم طلب سحب', sub: 'من «سحب إلى حسابي»', g: 'arrow-up', tone: 'saffron', body: [kpis([['a', 'المتاح للسحب', money(av), 'wallet', 'green']]), wdNote ? wdNote.cloneNode(true) : null,
+        fld('المبلغ المطلوب سحبه (ر.س)', inp('text', '', { num: true, ltr: true, on: function (e) { F.amount = e.target.value; paintH(); } }), null, true), hint,
+        fld('الحساب البنكي', el('div', { class: 'par-ro' }, bankT), 'من ملفك الشخصي', true),
+        fld('ملاحظات (اختياري)', inp('text', '', { on: function (e) { F.notes = e.target.value; } }), null, true)], foot: [send] }); };
+    var TB = [['o', 'قيد المعالجة', ['draft', 'review', 'approved', 'transferring']], ['c', 'مكتمل', ['completed']], ['r', 'مرفوض', ['rejected']]], tb = TB.filter(function (x) { return x[0] === S.tb; })[0] || TB[0];
+    var all = w.rows || [], R = search(all.filter(function (r) { return tb[2].indexOf(r.status) >= 0; }), S.q, function (r) { return [r.wd_no, r.ref_no]; });
+    return [rsW].concat(prop).concat([
+      card('طلب سحب جديد', 'arrow-up', 'saffron', [kv([['المتاح للسحب', money(av)], ['إلى حسابك', el('span', {}, bankT)]]), wdNote, el('div', { class: 'par-acts' }, [btn('تقديم طلب سحب', { cls: 'is-pri', ic: 'plus', disabled: !w.bank || !!rsW, on: openF })])]),
+      card('طلباتي', 'list-checks', 'blue', [tabs(TB.map(function (x) { return [x[0], x[1], num(cnt(all, function (r) { return x[2].indexOf(r.status) >= 0; }))]; }), tb[0], function (v) { S.tb = v; draw('pt-wd'); }),
+        tools('pt-wd', 'بحث برقم الطلب أو المرجع…'), list(R.map(function (r) { return wdRow(r, false); }), 'لا طلبات هنا', '')])]);
   }, function () { return getP('par_my_withdrawals', 'wd'); });
 
   /* سجل السحوبات */
