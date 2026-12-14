@@ -1442,7 +1442,8 @@ if (PTN) {
     var av = Number(w.available) || 0, bankT = w.bank ? [w.bank.bank_name || '', ' · ', ltr('•••• ' + w.bank.iban_last4)] : ['لا حساب بنكي في ملفك الشخصي'];
     var openF = function () { var F = { amount: '', notes: '' }, hint = el('div');
       var paintH = function () { var a = nOf(F.amount); hint.innerHTML = ''; if (!(a > 0)) return;
-        hint.appendChild(a > av ? el('div', { class: 'oc-st is-warn' }, [tile('warning', 'red', 'is-s'), el('span', {}, [el('em', { text: 'أكبر من المتاح' }), el('b', { text: 'المتاح للسحب ' + money(av) })])])
+        var lim = wMin != null && a < wMin ? ['أقل من الحد الأدنى', 'أقل مبلغ للسحب ' + money(wMin)] : wMax != null && a > wMax ? ['أكبر من الحد الأعلى', 'أكبر مبلغ للطلب الواحد ' + money(wMax)] : null;
+        hint.appendChild(lim ? el('div', { class: 'oc-st is-warn' }, [tile('warning', 'red', 'is-s'), el('span', {}, [el('em', { text: lim[0] }), el('b', { text: lim[1] })])]) : a > av ? el('div', { class: 'oc-st is-warn' }, [tile('warning', 'red', 'is-s'), el('span', {}, [el('em', { text: 'أكبر من المتاح' }), el('b', { text: 'المتاح للسحب ' + money(av) })])])
           : el('div', { class: 'oc-st is-warn' }, [tile('lock-key', 'saffron', 'is-s'), el('span', {}, [el('em', { text: 'يُحجز فور الإرسال' }), el('b', { text: 'سيُحجز ' + money(a) + ' ويبقى متاحًا لك ' + money(Math.round((av - a) * 100) / 100) }), el('small', { text: 'حتى يُنفَّذ الطلب أو يُرفض.' })])])); };
       var send = btn('تقديم الطلب', { cls: 'is-pri', ic: 'paper-plane-tilt', disabled: !w.bank, on: function () {
         var a = nOf(F.amount); if (!(a > 0)) return d.msg('أدخل المبلغ المطلوب سحبه.'); if (a > av) return d.msg('المبلغ أكبر من المتاح للسحب ' + money(av) + '.');
