@@ -180,7 +180,7 @@ function profitView(all, S, k, M) { M = M || {}; S.f = S.f || 'all';
 /* v2002: lv — قالب القوائم الموحّد بهوية «صرف الأرباح» (قرار المشرف العام 2026-12-15): فلاتر بقوائم المنصة وفترة وترتيب · ملخص عام · تبويبات بملخص خاص لكل تبويب · مجموعات مطوية دائمًا · صفوف مضغوطة · صفحات 10/20/50/100/الكل
    C = { rows, ph, srch(r), cmbs:[{key,lab,opts:[[v,label,'glyph:teal',{sub}]],test(r,v)}], date(r)->'YYYY-MM-DD', sorts:[[v,label,glyph,cmp]], kpis(F)->[[key,label,value,glyph,tone]],
          tabs:[{id,t,test(r),sum(L)->[lvMk..],grp(r)->key,gh(key,L)->{ic,t,s,v,pl,acts},gb(key,L)->[els],row(r)->el,empty:[t,s],unit:[4],dsort(a,b)}], top:[els], mid:[els], sel:{can(r),on(r),f(L)}, after:[els] } */
-var lvMk = function (g, tone, t, v, sm) { return el('div', { class: 'prf-mk' }, [tile(g, tone, 'is-s'), el('span', {}, [el('small', { text: t }), el('b', {}, [v]), sm ? el('em', { text: sm }) : null])]); };
+var lvMk = function (g, tone, t, v, sm) { return el('div', { class: 'prf-mk' }, [tile(g, tone, 'is-s'), el('span', {}, [el('small', { text: t }), el('b', {}, [v]), sm ? (typeof sm === 'object' ? el('em', {}, [sm]) : el('em', { text: sm })) : null])]); };
 var lvPl = function (tone, t) { return el('span', { class: 'prf-pl is-' + tone, text: t }); };
 var lvSm = function (P) { return el('small', {}, (Array.isArray(P) ? P : [P]).filter(Boolean).reduce(function (a, p, i) { if (i) a.push(' · '); a.push(typeof p === 'string' ? el('span', { class: p.length > 20 ? 'prf-wr' : 'prf-nw', text: p }) : p); return a; }, [])); };
 var lvCn = function (n, W) { return n ? ocCnt(n, W[0], W[1], W[2], W[3]) : 'لا يوجد'; };
