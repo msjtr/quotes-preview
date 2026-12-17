@@ -98,6 +98,9 @@ function body() {
 }
 /* stf_776 — الردود السريعة لواتساب أعمال تيرا وصورها 4K (/pqa/qr/): نسخة مرجعية لما في «الأدوات ← الردود السريعة» بالتطبيق.
  * للاستخدام اليدوي في واتساب أعمال فقط — لا تُرسل تلقائيًا ولا تظهر في الرابط العام ولا ترتبط بأي شيء آخر في المنصة. */
+var QRN = ['رابطـالعرض', 'قبول', 'مبلغـأقل', 'اعتذار', 'ترحيبـرد', 'ترحيبـبداية', 'خدمةـاستلام', 'خدمةـمراجعة', 'خدمةـاستكمال', 'خدمةـتم', 'خدمةـشكر'];
+/* اسم الصورة عند التنزيل = رقمها بترتيب القائمة + اسم الاختصار (مثل «02 قبول.png») */
+function qrName(r) { var n = QRN.indexOf(r.k); return (n >= 0 ? (n < 9 ? '0' : '') + (n + 1) + ' ' : '') + (r.k || r.t); }
 function qrImg(slug) { return location.origin + '/pqa/qr/' + slug + '.png'; }
 function fillTxt(b) { var a = ST.am.trim(); return String(b || '').split('[المبلغ]').join(a || '[المبلغ]'); }
 function copyTxt(t, i) { var done = function () { ST.cpi = i; draw(); setTimeout(function () { if (ST.cpi === i) { ST.cpi = -1; draw(); } }, 2200); };
@@ -118,11 +121,11 @@ function repliesBody(C) {
     var t = ST.can ? el('input', { class: 'ad-rt', maxlength: '60', value: r.t, 'aria-label': 'عنوان الرد', oninput: function () { r.t = t.value; } }) : el('b', { text: r.t });
     var kk = ST.can ? el('input', { class: 'ad-rk2', maxlength: '25', value: r.k || '', placeholder: 'الاختصار', dir: 'rtl', 'aria-label': 'الاختصار في واتساب', oninput: function () { r.k = kk.value.replace(/[\s_]+/g, 'ـ'); } }) : el('span', { class: 'ad-sc', text: '/' + (r.k || '—') });
     var bd; if (ST.can) { bd = el('textarea', { rows: '11', maxlength: '1000', 'aria-label': 'نص الرد', oninput: function () { r.b = bd.value; } }); bd.value = r.b; } else bd = el('p', { class: 'ad-rp', text: r.b });
-    var pic = r.img ? el('button', { type: 'button', class: 'ad-pic', title: 'عرض الصورة', onclick: function () { bigView(r.img, r.k || r.t); } }, [el('img', { src: qrImg(r.img), alt: r.t, loading: 'lazy' })]) : el('div', { class: 'ad-nopic', text: 'بلا صورة' });
+    var pic = r.img ? el('button', { type: 'button', class: 'ad-pic', title: 'عرض الصورة', onclick: function () { bigView(r.img, qrName(r)); } }, [el('img', { src: qrImg(r.img), alt: r.t, loading: 'lazy' })]) : el('div', { class: 'ad-nopic', text: 'بلا صورة' });
     return el('div', { class: 'egl-card ad-ack ad-rc is-' + k[4] }, [el('div', { class: 'ad-ack-h' }, [tile(k[2], k[3]), t]),
       el('label', { class: 'ad-kl' }, [el('span', { text: 'الاختصار /' }), kk]), pic, bd,
       el('div', { class: 'pqa-row' }, [btn(ST.cpi === i ? 'نُسخ ✓' : 'نسخ الرد', { ic: ST.cpi === i ? 'check-circle' : 'copy', cls: 'is-pri', on: function () { copyTxt(fillTxt(r.b), i); } }),
-        r.img ? el('a', { class: 'eg9-btn', href: qrImg(r.img), download: (r.k || r.t) + '.png' }, [ui('download-simple', 16), 'تنزيل الصورة']) : null, el('span', { class: 'pqa-sp' }),
+        r.img ? el('a', { class: 'eg9-btn', href: qrImg(r.img), download: qrName(r) + '.png' }, [ui('download-simple', 16), 'تنزيل الصورة']) : null, el('span', { class: 'pqa-sp' }),
         ST.can ? btn('حذف', { ic: 'trash', on: function () { L.splice(i, 1); ST.cpi = -1; draw(); } }) : null])]);
   });
   return [el('div', { class: 'egl-card ad-alert ad-iso' }, [el('b', {}, [ui('info', 18), 'خاصة بواتساب أعمال تيرا فقط']), el('span', { text: 'هذه الردود والصور نسخة مرجعية لما في «الأدوات ← الردود السريعة» في تطبيق واتساب أعمال، تستخدمها يدويًا بكتابة «/» في المحادثة. ليس لها أي علاقة بأي شيء آخر في المنصة: لا تُرسل تلقائيًا، ولا تظهر للعميل في رابط الإعلانات، ولا ترتبط بـ«عرض سعر مبدئي» ولا بقوالب الرسائل.' })]),
