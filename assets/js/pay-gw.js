@@ -60,7 +60,7 @@
     var est = function (t) { var k = t.net === 'mada' || t.net === 'stcpay' ? 'm' : 'v'; return window.__pxv.exp(k, t.amt); };
     OPS = PX.T.map(function (t) {
       var par = t.party === 'par', oc = par ? null : t.oc ? (t.oc === 'tst' ? 'test' : t.oc === 'own' ? 'admin' : t.src === 'app' ? 'app' : 'nc') : null, e = t.pf == null ? est(t) : null, rf = t.rfd > 0, P0 = t.par || {};
-      if (par) return { id: t.trx, trx: t.trx, k: 'par', pk: P0.kind === 'opp' ? 'opp' : 'wal', name: t.name || '—', ref: P0.dep || '', opp: P0.opp || '', sh: P0.sh, amt: t.amt, at: t.at,
+      if (par) return { id: t.trx, trx: t.trx, k: 'par', pk: P0.kind === 'opp' ? 'opp' : 'wal', name: t.name || '—', ref: P0.dep || '', opp: P0.opp || '', sh: P0.sh, amt: t.amt, base: P0.base != null ? P0.base : t.amt, pfee: P0.pfee || 0, pvat: P0.pvat || 0, pct: P0.pct || 0, at: t.at,
         m: t.apple ? 'apple' : NETM[t.net] || 'unk', l4: t.last4 || '', st: rf ? 'rf' : 'add', rfd: t.rfd || 0, fee: rf ? 0 : t.pf != null ? t.pf : e.fe, vat: rf ? 0 : t.pf != null ? t.pv : e.va, est: t.pf == null, xf: t.xfer || null, cl: t.k, src: t.src, gw: t.gw || {}, t: t };
       return { id: t.trx, trx: t.trx, k: oc ? 'out' : 'ctr', oc: oc, name: t.name || (oc ? 'دافع غير معروف' : '—'), ref: t.contract || OCN[oc] || '', inst: t.seq, n: t.of, amt: t.amt, at: t.at,
         m: t.apple ? 'apple' : NETM[t.net] || 'unk', l4: t.last4 || '', st: rf ? 'rf' : 'ok', rfd: t.rfd || 0,
@@ -307,8 +307,8 @@
     if (o.st === 'ok' && o.t && !o.t.ext && !rq && CAN.methods) acts.push(at('arrow-counter-clockwise', 'saffron', 'استرداد', 'يُعاد المبلغ كاملًا للبطاقة', 'm:rf:' + o.id));
     h += '<div class="gx-ats is-' + acts.length + '">' + acts.join('') + '</div>';
     h += links([o.xf && xfBy(o.xf) ? ['go:xf:' + o.xf, 'bank', 'التحويل ' + B(o.xf)] : null, lk ? ['go:lk:' + lk.id, 'link-simple', 'الرابط ' + B(lk.id)] : null, rq ? ['go:rq:' + rq.id, 'arrow-counter-clockwise', 'طلب ' + RQK[rq.kind] + ' ' + B(rq.id)] : null, df ? ['go:df:' + df.id, 'warning', 'الفرق ' + B(df.id)] : null]);
-    /* رسوم البوابة على الشريك موقوفة — يدفع الشريك المبلغ وحده، والمنصة تتحمّل رسوم Paymob */
-    var R = par ? [['أُضيف لمحفظة الشريك ' + (o.ref ? B(o.ref) : ''), N(o.amt)], ['رسوم Paymob على المنصة', o.fee ? '−' + N(o.fee) : '—'], ['ضريبة الرسوم', o.vat ? '−' + N(o.vat) : '—']]
+    /* v2039: رسوم البوابة على الشريك (إن فُعّلت لهذه العملية) يدفعها فوق المبلغ — ويُضاف لمحفظته المبلغ وحده */
+    var R = par ? [['دفع الشريك', N(o.amt)]].concat(o.pfee ? [['رسوم البوابة على الشريك ' + o.pct + '٪', N(o.pfee)], ['ضريبة رسوم الشريك', N(o.pvat)]] : [['رسوم البوابة على الشريك', 'لا رسوم']]).concat([['أُضيف لمحفظة الشريك ' + (o.ref ? B(o.ref) : ''), N(o.base)], ['رسوم Paymob الفعلية', o.fee ? '−' + N(o.fee) : '—'], ['ضريبة رسوم Paymob', o.vat ? '−' + N(o.vat) : '—']])
       : [['رسوم Paymob', o.fee ? '−' + N(o.fee) : '—'], ['ضريبة الرسوم', o.vat ? '−' + N(o.vat) : '—']];
     if (o.st === 'rf') R = [['المبلغ المدفوع', N(o.amt)], ['أُعيد للدافع', '−' + N(o.amt)], ['رسوم البوابة', 'ملغاة — لا تُحسب على أحد']];
     var net = o.st === 'rf' ? 0 : o.amt - o.fee - o.vat;
@@ -481,7 +481,8 @@
     else if (l.st === 'cnl') card += '<div class="gx-lnote is-bad">' + I('x-circle', 16) + '<span>أُلغي</span></div>';
     h += card + '</section>';
     if (par) { var sh = Number(l.meta && l.meta.shares) || 0;
-      h += sec('la' + l.id, 'receipt', 'saffron', 'المبالغ مفصّلة', '', amTb((l.pk === 'opp' ? [['الفرصة', B(l.meta.opp_no || '')], ['قيمة الحصة', N(Number(l.meta.price) || (sh ? l.amt / sh : 0))], ['عدد الحصص', String(sh)]] : []).concat([['رسوم بوابة الدفع', 'على المنصة — لا رسوم على الشريك']]), [l.pk === 'opp' ? 'يدفعه الشريك ويُضاف لمحفظته' : 'يُضاف لمحفظة الشريك', N(l.amt)])); }
+      var lb = l.meta.base != null ? Number(l.meta.base) : l.amt, lf = Number(l.meta.fee) || 0, lv = Number(l.meta.vat) || 0;
+      h += sec('la' + l.id, 'receipt', 'saffron', 'المبالغ مفصّلة', '', amTb((l.pk === 'opp' ? [['الفرصة', B(l.meta.opp_no || '')], ['قيمة الحصة', N(Number(l.meta.price) || (sh ? lb / sh : 0))], ['عدد الحصص', String(sh)]] : []).concat([['يُضاف لمحفظة الشريك', N(lb)]]).concat(lf ? [['رسوم البوابة على الشريك ' + (l.meta.pct || '') + '٪', N(lf)], ['ضريبة الرسوم', N(lv)]] : [['رسوم البوابة', 'لا رسوم على الشريك']]), ['يدفع الشريك', N(l.amt)])); }
     var at = function (g, c, t, s2, a) { return '<button type="button" class="gx-at" data-a="' + a + '">' + T(g, c) + '<span><b>' + t + '</b><small>' + s2 + '</small></span></button>'; };
     if (l.st === 'open' && CAN.links) h += '<div class="gx-ats is-3">' + (l.url ? at('copy', 'teal', 'نسخ الرابط', 'لإرساله يدويًا', 'lkcopy:' + l.uid) : '') + at('paper-plane-tilt', 'blue', 'إعادة الإرسال', 'بالقنوات نفسها', 'lksend:' + l.uid) + at('x-circle', 'red', 'إلغاء الرابط', 'لا يُفتح بعده', 'm:cnl:' + l.uid) + '</div>';
     h += links([l.op ? ['go:op:' + l.op, 'list-checks', 'العملية ' + B(opBy(l.op).trx)] : null]);
@@ -547,7 +548,7 @@
       { id: 'mt', g: 'credit-card', c: 'teal', t: 'وسائل الدفع', d: 'أرقام الربط في Paymob · الوضع الحي والاختبار', items: M.map(function (m) { return [m.mode === 'live' ? 'الوضع الحي' : 'الاختبار', m.label, 'رقم الربط ' + m.integration_id, m.enabled ? 'on' : 'off', 'sw', 'm:' + m.id]; }) },
       { id: 'par', g: 'handshake', c: 'violet', t: 'الشركاء', d: 'شحن المحفظة · الدفع في الفرصة · الرسوم · الاسترداد', items: [
         ['الخدمات', 'شحن المحفظة عبر البوابة', 'خيار «بوابة الدفع» في «إيداع رصيد» — عمليته DPG وتُضاف للمحفظة فورًا', on('par_wallet'), 'sw', 's:par_wallet'], ['الخدمات', 'الدفع في الفرصة عبر البوابة', 'خيار «بوابة الدفع» في الانضمام — يُضاف للمحفظة ثم يُحجز للمشاركة', on('par_opp'), 'sw', 's:par_opp'], ['الخدمات', 'روابط الشركاء', 'رابط يُرسل للشريك لشحن محفظته أو الدفع في فرصة — يتوقف تلقائيًا إن أُغلقت الفرصة أو اكتملت', on('par_links'), 'sw', 's:par_links'],
-        ['الرسوم', 'رسوم البوابة على الشريك', 'موقوفة — المنصة تتحمّل رسوم Paymob، ويدفع الشريك المبلغ فقط', 'off', 'ro'], ['الاسترداد', 'الرسوم عند الاسترداد', 'تُلغى ويُعاد المبلغ كاملًا (RPG) — لا تُحسب على المنصة ولا على الدافع', 'on', 'ro']] },
+        ['الرسوم', 'رسوم البوابة على الشريك', (OV && OV.par_fee ? OV.par_fee.pct : 0) + '٪ وضريبتها — تشغيل وإيقاف يدوي، ومع كل رابط تختار تفعيلها أو لا', on('par_fee'), 'sw', 's:par_fee'], ['الاسترداد', 'الرسوم عند الاسترداد', 'تُلغى ويُعاد المبلغ كاملًا (RPG) — لا تُحسب على المنصة ولا على الدافع', 'on', 'ro']] },
       { id: 'rec', g: 'calendar-check', c: 'slate', t: 'الخصم المتكرر', d: 'البطاقات المحفوظة · الاشتراكات', items: [
         ['الخدمة', 'البطاقات المحفوظة', 'يحفظ الدافع بطاقته في صفحة Paymob', on('saved_cards'), 'sw', 's:saved_cards'], ['الخدمة', 'الاشتراكات', 'تحتاج مفتاح API ووسيلة MOTO', on('subscriptions'), 'sw', 's:subscriptions']] }];
   }
@@ -577,23 +578,25 @@
     setg(); var a = arg.split(':'), g = SETG.filter(function (x) { return x.id === a[0]; })[0], x = g.items[+a[1]], on = ST.seOn == null ? x[3] !== 'off' : ST.seOn, ro = x[4] === 'ro' || !CAN.methods;
     return modal(g.g, g.c, x[1], g.t + ' · ' + x[0], (ro ? '<div class="gx-am"><div><span>الحالة</span><b>' + (x[3] === 'off' ? 'موقوف' : 'مفعّل') + '</b></div><div><span>الإعداد</span><b>' + H(x[2]) + '</b></div></div>' + (x[4] === 'ro' ? '<p class="gx-mut gx-note">' + I('info', 14) + ' يُضبط هنا عند تفعيل دفع الشركاء عبر البوابة.</p>' : '<p class="gx-mut gx-note">' + I('lock-key', 14) + ' التعديل لمن يملك صلاحية إعدادات النظام.</p>')
       : '<div class="gx-tg"><span><b>الحالة</b><small>' + (on ? 'مفعّل' : 'موقوف') + '</small></span><button type="button" class="gx-sw' + (on ? ' is-on' : '') + '" role="switch" aria-checked="' + on + '" data-a="seon"><i></i></button></div><div class="gx-am"><div><span>الإعداد</span><b>' + H(x[2]) + '</b></div></div>'
+        + (x[5] === 's:par_fee' ? '<label class="gx-fld"><small>نسبة رسوم البوابة على الشريك (٪) — وتُضاف ضريبتها 15٪</small><input class="gx-inp" data-pfp="1" inputmode="decimal" dir="ltr" value="' + H(String(OV && OV.par_fee ? OV.par_fee.pct : '')) + '" placeholder="2.3"></label>' : '')
         + (!on && x[3] !== 'off' ? al('warn', 'warning', 'saffron', 'انتبه', 'إيقافه يُخفي الخدمة عمّن يستخدمها الآن. وإن أردت فأكمل.') : '')),
       ro ? btn('إغلاق', 'close', { gh: 1 }) : btn('حفظ', 'seok:' + arg, { pri: 1, g: 'check' }) + btn('تراجع', 'close', { gh: 1 }));
   }
 
   /* ===== النوافذ والتنبيهات ===== */
   /* v2036 (stf_778): رابط دفع لشريك — من بيانات المنصة (الشركاء والفرص المفتوحة لهم)، رقم الرابط PL ورقم الدفع DPG */
-  var PLD = { people: [], opps: [], on: true, q: null, busy: false };
+  var PLD = { people: [], opps: [], on: true, q: null, busy: false, fee: { on: false, pct: 0 } };
+  function plCalc(base, on) { var pct = PLD.fee.pct || 0, f = on && pct > 0 ? R2(base * pct / 100) : 0, v = R2(f * 0.15); return { base: R2(base), fee: f, vat: v, tot: R2(base + f + v), pct: pct, on: on && pct > 0 }; }
   function plRe(w) { if (!w) return; var e = document.querySelector('[data-plq]'); if (e) { e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch (er) { void er; } } }
   function plFetch(q, uid) { var ae = document.activeElement, w = !!(ae && ae.getAttribute && ae.getAttribute('data-plq')); PLD.busy = true; paint(); plRe(w);
     return api('GET', '/admin/api/pay/par-pick?' + (uid ? 'user=' + encodeURIComponent(uid) : 'q=' + encodeURIComponent(q || ''))).then(function (j) {
-      PLD.busy = false; PLD.on = !!j.on; if (uid) { PLD.opps = j.opps || []; var me = (j.people || [])[0]; if (me && ST.pl) ST.pl.p = me; } else { PLD.people = j.people || []; PLD.q = q || ''; } paint(); plRe(w);
+      PLD.busy = false; PLD.on = !!j.on; if (j.fee) PLD.fee = j.fee; if (uid) { PLD.opps = j.opps || []; var me = (j.people || [])[0]; if (me && ST.pl) ST.pl.p = me; } else { PLD.people = j.people || []; PLD.q = q || ''; } paint(); plRe(w);
     }).catch(function (e) { PLD.busy = false; ST.toast = ['bad', e.message]; paint(); }); }
   function mdPl() {
     var s = ST.pl || {}, P = s.p || {}, O = PLD.opps.filter(function (o) { return o.id === s.opp; })[0];
     var steps = ['الشريك', 'مقابل ماذا', 'المبلغ والمدة', 'الإرسال'];
     var stp = '<ol class="gx-stp">' + steps.map(function (t, j) { var n = j + 1; return '<li class="' + (s.step > n ? 'is-ok' : s.step === n ? 'is-now' : '') + '"><i>' + (s.step > n ? '✓' : n) + '</i>' + t + '</li>'; }).join('') + '</ol>';
-    var amt = s.kind === 'opp' ? (O ? R2(O.price * (Number(s.sh) || 0)) : 0) : R2(Number(s.amt) || 0);
+    var amt = s.kind === 'opp' ? (O ? R2(O.price * (Number(s.sh) || 0)) : 0) : R2(Number(s.amt) || 0), FE = plCalc(amt, s.fee == null ? !!PLD.fee.on : s.fee);
     var who = '<div class="gx-who">' + T('user', 'violet') + '<span><b>' + H(P.name || '') + '</b><small>' + B(P.no || '') + '</small></span><button type="button" class="gx-lnk" data-a="pl:step:1">تغيير</button></div>';
     var what = s.kind === 'opp' ? 'مشاركة في ' + (O ? O.no : '') + ' · ' + (s.sh || 0) + ((+s.sh) === 1 ? ' حصة' : ' حصص') : 'شحن المحفظة';
     var body = '', foot = '', ok = true;
@@ -625,13 +628,14 @@
       else ok = false;
     } else if (s.step === 3) {
       body += '<div class="gx-who">' + T('user', 'violet') + '<span><b>' + H(P.name || '') + '</b><small>' + WH(what) + '</small></span><button type="button" class="gx-lnk" data-a="pl:step:2">تغيير</button></div>'
-        + amTb(s.kind === 'opp' && O ? [['قيمة الحصة', N(O.price)], ['عدد الحصص', String(s.sh)], ['رسوم بوابة الدفع', 'على المنصة — لا رسوم على الشريك']] : [['رسوم بوابة الدفع', 'على المنصة — لا رسوم على الشريك']], [s.kind === 'opp' ? 'يدفع الشريك' : 'يُضاف لمحفظته', N(amt)])
+        + '<div class="gx-tg"><span><b>رسوم البوابة على الشريك</b><small>' + (PLD.fee.pct ? PLD.fee.pct + '٪ وضريبتها 15٪ — ' + (FE.on ? 'يدفعها الشريك فوق المبلغ' : 'لا رسوم — تتحملها المنصة') : 'لم تُضبط نسبة في الإعدادات') + '</small></span><button type="button" class="gx-sw' + (FE.on ? ' is-on' : '') + '" role="switch" aria-checked="' + FE.on + '" data-a="pl:fee"' + (PLD.fee.pct ? '' : ' disabled') + '><i></i></button></div>'
+        + amTb((s.kind === 'opp' && O ? [['قيمة الحصة', N(O.price)], ['عدد الحصص', String(s.sh)], ['قيمة الحصص', N(amt)]] : [['يُضاف لمحفظته', N(amt)]]).concat(FE.on ? [['رسوم البوابة ' + FE.pct + '٪', N(FE.fee)], ['ضريبة الرسوم', N(FE.vat)]] : [['رسوم البوابة', 'لا رسوم على الشريك']]), ['يدفع الشريك', N(FE.tot)])
         + '<label class="gx-fld"><small>صلاحية الرابط</small><div class="gx-chips">' + [[24, '24 ساعة'], [72, '72 ساعة'], [168, '7 أيام']].map(function (d) { return '<button type="button" class="gx-chip' + ((s.hrs || 72) === d[0] ? ' is-on' : '') + '" data-a="pl:hrs:' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</div></label>'
         + (s.kind === 'opp' ? '<p class="gx-mut gx-note">' + I('lock-key', 14) + ' يتوقف الرابط تلقائيًا إن أُغلقت الفرصة أو اكتملت قبل الدفع، ولا يُخصم شيء.</p>' : '');
       var dup = LK.filter(function (l) { return l.who === 'par' && l.st === 'open' && l.uidP === s.who && (s.kind === 'opp' ? l.meta && l.meta.opp === s.opp : l.pk === 'wal'); })[0];
       if (dup) body += al('warn', 'warning', 'saffron', 'انتبه', 'لهذا الشريك رابط مفتوح ' + B(dup.id) + ' للغرض نفسه. وإن أردت فأكمل.');
     } else {
-      body += amTb([['الشريك', H(P.name || '')], ['مقابل', WH(what)], ['ينتهي بعد', { 24: '24 ساعة', 72: '72 ساعة', 168: '7 أيام' }[s.hrs || 72]]], ['المبلغ', N(amt)])
+      body += amTb([['الشريك', H(P.name || '')], ['مقابل', WH(what)], ['يُضاف لمحفظته', N(amt)], ['رسوم البوابة', FE.on ? N(FE.fee + FE.vat) + ' (مع الضريبة)' : 'لا رسوم'], ['ينتهي بعد', { 24: '24 ساعة', 72: '72 ساعة', 168: '7 أيام' }[s.hrs || 72]]], ['يدفع الشريك', N(FE.tot)])
         + '<div class="gx-tpl">' + I('file-text', 16) + '<span><b>الرسالة من قالب «رابط دفع» في فهرس الرسائل</b><small>تصل الشريك بالقنوات المفعّلة (البريد · واتساب · إشعار الجوال · مركز إشعارات الشريك) — المبلغ · مقابل · الرابط · تاريخ الانتهاء</small></span></div>';
     }
     if (s.step < 4) foot = btn('التالي: ' + steps[s.step], 'pl:step:' + (s.step + 1), { pri: 1, dis: !ok || (s.step === 1 && PLD.busy) }) + (s.step > 1 ? btn('رجوع', 'pl:step:' + (s.step - 1), { gh: 1 }) : btn('إلغاء', 'close', { gh: 1 }));
@@ -782,8 +786,9 @@
       else if (p[1] === 'kind') { sp.kind = p[2]; if (p[2] !== 'opp') sp.opp = null; }
       else if (p[1] === 'opp') { sp.opp = p[2]; if (!sp.sh) sp.sh = '1'; }
       else if (p[1] === 'hrs') sp.hrs = +p[2];
+      else if (p[1] === 'fee') sp.fee = !(sp.fee == null ? !!PLD.fee.on : sp.fee);
       else if (p[1] === 'make') { var snd = p[2] === '1';
-        run('pl', function () { return api('POST', '/admin/api/pay/par-links', { user_id: sp.who, kind: sp.kind, amount: Number(sp.amt) || 0, opp: sp.opp, shares: Number(sp.sh) || 0, hours: sp.hrs || 72, send: snd }); },
+        run('pl', function () { return api('POST', '/admin/api/pay/par-links', { user_id: sp.who, kind: sp.kind, amount: Number(sp.amt) || 0, opp: sp.opp, shares: Number(sp.sh) || 0, hours: sp.hrs || 72, fee: sp.fee == null ? !!PLD.fee.on : sp.fee, send: snd }); },
           function (r) { sp.res = r; ST.modal = ['pl', '']; return snd ? (r.send && r.send.ok ? 'أُنشئ الرابط ' + r.ref_no + ' وأُرسل للشريك' : 'أُنشئ الرابط ' + r.ref_no + ' — لم يُرسل، انسخه وأرسله') : 'أُنشئ الرابط ' + r.ref_no; }); return; }
       else if (p[1] === 'copy') { var uu = sp.res && sp.res.url; if (uu) { (navigator.clipboard ? navigator.clipboard.writeText(uu) : Promise.reject()).then(function () { ST.toast = ['ok', 'نُسخ الرابط']; paint(); }, function () { ST.toast = ['warn', 'انسخ الرابط من النافذة']; paint(); }); } return; }
       else if (p[1] === 'done') { ST.pl = null; ST.modal = null; ST.pv.par = 'lk'; }
@@ -799,9 +804,11 @@
     else if (k === 'sf') { ST.sf = p[1]; }
     else if (k === 'seon') { setg(); var a3 = ST.modal[1].split(':'), x3 = SETG.filter(function (x) { return x.id === a3[0]; })[0].items[+a3[1]]; ST.seOn = !(ST.seOn == null ? x3[3] !== 'off' : ST.seOn); }
     else if (k === 'seok') { setg(); var x4 = SETG.filter(function (x) { return x.id === p[1]; })[0].items[+p[2]], want = ST.seOn == null ? x4[3] !== 'off' : ST.seOn, key = x4[5] || '';
-      if (want === (x4[3] !== 'off')) { ST.modal = null; ST.seOn = null; paint(); return; }
+      var pfp = document.querySelector('[data-pfp]'), pfv = pfp ? pfp.value.trim() : null, pfch = key === 's:par_fee' && pfv !== null && pfv !== '' && Number(pfv) !== Number(OV && OV.par_fee ? OV.par_fee.pct : NaN);
+      if (pfch && !(Number(pfv) >= 0 && Number(pfv) <= 10)) { ST.toast = ['warn', 'النسبة بين 0 و10٪']; paint(); return; }
+      if (want === (x4[3] !== 'off') && !pfch) { ST.modal = null; ST.seOn = null; paint(); return; }
       ST.seOn = null;
-      run('se', function () { return key.indexOf('s:') === 0 ? api('POST', '/admin/api/pay/settings', { key: key.slice(2), enabled: want }) : api('POST', '/admin/api/pay/methods/' + encodeURIComponent(key.slice(2)) + '/toggle', { enabled: want }); }, (want ? 'شُغّل «' : 'أُوقف «') + x4[1] + '»'); return; }
+      run('se', function () { return key.indexOf('s:') === 0 ? api('POST', '/admin/api/pay/settings', { key: key.slice(2), enabled: want, num: pfch ? Number(pfv) : undefined }) : api('POST', '/admin/api/pay/methods/' + encodeURIComponent(key.slice(2)) + '/toggle', { enabled: want }); }, (want ? 'شُغّل «' : 'أُوقف «') + x4[1] + '»'); return; }
     else if (k === 'dsok') { var dd0 = DF.filter(function (d) { return d.id === p[1]; })[0], nt = document.querySelector('[data-dsn]'); if (!dd0 || ST.dso == null) return;
       run('df', function () { return api('POST', '/admin/api/pay/diffs', { act: 'settle', trx: dd0.trx, kind: dd0.k, party: dfPk(dd0), xfer: dd0.xf, title: dd0.t, expected: dd0.exp, actual: dd0.act, resolution: setOpts(dd0)[ST.dso][1], wallet: setOpts(dd0)[ST.dso][4] || '', res_note: nt ? nt.value : '' }); }, 'سُوّي الفرق'); ST.dso = null; return; }
     else if (k === 'dfnok') { var gv = function (f) { var e = document.querySelector('[data-dfn="' + f + '"]'); return e ? e.value : ''; }, oo = opBy(gv('op')), ex = Number(gv('exp')), ac = Number(gv('act'));
