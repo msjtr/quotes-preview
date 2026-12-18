@@ -580,6 +580,8 @@ function page(k, t, ic, up, view, load) {
 function goTo(k) { try { window.__teraApp.go('other', k); } catch (e) { void e; } }
 /* v1873: «المعاملات المالية» و«سجل السحوبات» صارتا ضمن «كشف الحساب» — الروابط القديمة تنقل إليه بالفلتر */
 function toStmt(to, f) { setTimeout(function () { if (P[to]) P[to].S.f = f; goTo(to); }, 0); return [note('هذه الصفحة صارت ضمن «كشف الحساب» — جارٍ نقلك…')]; }
+/* v2036: «أكمل انضمامك» — يفتح الفرصة على مسار الانضمام بعدد الحصص المدفوعة، والدفع من رصيد المحفظة */
+function joinFrom(opp, no, sh) { if (!P['pt-opp']) return; goTo('pt-opp'); setTimeout(function () { var S3 = P['pt-opp'].S; S3.jnId = opp; S3.jn = { shares: String(Number(sh) || 1), pay: 'pay.wallet' }; open('pt-opp', opp, no || ''); }, 60); }
 function open(k, id, crumb) { var S = P[k].S; S.id = id; S.crumb = crumb; S.x = null; S.tab = ''; S.busy = false; draw(k); try { window.scrollTo(0, 0); } catch (e) { void e; } }
 
 /* ───────── أجزاء مشتركة: الفرصة والمشاركة والعميل ───────── */
@@ -1516,6 +1518,12 @@ if (PTN) {
     var bh = Number(PH.bh) || 24, AC = [];
     DP.filter(function (d) { return d.status === 'needs_changes'; }).forEach(function (d) { AC.push('<div class="ph-ac v"><div class="h">' + phT('arrow-counter-clockwise', 'violet') + '<b>طلب إيداع أُعيد للاستكمال</b></div><div class="am">' + money(d.amount) + '</div><p>' + phB(d.dep_no) + ' · راجع المطلوب في الطلب</p><div class="sp"></div><button type="button" class="eg9-btn is-pri" data-fix="' + ivE(d.id) + '">استكمال الطلب</button></div>'); });
     DP.filter(function (d) { return d.status === 'pending_receipt'; }).forEach(function (d) { AC.push('<div class="ph-ac s"><div class="h">' + phT('receipt', 'saffron') + '<b>طلب إيداع بانتظار الإيصال</b></div><div class="am">' + money(d.amount) + '</div><p>' + phB(d.dep_no) + ' · أرفق إيصال التحويل ليُراجع</p><div class="sp"></div><button type="button" class="eg9-btn is-pri" data-go="pt-dep">إرفاق الإيصال</button></div>'); });
+    /* v2036: دفع لفرصة عبر البوابة (مباشرة أو برابط) ولم يكتمل الانضمام — المبلغ في المحفظة */
+    DP.filter(function (d) { var g = d.gw_meta || {}; if (d.method !== 'gateway' || g.kind !== 'opp' || d.status !== 'credited' || !g.opp) return false;
+      if (Date.now() - new Date(d.created_at).getTime() > 14 * 864e5) return false;
+      if (CT.some(function (c) { return c.opp_id === g.opp && String(c.created_at) >= String(d.created_at); })) return false;
+      var mo = MK.filter(function (o) { return o.id === g.opp; })[0]; return !!mo && (mo.status === 'active' || !!mo.tranche); }).forEach(function (d) { var g = d.gw_meta;
+      AC.push('<div class="ph-ac v"><div class="h">' + phT('handshake', 'violet') + '<b>أكمل انضمامك للفرصة</b></div><div class="am">' + money(d.amount) + '</div><p>' + phB(d.dep_no) + ' · ' + phSc(g.shares) + ' في ' + phB(g.opp_no || '') + '</p><p>المبلغ في محفظتك — أكمل الانضمام ليُحجز لمشاركتك</p><div class="sp"></div><button type="button" class="eg9-btn is-pri" data-jo="' + ivE(g.opp) + '" data-sh="' + (Number(g.shares) || 1) + '">أكمل الانضمام</button></div>'); });
     CT.filter(function (c) { return c.status === 'pending' && c.source === 'partner' && c.snap && c.snap.pay === 'pay.bank'; }).forEach(function (c) { var mo0 = MK.filter(function (o) { return o.id === c.opp_id; })[0], hh = Number(mo0 && mo0.bank_hours) || bh, end = new Date(c.created_at).getTime() + hh * 3600e3; if (end < Date.now()) return;
       AC.push('<div class="ph-ac s"><div class="h">' + phT('arrow-down', 'saffron') + '<b>أودع مبلغ طلب انضمامك</b></div><div class="am">' + money(c.amount) + '</div><p>' + phB(c.req_no) + ' · ' + phSc(c.shares) + ' في ' + phB((c.opp && c.opp.opp_no) || '') + '</p><p>حوّل وارفع الإيصال قبل انتهاء المهلة وإلا يُلغى الطلب</p><small style="font-size:11.5px;color:#8a5200;font-weight:800;margin-top:6px">باقي على انتهاء المهلة</small>' + phCd(end, 's') + '<button type="button" class="eg9-btn is-pri" data-go="pt-dep">طلب إيداع</button></div>'); });
     ((D.wd && D.wd.rows) || []).filter(function (w) { return w.status === 'partner'; }).forEach(function (w) { AC.push('<div class="ph-ac v"><div class="h">' + phT('arrow-up', 'violet') + '<b>طلب سحب بانتظار موافقتك</b></div><div class="am">' + money(w.amount) + '</div><p>' + phB(w.wd_no) + ' · من الإدارة</p><div class="sp"></div><button type="button" class="eg9-btn is-pri" data-go="pt-wd">موافقة أو رفض</button></div>'); }); /* v1936 */
@@ -1583,6 +1591,13 @@ if (PTN) {
     var AR = [];
     DP.filter(function (d) { return d.status === 'needs_changes'; }).forEach(function (d) { AR.push(lvR({ ic: tile('arrow-counter-clockwise', 'violet', 'is-s'), t: 'طلب إيداع أُعيد للاستكمال', s: [ltr(d.dep_no), 'راجع المطلوب في الطلب'], v: n2(d.amount), pl: lvPl('violet', 'استكمل'), on: function () { FIXQ = d.id; goTo('pt-dep'); } })); });
     DP.filter(function (d) { return d.status === 'pending_receipt'; }).forEach(function (d) { AR.push(lvR({ ic: tile('receipt', 'saffron', 'is-s'), t: 'طلب إيداع بانتظار الإيصال', s: [ltr(d.dep_no), 'أرفق إيصال التحويل ليُراجع'], v: n2(d.amount), pl: lvPl('saffron', 'أرفق الإيصال'), on: function () { goTo('pt-dep'); } })); });
+    /* v2036: دفع لفرصة عبر البوابة (مباشرة أو برابط) ولم يكتمل الانضمام — المبلغ في المحفظة */
+    DP.filter(function (d) { var g = d.gw_meta || {}; if (d.method !== 'gateway' || g.kind !== 'opp' || d.status !== 'credited' || !g.opp) return false;
+      if (Date.now() - new Date(d.created_at).getTime() > 14 * 864e5) return false;
+      if (CT.some(function (c) { return c.opp_id === g.opp && String(c.created_at) >= String(d.created_at); })) return false;
+      var mo = MK.filter(function (o) { return o.id === g.opp; })[0]; return !!mo && (mo.status === 'active' || !!mo.tranche); }).forEach(function (d) { var g = d.gw_meta;
+      AR.push(lvR({ ic: tile('handshake', 'violet', 'is-s'), t: 'أكمل انضمامك للفرصة', s: [ltr(d.dep_no), ltr(g.opp_no || ''), ocCnt(Number(g.shares) || 0, 'سهم واحد', 'سهمان', 'أسهم', 'سهمًا'), 'المبلغ في محفظتك — أكمل الانضمام ليُحجز لمشاركتك'], v: n2(d.amount), pl: lvPl('violet', 'أكمل الانضمام'),
+        on: function () { joinFrom(g.opp, g.opp_no, g.shares); } })); });
     CT.filter(function (c) { return c.status === 'pending' && c.source === 'partner' && c.snap && c.snap.pay === 'pay.bank'; }).forEach(function (c) { var mo0 = MK.filter(function (o) { return o.id === c.opp_id; })[0], hh = Number(mo0 && mo0.bank_hours) || bh, end = new Date(c.created_at).getTime() + hh * 3600e3; if (end < Date.now()) return;
       AR.push(lvR({ ic: tile('arrow-down', 'saffron', 'is-s'), t: 'أودع مبلغ طلب انضمامك', s: [ltr(c.req_no), (c.opp && c.opp.opp_no) || '', 'المهلة حتى ' + day(new Date(end).toISOString()) + ' · ' + dt12(new Date(end).toISOString())], v: n2(c.amount), pl: lvPl('saffron', 'قبل المهلة'), on: function () { goTo('pt-dep'); } })); });
     ((D.wd && D.wd.rows) || []).filter(function (w) { return w.status === 'partner'; }).forEach(function (w) { AR.push(lvR({ ic: tile('arrow-up', 'violet', 'is-s'), t: 'طلب سحب بانتظار موافقتك', s: [ltr(w.wd_no), 'من الإدارة'], v: n2(w.amount), pl: lvPl('violet', 'بانتظارك'), on: function () { goTo('pt-wd'); } })); });
@@ -1611,7 +1626,8 @@ if (PTN) {
     root.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b || !root.contains(b)) return;
       if (b.hasAttribute('data-per')) { PH.per = Number(b.getAttribute('data-per')); PH.mi = null; draw('pt-home'); return; }
       if (b.hasAttribute('data-mi')) { PH.mi = Number(b.getAttribute('data-mi')); draw('pt-home'); return; }
-      if (b.hasAttribute('data-go')) { goTo(b.getAttribute('data-go')); return; } });
+      if (b.hasAttribute('data-go')) { goTo(b.getAttribute('data-go')); return; }
+      if (b.hasAttribute('data-jo')) { joinFrom(b.getAttribute('data-jo'), '', b.getAttribute('data-sh')); return; } });
     setTimeout(phStart, 0);
     DP.filter(function (d) { return d.status === 'needs_changes'; }).forEach(function (d) { markSeen(d, 'view'); });
     return [root];

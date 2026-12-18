@@ -93,9 +93,11 @@
       DF.push({ id: s.trx + '_' + s.kind, trx: s.trx, k: s.kind, t: s.title, op: o.id, xf: s.xfer || o.xf, exp: Number(s.expected) || 0, act: Number(s.actual) || 0, diff: R2((Number(s.actual) || 0) - (Number(s.expected) || 0)), st: s.status, res: s.resolution, rnote: s.res_note, note: s.note, by: s.settled_by_name, sat: s.settled_at, at: s.created_at, party: s.party, saved: true, manual: true }); });
     DF.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
     var LM = { open: 'open', paid: 'paid', expired: 'exp', cancelled: 'cnl', canceled: 'cnl' };
-    LK = ((ov && ov.links) || []).map(function (x) { var c = x.client_contracts && x.client_contracts.contract_no;
-      return { id: x.ref_no || x.id, uid: x.id, who: 'cl', name: (x.payer && x.payer.full_name) || x.payer_name || 'دافع خارجي', what: c ? 'دفعة من العقد ' + c : (x.description || 'مبلغ بلا عقد'), amt: Number(x.amount) || 0,
-        st: LM[x.status] || 'exp', at: x.created_at, exp: x.expires_at, url: x.url, sent: x.sent_at, paid: x.paid_at, op: null }; });
+    LK = ((ov && ov.links) || []).map(function (x) { var c = x.client_contracts && x.client_contracts.contract_no, pm = x.par_meta || {}, par = !!x.par_kind;
+      var st = LM[x.status] || 'exp'; if (par && st === 'cnl' && pm.stop) st = 'stop';
+      return { id: x.ref_no || x.id, uid: x.id, who: par ? 'par' : 'cl', pk: x.par_kind || '', meta: pm, uidP: x.user_id, name: (x.payer && x.payer.full_name) || x.payer_name || 'دافع خارجي',
+        what: par ? (x.description || (x.par_kind === 'opp' ? 'مشاركة في فرصة' : 'شحن المحفظة')) : c ? 'دفعة من العقد ' + c : (x.description || 'مبلغ بلا عقد'), amt: Number(x.amount) || 0,
+        st: st, why: st === 'stop' ? (pm.stop === 'full' ? 'اكتملت الفرصة ' : 'أُغلقت الفرصة ') + (pm.opp_no || '') + ' قبل الدفع' : '', at: x.created_at, exp: x.expires_at, url: x.url, sent: x.sent_at, paid: x.paid_at, op: null }; });
     (ov && ov.txns || []).forEach(function (t) { if (t.link_ref) { var l = LK.filter(function (x) { return x.id === t.link_ref; })[0], o = opBy(String(t.trx)); if (l && o) { l.op = o.id; o.pl = l.id; } } });
     FL = (j.files || []).map(function (f) { var c = f.changed || {};
       return { id: f.id, n: f.name, k: f.kind === 'att' ? 'مرفق' : f.kind === 'xfers' ? 'تقرير التحويلات' : 'تقرير العمليات', at: f.uploaded_at, by: f.by || '', rows: f.rows_n || 0, matched: f.matched, ch: c, cols: f.cols || [], unused: f.unused || [],
@@ -248,10 +250,10 @@
   function pbar(pk) {
     var cn = { ops: function () { return OPS.filter(function (o) { return o.k === pk && needOp(o); }).length; }, rq: function () { return RQ.filter(function (r) { return r.st === 'open' && rqPk(r) === pk; }).length; }, df: function () { return DF.filter(function (d) { return d.st === 'open' && dfPk(d) === pk; }).length; }, lk: function () { return 0; }, px: function () { return 0; }, sub: function () { return 0; } };
     return '<div class="gx-pbar"><div class="gx-sub">' + PSUB[pk].map(function (x) { var b = cn[x[0]](); return '<button type="button" aria-pressed="' + (ST.pv[pk] === x[0]) + '" data-a="pv:' + pk + ':' + x[0] + '">' + I(x[2], 15) + x[1] + (b ? ' <i class="is-bd">' + b + '</i>' : '') + '</button>'; }).join('') + '</div>'
-      + (pk === 'ctr' && CAN.links ? btn('رابط دفع لعميل', 'nlnew', { pri: 1, sm: 1, g: 'link-simple' }) : '') + '</div>';
+      + (pk === 'ctr' && CAN.links ? btn('رابط دفع لعميل', 'nlnew', { pri: 1, sm: 1, g: 'link-simple' }) : pk === 'par' && CAN.links ? btn('رابط دفع لشريك', 'pl:open', { pri: 1, sm: 1, g: 'link-simple' }) : '') + '</div>';
   }
   function tabParty(pk) {
-    if (pk === 'par' && !OPS.some(function (o) { return o.k === 'par'; })) return '<section class="gx-pn"><div class="gx-emp">' + T('handshake', 'violet') + '<b>لا عمليات للشركاء عبر البوابة بعد</b><small>دفع الشركاء عبر البوابة (شحن المحفظة · الدفع في الفرصة · رابط الشريك) يُفعَّل في المرحلة التالية — وتظهر عملياته وفروقاته وتسوياته هنا وحدها</small></div></section>';
+    if (pk === 'par' && ST.pv.par === 'ops' && !OPS.some(function (o) { return o.k === 'par'; })) return '<section class="gx-pn">' + pbar(pk) + '<div class="gx-emp">' + T('handshake', 'violet') + '<b>لا عمليات للشركاء عبر البوابة بعد</b><small>تظهر هنا عمليات شحن المحفظة والدفع في الفرصة وروابط الشريك (DPG) بعد تشغيلها من «الإعدادات ← الشركاء» — وفروقاتها وتسوياتها هنا وحدها</small></div></section>';
     var v = ST.pv[pk], b = v === 'ops' ? tabOps(pk) : v === 'lk' ? tabLk(pk) : v === 'rq' ? tabRq(pk) : v === 'df' ? tabDf(pk) : v === 'px' ? tabPx(pk) : tabSub();
     return b.replace('<section class="gx-pn">', '<section class="gx-pn">' + pbar(pk));
   }
@@ -473,13 +475,13 @@
     var h = hero(par ? 'handshake' : 'user', par ? 'violet' : 'blue', 'رابط دفع · ' + (par ? 'شريك' : 'عميل'), H(l.name), pill(S[0], S[1], S[2]) + (l.st === 'open' ? '<span class="gx-mut">صالح حتى ' + dD(l.exp) + '</span>' : ''), par ? 'يدفع الشريك' : 'المبلغ', SAR(l.amt), tn);
     var card = '<section class="gx-lcard"><div class="gx-lch">' + T(par ? (/شحن/.test(l.what) ? 'wallet' : 'handshake') : (/المتجر/.test(l.what) ? 'storefront' : /الدفعة/.test(l.what) ? 'clipboard-text' : 'note-pencil'), par ? 'violet' : 'teal') + '<span><small>مقابل</small><b>' + WH(l.what) + '</b></span></div>';
     if (l.st === 'open' && l.url) card += '<div class="gx-lurl"><code dir="ltr">' + H(l.url.replace(/^https?:\/\//, '')) + '</code></div>';
-    else if (l.st === 'stop') card += '<div class="gx-lnote is-warn">' + I('lock-key', 16) + '<span>توقف تلقائيًا: ' + H(l.why) + ' — لم يُخصم شيء، وأُبلغ ' + (par ? 'الشريك' : 'العميل') + '</span></div>';
-    else if (l.st === 'exp') card += '<div class="gx-lnote">' + I('hourglass-medium', 16) + '<span>انتهى في ' + dD(l.exp) + ' دون دفع — أنشئ رابطًا جديدًا من «رابط دفع لعميل»</span></div>';
+    else if (l.st === 'stop') card += '<div class="gx-lnote is-warn">' + I('lock-key', 16) + '<span>توقف تلقائيًا: ' + H(l.why) + ' — لم يُخصم شيء</span></div>';
+    else if (l.st === 'exp') card += '<div class="gx-lnote">' + I('hourglass-medium', 16) + '<span>انتهى في ' + dD(l.exp) + ' دون دفع — أنشئ رابطًا جديدًا من «' + (par ? 'رابط دفع لشريك' : 'رابط دفع لعميل') + '»</span></div>';
     else if (l.st === 'paid') card += '<div class="gx-lnote is-ok">' + I('check-circle', 16) + '<span>دُفع' + (l.paid ? ' في ' + dD(l.paid) : '') + '</span></div>';
     else if (l.st === 'cnl') card += '<div class="gx-lnote is-bad">' + I('x-circle', 16) + '<span>أُلغي</span></div>';
     h += card + '</section>';
-    if (par) { var base = R2(l.amt / (1 + 0.023 * 1.15)), pf = R2(base * 0.023), pv = R2(l.amt - base - pf), shm = /(\d+) حصص/.exec(l.what), sh = shm ? +shm[1] : /حصة واحدة/.test(l.what) ? 1 : 0;
-      h += sec('la' + l.id, 'receipt', 'saffron', 'المبالغ مفصّلة', '', amTb((sh ? [['قيمة الحصة', N(base / sh)], ['عدد الحصص', String(sh)], ['قيمة الحصص', N(base)]] : [['يُضاف لمحفظة الشريك', N(base)]]).concat([['رسوم بوابة الدفع', N(pf)], ['ضريبة الرسوم', N(pv)]]))); }
+    if (par) { var sh = Number(l.meta && l.meta.shares) || 0;
+      h += sec('la' + l.id, 'receipt', 'saffron', 'المبالغ مفصّلة', '', amTb((l.pk === 'opp' ? [['الفرصة', B(l.meta.opp_no || '')], ['قيمة الحصة', N(Number(l.meta.price) || (sh ? l.amt / sh : 0))], ['عدد الحصص', String(sh)]] : []).concat([['رسوم بوابة الدفع', 'على المنصة — لا رسوم على الشريك']]), [l.pk === 'opp' ? 'يدفعه الشريك ويُضاف لمحفظته' : 'يُضاف لمحفظة الشريك', N(l.amt)])); }
     var at = function (g, c, t, s2, a) { return '<button type="button" class="gx-at" data-a="' + a + '">' + T(g, c) + '<span><b>' + t + '</b><small>' + s2 + '</small></span></button>'; };
     if (l.st === 'open' && CAN.links) h += '<div class="gx-ats is-3">' + (l.url ? at('copy', 'teal', 'نسخ الرابط', 'لإرساله يدويًا', 'lkcopy:' + l.uid) : '') + at('paper-plane-tilt', 'blue', 'إعادة الإرسال', 'بالقنوات نفسها', 'lksend:' + l.uid) + at('x-circle', 'red', 'إلغاء الرابط', 'لا يُفتح بعده', 'm:cnl:' + l.uid) + '</div>';
     h += links([l.op ? ['go:op:' + l.op, 'list-checks', 'العملية ' + B(opBy(l.op).trx)] : null]);
@@ -544,7 +546,7 @@
         ['العمليات', 'الاستعلام', 'سؤال Paymob عن حالة العملية', on('inquiry'), 'sw', 's:inquiry'], ['العمليات', 'التحصيل اللاحق', 'للعمليات المحجوزة قبل التحصيل', on('capture'), 'sw', 's:capture']] },
       { id: 'mt', g: 'credit-card', c: 'teal', t: 'وسائل الدفع', d: 'أرقام الربط في Paymob · الوضع الحي والاختبار', items: M.map(function (m) { return [m.mode === 'live' ? 'الوضع الحي' : 'الاختبار', m.label, 'رقم الربط ' + m.integration_id, m.enabled ? 'on' : 'off', 'sw', 'm:' + m.id]; }) },
       { id: 'par', g: 'handshake', c: 'violet', t: 'الشركاء', d: 'شحن المحفظة · الدفع في الفرصة · الرسوم · الاسترداد', items: [
-        ['الخدمات', 'شحن المحفظة عبر البوابة', 'خيار «بوابة الدفع» في «إيداع رصيد» — عمليته DPG وتُضاف للمحفظة فورًا', on('par_wallet'), 'sw', 's:par_wallet'], ['الخدمات', 'الدفع في الفرصة عبر البوابة', 'خيار «بوابة الدفع» في الانضمام — يُضاف للمحفظة ثم يُحجز للمشاركة', on('par_opp'), 'sw', 's:par_opp'], ['الخدمات', 'روابط الشركاء', 'المرحلة التالية', 'off', 'ro'],
+        ['الخدمات', 'شحن المحفظة عبر البوابة', 'خيار «بوابة الدفع» في «إيداع رصيد» — عمليته DPG وتُضاف للمحفظة فورًا', on('par_wallet'), 'sw', 's:par_wallet'], ['الخدمات', 'الدفع في الفرصة عبر البوابة', 'خيار «بوابة الدفع» في الانضمام — يُضاف للمحفظة ثم يُحجز للمشاركة', on('par_opp'), 'sw', 's:par_opp'], ['الخدمات', 'روابط الشركاء', 'رابط يُرسل للشريك لشحن محفظته أو الدفع في فرصة — يتوقف تلقائيًا إن أُغلقت الفرصة أو اكتملت', on('par_links'), 'sw', 's:par_links'],
         ['الرسوم', 'رسوم البوابة على الشريك', 'موقوفة — المنصة تتحمّل رسوم Paymob، ويدفع الشريك المبلغ فقط', 'off', 'ro'], ['الاسترداد', 'الرسوم عند الاسترداد', 'تُلغى ويُعاد المبلغ كاملًا (RPG) — لا تُحسب على المنصة ولا على الدافع', 'on', 'ro']] },
       { id: 'rec', g: 'calendar-check', c: 'slate', t: 'الخصم المتكرر', d: 'البطاقات المحفوظة · الاشتراكات', items: [
         ['الخدمة', 'البطاقات المحفوظة', 'يحفظ الدافع بطاقته في صفحة Paymob', on('saved_cards'), 'sw', 's:saved_cards'], ['الخدمة', 'الاشتراكات', 'تحتاج مفتاح API ووسيلة MOTO', on('subscriptions'), 'sw', 's:subscriptions']] }];
@@ -580,6 +582,62 @@
   }
 
   /* ===== النوافذ والتنبيهات ===== */
+  /* v2036 (stf_778): رابط دفع لشريك — من بيانات المنصة (الشركاء والفرص المفتوحة لهم)، رقم الرابط PL ورقم الدفع DPG */
+  var PLD = { people: [], opps: [], on: true, q: null, busy: false };
+  function plRe(w) { if (!w) return; var e = document.querySelector('[data-plq]'); if (e) { e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch (er) { void er; } } }
+  function plFetch(q, uid) { var ae = document.activeElement, w = !!(ae && ae.getAttribute && ae.getAttribute('data-plq')); PLD.busy = true; paint(); plRe(w);
+    return api('GET', '/admin/api/pay/par-pick?' + (uid ? 'user=' + encodeURIComponent(uid) : 'q=' + encodeURIComponent(q || ''))).then(function (j) {
+      PLD.busy = false; PLD.on = !!j.on; if (uid) { PLD.opps = j.opps || []; var me = (j.people || [])[0]; if (me && ST.pl) ST.pl.p = me; } else { PLD.people = j.people || []; PLD.q = q || ''; } paint(); plRe(w);
+    }).catch(function (e) { PLD.busy = false; ST.toast = ['bad', e.message]; paint(); }); }
+  function mdPl() {
+    var s = ST.pl || {}, P = s.p || {}, O = PLD.opps.filter(function (o) { return o.id === s.opp; })[0];
+    var steps = ['الشريك', 'مقابل ماذا', 'المبلغ والمدة', 'الإرسال'];
+    var stp = '<ol class="gx-stp">' + steps.map(function (t, j) { var n = j + 1; return '<li class="' + (s.step > n ? 'is-ok' : s.step === n ? 'is-now' : '') + '"><i>' + (s.step > n ? '✓' : n) + '</i>' + t + '</li>'; }).join('') + '</ol>';
+    var amt = s.kind === 'opp' ? (O ? R2(O.price * (Number(s.sh) || 0)) : 0) : R2(Number(s.amt) || 0);
+    var who = '<div class="gx-who">' + T('user', 'violet') + '<span><b>' + H(P.name || '') + '</b><small>' + B(P.no || '') + '</small></span><button type="button" class="gx-lnk" data-a="pl:step:1">تغيير</button></div>';
+    var what = s.kind === 'opp' ? 'مشاركة في ' + (O ? O.no : '') + ' · ' + (s.sh || 0) + ((+s.sh) === 1 ? ' حصة' : ' حصص') : 'شحن المحفظة';
+    var body = '', foot = '', ok = true;
+    if (s.res) {
+      var R0 = s.res, SD = R0.send;
+      body = al('ok', 'check-circle', 'green', 'أُنشئ الرابط ' + B(R0.ref_no), 'رقم عملية الدفع DPG يُعطى عند فتح الدفع، ويُضاف المبلغ لمحفظة الشريك فور نجاحه')
+        + '<div class="gx-lurl"><code dir="ltr">' + H(String(R0.url || '').replace(/^https?:\/\//, '')) + '</code></div>'
+        + amTb([['الشريك', H(P.name || '')], ['مقابل', WH(R0.description || what)], ['ينتهي', dD(R0.expires_at) + ' ' + tT(R0.expires_at)]], ['المبلغ', N(R0.amount)])
+        + (SD ? (SD.ok ? al('ok', 'paper-plane-tilt', 'blue', 'أُرسل للشريك', Object.keys(SD.results || {}).filter(function (k) { return SD.results[k].ok; }).map(function (k) { return { email: 'البريد', whatsapp: 'واتساب', push: 'إشعار الجوال', inbox: 'مركز الإشعارات' }[k] || k; }).join(' · ')) : al('warn', 'warning', 'saffron', 'لم يُرسل', H(SD.message || 'لم يصل عبر أي قناة — انسخ الرابط وأرسله بنفسك'))) : '');
+      foot = btn('نسخ الرابط', 'pl:copy', { pri: 1, g: 'copy' }) + btn('إغلاق', 'pl:done', { gh: 1 });
+      return modal('link-simple', 'violet', 'رابط دفع لشريك', 'أُنشئ الرابط', body, foot, 'is-wide');
+    }
+    if (!PLD.on) body += al('warn', 'pause', 'slate', 'روابط الشركاء موقوفة', 'شغّلها من «الإعدادات ← الشركاء» قبل الإنشاء', btn('الإعدادات', 'tab:set', { sm: 1 }));
+    if (s.step === 1) {
+      body += '<label class="gx-q gx-qb">' + I('magnifying-glass', 18) + '<input type="search" placeholder="ابحث بالاسم أو رقم الحساب أو الجوال" value="' + H(s.q || '') + '" data-plq="1"></label><b class="gx-lb">' + (s.q ? 'النتائج' : 'الشركاء') + (PLD.busy ? ' …' : '') + '</b>'
+        + '<div class="gx-ppl">' + (PLD.people.length ? PLD.people.map(function (x) { return '<button type="button" class="gx-opt' + (s.who === x.id ? ' is-on' : '') + '" data-a="pl:who:' + x.id + '">' + T('user', 'violet') + '<span><b>' + H(x.name) + '</b><small>' + B(x.no) + (x.ph ? ' · ' + B(x.ph) : '') + (x.wal != null ? ' · رصيده ' + N(x.wal) + ' ر.س' : '') + '</small></span><i>' + I('check', 14) + '</i></button>'; }).join('') : '<div class="gx-emp">' + T('user', 'slate') + '<b>' + (PLD.busy ? 'جارٍ البحث…' : 'لا نتائج') + '</b></div>') + '</div>';
+      ok = !!s.who;
+    } else if (s.step === 2) {
+      body += who;
+      var opt = function (k, g, c, t, sub, dis) { return '<button type="button" class="gx-opt' + (s.kind === k ? ' is-on' : '') + '" data-a="pl:kind:' + k + '"' + (dis ? ' disabled' : '') + '>' + T(g, c) + '<span><b>' + t + '</b><small>' + sub + '</small></span><i>' + I('check', 14) + '</i></button>'; };
+      body += opt('opp', 'handshake', 'violet', 'مشاركة في فرصة', PLD.opps.length ? (PLD.opps.length === 1 ? 'فرصة واحدة مفتوحة له' : PLD.opps.length === 2 ? 'فرصتان مفتوحتان له' : PLD.opps.length + ' فرص مفتوحة له') + ' — تختار الفرصة وعدد الحصص' : PLD.busy ? 'جارٍ جلب الفرص…' : 'لا فرص مفتوحة له الآن', !PLD.opps.length)
+        + opt('wal', 'wallet', 'green', 'شحن المحفظة', 'رصيد المحفظة الآن ' + (P.wal != null ? N(P.wal) + ' ر.س' : '—'));
+      if (s.kind === 'opp') { body += '<div class="gx-sub2"><b class="gx-lb">الفرصة</b><div class="gx-ins">' + PLD.opps.map(function (o) { var on = s.opp === o.id; return '<button type="button" class="gx-in1' + (on ? ' is-on' : '') + '" data-a="pl:opp:' + o.id + '"><span class="gx-ck' + (on ? ' is-on' : '') + '">' + I('check', 14) + '</span><span><b>' + B(o.no) + ' · ' + H(o.title) + '</b><small>سعر الحصة ' + N(o.price) + ' ر.س · المتاح ' + o.left + (o.left === 1 ? ' حصة' : ' حصص') + '</small></span></button>'; }).join('') + '</div>';
+        if (O) body += '<label class="gx-fld"><small>عدد الحصص' + (O.min ? ' · الأقل ' + O.min : '') + (O.max ? ' · الأعلى ' + O.max : '') + '</small><input class="gx-inp" data-plf="sh" inputmode="numeric" dir="ltr" value="' + H(s.sh || '') + '" placeholder="1"></label>';
+        body += '</div>';
+        ok = !!O && (+s.sh) >= 1 && (+s.sh) <= O.left && (!O.min || (+s.sh) >= O.min) && (!O.max || (+s.sh) <= O.max);
+        if (O && (+s.sh) > O.left) body += al('warn', 'warning', 'saffron', 'انتبه', 'المتاح في الفرصة ' + O.left + ' فقط');
+      } else if (s.kind === 'wal') { body += '<div class="gx-sub2"><label class="gx-fld"><small>مبلغ الشحن (ر.س) · من 10 إلى 200,000</small><input class="gx-inp" data-plf="amt" inputmode="decimal" dir="ltr" value="' + H(s.amt || '') + '" placeholder="0.00"></label></div>'; ok = amt >= 10 && amt <= 200000; }
+      else ok = false;
+    } else if (s.step === 3) {
+      body += '<div class="gx-who">' + T('user', 'violet') + '<span><b>' + H(P.name || '') + '</b><small>' + WH(what) + '</small></span><button type="button" class="gx-lnk" data-a="pl:step:2">تغيير</button></div>'
+        + amTb(s.kind === 'opp' && O ? [['قيمة الحصة', N(O.price)], ['عدد الحصص', String(s.sh)], ['رسوم بوابة الدفع', 'على المنصة — لا رسوم على الشريك']] : [['رسوم بوابة الدفع', 'على المنصة — لا رسوم على الشريك']], [s.kind === 'opp' ? 'يدفع الشريك' : 'يُضاف لمحفظته', N(amt)])
+        + '<label class="gx-fld"><small>صلاحية الرابط</small><div class="gx-chips">' + [[24, '24 ساعة'], [72, '72 ساعة'], [168, '7 أيام']].map(function (d) { return '<button type="button" class="gx-chip' + ((s.hrs || 72) === d[0] ? ' is-on' : '') + '" data-a="pl:hrs:' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</div></label>'
+        + (s.kind === 'opp' ? '<p class="gx-mut gx-note">' + I('lock-key', 14) + ' يتوقف الرابط تلقائيًا إن أُغلقت الفرصة أو اكتملت قبل الدفع، ولا يُخصم شيء.</p>' : '');
+      var dup = LK.filter(function (l) { return l.who === 'par' && l.st === 'open' && l.uidP === s.who && (s.kind === 'opp' ? l.meta && l.meta.opp === s.opp : l.pk === 'wal'); })[0];
+      if (dup) body += al('warn', 'warning', 'saffron', 'انتبه', 'لهذا الشريك رابط مفتوح ' + B(dup.id) + ' للغرض نفسه. وإن أردت فأكمل.');
+    } else {
+      body += amTb([['الشريك', H(P.name || '')], ['مقابل', WH(what)], ['ينتهي بعد', { 24: '24 ساعة', 72: '72 ساعة', 168: '7 أيام' }[s.hrs || 72]]], ['المبلغ', N(amt)])
+        + '<div class="gx-tpl">' + I('file-text', 16) + '<span><b>الرسالة من قالب «رابط دفع» في فهرس الرسائل</b><small>تصل الشريك بالقنوات المفعّلة (البريد · واتساب · إشعار الجوال · مركز إشعارات الشريك) — المبلغ · مقابل · الرابط · تاريخ الانتهاء</small></span></div>';
+    }
+    if (s.step < 4) foot = btn('التالي: ' + steps[s.step], 'pl:step:' + (s.step + 1), { pri: 1, dis: !ok || (s.step === 1 && PLD.busy) }) + (s.step > 1 ? btn('رجوع', 'pl:step:' + (s.step - 1), { gh: 1 }) : btn('إلغاء', 'close', { gh: 1 }));
+    else foot = btn('إنشاء وإرسال', 'pl:make:1', { pri: 1, g: 'paper-plane-tilt', dis: !PLD.on }) + btn('إنشاء ونسخ فقط', 'pl:make:0', { g: 'copy', dis: !PLD.on }) + btn('رجوع', 'pl:step:3', { gh: 1 });
+    return modal('link-simple', 'violet', 'رابط دفع لشريك', 'الشريك ← مقابل ماذا ← المبلغ ← الإرسال', '<div class="gx-stw">' + stp + '</div>' + body, foot, 'is-wide');
+  }
   function modal(g, c, t, s, body, foot, cls) { return '<div class="gx-ov" data-a="close"></div><div class="gx-md ' + (cls || '') + '" role="dialog" aria-modal="true"><div class="gx-mh">' + T(g, c) + '<span><b>' + t + '</b><small>' + s + '</small></span><button type="button" class="gx-ib" data-a="close" aria-label="إغلاق">' + I('x', 18) + '</button></div><div class="gx-mb">' + body + '</div>' + (foot ? '<div class="gx-mf">' + foot + '</div>' : '') + '</div>'; }
   function mdRf(o) {
     return modal('arrow-counter-clockwise', 'saffron', 'استرداد العملية', 'عملية ' + o.trx + ' · ' + H(o.name),
@@ -636,7 +694,7 @@
 
   /* ===== المسار (breadcrumb) والرسم ===== */
   var VT = { sg: function (v) { return SETG.filter(function (x) { return x.id === v; })[0].t; }, st: function (v) { var d = new Date(v + '-01'); return 'كشف ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }, op: function (v) { return 'عملية ' + v; }, xf: function (v) { return 'التحويل ' + v; }, rq: function (v) { return 'الطلب ' + v; }, df: function (v) { return 'فرق العملية ' + String(v).split('_')[0]; }, lk: function (v) { return 'الرابط ' + v; } };
-  var VTAB = function (v) { return v[0] === 'op' ? [(opBy(v[1]) || {}).k || 'ctr', 'ops'] : v[0] === 'lk' ? ['ctr', 'lk'] : v[0] === 'rq' ? [rqPk(RQ.filter(function (r) { return r.id === v[1]; })[0] || {}), 'rq'] : v[0] === 'df' ? [dfPk(DF.filter(function (d) { return d.id === v[1]; })[0] || {}), 'df'] : v[0] === 'st' ? ['xf', ''] : v[0] === 'sg' ? ['set', ''] : [v[0], '']; };
+  var VTAB = function (v) { return v[0] === 'op' ? [(opBy(v[1]) || {}).k || 'ctr', 'ops'] : v[0] === 'lk' ? [((LK.filter(function (l) { return l.id === v[1]; })[0] || {}).who === 'par' ? 'par' : 'ctr'), 'lk'] : v[0] === 'rq' ? [rqPk(RQ.filter(function (r) { return r.id === v[1]; })[0] || {}), 'rq'] : v[0] === 'df' ? [dfPk(DF.filter(function (d) { return d.id === v[1]; })[0] || {}), 'df'] : v[0] === 'st' ? ['xf', ''] : v[0] === 'sg' ? ['set', ''] : [v[0], '']; };
   function crumbs() {
     var ol = document.querySelector('.tqn-cr-ol'); if (!ol) return;
     var it = function (t, a, cur) { return '<li class="tqn-cr-li"><' + (cur ? 'span class="tqn-cr-c" aria-current="page"' : 'button class="tqn-cr-a" type="button" data-a="' + a + '"') + '><span class="tqn-cr-l">' + H(t) + '</span></' + (cur ? 'span' : 'button') + '></li>'; };
@@ -668,7 +726,7 @@
     if (v) body = (v[0] === 'op' ? pageOp(opBy(v[1])) : v[0] === 'xf' ? pageXf(xfBy(v[1])) : v[0] === 'rq' ? pageRq(RQ.filter(function (r) { return r.id === v[1]; })[0]) : v[0] === 'df' ? pageDf(DF.filter(function (d) { return d.id === v[1]; })[0]) : v[0] === 'lk' ? pageLk(LK.filter(function (l) { return l.id === v[1]; })[0]) : v[0] === 'st' ? pageSt(v[1]) : pageSg(v[1]));
     else body = head() + tabs() + (PSUB[ST.tab] ? tabParty(ST.tab) : ST.tab === 'xf' ? tabXf() : ST.tab === 'fl' ? tabFl() : tabSet());
     var M = ST.modal, mh = '';
-    if (M) { var k = M[0], rqm = RQ.filter(function (r) { return r.id === M[1]; })[0], dfm = DF.filter(function (d) { return d.id === M[1]; })[0]; mh = k === 'rel' ? mdRel() : k === 'up' ? mdUp() : k === 'rf' ? mdRf(opBy(M[1])) : k === 'ntf' ? mdNtf(opBy(M[1])) : k === 'cnl' ? mdCnl(M[1]) : k === 'cf' && rqm ? mdCf(rqm) : k === 'rj' && rqm ? mdRj(rqm) : k === 'claim' && dfm ? mdClaim(dfm) : k === 'dset' && dfm ? mdSet(dfm) : k === 'se' ? mdSe(M[1]) : k === 'dfn' ? mdDfn(M[1]) : ''; }
+    if (M) { var k = M[0], rqm = RQ.filter(function (r) { return r.id === M[1]; })[0], dfm = DF.filter(function (d) { return d.id === M[1]; })[0]; mh = k === 'pl' ? mdPl() : k === 'rel' ? mdRel() : k === 'up' ? mdUp() : k === 'rf' ? mdRf(opBy(M[1])) : k === 'ntf' ? mdNtf(opBy(M[1])) : k === 'cnl' ? mdCnl(M[1]) : k === 'cf' && rqm ? mdCf(rqm) : k === 'rj' && rqm ? mdRj(rqm) : k === 'claim' && dfm ? mdClaim(dfm) : k === 'dset' && dfm ? mdSet(dfm) : k === 'se' ? mdSe(M[1]) : k === 'dfn' ? mdDfn(M[1]) : ''; }
     var foc = document.activeElement && document.activeElement.getAttribute && (document.activeElement.getAttribute('data-q') ? '[data-q]' : document.activeElement.getAttribute('data-nlf') ? '[data-nlf="' + document.activeElement.getAttribute('data-nlf') + '"]' : document.activeElement.getAttribute('data-nlq') ? '[data-nlq]' : null);
     if (v) body = body.replace('<!--REL-->', relDD());
     root.innerHTML = '<div class="gx-in0' + (v ? ' is-page' : '') + '">' + body + '</div>' + mh + sheet() + toast();
@@ -716,6 +774,20 @@
     else if (k === 'm') ST.modal = [p[1], p.slice(2).join(':')];
     else if (k === 'close') ST.modal = null;
     else if (k === 'nlnew') { window.__gxBackTo = ['ctr', 'lk']; window.__pxv.plNew(); return; }
+    else if (k === 'pl') { var sp = ST.pl;
+      if (p[1] === 'open') { ST.pl = { step: 1, q: '', hrs: 72 }; ST.modal = ['pl', '']; plFetch(''); return; }
+      if (!sp) return;
+      if (p[1] === 'who') { var pp = PLD.people.filter(function (x) { return x.id === p[2]; })[0]; sp.who = p[2]; sp.p = pp; sp.kind = null; sp.opp = null; sp.sh = ''; PLD.opps = []; }
+      else if (p[1] === 'step') { var to = +p[2]; if (to === 2 && sp.who && sp.step === 1) { sp.step = 2; plFetch(null, sp.who); return; } sp.step = to; }
+      else if (p[1] === 'kind') { sp.kind = p[2]; if (p[2] !== 'opp') sp.opp = null; }
+      else if (p[1] === 'opp') { sp.opp = p[2]; if (!sp.sh) sp.sh = '1'; }
+      else if (p[1] === 'hrs') sp.hrs = +p[2];
+      else if (p[1] === 'make') { var snd = p[2] === '1';
+        run('pl', function () { return api('POST', '/admin/api/pay/par-links', { user_id: sp.who, kind: sp.kind, amount: Number(sp.amt) || 0, opp: sp.opp, shares: Number(sp.sh) || 0, hours: sp.hrs || 72, send: snd }); },
+          function (r) { sp.res = r; ST.modal = ['pl', '']; return snd ? (r.send && r.send.ok ? 'أُنشئ الرابط ' + r.ref_no + ' وأُرسل للشريك' : 'أُنشئ الرابط ' + r.ref_no + ' — لم يُرسل، انسخه وأرسله') : 'أُنشئ الرابط ' + r.ref_no; }); return; }
+      else if (p[1] === 'copy') { var uu = sp.res && sp.res.url; if (uu) { (navigator.clipboard ? navigator.clipboard.writeText(uu) : Promise.reject()).then(function () { ST.toast = ['ok', 'نُسخ الرابط']; paint(); }, function () { ST.toast = ['warn', 'انسخ الرابط من النافذة']; paint(); }); } return; }
+      else if (p[1] === 'done') { ST.pl = null; ST.modal = null; ST.pv.par = 'lk'; }
+    }
     else if (k === 'inq') { run('inq', function () { return api('POST', '/admin/api/pay/txns/' + encodeURIComponent(p[1]) + '/refresh', {}); }, 'حُدّثت العملية ' + p[1] + ' من Paymob'); return; }
     else if (k === 'rfgo') { run('rf', function () { return api('POST', '/admin/api/pay/txns/' + encodeURIComponent(p[1]) + '/refund', {}); }, function (r) { return r && r.pending ? (r.message || 'أُرسل الاسترداد — بانتظار تأكيد Paymob') : 'نُفّذ استرداد العملية ' + p[1] + ' في Paymob'; }); return; }
     else if (k === 'ntfgo') { run('ntf', function () { return api('POST', '/admin/api/pay/txns/' + encodeURIComponent(p[1]) + '/notify', {}); }, 'أُعيد إرسال الإيصال للعميل'); return; }
@@ -756,6 +828,8 @@
   document.addEventListener('input', function (ev) {
     var t = ev.target; if (!t.getAttribute) return;
     if (t.getAttribute('data-q')) { ST.f.q = t.value; ST.page = 1; paint(); }
+    if (t.getAttribute('data-plq') && ST.pl) { ST.pl.q = t.value; clearTimeout(window.__plT); window.__plT = setTimeout(function () { plFetch(ST.pl && ST.pl.q); }, 350); }
+    if (t.getAttribute('data-plf') && ST.pl) { ST.pl[t.getAttribute('data-plf')] = t.value; clearTimeout(window.__plF); window.__plF = setTimeout(function () { var a = document.activeElement, f = a && a.getAttribute && a.getAttribute('data-plf'), pos = a && a.selectionStart; paint(); if (f) { var e2 = document.querySelector('[data-plf="' + f + '"]'); if (e2) { e2.focus(); try { e2.setSelectionRange(pos, pos); } catch (er) { void er; } } } }, 250); }
   });
   function mount(tab, sub) {
     var d = document.createElement('div'); d.className = 'gx adm-live'; d.dir = 'rtl'; root = d;
