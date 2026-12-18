@@ -1,4 +1,4 @@
-/* v2042 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
+/* v2044 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
  * وحدة مستقلة كـ crq-staff.js وpq-staff.js: المنصة تعطي مكان الصفحة ورأسها ورمز الجلسة، والقاعدة تفرض كل قاعدة وصلاحية.
  * الرأس: «يحتاج إجراءً الآن» + إعدادات القسم، ثم أربعة تبويبات تبقى ظاهرة في كل الصفحات الداخلية للرجوع منها.
  * تحت كل تبويب تبويبات فرعية (لا قوائم مكدّسة): لم يُكملوا التسجيل (جدد · منقولون) · طلبات التوثيق (بحالاتها) · تحديث الملف · التدشين.
@@ -117,7 +117,7 @@ function load(force) {
       lset: (L[4] && L[4].settings) || { default_tier: 'plus', points: { plus: 500, premium: 500, elite: 500 }, film_on: true }, lCan: !!(L[4] && L[4].can),
       staff: Array.isArray(L[5]) ? L[5] : [] };
     if (!ST.sub.ver) { var c = counts(); ST.sub.ver = c.submitted ? 'submitted' : c.review ? 'review' : c.escalated ? 'escalated' : c.returned ? 'returned' : 'approved'; }
-    ST.loading = false; draw(); missFill();
+    ST.loading = false; draw(); missFill(); if (ST.after) { var af = ST.after; ST.after = null; af(); }
   }, function (e) { ST.loading = false; ST.err = why(e); draw(); });
 }
 function missFill() {
@@ -486,6 +486,21 @@ function filmLoad() {
     var st = L[0] && L[0].status; clearTimeout(M.poll); if (st === 'queued' || st === 'rendering') M.poll = setTimeout(function () { if (ST.modal === M) filmLoad(); }, 15000); }, function (e) { if (ST.modal === M) { M.film = { err: why(e) }; draw(); } });
 }
 
+
+/* معاينة الرسالة الحقيقية من «الكتالوج المعتمد» (msgcat.render نفسه الذي يُرسل به) — بقيم هذا الطلب */
+var PVC = {};
+function catPrev(key, row, name, ref, fallback) {
+  var ck = key + '|' + JSON.stringify(row || {}) + '|' + (name || '') + '|' + (ref || ''), c = PVC[ck];
+  if (!c) { c = PVC[ck] = { st: 'busy' };
+    (typeof A().post === 'function' ? A().post('/admin/api/msg/preview', { key: key, row: row || null, name: name || '', ref: ref || '' }) : Promise.reject(new Error('x'))).then(function (j) {
+      if (j && j.ok && j.preview) { c.st = 'ok'; c.p = j.preview; } else c.st = 'no'; draw(); }, function () { c.st = 'no'; draw(); }); }
+  var body = c.st === 'ok' ? [el('b', {}, [c.p.title || '']), c.p.status ? el('span', { class: 'ax-wa-st' }, [c.p.status]) : null, el('div', { class: 'ax-pre' }, [String((c.p.app && c.p.app.text) || (c.p.lines || []).filter(Boolean).join('\n'))]),
+      c.p.button ? el('span', { class: 'ax-wa-btn' }, [c.p.button.label]) : null]
+    : c.st === 'busy' ? [el('span', { class: 'ax-mute' }, ['جارٍ تجهيز المعاينة…'])] : (fallback || []);
+  return el('div', { class: 'ax-wa' }, [el('span', { class: 'ax-wa-k' }, [c.st === 'ok' ? 'الرسالة كما تصل العميل (المنصة · البريد · واتساب)' : 'معاينة الرسالة']), el('div', { class: 'ax-wa-b' }, body)]);
+}
+function reqNo(id) { var r = ((ST.D && ST.D.ver) || []).filter(function (x) { return x.id === id; })[0]; return (r && r.req_no) || ''; }
+
 /* ════════ النوافذ — كما في التصوّر: زر إغلاق، عنوان، محتوى، زر رئيسي عريض ════════ */
 function modal() {
   var M = ST.modal; if (!M) return null;
@@ -546,7 +561,11 @@ function mDecide(M) {
     b.push(fld('سبب الرفض (يصل العميل)', sel(M.why, [['', '— اختر السبب —']].concat(REJ.concat(['أخرى']).map(function (x) { return [x, x]; })), function (v) { M.why = v; draw(); }, 'سبب الرفض')));
     if (M.why === 'أخرى') b.push(el('textarea', { rows: '3', class: 'ax-ta', placeholder: 'اكتب السبب', 'aria-label': 'سبب آخر', oninput: function (e) { M.txt = e.target.value; } }, [M.txt || '']));
   }
-  return { t: (X0.canDec ? 'قرار المشرف العام — ' : 'إعادة للعميل — ') + ((X0.V && X0.V.name) || ''), b: b,
+  var nm0 = (X0.V && X0.V.name) || '', tq = noteOf();
+  if (M.mode === 'approve' && !(X0.nP || X0.nX)) b.push(catPrev('pv_approved', null, nm0, reqNo(M.id)));
+  else if (M.mode === 'return' && tq) b.push(catPrev('pv_returned', { l2: 'السبب: ' + tq.replace(/\n+/g, ' · ').replace(/•\s*/g, '') }, nm0, reqNo(M.id)));
+  else if (M.mode === 'reject' && tq) b.push(catPrev('pv_rejected', { l2: 'السبب: ' + tq.replace(/\n+/g, ' · ') }, nm0, reqNo(M.id)));
+  return { t: (X0.canDec ? 'قرار المشرف العام — ' : 'إعادة للعميل — ') + nm0, b: b,
     f: [big('تأكيد القرار', M.mode === 'reject' ? 'red' : 'pri', function () {
       if (M.mode === 'approve') { if (X0.nP || X0.nX) { M.err = 'أكمل المطابقة أو اختر «إعادة للعميل».'; draw(); return; } reqAct(M.id, 'admin_verification_approve', { p_id: M.id, p_note: String(M.txt || '').trim() || null }, 'اعتُمد الملف', 'انتقل الحساب إلى «التدشين» بانتظار قرارك.', true); return; }
       var t = noteOf(); if (!t) { M.err = 'اختر السبب أو اكتبه.'; draw(); return; }
@@ -564,7 +583,7 @@ function mReclaim(M) {
     f: [big('سحب الطلب', 'pri', function () { var w = M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick; if (!w) { M.err = 'اكتب السبب.'; draw(); return; } reqAct(M.id, 'admin_verification_reclaim', { p_id: M.id, p_note: w }, 'سُحب الطلب من العميل', 'عاد قيد المراجعة.'); }, 'undo')] };
 }
 function mMsg(M) {
-  return { t: 'معاينة الرسالة — ' + (M.name || ''), b: [el('div', { class: 'ax-wa' }, [el('div', { class: 'ax-wa-b' }, [el('b', {}, ['منصة تيرا']), el('div', { class: 'ax-pre' }, [M.txt])])]), el('span', { class: 'ax-mute' }, ['تصل العميل في مركز إشعاراته دون إعادة الطلب.'])],
+  return { t: 'معاينة الرسالة — ' + (M.name || ''), b: [catPrev('pv_note', { l2: 'الملاحظة: ' + String(M.txt).replace(/\n+/g, ' · ') }, M.name, reqNo(M.id), [el('b', {}, ['منصة تيرا']), el('div', { class: 'ax-pre' }, [M.txt])]), el('span', { class: 'ax-mute' }, ['تصل العميل في مركز إشعاراته وبريده دون إعادة الطلب.'])],
     f: [big('إرسال للعميل', 'pri', function () { reqAct(M.id, 'admin_verification_client_note', { p_id: M.id, p_body: M.txt }, 'أُرسلت الرسالة للعميل', '').then(function (j) { if (j && ST.rq[M.id]) { ST.rq[M.id].mtxt = ''; draw(); } }); }, 'send')] };
 }
 function mRemind(M) {
@@ -575,11 +594,11 @@ function mRemind(M) {
       ST.modal = null; done('أُرسل «طلب إكمال الملف»', 'وصل ' + (d.name || 'العميل') + ' في واتساب.'); load(true);
     } catch (e) { ST.busy = ''; if (code(e) === 'recent' && to === 'client' && !force) { M.recent = true; draw(); return; } M.err = why(e); draw(); } };
   return { t: 'طلب إكمال الملف', s: (d.name || '') + ' · واتساب', b: [
-    el('div', { class: 'ax-wa' }, [el('span', { class: 'ax-wa-k' }, [M.prev ? 'الرسالة كما تصل العميل' + (M.sentMe ? ' — وصلت معاينتها رقمك' : '') : 'معاينة الرسالة']),
-      M.prev ? el('div', { class: 'ax-wa-b', dir: 'rtl' }, String(M.prev).replace(/\{\{\d\}\} /g, '').split('\n').map(function (t) { return el('div', { dir: /^https?:/.test(t) ? 'ltr' : 'auto' }, [t]); }))
-        : el('div', { class: 'ax-wa-b' }, ['اضغط «تجربة على رقمي أولًا» — تصلك الرسالة نفسها على رقمك وتظهر هنا كما تصل العميل بما ينقصه بالتحديد.'])]),
+    M.prev ? el('div', { class: 'ax-wa' }, [el('span', { class: 'ax-wa-k' }, ['الرسالة كما تصل العميل' + (M.sentMe ? ' — وصلت معاينتها رقمك' : '')]),
+      el('div', { class: 'ax-wa-b', dir: 'rtl' }, String(M.prev).replace(/\{\{\d\}\} /g, '').split('\n').map(function (t) { return el('div', { dir: /^https?:/.test(t) ? 'ltr' : 'auto' }, [t]); }))]) : null,
+    M.prev ? null : catPrev('pf_complete', (ST.miss[d.user_id] || []).length ? { l2: 'الناقص: ' + ST.miss[d.user_id].map(function (m) { return m.label; }).slice(0, 8).join('، ') } : null, d.name, '', [el('span', {}, ['اضغط «تجربة على رقمي أولًا» لتصلك الرسالة نفسها.'])]),
     M.recent ? note('warn', 'أُرسل له طلب الإكمال خلال آخر 20 ساعة', 'اضغط «تأكيد الإرسال مرة أخرى» إن أردت.') : null],
-    f: [big(M.recent ? 'تأكيد الإرسال مرة أخرى' : 'إرسال', 'pri', function () { if (!M.prev && !M.recent && !M.skip) { M.skip = true; M.err = 'جرّبها على رقمك أولًا، أو اضغط «إرسال» مرة أخرى للإرسال دون تجربة.'; draw(); return; } send('client', !!M.recent); }, 'send'),
+    f: [big(M.recent ? 'تأكيد الإرسال مرة أخرى' : 'إرسال', 'pri', function () { send('client', !!M.recent); }, 'send'),
       btn(ST.busy ? 'جارٍ…' : 'تجربة على رقمي أولًا', { cls: 'out wide2', ic: 'phone', disabled: !!ST.busy, on: function () { send('me'); } })] };
 }
 function mSettings(M) {
@@ -636,13 +655,14 @@ function mUpd(M) {
   return { t: 'قرار تحديث الملف — ' + (u.name || ''), s: (BLK[u.block] || [u.block || 'الملف'])[0] + ' · ' + cnt(ch.length, 'حقلًا معدّلًا', 'حقول معدّلة'), b: [
     el('div', { class: 'ax-opts3 is-2' }, [['approved', 'اعتماد التعديل', '#12795C', 'check'], ['rejected', 'رفض التعديل', '#B42318', 'x']].map(function (o) { var on = M.mode === o[0];
       return el('button', { type: 'button', class: 'ax-opt3 is-row' + (on ? ' is-on' : ''), style: on ? 'border-color:' + o[2] + ';color:' + o[2] : null, 'data-live-ok': '', onclick: function () { M.mode = o[0]; M.err = ''; draw(); } }, [ic(o[3], 20, 2.6), o[1]]); })),
-    ok ? el('div', { class: 'ax-msg is-ok' }, ['تحلّ القيم الجديدة محل الحالية في ملف العميل، ويصله إشعار بالاعتماد']) : fld('سبب الرفض (يصل العميل)', sel(M.pick, UPJ.concat(['أخرى']).map(function (x) { return [x, x]; }), function (v) { M.pick = v; draw(); }, 'سبب الرفض')),
-    !ok && M.pick === 'أخرى' ? el('textarea', { rows: '3', class: 'ax-ta', placeholder: 'اكتب السبب', 'aria-label': 'سبب آخر', oninput: function (e) { M.txt = e.target.value; } }, [M.txt || '']) : null],
+    ok ? el('div', { class: 'ax-msg is-ok' }, ['تحلّ القيم الجديدة محل الحالية في ملف العميل']) : fld('سبب الرفض (يصل العميل)', sel(M.pick, UPJ.concat(['أخرى']).map(function (x) { return [x, x]; }), function (v) { M.pick = v; draw(); }, 'سبب الرفض')),
+    !ok && M.pick === 'أخرى' ? el('textarea', { rows: '3', class: 'ax-ta', placeholder: 'اكتب السبب', 'aria-label': 'سبب آخر', oninput: function (e) { M.txt = e.target.value; draw(); } }, [M.txt || '']) : null,
+    ok ? catPrev('upd_approved', null, u.name, '') : (M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick) ? catPrev('upd_rejected', { l2: 'السبب: ' + (M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick) }, u.name, '') : null],
     f: [big('تأكيد القرار', ok ? 'pri' : 'red', function () { var w = ok ? null : M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick; if (!ok && !w) { M.err = 'اكتب سبب الرفض.'; draw(); return; }
       act('admin_profile_update_decide', { p_id: u.id, p_decision: M.mode, p_note: w }, ok ? 'اعتُمد التحديث' : 'رُفض الطلب', ok ? 'حُفظت القيم في ملف العميل.' : 'وصل العميل سبب الرفض.', function () { load(true); }); })] };
 }
 function mResend(M) {
-  var x = M.x; return { t: 'إعادة إرسال رسالة التدشين', s: (x.name || '') + ' · المنصة + البريد + واتساب', b: [el('div', { class: 'ax-wa' }, [el('div', { class: 'ax-wa-b' }, [el('b', {}, ['منصة تيرا']), el('div', {}, ['تم تدشين حسابكم ويمكنكم الاستفادة من الخدمات الآن.']), el('div', {}, ['العضوية: ', el('b', {}, [(TIER[x.tier] || TIER.plus)[0]]), x.launch_points != null ? ' · ' + num(x.launch_points) + ' نقطة' : ''])])]),
+  var x = M.x; return { t: 'إعادة إرسال رسالة التدشين', s: (x.name || '') + ' · المنصة + البريد + واتساب', b: [catPrev('launched', null, x.name, '', [el('b', {}, ['منصة تيرا']), el('div', {}, ['تم تدشين حسابك في منصة تيرا'])]),
     el('span', { class: 'ax-mute' }, ['واتساب يُرسل بعد اعتماد Meta للقالب.'])],
     f: [big('إرسال', 'vio', function () { act('admin_launch_welcome_resend', { p_user: x.user_id }, 'أُرسلت رسالة التدشين', x.name || ''); }, 'resend')] };
 }
@@ -664,5 +684,16 @@ function reg() {
   return true;
 }
 if (!reg()) { (window.__crqQ = window.__crqQ || []).push(reg); }
+
+/* فتح طلب بعينه من الإشعارات والروابط القديمة (admVerOpen2 في المنصة تُحوَّل هنا) */
+window.__acxOpen = function (r) {
+  if (!r || (!r.id && !r.uid)) return false;
+  var openIt = function () { var id = r.id; if (!id && ST.D) { var v = ST.D.ver.filter(function (x) { return x.user_id === r.uid; }).sort(function (a, b) { return String(b.submitted_at || '').localeCompare(String(a.submitted_at || '')); })[0]; id = v && v.id; }
+    if (id) openReq(id); else draw(); };
+  ST.tab = 'ver'; ST.view = r.id ? 'req' : ''; ST.id = r.id || '';
+  try { if (A().go) A().go('other', 'cu-pf-ver'); } catch (e) { void e; }
+  if (r.id || ST.D) openIt(); else ST.after = openIt;
+  return true;
+};
 window.__acxState = ST; /* للفحص فقط */
 })();

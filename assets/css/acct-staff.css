@@ -1,4 +1,4 @@
-/* v2042 — «طلبات الحسابات» (acct-staff.js) — مطابقة للتصوّر المعتمد: IBM Plex Sans Arabic · كحلي ‎#0A1F44 · فيروزي ‎#0AA5AD ·
+/* v2044 — «طلبات الحسابات» (acct-staff.js) — مطابقة للتصوّر المعتمد: IBM Plex Sans Arabic · كحلي ‎#0A1F44 · فيروزي ‎#0AA5AD ·
  * بطاقات بيضاء بحواف ‎#D4DEEA وزوايا 18–22، بلاطات ثلاثية الأبعاد، أيقونات خطية، وأزرار بظل سفلي. تتكيّف مع عرض الحاوية (الويب والجوال). */
 .ax { container: ax / inline-size; width: 100%; display: flex; flex-direction: column; gap: 20px; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; color: #0A1F44; min-width: 0; }
 .ax *, .ax *::before, .ax *::after { box-sizing: border-box; }
@@ -272,6 +272,8 @@
 .ax-wa { padding: 14px; border-radius: 16px; background: #E9F7EF; display: flex; flex-direction: column; gap: 8px; }
 .ax-wa-k { font-size: 12px; font-weight: 700; color: #12795C; }
 .ax-wa-b { align-self: flex-start; max-width: 92%; background: #fff; border-radius: 4px 14px 14px 14px; padding: 12px 14px; font-size: 14px; line-height: 1.8; box-shadow: 0 1px 2px rgba(0,0,0,.08); overflow-wrap: anywhere; max-height: 300px; overflow: auto; }
+.ax-wa-st { display: inline-block; font-size: 12px; font-weight: 700; color: #067A82; background: #E2F4F5; border-radius: 999px; padding: 2px 10px; margin: 4px 0; }
+.ax-wa-btn { display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 10px; background: #fff; color: #067A82; font-weight: 700; font-size: 13.5px; border: 1px solid #9EDFE2; }
 .ax-setc { padding: 14px; border-radius: 16px; border: 1px solid #D4DEEA; display: flex; flex-direction: column; gap: 10px; }
 .ax-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ax-sw { width: 52px; height: 30px; border-radius: 15px; border: none; cursor: pointer; position: relative; flex-shrink: 0; background: #BFCDDE; padding: 0; }

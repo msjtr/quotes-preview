@@ -4443,7 +4443,7 @@ function dbNotifs() {
         DBN.rows = R.filter(function (x) { return x && DBN_KINDS.indexOf(x.kind) >= 0; }); DBN.at = Date.now(); DBN.busy = false;
         /* v537: إشعارات التوثيق للفريق (طلب اعتماد جديد للمراجع، وحالة طلبي لصاحبه) من my_notifications بصلاحيات القاعدة */
         (S.role === 'admin' && typeof admRpc === 'function' ? admRpc('my_notifications', { p_only_open: false, p_limit: 30, p_offset: 0 }).catch(function () { return null; }) : Promise.resolve(null)).then(function (n) {
-          const N = (n && n.ok !== false && Array.isArray(n.rows)) ? n.rows.filter(function (x) { return x && x.kind === 'profile_review'; }).map(function (x) { return { id: x.id, kind: 'profile_review', title: x.title, body: x.body, created_at: x.created_at, read_at: x.is_read ? x.created_at : null, role: 'staff', aud: null, uid: null, mine: !x.is_role_wide }; }) : [];
+          const N = (n && n.ok !== false && Array.isArray(n.rows)) ? n.rows.filter(function (x) { return x && x.kind === 'profile_review'; }).map(function (x) { return { id: x.id, kind: 'profile_review', title: x.title, body: x.body, created_at: x.created_at, read_at: x.is_read ? x.created_at : null, role: 'staff', aud: null, uid: x.entity_id || null /* v2044 */, mine: !x.is_role_wide }; }) : [];
           if (N.length) DBN.rows = DBN.rows.concat(N).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
           if (DBN.rows.length) { dbFresh(); if (S.tab === 'notif' || S.other === 'tq-notif' || (S.role !== 'admin' && S.tab === 'dash')) draw(); else nbSync(); } /* v577: لا إعادة رسم كاملة للصفحة مع كل تحديث للإشعارات — الأرقام وحدها */
         });
@@ -4454,7 +4454,7 @@ function dbNotifs() {
     return DBN.rows.filter(dbRole).map(function (x) {
       const staffK = DBN_STAFF.indexOf(x.kind) >= 0 && S.role === 'admin' && x.uid;
       return { id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: DBN_STAFF.indexOf(x.kind) >= 0 ? 'system' : 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: x.body || '',
-        act: x.kind === 'profile_review' ? (S.role !== 'admin' ? ['متابعة ملفي', function () { go('dash'); }] /* v683: العميل والشريك إلى لوحتهما حيث «أعد الإرسال» */ : x.mine ? ['حالة طلبي', function () { go('other', 'me-verify'); }] : ['فتح طلبات التوثيق', function () { go('other', 'cu-pf-ver'); }]) : x.kind === 'service_request' ? (S.role === 'admin' ? ntStaffAct(x) /* v684: يفتح الطلب نفسه برقمه (تكليف الإسناد وغيره) */ : ['طلبات خدماتي', function () { go('reqs'); }]) /* v577: لكل دور صفحته */ : staffK ? ntStaffAct(x) : undefined };
+        act: x.kind === 'profile_review' ? (S.role !== 'admin' ? ['متابعة ملفي', function () { go('dash'); }] /* v683: العميل والشريك إلى لوحتهما حيث «أعد الإرسال» */ : x.mine ? ['حالة طلبي', function () { go('other', 'me-verify'); }] : ['فتح طلب التوثيق', function () { /* v2044: يفتح طلب صاحب الإشعار نفسه في «طلبات الحسابات» */ if (!(typeof window.__acxOpen === 'function' && x.uid && window.__acxOpen({ uid: x.uid }))) go('other', 'cu-pf-ver'); }]) : x.kind === 'service_request' ? (S.role === 'admin' ? ntStaffAct(x) /* v684: يفتح الطلب نفسه برقمه (تكليف الإسناد وغيره) */ : ['طلبات خدماتي', function () { go('reqs'); }]) /* v577: لكل دور صفحته */ : staffK ? ntStaffAct(x) : undefined };
     });
   } catch (err) { return []; }
 }
@@ -28018,6 +28018,7 @@ function vr3Css() {
  * (كان يحجب «تأكيد: غير مطابق» و«حفظ الملاحظة» و«إضافة الملاحظة» و«إسنادها لي» وتبويبي «اعتماد الملف» و«رفض» برسالة «لم يُنفَّذ شيء»). */
 function vr3Btn(label, o) { return liveOk(DS.button(label, o)); }
 function admVerOpen2(r) {
+  if (typeof window.__acxOpen === 'function' && r && r.id && window.__acxOpen({ id: r.id })) return; /* v2044: كل فتح لطلب توثيق يذهب لصفحته في «طلبات الحسابات» الجديدة */
   vr3Css();
   const S = VR3[r.id] || (VR3[r.id] = { V: null, ui: {}, msg: {}, busy: false, staff: null, fold: {}, dec: { mode: '', pick: {}, txt: '' }, gnote: '' });
   const T = r.name || 'طلب التوثيق', key = 'ver:' + r.id;
