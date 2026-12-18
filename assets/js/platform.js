@@ -34175,6 +34175,8 @@ function lchVids(fx, D, rerun) {
 }
 /* v548: قيمة 500 نقطة لكل مستوى من «إعدادات نظام النقاط» (وإلا الافتراضي 2/4/6 ر.س) */
 function lchPer(k) { let v = NaN; try { v = Number(String(window.__loyTierInfo(k).per).replace(/[^\d.]/g, '')); } catch (e1) { void e1; } return isFinite(v) && v > 0 ? v : ({ plus: 2, premium: 4, elite: 6 })[k] || 2; }
+/* v2038: أدوات «طلبات الحسابات» (acct-staff.js) — فتح مرفق بند التوثيق، أسباب عدم المطابقة الجاهزة، بطاقة العضوية المعتمدة */
+try { window.__teraApp.acx = { doc: function (it) { return admVerDoc(it); }, why: function (it) { return vr3Why(it); }, card: function (n, t, no, x) { return lchCard(n, t, no, x); } }; } catch (err) { void err; }
 function lvLaunchPage() {
   return admMount('launch', 'تدشين الحساب', function () { return Promise.all([admRpc('admin_launch_list_ex', {}).catch(function () { return admRpc('admin_launch_list', {}); }), lchSettings()]); }, function (D) {
     const L = ((D[0] && D[0].rows) || []).filter(function (x) { return x.approved_at || x.launched; }), f = ADM.lchF || 'wait', q = String(ADM.lchQ || '').trim().toLowerCase();
