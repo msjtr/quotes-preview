@@ -82,7 +82,7 @@
       return { id: r.no || r.id, uid: r.id, who: 'cl', op: r.trx, kind: r.kind === 'void' ? 'void' : 'rf', amt: r.amt || o.amt || 0, why: r.why, at: r.at, st: RQM[r.st] || 'open', failed: r.st === 'failed', note: r.dnote, name: r.name || o.name || '—', trx: r.trx, ref: o.ref || '' }; });
     var S = {}; ((dfs && dfs.diffs) || []).forEach(function (d) { S[d.trx + ':' + d.kind] = d; });
     var mk = function (o, k, t, ex2, ac) { var s = S[o.trx + ':' + k]; if (s) delete S[o.trx + ':' + k];
-      return { id: o.trx + '_' + k, trx: o.trx, k: k, t: (s && s.title) || t, op: o.id, xf: o.xf, exp: ex2, act: ac, diff: R2(ac - ex2), st: s ? s.status : 'open', res: s && s.resolution, rnote: s && s.res_note, note: s && s.note, by: s && s.settled_by_name, sat: s && s.settled_at, at: o.at, party: o.k, saved: !!s }; };
+      return { id: o.trx + '_' + k, trx: o.trx, k: k, t: (s && s.title) || t, op: o.id, xf: o.xf, exp: ex2, act: ac, diff: R2(ac - ex2), st: s ? s.status : 'open', res: s && s.resolution, rnote: s && s.res_note, note: s && s.note, by: s && s.settled_by_name, sat: s && s.settled_at, at: o.at, party: o.k, saved: !!s, uid: s && s.id, att: s && s.att_path ? { n: s.att_name, sz: s.att_size } : null }; };
     DF = [];
     OPS.forEach(function (o) {
       if (!o.t || o.st === 'rf') return;
@@ -90,7 +90,7 @@
       else if (o.cl === 'q') DF.push(mk(o, 'q', 'رسوم لا تطابق سعرًا في الاتفاق', o.t.e.t, o.t.pt));
     });
     Object.keys(S).forEach(function (k) { var s = S[k], o = opBy(s.trx) || { id: s.trx, trx: s.trx, k: s.party, at: s.created_at };
-      DF.push({ id: s.trx + '_' + s.kind, trx: s.trx, k: s.kind, t: s.title, op: o.id, xf: s.xfer || o.xf, exp: Number(s.expected) || 0, act: Number(s.actual) || 0, diff: R2((Number(s.actual) || 0) - (Number(s.expected) || 0)), st: s.status, res: s.resolution, rnote: s.res_note, note: s.note, by: s.settled_by_name, sat: s.settled_at, at: s.created_at, party: s.party, saved: true, manual: true }); });
+      DF.push({ id: s.trx + '_' + s.kind, trx: s.trx, k: s.kind, t: s.title, op: o.id, xf: s.xfer || o.xf, exp: Number(s.expected) || 0, act: Number(s.actual) || 0, diff: R2((Number(s.actual) || 0) - (Number(s.expected) || 0)), st: s.status, res: s.resolution, rnote: s.res_note, note: s.note, by: s.settled_by_name, sat: s.settled_at, at: s.created_at, party: s.party, saved: true, manual: true, uid: s.id, att: s.att_path ? { n: s.att_name, sz: s.att_size } : null }); });
     DF.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
     var LM = { open: 'open', paid: 'paid', expired: 'exp', cancelled: 'cnl', canceled: 'cnl' };
     LK = ((ov && ov.links) || []).map(function (x) { var c = x.client_contracts && x.client_contracts.contract_no, pm = x.par_meta || {}, par = !!x.par_kind;
@@ -445,10 +445,10 @@
       + (d.k === 'claim' ? '<p class="gx-mut gx-note">' + I('info', 14) + ' المتفق عليه مع Paymob: ' + (o.m === 'mada' || o.m === 'stc' ? 'مدى <bdi dir="ltr">1٪ + 1</bdi> ر.س' : 'البطاقات المحلية <bdi dir="ltr">2.7٪ + 1</bdi> ر.س · الدولية <bdi dir="ltr">3.7٪ + 1</bdi> ر.س') + ' — وما سجّله Paymob «مدى» يُحاسَب بسعر مدى.</p>' : d.k === 'q' ? '<p class="gx-mut gx-note">' + I('info', 14) + ' الرسوم لا تطابق أي سعر في الاتفاق، وPaymob لم يحدد نوع البطاقة — استفسار لا يُحسب مطالبة.</p>' : d.note ? '<p class="gx-mut gx-note">' + I('note-pencil', 14) + ' ' + H(d.note) + '</p>' : ''), true);
     h += links([o.id ? ['go:op:' + o.id, 'list-checks', 'العملية ' + B(d.trx) + (o.name ? ' · ' + H(o.name) : '')] : null, d.xf && xfBy(d.xf) ? ['go:xf:' + d.xf, 'bank', 'التحويل ' + B(d.xf)] : null]);
     var acts = (d.k === 'claim' || d.k === 'q') && CAN.methods ? (d.st === 'open' ? btn('تسجيل إرسالها إلى Paymob', 'm:claim:' + d.id, { pri: 1, g: 'paper-plane-tilt' }) : d.st === 'sent' ? pill('أُرسلت · بانتظار رد Paymob', 'info', 'hourglass-medium') : '') : '';
-    h += d.st === 'closed' ? al('ok', 'check-circle', 'green', 'سُوّي الفرق', H(d.res || 'أُغلق') + (d.rnote ? ' — ' + H(d.rnote) : '') + (d.by ? ' · ' + H(d.by) : '')) : CAN.methods ? '<div class="gx-bar">' + acts + btn('تسوية الفرق', 'm:dset:' + d.id, { gh: !!acts, pri: !acts, g: 'scales' }) + '</div>' : '';
+    h += d.st === 'closed' ? al('ok', 'check-circle', 'green', 'سُوّي الفرق', H(d.res || 'أُغلق') + (d.rnote ? ' — ' + H(d.rnote) : '') + (d.by ? ' · ' + H(d.by) : '')) + (d.att && d.uid ? '<button type="button" class="gx-file" data-a="dfdl:' + d.uid + '">' + I('paperclip', 20) + '<span><b>' + H(d.att.n || 'المرفق') + '</b><small>مرفق التسوية — اضغط للفتح</small></span></button>' : '') : CAN.methods ? '<div class="gx-bar">' + acts + btn('تسوية الفرق', 'm:dset:' + d.id, { gh: !!acts, pri: !acts, g: 'scales' }) + '</div>' : '';
     var lg = [d.manual ? ['note-pencil', 'سُجّل يدويًا', dD(d.at)] : ['upload-simple', 'رصده النظام من تقرير Paymob', dD(d.at)]];
     if (d.st === 'sent') lg.push(['paper-plane-tilt', 'أُرسلت لـ Paymob', ''], ['hourglass-medium', 'بانتظار الرد', '', 'is-wait']);
-    else if (d.st === 'closed') lg.push(['scales', 'سُوّي: ' + H(d.res || ''), (d.by ? H(d.by) + ' · ' : '') + (d.sat ? dD(d.sat) : '')]);
+    else if (d.st === 'closed') { lg.push(['scales', 'سُوّي: ' + H(d.res || ''), (d.by ? H(d.by) + ' · ' : '') + (d.sat ? dD(d.sat) : '')]); if (d.att) lg.push(['paperclip', 'أُرفق: ' + H(d.att.n || ''), '']); }
     else lg.push(['hourglass-medium', 'لم يُسوَّ بعد', '', 'is-wait']);
     h += sec('tl', 'clock-counter-clockwise', 'navy', 'السجل', '', tl(lg), false);
     return h;
@@ -671,8 +671,9 @@
     return modal('scales', 'blue', 'تسوية الفرق', 'العملية ' + d.trx + ' · ' + tabName(pk), amTb([['العملية', B(o0.trx) + (o0.name ? ' · ' + H(o0.name) : '')]], ['الفرق', N(Math.abs(d.diff))])
       + '<div class="gx-opts">' + O.map(function (o, j) { return '<button type="button" class="gx-opt' + (sel === j ? ' is-on' : '') + '" data-a="dso:' + j + '">' + T(o[0], j === 0 ? 'teal' : j === 1 ? 'blue' : 'slate') + '<span><b>' + o[1] + '</b><small>' + o[2] + '</small></span><i>' + I('check', 14) + '</i></button>'; }).join('') + '</div>'
       + (sel != null && O[sel][3] ? al('warn', 'warning', 'saffron', 'انتبه', 'هذه التسوية تمس ' + (pk === 'par' ? 'محفظة الشريك' : 'حساب العميل') + ' وتصله رسالة بها. وإن أردت فأكمل.') : '')
-      + '<label class="gx-fld"><small>ملاحظة التسوية (تُحفظ في السجل)</small><textarea rows="2" data-dsn="1" placeholder="مثال: ردّت Paymob المبلغ في تحويل #48700"></textarea></label><button type="button" class="gx-file" data-a="toast:info:يفتح اختيار الملف">' + I('paperclip', 20) + '<span><b>مرفق (اختياري)</b><small>رد Paymob أو كشف البنك · PDF أو صورة</small></span></button>',
-      btn(ST.busy ? 'جارٍ…' : 'اعتماد التسوية', 'dsok:' + d.id, { pri: 1, g: 'check', dis: sel == null || !!ST.busy }) + btn('تراجع', 'close', { gh: 1 }), 'is-wide');
+      + '<label class="gx-fld"><small>ملاحظة التسوية (تُحفظ في السجل)</small><textarea rows="2" data-dsn="1" placeholder="مثال: ردّت Paymob المبلغ في تحويل #48700"></textarea></label>' + (ST.dfa && ST.dfa.path ? '<div class="gx-file">' + I('paperclip', 20) + '<span><b>' + H(ST.dfa.name) + '</b><small>أُرفق · ' + (Math.round(ST.dfa.size / 1024) || 1) + ' ك.ب — اختياري</small></span><button type="button" class="gx-lnk" data-a="dfax">إزالة</button></div>'
+        : '<label class="gx-file">' + I('paperclip', 20) + '<span><b>' + (ST.dfa && ST.dfa.busy ? 'جارٍ رفع المرفق…' : 'مرفق (اختياري)') + '</b><small>رد Paymob أو كشف البنك · PDF أو صورة حتى 10 ميغابايت</small></span><input type="file" data-dfa="1" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" hidden' + (ST.dfa && ST.dfa.busy ? ' disabled' : '') + '></label>'),
+      btn(ST.busy ? 'جارٍ…' : 'اعتماد التسوية', 'dsok:' + d.id, { pri: 1, g: 'check', dis: sel == null || !!ST.busy || !!(ST.dfa && ST.dfa.busy) }) + btn('تراجع', 'close', { gh: 1 }), 'is-wide');
   }
   function mdDfn(pk) {
     var MY = OPS.filter(function (o) { return o.k === pk && OKST.indexOf(o.st) >= 0; }).slice(0, 12);
@@ -754,7 +755,7 @@
   function act(a) {
     var p = a.split(':'), k = p[0], s = ST.nl;
     if (k !== 'dd' && k !== 'pick') ST.dd = null;
-    if (k === 'm' && p[1] === 'dset') ST.dso = null;
+    if (k === 'm' && p[1] === 'dset') { ST.dso = null; ST.dfa = null; }
     if (k === 'm' && p[1] === 'se') ST.seOn = null;
     if (k === 'tab' || (k === 'go' && p[1] === 'sg') || k === 'home') ST.sf = 'all';
     if (k === 'tab') { ST.tab = p[1]; ST.view = null; ST.stack = []; ST.modal = null; ST.f = F0(); ST.page = 1; ST.dd = null; window.scrollTo(0, 0); }
@@ -804,6 +805,8 @@
     else if (k === 'rqno') { var nt2 = document.querySelector('[data-rqn]'), v2 = nt2 ? nt2.value.trim() : ''; if (v2.length < 4) { ST.toast = ['warn', 'اكتب سبب الرفض — يراه صاحب الطلب']; paint(); return; } run('rq', function () { return api('POST', '/admin/api/pay-ops/' + encodeURIComponent(p[1]) + '/reject', { note: v2 }); }, 'رُفض الطلب وأُبلغ صاحبه'); return; }
     else if (k === 'dfsend') { var ds = DF.filter(function (d) { return d.id === p[1]; })[0]; if (!ds) return; run('df', function () { return api('POST', '/admin/api/pay/diffs', { act: 'send', trx: ds.trx, kind: ds.k, party: dfPk(ds), xfer: ds.xf, title: ds.t, expected: ds.exp, actual: ds.act }); }, 'سُجّل إرسال المطالبة'); return; }
     else if (k === 'dso') ST.dso = +p[1];
+    else if (k === 'dfax') ST.dfa = null;
+    else if (k === 'dfdl') { api('GET', '/admin/api/pay/diffs/' + encodeURIComponent(p[1]) + '/file').then(function (j) { if (j && j.url) window.open(j.url, '_blank', 'noopener'); }).catch(function (e) { ST.toast = ['bad', e.message]; paint(); }); return; }
     else if (k === 'sf') { ST.sf = p[1]; }
     else if (k === 'seon') { setg(); var a3 = ST.modal[1].split(':'), x3 = SETG.filter(function (x) { return x.id === a3[0]; })[0].items[+a3[1]]; ST.seOn = !(ST.seOn == null ? x3[3] !== 'off' : ST.seOn); }
     else if (k === 'seok') { setg(); var x4 = SETG.filter(function (x) { return x.id === p[1]; })[0].items[+p[2]], want = ST.seOn == null ? x4[3] !== 'off' : ST.seOn, key = x4[5] || '';
@@ -813,7 +816,7 @@
       ST.seOn = null;
       run('se', function () { return key.indexOf('s:') === 0 ? api('POST', '/admin/api/pay/settings', { key: key.slice(2), enabled: want, num: pfch ? Number(pfv) : undefined }) : api('POST', '/admin/api/pay/methods/' + encodeURIComponent(key.slice(2)) + '/toggle', { enabled: want }); }, (want ? 'شُغّل «' : 'أُوقف «') + x4[1] + '»'); return; }
     else if (k === 'dsok') { var dd0 = DF.filter(function (d) { return d.id === p[1]; })[0], nt = document.querySelector('[data-dsn]'); if (!dd0 || ST.dso == null) return;
-      run('df', function () { return api('POST', '/admin/api/pay/diffs', { act: 'settle', trx: dd0.trx, kind: dd0.k, party: dfPk(dd0), xfer: dd0.xf, title: dd0.t, expected: dd0.exp, actual: dd0.act, resolution: setOpts(dd0)[ST.dso][1], wallet: setOpts(dd0)[ST.dso][4] || '', res_note: nt ? nt.value : '' }); }, 'سُوّي الفرق'); ST.dso = null; return; }
+      run('df', function () { return api('POST', '/admin/api/pay/diffs', { act: 'settle', trx: dd0.trx, kind: dd0.k, party: dfPk(dd0), xfer: dd0.xf, title: dd0.t, expected: dd0.exp, actual: dd0.act, att_path: ST.dfa && ST.dfa.path || undefined, att_name: ST.dfa && ST.dfa.name || undefined, resolution: setOpts(dd0)[ST.dso][1], wallet: setOpts(dd0)[ST.dso][4] || '', res_note: nt ? nt.value : '' }); }, 'سُوّي الفرق'); ST.dso = null; return; }
     else if (k === 'dfnok') { var gv = function (f) { var e = document.querySelector('[data-dfn="' + f + '"]'); return e ? e.value : ''; }, oo = opBy(gv('op')), ex = Number(gv('exp')), ac = Number(gv('act'));
       if (!oo || !isFinite(ex) || !isFinite(ac) || gv('exp') === '' || gv('act') === '') { ST.toast = ['warn', 'اختر العملية واكتب المتوقع والفعلي']; paint(); return; }
       var kk = gv('k'), tt = { claim: 'رسوم أعلى من المتفق عليه', amt: 'المبلغ لا يطابق المطلوب', q: 'نوع البطاقة غير مؤكد في التقرير', par: 'فرق رسوم الشريك', other: 'فرق آخر' }[kk] || 'فرق';
@@ -834,7 +837,14 @@
     paint();
   }
   document.addEventListener('click', function (ev) { var t = ev.target.closest && ev.target.closest('.gx [data-a], .tqn-cr [data-a]'); if (!t || t.disabled) return; ev.preventDefault(); act(t.getAttribute('data-a')); });
-  document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.getAttribute && t.getAttribute('data-upf') && t.files && t.files[0]) window.__pxv.upPick(t.files[0], paint); });
+  document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.getAttribute && t.getAttribute('data-upf') && t.files && t.files[0]) window.__pxv.upPick(t.files[0], paint);
+    /* v2045: مرفق تسوية الفرق — يُرفع للمخزن ثم يُحفظ مع التسوية عند اعتمادها */
+    if (t && t.getAttribute && t.getAttribute('data-dfa') && t.files && t.files[0]) { var fl = t.files[0];
+      if (fl.size > 10 * 1024 * 1024) { ST.toast = ['warn', 'المرفق أكبر من 10 ميغابايت']; paint(); return; }
+      ST.dfa = { busy: true, name: fl.name, size: fl.size }; paint();
+      api('POST', '/admin/api/pay/diffs/upload-url', { type: fl.type, size: fl.size }).then(function (u) {
+        return fetch(u.url, { method: 'PUT', headers: { 'Content-Type': u.mime, 'x-upsert': 'false' }, body: fl }).then(function (r) { if (!r.ok) throw new Error('تعذّر رفع المرفق — أعد المحاولة.'); ST.dfa = { path: u.path, name: fl.name, size: fl.size }; paint(); });
+      }).catch(function (e) { ST.dfa = null; ST.toast = ['bad', (e && e.message) || 'تعذّر رفع المرفق.']; paint(); }); } });
   document.addEventListener('input', function (ev) {
     var t = ev.target; if (!t.getAttribute) return;
     if (t.getAttribute('data-q')) { ST.f.q = t.value; ST.page = 1; paint(); }

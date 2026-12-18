@@ -1,4 +1,4 @@
-/* v2044 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
+/* v2047 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
  * وحدة مستقلة كـ crq-staff.js وpq-staff.js: المنصة تعطي مكان الصفحة ورأسها ورمز الجلسة، والقاعدة تفرض كل قاعدة وصلاحية.
  * الرأس: «يحتاج إجراءً الآن» + إعدادات القسم، ثم أربعة تبويبات تبقى ظاهرة في كل الصفحات الداخلية للرجوع منها.
  * تحت كل تبويب تبويبات فرعية (لا قوائم مكدّسة): لم يُكملوا التسجيل (جدد · منقولون) · طلبات التوثيق (بحالاتها) · تحديث الملف · التدشين.
@@ -64,7 +64,9 @@ function rel(t) {
   var n = Math.round(h / 24); if (n === 1) return 'أمس'; return 'قبل ' + (n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يومًا');
 }
 function num(n) { return (Number(n) || 0).toLocaleString('en-US'); }
-function cnt(n, one, many) { n = Number(n) || 0; return n + ' ' + (n >= 3 && n <= 10 ? many : one); }
+var ONE = { 'بندًا بانتظار المطابقة': 'بند بانتظار المطابقة', 'بندًا غير مطابق': 'بند غير مطابق', 'بندًا متبقيًا': 'بند متبقٍ', 'بندًا مطابقًا': 'بند مطابق', 'بندًا': 'بند', 'تذكيرًا مُرسلًا': 'تذكير مُرسل',
+  'تعديلًا': 'تعديل', 'حقلًا معدّلًا': 'حقل معدّل', 'حقلًا ناقصًا': 'حقل ناقص', 'حقلًا': 'حقل', 'مرفقًا': 'مرفق' };
+function cnt(n, one, many) { n = Number(n) || 0; return n + ' ' + (n >= 3 && n <= 10 ? many : n <= 2 ? (ONE[one] || one) : one); }
 var ERR = { not_pending: 'الطلب ليس قيد المراجعة.', self_decision: 'لا يراجع صاحب الملف ملفه بنفسه.', staff_required: 'الإسناد لموظف نشط فقط.', no_permission: 'لا تملك صلاحية هذا الإجراء.',
   not_received: 'استلم الطلب أولًا.', note_required: 'اكتب الملاحظة أولًا.', not_found: 'الطلب غير موجود.', reason_required: 'اكتب السبب أولًا.', value_required: 'أدخل القيمة الجديدة.', same_value: 'القيمة لم تتغيّر.',
   bad_option: 'القيمة ليست من خيارات الحقل.', bad_date: 'التاريخ غير صالح.', no_file: 'لا يوجد ملف مرفوع لهذا البند.', recent: 'أُرسل له طلب الإكمال خلال آخر 20 ساعة.', no_phone: 'لا يوجد رقم جوال صالح.',
@@ -142,6 +144,7 @@ async function act(fn, args, okT, okS, after) {
 /* ════════ الأجزاء المشتركة ════════ */
 function avatar(name, tone, big) { var t = TONE[tone] || TONE.teal; return el('span', { class: 'ax-av' + (big ? ' is-big' : ''), 'aria-hidden': 'true', style: 'background:linear-gradient(135deg,' + t[2] + ',' + t[3] + ');box-shadow:0 ' + (big ? 6 : 4) + 'px 0 ' + t[1] }, [String(name || '؟').trim().charAt(0) || '؟']); }
 function fact(k, v, s, col) { return el('div', { class: 'ax-fact' }, [el('span', { class: 'ax-fact-k' }, [k]), el('b', { style: col ? 'color:' + col : null }, [v == null || v === '' ? '—' : v]), s ? el('span', { class: 'ax-fact-s' }, [s]) : null]); }
+function facts(L) { L = L.filter(Boolean); return el('div', { class: 'ax-facts is-' + L.length, style: '--n:' + L.length }, L); }
 function note(tone, t, s) { var C = { ok: ['#12795C', '#E4F5EE', '#BFE5CF'], warn: ['#8A4E08', '#FFF1DC', '#F4E2C4'], bad: ['#B42318', '#FDECEA', '#F5B5AE'], info: ['#132E5E', '#E6EEF8', '#C9D8EE'] }[tone] || ['#132E5E', '#E6EEF8', '#C9D8EE'];
   return el('div', { class: 'ax-note', role: tone === 'bad' ? 'alert' : null, style: 'color:' + C[0] + ';background:' + C[1] + ';border-color:' + C[2] }, [ic(tone === 'ok' ? 'check' : 'alert', 20), el('div', {}, [el('b', {}, [t]), s ? el('div', { class: 'ax-pre' }, [s]) : null])]); }
 function empty(t, s, g, tone) { return el('div', { class: 'ax-empty' }, [tile(g || 'check', tone || 'teal', 52), el('div', {}, [el('b', {}, [t]), s ? el('span', {}, [s]) : null])]); }
@@ -216,7 +219,8 @@ function tabNew() {
     var mt = M === undefined ? 'جارٍ حساب الناقص…' : M === null ? '' : M.length ? cnt(M.length, 'حقلًا ناقصًا', 'حقول ناقصة') : 'مكتمل — لم يُرسل للتوثيق';
     return el('article', { class: 'ax-dcard' }, [
       el('button', { type: 'button', class: 'ax-dcard-h', 'data-live-ok': '', onclick: function () { ST.view = 'draft'; ST.id = d.user_id; draw(); } }, [avatar(d.name, d.migrated ? 'violet' : 'navy'),
-        el('span', { class: 'ax-nm' }, [el('b', {}, [d.name]), el('span', {}, ['سجّل ' + day(d.created_at) + ' · ' + rel(d.created_at) + (mt ? ' · ' + mt : '')])]), ic('left', 18)]),
+        el('span', { class: 'ax-nm' }, [el('b', {}, [d.name]), el('span', {}, ['سجّل ' + day(d.created_at), el('i', { class: 'ax-rel' }, [' · ' + rel(d.created_at)])])]),
+        M && M.length ? pill(M.length + ' ناقص', '#8A4E08', '#FFF1DC') : M ? pill('مكتمل', '#12795C', '#E4F5EE') : M === undefined ? pill('…', '#5A6B85', '#EEF3F8') : null, ic('left', 18)]),
       blocks && blocks.length ? el('div', { class: 'ax-tags' }, blocks.map(function (b) { return el('span', {}, [(BLK[b] || [b])[0]]); })) : null,
       el('div', { class: 'ax-dcard-f' }, [el('span', { style: 'color:' + (d.reminders ? '#12795C' : '#8A4E08') }, [d.reminders ? cnt(d.reminders, 'تذكيرًا مُرسلًا', 'تذكيرات مُرسلة') : 'لم يُذكَّر بعد']),
         d.migrated ? el('span', { class: 'ax-mute' }, ['تحديث المنقولين من قسمهم']) : btn('طلب إكمال الملف', { cls: 'pri', ic: 'bell', sz: 16, on: function () { ST.modal = { k: 'remind', d: d }; draw(); } })])]);
@@ -237,9 +241,9 @@ function pageDraft(uid) {
   var log = Array.isArray(d.log) ? d.log : [], miss = M ? M.length : 0;
   return [cr,
     el('section', { class: 'ax-hero' }, [el('div', { class: 'ax-hero-h' }, [avatar(d.name, d.migrated ? 'violet' : 'navy', true),
-      el('div', { class: 'ax-hero-n' }, [el('h1', {}, [d.name]), el('div', { class: 'ax-row' }, [pill(d.migrated ? 'منقول' : 'جديد', '#3A4D6E', '#EEF3F8'), pill('لم يُرسل الملف', '#8A4E08', '#FFF1DC'), d.tera_id ? pill(d.tera_id, '#3A4D6E', '#F7F9FC') : null])]),
-      el('div', { class: 'ax-facts' }, [fact('التسجيل', day(d.created_at), rel(d.created_at)), fact('آخر دخول', d.last_seen ? rel(d.last_seen) : 'لم يدخل بعد', 'الجلسات: ' + num(d.sessions) + (d.last_close ? ' · ' + (CLOSE[d.last_close] || '') : '')),
-        fact('الناقص', M === undefined ? '…' : miss ? cnt(miss, 'حقلًا', 'حقول') : 'لا نواقص', 'مطلوب للإرسال', '#8A4E08'), fact('التذكيرات', num(d.reminders), 'مرسلة')])]),
+      el('div', { class: 'ax-hero-n' }, [el('h1', {}, [d.name]), el('div', { class: 'ax-row' }, [pill(d.migrated ? 'منقول' : 'جديد', '#3A4D6E', '#EEF3F8'), pill('لم يُرسل الملف', '#8A4E08', '#FFF1DC'), d.tera_id ? pill(d.tera_id, '#3A4D6E', '#F7F9FC') : null])])]),
+      facts([fact('التسجيل', day(d.created_at), rel(d.created_at)), fact('آخر دخول', d.last_seen ? rel(d.last_seen) : 'لم يدخل بعد', 'الجلسات: ' + num(d.sessions) + (d.last_close ? ' · ' + (CLOSE[d.last_close] || '') : '')),
+        fact('الناقص', M === undefined ? '…' : miss ? cnt(miss, 'حقلًا', 'حقول') : 'لا نواقص', 'مطلوب للإرسال', '#8A4E08'), fact('التذكيرات', num(d.reminders), 'مرسلة')]),
       stepper(['التسجيل', 'إكمال الملف', 'إرسال التوثيق', 'المراجعة', 'التدشين'], M && !miss ? 2 : 1, false, true),
       el('div', { class: 'ax-next is-warn' }, [ic('alert', 22), el('b', {}, [M && !miss ? 'التالي: يرسل العميل ملفه للتوثيق' : 'التالي: يكمل العميل ' + (miss ? cnt(miss, 'حقلًا', 'حقول') : 'الناقص') + ' ثم يرسل ملفه']),
         btn('ملف العميل', { cls: 'out', ic: 'idcard', on: function () { if (A().clientFile) A().clientFile(uid); } }),
@@ -264,13 +268,13 @@ function verCard(r) {
   var pm = tot ? Math.round(m / tot * 100) : 0, px = tot ? Math.round(x / tot * 100) : 0;
   return el('article', { class: 'ax-vcard' }, [
     el('button', { type: 'button', class: 'ax-vcard-b', 'data-live-ok': '', onclick: function () { openReq(r.id); } }, [
-      el('span', { class: 'ax-vcard-h' }, [avatar(r.name, 'teal'), el('span', { class: 'ax-nm' }, [el('b', {}, [r.name || '—']), el('span', {}, ['قدّم ' + day(r.submitted_at) + ' · ' + rel(r.submitted_at) + (r.resubmitted ? ' · أُعيد إرساله' : '')])]),
+      el('span', { class: 'ax-vcard-h' }, [avatar(r.name, 'teal'), el('span', { class: 'ax-nm' }, [el('b', {}, [r.name || '—']), el('span', {}, ['قدّم ' + day(r.submitted_at), el('i', { class: 'ax-rel' }, [' · ' + rel(r.submitted_at)]), r.resubmitted ? ' · أُعيد إرساله' : ''])]),
         el('span', { class: 'ax-row' }, [pill(T[0], T[1], T[2]), pill(S[0], S[1], S[2])])]),
-      el('span', { class: 'ax-prog' }, [el('span', { class: 'ax-prog-k' }, ['البنود ', ltr(rv + '/' + tot)]), el('span', { class: 'ax-prog-b' }, [el('i', { style: 'width:' + (pm + px) + '%;background:' + (x ? 'linear-gradient(90deg,#12795C ' + Math.round(pm / Math.max(1, pm + px) * 100) + '%,#E5484D 0)' : '#12795C') })]),
+      s === 'submitted' ? el('span', { class: 'ax-prog' }, [el('span', { class: 'ax-prog-k' }, [cnt(tot, 'بندًا', 'بنود') + ' · لم تبدأ المطابقة'])]) : el('span', { class: 'ax-prog' }, [el('span', { class: 'ax-prog-k' }, ['المطابقة ', ltr(rv + '/' + tot)]), el('span', { class: 'ax-prog-b' }, [el('i', { style: 'width:' + (pm + px) + '%;background:' + (x ? 'linear-gradient(90deg,#12795C ' + Math.round(pm / Math.max(1, pm + px) * 100) + '%,#E5484D 0)' : '#12795C') })]),
         x ? el('span', { class: 'ax-prog-x' }, [x + ' غير مطابق']) : null]),
       stepper(stepNames(s), curStep(s, r.user_id), s === 'returned' || s === 'rejected'),
       el('span', { class: 'ax-vnext' }, [nx])]),
-    el('div', { class: 'ax-vcard-f' }, [ic('assign', 18, 2), el('span', { style: 'color:' + (closed ? '#5A6B85' : r.assigned_to_name ? '#0A1F44' : '#8A4E08') }, [closed ? 'أنجزه: ' + (r.assigned_to_name || '—') : r.assigned_to_name ? 'مُسند إلى ' + r.assigned_to_name : 'غير مُسند']),
+    el('div', { class: 'ax-vcard-f' }, [ic('assign', 18, 2), el('span', { style: 'color:' + (closed ? '#5A6B85' : r.assigned_to_name ? '#0A1F44' : '#8A4E08') }, [closed ? (r.assigned_to_name ? 'أنجزه: ' + r.assigned_to_name : 'أُغلق الطلب') : r.assigned_to_name ? 'مُسند إلى ' + r.assigned_to_name : 'غير مُسند']),
       !closed && s !== 'returned' ? btn(r.assigned_to ? 'تغيير الإسناد' : 'إسناد', { cls: 'teal', on: function () { ST.modal = { k: 'assign', r: r, v: r.assigned_to || '' }; draw(); } }) : null])]);
 }
 function tabVer() {
@@ -325,11 +329,11 @@ function pageReq(id) {
   var tabs = [['match', 'المطابقة', 'shield', (X0.nM + X0.nX) + '/' + I.length], ['docs', 'المستندات', 'file', String(files)], ['chat', 'المراسلات', 'chat', String((V.events || []).filter(function (e) { return (e.kind === 'note' || e.kind === 'client_note') && e.body; }).length)], ['log', 'السجل', 'hist', String((V.events || []).length)]];
   return [cr,
     el('section', { class: 'ax-hero' }, [el('div', { class: 'ax-hero-h' }, [avatar(V.name, 'teal', true),
-      el('div', { class: 'ax-hero-n' }, [el('h1', {}, [V.name || '—']), el('div', { class: 'ax-row' }, [pill(T[0], '#3A4D6E', '#EEF3F8'), pill(S[0], S[1], S[2]), r.tera_id ? pill(r.tera_id, '#3A4D6E', '#F7F9FC') : null])]),
-      el('div', { class: 'ax-facts' }, [fact('تاريخ التقديم', day(V.submitted_at), rel(V.submitted_at)), fact('المسؤول', V.assigned_to_name || 'غير مُسند', V.received_at ? 'استُلم ' + rel(V.received_at) : 'الإسناد من قائمة الطلبات'),
-        fact('البنود', cnt(I.length, 'بندًا', 'بنود'), files ? 'منها ' + cnt(files, 'مرفقًا', 'مرفقات') : 'بلا مرفقات')])]),
+      el('div', { class: 'ax-hero-n' }, [el('h1', {}, [V.name || '—']), el('div', { class: 'ax-row' }, [pill(T[0], '#3A4D6E', '#EEF3F8'), pill(S[0], S[1], S[2]), r.tera_id ? pill(r.tera_id, '#3A4D6E', '#F7F9FC') : null])])]),
+      facts([fact('تاريخ التقديم', day(V.submitted_at), rel(V.submitted_at)), fact(s === 'approved' || s === 'rejected' ? 'أنجزه' : 'المسؤول', V.assigned_to_name || (s === 'approved' || s === 'rejected' ? '—' : 'غير مُسند'), V.received_at ? 'استُلم ' + rel(V.received_at) : 'الإسناد من قائمة الطلبات'),
+        fact('البنود', cnt(I.length, 'بندًا', 'بنود'), files ? 'منها ' + cnt(files, 'مرفقًا', 'مرفقات') : 'بلا مرفقات')]),
       stepper(stepNames(s), curStep(s, V.user_id), red),
-      el('div', { class: 'ax-next' + (red ? ' is-red' : '') }, [ic('alert', 22), el('b', {}, [nxt]), act0 ? btn(ST.busy ? 'جارٍ…' : act0[0], { cls: 'pri big', ic: act0[1], disabled: !!ST.busy, on: act0[2] }) : null]),
+      el('div', { class: 'ax-next' + (red ? ' is-red' : s === 'approved' ? ' is-ok' : '') }, [ic(s === 'approved' ? 'check' : 'alert', 22), el('b', {}, [nxt]), act0 ? btn(ST.busy ? 'جارٍ…' : act0[0], { cls: 'pri big', ic: act0[1], disabled: !!ST.busy, on: act0[2] }) : null]),
       V.decision_note && !X0.inRev ? note(red ? 'bad' : 'info', 'ملاحظة القرار', String(V.decision_note)) : null]),
     el('div', { class: 'ax-rtabs', role: 'tablist', 'aria-label': 'محتوى الطلب' }, tabs.map(function (t) { var on = Q.tab === t[0];
       return el('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'ax-rtab' + (on ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { Q.tab = t[0]; draw(); } }, [ic(t[2], 17), t[1], el('span', {}, [ltr(t[3])])]); })),
@@ -340,14 +344,14 @@ function reqMatch(id, X0) {
   if (!I.length) return empty('لا بنود في هذا الطلب', null, 'shield');
   var x = I[Q.idx] || I[0], it = x.it, b = x.b, bi = I.filter(function (y) { return y.b.block === b.block; }), pos = bi.indexOf(x) + 1;
   var goI = function (k) { if (k < 0 || k >= I.length) return; Q.idx = k; Q.open[I[k].b.block] = true; draw(); };
-  var aside = el('aside', { class: 'ax-blocks', 'aria-label': 'أقسام الطلب' }, (V.blocks || []).filter(function (bb) { return (bb.items || []).length; }).map(function (bb) {
+  var aside = el('aside', { class: 'ax-blocks', 'aria-label': 'أقسام الطلب' }, [el('b', { class: 'ax-blocks-h' }, ['كل البنود'])].concat((V.blocks || []).filter(function (bb) { return (bb.items || []).length; }).map(function (bb) {
     var its = bb.items, dn = its.filter(function (i) { return i.verdict; }).length, op = !!Q.open[bb.block], B = BLK[bb.block] || [bb.title, 'slate', 'layers'], pend = its.filter(function (i) { return !i.verdict; });
     return el('div', { class: 'ax-blk' }, [el('button', { type: 'button', class: 'ax-blk-h', 'aria-expanded': op ? 'true' : 'false', 'data-live-ok': '', onclick: function () { Q.open[bb.block] = !op; draw(); } },
       [tile(B[2], B[1], 30), el('b', {}, [bb.title || B[0]]), el('span', { class: 'ax-blk-c', style: dn === its.length ? 'background:#E4F5EE;color:#12795C' : null }, [ltr(dn + '/' + its.length)]), ic('down', 16)]),
       op ? el('div', { class: 'ax-blk-b' }, its.map(function (i) { var k = I.findIndex(function (y) { return y.it.id === i.id; });
         return el('button', { type: 'button', class: 'ax-it' + (k === Q.idx ? ' is-sel' : ''), 'data-live-ok': '', onclick: function () { goI(k); } }, [el('span', { class: 'ax-dot', style: 'background:' + (i.verdict === 'match' ? '#12795C' : i.verdict === 'mismatch' ? '#E5484D' : '#F0A12B') }), i.label || i.field_key]); })
         .concat(canAct && pend.length > 1 ? [btn('مطابقة المتبقي في القسم (' + pend.length + ')', { cls: 'okline', disabled: !!ST.busy, on: function () { matchRest(id, Q, pend); } })] : [])) : null]);
-  }));
+  })));
   var tot = I.length, pM = Math.round(X0.nM / tot * 360), pX = Math.round((X0.nM + X0.nX) / tot * 360), pct = Math.round((X0.nM + X0.nX) / tot * 100);
   var ring = el('div', { class: 'ax-ringc' }, [el('span', { class: 'ax-ring', style: 'background:conic-gradient(#12795C 0 ' + pM + 'deg,#E5484D 0 ' + pX + 'deg,#E1E8F0 0)' }, [el('span', {}, [ltr(pct + '%')])]),
     el('span', { class: 'ax-rk' }, [el('b', { style: 'color:#12795C' }, [num(X0.nM)]), el('span', {}, ['مطابق'])]), el('span', { class: 'ax-rk' }, [el('b', { style: 'color:#B42318' }, [num(X0.nX)]), el('span', {}, ['غير مطابق'])]),
@@ -364,10 +368,10 @@ function reqMatch(id, X0) {
     it.client_note ? el('div', { class: 'ax-msg is-c' }, ['ملاحظة العميل: ' + it.client_note]) : null,
     it.reason ? el('div', { class: 'ax-msg is-bad' }, [(it.verdict === 'mismatch' ? 'سبب عدم المطابقة: ' : 'السبب السابق: ') + it.reason]) : null,
     notes.map(function (n) { return el('div', { class: 'ax-msg is-note' }, ['ملاحظة داخلية (' + (n.actor || '—') + '): ' + (n.body || '')]); }),
-    el('div', { class: 'ax-verd' }, [btn('مطابق', { cls: 'okbig', ic: 'check', sz: 22, sw: 3, disabled: !canAct || !!ST.busy || it.verdict === 'match', on: function () { itemDo(id, Q, 'admin_verification_item_decide', { p_item: it.id, p_verdict: 'match', p_reason: null }, true); } }),
+    !canAct ? el('div', { class: 'ax-msg is-res ' + (it.verdict === 'match' ? 'is-ok' : it.verdict === 'mismatch' ? 'is-bad' : 'is-warn') }, [ic(it.verdict === 'match' ? 'check' : it.verdict === 'mismatch' ? 'x' : 'clock', 18, 2.6), it.verdict === 'match' ? 'الحكم: مطابق' : it.verdict === 'mismatch' ? 'الحكم: غير مطابق' : 'لم يُحكم على هذا البند بعد']) : el('div', { class: 'ax-verd' }, [btn('مطابق', { cls: 'okbig', ic: 'check', sz: 22, sw: 3, disabled: !canAct || !!ST.busy || it.verdict === 'match', on: function () { itemDo(id, Q, 'admin_verification_item_decide', { p_item: it.id, p_verdict: 'match', p_reason: null }, true); } }),
       btn('غير مطابق', { cls: 'nobig', ic: 'x', sz: 20, sw: 3, disabled: !canAct || !!ST.busy, on: function () { ST.modal = { k: 'mis', id: id, it: it, pick: whyList(it)[0], txt: '' }; draw(); } })]),
     el('div', { class: 'ax-row is-acts' }, [
-      isFile(it) ? null : btn('تصحيح القيمة', { cls: 'out', ic: 'edit', sz: 16, disabled: !canAct, on: function () { openEdit(id, it); } }),
+      isFile(it) || !canAct ? null : btn('تصحيح القيمة', { cls: 'out', ic: 'edit', sz: 16, on: function () { openEdit(id, it); } }),
       btn('ملاحظة داخلية', { cls: 'out', ic: 'note', sz: 16, disabled: !X0.canRev, on: function () { ST.modal = { k: 'inote', id: id, it: it, txt: '' }; draw(); } }),
       it.verdict && canAct ? btn('إلغاء الحكم', { cls: 'out', ic: 'undo', sz: 16, disabled: !!ST.busy, on: function () { itemDo(id, Q, 'admin_verification_reset', { p_id: id, p_block: null, p_item: it.id }, false, 'أُلغي الحكم', 'البند بانتظار المطابقة من جديد.'); } }) : null,
       el('span', { style: 'flex:1' }),
@@ -436,9 +440,9 @@ function pageUpd(id) {
   var ch = Array.isArray(u.changes) ? u.changes : [], pend = u.status === 'pending', U = UST[u.status] || UST.pending;
   var fv = function (v) { return v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? (v.name || v.label || 'مرفق') : String(v); };
   return [cr,
-    el('section', { class: 'ax-hero' }, [el('div', { class: 'ax-hero-h' }, [avatar(u.name, 'saffron', true), el('div', { class: 'ax-hero-n' }, [el('h1', {}, [u.name || '—']), el('div', { class: 'ax-row' }, [pill('تحديث ' + (BLK[u.block] || [u.block || 'الملف'])[0], '#3A4D6E', '#EEF3F8'), pill(U[0], U[1], U[2])])]),
-      el('div', { class: 'ax-facts' }, [fact('تاريخ الطلب', day(u.requested_at), rel(u.requested_at)), fact('الحقول المعدّلة', num(ch.length), (u.files || []).length ? cnt(u.files.length, 'مرفقًا', 'مرفقات') : 'بلا مرفقات'), fact('القرار', pend ? 'بانتظار قرارك' : U[0], pend ? '' : day(u.decided_at))])]),
-      el('div', { class: 'ax-next' + (pend ? ' is-warn' : ' is-ok') }, [el('b', {}, [pend ? (u.is_self ? 'طلبك أنت — يقرّره غيرك' : 'قارن القيم ثم قرّر') : u.status === 'approved' ? 'اعتُمد التحديث وحُفظت القيم في ملف العميل' : 'رُفض الطلب ووصل العميل السبب']),
+    el('section', { class: 'ax-hero' }, [el('div', { class: 'ax-hero-h' }, [avatar(u.name, 'saffron', true), el('div', { class: 'ax-hero-n' }, [el('h1', {}, [u.name || '—']), el('div', { class: 'ax-row' }, [pill('تحديث ' + (BLK[u.block] || [u.block || 'الملف'])[0], '#3A4D6E', '#EEF3F8'), pill(U[0], U[1], U[2])])])]),
+      facts([fact('تاريخ الطلب', day(u.requested_at), rel(u.requested_at)), fact('الحقول المعدّلة', num(ch.length), (u.files || []).length ? cnt(u.files.length, 'مرفقًا', 'مرفقات') : 'بلا مرفقات'), fact('القرار', pend ? 'بانتظار قرارك' : U[0], pend ? '' : day(u.decided_at))]),
+      el('div', { class: 'ax-next' + (pend ? ' is-warn' : u.status === 'rejected' ? ' is-red' : ' is-ok') }, [ic(pend || u.status === 'rejected' ? 'alert' : 'check', 22), el('b', {}, [pend ? (u.is_self ? 'طلبك أنت — يقرّره غيرك' : 'قارن القيم ثم قرّر') : u.status === 'approved' ? 'اعتُمد التحديث وحُفظت القيم في ملف العميل' : 'رُفض الطلب ووصل العميل السبب']),
         btn('ملف العميل', { cls: 'out', ic: 'idcard', on: function () { if (A().clientFile) A().clientFile(u.user_id); } }),
         pend && !u.is_self ? btn('اتخاذ القرار', { cls: 'pri big', ic: 'crown', on: function () { ST.modal = { k: 'upd', u: u, mode: 'approved', pick: UPJ[0], txt: '' }; draw(); } }) : null]),
       !pend && u.status === 'rejected' && u.note ? el('div', { class: 'ax-msg is-bad' }, ['سبب الرفض: ' + u.note]) : null]),

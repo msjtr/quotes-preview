@@ -395,3 +395,4 @@ button.gx-fr{cursor:pointer}
 .gx-sysi{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 12px;border:1px solid rgba(0,0,0,.06)}
 .gx-sysi>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.gx-sysi b{font-size:13.5px;font-weight:800}.gx-sysi small{font-size:12.5px;color:var(--gx-mut);line-height:1.6}
 .gx-sysi.is-r>svg,.gx-sysi.is-r>i{color:#B45309}.gx-sysi.is-n>svg,.gx-sysi.is-n>i{color:#1D4ED8}
+.gx-file{width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;margin-top:8px}.gx-file .gx-lnk{flex:none}
