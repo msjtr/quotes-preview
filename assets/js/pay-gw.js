@@ -35,7 +35,7 @@
   var PK = { wal: 'شحن المحفظة', opp: 'مشاركة في فرصة' };
   var OCN = { test: 'اختبار', admin: 'مدفوعات المشرف', app: 'من تطبيق Paymob', nc: 'بلا عقد', unk: 'مرجع غير معروف' };
   var tone = function (o) { return { ok: 'ok', add: 'ok', part: 'ok', held: 'vi', rev: 'warn', pend: 'warn', fail: 'bad', rf: 'info' }[o.st]; };
-  var subOf = function (o) { return o.k === 'ctr' ? (o.inst ? 'الدفعة ' + o.inst + (o.n ? ' من ' + o.n : '') : 'دفعة عقد') + (o.rfd && o.rfd < o.amt ? ' · استُرد جزء منها' : '') : o.k === 'par' ? PK[o.pk] + (o.opp ? ' · ' + o.opp + ' · ' + o.sh + ' حصص' : '') + (o.pl ? ' · عبر رابط' : '') : OCN[o.oc] || o.ref; };
+  var subOf = function (o) { return o.k === 'ctr' ? (o.inst ? 'الدفعة ' + o.inst + (o.n ? ' من ' + o.n : '') : 'دفعة عقد') + (o.rfd && o.rfd < o.amt ? ' · استُرد جزء منها' : '') : o.k === 'par' ? (PK[o.pk] || 'إيداع') + (o.opp ? ' · ' + o.opp + (o.sh ? ' · ' + o.sh + ' حصص' : '') : '') : OCN[o.oc] || o.ref; };
   var XS = { ok: ['مطابق', 'ok', 'check-circle'], claim: ['فيه مطالبة', 'bad', 'warning'], q: ['فيه استفسار', 'warn', 'question'], wait: ['بانتظار البنك', 'info', 'hourglass-medium'] };
   var opBy = function (id) { return OPS.filter(function (o) { return o.id === id || o.trx === id; })[0]; };
   var xfBy = function (id) { return XF.filter(function (x) { return x.id === id; })[0]; };
@@ -59,14 +59,16 @@
     PX = window.__pxv.build(j); OV = ov; CAN = Object.assign({}, j.can || {}, (ov && ov.can) || {});
     var est = function (t) { var k = t.net === 'mada' || t.net === 'stcpay' ? 'm' : 'v'; return window.__pxv.exp(k, t.amt); };
     OPS = PX.T.map(function (t) {
-      var oc = t.oc ? (t.oc === 'tst' ? 'test' : t.oc === 'own' ? 'admin' : t.src === 'app' ? 'app' : 'nc') : null, e = t.pf == null ? est(t) : null, rf = t.rfd > 0;
+      var par = t.party === 'par', oc = par ? null : t.oc ? (t.oc === 'tst' ? 'test' : t.oc === 'own' ? 'admin' : t.src === 'app' ? 'app' : 'nc') : null, e = t.pf == null ? est(t) : null, rf = t.rfd > 0, P0 = t.par || {};
+      if (par) return { id: t.trx, trx: t.trx, k: 'par', pk: P0.kind === 'opp' ? 'opp' : 'wal', name: t.name || '—', ref: P0.dep || '', opp: P0.opp || '', sh: P0.sh, amt: t.amt, at: t.at,
+        m: t.apple ? 'apple' : NETM[t.net] || 'unk', l4: t.last4 || '', st: rf ? 'rf' : 'add', rfd: t.rfd || 0, fee: rf ? 0 : t.pf != null ? t.pf : e.fe, vat: rf ? 0 : t.pf != null ? t.pv : e.va, est: t.pf == null, xf: t.xfer || null, cl: t.k, src: t.src, gw: t.gw || {}, t: t };
       return { id: t.trx, trx: t.trx, k: oc ? 'out' : 'ctr', oc: oc, name: t.name || (oc ? 'دافع غير معروف' : '—'), ref: t.contract || OCN[oc] || '', inst: t.seq, n: t.of, amt: t.amt, at: t.at,
         m: t.apple ? 'apple' : NETM[t.net] || 'unk', l4: t.last4 || '', st: rf ? 'rf' : 'ok', rfd: t.rfd || 0,
         fee: rf ? 0 : t.pf != null ? t.pf : e.fe, vat: rf ? 0 : t.pv != null ? t.pv : e.va, est: t.pf == null, xf: t.xfer || null, cl: t.k, ccl: t.cl, src: t.src, gw: t.gw || {}, t: t };
     });
     ((ex && ex.ops) || []).forEach(function (x) {
       if (opBy(x.trx)) return;
-      OPS.push({ id: x.trx, trx: x.trx, k: x.contract ? 'ctr' : 'out', oc: x.contract ? null : x.test ? 'test' : 'nc', name: x.name || '—', ref: x.contract || '', amt: x.amt, at: x.at, m: NETM[x.net] || 'unk', l4: x.last4 || '',
+      OPS.push({ id: x.trx, trx: x.trx, k: x.party === 'par' ? 'par' : x.contract ? 'ctr' : 'out', pk: 'wal', oc: x.party === 'par' || x.contract ? null : x.test ? 'test' : 'nc', name: x.name || '—', ref: x.contract || '', amt: x.amt, at: x.at, m: NETM[x.net] || 'unk', l4: x.last4 || '',
         st: x.st === 'failed' ? 'fail' : 'pend', why: whyAr(x.why), fee: 0, vat: 0, xf: null, gw: {} });
     });
     OPS.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
@@ -303,7 +305,8 @@
     if (o.st === 'ok' && o.t && !o.t.ext && !rq && CAN.methods) acts.push(at('arrow-counter-clockwise', 'saffron', 'استرداد', 'يُعاد المبلغ كاملًا للبطاقة', 'm:rf:' + o.id));
     h += '<div class="gx-ats is-' + acts.length + '">' + acts.join('') + '</div>';
     h += links([o.xf && xfBy(o.xf) ? ['go:xf:' + o.xf, 'bank', 'التحويل ' + B(o.xf)] : null, lk ? ['go:lk:' + lk.id, 'link-simple', 'الرابط ' + B(lk.id)] : null, rq ? ['go:rq:' + rq.id, 'arrow-counter-clockwise', 'طلب ' + RQK[rq.kind] + ' ' + B(rq.id)] : null, df ? ['go:df:' + df.id, 'warning', 'الفرق ' + B(df.id)] : null]);
-    var R = par ? [['قيمة ' + (o.opp ? 'الحصص · ' + o.sh + ' حصص' : 'الشحن'), N(o.base)], ['رسوم البوابة على الشريك', N(o.pfee)], ['ضريبة الرسوم', N(o.pvat)], ['رسوم Paymob الفعلية مع الضريبة', '−' + N(o.fee + o.vat)]]
+    /* رسوم البوابة على الشريك موقوفة — يدفع الشريك المبلغ وحده، والمنصة تتحمّل رسوم Paymob */
+    var R = par ? [['أُضيف لمحفظة الشريك ' + (o.ref ? B(o.ref) : ''), N(o.amt)], ['رسوم Paymob على المنصة', o.fee ? '−' + N(o.fee) : '—'], ['ضريبة الرسوم', o.vat ? '−' + N(o.vat) : '—']]
       : [['رسوم Paymob', o.fee ? '−' + N(o.fee) : '—'], ['ضريبة الرسوم', o.vat ? '−' + N(o.vat) : '—']];
     if (o.st === 'rf') R = [['المبلغ المدفوع', N(o.amt)], ['أُعيد للدافع', '−' + N(o.amt)], ['رسوم البوابة', 'ملغاة — لا تُحسب على أحد']];
     var net = o.st === 'rf' ? 0 : o.amt - o.fee - o.vat;
@@ -312,7 +315,7 @@
     var log = [['credit-card', 'بدأ الدفع', (o.pl ? 'من الرابط ' + o.pl : o.src === 'app' ? 'من تطبيق Paymob' : par ? 'من «إيداع رصيد»' : 'من بوابة الدفع') + ' · ' + dD(o.at) + ' ' + tT(o.at)]];
     if (o.st === 'fail') log.push(['x-circle', 'رُفضت', H(o.why || 'رفض البنك'), 'is-wait']);
     else if (o.st === 'pend') log.push(['hourglass-medium', 'بانتظار تأكيد Paymob', 'لم يصل الإشعار', 'is-wait']);
-    else { log.push(['check-circle', 'نجح الدفع', 'تأكيد Paymob · ' + tT(o.at)]); log.push(par ? ['wallet', o.st === 'held' ? 'حُجز للمشاركة ' + o.prt : o.st === 'part' ? 'خُصم للمشاركة ' + o.prt : 'أُضيف لمحفظة الشريك', 'تلقائيًا'] : o.k === 'ctr' ? ['receipt', 'سُجّلت في العقد ' + o.ref, ''] : ['tray', 'سُجّلت خارج العقود', '']); log.push(o.xf && xfBy(o.xf) ? ['bank', 'دخلت التحويل ' + o.xf, xfBy(o.xf).at ? dD(xfBy(o.xf).at) : ''] : ['hourglass-medium', 'تنتظر تحويل Paymob', '', 'is-wait']); }
+    else { log.push(['check-circle', 'نجح الدفع', 'تأكيد Paymob · ' + tT(o.at)]); log.push(par ? ['wallet', 'أُضيف لمحفظة الشريك ' + (o.ref || ''), o.opp ? 'للمشاركة في ' + o.opp + ' — يُحجز عند إكمال انضمامه' : 'تلقائيًا'] : o.k === 'ctr' ? ['receipt', 'سُجّلت في العقد ' + o.ref, ''] : ['tray', 'سُجّلت خارج العقود', '']); log.push(o.xf && xfBy(o.xf) ? ['bank', 'دخلت التحويل ' + o.xf, xfBy(o.xf).at ? dD(xfBy(o.xf).at) : ''] : ['hourglass-medium', 'تنتظر تحويل Paymob', '', 'is-wait']); }
     if (o.st === 'rf') log.push(['arrow-counter-clockwise', 'استُردت', N(o.rfd) + ' ر.س أُعيدت للبطاقة — الرسوم ملغاة']);
     h += sec('tl', 'clock-counter-clockwise', 'navy', 'السجل', '', tl(log), false);
     return h;
@@ -414,7 +417,7 @@
     else h += al(r.st === 'done' ? 'none' : 'bad', r.st === 'done' ? 'check-circle' : 'x-circle', r.st === 'done' ? 'green' : 'red', r.st === 'done' ? 'أُعيد المبلغ للبطاقة' : 'سبب الرفض', r.note ? H(r.note) : 'أُبلغ صاحب الطلب');
     h += links([o.id ? ['go:op:' + o.id, 'list-checks', 'العملية ' + B(o.trx)] : null]);
     if (r.failed && r.st === 'open') h += al('warn', 'warning', 'saffron', 'تعذّر التنفيذ في المرة السابقة', r.note ? H(r.note) : 'الطلب باقٍ مفتوحًا — أعد المحاولة');
-    if (par && o.prt && r.st === 'open') h += al('warn', 'warning', 'saffron', 'انتبه', 'المبلغ محجوز للمشاركة ' + o.prt + ' — الاعتماد يلغي المشاركة ثم يخصم من محفظته ويعيده لبطاقته. وإن أردت فأكمل.');
+    if (false) h += al('warn', 'warning', 'saffron', 'انتبه', 'المبلغ محجوز للمشاركة ' + o.prt + ' — الاعتماد يلغي المشاركة ثم يخصم من محفظته ويعيده لبطاقته. وإن أردت فأكمل.');
     if (r.st === 'open') h += sec('ef', 'receipt', 'saffron', 'أثر الاعتماد مفصّلًا', '', amTb([[r.kind === 'void' ? 'العملية' : 'يُعاد إلى', r.kind === 'void' ? 'تُلغى في Paymob' : MT[o.m] + ' •' + o.l4 + ' — ' + N(r.amt) + ' ر.س'], ['رسوم البوابة', 'تُلغى — لا تُحسب على المنصة ولا على الدافع'], [par ? 'محفظة الشريك' : 'أثره على العقد', par ? 'يُخصم منها ' + N(o.base) + ' ر.س' : 'الدفعة ' + o.inst + ' من ' + o.n + ' تعود مستحقة'], ['الإيصال', o.k === 'ctr' ? 'يُلغى ويصدر إشعار استرداد' : 'يصدر إشعار استرداد']]), true);
     return h;
   }
@@ -540,8 +543,8 @@
         ['العمليات', 'الاسترداد', 'كامل المبلغ — والرسوم تُلغى مع العملية', on('refunds'), 'sw', 's:refunds'], ['العمليات', 'الإلغاء', 'قبل التسوية في اليوم نفسه', on('voids'), 'sw', 's:voids'],
         ['العمليات', 'الاستعلام', 'سؤال Paymob عن حالة العملية', on('inquiry'), 'sw', 's:inquiry'], ['العمليات', 'التحصيل اللاحق', 'للعمليات المحجوزة قبل التحصيل', on('capture'), 'sw', 's:capture']] },
       { id: 'mt', g: 'credit-card', c: 'teal', t: 'وسائل الدفع', d: 'أرقام الربط في Paymob · الوضع الحي والاختبار', items: M.map(function (m) { return [m.mode === 'live' ? 'الوضع الحي' : 'الاختبار', m.label, 'رقم الربط ' + m.integration_id, m.enabled ? 'on' : 'off', 'sw', 'm:' + m.id]; }) },
-      { id: 'par', g: 'handshake', c: 'violet', t: 'الشركاء', d: 'الدفع عبر البوابة · الرسوم · الاسترداد — المرحلة التالية', items: [
-        ['الخدمات', 'شحن المحفظة عبر البوابة', 'يُفعَّل مع دفع الشركاء (DPG)', 'off', 'ro'], ['الخدمات', 'الدفع في الفرصة عبر البوابة', 'يُفعَّل مع دفع الشركاء (DPG)', 'off', 'ro'], ['الخدمات', 'روابط الشركاء', 'يُفعَّل مع دفع الشركاء', 'off', 'ro'],
+      { id: 'par', g: 'handshake', c: 'violet', t: 'الشركاء', d: 'شحن المحفظة · الدفع في الفرصة · الرسوم · الاسترداد', items: [
+        ['الخدمات', 'شحن المحفظة عبر البوابة', 'خيار «بوابة الدفع» في «إيداع رصيد» — عمليته DPG وتُضاف للمحفظة فورًا', on('par_wallet'), 'sw', 's:par_wallet'], ['الخدمات', 'الدفع في الفرصة عبر البوابة', 'خيار «بوابة الدفع» في الانضمام — يُضاف للمحفظة ثم يُحجز للمشاركة', on('par_opp'), 'sw', 's:par_opp'], ['الخدمات', 'روابط الشركاء', 'المرحلة التالية', 'off', 'ro'],
         ['الرسوم', 'رسوم البوابة على الشريك', 'موقوفة — المنصة تتحمّل رسوم Paymob، ويدفع الشريك المبلغ فقط', 'off', 'ro'], ['الاسترداد', 'الرسوم عند الاسترداد', 'تُلغى ويُعاد المبلغ كاملًا (RPG) — لا تُحسب على المنصة ولا على الدافع', 'on', 'ro']] },
       { id: 'rec', g: 'calendar-check', c: 'slate', t: 'الخصم المتكرر', d: 'البطاقات المحفوظة · الاشتراكات', items: [
         ['الخدمة', 'البطاقات المحفوظة', 'يحفظ الدافع بطاقته في صفحة Paymob', on('saved_cards'), 'sw', 's:saved_cards'], ['الخدمة', 'الاشتراكات', 'تحتاج مفتاح API ووسيلة MOTO', on('subscriptions'), 'sw', 's:subscriptions']] }];
@@ -580,7 +583,7 @@
   function modal(g, c, t, s, body, foot, cls) { return '<div class="gx-ov" data-a="close"></div><div class="gx-md ' + (cls || '') + '" role="dialog" aria-modal="true"><div class="gx-mh">' + T(g, c) + '<span><b>' + t + '</b><small>' + s + '</small></span><button type="button" class="gx-ib" data-a="close" aria-label="إغلاق">' + I('x', 18) + '</button></div><div class="gx-mb">' + body + '</div>' + (foot ? '<div class="gx-mf">' + foot + '</div>' : '') + '</div>'; }
   function mdRf(o) {
     return modal('arrow-counter-clockwise', 'saffron', 'استرداد العملية', 'عملية ' + o.trx + ' · ' + H(o.name),
-      amTb([[o.k === 'ctr' ? 'أثره على العقد' : 'العملية', o.k === 'ctr' ? 'الدفعة ' + (o.inst || '') + ' تعود مستحقة' : 'خارج العقود'], ['رسوم البوابة', 'تُلغى — لا تُحسب على المنصة ولا على الدافع']], ['يُعاد إلى ' + MT[o.m] + (o.l4 ? ' ' + B('•' + o.l4) : ''), N(o.amt)])
+      amTb([[o.k === 'ctr' ? 'أثره على العقد' : o.k === 'par' ? 'محفظة الشريك' : 'العملية', o.k === 'ctr' ? 'الدفعة ' + (o.inst || '') + ' تعود مستحقة' : o.k === 'par' ? 'يُخصم منها ' + N(o.amt) + ' ر.س بعملية RPG' : 'خارج العقود'], ['رسوم البوابة', 'تُلغى — لا تُحسب على المنصة ولا على الدافع']], ['يُعاد إلى ' + MT[o.m] + (o.l4 ? ' ' + B('•' + o.l4) : ''), N(o.amt)])
       + al('warn', 'warning', 'saffron', 'انتبه', 'يُنفَّذ الآن في Paymob ولا يمكن التراجع عنه، ويصل الدافع إشعار الاسترداد. وإن أردت فأكمل.'),
       btn(ST.busy ? 'جارٍ التنفيذ…' : 'نعم، نفّذ الاسترداد', 'rfgo:' + o.trx, { pri: 1, g: 'check-circle', dis: !!ST.busy }) + btn('تراجع', 'close', { gh: 1 }));
   }
@@ -593,8 +596,8 @@
   function mdClaim(d) { var o = opBy(d.op) || {}; return modal('paper-plane-tilt', 'red', 'تسجيل إرسال المطالبة', 'العملية ' + d.trx + ' · ' + H(d.t), amTb([['التحويل', d.xf ? B(d.xf) : '—'], ['العملية', B(d.trx) + (o.name ? ' · ' + H(o.name) : '')], ['المتوقع', N(d.exp)], ['في تقرير Paymob', N(d.act)]], ['الفرق', N(d.diff)]) + '<p class="gx-mut gx-note">' + I('info', 14) + ' أرسل المطالبة لـ Paymob من قناتك المعتادة، ثم سجّل هنا أنها أُرسلت — وتبقى مفتوحة حتى تسويتها.</p>', btn(ST.busy ? 'جارٍ…' : 'سُجّل الإرسال', 'dfsend:' + d.id, { pri: 1, g: 'check' }) + btn('تراجع', 'close', { gh: 1 })); }
   function setOpts(d) {
     var pk = dfPk(d);
-    if (pk === 'par') return d.diff > 0 ? [['buildings', 'تتحمله المنصة', 'يُقيَّد مصروفًا على المنصة — لا يمس محفظة الشريك', 0], ['wallet', 'يُخصم من محفظة الشريك', 'بعملية DED بمبلغ ' + N(d.diff) + ' ر.س، ويُبلَّغ الشريك من قالب الفهرس', 1]]
-      : [['buildings', 'يبقى للمنصة', 'ضمن رسوم البوابة المعتمدة على الشريك', 0], ['wallet', 'يُعاد لمحفظة الشريك', 'بعملية GRT بمبلغ ' + N(-d.diff) + ' ر.س، ويُبلَّغ من قالب الفهرس', 1]];
+    if (pk === 'par' && d.k === 'par') return d.diff > 0 ? [['buildings', 'تتحمله المنصة', 'يُقيَّد مصروفًا على المنصة — لا يمس محفظة الشريك', 0], ['wallet', 'يُخصم من محفظة الشريك', 'بعملية DED بمبلغ ' + N(d.diff) + ' ر.س من رصيده المتاح', 1, 'deduct']]
+      : [['buildings', 'يبقى للمنصة', 'لا يمس محفظة الشريك', 0], ['wallet', 'يُعاد لمحفظة الشريك', 'بعملية GRT بمبلغ ' + N(-d.diff) + ' ر.س تُضاف لرصيده', 1, 'grant']];
     if (d.k === 'amt') return [['clipboard-text', 'يبقى مستحقًا في الدفعة', 'يظهر الباقي ' + N(Math.abs(d.diff)) + ' ر.س على الدفعة نفسها', 1], ['link-simple', 'تحصيله برابط دفع للعميل', 'يُنشأ رابط بالباقي من «رابط دفع لعميل»', 1], ['buildings', 'تتحمله المنصة', 'تُقفل الدفعة ويُقيَّد الفرق على المنصة', 0]];
     return [['arrow-counter-clockwise', 'استُرد من Paymob', 'يُسجَّل المبلغ المسترد وتاريخه في التحويل القادم', 0], ['file-text', 'خطأ في التقرير', 'لا فرق فعلي — يُصحَّح من التقرير التالي', 0], ['buildings', 'تتحمله المنصة', 'يُقيَّد مصروفًا على المنصة', 0]];
   }
@@ -728,7 +731,7 @@
       ST.seOn = null;
       run('se', function () { return key.indexOf('s:') === 0 ? api('POST', '/admin/api/pay/settings', { key: key.slice(2), enabled: want }) : api('POST', '/admin/api/pay/methods/' + encodeURIComponent(key.slice(2)) + '/toggle', { enabled: want }); }, (want ? 'شُغّل «' : 'أُوقف «') + x4[1] + '»'); return; }
     else if (k === 'dsok') { var dd0 = DF.filter(function (d) { return d.id === p[1]; })[0], nt = document.querySelector('[data-dsn]'); if (!dd0 || ST.dso == null) return;
-      run('df', function () { return api('POST', '/admin/api/pay/diffs', { act: 'settle', trx: dd0.trx, kind: dd0.k, party: dfPk(dd0), xfer: dd0.xf, title: dd0.t, expected: dd0.exp, actual: dd0.act, resolution: setOpts(dd0)[ST.dso][1], res_note: nt ? nt.value : '' }); }, 'سُوّي الفرق'); ST.dso = null; return; }
+      run('df', function () { return api('POST', '/admin/api/pay/diffs', { act: 'settle', trx: dd0.trx, kind: dd0.k, party: dfPk(dd0), xfer: dd0.xf, title: dd0.t, expected: dd0.exp, actual: dd0.act, resolution: setOpts(dd0)[ST.dso][1], wallet: setOpts(dd0)[ST.dso][4] || '', res_note: nt ? nt.value : '' }); }, 'سُوّي الفرق'); ST.dso = null; return; }
     else if (k === 'dfnok') { var gv = function (f) { var e = document.querySelector('[data-dfn="' + f + '"]'); return e ? e.value : ''; }, oo = opBy(gv('op')), ex = Number(gv('exp')), ac = Number(gv('act'));
       if (!oo || !isFinite(ex) || !isFinite(ac) || gv('exp') === '' || gv('act') === '') { ST.toast = ['warn', 'اختر العملية واكتب المتوقع والفعلي']; paint(); return; }
       var kk = gv('k'), tt = { claim: 'رسوم أعلى من المتفق عليه', amt: 'المبلغ لا يطابق المطلوب', q: 'نوع البطاقة غير مؤكد في التقرير', par: 'فرق رسوم الشريك', other: 'فرق آخر' }[kk] || 'فرق';
