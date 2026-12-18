@@ -97,7 +97,7 @@
       var st = LM[x.status] || 'exp'; if (par && st === 'cnl' && pm.stop) st = 'stop';
       return { id: x.ref_no || x.id, uid: x.id, who: par ? 'par' : 'cl', pk: x.par_kind || '', meta: pm, uidP: x.user_id, name: (x.payer && x.payer.full_name) || x.payer_name || 'دافع خارجي',
         what: par ? (x.description || (x.par_kind === 'opp' ? 'مشاركة في فرصة' : 'شحن المحفظة')) : c ? 'دفعة من العقد ' + c : (x.description || 'مبلغ بلا عقد'), amt: Number(x.amount) || 0,
-        st: st, why: st === 'stop' ? (pm.stop === 'full' ? 'اكتملت الفرصة ' : 'أُغلقت الفرصة ') + (pm.opp_no || '') + ' قبل الدفع' : '', at: x.created_at, exp: x.expires_at, url: x.url, sent: x.sent_at, paid: x.paid_at, op: null }; });
+        st: st, why: st === 'stop' ? (pm.stop === 'limit' ? 'وصل الشريك المحدد له في الفرصة ' : pm.stop === 'full' ? 'اكتملت الفرصة ' : 'أُغلقت الفرصة ') + (pm.opp_no || '') + ' قبل الدفع' : '', at: x.created_at, exp: x.expires_at, url: x.url, sent: x.sent_at, paid: x.paid_at, op: null }; });
     (ov && ov.txns || []).forEach(function (t) { if (t.link_ref) { var l = LK.filter(function (x) { return x.id === t.link_ref; })[0], o = opBy(String(t.trx)); if (l && o) { l.op = o.id; o.pl = l.id; } } });
     FL = (j.files || []).map(function (f) { var c = f.changed || {};
       return { id: f.id, n: f.name, k: f.kind === 'att' ? 'مرفق' : f.kind === 'xfers' ? 'تقرير التحويلات' : 'تقرير العمليات', at: f.uploaded_at, by: f.by || '', rows: f.rows_n || 0, matched: f.matched, ch: c, cols: f.cols || [], unused: f.unused || [],
@@ -619,11 +619,14 @@
       var opt = function (k, g, c, t, sub, dis) { return '<button type="button" class="gx-opt' + (s.kind === k ? ' is-on' : '') + '" data-a="pl:kind:' + k + '"' + (dis ? ' disabled' : '') + '>' + T(g, c) + '<span><b>' + t + '</b><small>' + sub + '</small></span><i>' + I('check', 14) + '</i></button>'; };
       body += opt('opp', 'handshake', 'violet', 'مشاركة في فرصة', PLD.opps.length ? (PLD.opps.length === 1 ? 'فرصة واحدة مفتوحة له' : PLD.opps.length === 2 ? 'فرصتان مفتوحتان له' : PLD.opps.length + ' فرص مفتوحة له') + ' — تختار الفرصة وعدد الحصص' : PLD.busy ? 'جارٍ جلب الفرص…' : 'لا فرص مفتوحة له الآن', !PLD.opps.length)
         + opt('wal', 'wallet', 'green', 'شحن المحفظة', 'رصيد المحفظة الآن ' + (P.wal != null ? N(P.wal) + ' ر.س' : '—'));
-      if (s.kind === 'opp') { body += '<div class="gx-sub2"><b class="gx-lb">الفرصة</b><div class="gx-ins">' + PLD.opps.map(function (o) { var on = s.opp === o.id; return '<button type="button" class="gx-in1' + (on ? ' is-on' : '') + '" data-a="pl:opp:' + o.id + '"><span class="gx-ck' + (on ? ' is-on' : '') + '">' + I('check', 14) + '</span><span><b>' + B(o.no) + ' · ' + H(o.title) + '</b><small>سعر الحصة ' + N(o.price) + ' ر.س · المتاح ' + o.left + (o.left === 1 ? ' حصة' : ' حصص') + '</small></span></button>'; }).join('') + '</div>';
-        if (O) body += '<label class="gx-fld"><small>عدد الحصص' + (O.min ? ' · الأقل ' + O.min : '') + (O.max ? ' · الأعلى ' + O.max : '') + '</small><input class="gx-inp" data-plf="sh" inputmode="numeric" dir="ltr" value="' + H(s.sh || '') + '" placeholder="1"></label>';
+      if (s.kind === 'opp') { body += '<div class="gx-sub2"><b class="gx-lb">الفرصة</b><div class="gx-ins">' + PLD.opps.map(function (o) { var on = s.opp === o.id; return '<button type="button" class="gx-in1' + (on ? ' is-on' : '') + '" data-a="pl:opp:' + o.id + '"><span class="gx-ck' + (on ? ' is-on' : '') + '">' + I('check', 14) + '</span><span><b>' + B(o.no) + ' · ' + H(o.title) + '</b><small>سعر الحصة ' + N(o.price) + ' ر.س · المتاح ' + o.left + (o.left === 1 ? ' حصة' : ' حصص') + (o.max ? ' · حدّه ' + o.max + ' · المتبقي له ' + (o.room || 0) : '') + (o.pending ? ' · له طلب معلّق' : '') + '</small></span></button>'; }).join('') + '</div>';
+        if (O) body += '<label class="gx-fld"><small>عدد الحصص' + (O.min ? ' · الأقل ' + O.min : '') + (O.room != null ? ' · المتبقي له ' + O.room : '') + '</small><input class="gx-inp" data-plf="sh" inputmode="numeric" dir="ltr" value="' + H(s.sh || '') + '" placeholder="1"></label>';
         body += '</div>';
-        ok = !!O && (+s.sh) >= 1 && (+s.sh) <= O.left && (!O.min || (+s.sh) >= O.min) && (!O.max || (+s.sh) <= O.max);
-        if (O && (+s.sh) > O.left) body += al('warn', 'warning', 'saffron', 'انتبه', 'المتاح في الفرصة ' + O.left + ' فقط');
+        var cap0 = O ? (O.room != null ? Math.min(O.left, O.room) : O.left) : 0;
+        ok = !!O && !O.pending && (+s.sh) >= 1 && (+s.sh) <= cap0 && (!O.min || (+s.sh) >= O.min);
+        if (O && O.pending) body += al('bad', 'x-circle', 'red', 'لا يمكن إنشاء الرابط', 'للشريك طلب انضمام معلّق في هذه الفرصة — يُنتظر قراره قبل أي دفع جديد فيها.');
+        else if (O && O.room != null && (+s.sh) > O.room) body += al('bad', 'x-circle', 'red', 'تجاوز المحدد له', 'المحدد للشريك في هذه الفرصة ' + O.max + ' حصص (' + N(O.max * O.price) + ' ر.س)' + (O.mine ? ' — شارك بـ' + O.mine + (O.mine === 1 ? ' حصة' : ' حصص') : '') + '، والمتبقي له ' + O.room + '.');
+        else if (O && (+s.sh) > O.left) body += al('warn', 'warning', 'saffron', 'انتبه', 'المتاح في الفرصة ' + O.left + ' فقط');
       } else if (s.kind === 'wal') { body += '<div class="gx-sub2"><label class="gx-fld"><small>مبلغ الشحن (ر.س) · من 10 إلى 200,000</small><input class="gx-inp" data-plf="amt" inputmode="decimal" dir="ltr" value="' + H(s.amt || '') + '" placeholder="0.00"></label></div>'; ok = amt >= 10 && amt <= 200000; }
       else ok = false;
     } else if (s.step === 3) {
