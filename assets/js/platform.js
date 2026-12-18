@@ -38014,6 +38014,10 @@ const PXV = { tab: 'x', fx: 'all', q: '', pn: 25, pp: 0, st: [], D: null, can: {
 function pxvOpenAt(tab, page, sub) { PXV.tab = tab || 'x'; if (sub) PXV.sub = sub; PXV.next = page || null; PXV.st = []; try { if (typeof go === 'function') go('other', 'fin-xfer'); else location.hash = '#fin-xfer'; } catch (err) { location.hash = '#fin-xfer'; } }
 function pxvTab(tab, sub) { PXV.tab = tab || 'x'; if (sub) PXV.sub = sub; PXV.st = []; return lvFinXfer(); }
 try { window.pxvOpenAt = pxvOpenAt; window.pxvTab = pxvTab; } catch (err) { void err; }
+/* v2033: «بوابة الدفع» بالتصميم الجديد (pay-gw.js) تستعمل منطق التصنيف والرفع نفسه من هنا — لا نسخة ثانية منه */
+try { window.__pxv = { build: function (j) { return pxvBuild(j); }, exp: function (k, a) { return pxvExp(k, a); }, up: function () { return PXV.up || null; }, clearUp: function () { PXV.up = null; },
+  upPick: function (f, p) { return pxvUpPick(f, p); }, upGo: function (p, r) { return pxvUpGo(p, r); }, go: function (t, o) { return go(t, o); },
+  plNew: function () { try { tqnPlReset(); PAYC.made = null; } catch (err) { void err; } go('other', 'fin-plnew'); } }; } catch (err) { void err; }
 const PXV_RT = { m: ['مدى', 1, 1], s: ['STC Pay', 1, 1], v: ['محلية', 2.7, 1], i: ['دولية', 3.7, 1] };
 const PXV_TF = 8; /* رسم التحويل البنكي في تفصيل كل تحويل بلوحة Paymob */
 const PXV_WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -45196,7 +45200,7 @@ if (t0 && t0.channel && t0.channel !== 'account' && typeof admTrOpen === 'functi
   lp('fin-pay', 'تحويلات العملاء', 'fin', 'fin-cin', function () { return LP['fin-cin'].run.apply(this, arguments); });
   lp('fin-gw', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return window.pxvTab('p', 'inc'); });
   try { ICON['fin-xfer'] = ['bank', 'saffron']; } catch (err) { void err; }
-  lp('fin-xfer', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', lvFinXfer); /* v1570 · v1650: الاسم */
+  lp('fin-xfer', 'بوابة الدفع Paymob', 'fin', 'fin-xfer', function () { return typeof window.__pgwRun === 'function' ? window.__pgwRun() : lvFinXfer(); }); /* v1570 · v1650: الاسم · v2033: التصميم الجديد (pay-gw.js) */
   lp('cu-trin', 'إيصالات التحويل البنكي', 'cu', 'cu-trin', lvTrInbox);
   /* v579: صفحات عمليات الدفع صارت في «قسم المالية» — الرجوع إليه، ومن لا يملك صلاحية المالية يرجع إلى «قسم العملاء» */
   ['cu-trin', 'cu-opin', 'cu-payops', 'cu-paylinks'].forEach(function (k) { try { if (LP[k]) Object.defineProperty(LP[k], 'up', { configurable: true, enumerable: true, get: function () { return typeof cuSecOk !== 'function' || cuSecOk('fin') ? 'fin' : 'cu'; }, set: function () { /* */ } }); } catch (err) { void err; } });
