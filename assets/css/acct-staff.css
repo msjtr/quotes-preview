@@ -1,4 +1,4 @@
-/* v2047 — «طلبات الحسابات» (acct-staff.js) — مطابقة للتصوّر المعتمد: IBM Plex Sans Arabic · كحلي ‎#0A1F44 · فيروزي ‎#0AA5AD ·
+/* v2055 — «طلبات الحسابات» (acct-staff.js) — مطابقة للتصوّر المعتمد: IBM Plex Sans Arabic · كحلي ‎#0A1F44 · فيروزي ‎#0AA5AD ·
  * بطاقات بيضاء بحواف ‎#D4DEEA وزوايا 18–22، بلاطات ثلاثية الأبعاد، أيقونات خطية، وأزرار بظل سفلي. تتكيّف مع عرض الحاوية (الويب والجوال). */
 .ax { container: ax / inline-size; width: 100%; display: flex; flex-direction: column; gap: 20px; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; color: #0A1F44; min-width: 0; }
 .ax *, .ax *::before, .ax *::after { box-sizing: border-box; }
@@ -263,6 +263,10 @@
 .ax-ov { position: fixed; inset: 0; z-index: 2147483000; background: rgba(10,31,68,.5); display: flex; align-items: center; justify-content: center; padding: 20px; animation: ax-fade .15s ease-out; }
 .ax-md { width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; background: #fff; border-radius: 24px; box-shadow: 0 24px 60px rgba(10,31,68,.3); padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; color: #0A1F44; }
 .ax-md *, .ax-done * { box-sizing: border-box; }
+.ax-md > * { flex-shrink: 0; }
+.ax-md-f { position: sticky; bottom: -22px; margin: 0 -24px -22px; padding: 12px 24px 18px; background: #fff; border-top: 1px solid #EEF3F8; display: flex; flex-direction: column; gap: 8px; z-index: 2; border-radius: 0 0 24px 24px; }
+.ax-md-h { text-align: center; }
+.ax-md .ax-ta { min-height: 64px; }
 .ax-md h2 { margin: 0; font-size: 21px; }
 .ax-md-x { display: flex; justify-content: flex-start; }
 .ax-md-x .ax-b { width: 40px; min-width: 40px; height: 40px; min-height: 40px; }
@@ -274,12 +278,25 @@
 .ax-opts3 { display: flex; gap: 10px; flex-wrap: wrap; }
 .ax-opt3 { flex: 1 1 150px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 10px; border-radius: 14px; cursor: pointer; font-size: 14px; font-weight: 700; background: #F7F9FC; border: 1.5px solid #D4DEEA; color: #3A4D6E; }
 .ax-opt3.is-row { flex-direction: row; justify-content: center; padding: 14px 10px; font-size: 14.5px; }
-.ax-opt3.is-on { background: #fff; border-width: 2px; box-shadow: 0 6px 16px rgba(10,31,68,.08); }
+.ax-opt3.is-on { border-width: 2px; box-shadow: 0 6px 16px rgba(10,31,68,.08); }
+.ax-opt3:disabled { opacity: .55; cursor: not-allowed; }
+.ax-opt3 small { font-size: 11.5px; font-weight: 600; color: #8A4E08; }
+.ax-mmg { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: #FDECEA; border: 1px solid #F5B5AE; }
+.ax-mmg > b { font-size: 14px; color: #B42318; }
+.ax-mmg-i { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #fff; }
+.ax-mmg-h { display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 700; }
+.ax-mmg-h i { font-style: normal; font-size: 12.5px; font-weight: 600; color: #B42318; }
+.ax-mmg .ax-tags span { background: #FDECEA; color: #B42318; }
 .ax-wa { padding: 14px; border-radius: 16px; background: #E9F7EF; display: flex; flex-direction: column; gap: 8px; }
 .ax-wa-k { font-size: 12px; font-weight: 700; color: #12795C; }
-.ax-wa-b { align-self: flex-start; max-width: 92%; background: #fff; border-radius: 4px 14px 14px 14px; padding: 12px 14px; font-size: 14px; line-height: 1.8; box-shadow: 0 1px 2px rgba(0,0,0,.08); overflow-wrap: anywhere; max-height: 300px; overflow: auto; }
+.ax-wa-b { align-self: stretch; background: #fff; border-radius: 4px 14px 14px 14px; padding: 12px 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 1px 2px rgba(0,0,0,.08); overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 8px; }
+.ax-wa-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ax-wa-t b { font-size: 15px; }
+.ax-wa-l { margin: 0; padding: 0; list-style: none; counter-reset: wa; display: flex; flex-direction: column; gap: 6px; }
+.ax-wa-l li { counter-increment: wa; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.ax-wa-l li::before { content: counter(wa); flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; border-radius: 6px; background: #E2F4F5; color: #067A82; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 .ax-wa-st { display: inline-block; font-size: 12px; font-weight: 700; color: #067A82; background: #E2F4F5; border-radius: 999px; padding: 2px 10px; margin: 4px 0; }
-.ax-wa-btn { display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 10px; background: #fff; color: #067A82; font-weight: 700; font-size: 13.5px; border: 1px solid #9EDFE2; }
+.ax-wa-btn { align-self: flex-start; display: inline-block; margin-top: 2px; padding: 8px 18px; border-radius: 10px; background: #fff; color: #067A82; font-weight: 700; font-size: 13.5px; border: 1px solid #9EDFE2; }
 .ax-setc { padding: 14px; border-radius: 16px; border: 1px solid #D4DEEA; display: flex; flex-direction: column; gap: 10px; }
 .ax-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ax-sw { width: 52px; height: 30px; border-radius: 15px; border: none; cursor: pointer; position: relative; flex-shrink: 0; background: #BFCDDE; padding: 0; }
@@ -362,6 +379,8 @@
 @media (max-width: 640px) {
   .ax-ov:not(.is-toast) { align-items: flex-end; padding: 0; }
   .ax-md { max-width: 100%; max-height: 92dvh; border-radius: 24px 24px 0 0; padding: 18px 16px; }
+  .ax-md-f { bottom: -18px; margin: 0 -16px -18px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 0; }
+  .ax-opts3 { flex-wrap: nowrap; gap: 8px; } .ax-opt3 { flex: 1 1 0; padding: 12px 6px; font-size: 13px; min-width: 0; text-align: center; }
   .ax-g2, .ax-vids { grid-template-columns: minmax(0, 1fr); }
   .ax-lsteps .ax-ls-t { display: none; }
 }
