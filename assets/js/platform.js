@@ -1450,7 +1450,7 @@ function stepGeneral() {
         [eligGrp('مصدر دخل إضافي', 'لكل مصدر: القيمة وطريقة الاستلام والإثبات والموعد والجهة', eligIncKids()),
         eligGrp('المصروفات الشهرية الشخصية', 'لهذا الطلب — تتغير من طلب لآخر ولا تُحفظ في ملفك', eligObKids()),
         eligTotals(), eligGrp('إيقاف الخدمات', null, sus),
-      eligGrp('الحساب البنكي', 'حسابك المسجّل لدينا أو حساب أحد الأقارب', [RK[0]].concat(F.rel === 'no' ? ownAcctKids() : []))]
+      eligGrp('الحساب البنكي', eligSaved() ? 'حساب باسمك من حساباتك المحفوظة أو حساب أحد الأقارب' : 'حسابك المسجّل لدينا أو حساب أحد الأقارب', [RK[0]].concat(F.rel === 'no' ? ownAcctKids() : []))]
       .concat(RK.slice(1)).concat([eligGrp('كيف عرفت عنا', null, ref)]));
   }
   const kids = sus;
@@ -10278,8 +10278,8 @@ function relOtp(ch, label, dest) {
 }
 const relBlk = (n, t, h, kids) => e('section', { class: 't2-subf rel-blk' }, [e('div', { class: 't2-subf-h' }, [e('b', {}, n + '. ' + t), h ? e('span', {}, h) : null]), e('div', { class: 't2-subf-g' }, kids.filter(Boolean))]);
 function relKids() {
-  if (!F.rel && LIVE.on && !window.__cpvUid && prof('bank', 'iban')) F.rel = 'no'; /* v696: حسابك المسجّل يظهر مباشرةً (ويبقى «حساب أحد الأقارب» متاحًا) */
-const out = [req('الحساب البنكي', 'rel', DS.select({ value: F.rel || '', options: [['', 'اختر'], ['no', 'حسابك المسجّل لدينا'], ['yes', 'حساب أحد الأقارب']], onChange: function (v) { F.rel = v; S.miss = []; draw(); } }), null, false, true)];
+  if (!F.rel && LIVE.on && !window.__cpvUid && (prof('bank', 'iban') || (function () { const C = eligSaved(); return !!(C && Array.isArray(C.rows) && C.rows.length); })())) F.rel = 'no'; /* v2050: وعند وجود حسابات محفوظة */ /* v696: حسابك المسجّل يظهر مباشرةً (ويبقى «حساب أحد الأقارب» متاحًا) */
+const out = [req('الحساب البنكي', 'rel', DS.select({ value: F.rel || '', options: [['', 'اختر'], ['no', eligSaved() ? 'حساب باسمي' : 'حسابك المسجّل لدينا'], ['yes', 'حساب أحد الأقارب']], onChange: function (v) { F.rel = v; S.miss = []; draw(); } }), null, false, true)];
   if (F.rel !== 'yes') return out;
   if (F.rel_ack && !relAckOk()) { F.rel_v_mail = false; F.rel_v_wa = false; S.relV = {}; }
   const wal = F.rel_m === 'wallet', ack = relAckText(), sv = REL_SAVED;
@@ -10521,7 +10521,7 @@ function ownAcctSaved(C) { /* v2050 · stf_790 */
     C.rows === null ? DS.note('info', 'جارٍ تحميل حساباتك المحفوظة…', '') : !R.length ? DS.note('warn', 'لا يوجد حساب محفوظ لديك', 'أضف حسابًا باسمك أدناه — يُحفظ في حساباتك مرتبطًا بشهادته ويظهر في طلباتك القادمة.') : null,
     req('هل ترغب بإضافة حساب آخر باسمك؟', 'own_add', DS.select({ value: F.own_add || '', options: [['', 'اختر'], ['no', 'لا — أختار من حساباتي المحفوظة'], ['yes', 'نعم — أضيف حسابًا جديدًا باسمي']], onChange: function (v) { F.own_add = v; F.own_ack = ''; S.miss = []; draw(); } }), null, false, true),
     F.own_add === 'no' && R.length ? req('حساب الاستلام', 'own_sid', DS.select({ value: F.own_sid || '', options: [['', 'اختر الحساب']].concat(R.map(function (a) { return [a.id, eligAcctName(a) + ' · ' + String(a.iban || '').slice(-4)]; })), onChange: function (v) { F.own_sid = v; F.own_ack = ''; S.miss = []; draw(); } }), 'يُحوَّل إليه المبلغ', false, true) : null,
-    F.own_add === 'no' && cur ? DS.fields([[cur.method === 'wallet' ? 'المحفظة' : 'البنك', eligAcctName(cur).replace(/^محفظة — /, '')], ['الآيبان', e('bdi', { dir: 'ltr', style: 'white-space:normal;overflow-wrap:anywhere' }, relIbanT(cur.iban))], ['صاحب الحساب', cur.holder || relMe()], ['شهادة الآيبان', cur.file_name || (cur.has_file ? 'مرفقة' : 'غير مرفقة')]]) : null,
+    F.own_add === 'no' && cur ? DS.fields([[cur.method === 'wallet' ? 'المحفظة' : 'البنك', eligAcctName(cur).replace(/^محفظة — /, '')], ['الآيبان', e('bdi', { dir: 'ltr', style: 'white-space:normal;overflow-wrap:anywhere' }, relIbanT(cur.iban))], ['صاحب الحساب', cur.holder || relMe()], ['شهادة الآيبان', cur.has_file ? 'مرفقة ✓' : 'غير مرفقة — يطلبها الفريق عند الحاجة']]) : null,
     F.own_add === 'no' && cur ? req('تأكيد الحساب', 'own_ack', ack, null, false, true) : null])];
   if (F.own_add !== 'yes') return kids;
   kids.push(req('نوع الحساب', 'own_m', DS.select({ value: F.own_m || '', options: opts(REL_M), onChange: function (v) { F.own_m = v; S.miss = []; draw(); } }), 'حساب بنكي أو محفظة إلكترونية معتمدة — باسمك.', false, true));
@@ -10579,7 +10579,7 @@ function ownMiss() {
 }
 function ownReview() {
   const SV = eligSaved(), cur = SV && F.own_add === 'no' ? eligSavedCur() : null; /* v2050 */
-  if (cur) return [['حساب الاستلام', 'من حساباتك المحفوظة — ' + eligAcctName(cur)], ['الآيبان', e('bdi', { dir: 'ltr' }, relIbanT(cur.iban))], ['شهادة الآيبان', cur.file_name || (cur.has_file ? 'مرفقة' : 'غير مرفقة')]];
+  if (cur) return [['حساب الاستلام', 'من حساباتك المحفوظة — ' + eligAcctName(cur)], ['الآيبان', e('bdi', { dir: 'ltr' }, relIbanT(cur.iban))], ['شهادة الآيبان', cur.has_file ? 'مرفقة ✓' : 'غير مرفقة — يطلبها الفريق عند الحاجة']];
   const ib = prof('bank', 'iban'), bk = prof('bank', 'bank_name') || prof('bank', 'bank') || ibanBank(ib);
   const rows = SV ? [] : [['الحساب البنكي', 'حسابك المسجّل لدينا' + (bk ? ' — ' + bk : '')], ib ? ['الآيبان المسجّل', e('bdi', { dir: 'ltr' }, relIbanT(ib))] : null]; /* v2050: مع الحسابات المحفوظة لا «حساب مسجّل» */
   if (F.own_add !== 'yes') return rows;
