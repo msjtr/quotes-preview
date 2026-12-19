@@ -1,4 +1,4 @@
-/* v2055 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
+/* v2061 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
  * وحدة مستقلة كـ crq-staff.js وpq-staff.js: المنصة تعطي مكان الصفحة ورأسها ورمز الجلسة، والقاعدة تفرض كل قاعدة وصلاحية.
  * الرأس: «يحتاج إجراءً الآن» + إعدادات القسم، ثم أربعة تبويبات تبقى ظاهرة في كل الصفحات الداخلية للرجوع منها.
  * تحت كل تبويب تبويبات فرعية (لا قوائم مكدّسة): لم يُكملوا التسجيل (جدد · منقولون) · طلبات التوثيق (بحالاتها) · تحديث الملف · التدشين.
@@ -16,7 +16,7 @@ var TITLE = 'طلبات الحسابات';
 var IC = {
   user: 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z', shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM8.5 12l2.5 2.5 4.5-5',
   edit: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4', rocket: 'M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 15l-3-3c1-4 4-8 11-9-1 7-5 10-9 11zM15 9.5h.01',
-  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', lock: 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', check: 'M5 12.5l4.5 4.5L19 7.5', x: 'M6 6l12 12M18 6L6 18', alert: 'M12 3l9.5 17H2.5L12 3zM12 10v4M12 17.5v.01',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', lock: 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', inbox: 'M4 13h4l2 3h4l2-3h4M4 13l2-8h12l2 8v6H4z', pin: 'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', users: 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 11a3 3 0 1 0-1-5.8M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.4', check: 'M5 12.5l4.5 4.5L19 7.5', x: 'M6 6l12 12M18 6L6 18', alert: 'M12 3l9.5 17H2.5L12 3zM12 10v4M12 17.5v.01',
   ret: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3', file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M9 13h6M9 17h4', chat: 'M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.2A8 8 0 1 1 21 12z',
   hist: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8v4l3 2', assign: 'M15 21a6 6 0 0 0-12 0M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M16 11h6', send: 'M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z',
   gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6A7 7 0 0 0 19 12z',
@@ -83,7 +83,7 @@ function X() { return A().acx || {}; }
 function meId() { try { var m = A().me() || {}; return m.id || m.user_id || ''; } catch (e) { return ''; } }
 
 /* ── الحالة ── */
-var ST = { tab: 'ver', sub: { 'new': 'new', ver: '', upd: 'pending', lnc: 'wait' }, view: '', id: '', D: null, loading: false, err: '', busy: '', modal: null, toast: null,
+var ST = { missMsg: {}, asgDet: {}, asgOpen: '', asgPick: {}, tab: 'ver', sub: { 'new': 'new', ver: '', upd: 'pending', lnc: 'wait' }, view: '', id: '', D: null, loading: false, err: '', busy: '', modal: null, toast: null,
   f: { q: '', type: 'all', asg: 'all', sort: 'new', size: '10' }, pg: {}, rq: {}, miss: {}, missQ: {} };
 var R = el('div', { class: 'ax', dir: 'rtl' });
 
@@ -126,7 +126,7 @@ function load(force) {
 function missFill() {
   if (!ST.D) return; var Q = ST.D.drafts.filter(function (d) { return ST.miss[d.user_id] === undefined && !ST.missQ[d.user_id]; });
   var next = function () { var d = Q.shift(); if (!d) return; ST.missQ[d.user_id] = 1;
-    rpc('admin_acct_missing', { p_user: d.user_id }).then(function (j) { ST.miss[d.user_id] = (j && j.rows) || []; }, function () { ST.miss[d.user_id] = null; }).then(function () { delete ST.missQ[d.user_id]; if (ST.tab === 'new') draw(); next(); }); };
+    rpc('admin_acct_missing', { p_user: d.user_id }).then(function (j) { ST.miss[d.user_id] = (j && j.rows) || []; ST.missMsg[d.user_id] = { msg: (j && j.msg) || '', req: (j && j.req) || '', hidden: (j && j.hidden) || [] }; }, function () { ST.miss[d.user_id] = null; ST.missMsg[d.user_id] = { err: true }; }).then(function () { delete ST.missQ[d.user_id]; if (ST.modal || ST.tab === 'new') draw(); next(); }); };
   for (var i = 0; i < 4; i++) next();
 }
 function refresh() { if (ST.D) ST.D.at = 0; load(true); }
@@ -250,7 +250,7 @@ function pageDraft(uid) {
         btn('ملف العميل', { cls: 'out', ic: 'idcard', on: function () { if (A().clientFile) A().clientFile(uid); } }),
         d.migrated ? null : btn('طلب إكمال الملف', { cls: 'pri big', ic: 'bell', on: function () { ST.modal = { k: 'remind', d: d }; draw(); } })])]),
     el('div', { class: 'ax-two' }, [
-      el('section', { class: 'ax-box is-main' }, [el('b', { class: 'ax-h' }, ['أقسام الملف']), el('div', { class: 'ax-grid is-240' }, Object.keys(BLK).map(function (b) { var ms = by[b] || [];
+      el('section', { class: 'ax-box is-main' }, [el('b', { class: 'ax-h' }, ['أقسام الملف']), el('div', { class: 'ax-grid is-240' }, Object.keys(BLK).filter(function (b) { return b !== 'emergency' /* لا تُطلب للعميل */ && ((ST.missMsg[uid] || {}).hidden || []).indexOf(b) < 0; }).map(function (b) { var ms = by[b] || [];
         return el('div', { class: 'ax-sec' }, [tile(BLK[b][2], BLK[b][1], 38), el('span', { class: 'ax-sec-t' }, [el('b', {}, [BLK[b][0]]), ms.length ? el('span', {}, [ms.join('، ')]) : null]),
           M === undefined ? pill('…', '#5A6B85', '#EEF3F8') : ms.length ? pill(ms.length + ' ناقص', '#8A4E08', '#FFF1DC') : pill('مكتمل', '#12795C', '#E4F5EE')]); }))]),
       el('section', { class: 'ax-box is-side' }, [el('b', { class: 'ax-h' }, ['سجل التذكيرات']), log.length ? el('div', { class: 'ax-rems' }, log.map(function (g) { var ok = g.result === 'queued';
@@ -275,8 +275,66 @@ function verCard(r) {
         x ? el('span', { class: 'ax-prog-x' }, [x + ' غير مطابق']) : null]),
       stepper(stepNames(s), curStep(s, r.user_id), s === 'returned' || s === 'rejected'),
       el('span', { class: 'ax-vnext' }, [nx])]),
-    el('div', { class: 'ax-vcard-f' }, [ic('assign', 18, 2), el('span', { style: 'color:' + (closed ? '#5A6B85' : r.assigned_to_name ? '#0A1F44' : '#8A4E08') }, [closed ? (r.assigned_to_name ? 'أنجزه: ' + r.assigned_to_name : 'أُغلق الطلب') : r.assigned_to_name ? 'مُسند إلى ' + r.assigned_to_name : 'غير مُسند']),
-      !closed && s !== 'returned' ? btn(r.assigned_to ? 'تغيير الإسناد' : 'إسناد', { cls: 'teal', on: function () { ST.modal = { k: 'assign', r: r, v: r.assigned_to || '' }; draw(); } }) : null])]);
+    asgLine(r)]);
+}
+/* ── سطر الإسناد في البطاقة — على نمط إسناد طلبات الأهلية: الرأس (الحالة والوقت) · المسار · التفاصيل والسجل · الإجراء ── */
+var ASGT = { saffron: '#F0A12B', orange: '#F07A2B', blue: '#3B74E8', green: '#22A86B', red: '#EB5A45', slate: '#7C8899', violet: '#7559F0' };
+var TKS = { draft: 'مسودة', sent: 'أُرسل', awaiting_accept: 'بانتظار القبول', accepted: 'مقبول', in_progress: 'جارٍ التنفيذ', delivered: 'سُلِّم', in_review: 'قيد المراجعة', completed: 'مكتمل', on_hold: 'معلّق', returned: 'أُعيد', rejected: 'رُفض', cancelled: 'أُلغي', stalled: 'متعثّر' };
+function dur(t) { var d = new Date(t); if (!t || isNaN(d)) return ''; var m = Math.max(0, Math.round((Date.now() - d) / 6e4)); return m < 60 ? m + ' د' : m < 2880 ? Math.round(m / 60) + ' ساعة' : Math.round(m / 1440) + ' يوم'; }
+function asgState(r) {
+  var s = vst(r), closed = s === 'approved' || s === 'rejected', on = !!r.assigned_to, T = r.task && r.task.staff === r.assigned_to ? r.task : null, self = on && r.assigned_by === r.assigned_to;
+  var tot = Number(r.total) || 0, rv = (Number(r.match) || 0) + (Number(r.mismatch) || 0);
+  var S = [['الإسناد', 'assign'], ['قبول التكليف', 'check'], ['المطابقة', 'shield'], ['القرار', 'crown']].map(function (z) { return { n: z[0], g: z[1], st: 'todo', t: '' }; });
+  if (on) { S[0].st = 'ok'; S[0].t = r.assigned_to_name || 'موظف'; } else if (closed) { S[0].st = 'skip'; S[0].t = 'بلا إسناد'; } else { S[0].st = 'now'; S[0].t = 'غير مسنَد'; }
+  if (self) { S[1].st = 'skip'; S[1].t = 'إسناد ذاتي'; } else if (T && T.accepted_at) { S[1].st = 'ok'; S[1].t = 'قُبل'; } else if (T && T.status === 'completed') { S[1].st = 'ok'; S[1].t = 'اكتمل'; } else if (on && !closed) { S[1].st = 'now'; S[1].t = 'لم يُقبل'; } else if (closed) { S[1].st = 'skip'; S[1].t = 'لا يلزم'; }
+  if (tot && rv >= tot) { S[2].st = 'ok'; S[2].t = 'اكتملت'; } else if (s === 'submitted') { S[2].t = 'لم يُستلم'; } else if (s === 'review' || s === 'escalated') { S[2].st = 'now'; S[2].t = rv + '/' + tot; } else if (s === 'returned') { S[2].st = 'ok'; S[2].t = rv + '/' + tot; }
+  if (s === 'approved') { S[3].st = 'ok'; S[3].t = 'اعتُمد'; } else if (s === 'rejected') { S[3].st = 'stop'; S[3].t = 'رُفض'; } else if (s === 'returned') { S[3].st = 'stop'; S[3].t = 'أُعيد للعميل'; } else if (s === 'escalated') { S[3].st = 'now'; S[3].t = 'عند المشرف العام'; } else if (tot && rv >= tot) { S[3].st = 'now'; S[3].t = 'بانتظار القرار'; }
+  var title, chip = null, tone, F = [];
+  if (closed) { title = (s === 'approved' ? 'أنجزه ' : 'أغلقه ') + (r.assigned_to_name || r.decided_by_name || '—'); tone = s === 'approved' ? 'green' : 'slate'; chip = r.decided_at || r.approved_at ? { t: day(r.decided_at || r.approved_at), c: tone } : null; }
+  else if (!on) { title = 'غير مسنَد'; tone = 'saffron'; var last = (r.asg_log || []).filter(function (e) { return e.k === 'unassigned'; })[0]; chip = { t: 'بلا مسؤول منذ ' + dur((last && last.at) || r.submitted_at || r.created_at), c: 'saffron' }; }
+  else { title = 'مسنَد إلى ' + (r.assigned_to_name || 'موظف'); tone = 'blue';
+    var due = T && T.ends_on ? new Date(T.ends_on + 'T23:59:59+03:00') : null;
+    if (T && !T.accepted_at && !self) { chip = { t: 'لم يُقبل التكليف منذ ' + dur(r.assigned_at || T.created_at), c: 'orange' }; tone = 'orange'; }
+    else if (due && due < Date.now() && s !== 'returned') { chip = { t: 'تجاوز موعد التسليم ' + day(T.ends_on), c: 'red' }; tone = 'red'; }
+    else if (due) chip = { t: 'التسليم ' + day(T.ends_on), c: 'green' };
+    if (s === 'returned') { tone = 'orange'; chip = { t: 'بانتظار تصحيح العميل', c: 'orange' }; } }
+  if (on) { F.push(['المسنَد إليه', r.assigned_to_name || '—'], ['أسنده', (self ? 'إسناد ذاتي' : (r.assigned_by_name || '—')) + (r.assigned_at ? ' · ' + dt(r.assigned_at) : '')]);
+    if (T) { F.push(['التكليف', T.ref + ' · ' + (TKS[T.status] || T.status)]); if (T.ends_on) F.push(['موعد التسليم', day(T.ends_on)]); if (T.accepted_at) F.push(['قبِل التكليف', dt(T.accepted_at)]); } }
+  if (r.received_at) F.push(['استلم الطلب', (r.received_by_name || '—') + ' · ' + dt(r.received_at)]);
+  if (closed && (r.decided_by_name || r.decided_at)) F.push([s === 'approved' ? 'اعتمده' : 'رفضه', (r.decided_by_name || '—') + (r.decided_at ? ' · ' + dt(r.decided_at) : '')]);
+  return { S: S, title: title, chip: chip, tone: tone, F: F, closed: closed, s: s };
+}
+function asgLog(r) { return (r.asg_log || []).map(function (e) { var by = e.by || 'الفريق';
+  return { k: e.k, t: e.k === 'assigned' ? 'أُسند إلى ' + (e.to || 'موظف') + (e.by && e.by !== e.to ? ' — أسنده ' + e.by : ' (إسناد ذاتي)') : e.k === 'unassigned' ? 'سُحب الإسناد — بواسطة ' + by : 'استلمه ' + by, at: e.at }; }); }
+function asgLine(r) {
+  var G = asgState(r), L = asgLog(r), id = r.id, det = !!ST.asgDet[id], open = ST.asgOpen === id, me = meId(), staff = (ST.D && ST.D.staff) || [];
+  var lock = !!r.assigned_to && r.assigned_by_sup && r.assigned_by !== me, can = !G.closed && G.s !== 'returned' && !lock;
+  var trk = el('div', { class: 'ax-atrk', role: 'list', 'aria-label': 'مسار الإسناد' }, G.S.map(function (z) {
+    var c = z.st === 'ok' ? 'green' : z.st === 'stop' ? (G.s === 'returned' ? 'orange' : 'red') : z.st === 'now' ? G.tone : 'slate';
+    return el('div', { class: 'ax-ast is-' + z.st, role: 'listitem', style: '--c:' + ASGT[c] }, [el('span', { class: 'ax-ast-h' }, [tile(z.st === 'stop' ? 'x' : z.g, z.st === 'todo' || z.st === 'skip' ? 'slate' : c === 'green' ? 'green' : c === 'red' ? 'red' : c === 'orange' || c === 'saffron' ? 'saffron' : 'navy', 24), el('span', {}, [z.n]), z.st === 'now' || z.st === 'stop' ? el('i', { class: 'ax-ast-pin', 'aria-label': 'هنا' }, [ic('pin', 14, 2.2)]) : null]),
+      el('span', { class: 'ax-ast-b' }), z.t ? el('span', { class: 'ax-ast-t' }, [ltr(z.t)]) : null]); }));
+  var rows = [];
+  if (open) {
+    if (lock) rows.push(el('div', { class: 'ax-asg-n' }, [ic('lock', 16), 'بإسناد المشرف العام — لا يغيّره ولا يسحبه إلا المشرف العام.']));
+    else if (staff.length) { var cur = r.assigned_to || '';
+      var sl = sel(ST.asgPick[id] != null ? ST.asgPick[id] : '', [['', 'اختر الموظف…']].concat(staff.filter(function (x) { return x.id !== r.user_id; }).map(function (x) { return [x.id, (x.id === me ? 'أنا — ' : '') + x.full_name + (x.id === cur ? ' (الحالي)' : '')]; })), function (v) { ST.asgPick[id] = v; draw(); }, 'الموظف');
+      var pk = ST.asgPick[id] || '';
+      rows.push(el('div', { class: 'ax-asg-form' }, [sl, el('span', { class: 'ax-mute' }, [pk && pk === me ? 'إسناد ذاتي — لا يُنشأ تكليف.' : 'يصل الموظف تكليف «مراجعة طلب توثيق» مدته يومان، وإشعار به.']), el('div', { class: 'ax-row is-end' }, [
+        cur ? btn('سحب الإسناد', { cls: 'out', ic: 'undo', sz: 16, disabled: !!ST.busy, on: function () { if (!window.confirm('سحب إسناد طلب ' + (r.name || '') + '؟')) return; act('admin_verification_assign', { p_id: id, p_user: null }, 'سُحب الإسناد', 'الطلب الآن بلا مسؤول.', function () { ST.asgOpen = ''; load(true); }); } }) : null,
+        btn(cur ? 'تحويل' : 'إسناد', { cls: 'teal', ic: 'assign', sz: 16, disabled: !!ST.busy || !pk || pk === cur, on: function () { var nm = (staff.filter(function (x) { return x.id === pk; })[0] || {}).full_name || 'الموظف';
+          act('admin_verification_assign', { p_id: id, p_user: pk }, cur ? 'حُوِّل الطلب' : 'أُسند الطلب', 'إلى ' + nm + (pk === me ? ' — إسناد ذاتي.' : ' — يصله تكليف «مراجعة طلب توثيق» وإشعار.'), function () { ST.asgOpen = ''; delete ST.asgPick[id]; load(true); }); } })])]));
+    } else rows.push(el('div', { class: 'ax-asg-form' }, [el('span', { class: 'ax-mute' }, ['قائمة الموظفين لا تظهر لصلاحيتك — يمكنك إسناده لنفسك.']), el('div', { class: 'ax-row is-end' }, [btn('إسناده لي', { cls: 'teal', ic: 'assign', sz: 16, disabled: !!ST.busy || r.assigned_to === me, on: function () { act('admin_verification_assign', { p_id: id, p_user: me }, 'أُسند الطلب إليك', '', function () { ST.asgOpen = ''; load(true); }); } })])]));
+  }
+  var lbl = open ? 'إغلاق' : r.assigned_to ? 'تحويل أو سحب' : 'إسناد';
+  return el('div', { class: 'ax-asg is-' + G.tone, style: '--c:' + ASGT[G.tone] }, [
+    el('div', { class: 'ax-asg-hd' }, [tile('user', G.tone === 'green' ? 'green' : G.tone === 'red' ? 'red' : G.tone === 'slate' ? 'slate' : G.tone === 'blue' ? 'navy' : 'saffron', 32),
+      el('span', { class: 'ax-asg-t' }, [el('b', {}, [G.title]), G.chip ? el('span', { class: 'ax-asg-ck is-' + G.chip.c }, [ic(G.chip.c === 'red' ? 'alert' : 'clock', 13, 2.4), G.chip.t]) : null]),
+      el('button', { type: 'button', class: 'ax-asg-lnk', 'aria-expanded': det ? 'true' : 'false', 'data-live-ok': '', onclick: function () { ST.asgDet[id] = !det; draw(); } }, [ic('list', 16), det ? 'إخفاء التفاصيل' : 'التفاصيل']),
+      can ? btn(lbl, { cls: open ? 'out' : 'teal', ic: open ? 'up' : 'users', sz: 16, on: function () { ST.asgOpen = open ? '' : id; if (!open) ST.asgPick[id] = ''; draw(); } }) : lock ? el('span', { class: 'ax-asg-lk', title: 'بإسناد المشرف العام' }, [ic('lock', 16)]) : null]),
+    trk,
+    det ? el('div', { class: 'ax-asg-det' }, [G.F.length ? el('dl', { class: 'ax-asg-facts' }, [].concat.apply([], G.F.map(function (f) { return [el('dt', {}, [f[0]]), el('dd', {}, [f[1]])]; }))) : null,
+      el('b', { class: 'ax-asg-lt' }, ['سجل الإسناد']), L.length ? el('ol', { class: 'ax-asg-log' }, L.map(function (v) { return el('li', { class: 'is-' + v.k }, [el('i', { 'aria-hidden': 'true' }), el('b', {}, [v.t]), el('small', {}, [ltr(dt(v.at))])]); })) : el('div', { class: 'ax-asg-n' }, ['لا خطوات إسناد بعد.'])]) : null,
+    rows.length ? el('div', { class: 'ax-asg-acts' }, rows) : null]);
 }
 function tabVer() {
   var D = ST.D, f = ST.f, me = meId(); if (D.verErr) return [note('bad', 'تعذّر جلب طلبات التوثيق', D.verErr)];
@@ -327,7 +385,8 @@ function pageReq(id) {
   else if (s === 'returned') { nxt = 'بانتظار تصحيح العميل وإعادة الإرسال'; if (X0.canRev) act0 = ['سحب الطلب من العميل', 'undo', function () { ST.modal = { k: 'reclaim', id: id, pick: RCL[0], txt: '' }; draw(); }]; }
   else if (s === 'approved') { nxt = ln && ln.launched ? 'اكتمل — الحساب مدشّن ' + day(ln.launched_at) : 'اعتُمد الملف — التالي تدشين الحساب'; if (ln && !ln.launched) act0 = ['تدشين الحساب', 'rocket', function () { openLaunch(ln); }]; }
   else nxt = 'أُغلق الطلب بالرفض';
-  var tabs = [['match', 'المطابقة', 'shield', (X0.nM + X0.nX) + '/' + I.length], ['docs', 'المستندات', 'file', String(files)], ['chat', 'المراسلات', 'chat', String((V.events || []).filter(function (e) { return (e.kind === 'note' || e.kind === 'client_note') && e.body; }).length)], ['log', 'السجل', 'hist', String((V.events || []).length)]];
+  if (Q.tab === 'docs' && !files) Q.tab = 'match';
+  var tabs = [['match', 'المطابقة', 'shield', (X0.nM + X0.nX) + '/' + I.length], files ? ['docs', 'المستندات', 'file', String(files)] : null, ['chat', 'المراسلات', 'chat', String((V.events || []).filter(function (e) { return (e.kind === 'note' || e.kind === 'client_note') && e.body; }).length)], ['log', 'السجل', 'hist', String((V.events || []).length)]];
   return [cr,
     el('section', { class: 'ax-hero' }, [el('div', { class: 'ax-hero-h' }, [avatar(V.name, 'teal', true),
       el('div', { class: 'ax-hero-n' }, [el('h1', {}, [V.name || '—']), el('div', { class: 'ax-row' }, [pill(T[0], '#3A4D6E', '#EEF3F8'), pill(S[0], S[1], S[2]), r.tera_id ? pill(r.tera_id, '#3A4D6E', '#F7F9FC') : null])])]),
@@ -336,7 +395,7 @@ function pageReq(id) {
       stepper(stepNames(s), curStep(s, V.user_id), red),
       el('div', { class: 'ax-next' + (red ? ' is-red' : s === 'approved' ? ' is-ok' : '') }, [ic(s === 'approved' ? 'check' : 'alert', 22), el('b', {}, [nxt]), act0 ? btn(ST.busy ? 'جارٍ…' : act0[0], { cls: 'pri big', ic: act0[1], disabled: !!ST.busy, on: act0[2] }) : null]),
       V.decision_note && !X0.inRev ? note(red ? 'bad' : 'info', 'ملاحظة القرار', String(V.decision_note)) : null]),
-    el('div', { class: 'ax-rtabs', role: 'tablist', 'aria-label': 'محتوى الطلب' }, tabs.map(function (t) { var on = Q.tab === t[0];
+    el('div', { class: 'ax-rtabs', role: 'tablist', 'aria-label': 'محتوى الطلب' }, tabs.filter(Boolean).map(function (t) { var on = Q.tab === t[0];
       return el('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'ax-rtab' + (on ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { Q.tab = t[0]; draw(); } }, [ic(t[2], 17), t[1], el('span', {}, [ltr(t[3])])]); })),
     Q.tab === 'match' ? reqMatch(id, X0) : Q.tab === 'docs' ? reqDocs(I) : Q.tab === 'chat' ? reqChat(id, Q, V, X0.canRev) : reqLog(V)];
 }
@@ -513,7 +572,7 @@ function reqNo(id) { var r = ((ST.D && ST.D.ver) || []).filter(function (x) { re
 function modal() {
   var M = ST.modal; if (!M) return null;
   var close = function () { if (M.poll) clearTimeout(M.poll); ST.modal = null; draw(); };
-  var F = { assign: mAssign, decide: mDecide, escalate: mEscalate, reclaim: mReclaim, remind: mRemind, settings: mSettings, launch: mLaunch, upd: mUpd, resend: mResend, mis: mMis, edit: mEdit, inote: mNote, msg: mMsg }[M.k];
+  var F = { decide: mDecide, escalate: mEscalate, reclaim: mReclaim, remind: mRemind, settings: mSettings, launch: mLaunch, upd: mUpd, resend: mResend, mis: mMis, edit: mEdit, inote: mNote, msg: mMsg }[M.k];
   var body = F ? F(M) : null; if (!body) return null;
   return el('div', { class: 'ax-ov', onclick: function (e) { if (e.target === e.currentTarget && !ST.busy) close(); } }, [
     el('div', { class: 'ax-md is-' + M.k, role: 'dialog', 'aria-modal': 'true', 'aria-label': body.t }, [el('div', { class: 'ax-md-x' }, [btn('', { cls: 'out ic', ic: 'x', aria: 'إغلاق', disabled: !!ST.busy, on: close })]),
@@ -527,13 +586,6 @@ function opt3(L, cur, on) { return el('div', { class: 'ax-opts3' }, L.map(functi
 function mmGroups(mm) { var G = [], at = {}; mm.forEach(function (x) { var k = x.b.block + '|' + (x.it.reason || ''); if (!at[k]) { at[k] = { blk: x.b.title || (BLK[x.b.block] || [x.b.block])[0], why: x.it.reason || '', labels: [] }; G.push(at[k]); } at[k].labels.push(x.it.label || x.it.field_key); }); return G; }
 function mmLine(g) { var who = g.labels.length <= 3 ? g.labels.join('، ') : g.blk + ' (' + cnt(g.labels.length, 'بندًا', 'بنود') + ')'; return who + (g.why ? ': ' + g.why : ''); }
 function cut200(t) { t = String(t || '').trim(); if (t.length <= 200) return t; return t.slice(0, 199).replace(/\s+\S*$/, '') + '…'; }
-function mAssign(M) {
-  var r = M.r, staff = (ST.D.staff || []), me = meId();
-  return { t: 'إسناد الطلب', s: r.name || '', b: [staff.length ? fld('الموظف', sel(M.v, [['', '— غير مُسند —']].concat(staff.map(function (s) { return [s.id, s.full_name + (s.id === me ? ' (أنا)' : '')]; })), function (v) { M.v = v; draw(); }, 'الموظف'))
-      : note('info', 'لا تظهر قائمة الموظفين لصلاحيتك', 'يمكنك إسناده لنفسك.'), el('span', { class: 'ax-mute' }, ['يصل الموظف إشعار بالإسناد، ويظهر الطلب في «مهامي».'])],
-    f: [big(staff.length ? 'إسناد وإرسال الإشعار' : 'إسنادها لي', 'pri', function () { var v = staff.length ? M.v : me; if ((v || '') === (r.assigned_to || '')) { M.err = 'اختر موظفًا مختلفًا.'; draw(); return; }
-      act('admin_verification_assign', { p_id: r.id, p_user: v || null }, v ? 'أُسند الطلب' : 'أُلغي الإسناد', v ? 'إلى ' + ((staff.filter(function (s) { return s.id === v; })[0] || {}).full_name || 'الموظف') + ' — وصله إشعار.' : '', function () { load(true); }); }, 'assign')] };
-}
 function mMis(M) {
   var L = whyList(M.it).concat(['أخرى']);
   return { t: 'غير مطابق — ' + (M.it.label || ''), b: [fld('السبب (يصل العميل عند الإعادة)', sel(M.pick, L.map(function (x) { return [x, x]; }), function (v) { M.pick = v; draw(); }, 'السبب')),
@@ -621,7 +673,8 @@ function mRemind(M) {
   return { t: 'طلب إكمال الملف', s: (d.name || '') + ' · واتساب', b: [
     M.prev ? el('div', { class: 'ax-wa' }, [el('span', { class: 'ax-wa-k' }, ['الرسالة كما تصل العميل' + (M.sentMe ? ' — وصلت معاينتها رقمك' : '')]),
       el('div', { class: 'ax-wa-b', dir: 'rtl' }, String(M.prev).replace(/\{\{\d\}\} /g, '').split('\n').map(function (t) { return el('div', { dir: /^https?:/.test(t) ? 'ltr' : 'auto' }, [t]); }))]) : null,
-    M.prev ? null : catPrev('pf_complete', (ST.miss[d.user_id] || []).length ? { l2: 'الناقص: ' + ST.miss[d.user_id].map(function (m) { return m.label; }).slice(0, 8).join('، ') } : null, d.name, '', [el('span', {}, ['اضغط «تجربة على رقمي أولًا» لتصلك الرسالة نفسها.'])]),
+    M.prev ? null : ST.missMsg[d.user_id] && ST.missMsg[d.user_id].err ? note('warn', 'تعذّر تجهيز المعاينة', 'اضغط «تجربة على رقمي أولًا» لتصلك الرسالة نفسها.') : ST.missMsg[d.user_id] ? catPrev('pf_complete', { l2: 'الناقص: ' + (ST.missMsg[d.user_id].msg || 'لا شيء') }, d.name, '', [el('span', {}, ['اضغط «تجربة على رقمي أولًا» لتصلك الرسالة نفسها.'])])
+      : (missFill(), el('div', { class: 'ax-wa' }, [el('span', { class: 'ax-mute' }, ['جارٍ تجهيز المعاينة…'])])),
     M.recent ? note('warn', 'أُرسل له طلب الإكمال خلال آخر 20 ساعة', 'اضغط «تأكيد الإرسال مرة أخرى» إن أردت.') : null],
     f: [big(M.recent ? 'تأكيد الإرسال مرة أخرى' : 'إرسال', 'pri', function () { send('client', !!M.recent); }, 'send'),
       btn(ST.busy ? 'جارٍ…' : 'تجربة على رقمي أولًا', { cls: 'out wide2', ic: 'phone', disabled: !!ST.busy, on: function () { send('me'); } })] };
