@@ -12679,3 +12679,6 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 @container (max-width:560px){.fxb-h{padding:14px}.fxb-h h3{font-size:17px}.fxb-b1{padding:14px}.fxb-pre{padding:14px 14px 0}.fxb-ft{padding:12px 14px}.fxb-ft-x{flex-basis:100%;white-space:normal}.fxb-ft .t2-btn{flex:1}}
 .fxb-al .fxb-chip{background:var(--t2-surface)}.fxb-al .fxb-chip.is-warn{border-color:#F1D79A}.fxb-al .fxb-chip.is-ok{border-color:#BFE3D6}
 .egh-ck-g{display:flex;flex-direction:column;gap:10px}.egh-ck-g>b{font-size:14px}
+.fxb-kd-s{display:none}
+@container (max-width:480px){.fxb-kd-l{display:none}.fxb-kd-s{display:inline}}
+.fxb-col.is-side .fxb-it-mc{display:block}.fxb-col.is-side .fxb-it-wc{display:none}

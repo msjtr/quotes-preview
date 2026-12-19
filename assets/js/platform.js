@@ -21331,7 +21331,7 @@ function cpfAcctName(a) { return (a.method === 'wallet' ? 'محفظة ' + (a.wal
 /* ═══ v2073 · «طلب استكمال من العميل» — التصميم المعتمد (المحاكي 19-12-2026) ═══
  * ثلاث حالات في بطاقة واحدة: طلب جديد (عمود البناء + عمود القائمة والمعاينة) · بانتظار العميل · أكمل العميل.
  * لكل وظيفة مكان واحد: الإرسال والإلغاء في شريط البطاقة السفلي فقط — بلا «إغلاق» مكرر. */
-const FXB_K = [['note', 'رسالة أو سؤال', 'تصل العميل كما هي', 'chat-circle-dots', 'navy'], ['doc', 'مرفق', 'من ملفه أو من الفريق', 'file-text', 'teal'], ['field', 'تصحيح حقل', 'حقل في الطلب', 'pencil-simple', 'saffron']];
+const FXB_K = [['note', 'رسالة أو سؤال', 'تصل العميل كما هي', 'chat-circle-dots', 'navy', 'رسالة'], ['doc', 'مرفق', 'من ملفه أو من الفريق', 'file-text', 'teal', 'مرفق'], ['field', 'تصحيح حقل', 'حقل في الطلب', 'pencil-simple', 'saffron', 'تصحيح']]; /* [5]: الاسم القصير على الجوال */
 const FXB_G = [['cpf', 'من ملف العميل'], ['job', 'من مرفقات حالته الوظيفية'], ['team', 'يطلبه الفريق فقط']];
 const FXB_IC = { cpf: ['identification-card', 'violet'], job: ['file-text', 'blue'], team: ['paperclip', 'saffron'] };
 function fxbT(g, c, cls) { return e('span', { class: 'fxb-t' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, egT3(g, c, 20)); }
@@ -21503,7 +21503,7 @@ function eligFixBox(x, c, paint, o) {
   const kinds = e('div', { class: 'fxb-kinds', role: 'radiogroup', 'aria-label': 'ماذا تطلب من العميل؟' }, FXB_K.map(function (k) {
     const on = W.type === k[0];
     return e('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: 'fxb-kd' + (on ? ' is-on' : ''), 'data-live-ok': '', onClick: function () { W.type = k[0]; W.key = ''; W.lbl = ''; W.note = ''; W.mb = ''; W.err = ''; W.dd = false; paint(); } },
-      [fxbT(k[3], k[4]), e('b', {}, k[1]), e('small', {}, k[2])]);
+      [fxbT(k[3], k[4]), e('b', {}, [e('span', { class: 'fxb-kd-l' }, k[1]), e('span', { class: 'fxb-kd-s' }, k[5])]), e('small', {}, k[2])]);
   }));
   const step = function (n, t, ok, extra) { return e('div', { class: 'fxb-st' }, [e('span', { class: 'fxb-st-n' + (ok ? ' is-ok' : '') }, ok ? frag(ui('check', 14)) : String(n)), e('span', {}, t), extra || null]); };
   const ta = function (ph, req, lbl) {
@@ -34641,7 +34641,7 @@ function lvCpfSetPage() { /* v2073: بقالب «مركز إعدادات الأ�
       tg('pay_req', 'المقترح في صرف العملاء', 'حساب الطلب أول خيار في «إلى» ثم حساباته', A, ['paper-plane-tilt', 'blue'])] };
   g.c = eghCount(g);
   const reload = eg9Btn(CPFSET.busy ? 'جارٍ التحديث…' : 'تحديث', { ic: 'arrows-clockwise', disabled: !!CPFSET.busy, on: function () { CPFSET.at = 0; CPFSET.d = null; draw(); } });
-  const head = function (t, sub) { return e('div', { class: 'eg9-head egh-head' }, [e('div', { class: 'egh-head-t' }, [eghTile(g.ic, g.col, 'is-lg'), e('div', {}, [e('h2', {}, t), e('small', {}, sub)])]), e('div', { class: 'egh-head-a' }, [reload])]); };
+  const head = function (t, sub) { return e('div', { class: 'eg9-head egh-head' }, [e('div', { class: 'egh-head-t' }, [eghTile(g.ic, g.col), e('div', {}, [e('small', {}, sub)])]), e('div', { class: 'egh-head-a' }, [reload])]); }; /* العنوان في رأس الصفحة مرة واحدة */
   return eghGroupView(g, head, reload, draw).filter(function (n) { return !(n && n.classList && n.classList.contains('egh-crumb')); });
 }
 /* ================= v320: فيلم التدشين في المنصة الحيّة — القاعدة للحالة، وR2 للملفات =================
