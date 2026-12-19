@@ -467,7 +467,6 @@ function cpfAcctBox(A, rows, redraw, o) {
   if (rows === null) return [el('p', { class: 'cx-hint', text: 'جارٍ تحميل حساباتك المحفوظة…' })];
   if (!A.sel && !rows.length) A.sel = '__add';
   var row = function (v, t, sub) { var on = A.sel === v; return el('button', { type: 'button', class: 'cx-ac' + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { A.sel = v; A.ack = false; A.err = ''; redraw(); } }, [el('span', { class: 'cx-ac-r', 'aria-hidden': 'true' }), el('span', { class: 'cx-ac-t' }, [el('b', { text: t }), sub ? el('small', { text: sub }) : null])]); };
-  if (rows.length) out.push(el('small', { class: 'cx-hint', text: 'اختر من حساباتك المحفوظة، أو أضف حسابًا باسمك' }));
   out.push(el('div', { class: 'cx-acs' }, rows.map(function (r) { var ib = String(r.iban || ''); return row(r.id, r.method === 'wallet' ? 'محفظة — ' + (r.wallet || '') : (r.bank || 'حساب بنكي'), (ib ? ib.slice(0, 4) + ' •••• ' + ib.slice(-4) : '•••• ' + (r.iban4 || '')) + (r.has_file ? ' · شهادة الآيبان مرفقة ✓' : '')); })
     .concat([row('__add', 'إضافة حساب جديد باسمي', 'حساب بنكي أو محفظة — مع شهادة الآيبان')])));
   if (A.sel === '__add') {
