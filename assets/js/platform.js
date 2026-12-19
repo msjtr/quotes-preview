@@ -29443,8 +29443,8 @@ function lvPoOpts(D, cts, rerun) {
   const S = CPFS[D.cid] || (CPFS[D.cid] = { st: '', d: null, show: {}, add: null, stop: null, busy: false });
   if (!S.st) { S.st = 'load'; admRpc('admin_cpf_client', { p_user: D.cid }).then(function (j) { S.d = j && j.ok !== false ? j : null; S.st = S.d ? 'ok' : 'err'; try { rerun(); } catch (err) { void err; } }).catch(function () { S.st = 'err'; }); }
   const cfg = S.d && S.d.cfg, R = lvPoReq(D, cts), out = [];
-  if (R && (!cfg || cfg.pay_req !== false)) out.push(['req', 'حساب الطلب ' + R.no + ' — ' + (R.P.pay_bank || R.P.pay_wallet || '') + ' •••• ' + String(R.P.pay_iban || '').replace(/\s+/g, '').slice(-4) + ' (مقترح)']);
-  ((S.d && S.d.accts) || []).filter(function (a) { return a.status === 'active'; }).forEach(function (a) { out.push(['sa:' + a.id, 'محفوظ: ' + (a.method === 'wallet' ? 'محفظة ' + (a.wallet || '') : (a.bank || 'حساب بنكي')) + ' •••• ' + String(a.iban).slice(-4) + (a.has_file ? ' · شهادة ✓' : '')]); });
+  if (R && (!cfg || cfg.pay_req !== false)) out.push(['req', 'مقترح · ' + String(R.P.pay_bank || R.P.pay_wallet || '').replace(/^(مصرف|بنك) /, '') + ' ••' + String(R.P.pay_iban || '').replace(/\s+/g, '').slice(-4)]); /* v2069: مختصر — رقم الطلب يظهر تحت الحقل */
+  ((S.d && S.d.accts) || []).filter(function (a) { return a.status === 'active'; }).forEach(function (a) { out.push(['sa:' + a.id, 'محفوظ · ' + (a.method === 'wallet' ? (a.wallet || 'محفظة') : String(a.bank || 'حساب بنكي').replace(/^(مصرف|بنك) /, '')) + ' ••' + String(a.iban).slice(-4)]); });
   return out.concat(base);
 }
 function lvPoSaved(D, v, cts) {
