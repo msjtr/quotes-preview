@@ -18433,7 +18433,7 @@ function cfBankSec(uid, paint) {
     const acts = [DS.badge(a.status === 'active' ? 'مفعّل' : 'موقوف', a.status === 'active' ? 'ok' : null), DS.badge(a.has_file ? 'شهادة الآيبان ✓' : 'بلا شهادة', a.has_file ? 'ok' : 'warn'),
       DS.button(sh ? 'إخفاء الآيبان' : 'إظهار الآيبان', { size: 'sm', ui: 'eye', onClick: function () { S.show[a.id] = !sh; paint(); } }),
       a.has_file ? liveOk(DS.button('الشهادة', { size: 'sm', ui: 'file-text', onClick: function () { window.tqView(async function () { const j = await clApi('/admin/api/client-accts/' + encodeURIComponent(a.id) + '/file'); return j.url; }, 'شهادة الآيبان'); } })) : null,
-      a.status === 'active' ? liveOk(DS.button('إيقاف', { size: 'sm', tone: 'danger', ui: 'prohibit', onClick: function () { S.stop = { id: a.id, why: '', o: '' }; S.add = null; paint(); } }))
+      a.status === 'active' ? liveOk(DS.button('إيقاف', { size: 'sm', tone: 'danger', ui: 'x-circle', onClick: function () { S.stop = { id: a.id, why: '', o: '' }; S.add = null; paint(); } }))
         : liveOk(DS.button('تفعيل', { size: 'sm', ui: 'check', onClick: async function () { if (S.busy) return; S.busy = true; try { const r = await admRpc('admin_client_acct_set', { p_id: a.id, p_act: 'start', p_reason: '' }); if (r && r.ok === false) throw new Error(r.message || r.error); snack('فُعّل الحساب — يظهر للعميل في طلباته.'); } catch (err) { snack((err && err.message) || 'تعذّر التفعيل.'); } S.busy = false; load(); } }))];
     const box = [e('div', { class: 'cu-mgr-doc cf-bk' + (a.status === 'active' ? '' : ' is-off') }, [head, e('span', { class: 'adm-doc-a' }, acts.filter(Boolean))])];
     if (S.stop && S.stop.id === a.id) {
@@ -34488,7 +34488,7 @@ function lvCpfSetPage() {
     CPFSET.busy = false; draw(); };
   const st = G.stats || {};
   return [lvHero({ cls: 'is-compact', ic: 'identification-card:teal', eye: 'إعدادات النظام · قسم العملاء', t: 'أقسام ملف العميل',
-      tiles: [['الحسابات المحفوظة', fmtNum(st.accts || 0), 'bank'], ['الموقوفة', fmtNum(st.stopped || 0), 'prohibit'], ['آخر تعديل', G.at ? String(G.at).slice(0, 10) + (G.by ? ' · ' + G.by : '') : '—', 'clock']] }),
+      tiles: [['الحسابات المحفوظة', fmtNum(st.accts || 0), 'bank'], ['الموقوفة', fmtNum(st.stopped || 0), 'x-circle'], ['آخر تعديل', G.at ? String(G.at).slice(0, 10) + (G.by ? ' · ' + G.by : '') : '—', 'clock']] }),
     lvPanel('ما يُخفى عن العميل', null, [e('small', { class: 'cu-dr-hint' }, 'للعملاء فقط — الشركاء والموظفون والمسوقون لا يتأثرون.'), e('div', { class: 'sys-form is-2 cu-bd-form' }, [
       tg('hide_docs', 'قسم «المستندات» ومنه الهوية', 'من التسجيل والتوثيق وتحديث البيانات'), tg('hide_bank', 'قسم «الحساب البنكي»', 'حساب الاستلام يُختار داخل الطلب من حساباته المحفوظة'),
       tg('test', 'يشمل الحسابات التجريبية', 'أوقفه لتجربة الملف كاملًا على حساب تجريبي')])]),
