@@ -1,4 +1,4 @@
-/* v2068 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
+/* v2076 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
  * وحدة مستقلة كـ crq-staff.js وpq-staff.js: المنصة تعطي مكان الصفحة ورأسها ورمز الجلسة، والقاعدة تفرض كل قاعدة وصلاحية.
  * الرأس: «يحتاج إجراءً الآن» + إعدادات القسم، ثم أربعة تبويبات تبقى ظاهرة في كل الصفحات الداخلية للرجوع منها.
  * تحت كل تبويب تبويبات فرعية (لا قوائم مكدّسة): لم يُكملوا التسجيل (جدد · منقولون) · طلبات التوثيق (بحالاتها) · تحديث الملف · التدشين.
@@ -200,7 +200,7 @@ function subs(tab, L) {
 }
 function toolbar(o) {
   var f = ST.f, staff = (ST.D && ST.D.staff) || [];
-  var q = el('input', { type: 'search', placeholder: o.ph || 'ابحث باسم العميل أو رقم تيرا', value: f.q, 'aria-label': 'بحث', onkeydown: function (e) { if (e.key === 'Enter') { f.q = e.target.value; ST.pg = {}; draw(); } }, onsearch: function (e) { f.q = e.target.value; ST.pg = {}; draw(); } });
+  var q = el('input', { type: 'search', placeholder: o.ph || 'ابحث باسم العميل أو رقم تيرا', value: f.q, 'aria-label': 'بحث', oninput: function (e) { f.q = e.target.value; ST.pg = {}; clearTimeout(ST.qT); ST.qT = setTimeout(function () { draw(); var n = document.querySelector('.ax-q input'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (x) { void x; } } }, 300); } });
   return el('div', { class: 'ax-bar' }, [el('label', { class: 'ax-q' }, [ic('search', 18, 2), q]),
     o.type ? sel(f.type, [['all', 'كل الأنواع'], ['new', 'جديد'], ['mig', 'منقول'], ['staff', 'موظف']], function (v) { f.type = v; ST.pg = {}; draw(); }, 'النوع') : null,
     o.asg ? sel(f.asg, [['all', 'كل المسؤولين'], ['none', 'غير مُسند'], ['me', 'مُسند إليّ']].concat(staff.map(function (s) { return [s.id, s.full_name]; })), function (v) { f.asg = v; ST.pg = {}; draw(); }, 'المسؤول') : null,
@@ -280,7 +280,7 @@ function pageDraft(uid) {
       stepper(['التسجيل', 'إكمال الملف', 'إرسال التوثيق', 'المراجعة', 'التدشين'], M && !miss ? 2 : 1, false, true),
       el('div', { class: 'ax-next is-warn' }, [ic('alert', 22), el('b', {}, [M && !miss ? 'التالي: يرسل العميل ملفه للتوثيق' : 'التالي: يكمل العميل ' + (miss ? cnt(miss, 'حقلًا', 'حقول') : 'الناقص') + ' ثم يرسل ملفه']),
         btn('ملف العميل', { cls: 'out', ic: 'idcard', on: function () { if (A().clientFile) A().clientFile(uid); } }),
-        d.migrated ? null : btn('طلب إكمال الملف', { cls: 'pri big', ic: 'bell', on: function () { ST.modal = { k: 'remind', d: d }; draw(); } })])]),
+        null])]),
     el('div', { class: 'ax-two' }, [
       el('section', { class: 'ax-box is-main' }, [el('b', { class: 'ax-h' }, ['أقسام الملف']), el('div', { class: 'ax-grid is-240' }, Object.keys(BLK).filter(function (b) { return b !== 'emergency' /* لا تُطلب للعميل */ && ((ST.missMsg[uid] || {}).hidden || []).indexOf(b) < 0; }).map(function (b) { var ms = by[b] || [];
         return el('div', { class: 'ax-sec' }, [tile(BLK[b][2], BLK[b][1], 38), el('span', { class: 'ax-sec-t' }, [el('b', {}, [BLK[b][0]]), ms.length ? el('span', {}, [ms.join('، ')]) : null]),
