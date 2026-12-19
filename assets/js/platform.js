@@ -26285,8 +26285,8 @@ async function cpvLoad(uid) {
 const t = tqToken();
 let j = null;
 if (t) { try { const r = await fetch('/admin/api/cpv/' + encodeURIComponent(uid), { headers: { Authorization: 'Bearer ' + t }, cache: 'no-store', credentials: 'same-origin' }); j = r.ok ? await r.json() : null; } catch (err) { j = null; } }
-if (!j || j.ok !== true) { LIVE_DATA.conf = null; LIVE_DATA.mem = null; LIVE_DATA.blocks = {}; LIVE_DATA.ver0 = null; LIVE_DATA.vsec = null; LIVE_DATA.notes = null; LIVE_DATA.surveys = null; LVS.devs = []; LVS.sess = []; LIVE_DATA.factors = []; try { DBN.rows = []; DBN.at = Date.now(); LWA.info = { ok: false }; } catch (err) { void err; } return; }
-LIVE_DATA.mem = j.mem; LIVE_DATA.conf = j.conf || null; LIVE_DATA.blocks = j.blocks || {}; LIVE_DATA.ver0 = j.ver0 || null; LIVE_DATA.vsec = j.vsec || null; LIVE_DATA.notes = null; LIVE_DATA.surveys = null;
+if (!j || j.ok !== true) { window.__CPV_ROLES = ['client']; LIVE_DATA.conf = null; LIVE_DATA.mem = null; LIVE_DATA.blocks = {}; LIVE_DATA.ver0 = null; LIVE_DATA.vsec = null; LIVE_DATA.notes = null; LIVE_DATA.surveys = null; LVS.devs = []; LVS.sess = []; LIVE_DATA.factors = []; try { DBN.rows = []; DBN.at = Date.now(); LWA.info = { ok: false }; } catch (err) { void err; } return; }
+LIVE_DATA.mem = j.mem; LIVE_DATA.conf = j.conf || null; window.__CPV_ROLES = Array.isArray(j.roles) ? j.roles : ['client']; /* v2053: «خدماتي» في صفحة العميل بأدوار العميل لا الموظف */ LIVE_DATA.blocks = j.blocks || {}; LIVE_DATA.ver0 = j.ver0 || null; LIVE_DATA.vsec = j.vsec || null; LIVE_DATA.notes = null; LIVE_DATA.surveys = null;
 try { LIVE_DATA.sec = j.sec; liveSec(j.sec || {}); } catch (err) { LVS.devs = []; LVS.sess = []; }
 try { const pa = j.sec && j.sec.account && j.sec.account.password_changed_at; LVS.pwAt = pa ? new Date(pa) : null; } catch (err) { void err; }
 LIVE_DATA.factors = liveFactorKeys(j.factors);
@@ -26392,7 +26392,7 @@ try {
  * أرسل ملفه: مسار متحرك يبيّن أين طلبه · اعتُمد: «بانتظار تدشين حسابك» · دُشِّن: اللوحة الكاملة
  * الأقسام: من لديه عقد أو شراكة يرى كل أيقونات «خدماتي»، ومن لا يملك يرى طلباته وبياناته الوظيفية وطلب عرض السعر فقط. */
 const JR_PG = { email: 'me-contact', personal: 'me-personal', address: 'me-address', contact: 'me-contact', emergency: 'me-emergency', bank: 'me-bank', docs: 'me-docs', agreed: 'me-verify', submitted: 'me-verify' };
-function liveFull() { try { return CONTRACTS.length > 0 || (LIVE.roles || []).some(function (r) { return r === 'investor' || r === 'marketer' || r === 'partner'; }) || REQS.some(function (r) { return r && r.live && r.q && ['accepted', 'executed'].indexOf(r.q.status) >= 0; }); } catch (err) { return true; } } /* v504: الأهلية المعتمدة (طلب مقبول أو منفَّذ) تفتح الخدمات كالعقد */
+function liveFull() { try { return CONTRACTS.length > 0 || ((window.__cpvUid && Array.isArray(window.__CPV_ROLES)) ? window.__CPV_ROLES : (LIVE.roles || [])).some(function (r) { return r === 'investor' || r === 'marketer' || r === 'partner'; }) || REQS.some(function (r) { return r && r.live && r.q && ['accepted', 'executed'].indexOf(r.q.status) >= 0; }); } catch (err) { return true; } } /* v504: الأهلية المعتمدة (طلب مقبول أو منفَّذ) تفتح الخدمات كالعقد */
 function liveMigrated() { try { return CONTRACTS.some(function (c) { return c.legacy || c.legacy_no || c.old; }) || liveNotes().length > 0; } catch (err) { return false; } }
 /* v506: نسبة الاكتمال المقنّنة — ثمانية بنود ثابتة لكل عميل (جديد أو منقول): أقسام الملف الستة + ربط الواتساب + وسيلة مصادقة.
 البند يُحسب كاملًا أو لا يُحسب. قسم المنقول المعبّأ من النظام السابق لا يُحسب حتى يضغط العميل «تأكيد القسم» (stf_88، والقاعدة ترفض الإرسال قبله).
