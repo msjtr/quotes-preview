@@ -1,4 +1,4 @@
-/* v2061 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
+/* v2063 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
  * وحدة مستقلة كـ crq-staff.js وpq-staff.js: المنصة تعطي مكان الصفحة ورأسها ورمز الجلسة، والقاعدة تفرض كل قاعدة وصلاحية.
  * الرأس: «يحتاج إجراءً الآن» + إعدادات القسم، ثم أربعة تبويبات تبقى ظاهرة في كل الصفحات الداخلية للرجوع منها.
  * تحت كل تبويب تبويبات فرعية (لا قوائم مكدّسة): لم يُكملوا التسجيل (جدد · منقولون) · طلبات التوثيق (بحالاتها) · تحديث الملف · التدشين.
@@ -588,16 +588,16 @@ function mmLine(g) { var who = g.labels.length <= 3 ? g.labels.join('، ') : g.b
 function cut200(t) { t = String(t || '').trim(); if (t.length <= 200) return t; return t.slice(0, 199).replace(/\s+\S*$/, '') + '…'; }
 function mMis(M) {
   var L = whyList(M.it).concat(['أخرى']);
-  return { t: 'غير مطابق — ' + (M.it.label || ''), b: [fld('السبب (يصل العميل عند الإعادة)', sel(M.pick, L.map(function (x) { return [x, x]; }), function (v) { M.pick = v; draw(); }, 'السبب')),
+  return { t: 'تسجيل «غير مطابق»', s: M.it.label || '', b: [valOf(M.it) ? el('div', { class: 'ax-msg', dir: 'auto' }, ['القيمة: ', el('b', {}, [isFile(M.it) ? 'مرفق' : valOf(M.it)])]) : null, fld('السبب (يصل العميل عند الإعادة)', sel(M.pick, L.map(function (x) { return [x, x]; }), function (v) { M.pick = v; draw(); }, 'السبب')),
     M.pick === 'أخرى' ? el('textarea', { rows: '3', class: 'ax-ta', placeholder: 'اكتب السبب', 'aria-label': 'سبب آخر', oninput: function (e) { M.txt = e.target.value; } }, [M.txt || '']) : null],
     f: [big('تسجيل «غير مطابق» والانتقال للتالي', 'red', function () { var w = M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick; if (!w) { M.err = 'اكتب السبب.'; draw(); return; }
       itemDo(M.id, ST.rq[M.id], 'admin_verification_item_decide', { p_item: M.it.id, p_verdict: 'mismatch', p_reason: w }, true); })] };
 }
 function mEdit(M) {
-  var E = M.ed, it = M.it, t = 'تصحيح القيمة — ' + (it.label || '');
-  if (!E) return { t: t, b: [el('div', { class: 'ax-wait' }, ['جارٍ تحميل الحقل…'])] };
-  if (E.why) return { t: t, b: [note('warn', 'لا يُعدَّل هذا البند من هنا', E.why)] };
-  return { t: t, s: 'القيمة الحالية: ' + (valOf(it) || '—'), b: [
+  var E = M.ed, it = M.it, t = 'تصحيح القيمة', sub = it.label || '';
+  if (!E) return { t: t, s: sub, b: [el('div', { class: 'ax-wait' }, ['جارٍ تحميل الحقل…'])] };
+  if (E.why) return { t: t, s: sub, b: [note('warn', 'لا يُعدَّل هذا البند من هنا', E.why)] };
+  return { t: t, s: sub, b: [el('div', { class: 'ax-msg', dir: 'auto' }, ['القيمة الحالية: ', el('b', {}, [valOf(it) || '—'])]),
     E.opts.length ? sel(E.val, [['', '— اختر القيمة الصحيحة —']].concat(E.opts), function (v) { E.val = v; }, 'القيمة الصحيحة') : el('input', { class: 'ax-in', type: E.kind === 'date' ? 'date' : 'text', dir: 'auto', value: E.val || '', 'aria-label': 'القيمة الصحيحة', oninput: function (e) { E.val = e.target.value; } }),
     fld('سبب التصحيح — يُسجَّل باسمك', el('input', { class: 'ax-in', type: 'text', value: M.r || '', placeholder: 'مثال: حسب صورة الهوية', oninput: function (e) { M.r = e.target.value; } })),
     el('span', { class: 'ax-warnt' }, ['يُحفظ التصحيح في ملف العميل ويُوثَّق في سجل الطلب، ويُعتبر البند مطابقًا'])],
@@ -605,7 +605,7 @@ function mEdit(M) {
       itemDo(M.id, ST.rq[M.id], 'admin_verification_item_edit', { p_item: it.id, p_value: String(E.val).trim(), p_reason: String(M.r).trim() }, true, 'حُفظ التصحيح', 'طوبق البند بالقيمة الصحيحة.'); })] };
 }
 function mNote(M) {
-  return { t: 'ملاحظة داخلية — ' + (M.it.label || ''), s: 'لا تظهر للعميل', b: [el('textarea', { rows: '4', class: 'ax-ta', 'aria-label': 'الملاحظة', oninput: function (e) { M.txt = e.target.value; } }, [M.txt || ''])],
+  return { t: 'ملاحظة داخلية', s: (M.it.label || '') + ' · لا تظهر للعميل', b: [el('textarea', { rows: '4', class: 'ax-ta', 'aria-label': 'الملاحظة', oninput: function (e) { M.txt = e.target.value; } }, [M.txt || ''])],
     f: [big('حفظ الملاحظة', 'pri', function () { var t = String(M.txt || '').trim(); if (!t) { M.err = 'اكتب الملاحظة أولًا.'; draw(); return; } itemDo(M.id, ST.rq[M.id], 'admin_verification_item_note', { p_item: M.it.id, p_body: t }, false, 'حُفظت الملاحظة', ''); })] };
 }
 function mDecide(M) {
@@ -660,7 +660,7 @@ function mReclaim(M) {
     f: [big('سحب الطلب', 'pri', function () { var w = M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick; if (!w) { M.err = 'اكتب السبب.'; draw(); return; } reqAct(M.id, 'admin_verification_reclaim', { p_id: M.id, p_note: w }, 'سُحب الطلب من العميل', 'عاد قيد المراجعة.'); }, 'undo')] };
 }
 function mMsg(M) {
-  return { t: 'معاينة الرسالة — ' + (M.name || ''), b: [catPrev('pv_note', { l2: 'الملاحظة: ' + String(M.txt).replace(/\n+/g, ' · ') }, M.name, reqNo(M.id), [el('b', {}, ['منصة تيرا']), el('div', { class: 'ax-pre' }, [M.txt])]), el('span', { class: 'ax-mute' }, ['تصل العميل في مركز إشعاراته وبريده دون إعادة الطلب.'])],
+  return { t: 'معاينة الرسالة', s: M.name || '', b: [catPrev('pv_note', { l2: 'الملاحظة: ' + String(M.txt).replace(/\n+/g, ' · ') }, M.name, reqNo(M.id), [el('b', {}, ['منصة تيرا']), el('div', { class: 'ax-pre' }, [M.txt])]), el('span', { class: 'ax-mute' }, ['تصل العميل في مركز إشعاراته وبريده دون إعادة الطلب.'])],
     f: [big('إرسال للعميل', 'pri', function () { reqAct(M.id, 'admin_verification_client_note', { p_id: M.id, p_body: M.txt }, 'أُرسلت الرسالة للعميل', '').then(function (j) { if (j && ST.rq[M.id]) { ST.rq[M.id].mtxt = ''; draw(); } }); }, 'send')] };
 }
 function mRemind(M) {
@@ -683,9 +683,9 @@ function mSettings(M) {
   var D = ST.D, set = D.lset || {}, S = M.s || (M.s = { auto: D.dAuto, tier: set.default_tier || 'plus', p: { plus: String((set.points || {}).plus || 500), premium: String((set.points || {}).premium || 500), elite: String((set.points || {}).elite || 500) }, film: set.film_on !== false, al: set.auto_launch === true });
   var sw = function (on, can, flip, aria) { return el('button', { type: 'button', role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': aria, class: 'ax-sw' + (on ? ' is-on' : ''), disabled: can ? null : true, 'data-live-ok': '', onclick: function () { flip(); draw(); } }, [el('span')]); };
   return { t: 'إعدادات القسم', b: [
-    el('div', { class: 'ax-setc' }, [el('div', { class: 'ax-row' }, [el('b', { style: 'flex:1' }, ['التذكير الآلي لإكمال الملف']), el('span', { class: 'ax-mute' }, [S.auto ? 'مفعّل' : 'موقوف']), sw(S.auto, D.dCan, function () { S.auto = !S.auto; }, 'التذكير الآلي')]),
+    el('div', { class: 'ax-setc' }, [el('div', { class: 'ax-row' }, [tile('bell', 'teal', 30), el('b', { style: 'flex:1' }, ['التذكير الآلي لإكمال الملف']), el('span', { class: 'ax-mute' }, [S.auto ? 'مفعّل' : 'موقوف']), sw(S.auto, D.dCan, function () { S.auto = !S.auto; }, 'التذكير الآلي')]),
       el('span', { class: 'ax-mute' }, ['بعد ساعة · بعد يوم · بعد 3 أيام — من 9 صباحًا إلى 9 مساءً، ويتوقف فور إرسال الملف']), D.dCan ? null : el('span', { class: 'ax-warnt' }, ['تغييره يحتاج صلاحية «إعدادات النظام»'])]),
-    el('div', { class: 'ax-setc' }, [el('b', {}, ['التدشين الافتراضي']), el('div', { class: 'ax-g2' }, [fld('المستوى', sel(S.tier, Object.keys(TIER).map(function (k) { return [k, TIER[k][0]]; }), function (v) { S.tier = v; draw(); }, 'المستوى')),
+    el('div', { class: 'ax-setc' }, [el('div', { class: 'ax-row' }, [tile('rocket', 'violet', 30), el('b', {}, ['التدشين الافتراضي'])]), el('div', { class: 'ax-g2' }, [fld('المستوى', sel(S.tier, Object.keys(TIER).map(function (k) { return [k, TIER[k][0]]; }), function (v) { S.tier = v; draw(); }, 'المستوى')),
       fld('النقاط', el('input', { class: 'ax-in', inputmode: 'numeric', dir: 'ltr', value: S.p[S.tier], disabled: !D.lCan, oninput: function (e) { S.p[S.tier] = e.target.value.replace(/[^\d]/g, ''); } }))]),
       el('div', { class: 'ax-row' }, [el('b', { style: 'flex:1;font-weight:600' }, ['إنتاج الفيلم تلقائيًا عند اعتماد الملف']), el('span', { class: 'ax-mute' }, [S.film ? 'مفعّل' : 'موقوف']), sw(S.film, D.lCan, function () { S.film = !S.film; }, 'إنتاج الفيلم تلقائيًا عند اعتماد الملف')]),
       el('span', { class: 'ax-mute' }, ['مثال: تعتمد ملف العميل الساعة 4:00 فيجهز فيلمه نحو 4:06، بالمستوى والنقاط الافتراضية أعلاه.']),
