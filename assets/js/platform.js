@@ -18435,7 +18435,7 @@ function cfBankSec(uid, paint) {
       a.has_file ? liveOk(DS.button('الشهادة', { size: 'sm', ui: 'file-text', onClick: function () { window.tqView(async function () { const j = await clApi('/admin/api/client-accts/' + encodeURIComponent(a.id) + '/file'); return j.url; }, 'شهادة الآيبان'); } })) : null,
       a.status === 'active' ? liveOk(DS.button('إيقاف', { size: 'sm', tone: 'danger', ui: 'prohibit', onClick: function () { S.stop = { id: a.id, why: '', o: '' }; S.add = null; paint(); } }))
         : liveOk(DS.button('تفعيل', { size: 'sm', ui: 'check', onClick: async function () { if (S.busy) return; S.busy = true; try { const r = await admRpc('admin_client_acct_set', { p_id: a.id, p_act: 'start', p_reason: '' }); if (r && r.ok === false) throw new Error(r.message || r.error); snack('فُعّل الحساب — يظهر للعميل في طلباته.'); } catch (err) { snack((err && err.message) || 'تعذّر التفعيل.'); } S.busy = false; load(); } }))];
-    const box = [e('div', { class: 'cu-mgr-doc' + (a.status === 'active' ? '' : ' is-off') }, [head, e('span', { class: 'adm-doc-a' }, acts.filter(Boolean))])];
+    const box = [e('div', { class: 'cu-mgr-doc cf-bk' + (a.status === 'active' ? '' : ' is-off') }, [head, e('span', { class: 'adm-doc-a' }, acts.filter(Boolean))])];
     if (S.stop && S.stop.id === a.id) {
       const sel = DS.select({ value: S.stop.why, ph: '— اختر السبب —', options: CPF_STOP.map(function (t) { return [t, t]; }), onChange: function (v) { S.stop.why = v; paint(); } });
       const oth = DS.input({ value: S.stop.o, placeholder: 'اكتب السبب', onInput: function (v) { S.stop.o = v && v.target ? v.target.value : v; } });
@@ -21356,7 +21356,7 @@ function eligFixBox(x, c, paint) {
   /* خيارات المرفق: مرفقات حالته الوظيفية، ثم مرفقات يطلبها الفريق فقط */
   const own = rules.filter(function (r) { return !r.on_request && !EG_STAFF[r.doc_type]; }).map(function (r) { return [r.doc_type, (r.label || r.doc_type) + ' — من مرفقات حالته الوظيفية']; });
   const staff = Object.keys(EG_STAFF).map(function (k) { return [k, EG_STAFF[k] + ' — يطلبه الفريق فقط']; });
-  const cpfO = CPF_K.filter(function (o) { return cpfOn(CP, o[0], 'elig'); }).map(function (o) { return ['cpf_' + o[0], o[1] + ' — من ملف العميل · ' + cpfHave(CP, o[0])]; }); /* v2065 */
+  const cpfO = CPF_K.filter(function (o) { return cpfOn(CP, o[0], 'elig'); }).map(function (o) { return ['cpf_' + o[0], o[1] + ' · من ملفه']; }); /* v2065 */
   const opts = W.type === 'field' ? (x.fields || []).filter(function (y) { return y && y[0]; }).map(function (y) { return [String(y[0]), String(y[0])]; }) : W.type === 'doc' ? cpfO.concat(own, staff) : [];
   const ruleOf = function (k) { return rules.filter(function (y) { return y.doc_type === k; })[0]; };
   const add = function () {

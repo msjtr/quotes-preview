@@ -12571,3 +12571,8 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .egh-uiic:hover{background:var(--t2-surface-2,#F1F5F9)}.egh-uiic.is-on{border-color:var(--t2-brand,#0D9488);background:#E6F6F4;color:#0F766E}
 .egh-uidef{display:inline-flex;align-items:center;gap:8px}.egh-uidef-t svg{width:28px;height:31px;display:block}
 @media (max-width:640px){.egh-uiprev small{display:none}.egh-uiics{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}}
+/* v2069 · stf_805a: «الحسابات المحفوظة» في ملف العميل — البطاقة تلتف داخل عمودها ولا تخرج عنه */
+.t2.t2 .cu-mgr-doc.cf-bk{flex-direction:column;align-items:stretch;min-width:0}
+.t2.t2 .cf-bk>.adm-doc-a{display:flex;flex-wrap:wrap;flex:1 1 auto;min-width:0;justify-content:flex-start}
+.t2.t2 .cf-bk .cu-mgr-doc-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2.t2 .cu-mgr-docs:has(.cf-bk){min-width:0;max-width:100%}
