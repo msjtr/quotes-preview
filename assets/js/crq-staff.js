@@ -1651,6 +1651,8 @@ var asks = el('section', { class: 'q-card' }, [el('div', { class: 'q-card-h' }, 
 el('div', { class: 'q-card-sh' }, [el('b', { text: 'العقود المطلوب توحيدها' + (rqT.length ? ' — ' + cnW(rqT.length) : '') }), ch]), cts,
 el('div', { class: 'q-card-sh' }, [el('b', { text: 'المنتج' }), pch]),
 kvq(pp.on ? [['المنتج المطلوب', pp.type || 'منتج إضافي'], ['قيمته', Number(pp.value) > 0 ? sar(pp.value) : ''], ['الاستلام', pp.recv ? rcvName(pp.recv) : ''], pp.det ? ['تفاصيل', pp.det] : null] : [['المنتج المطلوب', cli ? 'لم يطلب منتجًا — توحيد فقط' : 'توحيد فقط']]),
+P.acct ? el('div', { class: 'q-card-sh' }, [el('b', { text: 'حساب استلام المبلغ' }), P.acct_new ? el('span', { class: 'q-pill', text: 'حساب جديد — حُفظ في حساباته' }) : null]) : null, /* v2065 · stf_805c */
+P.acct ? kvq([[P.acct.method === 'wallet' ? 'المحفظة' : 'البنك', P.acct.bank || P.acct.wallet || '—'], ['الآيبان', String(P.acct.iban || '').replace(/(.{4})(?=.)/g, '$1 ')], ['صاحب الحساب', P.acct.holder || '—'], ['شهادة الآيبان', P.acct.file ? 'مرفقة — من «ملف العميل ← الحسابات المحفوظة»' : 'غير مرفقة']]) : null,
 el('div', { class: 'q-card-sh' }, [el('b', { text: 'خطة الدفع' })]),
 kvq([['المدة المقترحة', P.team ? 'يحددها الفريق' : P.months ? (P.unit && P.unit !== 'month' && UW[P.unit] ? pW(P.months) + ' ' + UW[P.unit] : mW(P.months)) : '—']]),
 String(x.client_note || '').trim() ? el('blockquote', { class: 'q-quote' }, [el('small', { text: cli ? 'ملاحظة العميل' : 'ملاحظة' }), el('p', { text: String(x.client_note).trim() })]) : null]);

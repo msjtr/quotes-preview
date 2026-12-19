@@ -493,3 +493,16 @@ display: flex; flex-direction: column; gap: 14px; color: var(--k-ink); font-fami
 .cx-need .cc-note.is-ok { background: #E7F6EE; border: 1.5px solid #1E7A4C; color: #14532D; font-weight: 800; }
 .gx-res.is-wait { background: #FFF8E8; border: 1.5px solid #E0B04A; color: #7A5300; font-weight: 700; padding: 12px 14px; border-radius: 12px; }
 @media (prefers-color-scheme: dark) { .cx-ni.is-done .gx-res.is-ok, .cx-need .cc-note.is-ok { background: rgba(30, 122, 76, .18); color: #B7F0CF; } .gx-res.is-wait { background: rgba(224, 176, 74, .15); color: #F5D38A; } }
+/* v2065 · stf_805c: «حساب الاستلام» — حسابات العميل المحفوظة أو حساب جديد باسمه */
+.cx-acs { display: grid; gap: 8px; margin: 6px 0 10px; }
+.cx-ac { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 11px 13px; border-radius: 14px; border: 2px solid var(--k-line); background: #fff; font: inherit; color: var(--k-navy); cursor: pointer; min-height: 56px; }
+.cx-ac.is-on { border-color: #0E7C70; background: #EEF8F6; }
+.cx-ac-r { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #A9B7C8; display: grid; place-items: center; }
+.cx-ac.is-on .cx-ac-r { border-color: #0E7C70; }
+.cx-ac.is-on .cx-ac-r::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #0E7C70; }
+.cx-ac-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cx-ac-t b { overflow-wrap: anywhere; }
+.cx-ac-t small { color: var(--k-muted, #5E6B7C); font-size: 12.5px; }
+.cx-ac-new { display: grid; gap: 10px; margin-bottom: 10px; padding: 12px; border-radius: 14px; background: #F7FAFB; border: 1px dashed #CFDCE3; }
+.cx-ni-ac > div { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.cx-mg-acct.is-miss { outline: 2px solid var(--k-bad); outline-offset: 4px; border-radius: 12px; }

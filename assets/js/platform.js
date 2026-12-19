@@ -18394,6 +18394,7 @@ function admPfFilePage() {
     const FU = F.filter(function (f) { return f.fid; });
     pi.push(lvSec('المستندات', fmtNum(FU.length), [FU.length ? e('div', { class: 'cu-mgr-docs' }, FU.map(function (f) {
       return cfRow(f.label || f.kind || 'مرفق', [f.name ? ltr(f.name) : null, f.at ? [' · ', bdiD(String(f.at).slice(0, 10))] : null], [liveOk(DS.button('فتح', { size: 'sm', tone: 'primary', ui: 'files', onClick: function () { admRegDoc(P.id || id, f.fid); } }))]); })) : CF_EMPTY('لا مستندات مرفوعة.')], 'cf:' + id + ':pi:docs'));
+    pi.push(cfAcctSec(id, paint)); /* v2065 · stf_805a */
     if (!secs.length) pi.unshift(CF_EMPTY('لم يُدخل العميل بيانات ملفه بعد.'));
     pi.unshift(cfRow('المخاطبة في الشهادة', ['السيد أو السيدة في شهادة «تقدير ووفاء» — غير محدّدة ← صيغة محايدة'], [cfAddrCtl(id)])); /* v1072 */
     /* 2) السندات — الفتح يفتح درج السند نفسه (التعديل وملف السند) */
@@ -18412,6 +18413,75 @@ function admPfFilePage() {
   });
 }
 
+/* v2065 · stf_805a: «الحسابات المحفوظة» في ملف العميل — كل حساب بشهادته ومصدره وآخر استخدام، والإيقاف بسبب والتفعيل والإضافة.
+ * الموقوف لا يظهر للعميل في طلباته ويبقى في الطلبات التي استُخدم فيها. */
+const CPFS = {};
+const CPF_STOP = ['الحساب مغلق', 'بطلب العميل', 'بيانات غير مطابقة للشهادة', 'أخرى'];
+function cfAcctSec(uid, paint) {
+  const S = CPFS[uid] || (CPFS[uid] = { st: '', d: null, show: {}, add: null, stop: null, busy: false });
+  const load = function () { S.st = 'load'; admRpc('admin_cpf_client', { p_user: uid }).then(function (j) { S.d = j && j.ok !== false ? j : null; S.st = S.d ? 'ok' : 'err'; paint(); }).catch(function () { S.st = 'err'; paint(); }); };
+  if (!S.st) load();
+  if (S.st !== 'ok') return lvSec('الحسابات المحفوظة', '…', [CF_EMPTY(S.st === 'err' ? 'تعذّر قراءة الحسابات.' : 'جارٍ القراءة…')], 'cf:' + uid + ':accts');
+  const A = S.d.accts || [], on = A.filter(function (a) { return a.status === 'active'; }).length;
+  const ibT = function (v) { return String(v || '').replace(/(.{4})(?=.)/g, '$1 '); }, mask = function (v) { v = String(v || ''); return v.slice(0, 4) + ' •••• •••• ' + v.slice(-4); };
+  const SRC = { profile: 'من ملفه (نُقل)', elig: 'طلب', request: 'طلب', staff: 'أضافه الفريق' };
+  const rows = A.map(function (a) {
+    const sh = S.show[a.id], src = (SRC[a.source] || a.source) + (a.ref_no ? ' ' + a.ref_no : '') + (a.source === 'staff' && a.added_by ? ' — ' + a.added_by : '');
+    const head = e('span', { class: 'cu-mgr-doc-t' }, [e('b', {}, (a.method === 'wallet' ? 'محفظة ' + (a.wallet || '') : (a.bank || 'حساب بنكي')) + (a.status === 'active' ? '' : ' (موقوف)')),
+      e('small', {}, [ltr(sh ? ibT(a.iban) : mask(a.iban)), ' · ', a.holder || '—', ' · المصدر: ', src, a.last_used_ref ? ' · آخر استخدام: ' + a.last_used_ref + (a.last_used_at ? ' ' + String(a.last_used_at).slice(0, 10) : '') : '',
+        a.status !== 'active' && a.stop_reason ? ' · سبب الإيقاف: ' + a.stop_reason + (a.stopped_by ? ' (' + a.stopped_by + ')' : '') : ''])]);
+    const acts = [DS.badge(a.status === 'active' ? 'مفعّل' : 'موقوف', a.status === 'active' ? 'ok' : null), DS.badge(a.has_file ? 'شهادة الآيبان ✓' : 'بلا شهادة', a.has_file ? 'ok' : 'warn'),
+      DS.button(sh ? 'إخفاء الآيبان' : 'إظهار الآيبان', { size: 'sm', ui: 'eye', onClick: function () { S.show[a.id] = !sh; paint(); } }),
+      a.has_file ? liveOk(DS.button('الشهادة', { size: 'sm', ui: 'file-text', onClick: function () { window.tqView(async function () { const j = await clApi('/admin/api/client-accts/' + encodeURIComponent(a.id) + '/file'); return j.url; }, 'شهادة الآيبان'); } })) : null,
+      a.status === 'active' ? liveOk(DS.button('إيقاف', { size: 'sm', tone: 'danger', ui: 'prohibit', onClick: function () { S.stop = { id: a.id, why: '', o: '' }; S.add = null; paint(); } }))
+        : liveOk(DS.button('تفعيل', { size: 'sm', ui: 'check', onClick: async function () { if (S.busy) return; S.busy = true; try { const r = await admRpc('admin_client_acct_set', { p_id: a.id, p_act: 'start', p_reason: '' }); if (r && r.ok === false) throw new Error(r.message || r.error); snack('فُعّل الحساب — يظهر للعميل في طلباته.'); } catch (err) { snack((err && err.message) || 'تعذّر التفعيل.'); } S.busy = false; load(); } }))];
+    const box = [e('div', { class: 'cu-mgr-doc' + (a.status === 'active' ? '' : ' is-off') }, [head, e('span', { class: 'adm-doc-a' }, acts.filter(Boolean))])];
+    if (S.stop && S.stop.id === a.id) {
+      const sel = DS.select({ value: S.stop.why, ph: '— اختر السبب —', options: CPF_STOP.map(function (t) { return [t, t]; }), onChange: function (v) { S.stop.why = v; paint(); } });
+      const oth = DS.input({ value: S.stop.o, placeholder: 'اكتب السبب', onInput: function (v) { S.stop.o = v && v.target ? v.target.value : v; } });
+      box.push(e('div', { class: 'eg-fix-form' }, [DS.editField('سبب الإيقاف', sel), S.stop.why === 'أخرى' ? DS.editField('السبب', oth) : null,
+        e('small', { class: 'cu-dr-hint' }, 'لا يظهر للعميل في طلباته القادمة، ويبقى في الطلبات التي استُخدم فيها.'),
+        e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(S.busy ? 'جارٍ الإيقاف…' : 'إيقاف الحساب', { size: 'sm', tone: 'danger', disabled: S.busy || !S.stop.why, onClick: async function () {
+          const why = S.stop.why === 'أخرى' ? String(S.stop.o || '').trim() : S.stop.why; if (why.length < 3) { snack('اكتب السبب.'); return; }
+          if (S.busy) return; S.busy = true; paint();
+          try { const r = await admRpc('admin_client_acct_set', { p_id: a.id, p_act: 'stop', p_reason: why }); if (r && r.ok === false) throw new Error(r.message || r.error); S.stop = null; snack('أُوقف الحساب — لا يظهر للعميل في طلباته.'); } catch (err) { snack((err && err.message) || 'تعذّر الإيقاف.'); }
+          S.busy = false; load(); } })), DS.button('إلغاء', { size: 'sm', onClick: function () { S.stop = null; paint(); } })])]));
+    }
+    return e('div', {}, box);
+  });
+  const kids = [rows.length ? e('div', { class: 'cu-mgr-docs' }, rows) : CF_EMPTY('لا حسابات محفوظة لهذا العميل.')];
+  if (S.add) {
+    const D = S.add, set = function (k) { return function (v) { D[k] = v && v.target ? v.target.value : v; }; };
+    const fin = e('input', { type: 'file', accept: '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*', style: 'display:none', onChange: function (ev) { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return; if (f.size > 15 * 1048576) { snack('الحد 15 ميغابايت.'); return; } D.f = f; paint(); } });
+    kids.push(e('div', { class: 'eg-fix-form' }, [e('div', { class: 'sys-form is-2 cu-bd-form' }, [
+      DS.editField('نوع الحساب', DS.select({ value: D.m, options: [['bank', 'حساب بنكي'], ['wallet', 'محفظة إلكترونية']], onChange: function (v) { D.m = v; paint(); } })),
+      D.m === 'wallet' ? DS.editField('المحفظة', DS.select({ value: D.wallet || '', ph: '— اختر —', options: AX_WALLETS.map(function (w) { return [w, w]; }), onChange: function (v) { D.wallet = v; } }))
+        : DS.editField('البنك', DS.select({ value: D.bank || '', ph: '— اختر —', options: AX_BANKS.map(function (b) { return [b, b]; }), onChange: function (v) { D.bank = v; } })),
+      D.m === 'wallet' ? DS.editField('رقم الجوال المرتبط', DS.input({ value: D.phone || '', placeholder: '05xxxxxxxx', onInput: set('phone') })) : null,
+      DS.editField('رقم الآيبان', DS.input({ value: D.iban || '', placeholder: 'SA00 0000 0000 0000 0000 0000', onInput: set('iban') })),
+      DS.editField('صاحب الحساب', e('span', { class: 'cu-dr-hint' }, 'باسم العميل نفسه فقط'))]), fin,
+      e('div', { class: 't2-pb-actions' }, [DS.button(D.f ? 'الشهادة: ' + D.f.name : 'إرفاق شهادة الآيبان', { size: 'sm', ui: 'paperclip', onClick: function () { fin.click(); } })]),
+      e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(S.busy ? 'جارٍ الحفظ…' : 'إضافة الحساب', { size: 'sm', tone: 'primary', ui: 'plus', disabled: S.busy, onClick: async function () {
+        if (S.busy) return; S.busy = true; paint();
+        try {
+          let path = '', name = '';
+          if (D.f) {
+            const u = await clPost('/admin/api/client-accts/' + encodeURIComponent(uid) + '/upload-url', { type: D.f.type, size: D.f.size });
+            if (!u || u.ok !== true || !u.url) throw new Error((u && u.message) || 'تعذّر تجهيز الرفع.');
+            let url = u.url; try { const cfg = LIVE.cfg || (LIVE.cfg = await liveCfg()); url = url.replace(/^https?:\/\/[^/]+(?:\/sb)?/, cfg.supabaseUrl); } catch (err) { void err; }
+            let put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': D.f.type, 'x-upsert': 'false' }, body: D.f }).catch(function () { return null; });
+            if ((!put || !put.ok) && url !== u.url) put = await fetch(u.url, { method: 'PUT', headers: { 'Content-Type': D.f.type, 'x-upsert': 'false' }, body: D.f }).catch(function () { return null; });
+            if (!put || !put.ok) throw new Error('تعذّر رفع الشهادة.'); path = u.path; name = D.f.name;
+          }
+          const r = await admRpc('admin_client_acct_add', { p_user: uid, p: { method: D.m, bank: D.bank || '', wallet: D.wallet || '', phone: D.phone || '', iban: D.iban || '', path: path, name: name } });
+          if (r && r.ok === false) throw new Error(r.message || r.error || 'تعذّر الحفظ.');
+          S.add = null; snack('أُضيف الحساب إلى حسابات العميل المحفوظة.');
+        } catch (err) { snack((err && err.message) || 'تعذّر الحفظ.'); }
+        S.busy = false; load(); } })), DS.button('إلغاء', { size: 'sm', onClick: function () { S.add = null; paint(); } })])]));
+  } else kids.push(e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('إضافة حساب للعميل', { size: 'sm', ui: 'plus', onClick: function () { S.add = { m: 'bank' }; S.stop = null; paint(); } }))]));
+  kids.push(CF_EMPTY('الموقوف لا يظهر للعميل في طلباته، ويبقى في الطلبات التي استُخدم فيها. الحساب يُضاف باسم العميل نفسه فقط.'));
+  return lvSec('الحسابات المحفوظة', fmtNum(on), kids, 'cf:' + uid + ':accts');
+}
 /* v1071 (stf_364): مخاطبة العميل في شهادة «تقدير ووفاء» — السيد · السيدة · غير محدّدة (صيغة محايدة) — من ملف العميل */
 function cfAddrCtl(uid) {
   const box = e('span', { class: 'stl-addr cf-addr' }, [e('small', { class: 'cf-addr-s' }, '…')]);
@@ -21248,13 +21318,23 @@ if (TQN && typeof srFullPage === 'function') {
 }
 /* ── الأهلية: الإعادة للاستكمال بالبنود (منشئ واضح) ── */
 const EG_STAFF = { job_simah: 'تقرير سمة (ملم)', job_ss_pension: 'إثبات تعريف بمعاش الضمان', job_citizen_acct: 'إثبات تعريف بحساب المواطن', job_other: 'مرفق آخر' };
-const EG_IT = { field: 'تصحيح حقل', doc: 'مرفق', note: 'رسالة' }; /* v1490 */
+const EG_IT = { field: 'تصحيح حقل', doc: 'مرفق', note: 'رسالة', cpf: 'من ملف العميل' }; /* v1490 · v2065 */
+/* v2065 · stf_805b: بنود «من ملف العميل» — الهوية · العنوان · حساب الاستلام — مع ما في ملفه الآن */
+const CPF_K = [['id', 'صورة إثبات الهوية', 'identification-card'], ['addr', 'إثبات العنوان الوطني', 'map-pin'], ['acct', 'حساب الاستلام وشهادة الآيبان', 'bank']];
+function cpfLoad(c, uid, paint) { const CP = c.cpf || (c.cpf = { st: '' }); if (!CP.st && uid) { CP.st = 'load'; admRpc('admin_cpf_client', { p_user: uid }).then(function (j) { CP.d = j && j.ok !== false ? j : null; CP.st = 'ok'; paint(); }).catch(function () { CP.st = 'err'; paint(); }); } return CP; }
+function cpfOn(CP, k, w) { const it = CP && CP.d && CP.d.cfg && CP.d.cfg.items ? CP.d.cfg.items[k] : null; return !!(it && it.on && (it.where || []).indexOf(w) >= 0); }
+function cpfDoc(CP, k) { return CP && CP.d ? (CP.d.docs || []).filter(function (z) { return z.key === k; })[0] || null : null; }
+function cpfAccts(CP) { return CP && CP.d ? (CP.d.accts || []).filter(function (a) { return a.status === 'active'; }) : []; }
+function cpfHave(CP, k) { if (!CP || !CP.d) return CP && CP.st === 'err' ? 'تعذّر قراءة ملفه' : 'جارٍ قراءة ملفه…'; if (k === 'acct') { const n = cpfAccts(CP).length; return n ? 'لديه ' + (n === 1 ? 'حساب محفوظ واحد' : n === 2 ? 'حسابان محفوظان' : fmtNum(n) + ' حسابات محفوظة') : 'لا حساب محفوظ لديه'; }
+  const d = cpfDoc(CP, k); return d ? 'في ملفه منذ ' + String(d.at || '').slice(0, 10) + (d.status === 'accepted' ? ' · مقبول' : d.status === 'rejected' ? ' · مرفوض' : ' · بانتظار المراجعة') : 'غير موجود في ملفه'; }
+function cpfAcctName(a) { return (a.method === 'wallet' ? 'محفظة ' + (a.wallet || '') : (a.bank || 'حساب بنكي')) + ' · •••• ' + String(a.iban || a.iban4 || '').slice(-4); }
 function eligFixBox(x, c, paint) {
   const m = x.meta || {}, fx = m.fix || null, open = ['submitted', 'in_review'].indexOf(x.status) >= 0 || (['approved', 'rejected'].indexOf(x.status) >= 0 && !x.executed_at); /* v691: الإعادة للاستكمال في أي مرحلة قبل صدور العقد — الخادم يرفض بعد العقد */
   const W = c.fix || (c.fix = { items: [], type: '', key: '', lbl: '', note: '', gnote: '', busy: false, err: '', form: false });
   const rules = c.job && c.job.ok ? (c.job.rules || []) : [];
+  const CP = cpfLoad(c, x.user_id, paint); /* v2065 */
   const out = [e('b', {}, 'الإعادة للاستكمال — في أي مرحلة قبل صدور العقد')];
-  const list = function (its) { return e('ol', { class: 'eg-how' }, (its || []).map(function (i) { return e('li', {}, [e('b', {}, (EG_IT[i.type] || '') + ': ' + i.label), i.note ? e('small', {}, i.note) : null, i.changed_at ? e('small', {}, i.confirmed ? 'أكّده العميل كما هو: ' + (i.val || '') : 'صحّحه العميل: ' + (i.prev || '—') + ' ← ' + (i.val || '')) : null /* v673 */]); })); };
+  const list = function (its) { return e('ol', { class: 'eg-how' }, (its || []).map(function (i) { return e('li', {}, [e('b', {}, (EG_IT[i.type] || '') + ': ' + i.label), i.note ? e('small', {}, i.note) : null, i.changed_at ? e('small', {}, i.confirmed ? 'أكّده العميل كما هو: ' + (i.val || '') : 'صحّحه العميل: ' + (i.prev || '—') + ' ← ' + (i.val || '')) : null /* v673 */, i.type === 'cpf' ? cpfFixRes(x, i, c, paint) : null]); })); };
   if (fx && fx.open) out.push(DS.note('warn', 'أُعيد للعميل ' + iso(new Date(fx.at)) + ' — بانتظار استكماله', 'لا يعيد العميل الطلب حتى يرفع المرفقات المطلوبة.'), list(fx.items), fx.note ? e('small', { class: 'cu-dr-hint' }, 'ملاحظة عامة: ' + fx.note) : null);
   else if (fx && fx.done_at) out.push(DS.note('ok', 'أكمل العميل المطلوب وأعاد الطلب ' + iso(new Date(fx.done_at)), 'راجع المرفقات في «المستندات» ثم سجّل التوصية وأصدر النتيجة.'), list(fx.items));
   if (fx && !fx.open && fx.reclaimed_at) out.push(DS.note('info', 'سحب الفريق الطلب من العميل ' + iso(new Date(fx.reclaimed_at)), 'يمكنك إعادته للاستكمال من جديد أو تسجيل التوصية وإصدار النتيجة.'));
@@ -21276,7 +21356,8 @@ function eligFixBox(x, c, paint) {
   /* خيارات المرفق: مرفقات حالته الوظيفية، ثم مرفقات يطلبها الفريق فقط */
   const own = rules.filter(function (r) { return !r.on_request && !EG_STAFF[r.doc_type]; }).map(function (r) { return [r.doc_type, (r.label || r.doc_type) + ' — من مرفقات حالته الوظيفية']; });
   const staff = Object.keys(EG_STAFF).map(function (k) { return [k, EG_STAFF[k] + ' — يطلبه الفريق فقط']; });
-  const opts = W.type === 'field' ? (x.fields || []).filter(function (y) { return y && y[0]; }).map(function (y) { return [String(y[0]), String(y[0])]; }) : W.type === 'doc' ? own.concat(staff) : [];
+  const cpfO = CPF_K.filter(function (o) { return cpfOn(CP, o[0], 'elig'); }).map(function (o) { return ['cpf_' + o[0], o[1] + ' — من ملف العميل · ' + cpfHave(CP, o[0])]; }); /* v2065 */
+  const opts = W.type === 'field' ? (x.fields || []).filter(function (y) { return y && y[0]; }).map(function (y) { return [String(y[0]), String(y[0])]; }) : W.type === 'doc' ? cpfO.concat(own, staff) : [];
   const ruleOf = function (k) { return rules.filter(function (y) { return y.doc_type === k; })[0]; };
   const add = function () {
     const nt = String(W.note || '').trim(), lb = String(W.lbl || '').trim();
@@ -21285,6 +21366,11 @@ function eligFixBox(x, c, paint) {
     if (W.type === 'field' && nt.length < 3) { W.err = 'اكتب المطلوب تصحيحه في هذا الحقل.'; paint(); return; }
     if (W.type === 'note' && nt.length < 3) { W.err = 'اكتب الملاحظة.'; paint(); return; }
     if (W.type === 'doc' && W.key === 'job_other' && lb.length < 3) { W.err = 'اكتب وصف المرفق المطلوب (مثال: كشف حساب آخر 3 أشهر).'; paint(); return; }
+    if (W.type === 'doc' && /^cpf_/.test(W.key)) { /* v2065 · stf_805b */
+      const ck = W.key.slice(4), co = CPF_K.filter(function (o) { return o[0] === ck; })[0];
+      if (W.items.some(function (i) { return i.type === 'cpf' && i.key === ck; })) { W.err = 'البند مضاف مسبقًا.'; paint(); return; }
+      W.items.push({ type: 'cpf', key: ck, label: co ? co[1] : ck, note: nt }); W.key = ''; W.note = ''; W.err = ''; paint(); return;
+    }
     if (W.items.some(function (i) { return i.type === W.type && (W.type === 'note' ? false : W.key === 'job_other' ? i.label === lb : (i.doc_type || i.label) === W.key); })) { W.err = 'البند مضاف مسبقًا.'; paint(); return; }
     const r = W.type === 'doc' ? ruleOf(W.key) : null;
     const lbl = W.type === 'field' ? W.key : W.type === 'doc' ? (W.key === 'job_other' ? lb.slice(0, 70) : (EG_STAFF[W.key] || (r && r.label) || W.key)) : 'ملاحظة';
@@ -21317,24 +21403,49 @@ function eligFixBox(x, c, paint) {
       DS.editField('1 · ما الذي تطلبه؟', typeSel),
       keySel ? DS.editField(W.type === 'doc' ? '2 · المرفق' : '2 · الحقل', keySel) : null,
       W.type === 'doc' && W.key === 'job_other' ? DS.editField('وصف المرفق (إلزامي)', lbi) : null,
-      W.type === 'doc' && W.key ? DS.editField('الحجم المسموح للمرفق', DS.select({ value: W.mb || '', options: [['', 'حسب إعداد المرفق'], ['5', '5 ميغابايت'], ['10', '10 ميغابايت'], ['20', '20 ميغابايت'], ['30', '30 ميغابايت'], ['50', '50 ميغابايت']], onChange: function (v) { W.mb = v; paint(); } })) : null, /* v668 */
+      W.type === 'doc' && W.key && !/^cpf_/.test(W.key) ? DS.editField('الحجم المسموح للمرفق', DS.select({ value: W.mb || '', options: [['', 'حسب إعداد المرفق'], ['5', '5 ميغابايت'], ['10', '10 ميغابايت'], ['20', '20 ميغابايت'], ['30', '30 ميغابايت'], ['50', '50 ميغابايت']], onChange: function (v) { W.mb = v; paint(); } })) : null, /* v668 */
       W.type ? DS.editField(W.type === 'doc' ? 'ما المطلوب في المرفق (اختياري)' : W.type === 'field' ? 'المطلوب تصحيحه (إلزامي)' : 'الملاحظة (إلزامية)', ta) : null]),
     W.type === 'doc' && W.key === 'job_simah' ? DS.note('info', 'تقرير سمة (ملم)', EG_SIMAH) : null,
+    W.type === 'doc' && /^cpf_/.test(W.key) ? cpfHint(CP, W.key.slice(4), x.user_id) : null,
     W.type === 'doc' && W.key && EG_STAFF[W.key] ? e('small', { class: 'cu-dr-hint' }, 'هذا المرفق لا يظهر للعميل إلا بعد طلبه هنا، ويرفعه من داخل طلبه.') : null,
     W.type ? e('div', { class: 't2-pb-actions' }, [DS.button('إضافة إلى القائمة', { size: 'sm', ui: 'plus', onClick: add })]) : null]));
   if (W.items.length) {
     out.push(e('b', { class: 'eg-sub' }, 'البنود المضافة (' + fmtNum(W.items.length) + ')'));
     out.push(e('div', { class: 'cu-mgr-docs' }, W.items.map(function (i, k) {
       return e('div', { class: 'cu-mgr-doc' }, [e('span', { class: 'cu-mgr-doc-t' }, [e('b', {}, i.label), e('small', {}, (i.note || '—') + (i.max_mb ? ' · حتى ' + i.max_mb + ' ميغابايت' : ''))]),
-        e('span', { class: 't2-pb-actions' }, [DS.badge(EG_IT[i.type], i.type === 'doc' ? 'info' : i.type === 'field' ? 'warn' : null), DS.button('حذف', { size: 'sm', ui: 'x', onClick: function () { W.items.splice(k, 1); paint(); } })])]);
+        e('span', { class: 't2-pb-actions' }, [DS.badge(EG_IT[i.type], i.type === 'doc' ? 'info' : i.type === 'cpf' ? 'ok' : i.type === 'field' ? 'warn' : null), DS.button('حذف', { size: 'sm', ui: 'x', onClick: function () { W.items.splice(k, 1); paint(); } })])]);
     })));
     out.push(DS.editField('ملاحظة عامة للعميل', g));
-    out.push(e('div', { class: 'eg-preview' }, [e('b', {}, 'ما يصل العميل'), e('ol', {}, W.items.map(function (i) { return e('li', {}, ({ field: 'صحّح: ', doc: 'ارفع: ', note: '' })[i.type] + i.label + (i.note ? ' — ' + i.note : '')); })), String(W.gnote || '').trim() ? e('small', {}, 'ملاحظة الفريق: ' + String(W.gnote).trim()) : null]));
+    out.push(e('div', { class: 'eg-preview' }, [e('b', {}, 'ما يصل العميل'), e('ol', {}, W.items.map(function (i) { return e('li', {}, ({ field: 'صحّح: ', doc: 'ارفع: ', note: '', cpf: i.key === 'acct' ? 'اختر أو أضف: ' : 'ارفع: ' })[i.type] + i.label + (i.note ? ' — ' + i.note : '')); })), String(W.gnote || '').trim() ? e('small', {}, 'ملاحظة الفريق: ' + String(W.gnote).trim()) : null]));
   }
   if (W.err) out.push(e('span', { class: 'cu-err', role: 'alert' }, W.err));
   out.push(e('div', { class: 't2-pb-actions' }, [W.items.length ? liveOk(DS.button(W.busy ? 'جارٍ الإرسال…' : 'إرسال للعميل (' + fmtNum(W.items.length) + ')', { size: 'sm', tone: 'primary', ui: 'paper-plane-tilt', disabled: W.busy, onClick: send })) : null,
     DS.button('إلغاء', { size: 'sm', onClick: function () { c.fix = null; paint(); } })]));
   return e('div', { class: 'sr-stl' }, out);
+}
+/* v2065 · stf_805b: ما في ملف العميل قبل الطلب، ونتيجة البند بعد رد العميل (عرض · قبول · رفض) */
+function cpfHint(CP, k, uid) {
+  if (k === 'acct') { const A = cpfAccts(CP); return DS.note('info', A.length ? 'حساباته المحفوظة' : 'لا حساب محفوظ لديه', A.length ? A.map(cpfAcctName).join(' · ') + ' — يختار منها في الرابط أو يضيف حسابًا باسمه مع شهادته، ويُحفظ في حساباته.' : 'يضيف العميل حسابًا باسمه مع شهادة الآيبان، ويُحفظ في حساباته.'); }
+  const d = cpfDoc(CP, k);
+  if (!d) return DS.note('info', 'غير موجود في ملفه', 'يرفعه العميل في الرابط ويُحفظ في ملفه بعد إرساله.');
+  return e('div', {}, [DS.note('warn', 'موجود في ملفه — اطلبه فقط إن احتجت نسخة جديدة', (d.label || '') + ' · ' + String(d.at || '').slice(0, 10) + (d.ref_no ? ' · من طلب ' + d.ref_no : '') + (d.status === 'accepted' ? ' · مقبول' : d.status === 'rejected' ? ' · مرفوض' : ' · بانتظار المراجعة')),
+    e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('عرض الموجود', { size: 'sm', ui: 'eye', onClick: function () { admRegDoc(uid, 'pd-' + d.id); } }))])]);
+}
+function cpfFixRes(x, i, c, paint) {
+  if (i.key === 'acct') return i.acct ? e('small', {}, 'اختار العميل: ' + cpfAcctName(i.acct) + (i.acct.new ? ' — حساب جديد حُفظ في حساباته' : ' — من حساباته المحفوظة') + ' · صار حساب الاستلام في الطلب') : e('small', {}, 'لم يختر حسابًا بعد');
+  if (!i.doc_id) return e('small', {}, 'لم يُرفع بعد');
+  const CP = c.cpf || {}, d = CP.d ? (CP.d.docs || []).filter(function (z) { return z.id === i.doc_id; })[0] : null, st = d ? d.status : 'pending', R = c.cpfR || (c.cpfR = {});
+  const dec = async function (v) {
+    let why = ''; if (v === 'rejected') { why = String(window.prompt('سبب رفض «' + i.label + '» (يصل العميل مع طلب الاستكمال القادم):', '') || '').trim(); if (why.length < 3) return; }
+    if (R.busy) return; R.busy = i.doc_id; paint();
+    const r = await clPost('/admin/api/cjob/doc/' + encodeURIComponent(i.doc_id) + '/decide', { verdict: v, reason: why, silent: true }).catch(function () { return null; });
+    R.busy = ''; if (!r || r.ok !== true) { snack((r && r.message) || 'تعذّر تسجيل القرار.'); paint(); return; }
+    snack(v === 'accepted' ? 'قُبل «' + i.label + '» وحُفظ في ملف العميل.' : 'سُجّل الرفض — يُطلب من العميل في استكمال قادم.'); c.cpf = null; paint();
+  };
+  return e('span', { class: 't2-pb-actions' }, [DS.badge(st === 'accepted' ? 'مقبول · في ملفه' : st === 'rejected' ? 'مرفوض' : 'أُرفق — بانتظار مراجعتك', st === 'accepted' ? 'ok' : st === 'rejected' ? 'danger' : 'warn'),
+    liveOk(DS.button('عرض', { size: 'sm', ui: 'eye', onClick: function () { admRegDoc(x.user_id, 'pd-' + i.doc_id); } })),
+    st !== 'accepted' ? liveOk(DS.button(R.busy === i.doc_id ? '…' : 'قبول', { size: 'sm', tone: 'primary', ui: 'check', disabled: !!R.busy, onClick: function () { dec('accepted'); } })) : null,
+    st !== 'rejected' ? liveOk(DS.button('رفض', { size: 'sm', tone: 'danger', ui: 'x', disabled: !!R.busy, onClick: function () { dec('rejected'); } })) : null]);
 }
 /* العميل: المطلوب منه داخل طلبه — ومكان رفع كل مرفق مطلوب — ثم إعادة الإرسال · وتقرير الأهلية بعد النتيجة */
 /* v665: الأهلية — العميل يصحّح الحقل المطلوب داخل طلبه نفسه (خانة + «حفظ التصحيح») — هذه الحقول ليست في «بياناتي» */
@@ -21439,8 +21550,8 @@ function eligClientRows(x) {
   const m = x.meta || {}, out = [], fx = m.fix, R = m.report;
   if (fx && fx.open && x.status === 'in_review') {
     out.push(['مطلوب منك لإكمال طلبك', e('div', { class: 'eg-ask' }, (fx.items || []).map(function (i) {
-      return e('div', { class: 'eg-ask-i' }, [e('b', {}, ({ field: 'صحّح: ', doc: 'ارفع: ', note: '' })[i.type] + i.label), i.note ? e('small', {}, i.note) : null,
-        i.type === 'doc' && i.doc_type ? eligDocSlot(x, i) : i.type === 'field' ? eligAskField(x, i) : null]);
+      return e('div', { class: 'eg-ask-i' }, [e('b', {}, ({ field: 'صحّح: ', doc: 'ارفع: ', note: '', cpf: '' })[i.type] + i.label), i.note ? e('small', {}, i.note) : null,
+        i.type === 'doc' && i.doc_type ? eligDocSlot(x, i) : i.type === 'field' ? eligAskField(x, i) : i.type === 'cpf' ? DS.badge(i.doc_id || i.acct_at ? 'تم' : 'أكمله من رابط الاستكمال الذي وصلك على واتساب والبريد', i.doc_id || i.acct_at ? 'ok' : 'info') : null]);
     }))]);
     if (fx.note) out.push(['ملاحظة الفريق', fx.note]);
     const b = DS.button('إعادة الإرسال بعد الاستكمال', { size: 'sm', tone: 'primary', ui: 'paper-plane-tilt', onClick: function () { eligResubmit(x); } }); b.setAttribute('data-live-ok', '');
@@ -28868,7 +28979,7 @@ function admSysPage() {
       c('users-three:teal', 'دليل الحسابات', 'الهويات وأدوارها — مع قسم الموظفين', null), c('paper-plane-tilt:teal', 'دعوات الحسابات', 'الدعوات وحالتها', 'sys-invites')]],
     /* v315: إعدادات كل قسم في مجموعة باسمه — ولا إعدادات داخل الأقسام نفسها */
     ['fin', 'قسم المالية', 'coins:gold', [c('coins:gold', 'الرسوم والضرائب والعمولات', 'ضريبة القيمة المضافة وبنود الرسوم والنسب والمصاريف والعمولات — إضافة وتفعيل وإيقاف', 'sys-fees'), c('credit-card:teal', 'إعدادات الدفع الإلكتروني', 'الخدمات ووسائل الدفع · الاشتراكات · البطاقات المحفوظة', 'sys-pay'), c('bank:teal', 'البنوك والمحافظ الإلكترونية', 'قائمة واحدة للمنصة كلها — ملف العميل · نموذج الأهلية ورابطها · التحويلات والإيصالات', 'sys-banks')]],
-    ['cu', 'قسم العملاء', 'users-three:teal', [c('rocket-launch:teal', 'إعدادات تدشين الحساب', 'المستوى الافتراضي ونقاط التدشين لكل مستوى وفيلم التدشين', 'sys-launch'),
+    ['cu', 'قسم العملاء', 'users-three:teal', [c('rocket-launch:teal', 'إعدادات تدشين الحساب', 'المستوى الافتراضي ونقاط التدشين لكل مستوى وفيلم التدشين', 'sys-launch'), c('identification-card:teal', 'أقسام ملف العميل', 'ما يُخفى عن العميل · ما يطلبه الفريق من ملفه داخل الطلبات · حساب الاستلام', 'sys-cpf'), /* v2065 */
       c('handshake:teal', 'سداد قيمة المنتج', 'نسب خصم العضوية · سقف خصم الرسوم قبل اعتماد المشرف · صلاحية العرض · الإعفاء من ربح الأشهر التي لم تبدأ', 'sys-settle'), { ic: 'gear-six:teal', t: 'مركز إعدادات الأهلية', d: 'كل ما يخص طلبات التحقق من الأهلية في مكان واحد: المرفقات · النصوص والشروط · الرسائل · الردود · المنتجات · التشغيل', go: function () { eghOpen(''); }, badge: null } /* stf_450 */, c('clock-countdown:teal', 'مدة الجلسة', 'عدم النشاط للعميل والموظف · الانقطاع وإغلاق الصفحة · الجلسة الواحدة والموقع — للمشرف العام', 'sys-session')].concat(TQN && LP['sys-cr'] ? [c('sliders-horizontal:navy', 'معايير تقييم العملاء والأهلية', 'أوزان الدرجة ونسبها وحدود المخاطرة وقواعد قرار الأهلية — مع شرح الطريقة والاحتساب ومثال حيّ' /* v783 */, 'sys-cr')] : [])],
     /* v405: كل مهمة في مكان واحد — المراسلة والإشعارات مجتمعة، وبيانات المنشأة والضريبة معًا، والخصم والنقاط مع نظام النقاط،
        والقوالب والمستندات للمستندات وحدها، والتشغيل للمدد والسجل */
@@ -29306,7 +29417,7 @@ function lvNewFields(kind, D, rerun, o) {
       fld('المبلغ المحوَّل (ر.س)', DS.input({ value: D.amt, numeric: true, placeholder: '0.00', onInput: function (v) { D.amt = v; D.err = ''; } })),
       fld('تاريخ التحويل', datePick({ value: D.date, max: iso(T0), onChange: function (v) { D.date = v; } })),
       fld('من حساب المنصة', DS.select({ value: D.acct, options: AX_ACCTS.map(function (a) { return [a[0], 'مصرف الراجحي · •••• ' + a[2]]; }), onChange: function (v) { D.acct = v; } })),
-      fld('إلى', DS.select({ value: lvPoSrc(D), options: [['client', 'حساب العميل المسجّل'], ['own', 'حساب آخر للعميل'], ['rel', 'حساب أحد الأقارب']], onChange: function (v) { lvPoPick(D, v, ((C.filter(function (c) { return c.id === D.cid; })[0]) || {}).name || ''); rerun(); } }))].concat(lvPoSrc(D) === 'client' ? [] : (function () { const w = D.tk === 'wallet'; return [ /* v1540: حقول وجهة الحوالة نفسها في «الإدارة والتنفيذ» (REL_KIN · REL_M · AX_BANKS · AX_WALLETS) */
+      fld('إلى', DS.select({ value: D.reqAcct ? 'req' : D.sa ? 'sa:' + D.sa : lvPoSrc(D), options: lvPoOpts(D, cts, rerun), onChange: function (v) { if (/^(sa:|req)/.test(v)) { lvPoSaved(D, v, cts); rerun(); return; } D.sa = ''; D.reqAcct = ''; lvPoPick(D, v, ((C.filter(function (c) { return c.id === D.cid; })[0]) || {}).name || ''); rerun(); } }))].concat(lvPoSrc(D) === 'client' ? (D.sa || D.reqAcct ? [fld('بيانات الحساب', e('span', { class: 'cu-dr-hint' }, [(D.tk === 'wallet' ? 'محفظة ' : '') + (D.tb || '—'), ' · ', ltr(String(D.iban || '').replace(/(.{4})(?=.)/g, '$1 ')), ' · ', D.holder || '—', D.reqAcct ? ' — من الطلب ' + D.reqAcct : ' — من حساباته المحفوظة']))] : []) : (function () { const w = D.tk === 'wallet'; return [ /* v1540: حقول وجهة الحوالة نفسها في «الإدارة والتنفيذ» (REL_KIN · REL_M · AX_BANKS · AX_WALLETS) */
       fld(D.src === 'rel' ? 'اسم المستفيد (صاحب الحساب)' : 'صاحب الحساب', DS.input({ value: D.holder, placeholder: 'الاسم الرباعي كما في الهوية وشهادة الآيبان', onInput: function (v) { D.holder = v; D.err = ''; } })),
       D.src === 'rel' ? fld('صلة القرابة', DS.select({ value: D.rel || '', options: [['', 'اختر']].concat(REL_KIN_STF), onChange: function (v) { D.rel = v; D.err = ''; rerun(); } })) : null,
       fld('نوع الوسيلة', DS.select({ value: D.tk || 'bank', options: REL_M, onChange: function (v) { D.tk = v; D.tb = ''; D.err = ''; rerun(); } })),
@@ -29322,6 +29433,26 @@ const lvNewD = (kind, cid) => kind === 'bd' ? { cid: cid || '', ct: '', no: '', 
 const lvPoBody = (D) => { const acct = AX_ACCTS.filter(function (a) { return a[0] === D.acct; })[0], w = D.tk === 'wallet'; return { contract_id: D.unl ? '' : D.ct, unlinked: D.unl ? '1' : '', amount: D.amt, date: D.date, from_bank: 'مصرف الراجحي', from_last4: acct ? acct[2] : '', to_iban: D.own === 'no' ? String(D.iban || '').replace(/\s+/g, '').toUpperCase() : '', to_type: D.src && D.src !== 'other' ? D.src : '', to_rel: D.src === 'rel' ? (D.rel || '') : '', to_acct_no: D.src && D.src !== 'client' ? String(D.acn || '').replace(/\D/g, '') : '', to_holder: D.own === 'no' ? D.holder : '', reason: D.note,
   to_kind: D.own === 'no' && D.tk ? D.tk : '', to_bank: D.own === 'no' ? (D.tb || '') : '', to_wallet: D.own === 'no' && w ? String(D.tw || '').replace(/\s+/g, '') : '' }; }; /* stf_524: وجهة الحوالة بنك أو محفظة · الربط بالعقد اختياري */
 /* v1540: وجهة الحوالة — البنك: الآيبان أو رقم الحساب (واحد على الأقل) · المحفظة: رقم الجوال أو الآيبان أو رقم الحساب (واحد على الأقل) */
+/* v2065 · stf_805a: «إلى» يقترح حساب الطلب (الأهلية التي صدر منها العقد) ثم حسابات العميل المحفوظة — الاختيار يعبّئ البنك والآيبان وصاحب الحساب ويبقى قابلًا للتعديل */
+function lvPoReq(D, cts) { try { const c = (cts || []).filter(function (z) { return z.rid === D.ct; })[0]; if (!c || typeof LV_SR === 'undefined' || !Array.isArray(LV_SR.all)) return null;
+  const x = LV_SR.all.filter(function (y) { return y && y.kind === 'elig' && y.user_id === D.cid && ((y.meta || {}).purchase || {}).contract === c.no; })[0]; if (!x) return null;
+  const P = egPayOf(x); return P && (P.pay_iban || P.pay_bank || P.pay_wallet) ? { no: x.req_no, P: P } : null; } catch (err) { return null; } }
+function lvPoOpts(D, cts, rerun) {
+  const base = [['client', 'حساب العميل المسجّل'], ['own', 'حساب آخر للعميل'], ['rel', 'حساب أحد الأقارب']];
+  if (!D.cid) return base;
+  const S = CPFS[D.cid] || (CPFS[D.cid] = { st: '', d: null, show: {}, add: null, stop: null, busy: false });
+  if (!S.st) { S.st = 'load'; admRpc('admin_cpf_client', { p_user: D.cid }).then(function (j) { S.d = j && j.ok !== false ? j : null; S.st = S.d ? 'ok' : 'err'; try { rerun(); } catch (err) { void err; } }).catch(function () { S.st = 'err'; }); }
+  const cfg = S.d && S.d.cfg, R = lvPoReq(D, cts), out = [];
+  if (R && (!cfg || cfg.pay_req !== false)) out.push(['req', 'حساب الطلب ' + R.no + ' — ' + (R.P.pay_bank || R.P.pay_wallet || '') + ' •••• ' + String(R.P.pay_iban || '').replace(/\s+/g, '').slice(-4) + ' (مقترح)']);
+  ((S.d && S.d.accts) || []).filter(function (a) { return a.status === 'active'; }).forEach(function (a) { out.push(['sa:' + a.id, 'محفوظ: ' + (a.method === 'wallet' ? 'محفظة ' + (a.wallet || '') : (a.bank || 'حساب بنكي')) + ' •••• ' + String(a.iban).slice(-4) + (a.has_file ? ' · شهادة ✓' : '')]); });
+  return out.concat(base);
+}
+function lvPoSaved(D, v, cts) {
+  D.src = 'client'; D.own = 'no'; D.rel = ''; D.acn = ''; D.err = ''; /* حساب العميل نفسه — تُحفظ بياناته في الحوالة */
+  if (v === 'req') { const R = lvPoReq(D, cts); if (!R) return; const w = R.P.pay_m === 'محفظة'; D.sa = ''; D.tk = w ? 'wallet' : 'bank'; D.tb = w ? R.P.pay_wallet : R.P.pay_bank; D.iban = String(R.P.pay_iban || '').replace(/\s+/g, ''); D.tw = R.P.pay_phone || ''; D.holder = R.P.pay_holder || ''; D.reqAcct = R.no; return; }
+  const a = (((CPFS[D.cid] || {}).d || {}).accts || []).filter(function (z) { return 'sa:' + z.id === v; })[0]; if (!a) return;
+  D.sa = a.id; D.reqAcct = ''; D.tk = a.method === 'wallet' ? 'wallet' : 'bank'; D.tb = a.method === 'wallet' ? (a.wallet || '') : (a.bank || ''); D.iban = a.iban || ''; D.tw = a.phone || ''; D.holder = a.holder || '';
+}
 const lvPoSrc = (D) => D.src || (D.own === 'no' ? 'own' : 'client');
 const lvPoPick = (D, v, cname) => { if (v === lvPoSrc(D)) return; D.src = v; D.own = v === 'client' ? 'yes' : 'no'; D.tk = 'bank'; D.tb = ''; D.iban = ''; D.tw = ''; D.rel = ''; D.acn = ''; D.holder = v === 'own' ? (cname || '') : ''; D.err = ''; };
 const lvDestErr = (D, all) => {
@@ -32090,7 +32221,7 @@ const fx = (x.meta || {}).fix, cc = EGW[x.id], J = cc && cc.job && cc.job.ok ? c
 if (!J) { try { eg9Work(x, RF, 'data', [], null); } catch (err) { void err; } } /* تحميل مرفقات الوظيفة */
 const kids = [];
 if (fx && Array.isArray(fx.items) && fx.items.length) {
-const done = function (i) { if (i.type === 'field') return !!i.confirmed; if (i.doc_type) return docs.some(function (d) { return d.doc_type === i.doc_type && (d.status === 'uploaded' || d.status === 'pending' || d.status === 'accepted') && (!fx.at || !d.uploaded_at || String(d.uploaded_at) >= String(fx.at).slice(0, 10)); }); return false; };
+const done = function (i) { if (i.type === 'cpf') return !!(i.doc_id || i.acct_at); /* v2065 */ if (i.type === 'field') return !!i.confirmed; if (i.doc_type) return docs.some(function (d) { return d.doc_type === i.doc_type && (d.status === 'uploaded' || d.status === 'pending' || d.status === 'accepted') && (!fx.at || !d.uploaded_at || String(d.uploaded_at) >= String(fx.at).slice(0, 10)); }); return false; };
 const n = fx.items.filter(done).length;
 kids.push(e('h4', {}, fx.open ? 'المطلوب من العميل' : 'آخر استكمال طُلب'), e('div', { class: 'eg9-prog', role: 'img', 'aria-label': n + ' من ' + fx.items.length }, e('i', { style: 'width:' + Math.round(n / fx.items.length * 100) + '%' })),
 e('small', { class: 'eg9-hint' }, (fx.open ? 'أرفق ' : 'اكتمل ') + fmtNum(n) + ' من ' + fmtNum(fx.items.length) + (fx.at ? ' · طُلب ' + eg9When(fx.at) : '')),
@@ -34335,6 +34466,38 @@ function lvLaunchSetPage() {
       can ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(D.busy ? 'جارٍ الحفظ…' : 'حفظ الإعدادات', { tone: 'primary', ui: 'check', disabled: D.busy, onClick: save }))]) : cuPermNo('للعرض فقط', 'الحفظ لمن يملك صلاحية إدارة الحسابات (accounts.manage).')]),
     lvFilmPanel()];
 }
+/* v2065 · stf_805a: «أقسام ملف العميل» — ما يُخفى عن العميل في ملفه، وما يطلبه الفريق منه داخل الطلبات (الهوية · العنوان · حساب الاستلام)، وشروط حساب الاستلام */
+const CPFSET = { at: 0, d: null, D: null, busy: false, err: '' };
+function lvCpfSetPage() {
+  if (!CPFSET.at) { if (!CPFSET.busy) { CPFSET.busy = true; admRpc('admin_cpf_get', {}).then(function (j) { CPFSET.d = j && j.ok !== false ? j : null; CPFSET.err = CPFSET.d ? '' : 'لا تملك صلاحية الاطلاع.'; }).catch(function (err) { CPFSET.err = (err && err.message) || 'تعذّر التحميل.'; }).then(function () { CPFSET.busy = false; CPFSET.at = Date.now(); CPFSET.D = null; draw(); }); } return [clWait('أقسام ملف العميل')]; }
+  if (!CPFSET.d) return [DS.note('warn', 'أقسام ملف العميل', CPFSET.err || 'تعذّر التحميل.')];
+  const G = CPFSET.d, can = !!G.can_edit, D = CPFSET.D || (CPFSET.D = JSON.parse(JSON.stringify(G.cfg)));
+  const tg = function (k, t, sub, obj) { obj = obj || D; const c = e('input', { type: 'checkbox', disabled: can ? null : 'disabled', onChange: function (ev) { obj[k] = ev.target.checked; draw(); } }); c.checked = !!obj[k]; return DS.editField(t, e('label', { class: 'cpf-tg' }, [c, e('small', { class: 'cu-dr-hint' }, sub)])); };
+  const W = [['elig', 'الأهلية'], ['defer', 'التأجيل'], ['merge', 'التوحيد']];
+  const items = [['id', 'صورة إثبات الهوية', 'الهوية الوطنية أو هوية مقيم أو الجواز — حسب نوع إقامته'], ['addr', 'إثبات العنوان الوطني', 'شهادة العنوان الوطني (سُبل)'], ['acct', 'حساب الاستلام وشهادة الآيبان', 'يختار من حساباته المحفوظة أو يضيف حسابًا باسمه']].map(function (r) {
+    const I = D.items[r[0]];
+    const wh = e('div', { class: 't2-pb-actions' }, W.map(function (w) { const on = (I.where || []).indexOf(w[0]) >= 0; return DS.button(w[1], { size: 'sm', tone: on ? 'primary' : null, ui: on ? 'check' : null, disabled: !can || !I.on, onClick: function () { I.where = on ? I.where.filter(function (z) { return z !== w[0]; }) : (I.where || []).concat([w[0]]); draw(); } }); }));
+    return lvPanel(r[1], null, [e('small', { class: 'cu-dr-hint' }, r[2]), e('div', { class: 'sys-form is-2 cu-bd-form' }, [tg('on', 'مفعّل في «طلب استكمال من العميل»', 'يظهر في قائمة المرفقات للموظف', I),
+      DS.editField('يظهر في طلبات', wh),
+      DS.editField('الحجم الأعلى', DS.select({ value: String(I.mb || 15), options: [['5', '5 ميغابايت'], ['10', '10 ميغابايت'], ['15', '15 ميغابايت'], ['20', '20 ميغابايت']], onChange: function (v) { I.mb = Number(v); draw(); } })),
+      tg('keep', r[0] === 'acct' ? 'الحساب الجديد يُحفظ في حساباته' : 'يُحفظ في ملفه بعد إرساله', r[0] === 'acct' ? 'فيختاره في طلباته القادمة' : 'ولا يُطلب منه مرة أخرى إلا إذا طلبه الموظف', I)])]);
+  });
+  const save = async function () { CPFSET.busy = true; draw();
+    try { const j = await admRpc('admin_cpf_save', { p: D }); if (j && j.ok === false) throw new Error(j.error === 'forbidden' ? 'لا تملك صلاحية الحفظ (إعدادات النظام).' : 'تعذّر الحفظ.');
+      CPFSET.at = 0; CPFSET.d = null; snack('حُفظت أقسام ملف العميل — تنعكس على الطلبات الجديدة.'); } catch (err) { snack((err && err.message) || 'تعذّر الحفظ.'); }
+    CPFSET.busy = false; draw(); };
+  const st = G.stats || {};
+  return [lvHero({ cls: 'is-compact', ic: 'identification-card:teal', eye: 'إعدادات النظام · قسم العملاء', t: 'أقسام ملف العميل',
+      tiles: [['الحسابات المحفوظة', fmtNum(st.accts || 0), 'bank'], ['الموقوفة', fmtNum(st.stopped || 0), 'prohibit'], ['آخر تعديل', G.at ? String(G.at).slice(0, 10) + (G.by ? ' · ' + G.by : '') : '—', 'clock']] }),
+    lvPanel('ما يُخفى عن العميل', null, [e('small', { class: 'cu-dr-hint' }, 'للعملاء فقط — الشركاء والموظفون والمسوقون لا يتأثرون.'), e('div', { class: 'sys-form is-2 cu-bd-form' }, [
+      tg('hide_docs', 'قسم «المستندات» ومنه الهوية', 'من التسجيل والتوثيق وتحديث البيانات'), tg('hide_bank', 'قسم «الحساب البنكي»', 'حساب الاستلام يُختار داخل الطلب من حساباته المحفوظة'),
+      tg('test', 'يشمل الحسابات التجريبية', 'أوقفه لتجربة الملف كاملًا على حساب تجريبي')])]),
+    e('b', { class: 'eg-sub' }, 'ما يطلبه الفريق من ملف العميل داخل الطلبات')].concat(items, [
+    lvPanel('حساب الاستلام', null, [e('div', { class: 'sys-form is-2 cu-bd-form' }, [
+      tg('mg_acct', 'يُطلب في طلب التوحيد عند «توكيل بالبيع لطرف ثالث»', 'لأن المبلغ يُحوَّل للعميل بعد البيع'), tg('cert', 'شهادة الآيبان إلزامية للحساب الجديد', 'لا يُحفظ الحساب الجديد بدونها'),
+      tg('ack', 'تأكيد العميل أن الحساب باسمه', 'مربع إقرار قبل الحفظ'), tg('pay_req', 'الحوالة تقترح حساب الطلب', 'في «صرف العملاء» أول خيار في «إلى»')])]),
+    can ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(CPFSET.busy ? 'جارٍ الحفظ…' : 'حفظ الإعدادات', { tone: 'primary', ui: 'check', disabled: CPFSET.busy, onClick: function () { if (tqConfirm('حفظ أقسام ملف العميل؟ تنعكس على الطلبات الجديدة، وما أُرسل للعملاء قبل الحفظ يبقى كما هو.')) save(); } }))]) : cuPermNo('للعرض فقط', 'الحفظ لمن يملك صلاحية «إعدادات النظام».')]);
+}
 /* ================= v320: فيلم التدشين في المنصة الحيّة — القاعدة للحالة، وR2 للملفات =================
  * my_launch_done يُسجَّل في القاعدة فعلًا بعد مشاهدة الفيلم أول مرة، وفيلم العميل باسمه من my_launch_film/my_launch_film_request.
  * في «صفحة العميل» (دخول الموظف) لا يُطلب فيلم باسم العميل ولا يُعرَض الفيلم تلقائيًا. */
@@ -35283,6 +35446,7 @@ if (LIVE.on) {
   lp('sys-fees', 'الرسوم والضرائب والعمولات', 'sys', 'sys', lvFeeCfgPage);
   try { Object.assign(ICON, { 'sys-launch': ['rocket-launch', 'teal'] }); } catch (err) { void err; }
   lp('sys-launch', 'إعدادات تدشين الحساب', 'sys', 'sys-launch', lvLaunchSetPage);
+  lp('sys-cpf', 'أقسام ملف العميل', 'sys', 'sys-cpf', lvCpfSetPage); /* v2065 · stf_805a */
 }
 /* ---------- v295: تقرير الرسوم الموحّد (الضرائب · الرسوم بندًا بندًا · الداخلي · الصافي) في كل مكان، وتفاصيل رسوم العقد داخله، وبنود عرض السعر من الإعدادات ---------- */
 if (LIVE.on) {
@@ -44010,6 +44174,10 @@ if (LIVE.on) {
   };
   const outCh = (x) => x.v ? fvCh('', 'x-circle', 'ملغاة') : (x.ds.has ? fvCh(x.x.to_type === 'rel' ? 'pz-br' : 'pz-bl', x.ds.kind === 'محفظة' ? 'wallet' : 'bank', pxvH(x.ds.who + (x.x.to_bank ? ' · ' + x.x.to_bank : ''))) : fvCh('pz-q', 'warning', 'بلا بيانات المستفيد')) + (x.fid ? '' : fvCh('pz-q', 'receipt', 'بلا إيصال'));
   const outRow = (x) => fvRow('x:' + x.id, pxvAv(x.name), pxvH(x.name), x.ct ? 'العقد ' + pxvB(x.ct) : 'بلا عقد', outCh(x), x.v ? '<s>' + pxvN(x.amt) + '</s>' : pxvN(x.amt), fvD(x.d));
+  /* v2065 · stf_805c: «حوالات بلا بيانات المستفيد» — اقتراح من حسابات العميل (حساب الطلب ثم حسابه المحفوظ الوحيد)، يُطبَّق من «تعديل الحوالة ← إلى» */
+  const PO_SUG = FV.poSug || (FV.poSug = { at: 0, m: {}, busy: false });
+  const poSugOf = (x) => { if (!PO_SUG.at && !PO_SUG.busy) { PO_SUG.busy = true; admRpc('admin_payout_suggest', {}).then(function (j) { PO_SUG.m = j && typeof j === 'object' ? j : {}; }).catch(function () { PO_SUG.m = {}; }).then(function () { PO_SUG.busy = false; PO_SUG.at = Date.now(); try { draw(); } catch (err) { void err; } }); } return PO_SUG.m[(x.x && x.x.id) || x.id] || ''; };
+  const outRowS = (x) => { const g = poSugOf(x); return fvRow('x:' + x.id, pxvAv(x.name), pxvH(x.name), x.ct ? 'العقد ' + pxvB(x.ct) : 'بلا عقد', outCh(x) + (g ? fvCh('pz-br', 'bank', 'مقترح — ' + pxvH(g)) : ''), x.v ? '<s>' + pxvN(x.amt) + '</s>' : pxvN(x.amt), fvD(x.d)); };
   OUT.list = function (D) { return fvList(OUT, D.X.filter(function (x) { return OUT.f === 'all' ? !x.v : OUT.f === 'v' ? x.v : OUT.f === 'rel' ? !x.v && x.x.to_type === 'rel' : true; }), outRow, 'لا حوالات بهذا الاختيار.'); };
   OUT.home = function (D) {
     const S = D.S, nrel = D.X.filter(function (x) { return !x.v && x.x.to_type === 'rel'; }).length;
@@ -44022,7 +44190,7 @@ if (LIVE.on) {
     h += fvSeg(OUT, 'أقسام صرف العملاء', [['l', 'list-bullets', 'كشف الحوالات', 'من حسابنا للعميل', S.n], ['c', 'users-three', 'حسب العميل', 'مجموع كل عميل', D.C.length], ['w', 'file-x', 'صرف بلا عقد', 'حسبته وحده', D.W.length], ['n', 'warning', 'تحتاج معالجة', 'المستفيد · الإيصال', S.nn]]);
     if (OUT.tab === 'w') return h + '<div class="pxv-k4">' + fvKp('paper-plane-tilt', 'orange', 'صرف بلا عقد', pxvN(D.S.wamt), fvCh('', '', pxvNo(D.W.length, 'حوالة واحدة', 'حوالتان', 'حوالات', 'حوالة'))) + '</div>' + fvWTab(D.W, 'file-x', 'حوالات صرفناها بلا عقد', 'لا تدخل في أرقام صرف العقود — اضغط الحوالة لعرض إيصالها', 'لا حوالات بلا عقد.');
     if (OUT.tab === 'c') return h + '<section class="pxv-card"><div class="pxv-bar">' + fvQ(OUT, 'اسم العميل') + '</div><div class="pxv-pl">' + fvList(OUT, D.C, function (c) { return fvRow('u:' + c.uid, pxvAv(c.name), pxvH(c.name), pxvNo(c.n, 'حوالة واحدة', 'حوالتان', 'حوالات', 'حوالة') + ' · آخرها ' + fvD(c.last), c.nd ? fvCh('pz-q', 'warning', 'بلا مستفيد ' + c.nd) : '', pxvN(c.amt)); }, 'لا عملاء بهذا البحث.') + '</div></section>';
-    if (OUT.tab === 'n') return h + fvCard('bank', 'حوالات بلا بيانات المستفيد', fvCh(D.ND.length ? 'pz-q' : 'pz-ok', '', D.ND.length), (D.ND.length ? pxvVd('is-q', 'note-pencil', 'افتح الحوالة وأكمل البنك والآيبان وصاحب الحساب من إيصالها في «تعديل الحوالة»') + D.ND.map(outRow).join('') : fvEmpty('كل الحوالات عليها بيانات المستفيد.')))
+    if (OUT.tab === 'n') return h + fvCard('bank', 'حوالات بلا بيانات المستفيد', fvCh(D.ND.length ? 'pz-q' : 'pz-ok', '', D.ND.length), (D.ND.length ? pxvVd('is-q', 'note-pencil', 'افتح الحوالة وأكمل البنك والآيبان وصاحب الحساب من إيصالها في «تعديل الحوالة» — المقترح من حسابات العميل أول خيار في «إلى»') + D.ND.map(outRowS).join('') : fvEmpty('كل الحوالات عليها بيانات المستفيد.')))
       + (D.NF.length ? fvCard('receipt', 'حوالات بلا إيصال', fvCh('pz-q', '', D.NF.length), D.NF.map(outRow).join('')) : '');
     return h + '<section class="pxv-card"><div class="pxv-bar">' + fvF(OUT, 'all', 'المنفّذة ' + S.n) + (nrel ? fvF(OUT, 'rel', 'لأقارب العملاء ' + nrel) : '') + (S.nv ? fvF(OUT, 'v', 'الملغاة ' + S.nv) : '') + fvQ(OUT, 'العميل، العقد، صاحب الحساب، البنك، المبلغ') + '</div><div class="pxv-pl">' + OUT.list(D) + '</div></section>';
   };
