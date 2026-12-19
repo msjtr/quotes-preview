@@ -27,7 +27,7 @@ var IC = {
   note: 'M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7', resend: 'M4 11a8 8 0 0 1 14.3-4.9M20 13a8 8 0 0 1-14.3 4.9M19 3v4h-4M5 21v-4h4', up: 'M12 19V6M6 12l6-6 6 6',
   idcard: 'M3 5h18v14H3zM7 15a2.5 2.5 0 0 1 5 0M9.5 11.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM14.5 9.5H18M14.5 13H18', undo: 'M3 7v6h6M3.5 13A9 9 0 1 0 6 6.3L3 9',
-  bank: 'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18', siren: 'M7 18v-6a5 5 0 0 1 10 0v6M5 21h14M12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4'
+  bank: 'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18', play: 'M7 4l13 8-13 8z', pause: 'M7 4h3v16H7zM14 4h3v16h-3z', mon: 'M3 4h18v12H3zM8 20h8M12 16v4', mob: 'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2', siren: 'M7 18v-6a5 5 0 0 1 10 0v6M5 21h14M12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4'
 };
 var TONE = { teal: ['axTeal', '#06707A', '#63E2E0', '#0AA5AD'], navy: ['axNavy', '#14295C', '#6C8FDC', '#1D3F86'], saffron: ['axSaf', '#B8650F', '#FFD27A', '#F0962A'],
   sky: ['axSky', '#1C5F94', '#A4E0F8', '#2E8FD0'], green: ['axGreen', '#137148', '#5EE0A0', '#22A86B'], red: ['axRed', '#A8321F', '#FF8A75', '#EB5A45'],
@@ -111,13 +111,14 @@ function load(force) {
   if (ST.loading) return; if (ST.D && !force && Date.now() - ST.D.at < 45000) return;
   ST.loading = true; ST.err = ''; if (!ST.D) draw();
   Promise.all([safe(rpc('admin_verification_list', { p: { status: 'all' } })), safe(rpc('admin_acct_drafts')), safe(rpc('admin_profile_update_requests', { p_status: 'all', p_limit: 50, p_offset: 0 })),
-    safe(rpc('admin_launch_list_ex')), safe(rpc('admin_launch_settings')), ST.D && ST.D.staff ? Promise.resolve(ST.D.staff) : safe(rpc('staff_directory'))]).then(function (L) {
+    safe(rpc('admin_launch_list_ex')), safe(rpc('admin_launch_settings')), ST.D && ST.D.staff ? Promise.resolve(ST.D.staff) : safe(rpc('staff_directory')), safe(rpc('admin_launch_films'))]).then(function (L) {
     ST.D = { at: Date.now(), ver: ((L[0] && L[0].rows) || []).filter(function (r) { return r.status !== 'draft'; }), verErr: L[0] && L[0]._err,
       drafts: (L[1] && L[1].rows) || [], dAuto: !!(L[1] && L[1].auto), dCan: !!(L[1] && L[1].can_toggle), dErr: L[1] && L[1]._err,
       upd: (L[2] && L[2].rows) || [], uErr: L[2] && L[2]._err,
       lnc: ((L[3] && L[3].rows) || []).filter(function (x) { return x.approved_at || x.launched; }), lErr: L[3] && L[3]._err,
       lset: (L[4] && L[4].settings) || { default_tier: 'plus', points: { plus: 500, premium: 500, elite: 500 }, film_on: true }, lCan: !!(L[4] && L[4].can),
       staff: Array.isArray(L[5]) ? L[5] : [] };
+    filmsSet(L[6]); /* v2057 */
     if (!ST.sub.ver) { var c = counts(); ST.sub.ver = c.submitted ? 'submitted' : c.review ? 'review' : c.escalated ? 'escalated' : c.returned ? 'returned' : 'approved'; }
     ST.loading = false; draw(); missFill(); if (ST.after) { var af = ST.after; ST.after = null; af(); }
   }, function (e) { ST.loading = false; ST.err = why(e); draw(); });
@@ -456,11 +457,12 @@ function tabLnc() {
   var D = ST.D; if (D.lErr) return [note('bad', 'تعذّر جلب حسابات التدشين', D.lErr)];
   var A0 = D.lnc.filter(function (x) { return hit([x.name, x.tera_id, x.card_no].join(' ')); }), W = srt(A0.filter(function (x) { return !x.launched; }), 'approved_at'), Dn = srt(A0.filter(function (x) { return x.launched; }), 'launched_at');
   var set = D.lset || {}, k = ST.sub.lnc, out = [subs('lnc', [['wait', 'بانتظار التدشين', W.length, '#5B3FD0'], ['done', 'الحسابات المدشّنة', Dn.length, '#12795C']]), toolbar({ ph: 'ابحث بالاسم أو رقم تيرا أو رقم العضوية' }),
-    el('div', { class: 'ax-strip' }, [tile('crown', 'violet', 34), el('span', { class: 'ax-strip-t' }, [el('b', {}, ['التدشين الافتراضي: ' + (TIER[set.default_tier] || TIER.plus)[0] + ' · ' + num(((set.points || {})[set.default_tier || 'plus']) || 500) + ' نقطة']), el('span', {}, ['فيلم التدشين ' + (set.film_on === false ? 'موقوف' : 'مفعّل')])]),
+    el('div', { class: 'ax-strip' }, [tile('crown', 'violet', 34), el('span', { class: 'ax-strip-t' }, [el('b', {}, ['التدشين الافتراضي: ' + (TIER[set.default_tier] || TIER.plus)[0] + ' · ' + num(((set.points || {})[set.default_tier || 'plus']) || 500) + ' نقطة']), el('span', {}, [(set.film_on === false ? 'إنتاج الفيلم يدوي' : 'الفيلم يُنتَج تلقائيًا عند اعتماد الملف') + ' · ' + (set.auto_launch ? 'التدشين تلقائي عند جهوزية الفيلم' : 'التدشين بعد مشاهدتك الفيلم')])]),
       btn('تغيير', { cls: 'out', ic: 'gear', sz: 16, on: function () { ST.modal = { k: 'settings' }; draw(); } })])];
-  if (k === 'wait') { var S1 = slice('lw', W);
-    out.push(W.length ? el('div', { class: 'ax-grid is-360' }, S1.rows.map(function (x) {
-      return el('article', { class: 'ax-pcard' }, [avatar(x.name, 'violet'), el('span', { class: 'ax-nm' }, [el('b', {}, [x.name || '—']), el('span', {}, ['اعتُمد ' + day(x.approved_at) + ' · بانتظار قرارك'])]), btn('تدشين', { cls: 'vio', ic: 'rocket', on: function () { openLaunch(x); } })]); }))
+  if (k === 'wait') { var S1 = slice('lw', W); filmPoll();
+    var nR = W.filter(function (x) { var f = filmOf(x); return f && (f.status === 'queued' || f.status === 'rendering'); }).length;
+    if (nR) out.push(note('info', 'لا تنتظر في الصفحة', 'الفيلم يُنتَج في الخلفية — أغلق النافذة أو تنقّل، ويصلك إشعار «فيلم التدشين جاهز» فتفتحه وتدشّن.'));
+    out.push(W.length ? el('div', { class: 'ax-grid is-360' }, S1.rows.map(lcard))
       : el('div', { class: 'ax-emptyv' }, [tile('rocket', 'violet', 52), el('div', {}, [el('b', {}, ['لا حسابات بانتظار التدشين']), el('span', {}, ['كل ملف تعتمده في «طلبات التوثيق» يظهر هنا مباشرة'])])]), S1.pager);
   } else { var S2 = slice('ld', Dn);
     out.push(Dn.length ? el('section', { class: 'ax-box ax-lrows' }, S2.rows.map(function (x) {
@@ -483,10 +485,10 @@ function pageLnc(uid) {
     el('div', { class: 'ax-next is-vio' }, [el('b', {}, ['الحساب مفتوح للعميل بكل خدماته']), btn('ملف العميل', { cls: 'out', ic: 'idcard', on: function () { if (A().clientFile) A().clientFile(uid); } }),
       btn('إعادة إرسال رسالة التدشين', { cls: 'vio big', ic: 'resend', on: function () { ST.modal = { k: 'resend', x: x }; draw(); } })])];
 }
-function openLaunch(x) { var set = (ST.D && ST.D.lset) || {}, t = set.default_tier || 'plus'; ST.modal = { k: 'launch', x: x, step: 1, tier: t, pts: String(((set.points || {})[t]) || 500), note: '', seen: false, ok: false, film: null }; draw(); filmLoad(); }
+function openLaunch(x) { var set = (ST.D && ST.D.lset) || {}, f = filmOf(x), pl = f && f.plan, t = (pl && pl.tier) || set.default_tier || 'plus'; ST.modal = { k: 'launch', x: x, step: 1, max: 1, tier: t, pts: String(pl && pl.points != null ? pl.points : (((set.points || {})[t]) || 500)), note: '', seen: false, ok: false, film: f ? { row: f } : null, dev: window.matchMedia && window.matchMedia('(max-width: 640px)').matches ? 'p' : 'l', w: { l: 0, p: 0 } }; draw(); filmLoad(); }
 function filmLoad() {
   var M = ST.modal; if (!M || M.k !== 'launch') return; M.film = { busy: true }; draw();
-  rpc('admin_launch_films').then(function (j) { if (ST.modal !== M) return; var L = ((j && j.rows) || []).filter(function (r) { return !r.test && M.x.tera_id && r.tera_id === M.x.tera_id; }); M.film = { row: L[0] || null }; draw();
+  rpc('admin_launch_films').then(function (j) { filmsSet(j); if (ST.modal !== M) return; var L = ((j && j.rows) || []).filter(function (r) { return !r.test && M.x.tera_id && r.tera_id === M.x.tera_id; }); var was = M.film && M.film.row; M.film = { row: L[0] || null }; var pl = L[0] && L[0].plan; if (pl && !M.touched && (!was || was.status !== 'ready')) { M.tier = pl.tier || M.tier; if (pl.points != null) M.pts = String(pl.points); } draw();
     var st = L[0] && L[0].status; clearTimeout(M.poll); if (st === 'queued' || st === 'rendering') M.poll = setTimeout(function () { if (ST.modal === M) filmLoad(); }, 15000); }, function (e) { if (ST.modal === M) { M.film = { err: why(e) }; draw(); } });
 }
 
@@ -514,7 +516,7 @@ function modal() {
   var F = { assign: mAssign, decide: mDecide, escalate: mEscalate, reclaim: mReclaim, remind: mRemind, settings: mSettings, launch: mLaunch, upd: mUpd, resend: mResend, mis: mMis, edit: mEdit, inote: mNote, msg: mMsg }[M.k];
   var body = F ? F(M) : null; if (!body) return null;
   return el('div', { class: 'ax-ov', onclick: function (e) { if (e.target === e.currentTarget && !ST.busy) close(); } }, [
-    el('div', { class: 'ax-md', role: 'dialog', 'aria-modal': 'true', 'aria-label': body.t }, [el('div', { class: 'ax-md-x' }, [btn('', { cls: 'out ic', ic: 'x', aria: 'إغلاق', disabled: !!ST.busy, on: close })]),
+    el('div', { class: 'ax-md is-' + M.k, role: 'dialog', 'aria-modal': 'true', 'aria-label': body.t }, [el('div', { class: 'ax-md-x' }, [btn('', { cls: 'out ic', ic: 'x', aria: 'إغلاق', disabled: !!ST.busy, on: close })]),
       el('h2', {}, [body.t]), body.s ? el('span', { class: 'ax-mute ax-md-s' }, [body.s]) : null].concat(body.b, [M.err ? note('bad', 'لم يُنفَّذ', M.err) : null], body.f && body.f.length ? [el('div', { class: 'ax-md-f' }, body.f)] : []))]);
 }
 function big(label, cls, on, icn) { return btn(ST.busy ? 'جارٍ…' : label, { cls: (cls || 'pri') + ' wide', ic: icn, disabled: !!ST.busy, on: on }); }
@@ -625,51 +627,123 @@ function mRemind(M) {
       btn(ST.busy ? 'جارٍ…' : 'تجربة على رقمي أولًا', { cls: 'out wide2', ic: 'phone', disabled: !!ST.busy, on: function () { send('me'); } })] };
 }
 function mSettings(M) {
-  var D = ST.D, set = D.lset || {}, S = M.s || (M.s = { auto: D.dAuto, tier: set.default_tier || 'plus', p: { plus: String((set.points || {}).plus || 500), premium: String((set.points || {}).premium || 500), elite: String((set.points || {}).elite || 500) }, film: set.film_on !== false });
+  var D = ST.D, set = D.lset || {}, S = M.s || (M.s = { auto: D.dAuto, tier: set.default_tier || 'plus', p: { plus: String((set.points || {}).plus || 500), premium: String((set.points || {}).premium || 500), elite: String((set.points || {}).elite || 500) }, film: set.film_on !== false, al: set.auto_launch === true });
   var sw = function (on, can, flip, aria) { return el('button', { type: 'button', role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': aria, class: 'ax-sw' + (on ? ' is-on' : ''), disabled: can ? null : true, 'data-live-ok': '', onclick: function () { flip(); draw(); } }, [el('span')]); };
   return { t: 'إعدادات القسم', b: [
     el('div', { class: 'ax-setc' }, [el('div', { class: 'ax-row' }, [el('b', { style: 'flex:1' }, ['التذكير الآلي لإكمال الملف']), el('span', { class: 'ax-mute' }, [S.auto ? 'مفعّل' : 'موقوف']), sw(S.auto, D.dCan, function () { S.auto = !S.auto; }, 'التذكير الآلي')]),
       el('span', { class: 'ax-mute' }, ['بعد ساعة · بعد يوم · بعد 3 أيام — من 9 صباحًا إلى 9 مساءً، ويتوقف فور إرسال الملف']), D.dCan ? null : el('span', { class: 'ax-warnt' }, ['تغييره يحتاج صلاحية «إعدادات النظام»'])]),
     el('div', { class: 'ax-setc' }, [el('b', {}, ['التدشين الافتراضي']), el('div', { class: 'ax-g2' }, [fld('المستوى', sel(S.tier, Object.keys(TIER).map(function (k) { return [k, TIER[k][0]]; }), function (v) { S.tier = v; draw(); }, 'المستوى')),
       fld('النقاط', el('input', { class: 'ax-in', inputmode: 'numeric', dir: 'ltr', value: S.p[S.tier], disabled: !D.lCan, oninput: function (e) { S.p[S.tier] = e.target.value.replace(/[^\d]/g, ''); } }))]),
-      el('div', { class: 'ax-row' }, [el('b', { style: 'flex:1;font-weight:600' }, ['فيلم التدشين للعميل']), el('span', { class: 'ax-mute' }, [S.film ? 'مفعّل' : 'موقوف']), sw(S.film, D.lCan, function () { S.film = !S.film; }, 'فيلم التدشين')]),
+      el('div', { class: 'ax-row' }, [el('b', { style: 'flex:1;font-weight:600' }, ['إنتاج الفيلم تلقائيًا عند اعتماد الملف']), el('span', { class: 'ax-mute' }, [S.film ? 'مفعّل' : 'موقوف']), sw(S.film, D.lCan, function () { S.film = !S.film; }, 'إنتاج الفيلم تلقائيًا عند اعتماد الملف')]),
+      el('span', { class: 'ax-mute' }, ['مثال: تعتمد ملف العميل الساعة 4:00 فيجهز فيلمه نحو 4:06، بالمستوى والنقاط الافتراضية أعلاه.']),
+      el('div', { class: 'ax-row' }, [el('b', { style: 'flex:1;font-weight:600' }, ['التدشين تلقائيًا عند جهوزية الفيلم']), el('span', { class: 'ax-mute' }, [S.al ? 'مفعّل' : 'موقوف']), sw(S.al, D.lCan, function () { S.al = !S.al; }, 'التدشين تلقائيًا عند جهوزية الفيلم')]),
+      el('span', { class: 'ax-mute' }, [S.al ? 'يُدشَّن الحساب وتصل العميل رسالته فور جهوز الفيلم — بلا مشاهدة منك، ويصلك إشعار بالتدشين.' : 'لا يُدشَّن الحساب حتى تشاهد الفيلم وتعتمده من صفحة «التدشين».']),
       D.lCan ? null : el('span', { class: 'ax-warnt' }, ['تغيير التدشين الافتراضي يحتاج صلاحية «إدارة الحسابات»'])])],
     f: [big('حفظ', 'pri', async function () {
       var pts = { plus: Number(S.p.plus), premium: Number(S.p.premium), elite: Number(S.p.elite) };
       if (Object.keys(pts).some(function (k) { return !isFinite(pts[k]) || pts[k] < 0 || pts[k] > 100000; })) { M.err = ERR.bad_points; draw(); return; }
       ST.busy = 'set'; M.err = ''; draw();
       try { if (D.dCan && S.auto !== D.dAuto) await rpc('admin_profile_remind_auto', { p_on: S.auto });
-        if (D.lCan) { var j = await rpc('admin_launch_settings_save', { p: { default_tier: S.tier, points: pts, film_on: S.film } }); if (j && j.ok === false) throw new Error(j.error); }
+        if (D.lCan) { var j = await rpc('admin_launch_settings_save', { p: { default_tier: S.tier, points: pts, film_on: S.film, auto_launch: S.al } }); if (j && j.ok === false) throw new Error(j.error); }
         ST.busy = ''; ST.modal = null; done('حُفظت إعدادات القسم', 'التذكير الآلي ' + (S.auto ? 'مفعّل' : 'موقوف') + ' · التدشين الافتراضي ' + TIER[S.tier][0] + ' و' + num(pts[S.tier]) + ' نقطة'); load(true);
       } catch (e) { ST.busy = ''; M.err = why(e); draw(); } }, 'check')] };
 }
+/* ════════ v2057 · stf_796: التدشين — بطاقة حية · الفيلم بنسبة ووقت متوقع · مشاهدة بمقياس · احتفال ════════ */
+var TCOL = { plus: ['#0B4F6C', '#0AA5AD', '#F3D98B'], premium: ['#1B1B1F', '#6A5326', '#E7C46A'], elite: ['#2A1F7A', '#6B4FE0', '#E4E9F2'] };
+function filmsSet(j) { if (!ST.D || !j || j.ok === false) return; var old = {}; (ST.D.films || []).forEach(function (r) { old[r.id] = r.status; });
+  ST.D.films = (j.rows || []).filter(function (r) { return !r.test; }); ST.D.fAvg = Number(j.avg_render_s) || 360; ST.D.fSkew = j.now ? Date.parse(j.now) - Date.now() : 0;
+  if (ST.D.fSeen) ST.D.films.forEach(function (r) { if (r.status === 'ready' && old[r.id] && old[r.id] !== 'ready') { var x = (ST.D.lnc || []).filter(function (q) { return q.tera_id === r.tera_id && !q.launched; })[0]; if (x && !(ST.modal && ST.modal.k === 'launch')) done('جهز فيلم ' + String(x.name || '').split(' ')[0], 'افتح «التدشين» وشاهده ثم دشّن الحساب.'); } });
+  ST.D.fSeen = true; }
+function filmOf(x) { var F = (ST.D && ST.D.films) || []; return F.filter(function (r) { return x && x.tera_id && r.tera_id === x.tera_id; })[0] || null; }
+function fEta(r) { var avg = (ST.D && ST.D.fAvg) || 360, st = r && (r.started_at || r.requested_at), now = Date.now() + ((ST.D && ST.D.fSkew) || 0);
+  if (!r || r.status === 'queued' || !r.started_at) return { p: 3, left: avg + 30 };
+  var e2 = Math.max(0, (now - Date.parse(st)) / 1000); return { p: Math.max(3, Math.min(97, Math.round(e2 / avg * 100))), left: Math.max(20, Math.round(avg - e2)) }; }
+function mmss(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+function clk(t) { var d = new Date(Date.now() + t * 1000), h = d.getHours(); return (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (h >= 12 ? 'م' : 'ص'); }
+function fStg(p, rd) { return el('span', { class: 'ax-fstg' }, [['تجهيز البيانات', 8], ['إنتاج المشاهد', 82], ['الرفع والنشر', 100]].map(function (q, i, a) { var d = rd || p >= q[1], on = !d && (i === 0 || p >= a[i - 1][1]); return el('i', { class: d ? 'is-d' : on ? 'is-a' : '' }, [(d ? '✓ ' : '') + q[0]]); })); }
+function fRing(p, t, c) { return el('span', { class: 'ax-fring' + (c ? ' ' + c : ''), style: '--p:' + p }, [el('b', {}, [t])]); }
+function fEtaTxt(r) { var e2 = fEta(r); return el('small', { 'data-feta': r && r.id || '' }, [r && r.status === 'queued' ? 'في دور الإنتاج · يجهز نحو ' + clk(e2.left) : 'يجهز خلال ' + mmss(e2.left) + ' · نحو ' + clk(e2.left)]); }
+function filmBox(x, r) {
+  var st = r ? r.status : 'none', pl = (r && r.plan) || {}, tl = pl.tier ? (TIER[pl.tier] || TIER.plus)[0] + ' · ' + num(pl.points) + ' نقطة' : '';
+  if (st === 'ready') { var took = r.ready_at && r.started_at ? mmss((Date.parse(r.ready_at) - Date.parse(r.started_at)) / 1000) : '';
+    return el('div', { class: 'ax-fbox' }, [fRing(100, '✓', 'is-ok'), el('span', { class: 'ax-fbox-t' }, [el('b', {}, ['الفيلم جاهز — بانتظار مشاهدتك']), el('small', {}, [[tl, took ? 'أُنتج خلال ' + took : ''].filter(Boolean).join(' · ')])])]); }
+  if (st === 'queued' || st === 'rendering') { var e2 = fEta(r);
+    return el('div', { class: 'ax-fbox' }, [fRing(e2.p, e2.p + '%'), el('span', { class: 'ax-fbox-t' }, [el('b', {}, [st === 'queued' ? 'الفيلم في دور الإنتاج' : 'الفيلم يُنتَج الآن']), fEtaTxt(r), fStg(e2.p)])]); }
+  return el('div', { class: 'ax-fbox is-bad' }, [fRing(0, '!'), el('span', { class: 'ax-fbox-t' }, [el('b', {}, [st === 'failed' ? 'تعذّر إنتاج الفيلم' : st === 'expired' ? 'انتهت مدة الفيلم' : 'لا فيلم لهذا الحساب بعد']), el('small', {}, [st === 'failed' && r.error ? String(r.error).slice(0, 90) : 'أنتجه الآن بالمستوى والنقاط الافتراضية — أو غيّرهما من «تدشين»'])])]);
+}
+function filmGen(x, force) { var set = (ST.D && ST.D.lset) || {}, t = set.default_tier || 'plus', p = ((set.points || {})[t]) || 500;
+  ST.busy = 'fg'; draw(); rpc('admin_launch_film_prepare_plan', { p_user: x.user_id, p_force: !!force, p_tier: t, p_points: p }).then(function (j) { ST.busy = ''; if (j && j.ok === false) done('لم يُنتَج الفيلم', ERR[j.error] || j.error, true); rpc('admin_launch_films').then(function (k) { filmsSet(k); draw(); filmPoll(); }); }, function (e) { ST.busy = ''; done('لم يُنتَج الفيلم', why(e), true); }); }
+function filmPoll() { if (filmPoll.t) return; var busy = ((ST.D && ST.D.films) || []).some(function (r) { return r.status === 'queued' || r.status === 'rendering'; }); if (!busy) return;
+  filmPoll.t = setTimeout(function () { filmPoll.t = null; rpc('admin_launch_films').then(function (j) { filmsSet(j); if (ST.tab === 'lnc' && (!ST.modal || (ST.modal.k === 'launch' && ST.modal.step !== 2 && !ST.modal.launched))) draw(); /* لا إعادة رسم أثناء المشاهدة */ filmPoll(); }, function () { filmPoll(); }); }, 15000);
+  if (!filmPoll.k) filmPoll.k = setInterval(function () { [].forEach.call(document.querySelectorAll('[data-feta]'), function (n) { var r = ((ST.D && ST.D.films) || []).filter(function (q) { return q.id === n.getAttribute('data-feta'); })[0]; if (r) n.replaceWith(fEtaTxt(r)); }); }, 1000); }
+function lcard(x) { var r = filmOf(x), st = r ? r.status : 'none';
+  var go = st === 'ready' ? btn('مشاهدة الفيلم والتدشين', { cls: 'vio', ic: 'rocket', on: function () { openLaunch(x); } })
+    : st === 'queued' || st === 'rendering' ? btn('متابعة الإنتاج', { cls: 'out', ic: 'film', on: function () { openLaunch(x); } })
+    : btn(ST.busy === 'fg' ? 'جارٍ…' : st === 'none' ? 'إنتاج الفيلم' : 'إعادة إنتاج الفيلم', { cls: 'out', ic: 'refresh', disabled: !!ST.busy, on: function () { filmGen(x, st !== 'none'); } });
+  return el('article', { class: 'ax-lcard' + (st === 'ready' ? ' is-ready' : st === 'failed' || st === 'expired' ? ' is-bad' : '') }, [
+    el('div', { class: 'ax-lcard-h' }, [avatar(x.name, 'violet'), el('span', { class: 'ax-nm' }, [el('b', {}, [x.name || '—']), el('span', {}, ['اعتُمد ' + day(x.approved_at) + ' · بانتظار قرارك'])]),
+      st === 'ready' ? pill('جاهز', '#12795C', '#E4F5EE') : st === 'queued' || st === 'rendering' ? pill('يُنتَج', '#5B3FD0', '#EFEBFD') : pill(st === 'none' ? 'بلا فيلم' : 'تعذّر', '#B42318', '#FDECEA')]),
+    filmBox(x, r), go]); }
+function mcard(x, t, p) { var C = TCOL[t] || TCOL.plus, T = TIER[t] || TIER.plus, exp = new Date(Date.now() + 365 * 864e5);
+  return el('div', { class: 'ax-mcard', style: '--a:' + C[0] + ';--b:' + C[1] + ';--t:' + C[2] }, [el('div', { class: 'ax-mc-tl' }, [el('span', { class: 'ax-mc-br' }, ['تيرا · TERA']), el('span', { class: 'ax-mc-tr' }, [T[1].toUpperCase(), el('small', {}, [T[0]])])]),
+    el('div', { class: 'ax-mc-nm' }, [el('b', {}, [x.name || '—']), el('small', {}, [x.name_en || ''])]),
+    el('div', { class: 'ax-mc-ft' }, [el('span', {}, ['NO. ', el('b', {}, [x.card_no || x.member_no || 'TP-········'])]), el('span', {}, ['POINTS ', el('b', {}, [num(p)])]), el('span', {}, ['VALID ', el('b', {}, [String(exp.getMonth() + 1).padStart(2, '0') + '/' + String(exp.getFullYear()).slice(2)])])])]); }
 function mLaunch(M) {
   var x = M.x, FL = M.film || { busy: true }, fr = FL.row, fx = (fr && fr.files) || {}, fst = fr ? fr.status : 'none', ptsN = Math.round(Number(String(M.pts || '').replace(/[^\d]/g, '')) || 0);
-  var planOk = !!(fr && fr.plan && fr.plan.tier === M.tier && Number(fr.plan.points) === ptsN);
-  var gen = function (force) { M.film = { busy: true }; M.seen = false; M.ok = false; draw(); rpc('admin_launch_film_prepare_plan', { p_user: x.user_id, p_force: !!force, p_tier: M.tier, p_points: ptsN }).then(function () { filmLoad(); }, function (e) { M.film = { err: why(e) }; draw(); }); };
+  var pl = (fr && fr.plan) || {}, planOk = !!(fr && fr.plan && fr.plan.tier === M.tier && Number(fr.plan.points) === ptsN);
+  var gen = function (force) { M.film = { busy: true }; M.seen = false; M.ok = false; M.w = { l: 0, p: 0 }; draw(); rpc('admin_launch_film_prepare_plan', { p_user: x.user_id, p_force: !!force, p_tier: M.tier, p_points: ptsN }).then(function (j) { if (j && j.ok === false) M.err = ERR[j.error] || j.error; filmLoad(); }, function (e) { M.film = { err: why(e) }; draw(); }); };
   var stp = function (n, t) { var cls = M.step > n ? 'is-done' : M.step === n ? 'is-on' : ''; return [el('span', { class: 'ax-ls ' + cls }, [M.step > n ? ic('check', 14, 3) : String(n)]), el('span', { class: 'ax-ls-t' }, [t])]; };
-  var b = [el('div', { class: 'ax-lsteps' }, [stp(1, 'المستوى والنقاط'), el('i'), stp(2, 'فيلم التدشين'), el('i'), stp(3, 'التأكيد')])], f = [];
+  if (M.launched) { var L = M.launched;
+    return { t: 'دُشِّن الحساب', b: [el('div', { class: 'ax-cel' }, [el('div', { class: 'ax-conf', 'aria-hidden': 'true' }, Array.from({ length: 36 }, function (_, i) { return el('i', { style: 'inset-inline-start:' + (i * 2.8) + '%;background:' + ['#F3D98B', '#3CD6A5', '#6B4FE0', '#0AA5AD', '#E0464E'][i % 5] + ';animation-delay:' + (i % 9 * 0.13) + 's' }); })),
+      tile('rocket', 'violet', 56), el('b', {}, [x.name || '']), el('span', {}, [(TIER[L.tier] || TIER.plus)[0] + ' · ' + num(L.points) + ' نقطة — وصلته رسالة التدشين ورابط فيلمه']), mcard(Object.assign({}, x, { card_no: L.member_no || x.card_no }), L.tier || M.tier, L.points != null ? L.points : ptsN)])],
+      f: [big('العودة إلى قائمة التدشين', 'pri', function () { ST.modal = null; draw(); }, 'check')] };
+  }
+  var b = [el('div', { class: 'ax-lsteps' }, [stp(1, 'البطاقة'), el('i'), stp(2, 'الفيلم'), el('i'), stp(3, 'التأكيد')])], f = [];
+  if (FL.busy && !fr) { b.push(el('div', { class: 'ax-film' }, [el('b', {}, ['جارٍ جلب حالة الفيلم…'])])); return { t: 'تدشين الحساب — ' + (x.name || ''), b: b, f: f }; }
+  if (FL.err) b.push(note('bad', 'تعذّر جلب الفيلم', FL.err));
+  if (fst === 'queued' || fst === 'rendering') { var e2 = fEta(fr);
+    b.push(el('div', { class: 'ax-fwait' }, [fRing(e2.p, e2.p + '%', 'is-big'), el('b', {}, [fst === 'queued' ? 'الفيلم في دور الإنتاج' : 'فيلم ' + String(x.name || '').split(' ')[0] + ' يُنتَج الآن']),
+      el('span', { class: 'ax-feta' }, [mmss(e2.left)]), fEtaTxt(fr), fStg(e2.p)]));
+    b.push(note('info', 'لا داعي للانتظار هنا', 'أغلق النافذة وأكمل عملك — يصلك إشعار «فيلم التدشين جاهز»، فتعود وتشاهده وتدشّن.' + ((ST.D.lset || {}).auto_launch ? ' (التدشين التلقائي مفعّل: يُدشَّن الحساب فور الجهوزية.)' : '')));
+    b.push(el('span', { class: 'ax-lbl' }, ['ما يُنتَج: ' + (pl.tier ? (TIER[pl.tier] || TIER.plus)[0] + ' · ' + num(pl.points) + ' نقطة' : '')]), mcard(x, pl.tier || M.tier, pl.points != null ? pl.points : ptsN));
+    f.push(big('إغلاق — يصلني إشعار عند الجهوزية', 'out', function () { ST.modal = null; draw(); }, 'bell'));
+    return { t: 'تدشين الحساب — ' + (x.name || ''), b: b, f: f };
+  }
   if (M.step === 1) {
-    b.push(el('div', { class: 'ax-g2' }, [fld('المستوى', sel(M.tier, Object.keys(TIER).map(function (k) { return [k, TIER[k][0]]; }), function (v) { M.tier = v; M.pts = String((((ST.D.lset || {}).points || {})[v]) || 500); draw(); }, 'المستوى')),
-      fld('نقاط التدشين', el('input', { class: 'ax-in', inputmode: 'numeric', dir: 'ltr', value: M.pts, oninput: function (e) { M.pts = e.target.value.replace(/[^\d]/g, ''); } }))]));
-    b.push(fld('ملاحظة على التدشين (اختيارية)', el('textarea', { rows: '2', class: 'ax-ta', oninput: function (e) { M.note = e.target.value; } }, [M.note || ''])));
-    f.push(big('تجهيز فيلم التدشين', 'pri', function () { if (ptsN < 0 || ptsN > 100000) { M.err = ERR.bad_points; draw(); return; } M.err = ''; M.step = 2; draw(); }, 'film'));
+    var chg = fst === 'ready' && !planOk;
+    b.push(el('div', { class: 'ax-lgrid' }, [el('div', {}, [el('span', { class: 'ax-lbl' }, ['بطاقة العضوية كما تصله']), mcard(x, M.tier, ptsN)]),
+      el('div', {}, [el('span', { class: 'ax-lbl' }, ['المستوى']), el('div', { class: 'ax-tier3' }, Object.keys(TIER).map(function (k) { var C = TCOL[k];
+          return el('button', { type: 'button', class: 'ax-tier' + (M.tier === k ? ' is-on' : ''), 'aria-pressed': M.tier === k ? 'true' : 'false', 'data-live-ok': '', onclick: function () { M.touched = true; M.tier = k; M.pts = String((((ST.D.lset || {}).points || {})[k]) || 500); draw(); } }, [el('span', { class: 'ax-sw3', style: 'background:linear-gradient(135deg,' + C[0] + ',' + C[1] + ')' }), TIER[k][0]]); })),
+        el('span', { class: 'ax-lbl' }, ['نقاط التدشين']), el('div', { class: 'ax-stepn' }, [btn('−', { cls: 'out', aria: 'إنقاص 100', on: function () { M.touched = true; M.pts = String(Math.max(0, ptsN - 100)); draw(); } }),
+          el('input', { class: 'ax-in', inputmode: 'numeric', dir: 'ltr', value: M.pts, 'aria-label': 'نقاط التدشين', oninput: function (e) { M.touched = true; M.pts = e.target.value.replace(/[^\d]/g, ''); }, onchange: function () { draw(); } }),
+          btn('+', { cls: 'out', aria: 'زيادة 100', on: function () { M.touched = true; M.pts = String(Math.min(100000, ptsN + 100)); draw(); } })]),
+        el('div', { class: 'ax-qk' }, [250, 500, 1000, 2000].map(function (v) { return el('button', { type: 'button', class: ptsN === v ? 'is-on' : '', 'data-live-ok': '', onclick: function () { M.touched = true; M.pts = String(v); draw(); } }, [num(v)]); })),
+        fld('ملاحظة على التدشين (اختيارية — داخلية)', el('textarea', { rows: '2', class: 'ax-ta', oninput: function (e) { M.note = e.target.value; } }, [M.note || '']))])]));
+    if (chg) { b.push(note('warn', 'الفيلم الجاهز أُنتج بـ ' + (TIER[pl.tier] || TIER.plus)[0] + ' · ' + num(pl.points) + ' نقطة', 'المتابعة باختيارك الجديد تعيد إنتاج الفيلم (نحو ' + mmss((ST.D && ST.D.fAvg) || 360) + ') — يصلك إشعار عند الجهوزية.'));
+      f.push(el('div', { class: 'ax-row' }, [btn('إبقاء ما في الفيلم', { cls: 'out', on: function () { M.tier = pl.tier; M.pts = String(pl.points); draw(); } }), btn('إعادة إنتاج الفيلم بالاختيار الجديد', { cls: 'vio grow', ic: 'film', on: function () { if (ptsN < 0 || ptsN > 100000) { M.err = ERR.bad_points; draw(); return; } gen(true); } })]));
+    } else if (fst !== 'ready') f.push(big(fst === 'none' ? 'إنتاج الفيلم' : 'إعادة إنتاج الفيلم', 'vio', function () { if (ptsN < 0 || ptsN > 100000) { M.err = ERR.bad_points; draw(); return; } gen(fst !== 'none'); }, 'film'));
+    else f.push(big('التالي: مشاهدة الفيلم', 'vio', function () { M.err = ''; M.step = 2; M.max = Math.max(M.max || 1, 2); draw(); }, 'film'));
   } else if (M.step === 2) {
-    if (FL.busy) b.push(el('div', { class: 'ax-film' }, [el('b', {}, ['جارٍ جلب حالة الفيلم…'])]));
-    else if (FL.err) b.push(note('bad', 'تعذّر جلب الفيلم', FL.err));
-    else if (fst === 'ready' && planOk) {
-      var mk = function (src, poster, por, lbl) { if (!src) return null; var v = el('video', { class: 'ax-vid' + (por ? ' is-p' : ''), src: src, poster: poster || null, controls: true, preload: 'metadata', playsinline: true });
-        v.addEventListener('ended', function () { if (!M.seen) { M.seen = true; draw(); } }); return el('figure', { class: 'ax-fig' }, [v, el('figcaption', {}, [lbl])]); };
-      b.push(el('div', { class: 'ax-vids' }, [mk(fx.landscape, fx.landscape_poster, false, 'أفقي — الشاشة الكبيرة'), mk(fx.portrait, fx.portrait_poster, true, 'طولي — الجوال')]));
-      b.push(el('button', { type: 'button', class: 'ax-chk' + (M.ok ? ' is-on' : ''), disabled: M.seen ? null : true, 'data-live-ok': '', onclick: function () { M.ok = !M.ok; draw(); } }, [el('span', {}, [ic('check', 14, 3.4)]), M.seen ? 'شاهدت الفيلم وأعتمده' : 'شاهد الفيلم حتى نهايته ليُفتح الاعتماد']));
-    } else if (fst === 'queued' || fst === 'rendering') b.push(el('div', { class: 'ax-film' }, [el('b', {}, [fst === 'queued' ? 'الفيلم بالانتظار' : 'الفيلم قيد التجهيز']), el('span', {}, ['نحو 6 دقائق — تتحدّث الحالة تلقائيًا كل 15 ثانية'])]));
-    else { b.push(el('div', { class: 'ax-film' }, [el('b', {}, [fst === 'ready' ? 'الفيلم لا يطابق المستوى والنقاط المختارة' : fst === 'failed' ? 'تعذّر تجهيز الفيلم' : fst === 'expired' ? 'انتهت مدة الفيلم' : 'لا فيلم لهذا الحساب بعد']), el('span', {}, [TIER[M.tier][0] + ' · ' + num(ptsN) + ' نقطة'])]));
-      b.push(big(fst === 'ready' ? 'توليد الفيلم بالقرار الحالي' : 'توليد الفيلم الآن', 'out', function () { gen(fst !== 'none'); }, 'film')); }
-    f.push(el('div', { class: 'ax-row' }, [btn('رجوع', { cls: 'out', on: function () { M.step = 1; draw(); } }), btn('التالي', { cls: 'pri grow', disabled: !(fst === 'ready' && planOk && M.seen && M.ok), on: function () { M.step = 3; draw(); } })]));
+    var dv = M.dev || 'l', src = dv === 'p' ? fx.portrait : fx.landscape, poster = dv === 'p' ? fx.portrait_poster : fx.landscape_poster, dur = M.dur || 32, wmax = Math.max(M.w.l, M.w.p);
+    b.push(el('div', { class: 'ax-dev', role: 'group', 'aria-label': 'نسخة الفيلم' }, [['l', 'الشاشة الكبيرة', 'mon'], ['p', 'الجوال', 'mob']].map(function (q) { return el('button', { type: 'button', class: dv === q[0] ? 'is-on' : '', 'aria-pressed': dv === q[0] ? 'true' : 'false', 'data-live-ok': '', onclick: function () { M.dev = q[0]; draw(); } }, [ic(q[2], 16), q[1], M.w[q[0]] >= (M.dur || 32) - 1.5 ? el('span', { class: 'ax-okm' }, ['✓']) : null]); })));
+    if (src) { var v = el('video', { class: 'ax-vid' + (dv === 'p' ? ' is-p' : ''), src: src, poster: poster || null, controls: true, preload: 'metadata', playsinline: true });
+      var last = 0; v.addEventListener('loadedmetadata', function () { if (v.duration && isFinite(v.duration)) M.dur = v.duration; });
+      v.addEventListener('timeupdate', function () { var t = v.currentTime; if (t - last > 0 && t - last < 1.6) M.w[dv] = Math.max(M.w[dv], t); last = t; var mx = Math.max(M.w.l, M.w.p), d0 = M.dur || 32, bar = document.getElementById('ax-wbar'), tx = document.getElementById('ax-wtx'); if (bar) bar.style.width = Math.min(100, mx / d0 * 100) + '%'; if (tx) tx.textContent = Math.min(Math.round(d0), Math.floor(mx)) + ' من ' + Math.round(d0) + ' ث'; });
+      v.addEventListener('ended', function () { if (M.w[dv] >= (M.dur || 32) - 1.5 && !M.seen) { M.seen = true; draw(); } });
+      b.push(el('div', { class: 'ax-player' + (dv === 'p' ? ' is-p' : '') }, [v]));
+    } else b.push(note('warn', 'هذه النسخة غير متوفرة', 'اختر النسخة الأخرى.'));
+    b.push(el('div', { class: 'ax-watch' }, [el('span', {}, ['شاهدت']), el('span', { class: 'ax-wtr' }, [el('i', { id: 'ax-wbar', style: 'width:' + Math.min(100, wmax / dur * 100) + '%' })]), el('b', { id: 'ax-wtx' }, [Math.min(Math.round(dur), Math.floor(wmax)) + ' من ' + Math.round(dur) + ' ث'])]));
+    b.push(el('button', { type: 'button', class: 'ax-chk' + (M.ok ? ' is-on' : ''), disabled: M.seen ? null : true, 'data-live-ok': '', onclick: function () { M.ok = !M.ok; draw(); } }, [el('span', {}, [ic('check', 14, 3.4)]), M.seen ? 'شاهدت الفيلم كاملًا — البطاقة والاسم والنقاط صحيحة، وأعتمده' : 'يُفتح الاعتماد بعد مشاهدة نسخة واحدة حتى نهايتها (بلا تقديم)']));
+    f.push(el('div', { class: 'ax-row' }, [btn('رجوع', { cls: 'out', on: function () { M.step = 1; draw(); } }), btn('التالي: التأكيد', { cls: 'vio grow', disabled: !(fst === 'ready' && planOk && M.seen && M.ok), on: function () { M.step = 3; M.max = 3; draw(); } })]));
   } else {
-    b.push(el('div', { class: 'ax-sumv' }, [el('span', {}, ['المستوى: ', el('b', {}, [TIER[M.tier][0]])]), el('span', {}, ['نقاط التدشين: ', el('b', {}, [num(ptsN)])]), el('span', {}, ['تصله رسالة التدشين ويُفتح له الحساب كاملًا — لا يمكن التراجع عن التدشين'])]));
+    var exp2 = new Date(Date.now() + 365 * 864e5);
+    b.push(el('div', { class: 'ax-kpi4' }, [['المستوى', (TIER[M.tier] || TIER.plus)[0]], ['نقاط التدشين', num(ptsN)], ['رقم العضوية', x.card_no || x.member_no || '—'], ['صالحة حتى', day(exp2)]].map(function (k) { return el('div', {}, [el('small', {}, [k[0]]), el('b', {}, [k[1]])]); })));
+    b.push(mcard(x, M.tier, ptsN));
+    b.push(note('warn', 'لا يمكن التراجع عن التدشين', 'يُفتح للعميل حسابه وتصله رسالة التدشين ورابط فيلمه فورًا.'));
     f.push(el('div', { class: 'ax-row' }, [btn('رجوع', { cls: 'out', on: function () { M.step = 2; draw(); } }), btn(ST.busy ? 'جارٍ…' : 'تدشين وإرسال رسالة الترحيب', { cls: 'vio grow', ic: 'rocket', disabled: !!ST.busy, on: function () {
-      act('admin_account_launch_ex', { p_user: x.user_id, p_tier: M.tier, p_points: ptsN, p_note: [String(M.note || '').trim(), 'اعتُمد فيلم التدشين بعد مشاهدته'].filter(Boolean).join(' · ') }, 'دُشّن الحساب', (x.name || '') + ' — ' + TIER[M.tier][0] + ' · ' + num(ptsN) + ' نقطة. وصلته رسالة التدشين.', function () { load(true); }); } })]));
+      ST.busy = 'lnc'; M.err = ''; draw();
+      rpc('admin_account_launch_ex', { p_user: x.user_id, p_tier: M.tier, p_points: ptsN, p_note: [String(M.note || '').trim(), 'اعتُمد فيلم التدشين بعد مشاهدته'].filter(Boolean).join(' · ') }).then(function (j) {
+        ST.busy = ''; if (j && j.ok === false) { M.err = ERR[j.error] || j.error; draw(); return; } M.launched = { tier: (j && j.tier) || M.tier, points: j && j.points != null ? j.points : ptsN, member_no: j && j.member_no }; draw(); load(true); }, function (e) { ST.busy = ''; M.err = why(e); draw(); }); } })]));
   }
   return { t: 'تدشين الحساب — ' + (x.name || ''), b: b, f: f };
 }

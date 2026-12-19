@@ -384,3 +384,82 @@
   .ax-g2, .ax-vids { grid-template-columns: minmax(0, 1fr); }
   .ax-lsteps .ax-ls-t { display: none; }
 }
+
+/* ════════ v2057 · التدشين: بطاقات الانتظار ونافذة التدشين (التصميم المعتمد) ════════ */
+.ax-md.is-launch { max-width: 880px; }
+.ax-lcard { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #fff; border: 1.5px solid #D9D2FB; border-radius: 20px; box-shadow: 0 6px 18px rgba(91,63,208,.10); min-width: 0; }
+.ax-lcard.is-ready { border: 2px solid #BFE5CF; box-shadow: 0 10px 24px -14px rgba(18,121,92,.5); }
+.ax-lcard.is-bad { border: 2px solid #F5B5AE; }
+.ax-lcard-h { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ax-lcard-h .ax-nm { flex: 1; min-width: 0; }
+.ax-lcard-h .ax-nm b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ax-lcard > .ax-b { min-height: 48px; width: 100%; }
+.ax-fbox { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; color: #fff; position: relative; overflow: hidden; background: linear-gradient(135deg,#0A1F44,#1E2E6E 60%,#3E2A9C); }
+.ax-fbox::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.04) 22px 44px); }
+.ax-fbox.is-bad { background: linear-gradient(135deg,#5A1418,#A3262C); }
+.ax-fbox-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; position: relative; z-index: 1; }
+.ax-fbox-t b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ax-fbox-t small { font-size: 12.5px; color: #C9D6EA; }
+.ax-fring { --p: 0; width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; position: relative; z-index: 1; background: conic-gradient(#F3D98B calc(var(--p) * 1%), rgba(255,255,255,.15) 0); }
+.ax-fring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #16245A; }
+.ax-fring b { position: relative; font-size: 15px; direction: ltr; color: #fff; }
+.ax-fring.is-ok { background: conic-gradient(#3CD6A5 100%, transparent 0); }
+.ax-fring.is-big { width: 120px; height: 120px; margin: 0 auto; } .ax-fring.is-big::before { inset: 9px; } .ax-fring.is-big b { font-size: 26px; }
+.ax-fstg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ax-fstg i { font-style: normal; font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.1); color: #C9D6EA; white-space: nowrap; }
+.ax-fstg i.is-d { background: rgba(60,214,165,.2); color: #9FF0D3; } .ax-fstg i.is-a { background: #F3D98B; color: #3B2A05; font-weight: 700; }
+.ax-fwait { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px; border-radius: 18px; color: #fff; text-align: center; background: linear-gradient(135deg,#0A1F44,#2A1F7A); }
+.ax-fwait > b { font-size: 18px; } .ax-fwait small { color: #C9D6EA; }
+.ax-feta { font-size: 26px; font-weight: 700; direction: ltr; letter-spacing: 1px; }
+.ax-lbl { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.ax-lgrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ax-mcard { --a: #0B4F6C; --b: #0AA5AD; --t: #F3D98B; aspect-ratio: 1.586; width: 100%; max-width: 420px; border-radius: 18px; padding: 16px 18px; color: #fff; position: relative; overflow: hidden; background: radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.25), transparent 50%), linear-gradient(135deg, var(--a), var(--b)); box-shadow: 0 18px 30px -16px rgba(10,31,68,.7), inset 0 1px 0 rgba(255,255,255,.3); }
+.ax-mcard::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.28) 50%, transparent 60%); animation: ax-shine 4.5s infinite; pointer-events: none; }
+@keyframes ax-shine { 0% { transform: translateX(60%); } 60%, 100% { transform: translateX(-60%); } }
+.ax-mc-tl { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ax-mc-br { font-weight: 700; font-size: 13px; }
+.ax-mc-tr { font-weight: 700; color: var(--t); font-size: 18px; letter-spacing: 1px; direction: ltr; text-align: left; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.ax-mc-tr small { display: block; font-size: 11px; letter-spacing: 0; direction: rtl; text-align: right; color: #fff; opacity: .85; }
+.ax-mc-nm { position: absolute; bottom: 44px; inset-inline: 18px; }
+.ax-mc-nm b { display: block; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.ax-mc-nm small { display: block; font-size: 10px; letter-spacing: 2px; opacity: .85; direction: ltr; text-align: right; }
+.ax-mc-ft { position: absolute; bottom: 12px; inset-inline: 18px; display: flex; justify-content: space-between; gap: 6px; font-size: 11px; direction: ltr; }
+.ax-mc-ft b { color: var(--t); font-size: 13px; }
+.ax-tier3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.ax-tier { border: 2px solid #D4DEEA; background: #fff; border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; min-height: 86px; white-space: nowrap; cursor: pointer; color: #0A1F44; font-family: inherit; }
+.ax-tier.is-on { border-color: #5B3FD0; background: #EFEBFD; color: #5B3FD0; }
+.ax-sw3 { width: 42px; height: 26px; border-radius: 7px; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.ax-stepn { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+.ax-stepn .ax-in { flex: 1; text-align: center; font-size: 20px; font-weight: 700; min-height: 48px; }
+.ax-stepn .ax-b { width: 48px; min-width: 48px; min-height: 48px; font-size: 22px; padding: 0; }
+.ax-qk { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.ax-qk button { border: 1px solid #D4DEEA; background: #fff; border-radius: 99px; padding: 5px 14px; font-weight: 700; direction: ltr; min-height: 38px; cursor: pointer; font-family: inherit; color: #0A1F44; }
+.ax-qk button.is-on { background: #0A1F44; color: #fff; border-color: #0A1F44; }
+.ax-dev { display: inline-flex; background: #EEF1F5; border-radius: 12px; padding: 3px; gap: 3px; align-self: flex-start; }
+.ax-dev button { border: 0; background: none; padding: 8px 14px; border-radius: 9px; font-weight: 700; min-height: 40px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; color: #0A1F44; }
+.ax-dev button.is-on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.ax-okm { color: #12795C; }
+.ax-player { width: min(620px, 100%); margin: 0 auto; }
+.ax-player.is-p { width: min(260px, 72%); }
+.ax-player .ax-vid.is-p { max-height: none; }
+.ax-watch { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #5A6B85; }
+.ax-wtr { flex: 1; height: 8px; background: #EEF1F5; border-radius: 9px; overflow: hidden; }
+.ax-wtr i { display: block; height: 100%; background: linear-gradient(90deg, #0AA5AD, #3CD6A5); }
+.ax-kpi4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ax-kpi4 > div { background: #fff; border: 1px solid #D4DEEA; border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.ax-kpi4 small { display: block; color: #5A6B85; font-size: 12px; }
+.ax-kpi4 b { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ax-cel { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; position: relative; padding: 6px 0 4px; }
+.ax-cel > b { font-size: 22px; } .ax-cel > span { color: #3A4D6E; font-size: 14px; }
+.ax-cel .ax-mcard { max-width: 360px; animation: ax-flip 1s cubic-bezier(.2,.8,.2,1.2); }
+@keyframes ax-flip { from { transform: perspective(800px) rotateY(90deg) scale(.8); opacity: 0; } }
+.ax-conf { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ax-conf i { position: absolute; top: -10px; width: 8px; height: 14px; border-radius: 2px; animation: ax-fall 2.6s linear forwards; }
+@keyframes ax-fall { to { transform: translateY(520px) rotate(540deg); opacity: 0; } }
+@media (max-width: 640px) {
+  .ax-lgrid { grid-template-columns: minmax(0, 1fr); }
+  .ax-kpi4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ax-fring { width: 56px; height: 56px; }
+  .ax-dev { align-self: stretch; } .ax-dev button { flex: 1; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .ax-mcard::after, .ax-conf i, .ax-cel .ax-mcard { animation: none; } }
