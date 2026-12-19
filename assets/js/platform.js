@@ -21425,7 +21425,7 @@ function fxbRow(i, sub, chip, right, acts) {
 }
 function eligFixBox(x, c, paint, o) {
   o = o || {};
-  const m = x.meta || {}, fx = m.fix || null, open = ['submitted', 'in_review'].indexOf(x.status) >= 0 || (['approved', 'rejected'].indexOf(x.status) >= 0 && !x.executed_at); /* v691: قبل صدور العقد — الخادم يرفض بعده */
+  const m = x.meta || {}, fx = m.fix || null, open = !(m.purchase && m.purchase.contract) && (['submitted', 'in_review'].indexOf(x.status) >= 0 || (['approved', 'rejected'].indexOf(x.status) >= 0 && !x.executed_at)); /* v691 · v2075: قبل صدور العقد — بعده يُغلق هنا كما يرفضه الخادم */
   const W = c.fix || (c.fix = { items: [], type: '', key: '', lbl: '', note: '', gnote: '', busy: false, err: '', form: false });
   if (W.pv == null) W.pv = true;
   const rules = c.job && c.job.ok ? (c.job.rules || []) : [];
@@ -21488,11 +21488,13 @@ function eligFixBox(x, c, paint, o) {
   const send = async function () {
     if (!W.items.length) { W.err = 'أضف بندًا واحدًا على الأقل.'; paint(); return; }
     if (W.busy) return;
-    if (!tqConfirm('إرسال ' + fxbN(W.items.length) + ' للعميل ' + srName(x.user_id) + '؟' + ((x.status === 'approved' || x.status === 'rejected') ? ' انتبه: صدرت النتيجة — يعود الطلب «قيد المراجعة» وتُلغى روابط العرض والفاتورة غير المستخدمة، ثم تُصدر النتيجة من جديد بعد الاستكمال.' : '') + ' يصله إشعار برابط فيه كل البنود.')) return;
+    const nm = (function () { try { const s = String(srName(x.user_id) || '').trim(); return s && s !== '—' ? ' ' + s : ''; } catch (er) { return ''; } })();
+    if (!tqConfirm('إرسال ' + fxbN(W.items.length) + ' للعميل' + nm + '؟' + ((x.status === 'approved' || x.status === 'rejected') ? ' انتبه: صدرت النتيجة — يعود الطلب «قيد المراجعة» وتُلغى روابط العرض والفاتورة غير المستخدمة، ثم تُصدر النتيجة من جديد بعد الاستكمال.' : '') + ' يصله إشعار برابط فيه كل البنود.')) return;
     W.busy = true; W.err = ''; paint();
     try {
       const r = await admRpc('admin_elig_return', { p_sr: x.id, p_items: W.items, p_note: String(W.gnote || '').trim() });
       if (r && r.ok === false) throw new Error(({ bad_doc: 'المرفق المختار غير مفعّل في «مرفقات الوظيفة».', bad_items: 'راجع البنود: لكل بند وصف واضح.', locked: 'الطلب مغلق أو ملغى — لا إعادة.', has_contract: 'صدر العقد لهذا الطلب — الاستكمال بعده من ملف العميل.' })[r.error] || r.message || r.error || 'تعذّر الإرسال.');
+      try { x.status = 'in_review'; x.meta = Object.assign({}, x.meta || {}, { fix: { open: true, at: new Date().toISOString(), items: W.items.slice(), note: String(W.gnote || '').trim() } }); } catch (er) { void er; } /* تظهر «بانتظار العميل» فورًا قبل إعادة التحميل */
       c.fix = null; c.tab = 'fix';
       tqCenterNote('أُرسل للعميل', ['الطلب ' + (x.req_no || '') + ' — ' + fxbN(W.items.length) + '.', 'وصل العميلَ إشعار برابط فيه كل البنود.'], 'ok');
       try { ADM.svFocus = x.id; } catch (er) { void er; }
