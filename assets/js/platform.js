@@ -18394,7 +18394,7 @@ function admPfFilePage() {
     const FU = F.filter(function (f) { return f.fid; });
     pi.push(lvSec('المستندات', fmtNum(FU.length), [FU.length ? e('div', { class: 'cu-mgr-docs' }, FU.map(function (f) {
       return cfRow(f.label || f.kind || 'مرفق', [f.name ? ltr(f.name) : null, f.at ? [' · ', bdiD(String(f.at).slice(0, 10))] : null], [liveOk(DS.button('فتح', { size: 'sm', tone: 'primary', ui: 'files', onClick: function () { admRegDoc(P.id || id, f.fid); } }))]); })) : CF_EMPTY('لا مستندات مرفوعة.')], 'cf:' + id + ':pi:docs'));
-    pi.push(cfAcctSec(id, paint)); /* v2065 · stf_805a */
+    pi.push(cfBankSec(id, paint)); /* v2065 · stf_805a */
     if (!secs.length) pi.unshift(CF_EMPTY('لم يُدخل العميل بيانات ملفه بعد.'));
     pi.unshift(cfRow('المخاطبة في الشهادة', ['السيد أو السيدة في شهادة «تقدير ووفاء» — غير محدّدة ← صيغة محايدة'], [cfAddrCtl(id)])); /* v1072 */
     /* 2) السندات — الفتح يفتح درج السند نفسه (التعديل وملف السند) */
@@ -18417,7 +18417,7 @@ function admPfFilePage() {
  * الموقوف لا يظهر للعميل في طلباته ويبقى في الطلبات التي استُخدم فيها. */
 const CPFS = {};
 const CPF_STOP = ['الحساب مغلق', 'بطلب العميل', 'بيانات غير مطابقة للشهادة', 'أخرى'];
-function cfAcctSec(uid, paint) {
+function cfBankSec(uid, paint) {
   const S = CPFS[uid] || (CPFS[uid] = { st: '', d: null, show: {}, add: null, stop: null, busy: false });
   const load = function () { S.st = 'load'; admRpc('admin_cpf_client', { p_user: uid }).then(function (j) { S.d = j && j.ok !== false ? j : null; S.st = S.d ? 'ok' : 'err'; paint(); }).catch(function () { S.st = 'err'; paint(); }); };
   if (!S.st) load();

@@ -1,4 +1,4 @@
-/* v2063 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
+/* v2068 — «طلبات الحسابات» (قسم العملاء) — مطابقة للتصوّر المعتمد بألوانه وأشكاله (البلاطات ثلاثية الأبعاد والأيقونات الخطية)، للويب والجوال.
  * وحدة مستقلة كـ crq-staff.js وpq-staff.js: المنصة تعطي مكان الصفحة ورأسها ورمز الجلسة، والقاعدة تفرض كل قاعدة وصلاحية.
  * الرأس: «يحتاج إجراءً الآن» + إعدادات القسم، ثم أربعة تبويبات تبقى ظاهرة في كل الصفحات الداخلية للرجوع منها.
  * تحت كل تبويب تبويبات فرعية (لا قوائم مكدّسة): لم يُكملوا التسجيل (جدد · منقولون) · طلبات التوثيق (بحالاتها) · تحديث الملف · التدشين.
@@ -211,20 +211,52 @@ function crumbs(L) { return el('nav', { class: 'ax-crumb', 'aria-label': 'الم
   return [i ? el('span', { 'aria-hidden': 'true' }, ['›']) : null, x[1] && !last ? el('a', { href: '#', onclick: function (e) { e.preventDefault(); x[1](); } }, [x[0]]) : el('span', { class: last ? 'is-cur' : '' }, [x[0]])]; })); }
 
 /* ════════ لم يُكملوا التسجيل ════════ */
+/* صندوق «التذكير» في بطاقة «لم يُكملوا التسجيل» — مراحل التذكير الآلي من سجله الفعلي */
+function remBox(d) {
+  var D = ST.D, log = Array.isArray(d.log) ? d.log : [], sent = function (st) { return log.filter(function (g) { return g.stage === st && g.result === 'queued'; })[0]; };
+  var failed = log[0] && log[0].result && log[0].result !== 'queued' ? log[0] : null, auto = !!D.dAuto;
+  var S = [['1h', 'بعد ساعة'], ['1d', 'بعد يوم'], ['3d', 'بعد 3 أيام']].map(function (z, i, a) { var g = sent(z[0]), prev = i === 0 || sent(a[i - 1][0]);
+    return { n: z[1], g: 'bell', st: g ? 'ok' : auto && prev ? 'now' : auto ? 'todo' : 'skip', t: g ? day(g.at) : auto ? (prev ? 'التالي' : '') : 'موقوف' }; });
+  var man = log.filter(function (g) { return g.stage === 'manual' && g.result === 'queued'; }).length;
+  var tone = failed ? 'red' : d.reminders ? 'green' : 'saffron';
+  var title = d.reminders ? cnt(d.reminders, 'تذكيرًا مُرسلًا', 'تذكيرات مُرسلة') + (man ? ' · منها ' + man + ' يدوي' : '') : 'لم يُذكَّر بعد';
+  var chip = failed ? { t: 'تعذّر آخر تذكير', c: 'red' } : d.last_seen ? { t: 'آخر دخول ' + rel(d.last_seen), c: 'blue', i: 'user' } : { t: 'لم يدخل منذ التسجيل', c: 'saffron', i: 'user' };
+  var F = [['التسجيل', dt(d.created_at)], ['آخر دخول', d.last_seen ? dt(d.last_seen) : 'لم يدخل بعد'], ['الجلسات', num(d.sessions) + (d.last_close ? ' · آخرها: ' + (CLOSE[d.last_close] || d.last_close) : '')], ['التذكير الآلي', auto ? 'مفعّل' : 'موقوف']];
+  var L = log.map(function (g) { var ok = g.result === 'queued'; return { k: ok ? 'received' : 'unassigned', t: (STG[g.stage] || 'تذكير') + (ok ? ' — أُرسل' : ' — تعذّر: ' + (ERR[String(g.result || '').replace(/^failed:/, '')] || 'خطأ')), at: g.at }; });
+  return fbox({ key: 'r:' + d.user_id, tone: tone, g: 'bell', title: title, chip: chip, S: auto ? S : null, trackLabel: 'مراحل التذكير الآلي', F: F, log: L, logT: 'سجل التذكيرات', logE: 'لم يُرسل له تذكير بعد.',
+    act: d.migrated ? null : btn('طلب إكمال الملف', { cls: 'teal', ic: 'send', sz: 16, on: function () { ST.modal = { k: 'remind', d: d }; draw(); } }) });
+}
+/* صندوق «القرار» في بطاقة «تحديث الملف» */
+function updBox(u) {
+  var pend = u.status === 'pending', rej = u.status === 'rejected', ch = Array.isArray(u.changes) ? u.changes : [];
+  var S = [{ n: 'الطلب', g: 'edit', st: 'ok', t: day(u.requested_at) }, { n: 'المراجعة', g: 'shield', st: pend ? 'now' : 'ok', t: pend ? 'بانتظارك' : 'تمت' }, { n: 'القرار', g: 'crown', st: pend ? 'todo' : rej ? 'stop' : 'ok', t: pend ? '' : rej ? 'رُفض' : 'اعتُمد' }];
+  var F = [['القسم', (BLK[u.block] || [u.block || 'الملف'])[0]], ['التعديلات', cnt(ch.length, 'تعديلًا', 'تعديلات')], ['المرفقات', (u.files || []).length ? cnt(u.files.length, 'مرفقًا', 'مرفقات') : 'بلا مرفقات'], ['تاريخ الطلب', dt(u.requested_at)]];
+  if (!pend) F.push(['القرار', (rej ? 'رُفض ' : 'اعتُمد ') + dt(u.decided_at)]); if (rej && u.note) F.push(['السبب', u.note]);
+  return fbox({ key: 'u:' + u.id, tone: pend ? (u.is_self ? 'slate' : 'saffron') : rej ? 'red' : 'green', g: 'crown', title: pend ? (u.is_self ? 'طلبك أنت — يقرّره غيرك' : 'بانتظار قرارك') : rej ? 'رُفض الطلب' : 'اعتُمد التحديث',
+    chip: pend ? { t: 'منذ ' + dur(u.requested_at), c: 'saffron' } : { t: day(u.decided_at), c: rej ? 'red' : 'green' }, S: S, trackLabel: 'مسار الطلب', F: F });
+}
+/* صندوق «التدشين» في بطاقة الحسابات المدشّنة */
+function lncBox(x) {
+  var S = [{ n: 'الاعتماد', g: 'check', st: x.approved_at ? 'ok' : 'todo', t: x.approved_at ? day(x.approved_at) : '' }, { n: 'التدشين', g: 'rocket', st: 'ok', t: day(x.launched_at) }, { n: 'مشاهدة الفيلم', g: 'film', st: x.launch_seen ? 'ok' : 'now', t: x.launch_seen ? 'شاهده' : 'لم يشاهده' }];
+  var F = [['دشّنه', x.launched_by || '—'], ['تاريخ التدشين', dt(x.launched_at)], ['نقاط التدشين', x.launch_points != null ? num(x.launch_points) + ' نقطة' : '—'], ['العضوية تنتهي', day(x.expires_at)], ['طلب التوثيق', x.req_no || '—']];
+  return fbox({ key: 'l:' + x.user_id, tone: x.launch_seen ? 'green' : 'violet', g: 'rocket', title: 'دشّنه ' + (x.launched_by || '—'), chip: { t: rel(x.launched_at), c: x.launch_seen ? 'green' : 'blue' }, S: S, trackLabel: 'مسار التدشين', F: F });
+}
 function tabNew() {
   var D = ST.D; if (D.dErr) return [note('bad', 'تعذّر جلب الحسابات', D.dErr)];
   var A0 = D.drafts.filter(function (d) { return hit([d.name, d.tera_id].join(' ')); }), nw = A0.filter(function (d) { return !d.migrated; }), mg = A0.filter(function (d) { return d.migrated; });
   var L = srt(ST.sub['new'] === 'mig' ? mg : nw, 'created_at'), S = slice('d' + ST.sub['new'], L);
   var card = function (d) {
-    var M = ST.miss[d.user_id], blocks = M ? Object.keys(M.reduce(function (o, m) { o[m.block] = 1; return o; }, {})) : null;
-    var mt = M === undefined ? 'جارٍ حساب الناقص…' : M === null ? '' : M.length ? cnt(M.length, 'حقلًا ناقصًا', 'حقول ناقصة') : 'مكتمل — لم يُرسل للتوثيق';
-    return el('article', { class: 'ax-dcard' }, [
-      el('button', { type: 'button', class: 'ax-dcard-h', 'data-live-ok': '', onclick: function () { ST.view = 'draft'; ST.id = d.user_id; draw(); } }, [avatar(d.name, d.migrated ? 'violet' : 'navy'),
-        el('span', { class: 'ax-nm' }, [el('b', {}, [d.name]), el('span', {}, ['سجّل ' + day(d.created_at), el('i', { class: 'ax-rel' }, [' · ' + rel(d.created_at)])])]),
-        M && M.length ? pill(M.length + ' ناقص', '#8A4E08', '#FFF1DC') : M ? pill('مكتمل', '#12795C', '#E4F5EE') : M === undefined ? pill('…', '#5A6B85', '#EEF3F8') : null, ic('left', 18)]),
-      blocks && blocks.length ? el('div', { class: 'ax-tags' }, blocks.map(function (b) { return el('span', {}, [(BLK[b] || [b])[0]]); })) : null,
-      el('div', { class: 'ax-dcard-f' }, [el('span', { style: 'color:' + (d.reminders ? '#12795C' : '#8A4E08') }, [d.reminders ? cnt(d.reminders, 'تذكيرًا مُرسلًا', 'تذكيرات مُرسلة') : 'لم يُذكَّر بعد']),
-        d.migrated ? el('span', { class: 'ax-mute' }, ['تحديث المنقولين من قسمهم']) : btn('طلب إكمال الملف', { cls: 'pri', ic: 'bell', sz: 16, on: function () { ST.modal = { k: 'remind', d: d }; draw(); } })])]);
+    var M = ST.miss[d.user_id], miss = M ? M.length : 0, blocks = M ? Object.keys(M.reduce(function (o, m) { o[m.block] = 1; return o; }, {})) : null, open = function () { ST.view = 'draft'; ST.id = d.user_id; draw(); };
+    var T = typeOf({ migrated: d.migrated }), done1 = M && !miss;
+    var nx = M === undefined ? 'جارٍ حساب الناقص…' : done1 ? 'التالي: يرسل العميل ملفه للتوثيق' : 'التالي: يكمل العميل ' + cnt(miss, 'حقلًا', 'حقول') + (d.migrated ? ' ويؤكد بياناته' : ' ثم يرسل ملفه');
+    return el('article', { class: 'ax-vcard' }, [
+      el('button', { type: 'button', class: 'ax-vcard-b', 'data-live-ok': '', onclick: open }, [
+        el('span', { class: 'ax-vcard-h' }, [avatar(d.name, d.migrated ? 'violet' : 'navy'), el('span', { class: 'ax-nm' }, [el('b', {}, [d.name || '—']), el('span', {}, ['سجّل ' + day(d.created_at), el('i', { class: 'ax-rel' }, [' · ' + rel(d.created_at)])])]),
+          el('span', { class: 'ax-row' }, [pill(T[0], T[1], T[2]), M && miss ? pill(miss + ' ناقص', '#8A4E08', '#FFF1DC') : M ? pill('مكتمل', '#12795C', '#E4F5EE') : pill('…', '#5A6B85', '#EEF3F8')])]),
+        blocks && blocks.length ? el('span', { class: 'ax-tags' }, [el('span', { class: 'ax-tags-k' }, ['الناقص في:'])].concat(blocks.map(function (b) { return el('span', {}, [(BLK[b] || [b])[0]]); }))) : null,
+        stepper(['التسجيل', d.migrated ? 'تأكيد البيانات' : 'إكمال الملف', 'إرسال التوثيق', 'المراجعة', 'التدشين'], done1 ? 2 : 1, false, true),
+        el('span', { class: 'ax-vnext' }, [nx])]),
+      remBox(d)]);
   };
   return [subs('new', [['new', 'عملاء جدد', nw.length, '#1D3F86'], ['mig', 'منقولون من النظام السابق', mg.length, '#5B3FD0']]), toolbar({}), autoStrip(),
     L.length ? el('div', { class: 'ax-grid is-360' }, S.rows.map(card)) : empty(ST.sub['new'] === 'mig' ? 'لا منقولين ينتظرون تأكيد بياناتهم' : 'لا عملاء جدد ينتظرون إكمال ملفاتهم', null, 'user', 'navy'), S.pager];
@@ -281,6 +313,26 @@ function verCard(r) {
 var ASGT = { saffron: '#F0A12B', orange: '#F07A2B', blue: '#3B74E8', green: '#22A86B', red: '#EB5A45', slate: '#7C8899', violet: '#7559F0' };
 var TKS = { draft: 'مسودة', sent: 'أُرسل', awaiting_accept: 'بانتظار القبول', accepted: 'مقبول', in_progress: 'جارٍ التنفيذ', delivered: 'سُلِّم', in_review: 'قيد المراجعة', completed: 'مكتمل', on_hold: 'معلّق', returned: 'أُعيد', rejected: 'رُفض', cancelled: 'أُلغي', stalled: 'متعثّر' };
 function dur(t) { var d = new Date(t); if (!t || isNaN(d)) return ''; var m = Math.max(0, Math.round((Date.now() - d) / 6e4)); return m < 60 ? m + ' د' : m < 2880 ? Math.round(m / 60) + ' ساعة' : Math.round(m / 1440) + ' يوم'; }
+/* ── صندوق الحالة الموحّد في البطاقات (نمط إسناد طلبات الأهلية): الرأس · المسار · التفاصيل والسجل · الإجراء ── */
+function tnOf(c) { return c === 'green' ? 'green' : c === 'red' ? 'red' : c === 'slate' ? 'slate' : c === 'blue' ? 'navy' : c === 'violet' ? 'violet' : 'saffron'; }
+function ftrack(S, tone, label) {
+  return el('div', { class: 'ax-atrk' + (S.length === 3 ? ' is-3' : ''), role: 'list', 'aria-label': label || 'المسار' }, S.map(function (z) {
+    var c = z.st === 'ok' ? 'green' : z.st === 'stop' ? (z.c || 'red') : z.st === 'now' ? tone : 'slate';
+    return el('div', { class: 'ax-ast is-' + z.st, role: 'listitem', style: '--c:' + ASGT[c] }, [el('span', { class: 'ax-ast-h' }, [tile(z.st === 'stop' ? 'x' : z.g, z.st === 'todo' || z.st === 'skip' ? 'slate' : tnOf(c), 24), el('span', {}, [z.n]), z.st === 'now' || z.st === 'stop' ? el('i', { class: 'ax-ast-pin', 'aria-label': 'هنا' }, [ic('pin', 14, 2.2)]) : null]),
+      el('span', { class: 'ax-ast-b' }), z.t ? el('span', { class: 'ax-ast-t' }, [ltr(z.t)]) : null]); }));
+}
+function fbox(o) {
+  var det = !!ST.asgDet[o.key];
+  return el('div', { class: 'ax-asg is-' + o.tone, style: '--c:' + ASGT[o.tone] }, [
+    el('div', { class: 'ax-asg-hd' }, [tile(o.g, tnOf(o.tone), 32),
+      el('span', { class: 'ax-asg-t' }, [el('b', {}, [o.title]), o.chip ? el('span', { class: 'ax-asg-ck is-' + o.chip.c }, [ic(o.chip.c === 'red' ? 'alert' : o.chip.i || 'clock', 13, 2.4), o.chip.t]) : null]),
+      o.F && o.F.length || o.log ? el('button', { type: 'button', class: 'ax-asg-lnk', 'aria-expanded': det ? 'true' : 'false', 'data-live-ok': '', onclick: function () { ST.asgDet[o.key] = !det; draw(); } }, [ic('list', 16), det ? 'إخفاء التفاصيل' : 'التفاصيل']) : null,
+      o.act || null]),
+    o.S ? ftrack(o.S, o.tone, o.trackLabel) : null,
+    det ? el('div', { class: 'ax-asg-det' }, [o.F && o.F.length ? el('dl', { class: 'ax-asg-facts' }, [].concat.apply([], o.F.map(function (f) { return [el('dt', {}, [f[0]]), el('dd', {}, [f[1]])]; }))) : null,
+      o.log ? el('b', { class: 'ax-asg-lt' }, [o.logT || 'السجل']) : null, o.log ? (o.log.length ? el('ol', { class: 'ax-asg-log' }, o.log.map(function (v) { return el('li', { class: 'is-' + (v.k || 'x') }, [el('i', { 'aria-hidden': 'true', style: v.c ? 'background:' + v.c : null }), el('b', {}, [v.t]), el('small', {}, [ltr(dt(v.at))])]); })) : el('div', { class: 'ax-asg-n' }, [o.logE || 'لا شيء بعد.'])) : null]) : null,
+    o.rows && o.rows.length ? el('div', { class: 'ax-asg-acts' }, o.rows) : null]);
+}
 function asgState(r) {
   var s = vst(r), closed = s === 'approved' || s === 'rejected', on = !!r.assigned_to, T = r.task && r.task.staff === r.assigned_to ? r.task : null, self = on && r.assigned_by === r.assigned_to;
   var tot = Number(r.total) || 0, rv = (Number(r.match) || 0) + (Number(r.mismatch) || 0);
@@ -489,9 +541,13 @@ function tabUpd() {
   var D = ST.D; if (D.uErr) return [note('bad', 'تعذّر جلب طلبات التحديث', D.uErr)];
   var A0 = D.upd.filter(function (u) { return hit(u.name); }), k = ST.sub.upd, L = srt(A0.filter(function (u) { return u.status === k; }), 'requested_at'), S = slice('u' + k, L);
   return [subs('upd', ['pending', 'approved', 'rejected'].map(function (s) { return [s, UST[s][0], A0.filter(function (u) { return u.status === s; }).length, UST[s][1]]; })), toolbar({}),
-    L.length ? el('div', { class: 'ax-list' }, S.rows.map(function (u) { var ch = Array.isArray(u.changes) ? u.changes : [], U = UST[u.status] || UST.pending;
-      return el('button', { type: 'button', class: 'ax-urow', 'data-live-ok': '', onclick: function () { ST.view = 'upd'; ST.id = u.id; draw(); } }, [avatar(u.name, 'saffron'),
-        el('span', { class: 'ax-nm' }, [el('b', {}, [u.name || '—']), el('span', {}, [(BLK[u.block] || [u.block || 'الملف'])[0] + ' · ' + cnt(ch.length, 'تعديلًا', 'تعديلات') + ' · ' + day(u.requested_at)])]), pill(U[0], U[1], U[2]), ic('left', 20)]); })) : empty('لا طلبات هنا', null, 'edit', 'saffron'), S.pager];
+    L.length ? el('div', { class: 'ax-grid is-440' }, S.rows.map(function (u) { var ch = Array.isArray(u.changes) ? u.changes : [], U = UST[u.status] || UST.pending, fv = function (v) { return v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? (v.name || v.label || 'مرفق') : String(v); };
+      return el('article', { class: 'ax-vcard' }, [el('button', { type: 'button', class: 'ax-vcard-b', 'data-live-ok': '', onclick: function () { ST.view = 'upd'; ST.id = u.id; draw(); } }, [
+        el('span', { class: 'ax-vcard-h' }, [avatar(u.name, 'saffron'), el('span', { class: 'ax-nm' }, [el('b', {}, [u.name || '—']), el('span', {}, ['طلب ' + day(u.requested_at), el('i', { class: 'ax-rel' }, [' · ' + rel(u.requested_at)])])]),
+          el('span', { class: 'ax-row' }, [pill((BLK[u.block] || [u.block || 'الملف'])[0], '#3A4D6E', '#EEF3F8'), pill(U[0], U[1], U[2])])]),
+        ch.length ? el('span', { class: 'ax-chg' }, ch.slice(0, 2).map(function (c) { return el('span', { class: 'ax-chg-r' }, [el('b', {}, [c.label || c.key]), el('s', { dir: 'auto' }, [fv(c.before)]), ic('left', 14), el('span', { dir: 'auto' }, [fv(c.after)])]); })
+          .concat(ch.length > 2 ? [el('span', { class: 'ax-mute' }, [ch.length - 2 === 1 ? 'وتعديل آخر' : ch.length - 2 === 2 ? 'وتعديلان آخران' : 'و' + cnt(ch.length - 2, 'تعديلًا آخر', 'تعديلات أخرى')])] : [])) : null]),
+        updBox(u)]); })) : empty('لا طلبات هنا', null, 'edit', 'saffron'), S.pager];
 }
 function pageUpd(id) {
   var u = (ST.D.upd || []).filter(function (x) { return x.id === id; })[0];
@@ -504,7 +560,7 @@ function pageUpd(id) {
       facts([fact('تاريخ الطلب', day(u.requested_at), rel(u.requested_at)), fact('الحقول المعدّلة', num(ch.length), (u.files || []).length ? cnt(u.files.length, 'مرفقًا', 'مرفقات') : 'بلا مرفقات'), fact('القرار', pend ? 'بانتظار قرارك' : U[0], pend ? '' : day(u.decided_at))]),
       el('div', { class: 'ax-next' + (pend ? ' is-warn' : u.status === 'rejected' ? ' is-red' : ' is-ok') }, [ic(pend || u.status === 'rejected' ? 'alert' : 'check', 22), el('b', {}, [pend ? (u.is_self ? 'طلبك أنت — يقرّره غيرك' : 'قارن القيم ثم قرّر') : u.status === 'approved' ? 'اعتُمد التحديث وحُفظت القيم في ملف العميل' : 'رُفض الطلب ووصل العميل السبب']),
         btn('ملف العميل', { cls: 'out', ic: 'idcard', on: function () { if (A().clientFile) A().clientFile(u.user_id); } }),
-        pend && !u.is_self ? btn('اتخاذ القرار', { cls: 'pri big', ic: 'crown', on: function () { ST.modal = { k: 'upd', u: u, mode: 'approved', pick: UPJ[0], txt: '' }; draw(); } }) : null]),
+        pend && !u.is_self ? btn('اتخاذ القرار', { cls: 'pri big', ic: 'crown', on: function () { ST.modal = { k: 'upd', u: u, mode: 'approved', pick: '', txt: '' }; draw(); } }) : null]),
       !pend && u.status === 'rejected' && u.note ? el('div', { class: 'ax-msg is-bad' }, ['سبب الرفض: ' + u.note]) : null]),
     el('section', { class: 'ax-box' }, [el('b', { class: 'ax-h' }, ['المقارنة']), ch.length ? ch.map(function (c) {
       return el('div', { class: 'ax-cmp' }, [el('b', {}, [c.label || c.key]), el('span', { class: 'ax-cmp-a' }, [el('span', {}, ['الحالي في الملف']), el('span', { dir: 'auto' }, [fv(c.before)])]), el('span', { class: 'ax-cmp-b' }, [el('span', {}, ['المطلوب']), el('span', { dir: 'auto' }, [fv(c.after)])])]); })
@@ -524,9 +580,13 @@ function tabLnc() {
     out.push(W.length ? el('div', { class: 'ax-grid is-360' }, S1.rows.map(lcard))
       : el('div', { class: 'ax-emptyv' }, [tile('rocket', 'violet', 52), el('div', {}, [el('b', {}, ['لا حسابات بانتظار التدشين']), el('span', {}, ['كل ملف تعتمده في «طلبات التوثيق» يظهر هنا مباشرة'])])]), S1.pager);
   } else { var S2 = slice('ld', Dn);
-    out.push(Dn.length ? el('section', { class: 'ax-box ax-lrows' }, S2.rows.map(function (x) {
-      return el('button', { type: 'button', class: 'ax-lrow', 'data-live-ok': '', onclick: function () { ST.view = 'lnc'; ST.id = x.user_id; draw(); } }, [el('span', { class: 'ax-av is-sm' }, [String(x.name || '؟').charAt(0)]), el('b', {}, [x.name || '—']),
-        pill((TIER[x.tier] || TIER.plus)[0], '#067A82', '#E2F4F5'), el('span', { class: 'ax-lpts' }, [x.launch_points != null ? num(x.launch_points) + ' نقطة' : '—']), el('span', { class: 'ax-ldt' }, [day(x.launched_at)]), ic('left', 18)]); })) : empty('لا حسابات مدشّنة بعد', null, 'rocket', 'violet'), S2.pager);
+    out.push(Dn.length ? el('div', { class: 'ax-grid is-440' }, S2.rows.map(function (x) { var Tr = TIER[x.tier] || TIER.plus;
+      return el('article', { class: 'ax-vcard' }, [el('button', { type: 'button', class: 'ax-vcard-b', 'data-live-ok': '', onclick: function () { ST.view = 'lnc'; ST.id = x.user_id; draw(); } }, [
+        el('span', { class: 'ax-vcard-h' }, [avatar(x.name, 'violet'), el('span', { class: 'ax-nm' }, [el('b', {}, [x.name || '—']), el('span', {}, ['دُشّن ' + day(x.launched_at), el('i', { class: 'ax-rel' }, [' · ' + rel(x.launched_at)])])]),
+          el('span', { class: 'ax-row' }, [pill(Tr[0], '#0A1F44', '#FFC861'), pill('مدشّن', '#12795C', '#E4F5EE')])]),
+        el('span', { class: 'ax-mstrip', style: 'background:linear-gradient(135deg,' + (TCOL[x.tier] || TCOL.plus)[0] + ',' + (TCOL[x.tier] || TCOL.plus)[1] + ')' }, [el('span', {}, [el('small', {}, ['رقم العضوية']), el('b', {}, [ltr(x.card_no || x.member_no || '—')])]), el('span', {}, [el('small', {}, ['نقاط التدشين']), el('b', {}, [x.launch_points != null ? num(x.launch_points) : '—'])]),
+          el('span', {}, [el('small', {}, ['تنتهي']), el('b', {}, [day(x.expires_at)])])])]),
+        lncBox(x)]); })) : empty('لا حسابات مدشّنة بعد', null, 'rocket', 'violet'), S2.pager);
   }
   return out;
 }
@@ -801,15 +861,17 @@ function mLaunch(M) {
   return { t: 'تدشين الحساب — ' + (x.name || ''), b: b, f: f };
 }
 function mUpd(M) {
-  var u = M.u, ok = M.mode === 'approved', ch = Array.isArray(u.changes) ? u.changes : [];
-  return { t: 'قرار تحديث الملف — ' + (u.name || ''), s: (BLK[u.block] || [u.block || 'الملف'])[0] + ' · ' + cnt(ch.length, 'حقلًا معدّلًا', 'حقول معدّلة'), b: [
-    el('div', { class: 'ax-opts3 is-2' }, [['approved', 'اعتماد التعديل', '#12795C', 'check'], ['rejected', 'رفض التعديل', '#B42318', 'x']].map(function (o) { var on = M.mode === o[0];
-      return el('button', { type: 'button', class: 'ax-opt3 is-row' + (on ? ' is-on' : ''), style: on ? 'border-color:' + o[2] + ';color:' + o[2] : null, 'data-live-ok': '', onclick: function () { M.mode = o[0]; M.err = ''; draw(); } }, [ic(o[3], 20, 2.6), o[1]]); })),
-    ok ? el('div', { class: 'ax-msg is-ok' }, ['تحلّ القيم الجديدة محل الحالية في ملف العميل']) : fld('سبب الرفض (يصل العميل)', sel(M.pick, UPJ.concat(['أخرى']).map(function (x) { return [x, x]; }), function (v) { M.pick = v; draw(); }, 'سبب الرفض')),
-    !ok && M.pick === 'أخرى' ? el('textarea', { rows: '3', class: 'ax-ta', placeholder: 'اكتب السبب', 'aria-label': 'سبب آخر', oninput: function (e) { M.txt = e.target.value; draw(); } }, [M.txt || '']) : null,
-    ok ? catPrev('upd_approved', null, u.name, '') : (M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick) ? catPrev('upd_rejected', { l2: 'السبب: ' + (M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick) }, u.name, '') : null],
-    f: [big('تأكيد القرار', ok ? 'pri' : 'red', function () { var w = ok ? null : M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick; if (!ok && !w) { M.err = 'اكتب سبب الرفض.'; draw(); return; }
-      act('admin_profile_update_decide', { p_id: u.id, p_decision: M.mode, p_note: w }, ok ? 'اعتُمد التحديث' : 'رُفض الطلب', ok ? 'حُفظت القيم في ملف العميل.' : 'وصل العميل سبب الرفض.', function () { load(true); }); })] };
+  var u = M.u, ok = M.mode === 'approved', ch = Array.isArray(u.changes) ? u.changes : [], fv = function (v) { return v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? (v.name || v.label || 'مرفق') : String(v); };
+  var w = ok ? null : M.pick === 'أخرى' ? String(M.txt || '').trim() : M.pick, ready = ok || !!w;
+  return { t: 'قرار تحديث الملف', s: (u.name || '') + ' · ' + (BLK[u.block] || [u.block || 'الملف'])[0], b: [
+    ch.length ? el('div', { class: 'ax-chg is-md' }, [el('b', { class: 'ax-asg-lt' }, [cnt(ch.length, 'حقلًا معدّلًا', 'حقول معدّلة')])].concat(ch.map(function (c) { return el('span', { class: 'ax-chg-r' }, [el('b', {}, [c.label || c.key]), el('s', { dir: 'auto' }, [fv(c.before)]), ic('left', 14), el('span', { dir: 'auto' }, [fv(c.after)])]); }))) : null,
+    opt3([['approved', 'اعتماد التعديل', '#12795C', 'check'], ['rejected', 'رفض التعديل', '#B42318', 'x']], M.mode, function (k) { M.mode = k; M.err = ''; draw(); }),
+    ok ? note('ok', 'تحلّ القيم الجديدة محل الحالية في ملف العميل', '') : fld('سبب الرفض (يصل العميل)', sel(M.pick, [['', '— اختر السبب —']].concat(UPJ.concat(['أخرى']).map(function (x) { return [x, x]; })), function (v) { M.pick = v; draw(); }, 'سبب الرفض')),
+    !ok && M.pick === 'أخرى' ? el('textarea', { rows: '3', class: 'ax-ta', placeholder: 'اكتب السبب كما سيصل العميل', 'aria-label': 'سبب آخر', oninput: function (e) { M.txt = e.target.value; }, onchange: function () { draw(); } }, [M.txt || '']) : null,
+    ok ? catPrev('upd_approved', null, u.name, '') : w ? catPrev('upd_rejected', { l2: 'السبب: ' + w }, u.name, '') : null],
+    f: [!ready ? el('span', { class: 'ax-mute ax-md-h' }, ['اختر السبب لتظهر الرسالة ويُفعَّل الزر']) : null,
+      btn(ST.busy ? 'جارٍ…' : ok ? 'اعتماد التعديل' : 'رفض التعديل وإرسال السبب', { cls: (ok ? 'okbig' : 'red') + ' wide', ic: ok ? 'check' : 'x', disabled: !!ST.busy || !ready, on: function () {
+      act('admin_profile_update_decide', { p_id: u.id, p_decision: M.mode, p_note: w }, ok ? 'اعتُمد التحديث' : 'رُفض الطلب', ok ? 'حُفظت القيم في ملف العميل.' : 'وصل العميل سبب الرفض.', function () { load(true); }); } })] };
 }
 function mResend(M) {
   var x = M.x; return { t: 'إعادة إرسال رسالة التدشين', s: (x.name || '') + ' · المنصة + البريد + واتساب', b: [catPrev('launched', null, x.name, '', [el('b', {}, ['منصة تيرا']), el('div', {}, ['تم تدشين حسابك في منصة تيرا'])]),

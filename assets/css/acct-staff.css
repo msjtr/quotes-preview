@@ -144,7 +144,7 @@
 .ax-asg-ck { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .ax-asg-ck.is-saffron { background: #FFF1DC; color: #8A4E08; } .ax-asg-ck.is-orange { background: #FFE8D9; color: #A3470F; } .ax-asg-ck.is-red { background: #FDECEA; color: #B42318; }
 .ax-asg-ck.is-green { background: #E4F5EE; color: #12795C; } .ax-asg-ck.is-blue { background: #E6EEF8; color: #1D3F86; } .ax-asg-ck.is-slate { background: #EEF3F8; color: #3A4D6E; }
-.ax-asg-lnk { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 6px 4px; font-size: 13px; font-weight: 600; color: #3A4D6E; cursor: pointer; }
+.ax-asg-lnk { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 6px 4px; font-size: 13px; font-weight: 600; color: #3A4D6E; cursor: pointer; }
 .ax-asg-lnk:hover { color: #067A82; }
 .ax-asg-hd .ax-b { min-height: 38px; padding: 0 14px; font-size: 13.5px; border-radius: 11px; }
 .ax-asg-lk { color: #5A6B85; display: inline-flex; }
@@ -176,6 +176,20 @@
 .ax-asg-form { display: flex; flex-direction: column; gap: 10px; }
 .ax-asg-form .ax-sel { width: 100%; background: #fff; }
 .ax-row.is-end { justify-content: flex-end; }
+
+.ax-atrk.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ax-tags-k { background: transparent !important; color: #5A6B85 !important; padding-inline: 0 !important; font-weight: 700 !important; }
+.ax-vcard-b > .ax-tags { width: 100%; align-items: center; }
+.ax-chg { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.ax-chg-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid #E1E8F0; font-size: 13px; min-width: 0; }
+.ax-chg-r > b { color: #3A4D6E; font-weight: 700; }
+.ax-chg-r > s { color: #7C8899; overflow-wrap: anywhere; }
+.ax-chg-r > span { font-weight: 700; color: #12795C; overflow-wrap: anywhere; }
+.ax-chg-r > .ax-i { color: #5A6B85; }
+.ax-mstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #2A1F7A, #6B4FE0); color: #fff; box-shadow: 0 6px 18px rgba(91,63,208,.22); }
+.ax-mstrip > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ax-mstrip small { font-size: 11px; color: rgba(255,255,255,.75); }
+.ax-mstrip b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff !important; }
 
 /* المسار (الدوائر والخطوط) */
 .ax-steps { display: flex; align-items: flex-start; width: 100%; padding: 4px 6px; }
@@ -384,7 +398,7 @@
   .ax-bar { gap: 8px; } .ax-bar .ax-sel { flex: 1 1 calc(50% - 4px); height: 44px; }
   .ax-vcard-b { padding: 14px; gap: 12px; } .ax-vcard-f { padding: 10px 14px; }
   .ax-asg { margin: 0 10px 10px; padding: 10px 12px; gap: 10px; }
-  .ax-atrk { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .ax-atrk:not(.is-3) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
   .ax-asg-hd .ax-b { flex: 1 1 auto; }
   .ax-asg-facts { grid-template-columns: minmax(0, 1fr); gap: 2px; } .ax-asg-facts dd { margin-bottom: 6px; }
   .ax-asg-log li { grid-template-columns: 10px minmax(0, 1fr); } .ax-asg-log li > small { grid-column: 2; }
