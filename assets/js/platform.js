@@ -38271,12 +38271,13 @@ function pxfCsv(txt) {
 }
 const pxfKey = function (h) { return String(h || '').toLowerCase().replace(/[\s_\-\.\/\(\)\[\]#:]+/g, '').replace(/[ً-ْ]/g, ''); };
 const PXF_COLS = {
-  txns: { trx: ['transactionid', 'trnxid', 'trxid', 'txnid', 'رقمالمعاملة', 'معرفالمعاملة', 'رقمالعملية', 'معرفالعملية', 'رقمالمعامله', 'transactionnumber', 'id'], scheme: ['cardscheme', 'scheme', 'مخططالبطاقة', 'cardbrand', 'نوعالبطاقة', 'شبكةالبطاقة', 'cardtype'],
+  txns: { trx: ['transactionid', 'trnxid', 'trxid', 'txnid', 'رقمالمعاملة', 'معرفالمعاملة', 'رقمالعملية', 'معرفالعملية', 'رقمالمعامله', 'transactionnumber', 'id'], scheme: ['cardscheme', 'cardschema', 'scheme', 'مخططالبطاقة', 'cardbrand', 'نوعالبطاقة', 'شبكةالبطاقة', 'cardtype'],
     fee: ['fees', 'fee', 'processingfee', 'processingfees', 'رسوم', 'الرسوم', 'رسومالمعالجة', 'feesamount'], vat: ['vat', 'tax', 'ضريبةالقيمةالمضافة', 'الضريبة', 'vatamount', 'الضريبةالمضافة'], xfer: ['transferid', 'transfer', 'transferno', 'transfernumber', 'رقمالتحويل', 'رقمالحوالة', 'transferreference'],
-    amount: ['amount', 'totalamount', 'المبلغالإجمالي', 'المبلغ', 'قيمةالمعاملة', 'المبلغالكلي'], date: ['createdat', 'datecreated', 'تاريخالمعامله', 'تاريخالمعاملة', 'تاريخالدفع', 'التاريخ', 'date', 'transactiondate'], name: ['customername', 'fullname', 'اسمالعميل', 'اسمالعميلللشحن', 'الاسم', 'customer'], last4: ['last4', 'آخر4أرقاممنالبطاقة', 'cardlast4', 'آخرأربعةأرقام', 'maskedpan', 'cardnumber', 'رقمالبطاقة'], status: ['status', 'الحالة'], parent: ['parenttransactionid', 'معرفالمعاملةالأصلية'] },
-  xfers: { id: ['transferid', 'رقمالتحويل', 'رقمالحوالة', 'transfer', 'id'], date: ['settlementdate', 'transferdate', 'date', 'createdat', 'تاريخالتسوية', 'التاريخ'], gross: ['grossamount', 'gross', 'الإجمالي', 'المبلغالإجمالي'],
-    net: ['netamount', 'net', 'settleinthebank', 'netamounttransferred', 'الصافي', 'صافيالمبلغ', 'المبلغالصافي'], fees: ['processingfee', 'processingfees', 'fees', 'رسومالمعالجة'], vat: ['vat', 'الضريبة'], tfee: ['transferfee', 'رسمالتحويل', 'رسومالتحويل'], adj: ['totaladjustments', 'adjustments', 'التسويات'],
-    settlement: ['settlementid'], status: ['status', 'الحالة'], bank: ['destination', 'bank', 'bankdestination'] }
+    amount: ['amount', 'totalamount', 'amountwhole', 'transactionamount', 'المبلغالإجمالي', 'المبلغ', 'قيمةالمعاملة', 'المبلغالكلي'], date: ['createdat', 'datecreated', 'creationdate', 'تاريخالمعامله', 'تاريخالمعاملة', 'تاريخالإنشاء', 'تاريخالدفع', 'التاريخ', 'date', 'transactiondate'], name: ['customername', 'clientname', 'fullname', 'اسمالعميل', 'اسمالعميلللشحن', 'الاسم', 'customer'], last4: ['last4', 'آخر4أرقاممنالبطاقة', 'cardlast4', 'آخرأربعةأرقام', 'maskedpan', 'cardnumber', 'رقمالبطاقة'], status: ['status', 'transactionstatus', 'الحالة', 'حالةالمعاملة'], parent: ['parenttransactionid', 'parenttransaction', 'معرفالمعاملةالأصلية'],
+    ok: ['success', 'issuccess', 'ناجحة'], pend: ['pending', 'ispending', 'معلقة', 'معلّقة'] },
+  xfers: { id: ['transferid', 'رقمالتحويل', 'رقمالحوالة', 'معرفالتحويل', 'transfer', 'id'], date: ['settlementdate', 'transferdate', 'transfercreateddate', 'date', 'createdat', 'تاريخالتسوية', 'تاريخإنشاءالتحويل', 'تاريخالتحويل', 'التاريخ'], gross: ['grossamount', 'gross', 'transferamount', 'الإجمالي', 'المبلغالإجمالي', 'مبلغالتحويل'],
+    net: ['netamount', 'net', 'settleinthebank', 'netamounttransferred', 'nettransferamount', 'الصافي', 'صافيالمبلغ', 'المبلغالصافي', 'صافيمبلغالتحويل'], fees: ['processingfee', 'processingfees', 'fees', 'transactionfees', 'رسومالمعالجة', 'رسومالمعاملات'], vat: ['vat', 'الضريبة', 'ضريبةالقيمةالمضافة'], tfee: ['transferfee', 'رسمالتحويل', 'رسومالتحويل'], adj: ['totaladjustments', 'adjustments', 'التسويات'],
+    settlement: ['settlementid', 'رقمالتسوية'], status: ['status', 'transferstatus', 'الحالة', 'حالةالتحويل'], bank: ['destination', 'bank', 'bankdestination', 'bankaccountnumber', 'رقمالحسابالبنكي'] }
 };
 function pxfMap(head, kind) {
   const H = head.map(pxfKey), M = {};
@@ -38327,15 +38328,34 @@ async function pxfXlsx(buf) {
 }
 /* تاريخ Excel الرقمي (أيام منذ 1900) ← ISO بتوقيت السعودية */
 const pxfXDate = function (v) { const n = Number(v); if (!isFinite(n) || n < 20000 || n > 90000 || !/^\d+(\.\d+)?$/.test(String(v).trim())) return v; return new Date(Math.round((n - 25569) * 86400000) - 3 * 3600e3).toISOString(); };
-const PXF_KL = { trx: 'رقم العملية', scheme: 'نوع البطاقة', fee: 'رسوم Paymob', vat: 'الضريبة', xfer: 'رقم التحويل', amount: 'المبلغ', date: 'التاريخ', name: 'اسم العميل', last4: 'آخر 4 أرقام', status: 'الحالة', parent: 'العملية الأصلية',
+const PXF_KL = { ok: 'ناجحة', pend: 'معلّقة', trx: 'رقم العملية', scheme: 'نوع البطاقة', fee: 'رسوم Paymob', vat: 'الضريبة', xfer: 'رقم التحويل', amount: 'المبلغ', date: 'التاريخ', name: 'اسم العميل', last4: 'آخر 4 أرقام', status: 'الحالة', parent: 'العملية الأصلية',
   id: 'رقم التحويل', gross: 'الإجمالي', net: 'الصافي', fees: 'رسوم المعالجة', tfee: 'رسم التحويل', adj: 'التسويات', settlement: 'رقم التسوية', bank: 'الحساب البنكي' };
+/* v2079: تقارير Paymob بالعربي أو الإنجليزي — قيم فارغة كما يكتبها Paymob، وتواريخه بثلاث صيغ:
+   «16/12/2026 7:21:6» (يوم/شهر) · «2026-16-12 04:11» (سنة-يوم-شهر في تقرير التحويلات الجديد) · ISO. التاريخ يُعامل بتوقيت السعودية */
+const PXF_NIL = /^(none|null|nan|na|n\/a|-+|—)$/i;
+const PXF_YES = /^(true|yes|1|نعم)$/i;
+function pxfDates(rows, dh) {
+  const re = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/, dm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T,]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/;
+  /* «Transfer Created Date» في تقرير التحويلات الجديد سنة-يوم-شهر دائمًا — ولو كانت كل الأيام حتى 12؛ وإلا يُستدل من البيانات */
+  const big3 = rows.some(function (o) { const m = re.exec(String(o.date || '')); return m && Number(m[3]) > 12; });
+  const ydm = !big3 && (dh === 'transfercreateddate' || rows.some(function (o) { const m = re.exec(String(o.date || '')); return m && Number(m[2]) > 12; }));
+  const mdy = !ydm && rows.some(function (o) { const m = dm.exec(String(o.date || '')); return m && Number(m[2]) > 12; });
+  const iso = function (y, mo, d, h, mi, se) { const p2 = function (n) { return String(Number(n || 0)).padStart(2, '0'); }; if (Number(mo) < 1 || Number(mo) > 12 || Number(d) < 1 || Number(d) > 31) return ''; return y + '-' + p2(mo) + '-' + p2(d) + 'T' + p2(h) + ':' + p2(mi) + ':' + p2(se) + '+03:00'; };
+  rows.forEach(function (o) {
+    const v = String(o.date || ''); let m = re.exec(v), out = '';
+    if (m) out = ydm ? iso(m[1], m[3], m[2], m[4], m[5], m[6]) : iso(m[1], m[2], m[3], m[4], m[5], m[6]);
+    else if ((m = dm.exec(v))) out = mdy ? iso(m[3], m[1], m[2], m[4], m[5], m[6]) : iso(m[3], m[2], m[1], m[4], m[5], m[6]);
+    if (out) o.date = out;
+  });
+}
 /* v1653: يقبل صفوفًا (CSV أو Excel)، ويبحث عن صف العناوين في أول 15 صفًا، ويعيد الأعمدة المقروءة وغير المستخدمة */
 function pxfParse(src) {
   const R = Array.isArray(src) ? src : pxfCsv(src); if (R.length < 2) return { err: 'الملف فارغ أو لا يحتوي صفوف بيانات.' };
   let hi = -1, kind = '';
   for (let i = 0; i < Math.min(15, R.length - 1) && hi < 0; i++) {
     const H = R[i].map(pxfKey), has = function (L) { return L.some(function (n) { return H.indexOf(n) >= 0; }); };
-    kind = has(['transactionid', 'trnxid', 'trxid', 'txnid', 'رقمالمعاملة', 'معرفالمعاملة', 'رقمالعملية']) ? 'txns' : has(['transferid', 'رقمالتحويل']) && has(['netamount', 'grossamount', 'settleinthebank', 'netamounttransferred', 'الصافي']) ? 'xfers' : '';
+    kind = has(['transactionid', 'trnxid', 'trxid', 'txnid', 'رقمالمعاملة', 'معرفالمعاملة', 'رقمالعملية']) || (has(['id']) && has(['amountwhole', 'trxamountcents', 'cardschema', 'paymentmethod'])) ? 'txns'
+      : has(['transferid', 'رقمالتحويل', 'معرفالتحويل']) && has(['netamount', 'grossamount', 'settleinthebank', 'netamounttransferred', 'nettransferamount', 'transferamount', 'الصافي', 'صافيمبلغالتحويل', 'مبلغالتحويل']) ? 'xfers' : '';
     if (kind) hi = i;
   }
   if (hi < 0) return { err: 'لم نتعرّف على الملف — تأكد أنه تقرير العمليات أو التحويلات من لوحة Paymob.', head: R[0] };
@@ -38343,10 +38363,14 @@ function pxfParse(src) {
   if (kind === 'txns' && M.trx == null) return { err: 'الملف لا يحتوي عمود رقم العملية — تأكد أنه تقرير العمليات من Paymob.', head: head };
   if (kind === 'xfers' && M.id == null) return { err: 'الملف لا يحتوي عمود رقم التحويل — تأكد أنه تقرير التحويلات من Paymob.', head: head };
   const used = {}; Object.keys(M).forEach(function (k) { used[M[k]] = 1; });
-  const rows = R.slice(hi + 1).map(function (r) { const o = {}; Object.keys(M).forEach(function (k) { o[k] = String(r[M[k]] == null ? '' : r[M[k]]).trim(); }); if (o.date) o.date = pxfXDate(o.date); return o; })
+  const rows = R.slice(hi + 1).map(function (r) { const o = {}; Object.keys(M).forEach(function (k) { const v = String(r[M[k]] == null ? '' : r[M[k]]).trim(); o[k] = PXF_NIL.test(v) ? '' : v; }); if (o.date) o.date = pxfXDate(o.date); return o; })
     .filter(function (o) { return kind === 'txns' ? /\d/.test(o.trx || '') : /\d/.test(o.id || ''); });
+  /* v2079: تقرير Paymob الكلاسيكي (CSV إنجليزي) بلا عمود حالة — الحالة من «success» و«pending» */
+  if (kind === 'txns' && M.status == null && M.ok != null) rows.forEach(function (o) { o.status = PXF_YES.test(o.ok) ? 'success' : PXF_YES.test(o.pend) ? 'pending' : 'failed'; });
+  rows.forEach(function (o) { delete o.ok; delete o.pend; });
+  pxfDates(rows, M.date != null ? pxfKey(head[M.date]) : '');
   if (!rows.length) return { err: 'لا صفوف صالحة تحت العناوين.', head: head };
-  return { kind: kind, rows: rows, cols: Object.keys(M), map: Object.keys(M).map(function (k) { return [PXF_KL[k] || k, String(head[M[k]] || '').trim()]; }), unused: head.filter(function (h, i) { return !used[i] && String(h || '').trim(); }).map(function (h) { return String(h).trim(); }), head: head };
+  return { kind: kind, rows: rows, cols: Object.keys(M).filter(function (k) { return k !== 'ok' && k !== 'pend'; }), map: Object.keys(M).map(function (k) { return [PXF_KL[k] || k, String(head[M[k]] || '').trim()]; }), unused: head.filter(function (h, i) { return !used[i] && String(h || '').trim(); }).map(function (h) { return String(h).trim(); }), head: head };
 }
 async function pxfSend(P, dry) {
   const agg = {}; const add = function (j) { Object.keys(j).forEach(function (k) { if (typeof j[k] === 'number') agg[k] = (agg[k] || 0) + j[k]; else if (k === 'miss') agg.miss = (agg.miss || []).concat(j.miss).slice(0, 20); }); };

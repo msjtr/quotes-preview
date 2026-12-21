@@ -522,9 +522,10 @@
     var U = window.__pxv.up(), d = U && U.dry, flow = function (g, c, t, s2, n) { return n ? '<div class="gx-fr">' + T(g, c) + '<span><b>' + t + '</b><small>' + s2 + '</small></span><em>' + n + '</em></div>' : ''; };
     var st = !U ? 1 : d || U.ext === 'pdf' ? 2 : 1;
     var body = '<div class="gx-stw"><ol class="gx-stp"><li class="' + (st > 1 ? 'is-ok' : 'is-now') + '"><i>' + (st > 1 ? '✓' : '1') + '</i>الملف</li><li class="' + (st === 2 ? 'is-now' : '') + '"><i>2</i>المعاينة</li><li><i>3</i>التطبيق</li></ol></div>';
-    if (!U) body += '<label class="gx-file is-pick">' + T('upload-simple', 'blue') + '<span><b>اختر ملف التقرير</b><small>Excel (xlsx) أو CSV من لوحة Paymob — أو PDF مرفقًا</small></span><input type="file" accept=".xlsx,.csv,.pdf,.xls" data-upf="1" hidden></label>';
+    if (!U) body += '<label class="gx-file is-pick">' + T('upload-simple', 'blue') + '<span><b>اختر ملف التقرير أو أكثر</b><small>Excel (xlsx) أو CSV من لوحة Paymob بالعربي أو الإنجليزي — أو PDF مرفقًا · يمكن اختيار عدة ملفات معًا</small></span><input type="file" accept=".xlsx,.csv,.pdf,.xls" data-upf="1" multiple hidden></label>';
     else {
       body += '<div class="gx-file">' + T(U.ext === 'pdf' ? 'file-pdf' : 'file-text', U.ext === 'pdf' ? 'red' : 'blue') + '<span><b>' + B(U.name) + '</b><small>' + (U.P ? U.P.rows.length + ' صفًا · عُرف ' + U.P.cols.length + ' عمود' + (U.P.unused.length ? ' · ' + U.P.unused.length + ' لم يُستخدم' : '') : U.ext === 'pdf' ? 'مرفق يُحفظ كما هو' : '') + '</small></span><button type="button" class="gx-ib" data-a="upx" aria-label="اختيار ملف آخر">' + I('x', 16) + '</button></div>';
+      if (ST.upn > 1) body += '<p class="gx-mut gx-note">' + I('file-text', 14) + ' الملف ' + ST.upi + ' من ' + ST.upn + (ST.upq && ST.upq.length ? ' · التالي: ' + H(ST.upq[0].name) : ' · الأخير') + '</p>';
       if (U.busy) body += '<p class="gx-mut gx-note">' + I('hourglass-medium', 14) + ' ' + H(U.busy) + '</p>';
       if (U.err) body += al('bad', 'x-circle', 'red', 'تعذّر', H(U.err));
       if (d) body += '<b class="gx-lb">المعاينة — لا يُكتب شيء قبل «تطبيق»</b>' + flow('check-circle', 'green', 'عمليات تطابق المنصة', 'تُحدَّث رسومها وبطاقتها وتحويلها', d.matched) + flow('credit-card', 'blue', 'نوع البطاقة', 'يتغيّر كما سجّله Paymob', d.scheme) + flow('receipt', 'saffron', 'الرسوم', 'تُكتب من التقرير', d.fee) + flow('bank', 'teal', 'التحويل', 'تُربط العملية بتحويلها', d.xfer) + flow('tray', 'violet', 'من خارج المنصة', 'تُحفظ في «خارج العقود»', d.ext) + flow('question', 'red', 'غير موجودة في المنصة', 'تبقى للمراجعة', d.missing);
@@ -828,16 +829,18 @@
     else if (k === 'lkcopy') { var lc = LK.filter(function (l) { return l.uid === p[1]; })[0]; if (lc && lc.url) { (navigator.clipboard ? navigator.clipboard.writeText(lc.url) : Promise.reject()).then(function () { ST.toast = ['ok', 'نُسخ الرابط']; paint(); }).catch(function () { window.prompt('انسخ الرابط:', lc.url); }); } return; }
     else if (k === 'fdl') { api('GET', '/admin/api/pay/reports/' + encodeURIComponent(p[1]) + '/file').then(function (j) { if (j && j.url) window.open(j.url, '_blank', 'noopener'); }).catch(function (e) { ST.toast = ['bad', e.message]; paint(); }); return; }
     else if (k === 'csv') { csv(p.slice(1)); return; }
-    else if (k === 'upx') { window.__pxv.clearUp(); }
-    else if (k === 'upcl') { window.__pxv.clearUp(); ST.modal = null; }
-    else if (k === 'upgo') { var U0 = window.__pxv.up(); if (U0 && !U0.busy) window.__pxv.upGo(paint, function () { ST.modal = null; ST.toast = ['ok', 'طُبّق التقرير وحُفظ الملف']; load(true); }); return; }
+    else if (k === 'upx') { window.__pxv.clearUp(); if (upNext()) return; ST.upq = []; ST.upn = 0; }
+    else if (k === 'upcl') { window.__pxv.clearUp(); ST.upq = []; ST.upn = 0; ST.modal = null; }
+    else if (k === 'upgo') { var U0 = window.__pxv.up(); if (U0 && !U0.busy) window.__pxv.upGo(paint, function () { ST.upDone = (ST.upDone || 0) + 1; if (upNext()) { ST.toast = ['ok', 'طُبّق الملف ' + (ST.upi - 1) + ' — جارٍ قراءة التالي']; return; } var n = ST.upDone; ST.upDone = 0; ST.upn = 0; ST.modal = null; ST.toast = ['ok', n > 1 ? 'طُبّقت ' + n + ' ملفات وحُفظت' : 'طُبّق التقرير وحُفظ الملف']; load(true); }); return; }
     else if (k === 'toast') { ST.modal = null; ST.toast = [p[1], p.slice(2).join(':')]; }
     else if (k === 'untoast') ST.toast = null;
     else if (k === 'refresh') { load(); return; }
     paint();
   }
   document.addEventListener('click', function (ev) { var t = ev.target.closest && ev.target.closest('.gx [data-a], .tqn-cr [data-a]'); if (!t || t.disabled) return; ev.preventDefault(); act(t.getAttribute('data-a')); });
-  document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.getAttribute && t.getAttribute('data-upf') && t.files && t.files[0]) window.__pxv.upPick(t.files[0], paint);
+  /* v2079: رفع عدة تقارير معًا — كل ملف يُقرأ ويُعاين ثم يُطبَّق بالترتيب، و«×» يتخطّى الملف إلى التالي */
+  function upNext() { if (!ST.upq || !ST.upq.length) return false; ST.upi = (ST.upi || 1) + 1; window.__pxv.upPick(ST.upq.shift(), paint); return true; }
+  document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.getAttribute && t.getAttribute('data-upf') && t.files && t.files[0]) { var fs = Array.prototype.slice.call(t.files); ST.upq = fs.slice(1); ST.upn = fs.length; ST.upi = 1; ST.upDone = 0; window.__pxv.upPick(fs[0], paint); }
     /* v2045: مرفق تسوية الفرق — يُرفع للمخزن ثم يُحفظ مع التسوية عند اعتمادها */
     if (t && t.getAttribute && t.getAttribute('data-dfa') && t.files && t.files[0]) { var fl = t.files[0];
       if (fl.size > 10 * 1024 * 1024) { ST.toast = ['warn', 'المرفق أكبر من 10 ميغابايت']; paint(); return; }
