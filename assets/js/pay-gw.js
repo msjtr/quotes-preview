@@ -99,9 +99,9 @@
         what: par ? (x.description || (x.par_kind === 'opp' ? 'مشاركة في فرصة' : 'شحن المحفظة')) : c ? 'دفعة من العقد ' + c : (x.description || 'مبلغ بلا عقد'), amt: Number(x.amount) || 0,
         st: st, why: st === 'stop' ? (pm.stop === 'limit' ? 'وصل الشريك المحدد له في الفرصة ' : pm.stop === 'full' ? 'اكتملت الفرصة ' : 'أُغلقت الفرصة ') + (pm.opp_no || '') + ' قبل الدفع' : '', at: x.created_at, exp: x.expires_at, url: x.url, sent: x.sent_at, paid: x.paid_at, op: null }; });
     (ov && ov.txns || []).forEach(function (t) { if (t.link_ref) { var l = LK.filter(function (x) { return x.id === t.link_ref; })[0], o = opBy(String(t.trx)); if (l && o) { l.op = o.id; o.pl = l.id; } } });
-    FL = (j.files || []).map(function (f) { var c = f.changed || {};
-      return { id: f.id, n: f.name, k: f.kind === 'att' ? 'مرفق' : f.kind === 'xfers' ? 'تقرير التحويلات' : 'تقرير العمليات', at: f.uploaded_at, by: f.by || '', rows: f.rows_n || 0, matched: f.matched, ch: c, cols: f.cols || [], unused: f.unused || [],
-        st: f.kind === 'att' ? 'kept' : 'applied', size: f.size ? (f.size > 1048576 ? R2(f.size / 1048576) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB') : '', ext: f.ext }; });
+    FL = (j.files || []).map(function (f) { var c = f.changed || {}, k = f.kind === 'att' ? 'att' : f.kind === 'xfers' ? 'xfers' : 'txns';
+      return { id: f.id, n: f.name, k: k, at: f.uploaded_at, ap: f.applied_at, by: f.by || '', rows: f.rows_n || 0, matched: f.matched, ch: c, cols: f.cols || [], unused: f.unused || [], note: f.note || '',
+        st: f.status === 'failed' ? 'fail' : k === 'att' ? 'kept' : 'ok', size: f.size ? (f.size > 1048576 ? R2(f.size / 1048576) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB') : '', ext: f.ext }; }); /* v2080 */
   }
   async function load(quiet) {
     if (!quiet) { LOAD.st = 'ld'; paint(); }
@@ -122,12 +122,12 @@
 
   /* ===== الحالة ===== */
   var F0 = function () { return { q: '', st: '', mt: '', per: '', sort: '', pk: '', oc: '', who: '', kind: '', k: '' }; };
-  var ST = window.__gxS = { tab: 'ctr', pv: { ctr: 'ops', par: 'ops', out: 'ops' }, pxm: 'list', dso: null, seg: 'all', op: {}, xo: {}, fo: {}, f: F0(), page: 1, size: 10, shut: {}, view: null, stack: [], modal: null, toast: null, dd: null, sheet: false, xs: 'list', ls: 'all', ss: 'svc', subs: 'plans', rq: 'open', xv: 'all', nl: null };
+  var ST = window.__gxS = { tab: 'ctr', pv: { ctr: 'ops', par: 'ops', out: 'ops' }, pxm: 'list', dso: null, seg: 'all', op: {}, xo: {}, fo: {}, flv: 'txns', f: F0(), page: 1, size: 10, shut: {}, view: null, stack: [], modal: null, toast: null, dd: null, sheet: false, xs: 'list', ls: 'all', ss: 'svc', subs: 'plans', rq: 'open', xv: 'all', nl: null };
   var root = null;
   var TABS = [['ctr', 'users-three', 'العقود'], ['par', 'handshake', 'الشركاء'], ['out', 'tray', 'خارج العقود'], ['xf', 'bank', 'تحويلات Paymob'], ['fl', 'files', 'الملفات'], ['set', 'gear-six', 'الإعدادات']];
   /* كل طرف له تبويبه ووظائفه — العقود (العملاء) والشركاء لا تختلط قوائمهم ولا نوافذهم */
   var PSUB = { ctr: [['ops', 'العمليات', 'list-checks'], ['lk', 'الروابط', 'link-simple'], ['rq', 'الطلبات', 'arrow-counter-clockwise'], ['df', 'الفروقات', 'warning'], ['px', 'التسويات', 'bank'], ['sub', 'الاشتراكات', 'calendar-check']], par: [['ops', 'العمليات', 'list-checks'], ['lk', 'الروابط', 'link-simple'], ['rq', 'الطلبات', 'arrow-counter-clockwise'], ['df', 'الفروقات', 'warning'], ['px', 'التسويات', 'bank']], out: [['ops', 'العمليات', 'list-checks'], ['px', 'التسويات', 'bank']] };
-  var cur = function () { return PSUB[ST.tab] ? ST.pv[ST.tab] : ST.tab; };
+  var cur = function () { return PSUB[ST.tab] ? ST.pv[ST.tab] : ST.tab === 'fl' ? 'fl-' + ST.flv : ST.tab; };
   var rqPk = function (r) { return ((opBy(r.op) || {}).k) || 'ctr'; };
   /* ملاحظة النظام: r = تحتاج مراجعة (تبقى في «تحتاج مراجعة») · n = ملاحظة تُعالَج في مكانها */
   function issues(o) {
@@ -171,8 +171,8 @@
     if (!L.length) return '<div class="gx-emp">' + T('magnifying-glass', 'slate') + '<b>لا نتائج</b><small>غيّر التصفية أو امسحها</small></div>';
     return keys.map(function (k) {
       var A = byM[k], all = L.filter(function (o) { return o.at.slice(0, 7) === k; }), d = new Date(k + '-01'), gk = ST.tab + ':' + cur() + ':' + k, shut = !ST.op[gk];
-      return '<section class="gx-grp is-mo' + (shut ? '' : ' is-open') + '"><button type="button" class="gx-gh" data-a="grp:' + gk + '" aria-expanded="' + !shut + '">' + T('calendar-blank', 'blue') + '<span><b>' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + '</b><small>' + cntL(all.length, row === opRow ? ['عملية واحدة', 'عمليتان', 'عمليات', 'عملية'] : row === lkRow ? ['رابط واحد', 'رابطان', 'روابط', 'رابطًا'] : row === xfRow ? ['تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا'] : ['عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا']) + '</small></span>' + (sumf ? '<span class="gx-gs"><small>' + sumLabel + '</small>' + SAR(sum(all, sumf)) + '</span>' : '') + I('caret-down', 16) + '</button>'
-        + (shut ? '' : '<div class="gx-gb' + (row === opRow || row === lkRow || row === xfRow ? ' is-cards' : '') + '">' + A.map(function (x) { return row(x); }).join('') + '</div>') + '</section>';
+      return '<section class="gx-grp is-mo' + (shut ? '' : ' is-open') + '"><button type="button" class="gx-gh" data-a="grp:' + gk + '" aria-expanded="' + !shut + '">' + T('calendar-blank', 'blue') + '<span><b>' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + '</b><small>' + cntL(all.length, row === opRow ? ['عملية واحدة', 'عمليتان', 'عمليات', 'عملية'] : row === lkRow ? ['رابط واحد', 'رابطان', 'روابط', 'رابطًا'] : row === xfRow ? ['تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا'] : row === flRow ? ['ملف واحد', 'ملفان', 'ملفات', 'ملفًا'] : ['عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا']) + '</small></span>' + (sumf ? '<span class="gx-gs"><small>' + sumLabel + '</small>' + SAR(sum(all, sumf)) + '</span>' : '') + I('caret-down', 16) + '</button>'
+        + (shut ? '' : '<div class="gx-gb' + (row === opRow || row === lkRow || row === xfRow || row === flRow ? ' is-cards' : '') + '">' + A.map(function (x) { return row(x); }).join('') + '</div>') + '</section>';
     }).join('') + pager(L.length);
   }
   function sorter(L, key) {
@@ -505,17 +505,135 @@
     return '<section class="gx-pn">' + sub + off + (L.length ? '<div class="gx-ls">' + L.map(row).join('') + '</div>' : '<div class="gx-emp">' + T(ST.subs === 'cards' ? 'credit-card' : 'calendar-check', 'slate') + '<b>لا ' + (ST.subs === 'plans' ? 'خطط' : ST.subs === 'subs' ? 'اشتراكات' : 'بطاقات محفوظة') + ' بعد</b></div>') + '</section>';
   }
   /* ===== الملفات ===== */
-  function flRow(f) {
-    var on = !!ST.fo[f.id], ch = function (g, c, t, n) { return n ? '<span class="gx-fd">' + T(g, c) + '<span><small>' + t + '</small><b>' + n + '</b></span></span>' : ''; }, c = f.ch || {};
-    return '<div class="gx-xo' + (on ? ' is-open' : '') + ' is-' + (f.st === 'applied' ? 'ok' : 'none') + '"><button type="button" class="gx-xoh" data-a="fo:' + f.id + '" aria-expanded="' + on + '">' + T(f.k === 'مرفق' ? 'file-pdf' : 'file-text', f.k === 'مرفق' ? 'red' : 'blue') + '<span class="gx-xot"><b>' + B(f.n) + '</b><small>' + f.k + ' · ' + dD(f.at) + (f.by ? ' · ' + H(f.by) : '') + '</small></span>' + (f.rows ? '<em class="gx-cn">' + f.rows + ' صفًا</em>' : '') + I('caret-down', 16) + '</button>'
-      + (on ? '<div class="gx-xob">' + (f.rows ? '<div class="gx-fds">' + ch('check-circle', 'green', 'طابقت عمليات المنصة', f.matched) + ch('credit-card', 'blue', 'نوع البطاقة', c.scheme) + ch('receipt', 'saffron', 'الرسوم', c.fee) + ch('bank', 'teal', 'التحويل', c.xfer) + ch('tray', 'violet', 'من خارج المنصة', c.ext) + ch('question', 'red', 'غير موجودة في المنصة', c.missing) + '</div>' : '')
-        + '<div class="gx-bar is-flat">' + btn('تنزيل الملف الأصلي', 'fdl:' + f.id, { pri: 1, g: 'download-simple' }) + '</div></div>' : '') + '</div>';
+  /* ===== v2080: الملفات — ملفات العمليات · ملفات التحويلات · المرفقات، لكل قسم حالته وملخصه، ولكل ملف صفحة تفاصيل كاملة =====
+     ما حدث للملف (رُفع ← قُرئ ← طُبّق أو فشل ← حُفظ) · ما طابق في المنصة · ما ليس فيها · ما تغيّر · الأعمدة المقروءة */
+  var FK = { txns: ['file-text', 'blue', 'ملفات العمليات', 'تقرير العمليات'], xfers: ['bank', 'teal', 'ملفات التحويلات', 'تقرير التحويلات'], att: ['paperclip', 'violet', 'المرفقات', 'مرفق'] };
+  var FS = { ok: ['طُبّق على المنصة', 'ok', 'check-circle'], fail: ['فشل التطبيق', 'bad', 'x-circle'], kept: ['محفوظ مرفقًا', 'info', 'paperclip'] };
+  var flBy = function (id) { return FL.filter(function (f) { return f.id === id; })[0]; };
+  var flMiss = function (f) { return f.k === 'txns' && f.st === 'ok' ? Number(f.ch.missing) || 0 : 0; };
+  var flTone = function (f) { return f.st === 'fail' ? 'bad' : flMiss(f) ? 'warn' : f.st === 'kept' ? 'info' : 'ok'; };
+  var flCnt = function (n) { return cntL(n, ['ملف واحد', 'ملفان', 'ملفات', 'ملفًا']); };
+  var flRowsW = function (f, n) { return cntL(n, f.k === 'xfers' ? ['تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا'] : ['عملية واحدة', 'عمليتان', 'عمليات', 'عملية']); };
+  var flPer = function (c) { return c.from ? (c.to && c.to !== c.from ? dS(c.from) + ' – ' + dD(c.to) : dD(c.from)) : ''; };
+  /* مؤشرات البطاقة والصفحة — من سجل الملف نفسه */
+  function flKp(f) {
+    var c = f.ch || {};
+    if (f.st === 'fail') return [['x-circle', 'bad', 'لم يُطبَّق', c.done ? 'جزئيًا' : 'لا تغيير'], ['list-checks', '', 'صفوف الملف', f.rows || '—']];
+    if (f.k === 'txns') return [['check-circle', 'ok', 'طابقت المنصة', f.matched != null ? f.matched : '—'], ['question', flMiss(f) ? 'warn' : '', 'ليست في المنصة', c.missing != null ? c.missing : '—'], ['arrows-clockwise', 'info', 'حُدّثت', c.changed != null ? c.changed : R2((+c.scheme || 0) + (+c.fee || 0) + (+c.xfer || 0)) ]];
+    if (f.k === 'xfers') return [['plus', 'ok', 'جديدة أُضيفت', c.fresh != null ? c.fresh : '—'], ['arrows-clockwise', 'info', 'موجودة حُدّثت', c.update != null ? c.update : '—'], ['bank', '', 'التحويلات', f.rows || '—']];
+    return [['paperclip', 'info', 'مرفق للحفظ', f.ext ? String(f.ext).toUpperCase() : '—'], ['download-simple', '', 'الحجم', f.size || '—']];
   }
-
+  function flRow(f) {
+    var K = FK[f.k], S = FS[f.st], c = f.ch || {}, per = flPer(c);
+    return '<button type="button" class="gx-oc gx-flc is-' + flTone(f) + '" data-a="go:fl:' + f.id + '">'
+      + '<span class="gx-och">' + T(K[0], K[1]) + '<span class="gx-rt"><b>' + B(f.n) + '</b><small>' + K[3] + (f.rows ? ' · ' + flRowsW(f, f.rows) : '') + (per ? ' · ' + per : '') + '</small></span>' + pill(S[0], S[1], S[2]) + '</span>'
+      + '<span class="gx-flk">' + flKp(f).map(function (k) { return '<span class="is-' + (k[1] || 'n') + '">' + I(k[0], 14) + '<small>' + k[2] + '</small><b>' + k[3] + '</b></span>'; }).join('') + '</span>'
+      + (f.st === 'fail' ? '<span class="gx-ocw is-b">' + I('x-circle', 16) + '<span><b>سبب الفشل</b><small>' + H(f.note || 'تعذّر تطبيق الملف') + '</small></span></span>'
+        : '')
+      + '<span class="gx-ocf"><span>' + I('calendar-blank', 14) + dD(f.at) + ' · ' + tT(f.at) + '</span><span class="gx-flb">' + I('user', 14) + H(f.by || '—') + (f.size ? ' · ' + B(f.size) : '') + '</span></span></button>';
+  }
   function tabFl() {
-    var D = [['k', 'النوع', ST.f.k, ['الكل', 'تقرير العمليات', 'تقرير التحويلات', 'مرفق']], ['sort', 'الترتيب', ST.f.sort, ['الأحدث', 'الأقدم'], 'الأحدث']];
-    var L = FL.filter(function (f) { return (!ST.f.k || f.k === ST.f.k) && qm(f, ['n']); });
-    return '<section class="gx-pn">' + al('info', 'upload-simple', 'blue', 'الرفع من زر «رفع تقرير Paymob» أعلى الصفحة وحده', 'كل ملف يُعاين ثم يُطبَّق، ويبقى هنا لتنزيله متى شئت — والنظام يوزّع صفوفه على العقود وخارج العقود') + toolbar('ابحث باسم الملف…', D) + '<div class="gx-xos">' + sorter(L).map(flRow).join('') + '</div></section>';
+    var v = ST.flv, L0 = FL.filter(function (f) { return f.k === v; });
+    var sub = '<div class="gx-pbar"><div class="gx-sub">' + ['txns', 'xfers', 'att'].map(function (k) { var n = FL.filter(function (f) { return f.k === k; }), bad = n.filter(function (f) { return f.st === 'fail' || flMiss(f); }).length;
+      return '<button type="button" aria-pressed="' + (v === k) + '" data-a="flv:' + k + '">' + I(FK[k][0], 15) + FK[k][2] + (bad ? ' <i class="is-bd">' + bad + '</i>' : n.length ? ' <i>' + n.length + '</i>' : '') + '</button>'; }).join('') + '</div></div>';
+    var G = v === 'txns' ? [['', 'كل الملفات', 'files', 'slate'], ['ok', 'طُبّقت كاملة', 'check-circle', 'green'], ['miss', 'فيها ما ليس في المنصة', 'question', 'saffron'], ['fail', 'فشلت', 'x-circle', 'red']]
+      : v === 'xfers' ? [['', 'كل الملفات', 'files', 'slate'], ['ok', 'طُبّقت', 'check-circle', 'green'], ['fail', 'فشلت', 'x-circle', 'red']] : [];
+    var inG = function (f, g) { return !g || (g === 'ok' ? f.st === 'ok' && !flMiss(f) : g === 'miss' ? !!flMiss(f) : f.st === g); };
+    var seg = G.length ? '<div class="gx-segs is-' + G.length + '">' + G.map(function (g) { var L = L0.filter(function (f) { return inG(f, g[0]); });
+      return '<button type="button" class="gx-seg" aria-pressed="' + ((ST.f.st || '') === g[0]) + '" data-a="fst:' + g[0] + '">' + T(g[2], g[3]) + '<span><small>' + g[1] + '</small><b>' + flCnt(L.length) + '</b></span></button>'; }).join('') + '</div>' : '';
+    var D = [['per', 'الفترة', ST.f.per, ['الكل', 'هذا الشهر', 'الشهر الماضي']], ['sort', 'الترتيب', ST.f.sort, ['الأحدث', 'الأقدم', 'الأكثر صفوفًا'], 'الأحدث']];
+    var L = L0.filter(function (f) { if (!inG(f, ST.f.st)) return false; var m0 = String(f.at).slice(0, 7), now = new Date(), tm = now.toISOString().slice(0, 7), pm = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+      if (ST.f.per === 'هذا الشهر' && m0 !== tm) return false; if (ST.f.per === 'الشهر الماضي' && m0 !== pm) return false; return qm(f, ['n', 'by']); });
+    var S = ST.f.sort === 'الأكثر صفوفًا' ? L.slice().sort(function (a, b) { return b.rows - a.rows; }) : sorter(L);
+    var emp = !L0.length ? '<div class="gx-emp">' + T(FK[v][0], FK[v][1]) + '<b>لا ' + FK[v][2] + ' بعد</b><small>' + (v === 'att' ? 'ملفات PDF المرفوعة من زر «رفع تقرير Paymob» تُحفظ هنا' : 'ارفع ' + FK[v][3] + ' من زر «رفع تقرير Paymob» أعلى الصفحة — يُعاين ثم يُطبَّق ويُحفظ هنا') + '</small></div>' : '';
+    return '<section class="gx-pn">' + sub + seg + (emp || toolbar('ابحث باسم الملف أو من رفعه…', D) + listed(S, flRow)) + '</section>';
+  }
+  /* v2080: بنود المطابقة لكل نوع — cmp: البند يُقارن فقط ولا يغيّر المنصة · upd: يُحدَّث في المنصة من الملف */
+  var CK = { txns: [['amt', 'المبلغ', 'coins', 'cmp', 1], ['st', 'حالة الدفع', 'check-circle', 'cmp', 2], ['at', 'وقت الدفع', 'clock', 'cmp', 3], ['sch', 'نوع البطاقة', 'credit-card', 'upd', 4], ['fee', 'الرسوم مع الضريبة', 'receipt', 'upd', 5], ['xf', 'رقم التحويل', 'bank', 'upd', 6]],
+    xfers: [['net', 'الصافي', 'wallet', 'upd', 2], ['gross', 'الإجمالي', 'coins', 'upd', 3], ['fee', 'الرسوم مع الضريبة', 'receipt', 'upd', 4], ['tf', 'رسم التحويل', 'bank', 'upd', 5], ['at', 'تاريخ التحويل', 'calendar-blank', 'upd', 6], ['st', 'الحالة في Paymob', 'info', 'upd', 7], ['bk', 'الحساب البنكي', 'bank', 'upd', 8]] };
+  var CR = { ok: ['مطابق', 'ok', 'check-circle'], diff: ['مختلف', 'bad', 'x-circle'], upd: ['حُدّث من الملف', 'info', 'arrows-clockwise'], add: ['أُضيف من الملف', 'ok', 'plus'], na: ['ليس في الملف', 'none', 'info'] };
+  var STN = { success: 'ناجحة', failed: 'فشلت', pending: 'معلّقة', refunded: 'مستردة', voided: 'ملغاة' }, SCN = { APPLE_PAY: 'Apple Pay', MADA: 'مدى', VISA: 'Visa', MASTERCARD: 'Mastercard', AMEX: 'Amex' };
+  var fv = function (k, v) { if (v == null || v === '') return '<span class="gx-mut">—</span>'; return k === 'at' ? (isNaN(new Date(v)) ? H(v) : dD(v) + ' · ' + tT(v)) : k === 'st' ? H(STN[String(v).toLowerCase()] || v) : k === 'sch' ? H(SCN[String(v).toUpperCase()] || v) : k === 'xf' || k === 'bk' ? B(v) : typeof v === 'number' || /^-?[\d.]+$/.test(String(v)) ? N(v) : H(v); };
+  var feq = function (k, a, b) { if (k === 'at') return Math.abs(new Date(a) - new Date(b)) <= 180000; if (typeof a === 'number' || typeof b === 'number' || /^-?[\d.]+$/.test(String(a))) return Math.abs((Number(a) || 0) - (Number(b) || 0)) < 0.011; return String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); };
+  /* صفوف المقارنة المحفوظة في سجل الملف → لكل بند: [قيمة الملف، قيمة المنصة، النتيجة] */
+  function flRows(f) {
+    var c = f.ch || {}, K = CK[f.k] || [];
+    return (Array.isArray(c.cmp) ? c.cmp : []).map(function (r) {
+      var nw = f.k === 'xfers' && r[1] === 1, B0 = {};
+      K.forEach(function (k) { var v = r[k[4]] || [], F = f.k === 'xfers' ? v[1] : v[0], P = f.k === 'xfers' ? v[0] : v[1];
+        B0[k[0]] = [F, P, F == null || F === '' ? 'na' : nw || P == null || P === '' ? (k[3] === 'cmp' ? 'diff' : 'add') : feq(k[0], F, P) ? 'ok' : k[3] === 'cmp' ? 'diff' : 'upd']; });
+      return { id: String(r[0]), nw: nw, b: B0, bad: K.some(function (k) { return B0[k[0]][2] !== 'ok' && B0[k[0]][2] !== 'na'; }) };
+    });
+  }
+  function flCrit(f) {
+    var c = f.ch || {}, K = CK[f.k], R = flRows(f), has = R.length > 0;
+    var key = f.k === 'txns' ? ['hash', 'رقم العملية', 'يربط كل صف في الملف بعمليته في المنصة', [['ok', 'وُجدت', f.matched], ['warn', 'ليست في المنصة', c.missing]].concat(c.ext ? [['vi', 'حُفظت في خارج العقود', c.ext]] : [])]
+      : ['hash', 'رقم التحويل', 'يربط كل صف في الملف بتحويله في المنصة', [['ok', 'موجودة حُدّثت', c.update], ['info', 'جديدة أُضيفت', c.fresh]].concat(c.net != null ? [['none', 'الصافي', N(c.net)]] : [])];
+    var chip = function (t, l, n) { return n ? '<span class="gx-p is-' + t + '">' + l + ' <b>' + n + '</b></span>' : ''; };
+    var card = function (k) {
+      var n = { ok: 0, diff: 0, upd: 0, add: 0, na: 0 };
+      if (has) R.forEach(function (r) { n[r.b[k[0]][2]]++; });
+      else if (f.k === 'txns' && k[3] === 'upd') { var u = +c[{ sch: 'scheme', fee: 'fee', xf: 'xfer' }[k[0]]] || 0; n.upd = u; n.ok = Math.max(0, (f.matched || 0) - u); }
+      var body = has || (f.k === 'txns' && k[3] === 'upd') ? chip('ok', 'مطابق', n.ok) + chip('bad', 'مختلف', n.diff) + chip('info', 'حُدّث', n.upd) + chip('ok', 'أُضيف', n.add) + chip('none', 'ليس في الملف', n.na) || '<span class="gx-mut">—</span>' : '<span class="gx-mut">غير محفوظ لهذا الملف</span>';
+      return '<div class="gx-crt">' + T(k[2], k[3] === 'cmp' ? 'navy' : 'blue') + '<span class="gx-crh"><b>' + k[1] + '</b><small>' + (k[3] === 'cmp' ? 'للمقارنة فقط — لا يغيّر المنصة' : 'يُحدَّث في المنصة من الملف') + '</small></span><span class="gx-crc">' + body + '</span></div>';
+    };
+    return '<section class="gx-sec is-open is-flat"><div class="gx-sh is-st">' + T('list-checks', 'teal') + '<b>بنود المطابقة</b></div><div class="gx-sb">'
+      + '<div class="gx-crt is-key">' + T(key[0], 'teal') + '<span class="gx-crh"><b>' + key[1] + ' · مفتاح الربط</b><small>' + key[2] + '</small></span><span class="gx-crc">' + key[3].map(function (x) { return chip(x[0], x[1], x[2] != null ? x[2] : 0) || chip('none', x[1], '0'); }).join('') + '</span></div>'
+      + '<div class="gx-crs">' + K.map(card).join('') + '</div>'
+      + (has && c.cmp_cut ? '<p class="gx-mut">المقارنة بندًا بندًا محفوظة لأول ' + R.length + ' صفًا من ' + f.rows + ' — الأعداد في المفتاح للملف كله</p>' : '') + (has ? '' : '<p class="gx-mut">رُفع هذا الملف قبل حفظ المقارنة بندًا بندًا — الملفات الجديدة تُحفظ مقارنتها كاملة لكل صف.</p>') + '</div></section>';
+  }
+  /* صف في القائمة يُفتح على جدول: البند · في الملف · في المنصة · النتيجة */
+  function flCmpRow(r) {
+    var f = flBy(ST.view[1]), K = CK[f.k], on = !!ST.fo[r.id], isX = f.k === 'xfers', o = isX ? null : opBy(r.id), x = isX ? xfBy(r.id) : null;
+    var bad = K.filter(function (k) { return r.b[k[0]][2] === 'diff' || r.b[k[0]][2] === 'upd' || r.b[k[0]][2] === 'add'; });
+    var t = isX ? 'التحويل ' + B(r.id) + (r.nw ? ' · جديد' : '') : (o ? H(o.name) + ' · ' + B(o.ref || r.id) : 'العملية ' + B(r.id));
+    var s = (isX ? '' : 'العملية ' + B(r.id) + ' · ') + (bad.length ? bad.map(function (k) { return k[1] + ': ' + CR[r.b[k[0]][2]][0]; }).join(' · ') : 'مطابقة في ' + K.filter(function (k) { return r.b[k[0]][2] === 'ok'; }).length + ' بنود');
+    var amt = isX ? r.b.net[0] : r.b.amt[0], tn = bad.some(function (k) { return r.b[k[0]][2] === 'diff'; }) ? 'bad' : bad.length ? 'info' : 'ok';
+    return '<div class="gx-flx' + (on ? ' is-open' : '') + '"><button type="button" class="gx-fli is-' + tn + '" data-a="fo:' + r.id + '" aria-expanded="' + on + '">' + I(tn === 'ok' ? 'check-circle' : tn === 'bad' ? 'x-circle' : 'arrows-clockwise', 16) + '<span><b>' + t + '</b><small>' + s + '</small></span>' + (amt != null ? SAR(amt) : '') + I('caret-down', 14) + '</button>'
+      + (on ? '<div class="gx-cmp2"><div class="gx-cmr is-h"><span>البند</span><span>في الملف</span><span>في المنصة' + (isX ? ' قبل' : '') + '</span><span>النتيجة</span></div>' + K.map(function (k) { var v = r.b[k[0]], R0 = CR[v[2]];
+        return '<div class="gx-cmr is-' + R0[1] + '"><span>' + I(k[2], 14) + k[1] + '</span><span>' + fv(k[0], v[0]) + '</span><span>' + fv(k[0], v[1]) + '</span><span>' + pill(R0[0], R0[1], R0[2]) + '</span></div>'; }).join('')
+        + '<div class="gx-bar is-flat">' + (o ? btn('فتح العملية', 'go:op:' + o.id, { sm: 1, g: 'caret-left' }) : x ? btn('فتح التحويل', 'go:xf:' + x.id, { sm: 1, g: 'caret-left' }) : '') + '</div></div>' : '') + '</div>';
+  }
+  /* صفوف قوائم صفحة الملف */
+  function fli(g, tn, t, s, side, a) { return '<' + (a ? 'button type="button" data-a="' + a + '"' : 'div') + ' class="gx-fli is-' + tn + '">' + I(g, 16) + '<span><b>' + t + '</b><small>' + s + '</small></span>' + (side || '') + (a ? I('caret-left', 14) : '') + '</' + (a ? 'button' : 'div') + '>'; }
+  function pageFl(f) {
+    var K = FK[f.k], S = FS[f.st], c = f.ch || {}, per = flPer(c);
+    var h = hero(K[0], K[1], K[3] + ' · ' + B(String(f.ext || '').toUpperCase()) + (per ? ' · ' + per : ''), B(f.n), pill(S[0], S[1], S[2]) + (f.size ? '<span class="gx-card">' + B(f.size) + '</span>' : '') + '<span class="gx-mut">' + dD(f.at) + ' · ' + tT(f.at) + '</span>', f.k === 'att' ? 'الحجم' : 'صفوف الملف', f.k === 'att' ? '<span class="gx-m">' + B(f.size || '—') + '</span>' : '<span class="gx-m">' + (f.rows || 0) + '<small>' + (f.k === 'xfers' ? 'تحويلًا' : 'عملية') + '</small></span>', flTone(f));
+    if (f.st === 'fail') h += al('bad', 'x-circle', 'red', c.done ? 'توقف التطبيق بعد أول ' + c.done + ' صفًا' : 'فشل تطبيق الملف — لم يتغيّر شيء في المنصة', H(f.note || 'تعذّر تطبيق الملف') + ' · ' + (c.done ? 'أعد رفعه ليكتمل — الصفوف المطبّقة لا تتكرر' : 'صحّح السبب ثم ارفعه من جديد'));
+    /* نتيجة التطبيق تظهر في «بنود المطابقة» وحدها — لا تكرار */
+    /* ما حدث للملف */
+    var cols = (f.cols || []).length;
+    h += '<section class="gx-sec is-open is-flat"><div class="gx-sh is-st">' + T('clock-counter-clockwise', 'navy') + '<b>ما حدث للملف</b></div><div class="gx-sb">' + tl([
+      ['upload-simple', 'رُفع', dD(f.at) + ' · ' + tT(f.at) + (f.by ? ' · ' + H(f.by) : '')],
+      f.k === 'att' ? ['paperclip', 'حُفظ مرفقًا', 'لا يُقرأ ولا يغيّر شيئًا في المنصة'] : ['list-checks', 'قُرئ', flRowsW(f, f.rows) + (cols ? ' · تعرّف على ' + cols + ' أعمدة' : '') + (per ? ' · من ' + per : '')],
+      f.k === 'att' ? null : f.st === 'fail' ? ['x-circle', c.done ? 'توقف التطبيق' : 'فشل التطبيق', H(f.note || 'تعذّر التطبيق') + (c.done ? ' — طُبّق أول ' + c.done + ' صفًا' : ' — لم يتغيّر شيء'), 'is-wait'] : ['check-circle', 'طُبّق على المنصة', (f.ap ? dD(f.ap) + ' · ' + tT(f.ap) : 'مع الرفع') + ' · النتيجة في «بنود المطابقة»'],
+      ['download-simple', 'حُفظ الملف الأصلي', 'متاح للتنزيل' + (f.size ? ' · ' + B(f.size) : '')]].filter(Boolean)) + '</div></section>';
+    /* v2080: بنود المطابقة — كل صف يُربط بمفتاحه (رقم العملية أو التحويل) ثم يُقارن بندًا بندًا: قيمة الملف وقيمة المنصة قبل التطبيق */
+    if (f.st === 'ok' && f.k !== 'att') h += flCrit(f);
+    if (f.st === 'ok' && f.k === 'txns') {
+      var CM = flRows(f), miss = (c.miss || []).map(String);
+      if (CM.length) {
+        var dif = CM.filter(function (r) { return r.bad; }), okR = CM.filter(function (r) { return !r.bad; });
+        if (dif.length) h += sec('fld-' + f.id, 'warning', 'saffron', 'فيها اختلاف أو تحديث', '<em class="gx-cn is-bd">' + dif.length + '</em>', '<div class="gx-flis">' + dif.map(flCmpRow).join('') + '</div>');
+        h += sec('flm-' + f.id, 'check-circle', 'green', 'مطابقة في كل البنود', '<em class="gx-cn">' + okR.length + '</em>', '<div class="gx-flis">' + okR.map(flCmpRow).join('') + '</div>');
+      } else if ((c.ids || []).length) {
+        var mt = c.ids.filter(function (t) { return miss.indexOf(String(t)) < 0; });
+        h += sec('flm-' + f.id, 'check-circle', 'green', 'وُجدت في المنصة', '<em class="gx-cn">' + mt.length + '</em>', '<div class="gx-flis">' + mt.map(function (t) { var o = opBy(String(t));
+          return o ? fli(STL[o.st][2], tone(o), H(o.name) + ' · ' + B(o.ref || o.trx), STL[o.st][0] + ' · ' + dS(o.at), SAR(o.amt), 'go:op:' + o.id) : fli('check-circle', 'ok', 'العملية ' + B(t), 'في المنصة', ''); }).join('') + '</div>');
+      }
+      if (miss.length) h += sec('fls-' + f.id, 'question', 'saffron', 'ليست في المنصة', '<em class="gx-cn">' + (c.missing || miss.length) + '</em>', '<div class="gx-flis">' + miss.map(function (t) { var o = opBy(String(t));
+        return o ? fli('tray', 'warn', 'العملية ' + B(t) + ' · ' + H(o.name), 'حُفظت في «خارج العقود» · ' + H(subOf(o)), SAR(o.amt), 'go:op:' + o.id) : fli('question', 'warn', 'العملية ' + B(t), 'لا يوجد رقمها في المنصة — لا تدخل الحسابات (من تطبيق Paymob أو اختبار أو اشتراك)', ''); }).join('') + ((c.missing || 0) > miss.length ? '<p class="gx-mut">عُرض أول ' + miss.length + ' من ' + c.missing + '</p>' : '') + '</div>');
+    }
+    if (f.st === 'ok' && f.k === 'xfers') {
+      var XR = flRows(f);
+      if (XR.length) h += sec('flx-' + f.id, 'bank', 'teal', 'تحويلات الملف', '<em class="gx-cn">' + XR.length + '</em>', '<div class="gx-flis">' + XR.map(flCmpRow).join('') + '</div>');
+      else if ((c.ids || []).length) { var fr = (c.fresh_ids || []).map(String);
+        h += sec('flx-' + f.id, 'bank', 'teal', 'تحويلات الملف', '<em class="gx-cn">' + c.ids.length + '</em>', '<div class="gx-flis">' + c.ids.map(function (id) { var x = xfBy(String(id)), nw = fr.indexOf(String(id)) >= 0;
+          return x ? fli(nw ? 'plus' : 'arrows-clockwise', nw ? 'ok' : 'info', 'التحويل ' + B(x.id) + ' · ' + (nw ? 'جديد أُضيف' : 'موجود حُدّث'), dD(x.at) + ' · ' + x.ops.length + ' عمليات', SAR(x.net), 'go:xf:' + x.id) : fli('bank', 'n', 'التحويل ' + B(id), nw ? 'جديد أُضيف' : 'موجود حُدّث', ''); }).join('') + '</div>'); }
+    }
+    if (f.k !== 'att') h += sec('flc-' + f.id, 'list-checks', 'slate', 'أعمدة الملف', '<em class="gx-cn">' + cols + ' مقروءة' + (f.unused.length ? ' · ' + f.unused.length + ' لم تُستخدم' : '') + '</em>', (cols ? '<b class="gx-lb">قرأها النظام</b>' + amTb((f.cols || []).map(function (m0) { return [H(m0[0]), B(m0[1])]; })) : '<p class="gx-mut">لم تُحفظ الأعمدة لهذا الملف</p>') + (f.unused.length ? '<b class="gx-lb">لم تُستخدم</b><div class="gx-chips">' + f.unused.map(function (u) { return '<span class="gx-chip">' + B(u) + '</span>'; }).join('') + '</div>' : ''));
+    h += '<div class="gx-bar">' + btn('تنزيل الملف الأصلي', 'fdl:' + f.id, { pri: 1, g: 'download-simple' }) + '</div>';
+    return h;
   }
 
   function mdUp() {
@@ -702,7 +820,7 @@
   }
 
   /* ===== المسار (breadcrumb) والرسم ===== */
-  var VT = { sg: function (v) { return SETG.filter(function (x) { return x.id === v; })[0].t; }, st: function (v) { var d = new Date(v + '-01'); return 'كشف ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }, op: function (v) { return 'عملية ' + v; }, xf: function (v) { return 'التحويل ' + v; }, rq: function (v) { return 'الطلب ' + v; }, df: function (v) { return 'فرق العملية ' + String(v).split('_')[0]; }, lk: function (v) { return 'الرابط ' + v; } };
+  var VT = { sg: function (v) { return SETG.filter(function (x) { return x.id === v; })[0].t; }, st: function (v) { var d = new Date(v + '-01'); return 'كشف ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }, op: function (v) { return 'عملية ' + v; }, xf: function (v) { return 'التحويل ' + v; }, rq: function (v) { return 'الطلب ' + v; }, df: function (v) { return 'فرق العملية ' + String(v).split('_')[0]; }, lk: function (v) { return 'الرابط ' + v; }, fl: function (v) { var f = flBy(v); return f ? f.n : 'الملف'; } };
   var VTAB = function (v) { return v[0] === 'op' ? [(opBy(v[1]) || {}).k || 'ctr', 'ops'] : v[0] === 'lk' ? [((LK.filter(function (l) { return l.id === v[1]; })[0] || {}).who === 'par' ? 'par' : 'ctr'), 'lk'] : v[0] === 'rq' ? [rqPk(RQ.filter(function (r) { return r.id === v[1]; })[0] || {}), 'rq'] : v[0] === 'df' ? [dfPk(DF.filter(function (d) { return d.id === v[1]; })[0] || {}), 'df'] : v[0] === 'st' ? ['xf', ''] : v[0] === 'sg' ? ['set', ''] : [v[0], '']; };
   function crumbs() {
     var ol = document.querySelector('.tqn-cr-ol'); if (!ol) return;
@@ -730,9 +848,9 @@
     if (!root) return;
     if (LOAD.st !== 'ok') { root.innerHTML = '<div class="gx-in0"><div class="gx-emp">' + T(LOAD.st === 'err' ? 'warning' : 'hourglass-medium', LOAD.st === 'err' ? 'red' : 'slate') + '<b>' + (LOAD.st === 'err' ? 'تعذّر تحميل بوابة الدفع' : 'جارٍ تحميل بوابة الدفع…') + '</b>' + (LOAD.st === 'err' ? '<small>' + H(LOAD.err) + '</small>' + btn('إعادة المحاولة', 'refresh', { pri: 1, g: 'arrows-clockwise' }) : '') + '</div></div>'; return; }
     var v = ST.view, body; ST._rel = [];
-    if (v) { var ok0 = v[0] === 'op' ? opBy(v[1]) : v[0] === 'xf' ? xfBy(v[1]) : v[0] === 'rq' ? RQ.filter(function (r) { return r.id === v[1]; })[0] : v[0] === 'df' ? DF.filter(function (d) { return d.id === v[1]; })[0] : v[0] === 'lk' ? LK.filter(function (l) { return l.id === v[1]; })[0] : v[0] === 'st' || v[0] === 'sg';
+    if (v) { var ok0 = v[0] === 'op' ? opBy(v[1]) : v[0] === 'xf' ? xfBy(v[1]) : v[0] === 'rq' ? RQ.filter(function (r) { return r.id === v[1]; })[0] : v[0] === 'df' ? DF.filter(function (d) { return d.id === v[1]; })[0] : v[0] === 'lk' ? LK.filter(function (l) { return l.id === v[1]; })[0] : v[0] === 'fl' ? flBy(v[1]) : v[0] === 'st' || v[0] === 'sg';
       if (!ok0) { ST.view = null; ST.stack = []; v = null; } }
-    if (v) body = (v[0] === 'op' ? pageOp(opBy(v[1])) : v[0] === 'xf' ? pageXf(xfBy(v[1])) : v[0] === 'rq' ? pageRq(RQ.filter(function (r) { return r.id === v[1]; })[0]) : v[0] === 'df' ? pageDf(DF.filter(function (d) { return d.id === v[1]; })[0]) : v[0] === 'lk' ? pageLk(LK.filter(function (l) { return l.id === v[1]; })[0]) : v[0] === 'st' ? pageSt(v[1]) : pageSg(v[1]));
+    if (v) body = (v[0] === 'op' ? pageOp(opBy(v[1])) : v[0] === 'xf' ? pageXf(xfBy(v[1])) : v[0] === 'rq' ? pageRq(RQ.filter(function (r) { return r.id === v[1]; })[0]) : v[0] === 'df' ? pageDf(DF.filter(function (d) { return d.id === v[1]; })[0]) : v[0] === 'lk' ? pageLk(LK.filter(function (l) { return l.id === v[1]; })[0]) : v[0] === 'fl' ? pageFl(flBy(v[1])) : v[0] === 'st' ? pageSt(v[1]) : pageSg(v[1]));
     else body = head() + tabs() + (PSUB[ST.tab] ? tabParty(ST.tab) : ST.tab === 'xf' ? tabXf() : ST.tab === 'fl' ? tabFl() : tabSet());
     var M = ST.modal, mh = '';
     if (M) { var k = M[0], rqm = RQ.filter(function (r) { return r.id === M[1]; })[0], dfm = DF.filter(function (d) { return d.id === M[1]; })[0]; mh = k === 'pl' ? mdPl() : k === 'rel' ? mdRel() : k === 'up' ? mdUp() : k === 'rf' ? mdRf(opBy(M[1])) : k === 'ntf' ? mdNtf(opBy(M[1])) : k === 'cnl' ? mdCnl(M[1]) : k === 'cf' && rqm ? mdCf(rqm) : k === 'rj' && rqm ? mdRj(rqm) : k === 'claim' && dfm ? mdClaim(dfm) : k === 'dset' && dfm ? mdSet(dfm) : k === 'se' ? mdSe(M[1]) : k === 'dfn' ? mdDfn(M[1]) : ''; }
@@ -773,6 +891,8 @@
     else if (k === 'grp') { var gk2 = p.slice(1).join(':'); ST.op[gk2] = !ST.op[gk2]; }
     else if (k === 'xo') ST.xo[p[1]] = !ST.xo[p[1]];
     else if (k === 'fo') ST.fo[p[1]] = !ST.fo[p[1]];
+    else if (k === 'flv') { ST.flv = p[1]; ST.f = F0(); ST.page = 1; }
+    else if (k === 'fst') { ST.f.st = p[1] || ''; ST.page = 1; }
     else if (k === 'sec') ST.shut['s:' + p[1]] = p[2] !== '1';
     else if (k === 'size') { ST.size = p[1] === 'الكل' ? 999 : +p[1]; ST.page = 1; }
     else if (k === 'pg') ST.page = Math.max(1, ST.page + +p[1]);

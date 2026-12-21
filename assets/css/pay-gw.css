@@ -396,3 +396,57 @@ button.gx-fr{cursor:pointer}
 .gx-sysi>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.gx-sysi b{font-size:13.5px;font-weight:800}.gx-sysi small{font-size:12.5px;color:var(--gx-mut);line-height:1.6}
 .gx-sysi.is-r>svg,.gx-sysi.is-r>i{color:#B45309}.gx-sysi.is-n>svg,.gx-sysi.is-n>i{color:#1D4ED8}
 .gx-file{width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;margin-top:8px}.gx-file .gx-lnk{flex:none}
+/* v2080 — «الملفات»: بطاقة الملف بمؤشراتها، وصفوف قوائم صفحة الملف */
+.gx-segs.is-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gx-flc .gx-och .gx-rt b bdi{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.gx-flk{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:6px}
+.gx-flk>span{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;row-gap:2px;align-items:center;background:#F8FAFC;border-radius:12px;padding:8px 10px;min-width:0}
+.gx-flk>span .gx-i{grid-row:1;color:#64748B}.gx-flk small{grid-row:1;font-size:12px;color:var(--gx-mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-flk b{grid-column:1/-1;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gx-flk .is-ok .gx-i,.gx-flk .is-ok b{color:#15803D}.gx-flk .is-warn{background:#FFFBEB}.gx-flk .is-warn .gx-i,.gx-flk .is-warn b{color:#B45309}
+.gx-flk .is-info .gx-i,.gx-flk .is-info b{color:#1D4ED8}.gx-flk .is-bad{background:#FEF2F2}.gx-flk .is-bad .gx-i,.gx-flk .is-bad b{color:#B91C1C}
+.gx-flb{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-sec.is-flat>.gx-sh.is-st{cursor:default}
+.gx-flis{display:flex;flex-direction:column;gap:6px}
+.gx-fli{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--gx-line);border-radius:14px;padding:9px 12px;font:inherit;color:var(--gx-ink);text-align:right;width:100%;position:relative;overflow:hidden}
+button.gx-fli{cursor:pointer}button.gx-fli:hover{box-shadow:0 6px 16px rgba(15,23,42,.07)}
+.gx-fli::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:#CBD5E1}
+.gx-fli.is-ok::before{background:#22C55E}.gx-fli.is-warn::before{background:#F59E0B}.gx-fli.is-bad::before{background:#EF4444}.gx-fli.is-info::before{background:#3B82F6}
+.gx-fli>.gx-i:first-child{color:#64748B}.gx-fli.is-ok>.gx-i:first-child{color:#16A34A}.gx-fli.is-warn>.gx-i:first-child{color:#D97706}.gx-fli.is-info>.gx-i:first-child{color:#2563EB}
+.gx-fli>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gx-fli b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gx-fli small{font-size:12.5px;color:var(--gx-mut)}
+.gx-fli>.gx-m{font-size:15px;font-weight:800}
+@media (max-width:640px){
+  .gx-segs.is-3 .gx-seg small{white-space:normal;line-height:1.35}
+  .gx-flk b{font-size:16px}.gx-flk>span{padding:7px 8px}
+  .gx-flc .gx-ocf{flex-wrap:wrap}
+  .gx-flc .gx-och{flex-wrap:wrap}.gx-flc .gx-och .gx-rt{flex:1 1 calc(100% - 52px)}.gx-flc .gx-och>.gx-p{margin-inline-start:48px}
+  .gx-flc .gx-och .gx-rt b{white-space:normal;word-break:break-all;line-height:1.45}.gx-flc .gx-och .gx-rt b bdi{display:inline}
+  .gx-flk small{white-space:normal;line-height:1.35}.gx-flk>span{grid-template-columns:auto 1fr;align-items:start}
+  .gx-fli b{white-space:normal;line-height:1.45}.gx-fli>.gx-m{font-size:14px}
+}
+/* v2080 — بنود المطابقة ومقارنة كل صف */
+.gx-crs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.gx-crt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;background:#F8FAFC;border:1px solid var(--gx-line);border-radius:16px;padding:10px 12px}
+.gx-crt .t2-tile{width:34px;height:38px;grid-row:1/3}.gx-crt.is-key{background:#F0FDFA;border-color:#99F6E4}
+.gx-crh{display:flex;flex-direction:column;min-width:0}.gx-crh b{font-size:14px}.gx-crh small{font-size:12px;color:var(--gx-mut);line-height:1.5}
+.gx-crc{display:flex;gap:6px;flex-wrap:wrap}.gx-crc .gx-p b{font-weight:800;margin-inline-start:2px}
+.gx-flx{display:flex;flex-direction:column;border-radius:14px}.gx-flx.is-open>.gx-fli{border-end-start-radius:0;border-end-end-radius:0}
+.gx-flx>.gx-fli>.gx-i:last-child{transition:transform .15s}.gx-flx.is-open>.gx-fli>.gx-i:last-child{transform:rotate(180deg)}
+.gx-cmp2{border:1px solid var(--gx-line);border-top:0;border-radius:0 0 14px 14px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;background:#FBFCFE}
+.gx-cmr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 8px;border-radius:10px;font-size:13px;font-variant-numeric:tabular-nums}
+.gx-cmr>span:first-child{display:flex;align-items:center;gap:6px;font-weight:700;color:#334155}.gx-cmr>span:first-child .gx-i{color:#64748B}
+.gx-cmr.is-h{background:#EEF2F6;font-size:12px;font-weight:700;color:var(--gx-mut)}.gx-cmr.is-bad{background:#FEF2F2}.gx-cmr.is-info{background:#EFF6FF}
+.gx-cmr .gx-p{white-space:nowrap}
+@media (max-width:640px){
+  .gx-crs{grid-template-columns:1fr}
+  .gx-cmr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:4px}.gx-cmr.is-h{display:none}
+  .gx-cmr>span:first-child{grid-column:1/-1}.gx-cmr>span:nth-child(2)::before{content:"في الملف: ";color:var(--gx-mut);font-size:12px}
+  .gx-cmr>span:nth-child(3)::before{content:"في المنصة: ";color:var(--gx-mut);font-size:12px}.gx-cmr>span:last-child{grid-column:1/-1}
+}
+.gx-ht h2,.gx-ht h2 bdi,.gx-flc .gx-rt b bdi{overflow-wrap:anywhere;word-break:break-all}
+.gx-fli b bdi{white-space:nowrap}
+/* v2080: بطاقة الملف بلا قص للنص في أي مقاس — الاسم يلتف، وعناوين المؤشرات تلتف، والتذييل يلتف */
+.gx-flc .gx-och{flex-wrap:wrap}.gx-flc .gx-och .gx-rt{flex:1 1 calc(100% - 52px)}.gx-flc .gx-och>.gx-p{margin-inline-start:48px}
+.gx-flc .gx-och .gx-rt b{white-space:normal;line-height:1.45}.gx-flc .gx-och .gx-rt b bdi{display:inline;max-width:none}
+.gx-flk small{white-space:normal;line-height:1.35;overflow:visible}.gx-flk>span{align-items:start}
+.gx-flc .gx-ocf{flex-wrap:wrap;row-gap:4px}.gx-flb{white-space:normal;overflow:visible}.gx-flb bdi{white-space:nowrap}

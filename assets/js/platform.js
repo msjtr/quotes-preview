@@ -38373,10 +38373,10 @@ function pxfParse(src) {
   return { kind: kind, rows: rows, cols: Object.keys(M).filter(function (k) { return k !== 'ok' && k !== 'pend'; }), map: Object.keys(M).map(function (k) { return [PXF_KL[k] || k, String(head[M[k]] || '').trim()]; }), unused: head.filter(function (h, i) { return !used[i] && String(h || '').trim(); }).map(function (h) { return String(h).trim(); }), head: head };
 }
 async function pxfSend(P, dry) {
-  const agg = {}; const add = function (j) { Object.keys(j).forEach(function (k) { if (typeof j[k] === 'number') agg[k] = (agg[k] || 0) + j[k]; else if (k === 'miss') agg.miss = (agg.miss || []).concat(j.miss).slice(0, 20); }); };
+  const agg = {}; const add = function (j) { Object.keys(j).forEach(function (k) { if (typeof j[k] === 'number') agg[k] = (agg[k] || 0) + j[k]; else if (k === 'miss' || k === 'fresh_ids' || k === 'cmp') agg[k] = (agg[k] || []).concat(j[k]).slice(0, k === 'miss' ? 100 : k === 'cmp' ? 1500 : 150); }); }; /* v2080 */
   for (let i = 0; i < P.rows.length; i += 100) {
     const j = await clPost('/admin/api/pay/xfers/import', { kind: P.kind, dry: dry, rows: P.rows.slice(i, i + 100) }).catch(function () { return { ok: false, message: 'تعذّر الاتصال بالخادم — تحقق من الاتصال وأعد المحاولة.' }; });
-    if (!j || !j.ok) return { ok: false, message: (j && j.message) || 'تعذّر قراءة التقرير.' };
+    if (!j || !j.ok) return { ok: false, message: (j && j.message) || 'تعذّر قراءة التقرير.', done: dry ? 0 : i };
     add(j);
   }
   agg.ok = true; return agg;
@@ -38741,18 +38741,34 @@ async function pxvUpPick(file, paint) {
 /* التطبيق ← رفع الملف للمخزن ← حفظ السجل */
 async function pxvUpGo(paint, RF) {
   const U = PXV.up; if (!U || U.busy) return;
-  try {
-    let res = null;
-    if (U.ext !== 'pdf') { U.busy = 'جارٍ التطبيق على المنصة…'; paint(); res = await pxfSend(U.P, false); if (!res || !res.ok) throw new Error((res && res.message) || 'تعذّر التطبيق.'); }
-    U.busy = 'جارٍ حفظ الملف…'; paint();
+  /* v2080: سجل الملف يحفظ ما حدث له كاملًا — أرقام صفوفه، وما لم يوجد في المنصة، والجديد من التحويلات، والفترة والمجاميع — ويُحفظ الملف الفاشل أيضًا مع سببه */
+  const sumOf = function (L, k) { return Math.round(L.reduce(function (a, r) { const n = Number(String(r[k] == null ? '' : r[k]).replace(/[^\d.\-]/g, '')); return a + (isFinite(n) ? n : 0); }, 0) * 100) / 100; };
+  const span = function (L) { const D = L.map(function (r) { const d = new Date(r.date); return isNaN(d) ? '' : d.toISOString(); }).filter(Boolean).sort(); return D.length ? { from: D[0], to: D[D.length - 1] } : {}; };
+  const fit = function (o) { while (JSON.stringify(o).length > 85000 && o.cmp && o.cmp.length > 50) { o.cmp = o.cmp.slice(0, Math.floor(o.cmp.length * 0.7)); o.cmp_cut = 1; } while (JSON.stringify(o).length > 85000 && o.ids && o.ids.length > 20) { o.ids = o.ids.slice(0, Math.floor(o.ids.length * 0.7)); o.ids_cut = 1; } return o; };
+  const info = function (res) {
+    const P = U.P, R = P.rows || [], sp = span(R);
+    if (!res && U.done) sp.done = U.done;
+    if (P.kind === 'xfers') return fit(Object.assign({ fresh: res ? res.fresh : null, update: res ? res.update : null, fresh_ids: res && Array.isArray(res.fresh_ids) ? res.fresh_ids.slice(0, 150) : [], ids: R.map(function (r) { return String(r.id || ''); }).filter(Boolean).slice(0, 300), net: sumOf(R, 'net'), gross: sumOf(R, 'gross'), cmp: res && Array.isArray(res.cmp) ? res.cmp : [] }, sp));
+    return fit(Object.assign({ scheme: res ? res.scheme : null, fee: res ? res.fee : null, xfer: res ? res.xfer : null, ext: res ? res.ext : null, missing: res ? res.missing : null, changed: res ? res.changed : null, miss: res && Array.isArray(res.miss) ? res.miss.slice(0, 100) : [],
+      ids: R.map(function (r) { return String(r.trx || ''); }).filter(Boolean).slice(0, 300), sum: sumOf(R, 'amount'), cmp: res && Array.isArray(res.cmp) ? res.cmp : [] }, sp));
+  };
+  const save = async function (res, failed) {
     const u = await clPost('/admin/api/pay/reports/upload-url', { ext: U.ext }).catch(function () { return null; });
     if (!u || !u.ok) throw new Error((u && u.message) || 'تعذّر تجهيز رفع الملف.');
     const put = await fetch(u.url, { method: 'PUT', headers: { 'Content-Type': u.mime, 'x-upsert': 'false' }, body: U.file }).catch(function () { return null; });
     if (!put || !put.ok) throw new Error('تعذّر رفع الملف — تحقق من الاتصال وأعد المحاولة.');
     const rec = { path: u.path, name: U.name, ext: U.ext, size: U.size, kind: U.ext === 'pdf' ? 'att' : U.P.kind };
-    if (res) Object.assign(rec, { rows: U.P.rows.length, matched: res.matched != null ? res.matched : null, changed: { scheme: res.scheme, fee: res.fee, xfer: res.xfer, ext: res.ext, missing: res.missing, fresh: res.fresh, update: res.update }, cols: U.P.map, unused: U.P.unused });
+    if (U.ext !== 'pdf') Object.assign(rec, { rows: U.P.rows.length, matched: res && res.matched != null ? res.matched : null, changed: info(res), cols: U.P.map, unused: U.P.unused });
+    if (failed) Object.assign(rec, { ok: false, note: failed.slice(0, 290) });
     const w = await clPost('/admin/api/pay/reports', rec).catch(function () { return null; });
-    if (!w || !w.ok) throw new Error((w && w.message) || 'طُبّق التقرير لكن تعذّر حفظ سجل الملف.');
+    if (!w || !w.ok) throw new Error((w && w.message) || (failed ? 'تعذّر حفظ سجل الملف.' : 'طُبّق التقرير لكن تعذّر حفظ سجل الملف.'));
+  };
+  try {
+    let res = null;
+    if (U.ext !== 'pdf') { U.busy = 'جارٍ التطبيق على المنصة…'; paint(); res = await pxfSend(U.P, false);
+      if (!res || !res.ok) { const why = (res && res.message) || 'تعذّر التطبيق.'; U.busy = 'جارٍ حفظ الملف الفاشل…'; paint(); U.done = (res && res.done) || 0; await save(null, why).catch(function () { return null; }); throw new Error(why + ' — حُفظ الملف في «الملفات» بحالة «فشل التطبيق».'); } }
+    U.busy = 'جارٍ حفظ الملف…'; paint();
+    await save(res, '');
     PXV.up = null; snack(res ? 'تم — طُبّق التقرير وحُفظ الملف.' : 'تم — حُفظ المرفق.'); RF();
   } catch (err) { U.busy = ''; U.err = (err && err.message) || 'تعذّرت العملية.'; paint(); }
 }
