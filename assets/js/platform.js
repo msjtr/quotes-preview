@@ -38274,10 +38274,15 @@ const PXF_COLS = {
   txns: { trx: ['transactionid', 'trnxid', 'trxid', 'txnid', 'رقمالمعاملة', 'معرفالمعاملة', 'رقمالعملية', 'معرفالعملية', 'رقمالمعامله', 'transactionnumber', 'id'], scheme: ['cardscheme', 'cardschema', 'scheme', 'مخططالبطاقة', 'cardbrand', 'نوعالبطاقة', 'شبكةالبطاقة', 'cardtype'],
     fee: ['fees', 'fee', 'processingfee', 'processingfees', 'رسوم', 'الرسوم', 'رسومالمعالجة', 'feesamount'], vat: ['vat', 'tax', 'ضريبةالقيمةالمضافة', 'الضريبة', 'vatamount', 'الضريبةالمضافة'], xfer: ['transferid', 'transfer', 'transferno', 'transfernumber', 'رقمالتحويل', 'رقمالحوالة', 'transferreference'],
     amount: ['amount', 'totalamount', 'amountwhole', 'transactionamount', 'المبلغالإجمالي', 'المبلغ', 'قيمةالمعاملة', 'المبلغالكلي'], date: ['createdat', 'datecreated', 'creationdate', 'تاريخالمعامله', 'تاريخالمعاملة', 'تاريخالإنشاء', 'تاريخالدفع', 'التاريخ', 'date', 'transactiondate'], name: ['customername', 'clientname', 'fullname', 'اسمالعميل', 'اسمالعميلللشحن', 'الاسم', 'customer'], last4: ['last4', 'آخر4أرقاممنالبطاقة', 'cardlast4', 'آخرأربعةأرقام', 'maskedpan', 'cardnumber', 'رقمالبطاقة'], status: ['status', 'transactionstatus', 'الحالة', 'حالةالمعاملة'], parent: ['parenttransactionid', 'parenttransaction', 'معرفالمعاملةالأصلية'],
-    ok: ['success', 'issuccess', 'ناجحة'], pend: ['pending', 'ispending', 'معلقة', 'معلّقة'] },
+    ok: ['success', 'issuccess', 'ناجحة'], pend: ['pending', 'ispending', 'معلقة', 'معلّقة'],
+    /* v2081: بقية أعمدة تقرير العمليات — تُقارن بالعملية في المنصة أو تُضاف إليها (لا يبقى عمود مفيد غير مستخدم) */
+    paid: ['paidat'], order: ['ordertitle', 'orderid'], mref: ['merchantorderid'], prod: ['productname'], receipt: ['receiptno', 'receiptnumber'], auth: ['cardauthcode', 'authcode'],
+    msg: ['datamessageexecl', 'datamessage', 'responsemessage'], rfd: ['refundedamount'], s3d: ['is3dsecure'], ctype: ['cardtype'], country: ['cardissuingcountry'], cbank: ['cardholderbank'], mada: ['ismada'], batch: ['batch'], cur: ['currency'] },
   xfers: { id: ['transferid', 'رقمالتحويل', 'رقمالحوالة', 'معرفالتحويل', 'transfer', 'id'], date: ['settlementdate', 'transferdate', 'transfercreateddate', 'date', 'createdat', 'تاريخالتسوية', 'تاريخإنشاءالتحويل', 'تاريخالتحويل', 'التاريخ'], gross: ['grossamount', 'gross', 'transferamount', 'الإجمالي', 'المبلغالإجمالي', 'مبلغالتحويل'],
     net: ['netamount', 'net', 'settleinthebank', 'netamounttransferred', 'nettransferamount', 'الصافي', 'صافيالمبلغ', 'المبلغالصافي', 'صافيمبلغالتحويل'], fees: ['processingfee', 'processingfees', 'fees', 'transactionfees', 'رسومالمعالجة', 'رسومالمعاملات'], vat: ['vat', 'الضريبة', 'ضريبةالقيمةالمضافة'], tfee: ['transferfee', 'رسمالتحويل', 'رسومالتحويل'], adj: ['totaladjustments', 'adjustments', 'التسويات'],
-    settlement: ['settlementid', 'رقمالتسوية'], status: ['status', 'transferstatus', 'الحالة', 'حالةالتحويل'], bank: ['destination', 'bank', 'bankdestination', 'bankaccountnumber', 'رقمالحسابالبنكي'] }
+    settlement: ['settlementid', 'رقمالتسوية'], status: ['status', 'transferstatus', 'الحالة', 'حالةالتحويل'], bank: ['destination', 'bank', 'bankdestination', 'bankaccountnumber', 'رقمالحسابالبنكي'],
+    /* v2081: عمليات التحويل والمبالغ الأخرى */
+    tids: ['transactionids', 'transactions'], refund: ['refundamount'], chargeback: ['chargebackamount'], subfee: ['subscriptionfees'], deposit: ['depositamount'], balance: ['balancetransferamount'], bankid: ['bankaccountid'] }
 };
 function pxfMap(head, kind) {
   const H = head.map(pxfKey), M = {};
@@ -38328,6 +38333,7 @@ async function pxfXlsx(buf) {
 }
 /* تاريخ Excel الرقمي (أيام منذ 1900) ← ISO بتوقيت السعودية */
 const pxfXDate = function (v) { const n = Number(v); if (!isFinite(n) || n < 20000 || n > 90000 || !/^\d+(\.\d+)?$/.test(String(v).trim())) return v; return new Date(Math.round((n - 25569) * 86400000) - 3 * 3600e3).toISOString(); };
+const PXF_KL2 = { paid: 'وقت التأكيد', order: 'رقم الطلب في Paymob', mref: 'مرجع الطلب', prod: 'وصف المنتج', receipt: 'رقم الإيصال', auth: 'رمز التفويض', msg: 'رد البنك', rfd: 'المسترد', s3d: 'التحقق 3-D Secure', ctype: 'نوع الحساب', country: 'بلد البطاقة', cbank: 'بنك البطاقة', mada: 'شبكة مدى', batch: 'دفعة التسوية', cur: 'العملة', tids: 'عمليات التحويل', refund: 'المسترد', chargeback: 'الاعتراضات', subfee: 'رسوم الاشتراك', deposit: 'الإيداع', balance: 'تحويل الرصيد', bankid: 'معرّف الحساب البنكي' }; /* v2081 */
 const PXF_KL = { ok: 'ناجحة', pend: 'معلّقة', trx: 'رقم العملية', scheme: 'نوع البطاقة', fee: 'رسوم Paymob', vat: 'الضريبة', xfer: 'رقم التحويل', amount: 'المبلغ', date: 'التاريخ', name: 'اسم العميل', last4: 'آخر 4 أرقام', status: 'الحالة', parent: 'العملية الأصلية',
   id: 'رقم التحويل', gross: 'الإجمالي', net: 'الصافي', fees: 'رسوم المعالجة', tfee: 'رسم التحويل', adj: 'التسويات', settlement: 'رقم التسوية', bank: 'الحساب البنكي' };
 /* v2079: تقارير Paymob بالعربي أو الإنجليزي — قيم فارغة كما يكتبها Paymob، وتواريخه بثلاث صيغ:
@@ -38369,11 +38375,13 @@ function pxfParse(src) {
   if (kind === 'txns' && M.status == null && M.ok != null) rows.forEach(function (o) { o.status = PXF_YES.test(o.ok) ? 'success' : PXF_YES.test(o.pend) ? 'pending' : 'failed'; });
   rows.forEach(function (o) { delete o.ok; delete o.pend; });
   pxfDates(rows, M.date != null ? pxfKey(head[M.date]) : '');
+  /* v2081: وقت التأكيد (paid_at) بنفس قراءة التاريخ */
+  if (kind === 'txns' && M.paid != null) { const T0 = rows.map(function (o) { return { date: o.paid ? pxfXDate(o.paid) : '' }; }); pxfDates(T0, 'paidat'); rows.forEach(function (o, i) { o.paid = T0[i].date; }); }
   if (!rows.length) return { err: 'لا صفوف صالحة تحت العناوين.', head: head };
-  return { kind: kind, rows: rows, cols: Object.keys(M).filter(function (k) { return k !== 'ok' && k !== 'pend'; }), map: Object.keys(M).map(function (k) { return [PXF_KL[k] || k, String(head[M[k]] || '').trim()]; }), unused: head.filter(function (h, i) { return !used[i] && String(h || '').trim(); }).map(function (h) { return String(h).trim(); }), head: head };
+  return { kind: kind, rows: rows, cols: Object.keys(M).filter(function (k) { return k !== 'ok' && k !== 'pend'; }), map: Object.keys(M).map(function (k) { return [PXF_KL[k] || PXF_KL2[k] || k, String(head[M[k]] || '').trim()]; }), unused: head.filter(function (h, i) { return !used[i] && String(h || '').trim(); }).map(function (h) { return String(h).trim(); }), head: head };
 }
 async function pxfSend(P, dry) {
-  const agg = {}; const add = function (j) { Object.keys(j).forEach(function (k) { if (typeof j[k] === 'number') agg[k] = (agg[k] || 0) + j[k]; else if (k === 'miss' || k === 'fresh_ids' || k === 'cmp') agg[k] = (agg[k] || []).concat(j[k]).slice(0, k === 'miss' ? 100 : k === 'cmp' ? 1500 : 150); }); }; /* v2080 */
+  const agg = {}; const add = function (j) { Object.keys(j).forEach(function (k) { if (typeof j[k] === 'number') agg[k] = (agg[k] || 0) + j[k]; else if (k === 'miss' || k === 'fresh_ids' || k === 'cmp') agg[k] = (agg[k] || []).concat(j[k]).slice(0, 1500); }); }; /* v2080 */
   for (let i = 0; i < P.rows.length; i += 100) {
     const j = await clPost('/admin/api/pay/xfers/import', { kind: P.kind, dry: dry, rows: P.rows.slice(i, i + 100) }).catch(function () { return { ok: false, message: 'تعذّر الاتصال بالخادم — تحقق من الاتصال وأعد المحاولة.' }; });
     if (!j || !j.ok) return { ok: false, message: (j && j.message) || 'تعذّر قراءة التقرير.', done: dry ? 0 : i };
@@ -38744,13 +38752,13 @@ async function pxvUpGo(paint, RF) {
   /* v2080: سجل الملف يحفظ ما حدث له كاملًا — أرقام صفوفه، وما لم يوجد في المنصة، والجديد من التحويلات، والفترة والمجاميع — ويُحفظ الملف الفاشل أيضًا مع سببه */
   const sumOf = function (L, k) { return Math.round(L.reduce(function (a, r) { const n = Number(String(r[k] == null ? '' : r[k]).replace(/[^\d.\-]/g, '')); return a + (isFinite(n) ? n : 0); }, 0) * 100) / 100; };
   const span = function (L) { const D = L.map(function (r) { const d = new Date(r.date); return isNaN(d) ? '' : d.toISOString(); }).filter(Boolean).sort(); return D.length ? { from: D[0], to: D[D.length - 1] } : {}; };
-  const fit = function (o) { while (JSON.stringify(o).length > 85000 && o.cmp && o.cmp.length > 50) { o.cmp = o.cmp.slice(0, Math.floor(o.cmp.length * 0.7)); o.cmp_cut = 1; } while (JSON.stringify(o).length > 85000 && o.ids && o.ids.length > 20) { o.ids = o.ids.slice(0, Math.floor(o.ids.length * 0.7)); o.ids_cut = 1; } return o; };
+  const fit = function (o) { while (JSON.stringify(o).length > 2400000 && o.cmp && o.cmp.length > 50) { o.cmp = o.cmp.slice(0, Math.floor(o.cmp.length * 0.7)); o.cmp_cut = 1; } while (JSON.stringify(o).length > 2400000 && o.ids && o.ids.length > 20) { o.ids = o.ids.slice(0, Math.floor(o.ids.length * 0.7)); o.ids_cut = 1; } return o; };
   const info = function (res) {
     const P = U.P, R = P.rows || [], sp = span(R);
     if (!res && U.done) sp.done = U.done;
-    if (P.kind === 'xfers') return fit(Object.assign({ fresh: res ? res.fresh : null, update: res ? res.update : null, fresh_ids: res && Array.isArray(res.fresh_ids) ? res.fresh_ids.slice(0, 150) : [], ids: R.map(function (r) { return String(r.id || ''); }).filter(Boolean).slice(0, 300), net: sumOf(R, 'net'), gross: sumOf(R, 'gross'), cmp: res && Array.isArray(res.cmp) ? res.cmp : [] }, sp));
-    return fit(Object.assign({ scheme: res ? res.scheme : null, fee: res ? res.fee : null, xfer: res ? res.xfer : null, ext: res ? res.ext : null, missing: res ? res.missing : null, changed: res ? res.changed : null, miss: res && Array.isArray(res.miss) ? res.miss.slice(0, 100) : [],
-      ids: R.map(function (r) { return String(r.trx || ''); }).filter(Boolean).slice(0, 300), sum: sumOf(R, 'amount'), cmp: res && Array.isArray(res.cmp) ? res.cmp : [] }, sp));
+    if (P.kind === 'xfers') return fit(Object.assign({ fresh: res ? res.fresh : null, update: res ? res.update : null, fresh_ids: res && Array.isArray(res.fresh_ids) ? res.fresh_ids.slice(0, 1500) : [], linked: res ? res.linked : null, ids: R.map(function (r) { return String(r.id || ''); }).filter(Boolean).slice(0, 1500), net: sumOf(R, 'net'), gross: sumOf(R, 'gross'), cmp: res && Array.isArray(res.cmp) ? res.cmp : [] }, sp));
+    return fit(Object.assign({ scheme: res ? res.scheme : null, fee: res ? res.fee : null, xfer: res ? res.xfer : null, ext: res ? res.ext : null, missing: res ? res.missing : null, changed: res ? res.changed : null, added: res ? res.added : null, miss: res && Array.isArray(res.miss) ? res.miss.slice(0, 1500) : [],
+      ids: R.map(function (r) { return String(r.trx || ''); }).filter(Boolean).slice(0, 1500), sum: sumOf(R, 'amount'), cmp: res && Array.isArray(res.cmp) ? res.cmp : [] }, sp));
   };
   const save = async function (res, failed) {
     const u = await clPost('/admin/api/pay/reports/upload-url', { ext: U.ext }).catch(function () { return null; });
