@@ -4474,7 +4474,7 @@ function dbFresh() {
     const seen = dbSeen(), rd = FX.nread || (FX.nread = {});
     Object.keys(seen).forEach(function (k) { if (seen[k] === 2) rd[k] = true; });
     DBN.rows.forEach(function (x) { if (!seen['db:' + x.id] && window.TQ_PUSH_SEEN && window.TQ_PUSH_SEEN(x.title, x.body)) { seen['db:' + x.id] = 1; dbMark(['db:' + x.id]); } });
-    const n = DBN.rows.filter(function (x) { return dbRole(x) && !seen['db:' + x.id] && Date.now() - new Date(x.created_at).getTime() < 864e5; })[0];
+    const n = DBN.rows.filter(function (x) { return dbRole(x) && !(x.kind === 'par_dep' && /أُرسل له «/.test(x.body || '')) /* v2126: نسخة رسالة أرسلها الفريق تبقى في المركز ولا تنبثق */ && !seen['db:' + x.id] && Date.now() - new Date(x.created_at).getTime() < 864e5; })[0];
     if (!n || !window.TQ_PUSH_SHOW) return;
     dbMark(['db:' + n.id]);
     window.TQ_PUSH_SHOW({ k: 'admin', t: n.title || 'إشعار من تيرا', b: n.body || '' });
@@ -26030,7 +26030,7 @@ function cfContractP(id, c, D, C, RF) {
     e('div', { class: 'fx-chead-t' }, [e('b', {}, product), e('span', { class: 'rq-ids' }, [e('span', { class: 'rq-no' }, [e('small', {}, 'العقد'), ltr(c.no)]), c.legacy ? e('span', { class: 'rq-no' }, [e('small', {}, 'الرقم السابق'), ltr(c.legacy)]) : null,
       c.n ? e('span', { class: 'rq-dt' }, [frag(ui('calendar-blank', 13)), ltr(iso(c.payments[0].due)), e('small', {}, '←'), ltr(iso(c.payments[c.n - 1].due))]) : null, c.n ? e('span', { class: 'rq-dt' }, c.n + ' دفعات') : null,
       orig.length ? e('span', { class: 'rq-dt is-from' }, [ctype === 'merge' ? 'ناتج عن توحيد ' : 'ناتج عن تأجيل ', orig.map(function (o) { return 'الدفعة ' + o.seq + ' من '; })[0] || '', ltr(orig[0].contract)]) : null])]),
-    e('div', { class: 'fx-chead-s' }, [DS.badge(CF_TYPE[ctype][0], CF_TYPE[ctype][1]), cfCrqBadge(id, c, RF), (function () { const ed = cfEdits(D.EV, r.id); return ed.n ? DS.badge('معدّل · ' + String(ed.at).slice(0, 10), 'info') : null; })(), DS.badge(stB[0], stB[1]),
+    e('div', { class: 'fx-chead-s' }, [DS.badge(CF_TYPE[ctype][0], CF_TYPE[ctype][1]), cfCrqBadge(id, c, RF), cfParBadge(r.id, RF), (function () { const ed = cfEdits(D.EV, r.id); return ed.n ? DS.badge('معدّل · ' + String(ed.at).slice(0, 10), 'info') : null; })(), DS.badge(stB[0], stB[1]),
       f && !closed ? e('span', {}, f.lateDays ? 'تأخر ' + dayWord(f.lateDays) : f.leftN ? 'لا مستحقات متأخرة' : 'العقد مكتمل') : null])]);
   const money = f ? trio([['إجمالي قيمة المنتجات', f.total, ''], ['المدفوع', f.paid, 'ok'], ['المتبقي', f.remain, f.late.length ? 'bad' : 'brand']], f.pct, 'سُدّد ' + f.pct + '% · ' + f.leftN + ' دفعات متبقية من ' + c.n) : null;
   const qn = qc && (qc.plan || []).length ? qc.plan.length : (Number(r.months) || c.n), qInst = qc && (qc.plan || []).length ? Number(qc.plan[0].amount) || c.amount : c.amount;
@@ -26081,6 +26081,13 @@ if (!TQN || !window.CRQC || !window.CRQC.staffAnx) return null;
 const A = window.CRQC.staffAnx(uid, c.no, function () { RF.paint(); });
 if (!A.length) return null;
 return lvSec('إعادة الجدولة', fmtNum(A.length) + (A.length === 1 ? ' ملحق' : ' ملاحق'), [window.CRQC.annexView({ rows: A, staff: true })], 'cf:' + uid + ':' + c.no + ':rs');
+}
+/* v2126: عقد عميل مرتبط بشراكة — شارة للإدارة وحدها (admin_par_cc_links) */
+const CF_PAR = { at: 0, busy: false, m: {} };
+function cfParBadge(rid, RF) {
+if (!TQN || !rid || S.role !== 'admin' || typeof admRpc !== 'function') return null;
+if (!CF_PAR.busy && Date.now() - CF_PAR.at > 300000) { CF_PAR.busy = true; admRpc('admin_par_cc_links', {}).then(function (j) { const m = {}; ((j && j.ok && j.rows) || []).forEach(function (x) { (m[x.cc] = m[x.cc] || []).push(x.no); }); CF_PAR.m = m; }).catch(function () { /* بلا صلاحية الشركاء لا تظهر الشارة */ }).then(function () { CF_PAR.at = Date.now(); CF_PAR.busy = false; if (CF_PAR.m[rid] && RF && RF.paint) RF.paint(); }); }
+const L = CF_PAR.m[rid]; return L ? DS.badge('مرتبط بشراكة · ' + L.join(' · '), 'info') : null;
 }
 function cfCrqBadge(uid, c, RF) {
 if (!TQN || !window.CRQC || !window.CRQC.staffAnx) return null;
