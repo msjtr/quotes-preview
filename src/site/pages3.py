@@ -15,36 +15,13 @@ def desk():
             elif el.find_parent('ul') is None: cont += f'<p class="ts-p">{inner_text_html(el)}</p>'
         info += (f'<section class="t2-sec"><button type="button" class="t2-group-h t2-sec-h" aria-expanded="{"true" if k == 0 else "false"}"><span class="t2-sec-tx"><h2 class="t2-group-t">{e(t)}</h2></span><span class="t2-chev" aria-hidden="true"></span></button>'
                  f'<div class="t2-sec-b"{"" if k == 0 else " hidden"}><div class="t2-stack-tight">{cont}</div></div></section>')
-    kinds = [('request', 'طلب', 'طلب خدمة أو عرض سعر', 'PiPaperPlaneTiltFill'), ('complaint', 'شكوى', 'مشكلة في طلب قدّمته', 'PiWarningCircleFill'),
-             ('support', 'الدعم الفني', 'مشكلة تقنية في المنصة', 'PiGearSixFill'), ('inquiry', 'استفسار', 'سؤال عن قسم أو خدمة', 'PiQuestionFill')]
-    km = ''.join(f'<button type="button" role="radio" aria-checked="false" class="t2-mp-i" data-kind="{k}"><span class="t2-mp-ic">{T(ic)}</span><span class="t2-mp-t"><span class="t2-mp-n">{e(n)}</span><span class="t2-mp-d m2-d">{e(d)}</span></span></button>' for k, n, d, ic in kinds)
-    new = (f'<div data-f="new"><section class="t2-panel"><div class="t2-panel-h"><div class="t2-panel-ht"><h2 class="t2-group-t">نوع المراسلة</h2></div></div>'
-           f'<div class="t2-mp ts-desk-kinds" role="radiogroup">{km}</div></section>'
-           '<section class="t2-panel" id="dk-form" hidden><div class="t2-panel-h"><div class="t2-panel-ht"><h2 class="t2-group-t" id="dk-title">بيانات المراسلة</h2></div></div>'
-           '<div class="ts-grid2">'
-           '<div class="ts-fld"><label for="dk-name">الاسم</label><input class="ts-in" id="dk-name" placeholder="الاسم الثلاثي"></div>'
-           f'<div class="ts-fld"><label for="dk-ph">رقم الجوال</label>{tel("dk-ph")}</div>'
-           '<div class="ts-fld"><label for="dk-em">البريد الإلكتروني</label><input class="ts-in" id="dk-em" dir="ltr" inputmode="email" placeholder="name@example.com"><span class="hint">تصل التحديثات إلى هذا البريد، وقد تجدها في مجلد الرسائل غير المرغوب فيها.</span></div>'
-           '<div class="ts-fld"><label for="dk-type" id="dk-type-l">النوع</label><select class="ts-in" id="dk-type"></select></div>'
-           '<div class="ts-fld" style="grid-column:1/-1"><label for="dk-subj">الموضوع</label><input class="ts-in" id="dk-subj" placeholder="عنوان مختصر"></div>'
-           '<div class="ts-fld" style="grid-column:1/-1"><label for="dk-det" id="dk-det-l">التفاصيل</label><textarea class="ts-in" id="dk-det" placeholder="اكتب التفاصيل بوضوح"></textarea></div>'
-           '<div class="ts-fld" style="grid-column:1/-1"><span class="ts-lab">المرفقات</span><input class="ts-in" type="file" multiple style="padding-top:10px"><span class="hint">حتى 2 ميجابايت للملف.</span></div>'
-           '</div><p class="ts-msg" id="dk-msg" hidden></p>'
-           '<div class="t2-pb-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="t2-btn is-primary" type="button" id="dk-send">إرسال المراسلة</button><button class="t2-btn" type="button" id="dk-draft">حفظ كمسودة</button></div>'
-           '<p class="ts-legal" style="text-align:start">تقديم الطلب أو الشكوى أو الدعم لا يعني قبوله. المراجعة تتم وفق البيانات والسياسات.</p></section>'
-           f'<section class="t2-panel" id="dk-done" hidden><div class="ts-flow ts-done">{T("PiCheckCircleFill")}<h2>تم إرسال مراسلتك بنجاح</h2><p>رقم المراسلة</p><div class="ts-ref" id="dk-ref">#TERA-000000</div>'
-           '<ul class="ts-status"><li class="is-done">جديدة</li><li class="is-now">قيد المراجعة</li><li>قيد المعالجة</li><li>تم الرد</li><li>تم الحل</li></ul>'
-           '<p>مدة الرد المتوقعة: من يوم عمل إلى 7 أيام عمل. ستصلك التحديثات على البريد المسجّل، وإن لم تجدها في البريد الوارد فتحقّق من مجلد الرسائل غير المرغوب فيها.</p><button type="button" class="t2-btn" id="dk-again">مراسلة جديدة</button></div></section></div>')
-    follow = (f'<div data-f="follow" hidden><section class="t2-panel"><div class="t2-panel-h"><div class="t2-panel-ht"><h2 class="t2-group-t">متابعة مراسلة</h2></div></div>'
-              '<div class="ts-grid2"><div class="ts-fld"><label for="fw-ref">رقم المراسلة</label><input class="ts-in" id="fw-ref" dir="ltr" placeholder="TERA-000000"></div>'
-              '<div class="ts-fld"><label for="fw-em">البريد المسجّل في المراسلة</label><input class="ts-in" id="fw-em" dir="ltr" inputmode="email" placeholder="name@example.com"></div></div>'
-              '<p class="ts-msg" id="fw-msg" hidden></p><div><button class="t2-btn is-primary" type="button" id="fw-go">عرض المراسلة</button></div>'
-              '<div id="fw-out" hidden class="ts-flow"><div class="ts-row"><span class="t2-group-t">رقم المراسلة</span><span class="ts-ref" id="fw-ref-v"></span></div>'
-              '<ul class="ts-status"><li class="is-done">جديدة</li><li class="is-now">قيد المراجعة</li><li>قيد المعالجة</li><li>تم الرد</li><li>تم الحل</li><li>مغلقة</li></ul>'
-              '<p class="ts-p">تتم مراجعة البيانات والمرفقات. ستصلك التحديثات على البريد المسجّل في المراسلة، وقد تجدها في مجلد الرسائل غير المرغوب فيها. (معاينة)</p></div></section></div>')
-    chips = [('new', 'مراسلة جديدة', 'طلب · شكوى · دعم', 'PiPaperPlaneTiltFill'), ('follow', 'متابعة مراسلة', 'برقم المراسلة', 'PiListChecksFill'), ('info', 'دليل المراسلات', 'الحالات والمدد', 'PiInfoFill')]
+    info = info.replace(' المسودة لا تُعد مراسلة رسمية ولا تبدأ مدتها إلا بعد الإرسال.', '')
+    # v2131: الإرسال والمتابعة من assets/js/desk-me.js (تُركَّب في ts.js)
+    new = '<div data-f="new"><div data-dkm="new"></div></div>'
+    follow = '<div data-f="follow" hidden><div data-dkm="follow"></div></div>'
+    chips = [('new', 'مراسلة جديدة', 'اختر الموضوع وأرسل', 'PiPaperPlaneTiltFill'), ('follow', 'متابعة مراسلة', 'بجوالك أو بريدك', 'PiListChecksFill'), ('info', 'دليل المراسلات', 'الحالات والمدد', 'PiInfoFill')]
     body = (phead([('الرئيسية', '/', 'PiHouseFill'), ('مركز المراسلات', None, None)]) + '<div class="t2-stack">' +
-            shb('PiEnvelopeFill', 'مركز المراسلات', 'قناة منظمة لتقديم طلب أو شكوى أو طلب دعم، ومتابعة كل مراسلة برقم مرجعي مثل #TERA-000000.') + vid('help') +
+            shb('PiEnvelopeFill', 'مركز المراسلات', 'راسلنا وتابع الرد، بحساب أو بلا حساب.') + vid('help') +
             hf_row(chips, 'مركز المراسلات') + new + follow + f'<div data-f="info" hidden><div class="ts-faq">{info}</div></div>' + '</div>')
     return body
 PAGES['/desk'] = dict(t='مركز المراسلات', h=desk(), g='help')

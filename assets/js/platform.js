@@ -4464,7 +4464,7 @@ function dbNotifs() {
 const DBN_K = 'tq.inbox.seen';
 /* v469: كل دور يرى إشعاراته فقط — بلا دور = إشعار عميل (لا يظهر في لوحة الإدارة)، وإشعارات الإدارة لا تظهر في حساب العميل */
 /* v2122: منصة الشريك تعرض رسائل محفظته ومشاركاته وحدها — كانت تعرض إشعارات الفريق، والشريك من غير الفريق لا يرى شيئًا */
-function ntPtnPage(x) { const r = String(x.ref || ''); return /^(WDR|PRF|CAP)-/.test(r) ? ['pt-wd', 'طلبات السحب'] : /^(DEP|DPG)-/.test(r) ? ['pt-dep', 'طلبات الإيداع'] : /^PRT-/.test(r) ? ['pt-ctr', 'المشاركات'] : /^OPP-/.test(r) ? ['pt-opp', 'سوق الفرص'] : ['pt-stmt', 'كشف الحساب']; }
+function ntPtnPage(x) { const r = String(x.ref || ''); return /^TERA-[0-9]{6,8}$/.test(r) ? ['pt-msg', 'التواصل'] : /^(WDR|PRF|CAP)-/.test(r) ? ['pt-wd', 'طلبات السحب'] : /^(DEP|DPG)-/.test(r) ? ['pt-dep', 'طلبات الإيداع'] : /^PRT-/.test(r) ? ['pt-ctr', 'المشاركات'] : /^OPP-/.test(r) ? ['pt-opp', 'سوق الفرص'] : ['pt-stmt', 'كشف الحساب']; }
 function dbRole(x) { if (TQP) return x.aud === 'all' || x.role === 'investor' || (x.role !== 'staff' && /\/clients\/partner\//.test(x.body || '')); const adm = S.role === 'admin'; if (x.aud === 'all') return true; if (x.role === 'client' || (x.role === 'investor' && x.kind === 'profile_review')) return !adm; /* v683: إشعار مراحل التوثيق لصاحب الملف */ /* v577: إشعار موجّه للعميل (طلباته) يظهر في حسابه */ if (DBN_STAFF.indexOf(x.kind) >= 0) return adm; return adm ? x.role === 'staff' : x.role !== 'staff'; }
 function dbSeen() { try { return JSON.parse(localStorage.getItem(DBN_K) || '{}') || {}; } catch (err) { return {}; } }
 function dbMark(ids) { try { const m = dbSeen(); ids.forEach(function (i) { if (!m[i]) m[i] = 1; }); const k = Object.keys(m); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete m[x]; }); localStorage.setItem(DBN_K, JSON.stringify(m)); } catch (err) { void err; } }
@@ -6423,10 +6423,11 @@ function conHubPage() {
     const L = THREADS.filter(function (t) { return fit(t, d[0]); }), u = L.filter(function (t) { return t.unread; }).length;
     return { ic: d[2], t: d[1], n: mw(L.length), badge: u ? [u === 1 ? 'رد جديد واحد' : fmtNum(u) + ' ردود جديدة', 'warn'] : null, go: function () { go('msg'); S.mst = d[0] === 'all' ? '' : d[0]; draw(); } };
   }).concat([{ ic: 'note-pencil:teal', t: 'مراسلة جديدة', d: 'شكوى أو دعم فني أو استفسار، مع إرفاق ملفات', go: function () { go('msg'); S.msg = 'new'; draw(); } }]);
+  const ms1 = LIVE.on ? [{ ic: 'mail', t: 'مراسلاتي وراسلنا', d: 'اختر الموضوع وأرسل، وتابع الرد هنا', go: function () { go('msg'); } }] : ms; /* v2131: كانت الأعداد من بيانات المعاينة */
   const all = buildNotifs();
   const ns = NSEC.map(function (c) { const L = nIn(all, c[0]), u = L.filter(isNew).length; return { ic: c[3], t: c[1], d: c[2], n: nw(L.length), badge: u ? [fmtNum(u) + ' جديد', 'warn'] : null, go: function () { openNs(c[0]); } }; })
     .concat([{ ic: NPS[3], t: NPS[1], d: NPS[2], go: function () { openNs('prefs'); } }]);
-  return secHub('con', { t: 'التواصل', s: 'مراسلاتك مع فرق تيرا وإشعاراتك في مكان واحد.', ic: 'mail' }, [['ms', 'مركز المراسلات', 'mail', ms], ['nt', 'مركز الإشعارات', 'bell', ns]]);
+  return secHub('con', { t: 'التواصل', s: 'مراسلاتك مع فرق تيرا وإشعاراتك في مكان واحد.', ic: 'mail' }, [['ms', 'مركز المراسلات', 'mail', ms1], ['nt', 'مركز الإشعارات', 'bell', ns]]);
 }
 function memHubPage() {
   const g = function (k) { return function () { go('other', k); }; };
@@ -17043,7 +17044,7 @@ function shell() {
     return '<div class="t2-side-g">' + (g[0] ? '<button class="t2-side-gh" type="button"><span>' + g[0] + '</span><span class="t2-chev" aria-hidden="true"></span></button>' : '') + '<div class="t2-side-gb">' +
       (g[1].map(function (i) { return '<button class="t2-side-i' + (i[0] === on ? ' is-on' : '') + '" type="button" data-nav="' + i[0] + '"><span class="t2-side-ic">' + tile(i[0]) + '</span><span class="t2-side-l">' + (i[0] === 'adm-home' ? admHomeT() : i[1]) + '</span></button>'; }).join('')) + '</div></div>';
   }).join('');
-  const dock = (ADMIN ? (TQP ? [['pt-home', 'الرئيسية'], ['pt-opp', 'الشراكات'], ['pt-ov', 'المالية'], ['pt-rep', 'التقارير'], ['tq-account', 'حسابك']] /* v1773 */ : (typeof cuDockAdm === 'function' ? cuDockAdm : function (x) { return x; })([['adm-home', admHomeT()], ['adm-more', 'الأقسام'], ['sys', 'الإعدادات'], ['tq-account', 'حسابك']])) : (window.__clPre && window.__clPre() ? window.__CL_PRE_DOCK : [['dash', 'الرئيسية'], ['store', 'المتجر'], ['more', 'الأقسام'], ['tq-account', 'حسابك']])).map(function (i) { return '<button type="button" class="t2-dock-i' + (i[0] === on ? ' is-on' : '') + '" data-nav="' + i[0] + '">' + tile(i[0]) + '<span class="t2-dock-l">' + i[1] + '</span></button>'; }).join('');
+  const dock = (ADMIN ? (TQP ? [['pt-home', 'الرئيسية'], ['pt-opp', 'الشراكات'], ['pt-ov', 'المالية'], ['pt-rep', 'التقارير'], ['pt-msg', 'التواصل'], ['tq-account', 'حسابك']] /* v1773 · v2131 */ : (typeof cuDockAdm === 'function' ? cuDockAdm : function (x) { return x; })([['adm-home', admHomeT()], ['adm-more', 'الأقسام'], ['sys', 'الإعدادات'], ['tq-account', 'حسابك']])) : (window.__clPre && window.__clPre() ? window.__CL_PRE_DOCK : [['dash', 'الرئيسية'], ['store', 'المتجر'], ['more', 'الأقسام'], ['tq-account', 'حسابك']])).map(function (i) { return '<button type="button" class="t2-dock-i' + (i[0] === on ? ' is-on' : '') + '" data-nav="' + i[0] + '">' + tile(i[0]) + '<span class="t2-dock-l">' + i[1] + '</span></button>'; }).join('');
   return '<div class="t2 t2-app ' + (ADMIN ? 'is-admin' : 'is-client') + '"><header class="t2-head is-v3"><div class="t2-hd-brand"><img class="t2-hd-logo" src="' + IMG.logo + '" alt="تيرا"><span class="t2-hd-name">منصةُ الخدمات</span></div>' +
     '<button type="button" class="t2-hcmd" aria-label="البحث"><span class="t2-hcmd-i" aria-hidden="true"></span><span class="t2-hcmd-t">ابحث عن منتج أو قسم…</span><kbd class="t2-kbd">Ctrl K</kbd></button><div class="t2-hd-sp"></div>' +
     '<div class="t2-hd-r"><button type="button" class="t2-hwho lv-who" aria-haspopup="dialog" aria-expanded="false"><span class="t2-avatar">' + (ADMIN ? 'م' : 'ع') + '</span><span class="t2-hwho-n">' + (ADMIN && !TQP ? 'المشرف العام' : ME.name) + '</span><span class="t2-hwho-r">' + (TQP ? 'الشريك' : ADMIN ? (typeof cuCtxLabel === 'function' ? cuCtxLabel() : 'المشرف') : 'العميل') + '</span><span class="lv-caret" aria-hidden="true">' + ui('caret-down', 12) + '</span></button>' +
@@ -35072,6 +35073,7 @@ if (LIVE.on) {
     liveRoleSync().then(function () { return liveData(); }).catch(function () { /* الأقسام تبقى فارغة بلا بيانات تجريبية */ }).then(function () {
       /* التحديث يُبقي الصفحة نفسها: يُعاد استرجاع موضع التنقل بعد وصول البيانات الحقيقية (العقد والدفعة والإيصال وملف العميل) */
       try { if (window.__navRaw) { sessionStorage.setItem(NAVKEY, window.__navRaw); window.__navRaw = ''; loadNav(); navFit(); if (FX.pfc) ADM.pfc = FX.pfc; } } catch (err) { void err; }
+      if (TQP) deskLinkTake(); /* v2131: رابط مراسلة الشريك */
       return S.role === 'client' ? livePayReturn().catch(function () { /* */ }).then(function () { if (typeof deskLinkTake === 'function') deskLinkTake(); /* v560 */ }) : null; }).then(function () { return liveStaffRole(); }).then(function () { boot(S.dev || 'web'); liveFilmAuto(); navReady(); try { if (window.__cpgResume) return window.__cpgResume(); } catch (err) { void err; } }); /* v577 */
   }).catch(function (err) {
     if (err && err.message === 'auth') { toLogin(); return; }
@@ -42581,31 +42583,21 @@ const DSK_PRI = { normal: 'عادية', medium: 'متوسطة', high: 'عالي�
 const dskTone = function (s) { return s === 'new' || s === 'waiting_customer' ? 'warn' : (s === 'resolved' || s === 'closed') ? 'ok' : 'info'; };
 const dskDate = function (v) { try { return v ? iso(new Date(v)) : '—'; } catch (err) { return '—'; } };
 const dskOpts = function (o) { return Object.keys(o || {}).filter(function (k) { return k !== 'draft'; }).map(function (k) { return [k, o[k]]; }); };
+/* v2131: شاشة التواصل واحدة للعميل والشريك والزائر — assets/js/desk-me.js. عنصر ثابت لا يُعاد بناؤه مع رسم المنصة، فلا يضيع ما يكتبه. */
+const DKM = { h: null };
 function deskMine() {
-  if (DSK.cur) return DSK.cur === 'new' ? deskMineForm() : deskMineView(DSK.cur); /* v560 · v562 */
-  const head = e('div', { class: 'mt-top' }, [e('span'), liveOk(DS.button('مراسلة جديدة', { tone: 'primary', ui: 'plus', size: 'sm', onClick: function () { DSK.cur = 'new'; DSK.nf = null; draw(); toTop(); } }))]);
-  if (!DSK.mine && !DSK.mineErr && !DSK.mineBusy) {
-    DSK.mineBusy = true;
-    clApi('/api/desk/threads').then(function (j) { DSK.mine = (j && j.threads) || []; DSK.mineBusy = false; draw(); })
-      .catch(function (err) { DSK.mineErr = (err && err.message) || 'تعذّر جلب المراسلات.'; DSK.mineBusy = false; draw(); });
-  }
-  if (DSK.mineErr) return [head, DS.note('warn', 'تعذّر جلب مراسلاتك', DSK.mineErr, liveOk(DS.button('إعادة المحاولة', { size: 'sm', onClick: function () { DSK.mineErr = ''; DSK.mine = null; draw(); } })))];
-  if (!DSK.mine) return [head, DS.note('info', 'جارٍ جلب مراسلاتك…', '')];
-  const L = DSK.mine.filter(function (t) { return t.status !== 'draft'; });
-  if (!L.length) return [head, DS.note('info', 'لا توجد مراسلات بعد', 'لتقديم طلب أو شكوى أو طلب دعم اضغط «مراسلة جديدة».')];
-  return [head, e('div', { class: 'nr-gl' }, L.map(function (t) {
-    return e('article', { class: 'nr' }, [e('button', { type: 'button', class: 'nr-main', onClick: function () { deskMineGo(t.ref); } }, [
-      e('span', { class: 'nr-ic' }, frag(tile('mail'))),
-      e('span', { class: 'nr-b' }, [e('span', { class: 'nr-top' }, [e('b', {}, t.subject || '—'), e('time', {}, dskDate(t.updated_at || t.created_at))]),
-        e('span', { class: 'nr-meta' }, [e('span', { class: 'nr-k is-' + dskTone(t.status) }, DSK_ST[t.status] || t.status), e('span', { class: 'nr-s' }, DSK_KIND[t.kind] || t.kind), e('span', { class: 'nr-s' }, ltr(t.ref))])]),
-      e('span', { class: 'nsc-go' }, frag(ui('caret-left', 16)))])]);
-  }))];
+  if (typeof CPV !== 'undefined' && CPV.on) return [DS.note('info', 'مراسلات العميل', 'لا تُعرض في المعاينة. تجدها في «التذاكر والمراسلات».')];
+  if (!window.TeraDesk) return [DS.note('warn', 'تعذّر تحميل التواصل', 'حدّث الصفحة.')];
+  const aud = TQP ? 'partner' : 'client', ref = DSK.cur, cmp = S.msg === 'new' ? (S.mf && S.mf.link) || '' : null; DSK.cur = ''; if (cmp !== null) S.msg = 'list';
+  if (!DKM.h) DKM.h = TeraDesk.mount({ aud: aud, token: liveToken, ref: ref || '' });
+  else if (ref) DKM.h.open(ref); else if (!DKM.h.el.isConnected) DKM.h.fresh();
+  if (cmp !== null && !ref) DKM.h.topic(cmp ? 'complaint' : '', cmp);
+  return [DKM.h.el];
 }
 /* v560: مراسلة العميل تُفتح داخل حسابه (بهوية المنصة وقوائمها) بدل صفحة /desk القديمة،
  * ورابط البريد وواتساب لصاحب الحساب: /clients/?desk=TERA-000001 — يُحفظ قبل الدخول ويُفتح بعده. */
 const DSK_REF = /^TERA-[0-9]{6,8}$/;
 try { const dq = new URLSearchParams(location.search).get('desk') || ''; if (/^\/clients\//.test(location.pathname) && DSK_REF.test(dq)) sessionStorage.setItem('tera.desk.ref', JSON.stringify({ ref: dq, at: Date.now() })); } catch (err) { void err; }
-function deskMineGo(ref) { DSK.cur = ref; DSK.view = null; DSK.vErr = ''; DSK.vBusy = false; DSK.reply = ''; DSK.sending = false; draw(); toTop(); }
 function deskLinkTake() {
   let ref = '';
   try {
@@ -42617,7 +42609,7 @@ function deskLinkTake() {
     if (q) history.replaceState(null, '', location.pathname + location.hash);
   } catch (err) { void err; }
   if (!ref) return;
-  S.tab = 'msg'; DSK.cur = ref; DSK.view = null; DSK.vErr = ''; DSK.vBusy = false; DSK.reply = '';
+  DSK.cur = ref; if (TQP) { S.tab = 'other'; S.other = 'pt-msg'; } else S.tab = 'msg';
 }
 /* v2129: مرفقات المراسلة — الرفع بالمسار القائم (/api/desk/uploads ثم files)، والصورة الكبيرة تُصغَّر قبل الرفع (الحد 2 ميغابايت) */
 const deskShrink = function (f) {
@@ -42639,59 +42631,6 @@ async function deskUp(box, file) {
   return { id: j.file.id, name: j.file.name || f.name };
 }
 function deskPick(multi, on) { const i = e('input', { type: 'file', hidden: true, accept: 'image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt' }); if (multi) i.multiple = true; i.addEventListener('change', function () { const L = [].slice.call(i.files || []); i.remove(); if (L.length) on(L); }); document.body.appendChild(i); i.click(); }
-function deskFiles(ref, L) { return (L || []).length ? e('div', { class: 'mt-fl' }, L.map(function (a) { return e('button', { type: 'button', class: 'mt-f', 'data-live-ok': '', onClick: function () { window.tqView(async function () { const r = await fetch('/api/desk/threads/' + encodeURIComponent(ref) + '/files/' + encodeURIComponent(a.id), { headers: { Authorization: 'Bearer ' + (await liveToken()) }, cache: 'no-store' }); if (!r.ok) throw new Error('تعذّر فتح المرفق.'); return new Blob([await r.arrayBuffer()], { type: a.type || r.headers.get('content-type') || 'application/octet-stream' }); }, a.name || 'مرفق'); } }, [frag(ui('paperclip', 16)), e('span', {}, a.name || 'مرفق')]); })) : null; }
-/* ما يطلبه الفريق: كل مطلوب في سطره بزر إرفاق أو خانة كتابة */
-function deskAsks(t, RP) {
-  const L = (t.asks || []).filter(function (a) { return !a.off; }); if (!L.length) return null;
-  const n = L.filter(function (a) { return a.done_at; }).length;
-  return e('section', { class: 'mt-ask' }, [e('div', { class: 'mt-ask-h' }, [frag(tile('mail')), e('b', {}, n === L.length ? 'أرسلت كل المطلوب' : 'المطلوب منك'), e('span', {}, ltr(n + ' / ' + L.length))]),
-    e('ul', {}, L.map(function (a) { const D = RP.a[a.id] || (RP.a[a.id] = { text: '', files: [] });
-      return e('li', { class: a.done_at ? 'is-done' : '' }, [e('b', {}, [a.done_at ? frag(ui('check-circle', 20)) : null, a.label].filter(Boolean)),
-        a.done_at ? (a.t === 'file' ? deskFiles(t.ref, a.files) : e('span', { class: 'mt-ans' }, a.answer || '')) : a.t === 'text' ? e('input', { class: 't2-input', type: 'text', maxlength: '1000', value: D.text, placeholder: 'اكتب ' + a.label, 'aria-label': a.label, onInput: function (ev) { D.text = ev.target.value; } })
-          : e('div', { class: 'mt-fl' }, D.files.map(function (f) { return e('button', { type: 'button', class: 'mt-f', 'data-live-ok': '', 'aria-label': 'إزالة ' + f.name, onClick: function () { D.files = D.files.filter(function (x) { return x !== f; }); draw(); } }, [e('span', {}, f.name), frag(ui('x', 14))]); }).concat([liveOk(DS.button(RP.up === a.id ? 'جارٍ الرفع…' : D.files.length ? 'ملف آخر' : 'إرفاق', { size: 'sm', ui: 'paperclip', disabled: !!RP.up || !!DSK.sending, onClick: function () { deskAdd(RP, a.id, D.files); } }))]))].filter(Boolean)); }))]);
-}
-function deskAdd(RP, k, to) { deskPick(true, function (L) { RP.up = k; draw(); L.slice(0, 5).reduce(function (p, f) { return p.then(function () { return deskUp(RP, f).then(function (x) { to.push(x); }); }); }, Promise.resolve()).catch(function (err) { snack((err && err.message) || 'تعذّر إرفاق الملف.'); }).then(function () { RP.up = ''; draw(); }); }); }
-function deskMineView(ref) {
-  const RP = DSK.rp && DSK.rp.ref === ref ? DSK.rp : (DSK.rp = { ref: ref, t: '', up: '', files: [], a: {} });
-  const back = DS.button('رجوع إلى مراسلاتي', { size: 'sm', ui: 'caret-right', onClick: function () { DSK.cur = ''; DSK.view = null; DSK.vErr = ''; DSK.reply = ''; DSK.mine = null; draw(); toTop(); } });
-  const top = e('div', { class: 'mt-top' }, [back, e('span')]);
-  if (!DSK.view && !DSK.vErr && !DSK.vBusy) {
-    DSK.vBusy = true;
-    clApi('/api/desk/threads/' + encodeURIComponent(ref)).then(function (j) {
-      if (DSK.cur !== ref) return;
-      if (!j || !j.thread) throw new Error((j && j.message) || 'المراسلة غير موجودة.');
-      DSK.view = j.thread; DSK.vBusy = false; draw();
-    }).catch(function (err) { if (DSK.cur !== ref) return; DSK.vBusy = false; DSK.vErr = (err && err.message) || 'تعذّر فتح المراسلة.'; draw(); });
-  }
-  if (DSK.vErr) return [top, DS.note('warn', 'تعذّر فتح المراسلة ' + ref, DSK.vErr + ' تأكّد أنك دخلت بالحساب نفسه (البريد أو الجوال) الذي أُرسلت منه المراسلة.',
-    liveOk(DS.button('إعادة المحاولة', { size: 'sm', onClick: function () { DSK.vErr = ''; draw(); } })))];
-  if (!DSK.view) return [top, DS.note('info', 'جارٍ فتح المراسلة…', '')];
-  const t = DSK.view, msgs = t.messages || [], tone = dskTone(t.status);
-  const closed = t.status === 'closed' || t.status === 'draft';
-  const head = e('section', { class: 'mt-h' }, [e('span', { class: 'mt-ic' }, frag(tile('mail'))),
-    e('div', { class: 'mt-t' }, [e('b', {}, t.subject || '—'), e('span', {}, [ltr(t.ref), ' · ' + (t.kind_label || DSK_KIND[t.kind] || '') + ' · ' + dskDate(t.created_at)])]),
-    e('span', { class: 'mt-st is-' + (tone === 'warn' ? 'warn' : tone === 'ok' ? 'ok' : 'info') }, t.status_label || DSK_ST[t.status] || t.status)]);
-  const conv = msgs.length ? e('ol', { class: 'mt-c' }, msgs.map(function (m) {
-    const me = m.role !== 'staff';
-    return e('li', { class: 'mt-m ' + (me ? 'is-me' : 'is-staff') }, [e('span', { class: 'mt-av' }, me ? (ME.name || 'ع').slice(0, 1) : frag(tile('payshield'))),
-      e('div', { class: 'mt-bub' }, [e('div', { class: 'mt-who' }, [e('b', {}, me ? 'أنت' : 'فريق تيرا'), e('time', {}, ltr(dskDate(m.at)))]), e('p', { style: 'white-space:pre-wrap' }, m.body || ''), deskFiles(ref, m.attachments)].filter(Boolean))]);
-  })) : e('p', { style: 'white-space:pre-wrap;line-height:1.9' }, t.details || '—');
-  const asks = closed ? null : deskAsks(t, RP), open = (t.asks || []).filter(function (a) { return !a.off && !a.done_at; });
-  const need = t.status === 'waiting_customer' && !open.length ? DS.note('warn', 'نحتاج إلى معلومات إضافية', 'أضف المطلوب في الرد أدناه.') : null;
-  const reply = closed ? DS.note('info', 'المراسلة مغلقة', 'لا يمكن الرد عليها. إن احتجت شيئًا آخر فافتح مراسلة جديدة.')
-    : e('section', { class: 'mt-r' }, [e('textarea', { class: 't2-input', rows: '3', placeholder: open.length ? 'أضف توضيحًا إن أردت…' : 'اكتب ردك…', 'aria-label': 'ردّك', onInput: function (ev) { DSK.reply = ev.target.value; } }, DSK.reply || ''),
-      RP.files.length ? e('div', { class: 'mt-fl' }, RP.files.map(function (f) { return e('button', { type: 'button', class: 'mt-f', 'data-live-ok': '', 'aria-label': 'إزالة ' + f.name, onClick: function () { RP.files = RP.files.filter(function (x) { return x !== f; }); draw(); } }, [e('span', {}, f.name), frag(ui('x', 14))]); })) : null,
-      e('div', { class: 'mt-r-a' }, [liveOk(DS.button(RP.up === '*' ? 'جارٍ الرفع…' : 'إرفاق ملف', { ui: 'paperclip', disabled: !!RP.up || !!DSK.sending, onClick: function () { deskAdd(RP, '*', RP.files); } })), liveOk(DS.button(DSK.sending ? 'جارٍ الإرسال…' : open.length ? 'إرسال المطلوب' : 'إرسال الرد', { tone: 'primary', ui: 'caret-left', disabled: !!DSK.sending || !!RP.up, onClick: function () {
-        const v = String(DSK.reply || '').trim(), ans = open.map(function (a) { const D = RP.a[a.id] || {}; return { id: a.id, text: String(D.text || '').trim(), file_ids: (D.files || []).map(function (f) { return f.id; }) }; }).filter(function (x) { return x.text || x.file_ids.length; });
-        if (v.length < 2 && !ans.length && !RP.files.length) { snack(open.length ? 'أرفق المطلوب أو اكتب ردك أولًا.' : 'اكتب ردك أولًا.'); return; }
-        DSK.sending = true; draw();
-        clPost('/api/desk/threads/' + encodeURIComponent(ref) + '/reply', { text: v, upload_token: RP.t || undefined, file_ids: RP.files.map(function (f) { return f.id; }), answers: ans }).then(function (j) {
-          if (!j || j.ok === false) throw new Error((j && j.message) || 'تعذّر الإرسال.');
-          DSK.view = j.thread || null; DSK.rp = null; DSK.reply = ''; DSK.sending = false; DSK.mine = null; snack('أُرسل ردك إلى فريق تيرا.'); draw();
-        }).catch(function (err) { DSK.sending = false; snack((err && err.message) || 'تعذّر الإرسال.'); draw(); });
-      } }))])]);
-  return [top, head, need, asks, conv, reply].filter(Boolean);
-}
 /* v561: «التذاكر والمراسلات» قسمٌ مستقل في القائمة الجانبية = مراسلات العملاء الحقيقية (مركز المراسلات)،
  * وخانات لوحة المشرف تُقرأ منها، وملاحظة أعلى ملف العميل للعقود المسدَّدة بالكامل غير المُقفلة. */
 function deskTickets() {
@@ -42720,54 +42659,6 @@ function cuPaidOpenNote(r) {
     const n = DS.note('warn', 'عقود مسدَّدة بالكامل بانتظار الإقفال', L.map(function (x) { return x.contract_no + (x.last_paid ? ' (آخر سداد ' + x.last_paid + ')' : ''); }).join('، ') + ' — اكتمل سدادها ولم تُقفل بعد، بانتظار قرار الإقفال.');
     return [r[0], n].concat(r.slice(1));
   } catch (err) { return r; }
-}
-/* v562: «مراسلة جديدة» داخل حساب العميل بهوية المنصة (بدل صفحة /desk القديمة) — الاسم والبريد والجوال من الحساب نفسه */
-function deskMineForm() {
-  const F = DSK.nf || (DSK.nf = { kind: 'request', subject: '', details: '', order_ref: '', request_type: '', service: '', complaint_type: '', support_type: '', prof: null, perr: '', pbusy: false, sending: false });
-  const back = DS.button('رجوع إلى مراسلاتي', { size: 'sm', ui: 'caret-right', onClick: function () { DSK.cur = ''; DSK.nf = null; draw(); toTop(); } });
-  const top = e('div', { class: 'mt-top' }, [back, e('span')]);
-  if (!F.prof && !F.perr && !F.pbusy) {
-    F.pbusy = true;
-    Promise.all([clApi('/api/desk/session'), DSK.meta ? Promise.resolve(DSK.meta) : fetch('/api/desk/meta', { cache: 'no-store' }).then(function (r) { return r.json(); })]).then(function (r) {
-      F.pbusy = false;
-      if (r[1] && r[1].catalog) DSK.meta = r[1];
-      if (!r[0] || !r[0].signed_in || !r[0].profile) F.perr = 'تعذّر التحقق من حسابك — أعد تسجيل الدخول ثم حاول مرة أخرى.';
-      else F.prof = r[0].profile;
-      draw();
-    }).catch(function (err) { F.pbusy = false; F.perr = (err && err.message) || 'تعذّر تجهيز النموذج.'; draw(); });
-  }
-  if (F.perr) return [top, DS.note('warn', 'تعذّر فتح نموذج المراسلة', F.perr, liveOk(DS.button('إعادة المحاولة', { size: 'sm', onClick: function () { F.perr = ''; draw(); } })))];
-  if (!F.prof || !DSK.meta) return [top, DS.note('info', 'جارٍ تجهيز النموذج…', '')];
-  const cat = DSK.meta.catalog || {}, P = F.prof;
-  const list = function (arr) { return (arr || []).map(function (x) { return [x, x]; }); };
-  const first = function (k, arr) { if (!F[k] && arr && arr.length) F[k] = arr[0]; };
-  first('request_type', cat.requestTypes); first('service', cat.services); first('complaint_type', cat.complaintTypes); first('support_type', cat.supportTypes);
-  const sel = function (k, arr) { return DS.select({ value: F[k], options: list(arr), onChange: function (v) { F[k] = v; } }); };
-  const inp = function (k, ph, max) { return e('input', { class: 't2-input', type: 'text', maxlength: String(max || 160), placeholder: ph || '', value: F[k] || '', onInput: function (ev) { F[k] = ev.target.value; } }); };
-  const kinds = [['request', 'طلب'], ['complaint', 'شكوى'], ['support', 'دعم']];
-  const typeFields = F.kind === 'request' ? [DS.editField('نوع الطلب', sel('request_type', cat.requestTypes)), DS.editField('الخدمة', sel('service', cat.services))]
-    : F.kind === 'complaint' ? [DS.editField('نوع الشكوى', sel('complaint_type', cat.complaintTypes))] : [DS.editField('نوع الدعم', sel('support_type', cat.supportTypes))];
-  const noPhone = !P.phone;
-  return [top,
-    cuSec('مراسلة جديدة', 'chat-circle-dots', [
-      DS.note('info', 'بياناتك من حسابك', 'تصل الردود والتحديثات إلى بريدك وجوالك المسجّلين، ويمكنك متابعتها من «مركز المراسلات».'),
-      DS.fields([['الاسم', P.name || '—'], ['البريد الإلكتروني', P.email ? ltr(P.email) : '—'], ['رقم الجوال', P.phone ? ltr(P.phone) : '—']]),
-      noPhone ? DS.note('warn', 'رقم الجوال غير مسجّل في حسابك', 'أكمل رقم جوالك من «ملفي الشخصي» أولًا، ثم أرسل المراسلة.') : null,
-      e('div', { class: 'sys-form is-2 cu-bd-form' }, [DS.editField('نوع المراسلة', DS.select({ value: F.kind, options: kinds, onChange: function (v) { F.kind = v; draw(); } }))].concat(typeFields).concat([
-        DS.editField('رقم الطلب أو العقد (اختياري)', inp('order_ref', 'مثال: TRA-20260101-001', 40))])),
-      DS.editField('الموضوع', inp('subject', 'موضوع مختصر وواضح', 160)),
-      DS.editField('التفاصيل', e('textarea', { class: 't2-input', rows: '5', maxlength: '4000', placeholder: 'اكتب تفاصيل مراسلتك…', onInput: function (ev) { F.details = ev.target.value; } }, F.details || '')),
-      e('div', { class: 'mt-r-a' }, [liveOk(DS.button(F.sending ? 'جارٍ الإرسال…' : 'إرسال المراسلة', { tone: 'primary', ui: 'paper-plane-tilt', disabled: !!F.sending || noPhone, onClick: function () {
-        const subj = String(F.subject || '').trim(), det = String(F.details || '').trim();
-        if (subj.length < 3) { snack('اكتب موضوعًا مختصرًا وواضحًا.'); return; }
-        if (det.length < 10) { snack('اكتب تفاصيل المراسلة بشكل واضح.'); return; }
-        F.sending = true; draw();
-        clPost('/api/desk/threads', { kind: F.kind, subject: subj, details: det, order_ref: String(F.order_ref || '').trim(), request_type: F.request_type, service: F.service, complaint_type: F.complaint_type, support_type: F.support_type, name: P.name, email: P.email, phone: P.phone }).then(function (j) {
-          if (!j || j.ok === false || !j.ref) throw new Error((j && j.message) || 'تعذّر إرسال المراسلة.');
-          DSK.nf = null; DSK.mine = null; snack('أُرسلت مراسلتك برقم ' + j.ref + '.'); deskMineGo(j.ref);
-        }).catch(function (err) { F.sending = false; snack((err && err.message) || 'تعذّر إرسال المراسلة.'); draw(); });
-      } }))])
-    ])].filter(Boolean);
 }
 function deskLoad(force) {
   if (DSK.busy || (!force && DSK.rows && Date.now() - DSK.at < 30000)) return;
@@ -46833,7 +46724,7 @@ if (TQP && LIVE.on) {
     const PT = [['pt-home', 'الرئيسية', 'house'],
       ['pt-opp', 'سوق الفرص', 'storefront'], ['pt-opp-ext', 'سوق الفرص', 'storefront'], ['pt-rec-opp', 'المشاركات', 'handshake'], ['pt-rec-ext', 'المشاركات', 'handshake'], ['pt-ctr', 'المشاركات', 'handshake'],
       ['pt-ov', 'محفظتي', 'wallet'], ['pt-dep', 'إيداع رصيد', 'arrow-down'], ['pt-wd', 'سحب إلى حسابي', 'arrow-up'], ['pt-bank', 'حسابي البنكي', 'bank'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-stmt', 'كشف الحساب', 'file-text'],
-      ['pt-rep', 'التقارير', 'chart-bar']];
+      ['pt-rep', 'التقارير', 'chart-bar'], ['pt-msg', 'التواصل', 'chat-circle-dots']];
     PT.forEach(function (x) { ICON[x[0]] = [x[2], 'teal']; });
     const ptSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
     /* الرئيسية: بطاقة الترحيب ومؤشرات لوحة البوابة الأصلية (قيد الإعداد) — بقوالب المنصة الجديدة نفسها (tqn-hero · tqn-hk) */
@@ -46846,11 +46737,11 @@ if (TQP && LIVE.on) {
         e('div', { class: 'tqn-hk-g' }, [hk('chart-bar', 'blue', 'آخر تقييم للمحفظة'), hk('handshake', 'violet', 'عدد العقود الإجمالي'), hk('wallet', 'saffron', 'الرصيد المتاح')])])]; /* v1774: حاوية tqn-home — بلا عنوان صفحة فوق بطاقة الترحيب كما في الرئيسية */
     };
     lp('pt-home', 'الرئيسية', null, 'pt-home', ptHome);
-    PT.slice(1).forEach(function (x) { lp(x[0], x[1], 'pt-home', x[0], ptSoon(x[1], x[2])); });
+    PT.slice(1).forEach(function (x) { lp(x[0], x[1], 'pt-home', x[0], x[0] === 'pt-msg' ? deskMine : ptSoon(x[1], x[2])); });
     /* القائمة الأصلية (مصدر بنود المنصة الجديدة): مفاتيح الشريك وحدها */
     NAV_ADM.length = 0;
     NAV_ADM.push(['', [['pt-home', 'الرئيسية']]], ['الشراكات', [['pt-opp', 'سوق الفرص'], ['pt-ctr', 'المشاركات']]],
-      ['المالية', PT.slice(6, 12).map(function (x) { return [x[0], x[1]]; })], ['التقارير', PT.slice(12).map(function (x) { return [x[0], x[1]]; })]);
+      ['المالية', PT.slice(6, 12).map(function (x) { return [x[0], x[1]]; })], ['التقارير', PT.slice(12, 13).map(function (x) { return [x[0], x[1]]; })], ['التواصل', [['pt-msg', 'التواصل']]]);
     /* قائمة الحساب: الدور الحالي «منصة الشريك» والتبديل إلى أدوار الحساب الأخرى — كل منصة تُفتح في رابطها */
     const toRole = function (role, url) { liveSb('rpc/set_active_role', { body: { p_role: role, p_user_agent: navigator.userAgent } }).catch(function () { return null; }).then(function () { location.assign(url); }); };
     ptWhoMenu = function () {

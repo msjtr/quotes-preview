@@ -63,7 +63,7 @@
     ['', [['pt-home', 'الرئيسية', ['pt-home']]]],
     ['الشراكات', [['pt-opp', 'سوق الفرص', ['pt-opp']], ['pt-ctr', 'المشاركات', ['pt-ctr']]]],
     ['المالية', [['pt-ov', 'محفظتي', ['pt-ov']], ['pt-dep', 'إيداع رصيد', ['pt-dep']], ['pt-wd', 'سحب إلى حسابي', ['pt-wd']], ['pt-bank', 'حسابي البنكي', ['pt-bank']], ['pt-profit', 'الأرباح الدورية', ['pt-profit']], ['pt-stmt', 'كشف الحساب', ['pt-stmt']]]],
-    ['', [['pt-rep', 'التقارير', ['pt-rep']]]]
+    ['', [['pt-rep', 'التقارير', ['pt-rep']], ['pt-msg', 'التواصل', ['pt-msg']]]] /* v2131 */
   ];
 
   /* اسم بديل للقسم نفسه في القائمة الأصلية (المفتاح القديم للقسم ذاته فقط) */
@@ -154,8 +154,8 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-tr': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
   };
   GLY['comm-hub'] = 'chat-circle-dots'; COLK['comm-hub'] = 'red'; GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
-  Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'handshake', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-bank': 'bank', 'par-tr': 'bank', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar' }); /* v1773 */
-  Object.assign(COLK, { 'pt-home': 'teal', 'pt-opp': 'violet', 'pt-rec-opp': 'violet', 'pt-rec-ext': 'violet', 'pt-ctr': 'violet', 'pt-ov': 'saffron', 'pt-dep': 'saffron', 'pt-tx': 'saffron', 'pt-profit': 'saffron', 'pt-wd': 'saffron', 'pt-bank': 'saffron', 'pt-wdh': 'saffron', 'pt-stmt': 'saffron', 'pt-rep': 'blue' });
+  Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'handshake', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-bank': 'bank', 'par-tr': 'bank', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-msg': 'chat-circle-dots' }); /* v1773 */
+  Object.assign(COLK, { 'pt-home': 'teal', 'pt-opp': 'violet', 'pt-rec-opp': 'violet', 'pt-rec-ext': 'violet', 'pt-ctr': 'violet', 'pt-ov': 'saffron', 'pt-dep': 'saffron', 'pt-tx': 'saffron', 'pt-profit': 'saffron', 'pt-wd': 'saffron', 'pt-bank': 'saffron', 'pt-wdh': 'saffron', 'pt-stmt': 'saffron', 'pt-rep': 'blue', 'pt-msg': 'teal' });
   Object.assign(GLY, { 'par-tr': 'bank', 'par-opp': 'storefront', 'par-rec-opp': 'handshake', 'par-rec-ext': 'arrows-clockwise', 'par-ctr': 'handshake', 'par-ov': 'wallet', 'par-dep': 'arrow-down', 'par-tx': 'list-checks', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-wdh': 'receipt', 'par-stmt': 'file-text', 'par-rep': 'chart-bar' }); /* v1771: قسم الشركاء */
   Object.assign(GLY, { 'par-cl': 'handshake', 'par-diff': 'arrows-left-right', 'par-fees': 'receipt', 'par-acct': 'shield-check', 'par-list': 'users-three', 'par-set-inv': 'gear-six', 'par-set-pf': 'gear-six' }); /* v1778 */
   Object.assign(COLK, { 'par-cl': 'teal', 'par-diff': 'saffron', 'par-fees': 'violet', 'par-acct': 'red', 'par-list': 'teal', 'par-set-inv': 'slate', 'par-set-pf': 'slate' });
