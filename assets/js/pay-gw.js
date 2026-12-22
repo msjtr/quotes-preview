@@ -317,7 +317,10 @@
     var C = S.filter(function (x) { return x.k === 'claim'; }), Q = S.filter(function (x) { return x.k === 'q'; });
     var CK = {}, CO = [];
     S.forEach(function (x) { var k = (x.c || ('?' + x.trx)) + ':' + x.k; if (!CK[k]) { CK[k] = { c: x.c, n: 0, pm: 0, diff: 0, q: x.k === 'q', ops: [] }; CO.push(k); } var g = CK[k]; g.n++; g.pm = Math.max(g.pm, x.pm || 0); g.diff = R2(g.diff + x.diff); g.ops.push(x); });
-    return { S: S, ids: D.map(function (d) { return d.id; }), F: F, nC: C.length, nQ: Q.length, vC: sm(C, function (x) { return x.diff; }), vQ: sm(Q, function (x) { return x.diff; }), fd: sm(S, function (x) { return x.pf - x.ef; }), vd: sm(S, function (x) { return x.pv - x.ev; }), td: sm(S, function (x) { return x.diff; }),
+    var CI = {}; CO.forEach(function (k, i) { CK[k].i = i + 1; });
+    var XG = {}, XO = []; S.forEach(function (x) { var k = x.xf || '-'; if (!XG[k]) { XG[k] = { xf: x.xf, xd: x.xd, xn: x.xn, xc: x.xc, ops: [], diff: 0 }; XO.push(k); } XG[k].ops.push(x); XG[k].diff = R2(XG[k].diff + x.diff); });
+    XO.sort(function (a, b) { return a === '-' ? 1 : b === '-' ? -1 : (+a) - (+b); });
+    return { S: S, ids: D.map(function (d) { return d.id; }), F: F, xgroups: XO.map(function (k) { return XG[k]; }), cardOf: function (x) { var g = CK[(x.c || ('?' + x.trx)) + ':' + x.k]; return g && g.c ? '•' + g.c : '—'; }, nC: C.length, nQ: Q.length, vC: sm(C, function (x) { return x.diff; }), vQ: sm(Q, function (x) { return x.diff; }), fd: sm(S, function (x) { return x.pf - x.ef; }), vd: sm(S, function (x) { return x.pv - x.ev; }), td: sm(S, function (x) { return x.diff; }),
       groups: CO.map(function (k) { return CK[k]; }), cards: CO.map(function (k) { var g = CK[k]; return [g.c ? '•' + g.c : '—', g.q ? 'استفسار' : 'مطالبة', g.q ? 'لا يوجد' : cntA(g.pm), cntA(g.n), F(g.diff)]; }) };
   }
   function wTable(head, rows, hl) { return '<div class="gw-wtx"><table class="gw-wt"><thead><tr>' + head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r, i) { return '<tr' + (i === hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
@@ -325,7 +328,7 @@
     var X = claimData(), F = X.F, v = ST.cfv || 'sum';
     if (!X.S.length) return '<section class="gw-pn">' + emp('check-circle', 'green', 'لا مطالبات ولا استفسارات مفتوحة في ' + PARTY[ST.party][0]) + '</section>';
     var h = '<section class="gw-pn">' + sumBar([['', 'عمليات المطالبة', X.S.length, X.td], ['c', 'مطالبات', X.nC, X.vC], ['q', 'استفسارات', X.nQ, X.vQ]])
-      + '<div class="gw-sc">' + seg([['sum', 'الملخص', 'file-text'], ['cards', 'البطاقات', 'credit-card'], ['ops', 'العمليات', 'tray']], v, 'cfv')
+      + '<div class="gw-sc">' + seg([['sum', 'الملخص', 'file-text'], ['xf', 'التحويلات', 'bank'], ['cards', 'البطاقات', 'credit-card']], v, 'cfv')
       + '<span class="gw-end">' + (btn('ملف Paymob', 'cfpdf:pm', { g: 'download-simple', pri: 1, dis: ST.busy === 'pdf' }) + btn('ملف داخلي', 'cfpdf:full', { g: 'download-simple', dis: ST.busy === 'pdf' })) + '</span></div>';
     if (v === 'sum') h += card('file-text', 'ملخص المطالبة', kv([['عدد العمليات', cntA(X.S.length)], ['مطالبات — بطاقات صُنّفت «مدى» قبلها', cntA(X.nC) + ' · ' + F(X.vC) + ' ريال'], ['استفسارات — نسبة غير واردة في الاتفاقية', cntA(X.nQ) + ' · ' + F(X.vQ) + ' ريال'], ['فرق الرسوم', F(X.fd) + ' ريال'], ['فرق الضريبة 15٪', F(X.vd) + ' ريال'], ['الإجمالي المطلوب ردّه', '<b>' + F(X.td) + ' ريال</b>']]))
       + card('info', 'توضيح', '<div class="gw-bd">' + wTable(['البند', 'المقصود'], [['البطاقات', 'جميع البطاقات المستخدمة لدينا صادرة في السعودية من بنوك ومحافظ سعودية، فلا ينطبق عليها سعر البطاقات الدولية.'], ['خصمه Paymob', 'الرسوم التي خصمها Paymob فعلًا من التحويل، شاملةً الضريبة.'], ['المستحق حسب الاتفاقية', 'الرسوم حسب الملحق رقم (1)، شاملةً الضريبة 15٪.'], ['التفاصيل', 'لكل عملية إيصالها وملحقها في الملف المطبوع بعد الملخص.']]) + '</div>');
@@ -335,11 +338,17 @@
       X.groups.forEach(function (g) {
         h += card(g.q ? 'question' : 'warning', (g.c ? 'البطاقة •' + g.c : 'بطاقة') + ' — ' + (g.q ? 'استفسار' : 'مطالبة'), '<div class="gw-bd">'
           + '<p class="gw-sm" style="margin:0 0 8px">' + (g.q ? 'احتسبها Paymob بنسبة غير واردة في الاتفاقية، ولم يحدّد نوعها في تقريره.' : 'صنّفها Paymob «مدى» في ' + cntA(g.pm) + ' سابقة واحتسبها 1٪ + 1، ثم احتسب العمليات التالية بسعر أعلى.') + '</p>'
-          + wTable(['رقم العملية', 'التاريخ', 'تصنيف Paymob', 'السعر المحتسب', 'مبلغ العملية', 'المطلوب ردّه'], g.ops.map(function (x) { return [x.trx, x.d, x.cls, x.rt, F(x.amt), F(x.diff)]; })) + '</div>', '<b>' + F(g.diff) + '</b> ريال');
+          + wTable(['رقم العملية', 'التاريخ', 'تصنيف Paymob', 'السعر المحتسب', 'رقم التحويل'], g.ops.map(function (x) { return [x.trx, x.d, x.cls, x.rt, x.xf || 'لم يُحوَّل']; })) + '</div>', '<b>' + F(g.diff) + '</b> ريال');
       });
     }
-    else h += card('tray', 'عمليات المطالبة', '<div class="gw-bd">' + wTable(['م', 'رقم العملية', 'التاريخ', 'رقم التحويل', 'مبلغ العملية', 'خصمه Paymob (شامل الضريبة)', 'المستحق حسب الاتفاقية', 'فرق الرسوم', 'فرق الضريبة', 'المطلوب ردّه'],
-        X.S.map(function (x, i) { return [String(i + 1), x.trx, x.d, x.xf || 'لم يُحوَّل', F(x.amt), F(x.act), F(x.ef + x.ev), F(x.pf - x.ef), F(x.pv - x.ev), F(x.diff)]; }).concat([['', 'الإجمالي', '', '', F(sum(X.S, function (x) { return x.amt; })), F(sum(X.S, function (x) { return x.act; })), F(sum(X.S, function (x) { return x.ef + x.ev; })), F(X.fd), F(X.vd), F(X.td)]]), X.S.length) + '</div>');
+    else {
+      /* v2115: «التحويلات» — كل تحويل وصل الحساب في بطاقة: رقمه وتاريخه وصافيه، وتحته عملياته التي فيها فرق وما يُطلب ردّه منه */
+      X.xgroups.forEach(function (g) {
+        h += card('bank', g.xf ? 'التحويل ' + g.xf + (g.xd ? ' · ' + g.xd : '') : 'عمليات لم تُحوَّل بعد', '<div class="gw-bd">'
+          + (g.xf ? kv([['صافي المحوَّل إلى الحساب', g.xn != null ? F(g.xn) + ' ريال' : '—'], ['عمليات التحويل كلها', cntA(g.xc)], ['عمليات فيها فرق', cntA(g.ops.length)], ['المطلوب ردّه من هذا التحويل', '<b>' + F(g.diff) + ' ريال</b>']]) : '')
+          + wTable(['رقم العملية', 'التاريخ', 'البطاقة', 'تصنيف Paymob · السعر', 'مبلغ العملية', 'خصمه Paymob', 'المستحق', 'المطلوب ردّه'], g.ops.map(function (x) { return [x.trx, x.d, X.cardOf(x), x.cls + ' · ' + x.rt, F(x.amt), F(x.act), F(x.ef + x.ev), F(x.diff)]; })) + '</div>', '<b>' + F(g.diff) + '</b> ريال');
+      });
+    }
     return h + '</section>';
   }
 
@@ -581,7 +590,7 @@
       rows: [['المحتسب من Paymob' + (rAct ? ' (' + rAct + ')' : ''), F(pf), F(pv), F(d.act)], ['المستحق حسب الاتفاقية (' + (q ? 'محلية 2.7٪ + 1' : 'مدى 1٪ + 1') + ')', F(E[0]), F(E[1]), F(E[2])], ['الفرق المطلوب ردّه', F(pf - E[0]), F(pv - E[1]), F(d.diff)]], hl: 2,
       key: KEY,
       need: 'ردّ ' + F(d.diff) + ' ريال شاملة الضريبة' + (o.xf ? ' عن هذه العملية المحوَّلة ضمن التحويل رقم ' + o.xf + (xfBy(o.xf) && xfBy(o.xf).net != null ? ' (المحوَّل ' + F(xfBy(o.xf).net) + ' ريال)' : '') : ' عن هذه العملية') + '.' + (q ? ' وإن كانت البطاقة مدى فالمستحق ' + F(parts(1)[2]) + ' ريال والفرق ' + F(d.act - parts(1)[2]) + ' ريال.' : ''),
-      ann: ann, n: { trx: String(o.trx), d: dD(o.at), xf: o.xf ? String(o.xf) : '', amt: a, pf: pf, pv: pv, ef: E[0], ev: E[1], act: d.act, diff: d.diff, k: d.k, c: o.l4 || '', pm: q ? 0 : nP, cls: MT[o.m] || '—', rt: rAct || '—' } };
+      ann: ann, n: { trx: String(o.trx), d: dD(o.at), xf: o.xf ? String(o.xf) : '', amt: a, pf: pf, pv: pv, ef: E[0], ev: E[1], act: d.act, diff: d.diff, k: d.k, c: o.l4 || '', pm: q ? 0 : nP, cls: MT[o.m] || '—', rt: rAct || '—', xd: o.xf && xfBy(o.xf) ? dD(xfBy(o.xf).at) : '', xn: o.xf && xfBy(o.xf) && xfBy(o.xf).net != null ? xfBy(o.xf).net : null, xc: o.xf && xfBy(o.xf) ? xfBy(o.xf).ops.length : 0 } };
   }
   function whyHtml(w) { if (!w) return '';
     return '<div class="gw-why"><p><b>المشكلة:</b> ' + H(w.p) + '</p>' + (w.rows ? '<small>' + H(w.tt || '') + '</small><table class="gw-wt"><thead><tr>' + w.head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + w.rows.map(function (r, i) { return '<tr' + (i === w.hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' : '') + (w.key ? '<p class="gw-key"><b>نقطة جوهرية:</b> ' + H(w.key) + '</p>' : '') + (w.need ? '<p><b>المطلوب:</b> ' + H(w.need) + '</p>' : '') + (w.ann ? '<small>' + H(w.ann.tt) + '</small><div class="gw-wtx"><table class="gw-wt"><thead><tr>' + w.ann.head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + w.ann.rows.map(function (r, i) { return '<tr' + (i === w.ann.hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>'; }
