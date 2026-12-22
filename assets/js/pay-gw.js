@@ -535,8 +535,8 @@
     /* عمليات البطاقة نفسها حتى هذه العملية: المطالبة = عمليات «مدى» السابقة · الاستفسار = كل عمليات البطاقة */
     var C = OPS.filter(function (x) { return o.l4 && x.l4 === o.l4 && OKST.indexOf(x.st) >= 0 && String(x.at) <= String(o.at) && (x.id === o.id || q || isM(x)); }).sort(function (p1, p2) { return String(p1.at) < String(p2.at) ? -1 : 1; });
     var nP = C.filter(function (x) { return x.id !== o.id; }).length, nT = nP === 1 ? 'عملية سابقة' : nP === 2 ? 'عمليتين سابقتين' : nP + ' عمليات سابقة';
-    var ann = C.length > 1 ? { tt: 'عمليات البطاقة نفسها في تقارير Paymob' + (q ? '' : ' — صُنّفت «مدى» ثم هذه العملية'), head: ['رقم العملية', 'التاريخ', 'المبلغ', 'التصنيف', 'الرسوم مع الضريبة', 'السعر', 'رقم التحويل', 'مبلغ التحويل'],
-      rows: C.map(function (x) { var xf = x.xf && xfBy(x.xf); return [String(x.trx), dD(x.at), F(x.amt), cl(x), F((x.fee || 0) + (x.vat || 0)), rate(x.fee, x.amt) || '—', x.xf ? String(x.xf) : 'لم يُحوَّل', xf && xf.net != null ? F(xf.net) : '—']; }), hl: C.length - 1 } : null;
+    var ann = C.length > 1 ? { tt: 'عمليات البطاقة نفسها في تقارير Paymob' + (q ? '' : ' — صُنّفت «مدى» ثم هذه العملية'), head: ['رقم العملية', 'التاريخ', 'المبلغ', 'التصنيف', 'السعر', 'الرسوم', 'الضريبة 15٪', 'رقم التحويل', 'صافي التحويل'],
+      rows: C.map(function (x) { var xf = x.xf && xfBy(x.xf); return [String(x.trx), dD(x.at), F(x.amt), cl(x), rate(x.fee, x.amt) || '—', F(x.fee || 0), F(x.vat || 0), x.xf ? String(x.xf) : 'لم يُحوَّل', xf && xf.net != null ? F(xf.net) : '—']; }), hl: C.length - 1 } : null;
     return {
       p: q ? 'احتسب Paymob رسوم هذه العملية بنسبة ' + (rAct || 'غير معروفة') + '، وهي غير موجودة في الاتفاقية، ولم يحدّد نوع البطاقة في تقريره.'
         : isM(o) ? 'صنّف Paymob هذه العملية «مدى»، لكنه احتسب رسومها بسعر أعلى من سعر مدى.'
