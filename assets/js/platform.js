@@ -38404,7 +38404,12 @@ try { window.pxvOpenAt = pxvOpenAt; window.pxvTab = pxvTab; } catch (err) { void
 /* v2033: «بوابة الدفع» بالتصميم الجديد (pay-gw.js) تستعمل منطق التصنيف والرفع نفسه من هنا — لا نسخة ثانية منه */
 try { window.__pxv = { build: function (j) { return pxvBuild(j); }, exp: function (k, a) { return pxvExp(k, a); }, up: function () { return PXV.up || null; }, clearUp: function () { PXV.up = null; },
   upPick: function (f, p) { return pxvUpPick(f, p); }, upGo: function (p, r) { return pxvUpGo(p, r); }, go: function (t, o) { return go(t, o); },
-  plNew: function () { try { tqnPlReset(); PAYC.made = null; } catch (err) { void err; } go('other', 'fin-plnew'); } }; } catch (err) { void err; }
+  plNew: function () { try { tqnPlReset(); PAYC.made = null; } catch (err) { void err; } go('other', 'fin-plnew'); },
+  /* v2089: «رابط دفع لعميل» يُنشأ داخل البوابة — العملاء والخطط من التحميل نفسه، ودفعات العقد تُرسل من «التحصيل ← التذكير» */
+  plLoad: function () { return tqnPlLoad(); },
+  pays: function (uid) { return liveSb('client_contract_payments?select=id,seq,amount,paid_amount,paid,review_state,due_date,client_contracts(contract_no,legacy_no,closed,kind)&paid=eq.false&user_id=eq.' + encodeURIComponent(uid) + '&order=due_date.asc')
+    .then(function (L) { return (L || []).filter(function (p) { return p.review_state === 'ok' && !(p.client_contracts && (p.client_contracts.closed || p.client_contracts.kind === 'request_history')) && (Number(p.amount) || 0) - (Number(p.paid_amount) || 0) > 0; }); }); },
+  remPay: function (uid, pid) { try { tqnPlReset(); } catch (err) { void err; } remOpenPay(uid, pid, 'gateway'); } }; } catch (err) { void err; }
 const PXV_RT = { m: ['مدى', 1, 1], s: ['STC Pay', 1, 1], v: ['محلية', 2.7, 1], i: ['دولية', 3.7, 1] };
 const PXV_TF = 8; /* رسم التحويل البنكي في تفصيل كل تحويل بلوحة Paymob */
 const PXV_WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
