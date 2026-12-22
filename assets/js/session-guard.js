@@ -15,7 +15,7 @@
   var TOK0 = (function () { try { return token(); } catch (e) { return ''; } })();
 
   var PICK_UNTIL = 0; /* v800 */ var ended = false, locEl = null, endEl = null, lastCode = null, lastMsg = null;
-  var CSS = 'position:fixed;inset:0;z-index:2147482000;background:rgba(7,18,38,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.8 "IBM Plex Sans Arabic",sans-serif';
+  var CSS = 'position:fixed;inset:0;z-index:2148482000;background:rgba(7,18,38,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.8 "IBM Plex Sans Arabic",sans-serif';
   var CARD = 'background:#fff;color:#0b1f3a;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 18px 48px rgba(0,0,0,.35);text-align:right';
   var BTN = 'display:block;width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:0;font:700 14px "IBM Plex Sans Arabic",sans-serif;cursor:pointer';
   var TITLES = { idle: 'انتهت الجلسة لعدم النشاط', silent: 'انقطع الاتصال', superseded: 'تم الدخول من جهاز آخر', vpn: 'اتصال غير مسموح', hosting: 'اتصال غير مسموح', relay: 'أوقف iCloud Private Relay', location: 'تحديد الموقع متوقف', stolen: 'أُنهيت الجلسة لحمايتك' };
@@ -45,7 +45,7 @@
     if (!locEl) {
       locEl = card(TITLES.location, t, [
         ['إعادة المحاولة', function () { location.reload(); }, true],
-        ['حدّد موقعي على الخريطة', function () { PICK_UNTIL = Date.now() + 170000; hideLocation(); try { if (window.TeraSession && window.TeraSession.locate) window.TeraSession.locate(); } catch (e) { void e; } }, false]]); /* v800: الطبقة كانت تغطي الخريطة (z 2147482000 فوق 130) فلا يستطيع العميل تحديد موقعه */
+        ['حدّد موقعي على الخريطة', function () { PICK_UNTIL = Date.now() + 170000; hideLocation(); try { if (window.TeraSession && window.TeraSession.locate) window.TeraSession.locate(); } catch (e) { void e; } }, false]]); /* v800: الطبقة كانت تغطي الخريطة (z 2148482000 فوق 130) فلا يستطيع العميل تحديد موقعه */
       (document.body || document.documentElement).appendChild(locEl);
     } else { var p = locEl.querySelector('.sg-text'); if (p) p.textContent = t; }
   }
@@ -137,7 +137,7 @@ var tries = 0;
     if (PUBLIC) { clearInterval(boot); return; } /* v585: الصفحة الرئيسية عامة — لا يُحمَّل مُجمِّع الجلسة وتحديد الموقع فيها (كانت تفتح «حدّد موقعك على الخريطة» بجلسة قديمة فلا تعمل الخريطة) */
     if (!token()) { if (tries > 400) clearInterval(boot); return; }
     clearInterval(boot);
-    var s = document.createElement('script'); s.src = '/assets/js/session-location.js?v=' + ((window.TQ_VERSION && window.TQ_VERSION.v) || '2147'); s.async = true;
+    var s = document.createElement('script'); s.src = '/assets/js/session-location.js?v=' + ((window.TQ_VERSION && window.TQ_VERSION.v) || '2148'); s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }, 1500);
 })();
