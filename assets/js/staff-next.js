@@ -50,11 +50,7 @@
     ['مالية الشركاء', [['par-ov', 'لوحة المالية', ['par']], ['par-dep', 'طلبات الإيداع', ['par']], ['par-wd', 'طلبات السحب', ['par']], ['par-tr', 'التحويلات البنكية', ['par']], ['par-cl', 'دفعات العملاء المحصّلة', ['par']], ['par-profit', 'صرف الأرباح', ['par']], ['par-diff', 'فروقات التحويل', ['par']], ['par-fees', 'الرسوم والتسويات', ['par']], ['par-stmt', 'كشف الحساب', ['par']], ['par-set-pf', 'إعدادات المالية', ['par']]], 'قسم الشركاء'],
     ['', [['par-rep', 'تقارير الشركاء', ['par']]], 'قسم الشركاء'], /* بند واحد — الأقسام تبويبات داخل الصفحة */
     ['', [['comm-hub', 'مركز التواصل', ['comm-hub']]]], /* بند واحد — الإرسال · التذاكر والمراسلات · جهات الاتصال · تجربة العملاء أقسام داخل الصفحة (comm-staff.js) */
-    ['', [
-      ['cu-secc', 'مركز الأمن', ['cu']],
-      ['cpg-access', 'الوصول لصفحات العملاء', ['cu']], /* v1796: بلا صفحة «صفحة العميل» الوسيطة — بنداها مباشرة */
-      ['cpg-log', 'سجل توثيق الوصول', ['cu']]
-    ], 'مركز الأمان'],
+    ['', [['cu-secc', 'مركز الأمان', ['cu']]]], /* v2145: بند واحد — نظرة عامة · الصفحات · الحسابات · الصلاحيات · السجل · الإعدادات أقسام داخل الصفحة (sec-staff.js) */
     ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
@@ -73,10 +69,10 @@
   var UP = {
     'cu-file': 'cu-list', 'cu-pf-files': 'cu-list', 'cu-pf-file': 'cu-list', 'cu-pf': 'cu-list',
     'cu-pf-req': 'cu-new', 'cu-pf-ver': 'cu-new', 'cu-pf-launch': 'cu-new', 'cu-pf-mig': 'cu-new', 'cu-pf-acct': 'cu-list', 'cu-inbox': 'cu-list', 'cu-mem': 'cu-list',
-    'cu-comms': 'cu-list', 'cu-acc': 'cu-list', 'cu-secc': 'cu-list', 'cu-sx-sess': 'cu-secc', 'cu-sx-reccode': 'cu-secc',
+    'cu-comms': 'cu-list', 'cu-acc': 'cu-secc', 'cu-sx-sess': 'cu-secc', 'cu-sx-reccode': 'cu-secc',
     'cu-sx-totp': 'cu-secc', 'cu-sx-mail': 'cu-secc', 'cu-wa-pins': 'cu-secc', 'cu-2fa': 'cu-secc',
     'cu-mon-activity': 'cu-secc', 'cu-mon-alerts': 'cu-secc', 'cu-mon-sens': 'cu-secc', 'cu-mon-sec': 'cu-secc',
-    'cu-mon-dev': 'cu-secc', 'cu-mon-live': 'cu-secc', 'cu-audit': 'cu-secc', 'cpg': 'cpg-access',
+    'cu-mon-dev': 'cu-secc', 'cu-mon-live': 'cu-secc', 'cu-audit': 'cu-secc', 'cpg': 'cu-secc', 'cpg-access': 'cu-secc', 'cpg-log': 'cu-secc', /* v2145 */
     'cs': 'cu-list', 'cs-customers': 'cu-list', 'cs-customer': 'cu-list',
     'cs-updates': 'cu-list', 'cs-devices': 'cu-list', 'cs-requests': 'cu-svc', 'cs-complaints': 'comm-hub',
     'cu-docs-cq': 'cu-docs-sq', 'cu-docs-si': 'cu-docs-sq', 'ctr': 'cu-list',
@@ -98,7 +94,8 @@
   'fin-bond': 'fin-due', 'fin-legal': 'fin-due', 'fin-log': 'fin-due' /* v1701: السندات والقانوني والسجل داخل «التحصيل» */
 });
 /* v2137: إعدادات النظام العامة تحت بندها، وما يخص قسمًا تحت قسمه */
-['sys-org', 'sys-iban', 'sys-tax', 'sys-fees', 'sys-banks', 'sys-es', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-disc', 'sys-roles', 'sys-role', 'sys-titles', 'sys-session', 'sys-sla', 'sys-log'].forEach(function (k) { UP[k] = 'sys'; });
+['sys-org', 'sys-iban', 'sys-tax', 'sys-fees', 'sys-banks', 'sys-es', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-disc', 'sys-sla', 'sys-log'].forEach(function (k) { UP[k] = 'sys'; });
+['sys-roles', 'sys-role', 'sys-titles', 'sys-session'].forEach(function (k) { UP[k] = 'cu-secc'; }); /* v2145: في «مركز الأمان» وحده */
 Object.assign(UP, { 'sys-loy': 'cu-mem', 'sys-loy-appr': 'cu-mem', 'sys-settle': 'fin-req', 'sys-cpf': 'cu-list', 'sys-launch': 'cu-new', 'sys-pay': 'fin-xfer', 'sys-jobdocs': 'cu-elig', 'sys-cr': 'cu-elig' });
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
 

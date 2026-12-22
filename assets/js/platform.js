@@ -17885,6 +17885,7 @@ async function liveLoad() {
 /* v495: الموظف غير المشرف يرى ويعمل بما تسمح به صلاحياته الفعلية في القاعدة (role_permissions) — القوائم والأقسام والإجراءات؛ والمشرف العام كما هو */
 function liveAsStaff(keys) { try { const R = CU_ROLES.filter(function (r) { return r.k === 'live'; })[0]; if (R) { R.keys = keys; R.t = LIVE.roleAr || 'موظف'; } else CU_ROLES.push({ k: 'live', t: LIVE.roleAr || 'موظف', d: 'صلاحياتك كما في قاعدة البيانات', sys: true, keys: keys }); CU_SROLE.live = ['live']; ADM.as = 'live'; } catch (err) { void err; } }
 function liveStaffRole() {
+  if (window.__pgView && window.__pgView.role !== 'investor') { LIVE.sup = false; LIVE.roleAr = window.__pgView.label || 'موظف'; liveAsStaff(window.__pgView.keys); return Promise.resolve(); } /* v2145 */
   if (!LIVE.me || (LIVE.allow || []).indexOf('admin') < 0) return Promise.resolve();
   return liveSb('staff_roles?select=role_id&staff_id=eq.' + encodeURIComponent(LIVE.me.id)).then(function (R) {
     const ids = (Array.isArray(R) ? R : []).map(function (x) { return x.role_id; }).filter(Boolean);
@@ -25802,6 +25803,7 @@ function cfAcctSec(id, D, RF) {
     e('small', { class: 'cu-dr-hint' }, 'يفعّل العميل وسائل التحقق من مركز أمانه — هنا التعطيل والتصفير وفك القفل عند الحاجة، من «إجراء على الحساب».')], key + ':ver');
   const ses = lvSec('الجلسات', fmtNum(act.length) + ' نشطة', [SS.length ? cuTbl(['الجهاز', 'الدخول', 'آخر نشاط', 'الحالة'], SS.slice(0, 15).map(function (x) { return e('tr', {}, [e('td', {}, admName(x.device_label || [x.browser, x.os].filter(Boolean).join(' · ') || 'جلسة', x.session_id_short)), e('td', {}, lvDt(x.login_at)), e('td', {}, lvDt(x.last_activity_at || x.closed_at)), e('td', {}, x.status === 'active' && !x.revoked ? DS.badge('نشطة', 'ok') : DS.badge(SESS_CLOSE_AR[x.close_kind] || (x.revoked ? 'أُنهيت' : 'منتهية'), null))]); })) : CF_EMPTY('لا جلسات مسجّلة.')], key + ':ses');
   const log = lvSec('سجل التدقيق', fmtNum(EV.length), [EV.length ? e('ol', { class: 'cu-log' }, EV.map(function (x) { const r = x.reason || (x.details && x.details.reason); return e('li', {}, [e('b', {}, (x.label || x.action) + (r ? ' — ' + lvLockWhy(r) : '')), e('small', {}, [who(x), ' · ', bdiD(iso(new Date(x.at))), ' ', ltr(hm(new Date(x.at)))])]); })) : CF_EMPTY('لا أحداث بعد.')], key + ':log');
+  if (TQN && window.__secRun) return lvSec('الحساب والأمان', st[0], [kp, sum].concat(why, [e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('إدارة الأمان في مركز الأمان', { size: 'sm', tone: 'primary', ui: 'shield-check', onClick: function () { secGo(id, A.full_name || (a && a.full_name) || ''); } }))])]), key); /* v2145: الإجراءات والجلسات والأجهزة وسجل الحساب في «مركز الأمان» وحده */
   if (multi) return lvSec('الحساب والأمان', st[0] + ' · هوية بأكثر من دور', [kp, DS.note('info', 'هوية بأكثر من دور', 'لهذه الهوية دور ' + cfAcRoles(a).filter(function (r) { return r !== 'عميل'; }).join('، ') + ' إلى جانب «عميل» — إجراءات الحساب والأمان من قسم الموظفين، وتُعرض هنا للاطلاع.'), sum].concat(why, [ver, ses, log]), key);
   /* إجراء واحد على الحساب — تختار المهمة فيظهر نموذجها وحده، والسبب إلزامي ويُسجَّل في التدقيق */
   const T = [['lock', CU_AC_ACT[0][1], CU_AC_ACT[0][2], !lock], ['unlock', CU_AC_ACT[1][1], CU_AC_ACT[1][2], lock], ['disable', CU_AC_ACT[2][1], CU_AC_ACT[2][2], !dis], ['enable', CU_AC_ACT[3][1], CU_AC_ACT[3][2], dis],
@@ -34239,6 +34241,11 @@ window.__teraApp.cmx = function () { return { get: clApi, post: clPost, up: desk
       return { file: file, rows: M.rows.filter(function (x) { return !x.errs.length; }), bad: M.rows.filter(function (x) { return x.errs.length; }).map(function (x) { return { row: x.row, name: x.name, why: x.errs.map(function (k) { return CI_ERR[k] || k; }).join('، ') }; }) };
     } } }; };
 window.__teraApp.me = function () { try { return LIVE.me || {}; } catch (err) { return {}; } };
+/* v2145: مركز الأمان (sec-staff.js) — النداءات القائمة نفسها، بلا منطق عرض هنا */
+window.__teraApp.secReady = function () { return !!(LIVE.on && LIVE.loaded && LIVE.me && S.role === 'admin' && ROOT); };
+window.__teraApp.secx = function () { return { enter: cpgEnter, inside: function () { return CPV.on; }, cfg: function () { return LIVE.cfg ? Promise.resolve(LIVE.cfg) : liveCfg(); }, dev: function (id) { return lvDevGet(id ? '?status=all&user=' + encodeURIComponent(id) : '?status=all&all=1'); }, mon: secMonFetch, ssp: SSP_OPT, why: lvLockWhy, close: SESS_CLOSE_AR,
+  file: function (id, name) { ADM.pfc = id; FX.pfc = id; (ADM.pfN || (ADM.pfN = {}))[id] = name; go('other', 'cu-pf-file'); }, test: function (id) { return !!TEST_UIDS[id]; } }; };
+const secGo = function (id, name) { window.__secOpen = { id: id, name: name || '' }; try { admClose(); } catch (err) { void err; } go('other', 'cu-secc'); };
 /* v2137: إعدادات النظام (sys-staff.js) — القراءة والحفظ بالدوال القائمة نفسها، بلا منطق عرض هنا */
 window.__teraApp.sysx = function () {
   let P = null; const mine = function (t) { lvLogPush.call(CU_SETLOG, [new Date(), t, (LIVE.me && LIVE.me.full_name) || cuWho()]); };
@@ -34375,6 +34382,7 @@ function lvAcctPage(preset) {
 const LV_CLOSE = {};
 const LV_AC_ERR = { forbidden: 'لا تملك صلاحية هذا الإجراء.', reason_required: 'السبب إلزامي — يُسجَّل في سجل التدقيق.', self_forbidden: 'لا يمكن تنفيذ الإجراء على حسابك.', staff_account: 'حسابات الموظفين تُدار من قسم الموظفين.', already_in_state: 'الحساب بهذه الحالة أصلًا.', not_found: 'الحساب غير موجود.' };
 function lvAcctOpen(uid, name) {
+  if (TQN && window.__secRun && !CPV.on) { secGo(uid, name); return; } /* v2145: أمان الحساب يُدار من «مركز الأمان» وحده */
   const key = 'acct:' + uid, W = LV_CLOSE[uid] || (LV_CLOSE[uid] = { sid: '', why: '', err: '', act: '', awhy: '', aerr: '', busy: false, open: { sum: true, sec: true, act: true, ses: false, log: false } });
   const rerun = function () { lvAcctOpen(uid, name); };
   const draw1 = function (title, sub, body) { const dr = cuBdDraw({ key: key, ic: 'shield', title: title, sub: sub, body: body, onClose: function () { draw(); }, foot: [e('div', { class: 'cu-dr-fa' }, [DS.button('ملف العميل', { ui: 'user', onClick: function () { admClose(); ADM.pfc = uid; FX.pfc = uid; (ADM.pfN || (ADM.pfN = {}))[uid] = name; go('other', 'cu-pf-file'); } }), DS.button('إغلاق', { onClick: function () { admClose(); draw(); } })])] });
@@ -35086,6 +35094,7 @@ if (LIVE.on) {
   /* قائمة الحساب: تصميم العيّنة (cuWhoMenu) ببيانات الحساب وأدواره الفعلية */
   liveLoad().then(function (x) {
     if (!x) { toLogin(); return; }
+    if (window.__pgView) x = window.__pgView.load(x); /* v2145: «الوصول للصفحات» — صاحب الصفحة المفتوحة للاطلاع (page-view.js) */
     LIVE.me = x.me; LIVE.roles = x.roles; LIVE.allow = liveAllowed(); LIVE.rolesOk = x.rolesOk !== false;
     if (!LIVE.allow.length) { LIVE.me = null; LIVE.err = 'حسابك لا يملك دور العميل ولا دور الموظف في هذه المنصة.'; draw(); return; }
     ME.name = x.me.full_name || ME.name; ME.email = x.me.email || ''; ME.phone = x.me.phone ? '+' + String(x.me.phone).replace(/^\+/, '') : ''; ME.region = ''; ME.city = '';
@@ -36385,7 +36394,7 @@ function cpgActions() {
   const row = function (ic, t, sub, fn) { return e('button', { type: 'button', class: 'tm-r', 'data-live-ok': '', onClick: fn }, [e('span', { class: 'tm-no' }, [frag(ui(ic, 16)), ' ', t]), e('span', { class: 'tm-sub' }, sub || ''), e('span', { class: 'tm-go', 'aria-hidden': 'true' }, frag(ui('caret-left', 14)))]); };
   cuBdDraw({ key: 'cpg-act', ic: 'gavel:navy', title: 'إجراءات الموظف', sub: CPV.name + ' · تُنفَّذ باسمك وتُوثَّق', onClose: function () { draw(); }, foot: admFoot(), body: [
     cuSec('الحساب', 'user-circle', [e('div', { class: 'tm-rows' }, [
-      row('shield-check', 'أمان الحساب والجلسات', 'القفل والتحقق والأجهزة — بسبب إلزامي', act('فتح أمان الحساب', function () { admClose(); lvAcctOpen(uid, CPV.name); })),
+      TQN ? null : row('shield-check', 'أمان الحساب والجلسات', 'القفل والتحقق والأجهزة — بسبب إلزامي', act('فتح أمان الحساب', function () { admClose(); lvAcctOpen(uid, CPV.name); })), /* v2145: من «مركز الأمان» وحده */
       row('crown-simple', 'العضوية والنقاط', 'المستوى والإيقاف والتصحيح', act('فتح العضوية والنقاط', function () { admClose(); lvMemOpen(uid); }))])]),
     cuSec('العقود (' + fmtNum(cts.length) + ')', 'contract', [cts.length ? e('div', { class: 'tm-rows' }, cts.map(function (c) { const x = LIVE_ADM.rows[c.no]; return row('file-text', c.no, (x && x.f ? x.f.status + ' · المتبقي ' + sar(x.f.remain || 0) : ''), act('فتح العقد ' + c.no, function () { admClose(); if (x) admCtOpen(x); })); })) : e('small', { class: 'cu-dr-hint' }, 'لا عقود لهذا العميل.')]),
     cuSec('طلبات الخدمات (' + fmtNum(srs.length) + ')', 'services', [srs.length ? e('div', { class: 'tm-rows' }, srs.map(function (x) { return row('clipboard-text', x.req_no, (LV_SR_T[x.kind] || '') + ' · ' + rStat(LV_SR_ST[x.status] || 'sent')[1], act('فتح الطلب ' + x.req_no, function () { admClose(); lvSrOpen(x.id); })); })) : e('small', { class: 'cu-dr-hint' }, 'لا طلبات خدمات لهذا العميل.')]),

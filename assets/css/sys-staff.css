@@ -66,3 +66,4 @@
 
 /* رقم الإصدار لا يغطي شريط الحفظ */
 body:has(.syx-bar) .pv-rel { visibility: hidden; }
+@container cmx (max-width: 640px) { .syx .syx-tabs.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
