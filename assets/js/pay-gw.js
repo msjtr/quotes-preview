@@ -231,7 +231,7 @@
     if (t === 'act') { var Q = queue(); return '<div class="gw-sc">' + partySeg(null, function (k) { return Q.filter(function (x) { return x.party === k; }).length; }) + seg([['open', 'تنتظر إجراء', 'hourglass-medium'], ['done', 'المُنجزة', 'check-circle']], ST.av, 'av') + end(CAN.methods && ST.party !== 'out' ? btn('تسجيل فرق', 'dfn', { g: 'plus' }) : '') + '</div>'; }
     if (t === 'lk') return '<div class="gw-sc">' + partySeg(['ctr', 'par']) + (ST.party === 'ctr' ? seg([['links', 'الروابط', 'link-simple'], ['plans', 'الخطط', 'calendar-check'], ['subs', 'الاشتراكات', 'arrows-clockwise'], ['cards', 'البطاقات المحفوظة', 'credit-card']], ST.lkv, 'lkv') : '')
       + end(ST.lkv === 'links' || ST.party === 'par' ? (CAN.links ? btn(ST.party === 'par' ? 'رابط دفع لشريك' : 'رابط دفع لعميل', ST.party === 'par' ? 'pl:open' : 'nw:open', { pri: 1, g: 'plus' }) : '') : '') + '</div>';
-    if (t === 'xf') return '<div class="gw-sc">' + seg([['all', 'التحويلات', 'bank'], ['ctr', 'كشف العقود', 'users-three'], ['par', 'كشف الشركاء', 'handshake'], ['out', 'كشف خارج العقود', 'tray']], ST.xfv, 'xfv') + '</div>';
+    if (t === 'xf') return '<div class="gw-sc">' + seg([['all', 'التحويلات', 'bank'], ['gen', 'الكشف العام', 'file-text'], ['ctr', 'كشف العقود', 'users-three'], ['par', 'كشف الشركاء', 'handshake'], ['out', 'كشف خارج العقود', 'tray']], ST.xfv, 'xfv') + '</div>';
     if (t === 'fl') return '<div class="gw-sc">' + seg([['txns', 'ملفات العمليات', 'file-text', FL.filter(function (f) { return f.k === 'txns'; }).length], ['xfers', 'ملفات التحويلات', 'bank', FL.filter(function (f) { return f.k === 'xfers'; }).length], ['att', 'المرفقات', 'paperclip', attList().length]], ST.flv, 'flv')
       + end(CAN.methods ? btn('رفع تقرير Paymob', 'up', { pri: 1, g: 'upload-simple' }) : '') + '</div>';
     return '';
@@ -273,7 +273,7 @@
     var sts = []; L0.forEach(function (o) { if (sts.indexOf(o.st) < 0) sts.push(o.st); });
     var ord = ['ok', 'add', 'part', 'held', 'rev', 'pend', 'fail', 'rf'].filter(function (s) { return sts.indexOf(s) >= 0; });
     var L = sorter(L0.filter(function (o) { return (!ST.f.st || o.st === ST.f.st) && (!ST.f.mt || ST.f.mt === 'الكل' || MT[o.m] === ST.f.mt) && qm(o, ['name', 'trx', 'ref']); }), function (o) { return o.amt; });
-    return '<section class="gw-pn">' + sumBar([['', 'الكل', L0.length, sum(L0.filter(function (o) { return OKST.indexOf(o.st) >= 0; }), function (o) { return o.amt; })]].concat(ord.map(function (s) { var A = L0.filter(function (o) { return o.st === s; }); return [s, STL[s][0], A.length, OKST.indexOf(s) >= 0 ? sum(A, function (o) { return o.amt; }) : null, s === 'pend' || s === 'rev']; })))
+    return '<section class="gw-pn">' + sumBar([['', 'الكل', L0.length, sum(L0.filter(function (o) { return OKST.indexOf(o.st) >= 0; }), function (o) { return o.amt; })]].concat(ord.map(function (s) { var A = L0.filter(function (o) { return o.st === s; }); return [s, STL[s][0], A.length, OKST.indexOf(s) >= 0 ? sum(A, function (o) { return o.amt; }) : null, 0]; })))
       + toolbar('ابحث بالاسم أو رقم العملية أو العقد…', [['mt', 'الوسيلة', ['الكل', 'مدى', 'Visa', 'Mastercard', 'Apple Pay', 'STC Pay']], sortD])
       + ledger({ L: L, cols: OPC, head: '<span>الدافع والمرجع</span><span>التاريخ</span><span>الوسيلة</span><span class="gw-am">المبلغ</span><span>الحالة</span>', row: opRow, amt: function (o) { return OKST.indexOf(o.st) >= 0 ? o.amt : 0; } }) + '</section>';
   }
@@ -333,31 +333,60 @@
 
   /* ===== التحويلات والكشوف ===== */
   var XFC = 'minmax(0,1.6fr) 120px 130px 130px 130px 130px';
-  function xfRow(x) { var S0 = XS[x.st]; return '<button type="button" class="gw-lr" style="grid-template-columns:' + XFC + '" data-a="go:xf:' + x.id + '"><span class="gw-nm">' + T('bank', 'teal', 'is-sm') + '<span><b>التحويل ' + B(x.id) + '</b><small>' + dD(x.at) + ' · ' + cnt(x.ops.length, OPW) + '</small></span></span><small class="gw-m gw-cx gw-n">' + H(x.bank || '—') + '</small><span class="gw-am gw-n gw-cx">' + N(x.gross) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-x.fee) + '</span><span class="gw-am gw-n">' + (x.net == null ? '<small>بانتظار التقرير</small>' : N(x.net) + '<small>ر.س</small>') + '</span>' + stc(S0[0], S0[1]) + '</button>'; }
+  var XB = function (x) { return x.net == null ? ['بانتظار تقرير Paymob', 'info', 'rep'] : !x.ok ? ['بانتظار البنك', 'warn', 'wait'] : ['وصل البنك', 'ok', 'bank']; };
+  function xfRow(x) { var S0 = XB(x); return '<button type="button" class="gw-lr" style="grid-template-columns:' + XFC + '" data-a="go:xf:' + x.id + '"><span class="gw-nm">' + T('bank', 'teal', 'is-sm') + '<span><b>التحويل ' + B(x.id) + '</b><small>' + dD(x.at) + ' · ' + cnt(x.ops.length, OPW) + '</small></span></span><small class="gw-m gw-cx gw-n">' + H(x.bank || '—') + '</small><span class="gw-am gw-n gw-cx">' + N(x.gross) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-x.fee) + '</span><span class="gw-am gw-n">' + (x.net == null ? '<small>بانتظار التقرير</small>' : N(x.net) + '<small>ر.س</small>') + '</span>' + stc(S0[0], S0[1]) + '</button>'; }
   function tabXf() {
-    if (ST.xfv !== 'all') return stmt(ST.xfv);
+    if (ST.xfv !== 'all') return stmt(ST.xfv === 'gen' ? 'all' : ST.xfv);
     if (!XF.length) return '<section class="gw-pn">' + emp('bank', 'teal', 'لا تحويلات بعد') + '</section>';
-    var c = function (s) { return XF.filter(function (x) { return x.st === s; }); };
-    var dif = XF.filter(function (x) { return x.st === 'claim' || x.st === 'q'; });
-    var L = sorter(XF.filter(function (x) { return (!ST.f.st || (ST.f.st === 'dif' ? x.st === 'claim' || x.st === 'q' : x.st === ST.f.st)) && qm(x, ['id']); }), function (x) { return x.net || 0; });
-    return '<section class="gw-pn">' + sumBar([['', 'كل التحويلات', XF.length, sum(XF, function (x) { return x.net; }), 0, 0, 0, 'المودَع ']].concat(c('wait').length ? [['wait', 'بانتظار البنك', c('wait').length, sum(c('wait'), function (x) { return x.net; }), 0, 0, 0, 'المودَع ']] : []).concat(dif.length ? [['dif', 'فيها فروق رسوم', dif.length, sum(dif, function (x) { return (x.c || 0) + (x.q || 0); }), 1, 0, 0, 'مجموع الفروق ']] : []).concat(c('ok').length ? [['ok', 'مطابقة', c('ok').length]] : []))
-      + toolbar('ابحث برقم التحويل…', [sortD]) + ledger({ L: L, cols: XFC, head: '<span>التحويل</span><span>الحساب</span><span class="gw-am">الإجمالي</span><span class="gw-am">الرسوم</span><span class="gw-am">المودَع</span><span>الحالة</span>', row: xfRow, amt: function (x) { return x.net || 0; }, w: ['تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا'] }) + '</section>';
+    var c = function (k) { return XF.filter(function (x) { return XB(x)[2] === k; }); };
+    var L = sorter(XF.filter(function (x) { return (!ST.f.st || XB(x)[2] === ST.f.st) && qm(x, ['id']); }), function (x) { return x.net || 0; });
+    return '<section class="gw-pn">' + sumBar([['', 'كل التحويلات', XF.length, sum(XF, function (x) { return x.net; }), 0, 'bank', 'teal', 'المودَع ']].concat([['bank', 'وصل البنك', 'check-circle', 'green'], ['wait', 'بانتظار البنك', 'hourglass-medium', 'saffron'], ['rep', 'بانتظار تقرير Paymob', 'file-text', 'blue']].filter(function (q) { return c(q[0]).length; }).map(function (q) { return [q[0], q[1], c(q[0]).length, q[0] === 'rep' ? null : sum(c(q[0]), function (x) { return x.net; }), 0, q[2], q[3]]; })))
+      + toolbar('ابحث برقم التحويل…', [sortD]) + ledger({ L: L, cols: XFC, head: '<span>التحويل</span><span>الحساب</span><span class="gw-am">الإجمالي</span><span class="gw-am">الرسوم</span><span class="gw-am">المودَع</span><span>البنك</span>', row: xfRow, amt: function (x) { return x.net || 0; }, w: ['تحويل واحد', 'تحويلان', 'تحويلات', 'تحويلًا'] }) + '</section>';
   }
+  /* v2095: كشف محاسبي — كل بند في عموده: المبلغ · رسوم Paymob · ضريبة الرسوم · المسترد · الصافي · وصل البنك؛ الناجحة والفاشلة منفصلة، وPDF على أوراق تيرا */
+  function stCalc(L) { var ok = L.filter(function (o) { return OKST.indexOf(o.st) >= 0; }), fl = L.filter(function (o) { return o.st === 'fail'; }), pe = L.filter(function (o) { return o.st === 'pend'; }), rf = L.filter(function (o) { return o.st === 'rf'; });
+    var g = sum(ok, function (o) { return o.amt; }), fee = sum(ok, function (o) { return o.fee; }), vat = sum(ok, function (o) { return o.vat; }), b = sum(ok.filter(function (o) { var x = o.xf && xfBy(o.xf); return x && x.ok; }), net);
+    return { n: ok.length, nf: fl.length, np: pe.length, nr: rf.length, g: g, fee: fee, vat: vat, rf: sum(rf, function (o) { return o.amt; }), nt: R2(g - fee - vat), b: b, wb: R2(g - fee - vat - b), fa: sum(fl, function (o) { return o.amt; }) }; }
+  var stName = function (pk) { return pk === 'all' ? 'الكشف العام — كل العمليات' : pk === 'sel' ? 'العمليات المحددة' : 'كشف ' + PARTY[pk][0]; };
+  var SOC = 'minmax(0,1.25fr) minmax(0,1.35fr) 92px 112px 92px 84px 112px';
+  function stOp(o) { var okk = OKST.indexOf(o.st) >= 0, S0 = STL[o.st] || ['—', 'none'], sm = ST.selm && ST.tab === 'xf';
+    return '<button type="button" class="gw-lr gw-sro' + (sm ? ' is-sel' + (ST.sel[o.id] ? ' is-on' : '') : '') + '" style="grid-template-columns:' + SOC + '" data-a="' + (sm ? 'sel:' + o.id : 'go:op:' + o.id) + '"><span class="gw-nm">' + (sm ? '<i class="gw-ck"></i>' : '') + '<span><b class="gw-n">' + dS(o.at) + ' · ' + tT(o.at) + '</b><small>' + B(o.trx) + '</small></span></span>'
+      + '<span class="gw-nm gw-cx"><span><b>' + H(o.name) + '</b><small>' + WH(refOf(o)) + '</small></span></span>' + stc(S0[0], S0[1])
+      + '<span class="gw-am gw-n' + (okk ? '' : ' is-mut') + '">' + N(o.amt) + '</span><span class="gw-am gw-n gw-cx is-neg">' + (okk ? N(-o.fee) : '—') + '</span><span class="gw-am gw-n gw-cx is-neg">' + (okk ? N(-o.vat) : '—') + '</span><span class="gw-am gw-n gw-cx">' + (okk ? N(net(o)) : o.st === 'rf' ? N(-o.amt) : '—') + '</span></button>'; }
   function stmt(pk) {
-    var MY = OPS.filter(function (o) { return o.k === pk; });
-    if (!MY.length) return '<section class="gw-pn">' + emp(PARTY[pk][1], PARTY[pk][2], 'لا عمليات ' + { ctr: 'للعقود', par: 'للشركاء', out: 'خارج العقود' }[pk] + ' لكشفها') + '</section>';
-    var calc = function (L) { var ok = L.filter(function (o) { return OKST.indexOf(o.st) >= 0; }), g = sum(ok, function (o) { return o.amt; }), f = sum(ok, function (o) { return o.fee + o.vat; }), rf = sum(L.filter(function (o) { return o.st === 'rf'; }), function (o) { return o.amt; }), b = sum(ok.filter(function (o) { var x = o.xf && xfBy(o.xf); return x && x.st !== 'wait'; }), net); return { n: ok.length, g: g, f: f, rf: rf, nt: R2(g - f), b: b }; };
-    var A = calc(MY), pend = MY.filter(function (o) { return OKST.indexOf(o.st) >= 0 && !o.xf; }), G = {}, ord = []; MY.forEach(function (o) { var k = mk(o.at); if (!G[k]) { G[k] = []; ord.push(k); } G[k].push(o); });
-    var SC = 'minmax(0,1.4fr) 90px 130px 120px 130px 130px';
-    var row = function (key, g, c, title, sub, cc, L) { var on = !!ST.open[key];
-      return '<button type="button" class="gw-lr" style="grid-template-columns:' + SC + '" data-a="grp:' + key + '" aria-expanded="' + on + '"><span class="gw-nm">' + T(g, c, 'is-sm') + '<span><b>' + title + '</b><small>' + sub + ' · ' + (on ? 'إخفاء العمليات' : 'عرض العمليات') + '</small></span></span><small class="gw-m gw-cx gw-n">' + cc.n + '</small><span class="gw-am gw-n gw-cx">' + N(cc.g) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-cc.f) + '</span><span class="gw-am gw-n">' + N(cc.nt) + '<small>ر.س</small></span><span class="gw-am gw-n gw-cx">' + N(cc.b) + '</span></button>'
-        + (on ? '<div class="gw-xrow">' + L.map(opRow).join('') + '</div>' : ''); };
-    var h = '<section class="gw-pn">' + sumBar([['c', 'المحصّل', N(A.g), null, 0, 'coins', 'blue'], ['f', 'الرسوم مع الضريبة', N(A.f), null, 0, 'receipt', 'red'], ['r', 'المسترد', N(A.rf), null, 0, 'arrow-counter-clockwise', 'saffron'], ['n', 'الصافي', N(A.nt), null, 0, 'wallet', 'green'], ['b', 'وصل البنك', N(A.b), null, 0, 'bank', 'teal']], true)
-      + '<div class="gw-tb"><span class="gw-tbt">كشف ' + PARTY[pk][0] + ' شهريًا — افتح الشهر لترى عملياته</span>' + btn('تنزيل الكشف', 'csv:pk:' + pk, { sm: 1, g: 'download-simple' }) + '</div>'
-      + '<div class="gw-lt"><div class="gw-lh" style="grid-template-columns:' + SC + '"><span>الشهر</span><span>العمليات</span><span class="gw-am">المحصّل</span><span class="gw-am">الرسوم</span><span class="gw-am">الصافي</span><span class="gw-am">وصل البنك</span></div>';
-    if (pend.length) h += row('stp' + pk, 'hourglass-medium', 'saffron', 'لم تدخل تحويلًا بعد', 'بانتظار Paymob', calc(pend), pend);
-    ord.forEach(function (k) { h += row('st' + pk + k, 'calendar-blank', 'blue', mName(k), cnt(G[k].length, OPW), calc(G[k]), G[k]); });
+    var MY = OPS.filter(function (o) { return pk === 'all' || o.k === pk; });
+    if (!MY.length) return '<section class="gw-pn">' + emp(PARTY[pk] ? PARTY[pk][1] : 'list-checks', PARTY[pk] ? PARTY[pk][2] : 'blue', 'لا عمليات ' + ({ ctr: 'للعقود', par: 'للشركاء', out: 'خارج العقود' }[pk] || '') + ' لكشفها') + '</section>';
+    var A = stCalc(MY), G = {}, ord = []; MY.forEach(function (o) { var k = mk(o.at); if (!G[k]) { G[k] = []; ord.push(k); } G[k].push(o); });
+    var MC = 'minmax(0,1.25fr) 70px 70px 120px 100px 90px 120px 120px';
+    var h = '<section class="gw-pn">' + sumBar([['n', 'عمليات ناجحة', A.n, A.g, 0, 'check-circle', 'green', 'المحصّل '], ['f', 'عمليات فاشلة', A.nf, A.fa, 0, 'x-circle', 'red', 'لم يُخصم '], ['fee', 'رسوم Paymob', N(A.fee), null, 0, 'receipt', 'red'], ['vat', 'ضريبة الرسوم', N(A.vat), null, 0, 'receipt', 'saffron'], ['rf', 'المسترد', N(A.rf), null, 0, 'arrow-counter-clockwise', 'blue'], ['nt', 'الصافي', N(A.nt), null, 0, 'wallet', 'green'], ['b', 'وصل البنك', N(A.b), null, 0, 'bank', 'teal'], ['w', 'لم يصل بعد', N(A.wb), null, 0, 'hourglass-medium', 'slate']], true)
+      + '<div class="gw-tb"><span class="gw-tbt">' + I('info', 15) + ' الصافي = المحصّل من العمليات الناجحة − رسوم Paymob − ضريبتها · الفاشلة لم يُخصم فيها شيء · افتح الشهر لعملياته</span>'
+      + (ST.selm ? '' : btn('تحديد عمليات', 'selm', { sm: 1, gh: 1, g: 'list-checks' })) + btn(ST.busy === 'stpdf' ? 'جارٍ تجهيز الكشف…' : 'تنزيل الكشف PDF', 'stpdf:' + pk, { sm: 1, pri: 1, g: 'download-simple', dis: ST.busy === 'stpdf' }) + btn('CSV', 'csv:' + (pk === 'all' ? 'all' : 'pk:' + pk), { sm: 1, g: 'download-simple' }) + '</div>' + opSelBar(MY)
+      + '<div class="gw-lt"><div class="gw-lh" style="grid-template-columns:' + MC + '"><span>الشهر</span><span>ناجحة</span><span>فاشلة</span><span class="gw-am">المحصّل</span><span class="gw-am">رسوم Paymob</span><span class="gw-am">الضريبة</span><span class="gw-am">الصافي</span><span class="gw-am">وصل البنك</span></div>';
+    ord.forEach(function (k) { var L = G[k], c = stCalc(L), key = 'st' + pk + k, on = !!ST.open[key];
+      h += '<button type="button" class="gw-lr gw-srm" style="grid-template-columns:' + MC + '" data-a="grp:' + key + '" aria-expanded="' + on + '"><span class="gw-nm">' + T('calendar-blank', 'blue', 'is-sm') + '<span><b>' + mName(k) + '</b><small>' + (on ? 'إخفاء العمليات' : 'عرض ' + cnt(L.length, OPW)) + '</small></span></span><small class="gw-m gw-cx gw-n">' + c.n + '</small><small class="gw-m gw-cx gw-n">' + c.nf + '</small><span class="gw-am gw-n gw-cx">' + N(c.g) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-c.fee) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-c.vat) + '</span><span class="gw-am gw-n">' + N(c.nt) + '<small>ر.س</small></span><span class="gw-am gw-n gw-cx">' + N(c.b) + '</span></button>';
+      if (on) h += '<div class="gw-xrow"><div class="gw-lh gw-lh2" style="grid-template-columns:' + SOC + '"><span>التاريخ والعملية</span><span>الدافع والمرجع</span><span>الحالة</span><span class="gw-am">المبلغ</span><span class="gw-am">الرسوم</span><span class="gw-am">الضريبة</span><span class="gw-am">الصافي</span></div>' + L.map(stOp).join('')
+        + '<div class="gw-lr gw-stot" style="grid-template-columns:' + SOC + '"><b>مجموع ' + mName(k) + '</b><span class="gw-cx"></span><span></span><span class="gw-am gw-n">' + N(c.g) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-c.fee) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-c.vat) + '</span><span class="gw-am gw-n gw-cx">' + N(c.nt) + '</span></div></div>'; });
+    h += '<div class="gw-lr gw-stot gw-stall" style="grid-template-columns:' + MC + '"><b>الإجمالي</b><small class="gw-m gw-cx gw-n">' + A.n + '</small><small class="gw-m gw-cx gw-n">' + A.nf + '</small><span class="gw-am gw-n gw-cx">' + N(A.g) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-A.fee) + '</span><span class="gw-am gw-n gw-cx is-neg">' + N(-A.vat) + '</span><span class="gw-am gw-n">' + N(A.nt) + '<small>ر.س</small></span><span class="gw-am gw-n gw-cx">' + N(A.b) + '</span></div>';
     return h + '</div></section>';
+  }
+  /* تحديد عمليات من الكشف ← كشف PDF أو CSV لها وحدها */
+  function opSelBar(MY) { if (!ST.selm) return ''; var n = MY.filter(function (o) { return ST.sel[o.id]; }).length;
+    return '<div class="gw-tb gw-selb is-on"><span class="gw-tbt"><b>' + n + '</b> عملية محددة — افتح الأشهر واضغط العمليات</span>' + btn(n === MY.length ? 'إلغاء تحديد الكل' : 'تحديد الكل', n === MY.length ? 'selnone' : 'selall', { sm: 1, gh: 1 }) + btn('كشف PDF للمحدد (' + n + ')', 'stpdf:sel', { sm: 1, pri: 1, g: 'download-simple', dis: !n || ST.busy === 'stpdf' }) + btn('CSV للمحدد', 'csv:sel', { sm: 1, g: 'download-simple', dis: !n }) + btn('إلغاء', 'selx', { sm: 1, gh: 1 }) + '</div>'; }
+  function stPdf(pk) {
+    var L = pk === 'sel' ? OPS.filter(function (o) { return ST.sel[o.id]; }) : OPS.filter(function (o) { return pk === 'all' || o.k === pk; }); if (!L.length) return;
+    L = L.slice().sort(function (a, b) { return String(a.at) < String(b.at) ? -1 : 1; });
+    var A = stCalc(L), from = L[0].at, to = L[L.length - 1].at, n2 = function (v) { return N(v).replace(/<[^>]+>/g, ''); };
+    var body = { title: stName(pk === 'sel' ? 'sel' : pk), label: pk === 'all' ? 'كل الأطراف' : pk === 'sel' ? 'عمليات محددة' : PARTY[pk][0],
+      summary: [['الفترة', dD(from) + ' — ' + dD(to)], ['العمليات الناجحة', String(A.n)], ['العمليات الفاشلة', String(A.nf)], A.np ? ['بلا تأكيد من Paymob', String(A.np)] : null, A.nr ? ['المستردة', String(A.nr)] : null, ['المحصّل', n2(A.g) + ' ريال'], ['رسوم Paymob', n2(A.fee) + ' ريال'], ['ضريبة الرسوم (15٪)', n2(A.vat) + ' ريال'], A.rf ? ['المسترد', n2(A.rf) + ' ريال'] : null, ['وصل البنك', n2(A.b) + ' ريال'], ['لم يصل البنك بعد', n2(A.wb) + ' ريال']].filter(Boolean),
+      head: ['التاريخ', 'العملية', 'المرجع', 'الحالة', 'المبلغ', 'الرسوم', 'الضريبة', 'الصافي'],
+      rows: L.map(function (o) { var okk = OKST.indexOf(o.st) >= 0; return [String(o.at).slice(0, 10), o.trx, String(refOf(o)), (STL[o.st] || ['—'])[0], n2(o.amt), okk ? n2(o.fee) : '—', okk ? n2(o.vat) : '—', okk ? n2(net(o)) : '—']; }),
+      total: ['الإجمالي', '', '', A.n + ' ناجحة', n2(A.g), n2(A.fee), n2(A.vat), n2(A.nt)], netLabel: 'الصافي للمنصة', net: A.nt,
+      note: 'يشمل هذا الكشف عمليات بوابة الدفع Paymob ' + (pk === 'all' ? 'لكل الأطراف (العقود والشركاء وخارج العقود)' : pk === 'sel' ? 'المحددة' : 'لـ«' + PARTY[pk][0] + '»') + '. الصافي = مبلغ العمليات الناجحة − رسوم Paymob − ضريبة الرسوم 15٪. العمليات الفاشلة والمعلّقة لم يُخصم فيها شيء من الدافع ولا تدخل في المجاميع، والمستردة أُعيد مبلغها للدافع وأُلغيت رسومها. الرسوم من تقرير Paymob، وما لم يصل تقريره بعد فرسومه تقديرية.' };
+    ST.busy = 'stpdf'; paint();
+    window.__teraApp.token().then(function (t) { return fetch('/admin/api/pay/statement/pdf', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); })
+      .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error((j && j.message) || 'تعذّر إنشاء الكشف.'); }, function () { throw new Error('تعذّر إنشاء الكشف.'); }); return r.blob(); })
+      .then(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'tera-paymob-statement-' + (pk === 'all' ? 'all' : pk) + '.pdf'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000); ST.busy = ''; ST.toast = ['ok', 'نُزّل الكشف PDF (' + L.length + ' عملية)']; paint(); })
+      .catch(function (e) { ST.busy = ''; ST.toast = ['bad', (e && e.message) || 'تعذّر إنشاء الكشف.']; paint(); });
   }
 
   /* ===== الملفات ===== */
@@ -459,12 +488,12 @@
   }
   function pageXf(x) {
     var S0 = XS[x.st], D = DF.filter(function (d) { return d.xf === x.id; }), g = sum(x.ops.filter(function (o) { return o.st !== 'rf'; }), function (o) { return o.amt; });
-    var h = rhead('bank', 'teal', 'تحويل Paymob إلى حساب المنصة', 'التحويل ' + B(x.id), chip(S0[0], S0[1]) + '<span class="gw-n">' + dD(x.at) + '</span>' + (x.bank ? '<span>' + B(x.bank) + '</span>' : ''), 'المودَع', x.net == null ? '<span class="gw-sm">بانتظار التقرير</span>' : Mb(x.net), x.st === 'ok' ? 'ok' : x.st === 'claim' ? 'bad' : x.st === 'q' ? 'warn' : 'info');
+    var XBx = XB(x), h = rhead('bank', 'teal', 'تحويل Paymob إلى حساب المنصة', 'التحويل ' + B(x.id), chip(XBx[0], XBx[1]) + '<span class="gw-n">' + dD(x.at) + '</span>' + (x.bank ? '<span>' + B(x.bank) + '</span>' : ''), 'المودَع', x.net == null ? '<span class="gw-sm">بانتظار التقرير</span>' : Mb(x.net), XBx[1]);
     h += strip([['coins', 'blue', 'الإجمالي', '', N(x.gross)], ['receipt', 'red', 'الرسوم مع الضريبة', 'neg', N(-x.fee)], ['bank', 'slate', 'رسم التحويل', 'neg', N(-(x.tf || 0))]]);
     var P = ['ctr', 'par', 'out'].map(function (k) { return [k, x.ops.filter(function (o) { return o.k === k; })]; }).filter(function (q) { return q[1].length; });
     var main = card('list-checks', 'عمليات التحويل', P.map(function (q) { var key = 'xp' + x.id + q[0], on = ST.open[key] !== false, L2 = q[1].filter(function (o) { return o.st !== 'rf'; }), gg = sum(L2, function (o) { return o.amt; }), ff = sum(L2, function (o) { return o.fee + o.vat; });
       return '<button type="button" class="gw-lg" data-a="grp:' + key + ':0" aria-expanded="' + on + '">' + T(PARTY[q[0]][1], PARTY[q[0]][2], 'is-sm') + '<span><b>' + PARTY[q[0]][0] + '</b><small> · ' + cnt(q[1].length, OPW) + ' · الرسوم ' + N(ff) + '</small></span><span class="gw-am gw-n">' + N(R2(gg - ff)) + '<small>ر.س</small></span>' + I('caret-down', 18).replace('class="gx-i"', 'class="gx-i gw-cv"') + '</button>' + (on ? '<div class="gw-xrow">' + q[1].map(opRow).join('') + '</div>' : ''); }).join('') || emp('list-checks', 'slate', 'لا عمليات مربوطة بهذا التحويل'), cnt(x.ops.length, OPW))
-      + card('arrows-left-right', 'المطابقة', '<div class="gw-bd">' + amT([['مجموع العمليات في المنصة', N(g)], ['الإجمالي في تقرير Paymob', N(x.gross)], ['مطالبات رسوم', x.c ? N(x.c) : '—', x.c ? 'is-neg' : ''], ['استفسارات', x.q ? N(x.q) : '—'], x.rf ? ['مسترد من هذا التحويل', N(-x.rf), 'is-neg'] : null].filter(Boolean), ['الفرق بين المنصة والتقرير', N(R2(x.gross - g))]) + '</div>');
+      + card('arrows-left-right', 'المطابقة', '<div class="gw-bd">' + amT([['مجموع العمليات في المنصة', N(g)], ['الإجمالي في تقرير Paymob', N(x.gross)], x.rf ? ['مسترد من هذا التحويل', N(-x.rf), 'is-neg'] : null].filter(Boolean), ['الفرق بين المنصة والتقرير', N(R2(x.gross - g))]) + '</div>');
     var side = acts([x.net != null && !x.ok && CAN.methods ? { k: 'bank', g: 'check-circle', c: 'green', t: 'تأكيد الوصول للبنك', s: 'بعد ظهوره في كشف الحساب البنكي', pri: 1, form: function () { return '<p>يُسجَّل أن ' + N(x.net) + ' ر.س وصلت الحساب ' + B(x.bank || '') + '.</p>' + fBtns('bank:' + x.id, 'تأكيد الوصول'); } } : null,
       { k: 'csv', g: 'download-simple', c: 'slate', t: 'تنزيل كشف التحويل', s: 'عملياته ومبالغه (CSV)', form: function () { return fBtns('csv:xf:' + x.id, 'تنزيل', { g: 'download-simple' }); } }])
       + rel(D.map(function (d) { return ['go:df:' + d.id, (DK[d.k] || DK.other)[0], (DK[d.k] || DK.other)[1], d.t + ' · ' + B(d.trx), 'الفرق ' + N(d.diff) + ' ر.س · ' + DST[d.st][0]]; }))
@@ -666,7 +695,7 @@
   var VT = { op: function (v) { return 'عملية ' + v; }, xf: function (v) { return 'التحويل ' + v; }, df: function (v) { return 'فرق العملية ' + String(v).split('_')[0]; }, rq: function (v) { return 'الطلب ' + v; }, lk: function (v) { return 'الرابط ' + v; }, fl: function (v) { var f = flBy(v); return f ? fnm(f.n) : 'الملف'; }, sg: function (v) { var g = setGroups().filter(function (x) { return x.id === v; })[0]; return g ? g.t : ''; } };
   var flBy = function (id) { return FL.filter(function (f) { return f.id === id; })[0]; };
   var fnm = function (n) { return String(n || '').replace(/^[0-9a-f]{8}-/, ''); };
-  function listName() { var t = TABS.filter(function (x) { return x[0] === ST.tab; })[0][2]; return ST.tab === 'xf' ? (ST.xfv === 'all' ? 'التحويلات' : 'كشف ' + PARTY[ST.xfv][0]) : ST.tab === 'fl' ? 'الملفات' : ST.tab === 'set' ? 'الإعدادات' : t + ' · ' + PARTY[ST.party][0]; }
+  function listName() { var t = TABS.filter(function (x) { return x[0] === ST.tab; })[0][2]; return ST.tab === 'xf' ? (ST.xfv === 'all' ? 'التحويلات' : ST.xfv === 'gen' ? 'الكشف العام' : 'كشف ' + PARTY[ST.xfv][0]) : ST.tab === 'fl' ? 'الملفات' : ST.tab === 'set' ? 'الإعدادات' : t + ' · ' + PARTY[ST.party][0]; }
   function crumbs() {
     var ol = document.querySelector('.tqn-cr-ol'); if (!ol) return;
     var it = function (t, a, cur) { return '<li class="tqn-cr-li gx-cr"><' + (cur ? 'span class="tqn-cr-c" aria-current="page"' : 'button class="tqn-cr-a" type="button" data-a="' + a + '"') + '><span class="tqn-cr-l">' + H(t) + '</span></' + (cur ? 'span' : 'button') + '></li>'; };
@@ -727,9 +756,11 @@
     else if (k === 'selm') { ST.selm = true; ST.sel = {}; }
     else if (k === 'selx') { ST.selm = false; ST.sel = {}; }
     else if (k === 'sel') ST.sel[v] = !ST.sel[v];
+    else if ((k === 'selall' || k === 'selnone') && ST.tab === 'xf') { OPS.filter(function (o) { return ST.xfv === 'gen' || o.k === ST.xfv; }).forEach(function (o) { ST.sel[o.id] = k === 'selall'; }); }
     else if (k === 'selall' || k === 'selnone') { var Lq = queue(ST.av === 'done').filter(function (x) { return x.party === ST.party && x.ty === 'df'; }); Lq.forEach(function (x) { ST.sel[x.id] = k === 'selall'; }); }
     else if (k === 'selpdf') { diffPdf(Object.keys(ST.sel).filter(function (k2) { return ST.sel[k2]; }), v); return; }
     else if (k === 'dfpdf') { diffPdf([p.slice(2).join(':')], p[1]); return; }
+    else if (k === 'stpdf') { stPdf(v); return; }
     else if (k === 'nw') { if (nwAct(p) === 'x') return; }
     else if (k === 'wzx') { ST.nw = null; ST.pl = null; ST.scr = ST.ly || 'top'; }
     else if (k === 'pl') { var sp = ST.pl;
@@ -784,6 +815,7 @@
       L.forEach(function (o) { rows.push([o.trx, String(o.at || '').slice(0, 10), tabName(o.k), o.name, o.ref, N(o.amt).replace(/,/g, ''), N(o.fee).replace(/,/g, ''), N(o.vat).replace(/,/g, ''), N(o.st === 'rf' ? 0 : o.amt - o.fee - o.vat).replace(/,/g, ''), STL[o.st][0], MT[o.m] + (o.l4 ? ' ' + o.l4 : ''), o.xf || '']); }); };
     if (w[0] === 'xf') { var x = xfBy(w[1]); if (!x) return; name = 'paymob-transfer-' + x.id; opRows(x.ops); rows.push([]); rows.push(['الإجمالي', '', '', '', '', N(x.gross).replace(/,/g, ''), '', '', x.net == null ? '' : N(x.net).replace(/,/g, '')]); }
     else if (w[0] === 'pk') { name = 'paymob-' + w[1]; opRows(OPS.filter(function (o) { return o.k === w[1] && isOk(o); })); }
+    else if (w[0] === 'sel') { name = 'paymob-selected'; opRows(OPS.filter(function (o) { return ST.sel[o.id]; })); }
     else if (w[0] === 'mo') { name = 'paymob-' + w[1]; opRows(OPS.filter(function (o) { return isOk(o) && String(o.at || '').slice(0, 7) === w[1]; })); }
     else { name = 'paymob-all'; opRows(OPS.filter(isOk)); }
     var b = new Blob(['\ufeff' + rows.map(function (r) { return r.map(esc).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }), u = URL.createObjectURL(b), a = document.createElement('a');

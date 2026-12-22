@@ -247,3 +247,8 @@ button.gw-sc2:hover{border-color:#B6C3D6}
 .gw-tabs button{gap:8px}.gw-tabs button[aria-selected=true] .t2-tile{filter:drop-shadow(0 0 0 #fff)}
 .gw-cd>h3{gap:10px}
 @media (max-width:760px){.gw-tabs .t2-tile.is-xs{width:26px;height:29px}}
+.gw-lh2{background:#F1F5FA;min-height:30px;font-size:11px}
+.gw-sro{min-height:50px}.gw-am.is-mut{color:var(--mut);font-weight:600}
+.gw-stot{background:#F7F9FC;font-weight:800;min-height:44px}.gw-stot b{font-weight:800}
+.gw-stall{background:#EEF3FA;border-top:2px solid var(--ink)}
+.gw-srm[aria-expanded=true]{background:#F0F6FF}
