@@ -34221,7 +34221,7 @@ window.__teraApp.cmx = function () { return { get: clApi, post: clPost, up: desk
 window.__teraApp.me = function () { try { return LIVE.me || {}; } catch (err) { return {}; } };
 /* v2145: مركز الأمان (sec-staff.js) — النداءات القائمة نفسها، بلا منطق عرض هنا */
 window.__teraApp.secReady = function () { return !!(LIVE.on && LIVE.loaded && LIVE.me && S.role === 'admin' && ROOT); };
-window.__teraApp.secx = function () { return { enter: cpgEnter, inside: function () { return CPV.on; }, cfg: function () { return LIVE.cfg ? Promise.resolve(LIVE.cfg) : liveCfg(); }, dev: function (id) { return lvDevGet(id ? '?status=all&user=' + encodeURIComponent(id) : '?status=all&all=1'); }, mon: secMonFetch, ssp: SSP_OPT, why: lvLockWhy, close: SESS_CLOSE_AR,
+window.__teraApp.secx = function () { return { get: function (p) { return clApi(p); }, enter: cpgEnter, inside: function () { return CPV.on; }, cfg: function () { return LIVE.cfg ? Promise.resolve(LIVE.cfg) : liveCfg(); }, dev: function (id) { return lvDevGet(id ? '?status=all&user=' + encodeURIComponent(id) : '?status=all&all=1'); }, mon: secMonFetch, ssp: SSP_OPT, why: lvLockWhy, close: SESS_CLOSE_AR,
   file: function (id, name) { ADM.pfc = id; FX.pfc = id; (ADM.pfN || (ADM.pfN = {}))[id] = name; go('other', 'cu-pf-file'); }, test: function (id) { return !!TEST_UIDS[id]; } }; };
 const secGo = function (id, name) { window.__secOpen = { id: id, name: name || '' }; try { admClose(); } catch (err) { void err; } go('other', 'cu-secc'); };
 /* v2137: إعدادات النظام (sys-staff.js) — القراءة والحفظ بالدوال القائمة نفسها، بلا منطق عرض هنا */
@@ -36252,7 +36252,7 @@ const CPV = { on: false, uid: '', name: '', no: '', sess: '', reason: '', at: 0,
 const CPG = { q: '', f: '', log: null, logAt: 0, logErr: '', lf: '', lc: '', ls: '' };
 const CPG_WHY = ['متابعة طلب للعميل', 'دعم فني بطلب من العميل', 'مراجعة الحساب والعقود', 'التحقق من شكوى أو ملاحظة'];
 const CPG_EV = { enter: ['دخول', 'sign-out', 'info'], view: ['تصفّح', 'monitor', ''], action: ['إجراء', 'gavel', 'warn'], edit: ['تعديل', 'pencil-simple', 'warn'], blocked: ['محاولة محجوبة', 'lock-key', 'danger'], exit: ['خروج', 'x-circle', 'ok'] };
-const CPV_MSG = 'هذا إجراء يخص العميل نفسه ولا يُنفَّذ باسمه — نفّذ ما يلزم من «إجراءات الموظف».';
+const CPV_MSG = 'الموافقات والتواقيع والدفع ووسائل الدخول يتمّها العميل بنفسه.';
 function cpgSess() { const a = new Uint8Array(9); try { crypto.getRandomValues(a); } catch (err) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); } return 'CP-' + Array.from(a).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('').toUpperCase(); }
 function cpgLog(ev, page, detail, reason) {
   if (!CPV.sess || !CPV.uid) return Promise.resolve(null);
@@ -36340,14 +36340,14 @@ async function cpgExit(to) {
   try { sessionStorage.removeItem('tera-cpv-v1'); sessionStorage.removeItem('tera-cpv-nav'); } catch (err) { void err; }
   location.reload();
 }
-/* v577: التحديث أثناء «صفحة العميل» يعيدك إليها وإلى الموضع نفسه (يُسجَّل دخول جديد بالسبب نفسه) — بعد الخروج أو الدخول من جديد لا تُستأنف */
+/* v2151: ما دمت داخل «صفحة العميل» تبقى فيها بعد أي تحديث — تحديث المتصفح أو تحديث النظام (ينتقل برابط ?u=) — ولا يخرجك منها إلا «خروج».
+   للموظف نفسه وفي التبويب نفسه وخلال 12 ساعة، ويُسجَّل استئنافًا بالسبب نفسه. كان الاستئناف لتحديث المتصفح وحده فيرجعك تحديث النظام إلى منصتك. */
 function cpgResume() {
-  let o = null, nv = ''; const nt = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type;
-  try { o = JSON.parse(sessionStorage.getItem('tera-cpv-v1') || 'null'); nv = sessionStorage.getItem('tera-cpv-nav') || ''; if (nt !== 'reload') { sessionStorage.removeItem('tera-cpv-v1'); sessionStorage.removeItem('tera-cpv-nav'); } } catch (err) { o = null; }
-  /* للموظف نفسه وخلال ساعتين فقط، ويُسجَّل استئنافًا */
-  if (!o || !o.c || !o.c.id || nt !== 'reload' || CPV.on || S.role !== 'admin' || !LIVE.me || o.by !== LIVE.me.id || !(Date.now() - (Number(o.t) || 0) < 36e5)) { try { if (o && nt === 'reload') { sessionStorage.removeItem('tera-cpv-v1'); sessionStorage.removeItem('tera-cpv-nav'); } } catch (err) { void err; } return Promise.resolve(); }
-  window.__egRet = o.ret || ''; return cpgEnter(o.c, String(o.why || '') + ' — استئناف بعد تحديث الصفحة').then(function () { if (nv) { try { sessionStorage.setItem(NAVKEY, nv); loadNav(); draw(); } catch (err) { void err; } } })
-    .catch(function () { try { sessionStorage.removeItem('tera-cpv-v1'); sessionStorage.removeItem('tera-cpv-nav'); } catch (err) { void err; } });
+  let o = null, nv = ''; const wipe = function () { try { sessionStorage.removeItem('tera-cpv-v1'); sessionStorage.removeItem('tera-cpv-nav'); } catch (err) { void err; } };
+  try { o = JSON.parse(sessionStorage.getItem('tera-cpv-v1') || 'null'); nv = sessionStorage.getItem('tera-cpv-nav') || ''; } catch (err) { o = null; }
+  if (!o || CPV.on) return Promise.resolve();
+  if (!o.c || !o.c.id || S.role !== 'admin' || !LIVE.me || o.by !== LIVE.me.id || !(Date.now() - (Number(o.t) || 0) < 432e5)) { wipe(); return Promise.resolve(); }
+  window.__egRet = o.ret || ''; return cpgEnter(o.c, String(o.why || '') + ' — استئناف بعد تحديث الصفحة').then(function () { if (nv) { try { sessionStorage.setItem(NAVKEY, nv); loadNav(); draw(); } catch (err) { void err; } } }).catch(wipe);
 }
 window.__cpgResume = cpgResume;
 /* شريط الجلسة: اسم العميل ومدة الزيارة، وإجراءات الموظف، والخروج */
@@ -36427,7 +36427,7 @@ if (LIVE.on) {
   const cpgBlocked = function (what) { if (CPV.blk[what]) return; CPV.blk[what] = 1; cpgLog('blocked', cpgPageLabel()[0], what); };
   const liveSb0 = liveSb;
   /* v666: «صفحة العميل — تنفيذ نيابةً عن العميل»: إجراءات العميل (عدا الدفع والأمان) تُنفَّذ عبر admin_cpv_act وتُسجَّل باسم الموظف */
-  const CPV_ACT = ['my_job_info_save', 'my_fin_info_save', 'my_job_doc_attach', 'my_elig_fix_field', 'my_elig_resubmit', 'my_verification_item_keep', 'my_verification_submit', 'my_verification_submit_core', 'my_verification_open', 'my_profile_block_confirm', 'my_profile_undo_put', 'my_profile_undo_clear'];
+  const CPV_ACT = ['my_job_info_save', 'my_fin_info_save', 'my_job_doc_attach', 'my_elig_fix_field', 'my_elig_resubmit', 'my_verification_item_keep', 'my_verification_submit', 'my_verification_submit_core', 'my_verification_open', 'my_profile_block_confirm', 'my_profile_undo_put', 'my_profile_undo_clear', 'my_job_doc_delete', 'my_notif_prefs_save', 'my_draft_save', 'my_draft_clear', 'my_verification_withdraw' /* v2151 */];
   /* v669: ما يراه العميل نفسه — قراءة بهوية العميل (للقراءة فقط) داخل جلسة دخول مفتوحة لمن يملك صلاحية التنفيذ نيابةً عنه */
   const CPV_READ = ['my_job_info', 'my_fin_info', 'my_settle_offers', 'my_profile_value_errors', 'my_profile_undo_list', 'my_profile_verification', 'my_verification_security', 'my_profile_confirms'];
   const cpvRead = function (fn) { return liveSb0('rpc/admin_cpv_read', { body: { p_user: CPV.uid, p_sess: CPV.sess, p_fn: fn } }).then(function (r) { if (r && r.ok === false && r.message && (r.error === 'no_session' || r.error === 'forbidden') && Date.now() - (CPV.rdAt || 0) > 20000) { CPV.rdAt = Date.now(); snack(r.message); } /* v2052: رفض الدالة نفسها بلا رسالة (مثل «معلوماتي الوظيفية» لعميل جديد لم يُمنح صفة «عميل» بعد) ليس انتهاء جلسة — لا تنبيه */ return r; }); };
@@ -36473,11 +36473,12 @@ if (LIVE.on) {
     if (CPV.full && CPV.uid && CPV.sess) { /* v666: حفظ أقسام الملف (عدا الجوال والبريد والبنك) ورفع المرفقات نيابةً عن العميل */
       const mb = /^\/api\/account\/profile\/(personal|address|emergency|docs)$/.exec(p);
       if (mb) { const r = await cpvAct('profile_block', { block: mb[1], values: (body && body.values) || {} }); return r || { ok: false, message: 'تعذّر الحفظ — أعد المحاولة.' }; }
+      { const sr = /^\/api\/account\/service-requests(?:\/([0-9a-f-]{36})\/cancel)?$/.exec(p); if (sr) { return clPost0('/admin/api/cpv/service-requests' + (sr[1] ? '/' + sr[1] + '/cancel' : ''), Object.assign({}, body || {}, { uid: CPV.uid, sess: CPV.sess })); } } /* v2151: طلبات الخدمات نيابةً عنه */
       if (p === '/api/account/profile/upload-url') return clPost0('/admin/api/cpv/upload-url', Object.assign({}, body || {}, { uid: CPV.uid, sess: CPV.sess }));
     }
     cpgLog('blocked', cpgPageLabel()[0], 'إجراء باسم العميل: ' + p.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '…'));
-    snack(CPV_MSG);
-    return { ok: false, message: CPV_MSG };
+    const no = CPV.full ? CPV_MSG : 'عندك الاطلاع فقط. التحكم في صفحة العميل يمنحه المشرف العام من «مركز الأمان ← الصلاحيات».'; snack(no);
+    return { ok: false, message: no };
   };
   const admRpc0 = admRpc;
   admRpc = async function (fn, args) {

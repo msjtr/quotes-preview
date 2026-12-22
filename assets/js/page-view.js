@@ -10,11 +10,14 @@ function tok() { try { return (JSON.parse(localStorage.getItem('tera.admin.sessi
 function sub() { try { return JSON.parse(atob(tok().split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } }
 var F = window.fetch.bind(window), V = rd();
 function rpc(fn, body, keep) { return F(V.url + '/rest/v1/rpc/' + fn, { method: 'POST', cache: 'no-store', keepalive: !!keep, headers: { apikey: V.anon, Authorization: 'Bearer ' + tok(), 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
-function log(ev, page, detail, keep) { return rpc('sec_page_log', { p_user: V.uid, p_role: V.role, p_session: V.sess, p_event: ev, p_page: page || null, p_detail: detail || null }, keep).then(function (r) { if (r && r.ok === false && r.error === 'no_session') out('انتهت مهلة الاطلاع. ادخل الصفحة من جديد من مركز الأمان.'); return r; }).catch(function () { return null; }); }
+function log(ev, page, detail, keep) { return rpc('sec_page_log', { p_user: V.uid, p_role: V.role, p_session: V.sess, p_event: ev, p_page: page || null, p_detail: detail || null }, keep).then(function (r) { if (r && r.ok === false && r.error === 'no_session' && ev !== 'exit') renew(); return r; }).catch(function () { return null; }); }
+/* v2151: ما دمت في الصفحة تبقى فيها — إن طال السكون تُفتح زيارة جديدة بالسبب نفسه بلا إخراجك (حتى 12 ساعة) */
+var rn = null; function renew() { if (rn) return rn; var a = new Uint8Array(9), s; crypto.getRandomValues(a); s = 'CP-' + [].map.call(a, function (n) { return n.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+  return rn = rpc('sec_page_log', { p_user: V.uid, p_role: V.role, p_session: s, p_event: 'enter', p_reason: (V.why || 'متابعة الاطلاع').replace(/ — استئناف.*$/, '') + ' — استئناف بعد تحديث الصفحة' }).then(function (r) { rn = null; if (r && r.ok) { V.sess = s; V.t = Date.now(); try { sessionStorage.setItem(K, JSON.stringify(V)); } catch (e) { void e; } return true; } out('تعذّر متابعة الاطلاع. ادخل الصفحة من جديد من مركز الأمان.'); return false; }, function () { rn = null; return false; }); }
 function clear() { try { sessionStorage.removeItem(K); } catch (e) { void e; } }
 var want = V && (V.role === 'investor' ? 'partner' : 'staff');
 /* جلسة قديمة أو لموظف آخر، أو فُتحت منصة أخرى أثناءها: تُغلق ولا يبقى أثرها */
-if (V && (V.by !== sub() || !(Date.now() - V.t < 36e5) || want !== SEC || !Array.isArray(V.reads))) { if (V.by === sub()) log('exit', '', 'أُغلقت صفحة الاطلاع', true); clear(); V = null; }
+if (V && (V.by !== sub() || !(Date.now() - (V.t0 || V.t) < 432e5) || want !== SEC || !Array.isArray(V.reads))) { if (V.by === sub()) log('exit', '', 'أُغلقت صفحة الاطلاع', true); clear(); V = null; }
 function goBack() { var n = 0, t = setInterval(function () { var a = window.__teraApp; if (++n > 160) return clearInterval(t); if (!a || !a.secReady || !a.secReady()) return; clearInterval(t); try { sessionStorage.removeItem(BACK); } catch (e) { void e; } a.go('other', 'cpg-access'); }, 250); }
 if (!V) { try { if (SEC === 'staff' && sessionStorage.getItem(BACK)) { sessionStorage.setItem('tera-preview-nav-v1:staff', JSON.stringify({ tab: 'other', other: 'cpg-access' })); /* المنصة تستعيد آخر موضع محفوظ بعد اكتمال التحميل */ goBack(); } } catch (e) { void e; } return; }
 
@@ -36,7 +39,8 @@ window.fetch = function (input, init) {
     if (fn === 'set_active_role') return js({ ok: true }); if (fn === 'active_role') return js(SEC === 'partner' ? 'investor' : 'staff'); if (fn === 'my_permissions') return js((V.keys || []).map(function (k) { return { permission_key: k }; }));
     if (/^sec_page_/.test(fn)) return F(input, init);
     if (SEC === 'partner' && /^par_/.test(fn)) { if (fn === 'par_draft_get') return js({ ok: true, draft: null }); if (PAR.indexOf(fn) < 0) return block('إجراء باسم الشريك: ' + fn); var a = {}; try { a = JSON.parse((init && init.body) || '{}'); } catch (e) { a = {}; }
-      return F(V.url + '/rest/v1/rpc/sec_page_read', Object.assign({}, init, { method: 'POST', body: JSON.stringify({ p_user: V.uid, p_sess: V.sess, p_fn: fn, p_args: a }) })); }
+      var ask = function () { return F(V.url + '/rest/v1/rpc/sec_page_read', Object.assign({}, init, { method: 'POST', body: JSON.stringify({ p_user: V.uid, p_sess: V.sess, p_fn: fn, p_args: a }) })); };
+      return ask().then(function (x) { return x.clone().json().then(function (j) { return j && j.ok === false && j.error === 'no_session' ? renew().then(function (y) { return y ? ask() : x; }) : x; }, function () { return x; }); }); }
     if (SEC === 'partner' && !/^(test_account_ids)$/.test(fn)) return block('قراءة خارج صفحة الشريك: ' + fn);
     return READS[fn] || get ? F(input, init) : block('حفظ: ' + fn); }
   if (/\/auth\/v1\//.test(p) || /^\/api\/account\/session\//.test(p)) return F(input, init); /* جلسة الموظف نفسه */
