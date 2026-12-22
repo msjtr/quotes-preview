@@ -333,13 +333,12 @@
     if (v === 'sum') h += card('file-text', 'ملخص المطالبة', kv([['عدد العمليات', cntA(X.S.length)], ['مطالبات — بطاقات صُنّفت «مدى» قبلها', cntA(X.nC) + ' · ' + F(X.vC) + ' ريال'], ['استفسارات — نسبة غير واردة في الاتفاقية', cntA(X.nQ) + ' · ' + F(X.vQ) + ' ريال'], ['فرق الرسوم', F(X.fd) + ' ريال'], ['فرق الضريبة 15٪', F(X.vd) + ' ريال'], ['الإجمالي المطلوب ردّه', '<b>' + F(X.td) + ' ريال</b>']]))
       + card('info', 'توضيح', '<div class="gw-bd">' + wTable(['البند', 'المقصود'], [['البطاقات', 'جميع البطاقات المستخدمة لدينا صادرة في السعودية من بنوك ومحافظ سعودية، فلا ينطبق عليها سعر البطاقات الدولية.'], ['خصمه Paymob', 'الرسوم التي خصمها Paymob فعلًا من التحويل، شاملةً الضريبة.'], ['المستحق حسب الاتفاقية', 'الرسوم حسب الملحق رقم (1)، شاملةً الضريبة 15٪.'], ['التفاصيل', 'لكل عملية إيصالها وملحقها في الملف المطبوع بعد الملخص.']]) + '</div>');
     else if (v === 'cards') {
-      /* v2114: ملخص قصير لكل بطاقة، ثم كل بطاقة في بطاقة مستقلة بجدول عملياتها — بلا نصوص طويلة داخل الخلايا */
-      h += card('credit-card', 'ملخص البطاقات', '<div class="gw-bd">' + wTable(['البطاقة', 'نوع الطلب', 'سابقًا «مدى»', 'عمليات بفرق', 'المطلوب ردّه (ريال)'], X.cards.concat([['الإجمالي', '', '', cntA(X.S.length), F(X.td)]]), X.cards.length) + '</div>');
-      X.groups.forEach(function (g) {
-        h += card(g.q ? 'question' : 'warning', (g.c ? 'البطاقة •' + g.c : 'بطاقة') + ' — ' + (g.q ? 'استفسار' : 'مطالبة'), '<div class="gw-bd">'
-          + '<p class="gw-sm" style="margin:0 0 8px">' + (g.q ? 'احتسبها Paymob بنسبة غير واردة في الاتفاقية، ولم يحدّد نوعها في تقريره.' : 'صنّفها Paymob «مدى» في ' + cntA(g.pm) + ' سابقة واحتسبها 1٪ + 1، ثم احتسب العمليات التالية بسعر أعلى.') + '</p>'
-          + wTable(['رقم العملية', 'التاريخ', 'تصنيف Paymob', 'السعر المحتسب', 'رقم التحويل'], g.ops.map(function (x) { return [x.trx, x.d, x.cls, x.rt, x.xf || 'لم يُحوَّل']; })) + '</div>', '<b>' + F(g.diff) + '</b> ريال');
-      });
+      /* v2119: كل سطر بطاقة واحدة — أين احتُسبت «مدى» وأين لم تُحتسب (نفس ملخص ملف Paymob، وهنا يظهر آخر 4 أرقام للاستخدام الداخلي فقط) */
+      var LN = function (L) { return L.map(function (z) { return H(z); }).join('<br>'); };
+      h += card('credit-card', 'ملخص البطاقات — كل سطر بطاقة واحدة', '<div class="gw-bd"><div class="gw-wtx"><table class="gw-wt"><thead><tr><th>البطاقة</th><th>احتُسبت «مدى» 1٪ + 1 في</th><th>ولم تُحتسب «مدى» في (المطالبة)</th><th>المطلوب ردّه</th></tr></thead><tbody>'
+        + X.groups.map(function (g) { var mo = []; g.ops.forEach(function (x) { (x.mo || []).forEach(function (m) { if (mo.indexOf(m) < 0) mo.push(m); }); });
+          return '<tr><td>' + H(g.c ? '•' + g.c : '—') + '</td><td>' + (mo.length ? LN(mo) : 'لم تُستخدم بـ«مدى»') + '</td><td>' + LN(g.ops.map(function (x) { return x.trx + ' (' + (x.ds || x.d) + ')'; })) + '</td><td>' + F(g.diff) + '</td></tr>'; }).join('')
+        + '<tr class="is-hl"><td>الإجمالي</td><td></td><td>' + cntA(X.S.length) + '</td><td>' + F(X.td) + '</td></tr></tbody></table></div></div>');
     }
     else {
       /* v2115: «التحويلات» — كل تحويل وصل الحساب في بطاقة: رقمه وتاريخه وصافيه، وتحته عملياته التي فيها فرق وما يُطلب ردّه منه */
@@ -583,9 +582,12 @@
     var nP = C.filter(function (x) { return x.id !== o.id; }).length, nT = nP === 1 ? 'عملية سابقة' : nP === 2 ? 'عمليتين سابقتين' : nP + ' عمليات سابقة';
     /* v2118: «ما المشكلة» لهذه العملية وحدها — بلا رقم البطاقة؛ تُعرَّف البطاقة بآخر عملية «مدى» سابقة لها */
     var PR = C.filter(function (x) { return x.id !== o.id && isM(x); }), lastM = PR[PR.length - 1];
-    var probTxt = q ? 'احتسب Paymob ' + (rAct ? rAct.replace(' + 1', '٪ + 1').replace('٪٪', '٪') : 'نسبة') + ' ريال، وهي غير موجودة في الاتفاقية، ولم يحدّد نوع البطاقة. البطاقة سعودية فسعرها المحلي 2.7٪ + 1 على الأكثر.'
-      : isM(o) ? 'صنّف Paymob هذه العملية «مدى» لكنه احتسبها ' + (rAct || 'بسعر أعلى') + ' بدل 1٪ + 1.'
-      : 'البطاقة نفسها صنّفها Paymob «مدى» في ' + (nP === 1 ? 'عملية سابقة' : nP === 2 ? 'عمليتين سابقتين' : nP + ' عمليات سابقة') + ' واحتسبها 1٪ + 1' + (lastM ? ' (آخرها العملية ' + lastM.trx + ' في ' + dD(lastM.at) + ')' : '') + '، ثم صنّف هذه العملية «' + (MT[o.m] || '—') + '» واحتسبها ' + (rAct || 'بسعر أعلى') + '.';
+    /* v2119: المشكلة سطر قصير لكل عملية، وسجلّ البطاقة (عمليات «مدى») يُذكر مرة واحدة في ملخص البطاقات */
+    var probTxt = q ? 'احتُسبت ' + (rAct || 'نسبة') + ' وهي غير موجودة في الاتفاقية — الصحيح 2.7٪ + 1 على الأكثر (بطاقة سعودية)'
+      : isM(o) ? 'صُنّفت «مدى» واحتُسبت ' + (rAct || 'بسعر أعلى') + ' — الصحيح 1٪ + 1'
+      : 'صُنّفت «' + (MT[o.m] || '—') + '» واحتُسبت ' + (rAct || 'بسعر أعلى') + ' — الصحيح 1٪ + 1 لأن البطاقة نفسها احتُسبت «مدى» قبلها';
+    var dS0 = function (x) { return dD(x.at).replace(/\s*\d{4}$/, ''); };
+    var MO = o.l4 ? OPS.filter(function (x) { return x.l4 === o.l4 && OKST.indexOf(x.st) >= 0 && isM(x); }).sort(function (p1, p2) { return String(p1.at) < String(p2.at) ? -1 : 1; }).map(function (x) { return x.trx + ' (' + dS0(x) + ')'; }) : [];
     var ann = C.length > 1 ? { tt: 'عمليات البطاقة نفسها في تقارير Paymob' + (q ? '' : ' — صُنّفت «مدى» ثم هذه العملية'), head: ['رقم العملية', 'التاريخ', 'المبلغ', 'التصنيف', 'السعر', 'الرسوم', 'الضريبة 15٪', 'رقم التحويل', 'صافي التحويل'],
       rows: C.map(function (x) { var xf = x.xf && xfBy(x.xf); return [String(x.trx), dD(x.at), F(x.amt), cl(x), rate(x.fee, x.amt) || '—', F(x.fee || 0), F(x.vat || 0), x.xf ? String(x.xf) : 'لم يُحوَّل', xf && xf.net != null ? F(xf.net) : '—']; }), hl: C.length - 1 } : null;
     return {
@@ -596,7 +598,7 @@
       rows: [['المحتسب من Paymob' + (rAct ? ' (' + rAct + ')' : ''), F(pf), F(pv), F(d.act)], ['المستحق حسب الاتفاقية (' + (q ? 'محلية 2.7٪ + 1' : 'مدى 1٪ + 1') + ')', F(E[0]), F(E[1]), F(E[2])], ['الفرق المطلوب ردّه', F(pf - E[0]), F(pv - E[1]), F(d.diff)]], hl: 2,
       key: KEY,
       need: 'ردّ ' + F(d.diff) + ' ريال شاملة الضريبة' + (o.xf ? ' عن هذه العملية المحوَّلة ضمن التحويل رقم ' + o.xf + (xfBy(o.xf) && xfBy(o.xf).net != null ? ' (المحوَّل ' + F(xfBy(o.xf).net) + ' ريال)' : '') : ' عن هذه العملية') + '.' + (q ? ' وإن كانت البطاقة مدى فالمستحق ' + F(parts(1)[2]) + ' ريال والفرق ' + F(d.act - parts(1)[2]) + ' ريال.' : ''),
-      ann: ann, n: { trx: String(o.trx), d: dD(o.at), xf: o.xf ? String(o.xf) : '', amt: a, pf: pf, pv: pv, ef: E[0], ev: E[1], act: d.act, diff: d.diff, k: d.k, c: o.l4 || '', pm: q ? 0 : nP, cls: MT[o.m] || '—', rt: rAct || '—', xd: o.xf && xfBy(o.xf) ? dD(xfBy(o.xf).at) : '', xn: o.xf && xfBy(o.xf) && xfBy(o.xf).net != null ? xfBy(o.xf).net : null, xc: o.xf && xfBy(o.xf) ? xfBy(o.xf).ops.length : 0, prob: probTxt } };
+      ann: ann, n: { trx: String(o.trx), d: dD(o.at), xf: o.xf ? String(o.xf) : '', amt: a, pf: pf, pv: pv, ef: E[0], ev: E[1], act: d.act, diff: d.diff, k: d.k, c: o.l4 || '', pm: q ? 0 : nP, cls: MT[o.m] || '—', rt: rAct || '—', xd: o.xf && xfBy(o.xf) ? dD(xfBy(o.xf).at) : '', xn: o.xf && xfBy(o.xf) && xfBy(o.xf).net != null ? xfBy(o.xf).net : null, xc: o.xf && xfBy(o.xf) ? xfBy(o.xf).ops.length : 0, prob: probTxt, ds: dS0(o), mo: MO } };
   }
   function whyHtml(w) { if (!w) return '';
     return '<div class="gw-why"><p><b>المشكلة:</b> ' + H(w.p) + '</p>' + (w.rows ? '<small>' + H(w.tt || '') + '</small><table class="gw-wt"><thead><tr>' + w.head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + w.rows.map(function (r, i) { return '<tr' + (i === w.hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' : '') + (w.key ? '<p class="gw-key"><b>نقطة جوهرية:</b> ' + H(w.key) + '</p>' : '') + (w.need ? '<p><b>المطلوب:</b> ' + H(w.need) + '</p>' : '') + (w.ann ? '<small>' + H(w.ann.tt) + '</small><div class="gw-wtx"><table class="gw-wt"><thead><tr>' + w.ann.head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + w.ann.rows.map(function (r, i) { return '<tr' + (i === w.ann.hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>'; }
