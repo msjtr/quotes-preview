@@ -376,7 +376,7 @@
     var L = pk === 'sel' ? OPS.filter(function (o) { return ST.sel[o.id]; }) : OPS.filter(function (o) { return pk === 'all' || o.k === pk; }); if (!L.length) return;
     L = L.slice().sort(function (a, b) { return String(a.at) < String(b.at) ? -1 : 1; });
     var A = stCalc(L), from = L[0].at, to = L[L.length - 1].at, n2 = function (v) { return N(v).replace(/<[^>]+>/g, ''); };
-    var body = { title: stName(pk === 'sel' ? 'sel' : pk), label: pk === 'all' ? 'كل الأطراف' : pk === 'sel' ? 'عمليات محددة' : PARTY[pk][0],
+    var body = { title: pk === 'all' ? 'عمليات بوابة الدفع' : pk === 'sel' ? 'عمليات محددة من بوابة الدفع' : 'عمليات ' + PARTY[pk][0] + ' عبر بوابة الدفع', label: pk === 'all' ? 'كل الأطراف' : pk === 'sel' ? 'عمليات محددة' : PARTY[pk][0],
       summary: [['الفترة', dD(from) + ' — ' + dD(to)], ['العمليات الناجحة', String(A.n)], ['العمليات الفاشلة', String(A.nf)], A.np ? ['بلا تأكيد من Paymob', String(A.np)] : null, A.nr ? ['المستردة', String(A.nr)] : null, ['المحصّل', n2(A.g) + ' ريال'], ['رسوم Paymob', n2(A.fee) + ' ريال'], ['ضريبة الرسوم (15٪)', n2(A.vat) + ' ريال'], A.rf ? ['المسترد', n2(A.rf) + ' ريال'] : null, ['وصل البنك', n2(A.b) + ' ريال'], ['لم يصل البنك بعد', n2(A.wb) + ' ريال']].filter(Boolean),
       head: ['التاريخ', 'العملية', 'المرجع', 'الحالة', 'المبلغ', 'الرسوم', 'الضريبة', 'الصافي'],
       rows: L.map(function (o) { var okk = OKST.indexOf(o.st) >= 0; return [String(o.at).slice(0, 10), o.trx, String(refOf(o)), (STL[o.st] || ['—'])[0], n2(o.amt), okk ? n2(o.fee) : '—', okk ? n2(o.vat) : '—', okk ? n2(net(o)) : '—']; }),
