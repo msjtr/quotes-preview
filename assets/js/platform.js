@@ -46834,7 +46834,7 @@ if (LIVE.on) {
     /* v1774: صفحات الإدارة بترتيب منصة الشريك وأسمائها نفسها (قرار المشرف العام) — الاستثمار · المحفظة · التقارير، بلا بنود من خارج البوابة الأصلية */
     const PAR = [['par-opp', 'سوق الفرص', 'storefront', 'العائد الثابت · المرتبطة بعميل'], ['par-ctr', 'المشاركات', 'handshake', 'الشراكات'], /* v1819 */
       ['par-ov', 'لوحة المالية', 'wallet', 'مالية الشركاء'], ['par-dep', 'طلبات الإيداع', 'arrow-down', 'مالية الشركاء'], ['par-wd', 'طلبات السحب', 'arrow-up', 'مالية الشركاء'], ['par-tr', 'التحويلات البنكية', 'bank', 'مالية الشركاء'], ['par-cl', 'دفعات العملاء المحصّلة', 'handshake', 'مالية الشركاء'], ['par-profit', 'صرف الأرباح', 'coins', 'مالية الشركاء'], ['par-stmt', 'كشف الحساب', 'file-text', 'مالية الشركاء'],
-      ['par-rep', 'لوحة التقارير', 'chart-bar', 'التقارير'], ['par-rep-pf', 'تقرير المحفظة', 'chart-bar', 'التقارير'], ['par-rep-inv', 'تقرير المشاركات', 'chart-bar', 'التقارير'], ['par-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar', 'التقارير'], ['par-rep-wd', 'تقرير السحوبات', 'chart-bar', 'التقارير']];
+      ['par-rep', 'تقارير الشركاء', 'chart-bar', 'المركز المالي · المشاركات · الأرباح · حركة المحفظة · إيراد المنصة']];
     const parSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
     const parHub = function () { const L = PAR.filter(function (x) { return typeof cuSecOk !== 'function' || cuSecOk(x[0]); }).map(function (x) { return [x[2] + ':teal', x[1], x[3], null, function () { go('other', x[0]); }]; });
       return [lvHero({ ic: 'par', eye: 'الأقسام', t: 'قسم الشركاء', sub: 'الفرص والعقود والإيداعات والأرباح والسحوبات.' }), L.length ? e('div', { 'data-live-ok': '' }, lvHub(L)) : LDS.emptyState({ icon: 'info', title: 'لا أقسام متاحة لصلاحيتك هنا', compact: true })]; };
@@ -46860,11 +46860,10 @@ if (LIVE.on) {
       });
     };
     const parSet = function (t) { return function () { return [LDS.emptyState({ icon: 'gear-six', title: t + ' — قيد الإعداد', body: 'تُحدَّد بنودها باعتماد المشرف العام.' })]; }; };
-    Object.assign(ICON, { 'par-list': ['users-three', 'teal'], 'par-set-inv': ['gear-six', 'slate'], 'par-set-pf': ['gear-six', 'slate'], 'par-set-rep': ['gear-six', 'slate'] });
+    Object.assign(ICON, { 'par-list': ['users-three', 'teal'], 'par-set-inv': ['gear-six', 'slate'], 'par-set-pf': ['gear-six', 'slate'] });
     lp('par-list', 'الشركاء', 'par', 'par-list', parList);
     lp('par-set-inv', 'إعدادات الشراكات', 'par', 'par-set-inv', parSet('إعدادات الشراكات'));
     lp('par-set-pf', 'إعدادات المالية', 'par', 'par-set-pf', parSet('إعدادات المالية'));
-    lp('par-set-rep', 'إعدادات التقارير', 'par', 'par-set-rep', parSet('إعدادات التقارير'));
     const uni = function (keys) { const L = []; for (let i = 0; i < keys.length; i++) { const p = CU_NAV_PERM[keys[i]]; if (!p) return null; p.forEach(function (x) { if (L.indexOf(x) < 0) L.push(x); }); } return L; };
     const cp = uni(['cu', 'comm', 'cx']), tp = uni(['soon-emp', 'soon-mkt']); /* v1771: الشركاء خارج «الفريق» */
     if (cp) CU_NAV_PERM['comm-hub'] = cp; if (tp) CU_NAV_PERM['team-hub'] = tp;
@@ -46897,7 +46896,7 @@ if (TQP && LIVE.on) {
     const PT = [['pt-home', 'الرئيسية', 'house'],
       ['pt-opp', 'سوق الفرص', 'storefront'], ['pt-opp-ext', 'سوق الفرص', 'storefront'], ['pt-rec-opp', 'المشاركات', 'handshake'], ['pt-rec-ext', 'المشاركات', 'handshake'], ['pt-ctr', 'المشاركات', 'handshake'],
       ['pt-ov', 'محفظتي', 'wallet'], ['pt-dep', 'إيداع رصيد', 'arrow-down'], ['pt-wd', 'سحب إلى حسابي', 'arrow-up'], ['pt-bank', 'حسابي البنكي', 'bank'], ['pt-profit', 'الأرباح الدورية', 'coins'], ['pt-stmt', 'كشف الحساب', 'file-text'],
-      ['pt-rep', 'لوحة التقارير', 'chart-bar'], ['pt-rep-pf', 'تقرير المحفظة', 'chart-bar'], ['pt-rep-inv', 'تقرير المشاركات', 'chart-bar'], ['pt-rep-profit', 'تقرير الأرباح الصافية', 'chart-bar'], ['pt-rep-wd', 'تقرير السحوبات', 'chart-bar']];
+      ['pt-rep', 'التقارير', 'chart-bar']];
     PT.forEach(function (x) { ICON[x[0]] = [x[2], 'teal']; });
     const ptSoon = function (t, ic) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — قيد الإعداد', body: 'يُبنى بعد اعتماد قاعدة الشركاء، ولا تُعرض فيه بيانات تجريبية.' })]; }; };
     /* الرئيسية: بطاقة الترحيب ومؤشرات لوحة البوابة الأصلية (قيد الإعداد) — بقوالب المنصة الجديدة نفسها (tqn-hero · tqn-hk) */
