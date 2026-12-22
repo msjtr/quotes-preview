@@ -113,3 +113,4 @@ html.pv-dark .scx-nt.is-red { background: #3A1814 !important; border-color: #6B2
   .scx-ln { grid-template-columns: minmax(0, 1fr) auto; } .scx-ln small { grid-column: 1; } .scx-sv.is-s { flex-direction: column; align-items: stretch; } .scx-ac > button { padding: 9px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .scx-sk i { animation: none; } }
+@media(max-width:640px){.scx .scx-hh .scx-sub{display:grid;grid-template-columns:1fr 1fr;overflow:visible;white-space:normal;max-width:100%}.scx .scx-hh{flex-wrap:wrap;min-width:0}.scx .scx-hh>*{min-width:0;max-width:100%}}

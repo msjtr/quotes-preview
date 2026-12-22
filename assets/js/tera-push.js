@@ -248,6 +248,7 @@
   var sdkP = null;
   function sdk() {
     if (!APP_ID) return Promise.reject(new Error('no_app'));
+    if (W.TeraConsent && !W.TeraConsent.allows('push')) return Promise.reject(new Error('no_consent')); /* رفض الزائر الإشعارات في «ملفات الارتباط» */
     if (sdkP) return sdkP;
     sdkP = new Promise(function (ok, bad) {
       W.OneSignalDeferred = W.OneSignalDeferred || [];
@@ -273,6 +274,7 @@
   }
   function enable(opt) {
     opt = opt || {};
+    if (W.TeraConsent && W.TeraConsent.grant) W.TeraConsent.grant('push'); /* ضغط «تفعيل» موافقة صريحة */
     if (IOS && !standalone() && !opt.demo) { guide('ios', 'في الآيفون تصل الإشعارات بعد إضافة تيرا إلى الشاشة الرئيسية.'); return Promise.resolve('ios'); }
     if (!APP_ID || opt.demo) {
       S.demoPerm = 'granted'; fire();
