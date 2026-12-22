@@ -17892,7 +17892,7 @@ function liveStaffRole() {
     return liveSb('roles?select=key,label_ar&id=in.(' + ids.map(encodeURIComponent).join(',') + ')').then(function (K) { if (Array.isArray(K)) { LIVE.sup = K.some(function (x) { return x.key === 'super_admin'; }); LIVE.roleAr = K.map(function (x) { return x.label_ar || ''; }).filter(Boolean).join('، '); }
     if (LIVE.sup === true) { let as0 = ''; try { as0 = sessionStorage.getItem('tera-adm-as') || ''; } catch (err) { void err; } let okAs = false; try { okAs = !!as0 && as0 !== 'live' && as0 !== 'sup' && typeof cuStaffOpts === 'function' && cuStaffOpts().some(function (x) { return x && x[0] === as0; }); } catch (err) { okAs = false; } ADM.as = okAs ? as0 : 'sup'; ADM.pff = ADM.as === 'sup' ? 'open' : 'mine'; return; } /* v577: يبقى الدور الذي اخترته بعد التحديث */
     return liveSb('role_permissions?select=permission_key&role_id=in.(' + ids.map(encodeURIComponent).join(',') + ')').then(function (P) { liveAsStaff((Array.isArray(P) ? P : []).map(function (x) { return x.permission_key; }).filter(function (k, i, a) { return k && a.indexOf(k) === i; })); }); });
-  }).catch(function () { /* يبقى العنوان الافتراضي */ });
+  }).catch(function () { const n = liveStaffRole.n = (liveStaffRole.n || 0) + 1; if (n < 4) setTimeout(function () { liveStaffRole().then(function () { if (!ADM.as || ADM.as !== 'live' || LIVE.sup === false) draw(); }); }, n * 2500); /* v2143: انقطاع عابر لحظة الفتح كان يترك المشرف بلا صلاحيات حتى يحدّث الصفحة */ });
 }
 /* v494: الدور النشط وحده — بيانات كل دور تُجلب في دوره فقط (وفي «صفحة العميل» للموظف: العميل) */
 function lvRole(k) { return !!(LIVE.allow && LIVE.allow.indexOf(k) >= 0 && (LIVE.allow.length === 1 || S.role === k)); }

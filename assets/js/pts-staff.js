@@ -102,11 +102,11 @@ function setVer(s) {
 }
 function load(force) {
   if (load.p && !force) return load.p; DB.err = '';
-  var J = [rpc('admin_memberships_list'), rpc('loyalty_admin_meta')]; J.push(perm('loyalty.view') || canA() ? rpc('loyalty_admin_accruals', { p_status: null, p_search: null, p_limit: 200, p_offset: 0 }) : null); J.push(perm('loyalty.view') || canS() ? rpc('loyalty_admin_settings') : null);
-  load.p = Promise.all(J).then(function (r) { DB.mem = (r[0] && r[0].rows) || []; DB.meta = r[1] || {}; DB.acc = (r[2] && r[2].rows) || []; DB.cnt = (r[2] && r[2].counts) || {}; setVer(r[3]); DB.wal = {}; DB.at = Date.now(); }, function (e) { if (e && e.message === 'auth') return; DB.err = errT(e); }).then(function () { load.p = null; draw(); });
+  var J = [rpc('admin_memberships_list'), rpc('loyalty_admin_meta')]; var no = function (e) { if (e && (e.code === 'forbidden' || /صلاحي/.test(e.message || ''))) return null; throw e; }; J.push(rpc('loyalty_admin_accruals', { p_status: null, p_search: null, p_limit: 200, p_offset: 0 }).then(null, no)); J.push(rpc('loyalty_admin_settings').then(null, no)); /* الخادم هو الحكم في الصلاحية */
+  load.p = Promise.all(J).then(function (r) { DB.mem = (r[0] && r[0].rows) || []; DB.mem.forEach(function (m) { try { m.name = String(m.name || '').normalize('NFKC'); } catch (e) { void e; } }); DB.meta = r[1] || {}; DB.acc = (r[2] && r[2].rows) || []; DB.cnt = (r[2] && r[2].counts) || {}; setVer(r[3]); DB.wal = {}; DB.at = Date.now(); }, function (e) { if (e && e.message === 'auth') return; DB.err = errT(e); }).then(function () { load.p = null; draw(); });
   return load.p;
 }
-function wallet(id) { if (DB.wal[id] || !perm('loyalty.view')) return; DB.wal[id] = { wait: true }; rpc('loyalty_admin_wallet', { p_user: id }).then(function (w) { DB.wal[id] = w || {}; draw(); }, function () { DB.wal[id] = {}; draw(); }); }
+function wallet(id) { if (DB.wal[id]) return; DB.wal[id] = { wait: true }; rpc('loyalty_admin_wallet', { p_user: id }).then(function (w) { DB.wal[id] = w || {}; draw(); }, function () { DB.wal[id] = {}; draw(); }); }
 function M() { return DB.mem.filter(function (m) { return m.user_id === ST.id; })[0] || null; }
 function AX() { return DB.acc.filter(function (a) { return a.id === ST.ao; })[0] || null; }
 
