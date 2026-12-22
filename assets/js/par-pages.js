@@ -262,8 +262,10 @@ function lv(k, S, C) {
       C.date ? el('div', { class: 'prf-per' }, [el('small', { text: C.perL || 'الفترة' }), chips(PERS, S.pr, function (v) { S.pr = v; if (v !== 'c') { S.from = ''; S.to = ''; } draw(k); }), S.pr === 'c' ? el('div', { class: 'prf-dts' }, [dpk('from', 'من'), dpk('to', 'إلى')]) : null]) : null]) : null,
     chipsA.length ? el('div', { class: 'ps-chips is-x' }, chipsA.map(function (a) { return el('button', { type: 'button', 'data-live-ok': '', onclick: function () { a[1](); S.sel = {}; draw(k); } }, [a[0] + ' ✕']); }).concat([el('button', { type: 'button', class: 'is-clr', 'data-live-ok': '', onclick: clr }, ['مسح الكل'])])) : null]);
   var fil = chipsA.length || S.q;
+  /* v2125: الحساب التجريبي لا يدخل في أي مجموع عند الإدارة — صفوفه تبقى في القائمة بوسم «تجريبي»، وأرقامه تظهر عند اختياره وحده */
+  var tSel = !ADM || (C.cmbs || []).some(function (c) { return TESTU[S[c.key]]; }) || TESTU[S.u], noT = function (L) { return tSel ? L : L.filter(function (r) { return !isTest(r); }); }, tN = F.length - noT(F).length;
   /* الملخص العام */
-  var KG = C.kpis ? kpis(C.kpis(F)) : null; if (KG && C.sk) KG.classList.add('is-sk');
+  var KG = C.kpis ? kpis(C.kpis(noT(F))) : null; if (KG && C.sk) KG.classList.add('is-sk');
   /* التبويب */
   var TL = F.filter(T0.test || function () { return true; }), sc = (C.sorts || []).filter(function (x) { return x[0] === S.ord; })[0];
   if (!TL.length && F.length && fil) { var T1 = C.tabs.filter(function (t) { return F.some(t.test || function () { return true; }); })[0]; if (T1) { T0 = T1; S.tab = T1.id; TL = F.filter(T0.test || function () { return true; }); } } /* v2012: التصفية لا تتعارض مع التبويب */
@@ -288,14 +290,14 @@ function lv(k, S, C) {
     el('b', { text: 'تحديد الكل (' + num(SL.length) + ')' }), el('small', { text: selL.length ? C.sel.txt(selL) : C.sel.hint || '' })]) : null;
   var bar = selL.length && C.sel.bar ? C.sel.bar(selL) : null;
   var TB = C.tabs.map(function (t) { return [t.id, t.t, F.filter(t.test || function () { return true; }).length]; }), E = T0.empty || ['لا شيء هنا', ''];
-  return (C.top || []).concat([C.nofl ? null : fl, KG ? el('div', { class: 'prf-sec', text: C.kgT || ('الملخص العام' + (fil ? ' — حسب الفلاتر' : '')) }) : null, KG]).concat(C.mid || []).concat([
-    el('section', { class: 'prf-tw' }, [tabs(TB, S.tab, function (v) { S.tab = v; S.sel = {}; draw(k); }), T0.sum ? el('div', { class: 'prf-ts' + (C.sk ? ' is-bar' : '') }, T0.sum(TL, F)) : null,
+  return (C.top || []).concat([C.nofl ? null : fl, KG ? el('div', { class: 'prf-sec', text: C.kgT || ('الملخص العام' + (fil ? ' — حسب الفلاتر' : '')) + (tN ? ' · بلا الحساب التجريبي' : '') }) : null, KG]).concat(C.mid || []).concat([
+    el('section', { class: 'prf-tw' }, [tabs(TB, S.tab, function (v) { S.tab = v; S.sel = {}; draw(k); }), T0.sum ? el('div', { class: 'prf-ts' + (C.sk ? ' is-bar' : '') }, T0.sum(noT(TL), noT(F))) : null,
       el('div', { class: 'prf-body' }, [selAll, VP.length ? el('div', { class: 'prf-list' + (C.cards && !T0.grp ? ' is-cards' : '') }, VP) : empty(fil ? 'لا نتائج بهذه الفلاتر' : E[0], fil ? 'غيّر الفلاتر أو امسحها.' : E[1], T0.eic || 'stack'), pager])]), bar]).concat(C.after || []);
 }
 function payView(all, S, k, M) { M = M || {};
   if (!all) return [note('جارٍ التحميل…')];
   /* v1991: صفحة الشريك «الأرباح الدورية» = نفس هذه الصفحة بوضع الشريك (M.partner): أرباح فقط، بلا اسم شريك ولا تحديد ولا صرف (قرار المشرف العام 2026-12-15) */
-  S.tab = S.tab || (M.partner && !all.some(function (s) { return scSt(s) === 'due'; }) ? 'expected' : 'due'); S.sel = S.sel || {}; S.gop = S.gop || {}; S.pu = S.pu || 'all'; S.op = S.op || 'all'; S.ct = S.ct || 'all'; S.pr = S.pr || 'all'; S.ord = S.ord || 'def'; S.ps = S.ps || 10; S.pg = S.pg || 0; S.ty = S.ty || 'all'; S.cs = S.cs || 'all';
+  S.tab = S.tab || (M.partner && !all.some(function (s) { return scSt(s) === 'due'; }) ? 'expected' : 'due'); S.sel = S.sel || {}; S.gop = S.gop || {}; S.pu = S.pu || (M.partner ? 'all' : 'real'); S.op = S.op || 'all'; S.ct = S.ct || 'all'; S.pr = S.pr || 'all'; S.ord = S.ord || 'def'; S.ps = S.ps || 10; S.pg = S.pg || 0; S.ty = S.ty || 'all'; S.cs = S.cs || 'all';
   var today = ocToday(), mNow = today.slice(0, 7), DF = ['دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة'], PRW = ['مشاركة واحدة', 'مشاركتان', 'مشاركات', 'مشاركة'], PTW = ['شريك واحد', 'شريكان', 'شركاء', 'شريكًا'];
   var cn = function (n, W) { return n ? ocCnt(n, W[0], W[1], W[2], W[3]) : 'لا يوجد'; }, uniq = function (L, f) { var o = {}; L.forEach(function (s) { o[f(s)] = 1; }); return Object.keys(o).length; };
   var amt = function (L) { return sum(L, function (s) { return s.profit; }); } /* v1999: أرباح فقط للإدارة والشريك — رأس المال منفصل (قرار المشرف العام 2026-12-15) */, prf = function (L) { return sum(L, function (s) { return s.profit; }); }, cap = function (L) { return sum(L, function (s) { return s.capital; }); };
@@ -312,7 +314,7 @@ function payView(all, S, k, M) { M = M || {};
   var F0 = all.filter(function (s) { var u = pId(s), c = s.ct || {}; return scSt(s) !== 'cancelled' && (S.pu === 'all' || (S.pu === 'real' ? !TESTU[u] : S.pu === 'test' ? !!TESTU[u] : u === S.pu)) && (S.op === 'all' || c.opp_no === S.op) && (S.ct === 'all' || s.req_no === S.ct) && (S.ty === 'all' || (c.opp_type || 'extended') === S.ty) && (S.cs === 'all' || clSt(s) === S.cs) && inPer(s); });
   F0 = search(F0, S.q, function (s) { var c = s.ct || {}; return [s.req_no, c.opp_no, c.title, pName(s), s.partner && s.partner.tera_id, pi(s).wd, s.hw && s.hw.no]; });
   var by = function (f) { return F0.filter(function (s) { return scSt(s) === f; }); }, Du = by('due'), Ex = by('expected'), Pd = by('paid'), nC = uniq(F0, cId);
-  if ((S.pu !== 'all' || S.op !== 'all' || S.ct !== 'all' || S.pr !== 'all' || S.ty !== 'all' || S.cs !== 'all' || S.q) && F0.length) { var TC = { due: Du.length, expected: Ex.length, paid: Pd.length, sch: nC }; if (!TC[S.tab]) S.tab = ['due', 'expected', 'paid', 'sch'].filter(function (t) { return TC[t]; })[0] || S.tab; } /* v2012: التصفية لا تتعارض مع التبويب */
+  if ((S.pu !== (M.partner ? 'all' : 'real') || S.op !== 'all' || S.ct !== 'all' || S.pr !== 'all' || S.ty !== 'all' || S.cs !== 'all' || S.q) && F0.length) { var TC = { due: Du.length, expected: Ex.length, paid: Pd.length, sch: nC }; if (!TC[S.tab]) S.tab = ['due', 'expected', 'paid', 'sch'].filter(function (t) { return TC[t]; })[0] || S.tab; } /* v2012: التصفية لا تتعارض مع التبويب */
   var K9 = kit(), wrapT = function (x) { var b = el('div', { class: 't2 wz-t2 prf-cbw' }); if (x) b.appendChild(x); return b; };
   var cmb = function (lab, opts, key, title) { var on = function (v) { S[key] = v || 'all'; S.sel = {}; draw(k); };
     return el('div', { class: 'prf-cb' }, [el('small', { text: lab }), wrapT(K9 && K9.combo ? K9.combo({ options: opts, value: S[key], title: title || lab, onChange: on }) : sel(opts.map(function (o) { return [o[0], o[1]]; }), S[key], null, function (e) { on(e.target.value); }))]); };
@@ -325,13 +327,13 @@ function payView(all, S, k, M) { M = M || {};
   var PERS = [['all', 'كل الفترات'], ['m', 'هذا الشهر'], ['nm', 'الشهر القادم'], ['q', 'آخر 3 أشهر'], ['c', 'فترة مخصصة']];
   var dpk = function (key, t) { return el('div', { class: 'prf-cb' }, [el('small', { text: t }), wrapT(K9 && K9.datePick ? K9.datePick({ value: S[key] || '', title: t, onChange: function (v) { S[key] = v || ''; S.sel = {}; draw(k); } }) : inp('date', S[key] || '', { on: function (e) { S[key] = e.target.value; draw(k); } }))]); };
   var lbl = function (L, v) { return ((L.filter(function (o) { return o[0] === v; })[0]) || [])[1] || v; };
-  var chipsA = [S.pu !== 'all' ? [lbl(PUO, S.pu), function () { S.pu = 'all'; }] : null, S.op !== 'all' ? [S.op, function () { S.op = 'all'; }] : null, S.ct !== 'all' ? [S.ct, function () { S.ct = 'all'; }] : null,
+  var chipsA = [S.pu !== (M.partner ? 'all' : 'real') ? [lbl(PUO, S.pu), function () { S.pu = M.partner ? 'all' : 'real'; }] : null, S.op !== 'all' ? [S.op, function () { S.op = 'all'; }] : null, S.ct !== 'all' ? [S.ct, function () { S.ct = 'all'; }] : null,
     S.pr !== 'all' ? [S.pr === 'c' ? (S.from ? day(S.from) : 'البداية') + ' — ' + (S.to ? day(S.to) : 'بلا نهاية') : lbl(PERS, S.pr), function () { S.pr = 'all'; S.from = ''; S.to = ''; }] : null, S.ord !== 'def' ? [lbl(ORO, S.ord), function () { S.ord = 'def'; }] : null, S.ty !== 'all' ? [lbl(TYO, S.ty), function () { S.ty = 'all'; }] : null, S.cs !== 'all' ? [lbl(CSO, S.cs), function () { S.cs = 'all'; }] : null].filter(Boolean);
   var fl = el('section', { class: 'prf-fl' }, [el('div', { class: 'prf-flh' }, [tools(k, M.ph || 'ابحث…'), el('button', { type: 'button', class: 'prf-fb' + (chipsA.length ? ' is-on' : '') + (S.flo ? ' is-open' : ''), 'aria-expanded': S.flo ? 'true' : 'false', 'data-live-ok': '', onclick: function () { S.flo = !S.flo; draw(k); } }, [ui('funnel-simple', 16), 'الفلاتر', chipsA.length ? el('em', { text: num(chipsA.length) }) : null])]),
     S.flo ? el('div', { class: 'prf-fp' }, [el('div', { class: 'prf-fg' }, [M.partner ? null : cmb('الشريك', PUO, 'pu'), cmb('الفرصة', OPO, 'op'), cmb('المشاركة', CTO, 'ct'), hasCl ? cmb('نوع الشراكة', TYO, 'ty') : null, hasCl ? cmb('حالة دفعة العميل', CSO, 'cs') : null, cmb('الترتيب', ORO, 'ord')]),
       el('div', { class: 'prf-per' }, [el('small', { text: 'الفترة' }), chips(PERS, S.pr, function (v) { S.pr = v; if (v !== 'c') { S.from = ''; S.to = ''; } S.sel = {}; draw(k); }),
         S.pr === 'c' ? el('div', { class: 'prf-dts' }, [dpk('from', 'من'), dpk('to', 'إلى')]) : null])]) : null,
-    chipsA.length ? el('div', { class: 'ps-chips is-x' }, chipsA.map(function (a) { return el('button', { type: 'button', 'data-live-ok': '', onclick: function () { a[1](); S.sel = {}; draw(k); } }, [a[0] + ' ✕']); }).concat([el('button', { type: 'button', class: 'is-clr', 'data-live-ok': '', onclick: function () { S.pu = 'all'; S.op = 'all'; S.ct = 'all'; S.pr = 'all'; S.from = ''; S.to = ''; S.ord = 'def'; S.ty = 'all'; S.cs = 'all'; S.q = ''; S.sel = {}; draw(k); } }, ['مسح الكل'])])) : null]);
+    chipsA.length ? el('div', { class: 'ps-chips is-x' }, chipsA.map(function (a) { return el('button', { type: 'button', 'data-live-ok': '', onclick: function () { a[1](); S.sel = {}; draw(k); } }, [a[0] + ' ✕']); }).concat([el('button', { type: 'button', class: 'is-clr', 'data-live-ok': '', onclick: function () { S.pu = M.partner ? 'all' : 'real'; S.op = 'all'; S.ct = 'all'; S.pr = 'all'; S.from = ''; S.to = ''; S.ord = 'def'; S.ty = 'all'; S.cs = 'all'; S.q = ''; S.sel = {}; draw(k); } }, ['مسح الكل'])])) : null]);
   /* الملخص العام */
   var KG = kpis([['due', 'الأرباح المستحقة · ' + num(Du.length), money(amt(Du)), 'coins', 'saffron'], ['expected', 'الأرباح القادمة · ' + num(Ex.length), money(amt(Ex)), 'clock', 'blue'], ['paid', 'الأرباح المصروفة · ' + num(Pd.length), money(amt(Pd)), 'check-circle', 'green'], ['sch', 'إجمالي الأرباح · ' + num(nC), money(amt(F0)), 'stack', 'navy']].concat(M.partner ? [] : (function () { /* v2012: رأس المال الذي ينتظر الإتاحة — للإدارة وحدها (قرار المشرف العام 2026-12-15) */
     var CC = {}, PC = {}; F0.forEach(function (s) { var c = s.ct || {}; if (scSt(s) === 'paid' && Number(s.capital) > 0) PC[s.contract_id] = 1; if (c.opp_type !== 'partnership' && ['active', 'extended', 'suspended'].indexOf(c.status) >= 0 && Number(c.amount) > 0) CC[s.contract_id] = Number(c.amount); });
@@ -2278,6 +2280,8 @@ function holdBand(h, admin, M, solo) { M = M || {};
 /* v1934: «علامة الحساب التجريبي» (test_accounts · stf_757) — شارة «تجريبي» في قوائم الإدارة، وشريط عند الشريك؛ ومجاميع الإدارة تستبعده من القاعدة */
 var TESTU = {}, TESTQ = null;
 function loadTests() { if (!TESTQ) TESTQ = rpc('test_account_ids').then(function (L) { (L || []).forEach(function (id) { TESTU[id] = 1; }); }, function () { /* */ }); return TESTQ; }
+/* صف تجريبي: صاحبه حساب تجريبي — والفرصة أو دفعة العميل إن كان كل شركائها تجريبيين */
+function isTest(r) { var u = r.user_id || (r.partner && r.partner.id); if (u) return !!TESTU[u]; var L = (Array.isArray(r.partners) && r.partners.length ? r.partners : r.rows || []).map(function (x) { return typeof x === 'string' ? x : (x.partner && x.partner.id) || x.user_id || x.id; }); return L.length > 0 && L.every(function (x) { return !!TESTU[x]; }); }
 function testTag(uid) { return uid && TESTU[uid] ? el('span', { class: 'egl-pill is-violet', text: 'تجريبي' }) : null; }
 function wdRow(r, admin, go) {
   var wt = r.wd_type && r.wd_type !== 'wallet';
@@ -2736,7 +2740,7 @@ if (ADM) {
   page('par-list', 'الشركاء', ['users-three', 'teal'], 'par', function (S) {
     var L = A.pt, rows = L ? search(L, S.q, function (p) { return [p.full_name, p.tera_id, p.email, p.phone]; }) : null;
     var depBy = {}; ((A.dep && A.dep.rows) || []).forEach(function (d) { if (DEP_DONE.concat(DEP_DEAD).indexOf(d.status) < 0) depBy[d.user_id] = (depBy[d.user_id] || 0) + 1; });
-    var fin = L && L.some(function (p) { return p.available_balance !== null && p.available_balance !== undefined; }), sum = function (k) { return (L || []).reduce(function (a, p) { return a + (Number(p[k]) || 0); }, 0); };
+    var fin = L && L.some(function (p) { return p.available_balance !== null && p.available_balance !== undefined; }), sum = function (k) { return (L || []).filter(function (p) { return !TESTU[p.id]; }).reduce(function (a, p) { return a + (Number(p[k]) || 0); }, 0); };
     var qIn = el('input', { class: 'egl-q-in', type: 'search', placeholder: 'ابحث بالاسم أو رقم تيرا أو البريد أو الجوال', 'aria-label': 'بحث في الشركاء', value: S.q || '', 'data-q': 'par-list', oninput: function (e) { S.q = e.target.value; clearTimeout(S.qT); S.qT = setTimeout(function () { draw('par-list'); var i = P['par-list'].R.querySelector('[data-q]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); } });
     var prow = function (p) {
       var go = function () { var o = function () { try { window.__teraApp.clientFile(p.id, 'par'); } catch (e) { void e; } }; if (RL[p.id]) o(); else rpc('admin_account_roles', { p_user: p.id }).then(function (j) { RL[p.id] = (j && j.roles) || []; o(); }, o); }, f = p.available_balance !== null && p.available_balance !== undefined;
@@ -2753,7 +2757,7 @@ if (ADM) {
     };
     var lst = el('div', { class: 'egl-list' }, rows === null ? [el('div', { class: 'egl-empty' }, [el('b', { text: 'جارٍ التحميل…' })])] : rows.length ? rows.map(prow) : [el('div', { class: 'egl-empty' }, [tile('users-three', 'teal'), el('b', { text: L.length ? 'لا نتائج' : 'لا شركاء بعد' }), el('small', { text: 'دور الشريك يمنحه المشرف العام من الإعدادات العامة.' })])]);
     return [head('الشركاء', 'كل شريك بحصاد سريع — وملفه الكامل (بياناته وحسابه وأدواره) في «فتح الملف».', 'users-three', 'teal', []),
-      kpis([['n', 'الشركاء', num(L ? L.length : 0), 'users-three', 'k-char'], ['b', 'أرصدة متاحة', fin ? money(sum('available_balance')) : '—', 'wallet', 'k-green'], ['c', 'رأس المال في المشاركات', money(sum('contracts_total')), 'handshake', 'k-purple'], ['d', 'مشاركات قائمة', num(sum('active_contracts')), 'check-circle', 'k-blue']]),
+      kpis([['n', 'الشركاء', num(L ? L.filter(function (p) { return !TESTU[p.id]; }).length : 0), 'users-three', 'k-char'], ['b', 'أرصدة متاحة', fin ? money(sum('available_balance')) : '—', 'wallet', 'k-green'], ['c', 'رأس المال في المشاركات', money(sum('contracts_total')), 'handshake', 'k-purple'], ['d', 'مشاركات قائمة', num(sum('active_contracts')), 'check-circle', 'k-blue']]),
       el('section', { class: 'egl-card' }, [el('div', { class: 'egl-tools' }, [el('label', { class: 'egl-q' }, [ui('magnifying-glass', 18), qIn])]), lst])];
   }, function () { A.pt = null; return Promise.all([loadTests(), partners(), rpc('admin_par_deposits', { p_status: null }).then(function (j) { A.dep = j; }), rpc('admin_par_contracts', { p_user: null, p_status: null }).then(function (j) { A.ctrs = j; }, function () { /* الخانات تظهر بلا عدد الطلبات */ })]); });
 
@@ -3427,7 +3431,7 @@ if (ADM) {
           tb('susp', 'موقوفة', 'x-circle', function (L) { return [lvMk('coins', 'red', 'رأس المال الموقوف', L.length ? ltr(n2(am(L))) : 'لا يوجد', L.length ? lvCn(L.length, CW) : ''), lvMk('users-three', 'violet', 'الشركاء', np(L), ''), lvMk('trend-up', 'blue', 'أرباحها', ltr(n2(pf(L))), '')]; }),
           tb('done', 'المنتهية', 'check-circle', function (L) { var o = L.slice().sort(function (a, b) { return String(b.maturity_date || '').localeCompare(String(a.maturity_date || '')); })[0];
             return [lvMk('check-circle', 'green', 'عددها', num(L.length), ''), lvMk('coins', 'teal', 'رأس مالها', ltr(n2(am(L))), ''), lvMk('calendar-check', 'blue', 'آخرها', o && o.maturity_date ? day(o.maturity_date) : '—', o ? ltr(o.req_no) : '')]; })] });
-    }, function () { return Promise.all([rpc('admin_par_contracts', { p_user: null, p_status: null }).then(function (j) { A.ctrs = j; }), rpc('admin_par_cxr_pending').then(function (j) { A.cxr = j; }, function () { A.cxr = null; }), lists()]); });
+    }, function () { return Promise.all([rpc('admin_par_contracts', { p_user: null, p_status: null }).then(function (j) { A.ctrs = j; }), rpc('admin_par_cxr_pending').then(function (j) { A.cxr = j; }, function () { A.cxr = null; }), lists(), loadTests()]); });
   };
   actr('par-ctr', 'المشاركات', true);
 
@@ -4231,7 +4235,7 @@ if (ADM) {
       tabs: [T('review', 'بانتظار مراجعتك', function (x) { return x === 'review'; }, 'hourglass-medium', 'لا دفعات بانتظار مراجعتك'), T('shown', 'ظهرت للشركاء', function (x) { return x === 'collected'; }, 'check-circle', 'لا دفعات ظاهرة لم تُصرف'),
         T('held', 'معلقة', function (x) { return x === 'held'; }, 'pause', 'لا دفعات معلقة'), T('late', 'متأخرة عند العميل', function (x) { return x === 'late' || x === 'default'; }, 'warning', 'لا دفعات متأخرة'),
         T('up', 'قادمة', function (x) { return x === 'upcoming'; }, 'clock', 'لا دفعات قادمة'), Object.assign(T('paid', 'صُرفت', function (x) { return x === 'paid'; }, 'coins', 'لا دفعات مصروفة'), { dsort: function (a, b) { return dOf(b).localeCompare(dOf(a)); } })] });
-  }, function () { return Promise.all([rpc('admin_par_cl_queue').then(function (j) { A.clq = j; }), lists()]); });
+  }, function () { return Promise.all([rpc('admin_par_cl_queue').then(function (j) { A.clq = j; }), lists(), loadTests()]); });
 
   /* v1896 (stf_733): «الرسوم والتسويات» — قائمة مستقلة في المحفظة: خصم رسوم وتسوية، وسجل ما نُفّذ بأرقامه */
   page('par-fees', 'الرسوم والتسويات', ['receipt', 'violet'], 'par', function (S) {
@@ -4287,7 +4291,7 @@ if (ADM) {
     return listOut([el('div', { class: 'par-acct-2' }, [el('button', { type: 'button', class: 'par-acct-t', 'data-live-ok': '', onclick: feeD }, [tile('receipt', 'violet'), el('b', { text: 'خصم رسوم' }), el('small', { text: 'نوع · قيمة · ضريبة' })]),
         el('button', { type: 'button', class: 'par-acct-t', 'data-live-ok': '', onclick: post }, [tile('note-pencil', 'blue'), el('b', { text: 'تسوية' }), el('small', { text: 'إضافة أو خصم' })])]),
       el('small', { class: 'par-mut', text: (CAN ? 'تُنفَّذ مباشرة ويصل الشريك إشعارها.' : 'التسوية تُرسل للاعتماد، وخصم الرسوم لصاحب صلاحية الاعتماد.') + ' · الرصيد ' + n2(bal) + ' ريال' })]);
-  }, function () { A.pt = null; A.adjAll = null; var S0 = P['par-fees'].S; S0.led = null; S0.adj = null; return Promise.all([partners(), lists(), rpc('admin_par_adjustments', { p_user: null }).then(function (j) { A.adjAll = j; })]); });
+  }, function () { A.pt = null; A.adjAll = null; var S0 = P['par-fees'].S; S0.led = null; S0.adj = null; return Promise.all([loadTests(), partners(), lists(), rpc('admin_par_adjustments', { p_user: null }).then(function (j) { A.adjAll = j; })]); });
 
 
   /* v1814: طلبات العمليات المالية — ما يجهّزه صاحب «إعداد وتجهيز» بانتظار اعتماد صاحب «إعداد وتجهيز واعتماد» */
