@@ -514,9 +514,13 @@ function popGo(title, lines, label, go) { var box = el('div', { class: 'par-ov i
   document.body.appendChild(box); }
 /* لوحة جانبية (ورقة سفلية في الجوال) — الإضافة والتعديل والقرار */
 var DR = null;
-function closeDr() { if (DR) { DR.remove(); DR = null; document.removeEventListener('keydown', escDr); } }
+/* v2155: نماذج إعدادات مالية الشركاء تُفتح تحت سطرها (set-staff.js) لا في لوحة جانبية — النموذج والحفظ نفسهما */
+var INL = null, INLS = null;
+function inlForm(S, key, fn) { S.inl = S.inl || {}; if (S.inl[key]) return S.inl[key]; INL = { n: null }; try { fn(); } finally { var n = INL && INL.n; INL = null; } INLS = S; return (S.inl[key] = n || el('div')); }
+function closeDr() { if (!DR && INLS) { INLS.hit = null; INLS.inl = null; INLS = null; if (window.__setx) window.__setx.clean(); return; } if (DR) { DR.remove(); DR = null; document.removeEventListener('keydown', escDr); } }
 function escDr(e) { if (e.key === 'Escape') closeDr(); }
 function drawer(o) {
+  if (INL) { var im = el('div', { class: 'par-dr-m', role: 'status' }), ift = el('div', { class: 'egh-dr-acts' }, (o.foot || []).filter(Boolean)); INL.n = el('div', { class: 'stx-in' }, [o.sub ? el('p', { class: 'eg9-hint', text: o.sub }) : null].concat(o.body.filter(Boolean), [im, ift])); return { msg: function (t) { im.textContent = t || ''; im.classList.toggle('is-on', !!t); }, foot: function () { /* لا يلزم هنا */ } }; }
   closeDr();
   var msg = el('div', { class: 'par-dr-m', role: 'status' });
   var ov = el('div', { class: 'par-ov' + (o.fit ? ' is-c' : ''), 'data-live-ok': '', onclick: function (e) { if (e.target === ov) closeDr(); } }, [el('aside', { class: 'par-dr' + (o.wide ? ' is-wide' : '') + (o.fit ? ' is-fit' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': o.t }, [
@@ -4345,7 +4349,7 @@ if (ADM) {
   var TPL_LIST = [['طلب إيداع', 'arrow-down', 'green', 'الطلب والتحويل والمحوِّل والرسوم والصافي'], ['مشاركة', 'handshake', 'violet', 'الفرصة والطرح والأسهم ودفعات المشاركة'], ['أرباح', 'coins', 'saffron', 'الطلب والفرصة والدفعة وقالب الاحتساب'],
     ['رد رأس مال', 'arrow-counter-clockwise', 'teal', 'الطلب والمشاركة والأسهم'], ['طلب سحب', 'arrow-up', 'blue', 'الحوالة وما يعادلها وما يشمله الطلب'], ['منح وخصم الفرق', 'arrows-left-right', 'saffron', 'الأسباب وقالب احتساب الفرق'],
     ['تعليق فرق', 'pause', 'violet', 'تنبيه في طلب السحب نفسه'], ['رسوم', 'receipt', 'red', 'نوع الرسوم وحقوله والضريبة'], ['الإلغاء والاسترداد', 'x-circle', 'red', 'سبب الإلغاء أو الاسترداد'], ['الحجز والإلغاء', 'lock-key', 'saffron', 'المهلة ورسوم الإلغاء والأرباح المصروفة'], ['قيد المعالجة', 'clock', 'saffron', 'المستقبلي لا يدخل المجاميع']];
-  var tplSave = function (k, key, code, p, msg) { return rpc('admin_par_tpl_save', { p_list: key, p_code: code, p: p }).then(function () { return lists(true).then(function () { pop(true, msg || 'حُفظ', []); draw(k); }); }, function (e) { pop(false, 'لم يُحفظ', [e.message]); }); };
+  var tplSave = function (k, key, code, p, msg) { return rpc('admin_par_tpl_save', { p_list: key, p_code: code, p: p }).then(function () { if (window.__setx && INLS) closeDr(); return lists(true).then(function () { pop(true, msg || 'حُفظ', []); draw(k); }); }, function (e) { pop(false, 'لم يُحفظ', [e.message]); }); };
   var tplFields = function (k, r) { var F = { t: ((r.cfg && r.cfg.fields) || []).join('\n') };
     var d = drawer({ t: 'حقول «' + r.label + '»', sub: 'حقل في كل سطر — تظهر بطاقاتها في قالب العملية والطباعة بالترتيب نفسه', g: 'list-checks', tone: 'navy', fit: true, body: [fld('الحقول', el('textarea', { class: 't2-input', rows: '6', oninput: function (e) { F.t = e.target.value; } }, [F.t]), 'حتى 8 حقول، وكل حقل حتى 40 حرفًا', true)],
       foot: [btn('حفظ', { cls: 'is-pri', ic: 'check', on: function () { var L = F.t.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); if (L.length > 8) return d.msg('حتى 8 حقول.'); closeDr(); tplSave(k, 'stmt_fee', r.code, { fields: L }, 'حُفظت الحقول'); } })] }); };
@@ -4405,9 +4409,31 @@ if (ADM) {
     return [el('div', { class: 'oc-st is-info' }, [tile('info', 'blue', 'is-s'), el('span', {}, [el('em', { text: 'القاعدة' }), el('b', { text: 'كل عملية تحرّك مالًا لها رمز ورقم يصدر معها. المرفوض والملغي حالة على الطلب نفسه، لا رقم جديد.' })])])]
       .concat(OPG.map(function (g) { var L = R.filter(function (r) { return ((r.cfg || {}).g) === g[0]; }).sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); }); if (!L.length) return null;
         return card(g[1], g[2], g[3], [table(['الرمز', 'معناه', 'مثال'], L.map(function (r) { return [el('b', {}, [ltr(r.body)]), el('span', { text: r.label }), ltr(r.body + '-000001')]; }))]); }).filter(Boolean)); };
+  /* v2155: «إعدادات مالية الشركاء» بقالب إعدادات الأقسام — كل قائمة قسم مطوي، وكل عنصر يُعدَّل تحت سطره */
+  var pfCenter = function (S, k, J) {
+    var set = function (h) { S.hit = h; S.inl = null; INLS = null; }, M = { key: 'parpf', cur: S.pg || '', hit: S.hit || null, groups: [], reload: function () { A.lists = null; draw(k); reload(k); },
+      go: function (g, q) { S.pg = g; set(null); if (!q) draw(k); }, openIt: function (g, h) { S.pg = g; set(h); draw(k); }, close: function (q) { set(null); if (!q) draw(k); } };
+    if (!J) { M.wait = true; return window.__setx.center(M); }
+    var can = J.can_manage, rows = function (key) { return (J.rows || []).filter(function (r) { return r.list_key === key; }); };
+    var it = function (key, r) { var L = LISTS[key], v = r.value !== null && r.value !== undefined, sub = key === 'hold_dur' ? (v ? 'يُفك تلقائيًا بعد ' + r.value + ' يومًا' : 'يُفك يدويًا') : key === 'stmt_fee' ? (((r.cfg && r.cfg.fields) || []).join(' · ') || 'بلا حقول إضافية') : r.body || (v ? (key === 'deposit_fee' ? money(r.value) : n2(r.value)) : '');
+      var val = key === 'stmt_cfg';
+      return { id: key + ':' + r.code, t: r.label, s: sub, st: r.active === false ? 'off' : 'on', grp: L[0], tile: [L[1], L[2]], open: can ? function () { if (val) return [inlForm(S, key + r.code, function () { tplVal(k, r); })];
+        var A1 = [inlForm(S, key + r.code, function () { listForm(key, r, k); })]; if (key === 'stmt_fee') A1.push(el('b', { class: 'egh-dr-sub', text: 'حقول القالب' }), inlForm(S, 'f' + r.code, function () { tplFields(k, r); })); return A1; } : null }; };
+    var grp = function (id, t, g, col, keys, lbl, x) { return Object.assign({ k: id, t: t, d: '', ic: g, col: col, secs: keys.map(function (q) { return LISTS[q][0]; }), items: [].concat.apply([], keys.map(function (q) { return rows(q).map(function (r) { return it(q, r); }); })),
+      add: can ? keys.filter(function (q) { return q !== 'stmt_cfg'; }).map(function (q) { return [q, lbl[q] || 'إضافة', function () { return [inlForm(S, '+' + q, function () { listForm(q, null, k); })]; }, false, LISTS[q][0]]; }) : null, note: can ? null : 'التعديل للمشرف العام.' }, x || {}); };
+    var C = finCfg(J), cards = null, card0 = function (i) { return function () { S.inl = S.inl || {}; if (!S.inl.fin) { cards = finCards(k, J); S.inl.fin = cards.length ? [].slice.call(cards[0].children) : []; } INLS = S; return [S.inl.fin[i]]; }; };
+    var gen = C.has ? [{ id: 'profit', t: 'إضافة الأرباح تلقائيًا', s: C.auto ? 'تنزل في محفظة الشريك يوم استحقاقها الساعة ' + (C.hour === 12 ? '12 ظهرًا' : C.hour + ' صباحًا') : 'تضيفها أنت من «صرف الأرباح»', st: C.auto ? 'on' : 'off', tile: ['coins', 'saffron'], open: card0(0) },
+      { id: 'wd', t: 'طلبات السحب', s: [C.wdOn ? 'الشريك يطلب بنفسه' : 'الطلب من الشريك موقوف', C.min ? 'من ' + money(C.min) : '', C.max ? 'حتى ' + money(C.max) : ''].filter(Boolean).join(' · '), st: C.wdOn ? 'on' : 'off', tile: ['arrow-up', 'blue'], open: card0(1) }] : [];
+    gen.push({ id: 'up', t: 'حجم الملف المرفوع', s: 'حتى ' + UPMB + ' ميغابايت لكل ملف', st: 'on', tile: ['upload-simple', 'teal'], open: function () { S.inl = S.inl || {}; INLS = S; return [S.inl.up || (S.inl.up = upCard(can))]; } });
+    M.groups = [{ k: 'gen', t: 'عام', d: '', ic: 'gear-six', col: 'slate', items: gen }, grp('dep', 'الإيداع', 'arrow-down', 'green', ['deposit_fee', 'dep_return', 'dep_reject'], { deposit_fee: 'إضافة رسم', dep_return: 'إضافة رد', dep_reject: 'إضافة رد' }),
+      grp('hold', 'التعليق', 'lock-key', 'saffron', ['hold_reason', 'hold_dur', 'hold_release', 'restr_release'], { hold_reason: 'إضافة سبب', hold_dur: 'إضافة مدة', hold_release: 'إضافة رد', restr_release: 'إضافة سبب' }),
+      grp('tpl', 'القوالب', 'file-text', 'violet', ['stmt_fee', 'stmt_cfg', 'diff_grant', 'diff_deduct', 'diff_hold', 'cancel_reason'], { stmt_fee: 'إضافة نوع', diff_grant: 'إضافة سبب', diff_deduct: 'إضافة سبب', diff_hold: 'إضافة سبب', cancel_reason: 'إضافة سبب' }),
+      { k: 'codes', t: 'الرموز', d: '', ic: 'list-checks', col: 'navy', secs: OPG.map(function (g) { return g[1]; }), items: [].concat.apply([], OPG.map(function (g) { return rows('op_code').filter(function (r) { return r.active && ((r.cfg || {}).g) === g[0]; }).sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); }).map(function (r) { return { id: 'c:' + r.code, t: r.body + ' — ' + r.label, s: 'مثال: ' + r.body + '-000001', st: 'on', grp: g[1], tile: [g[2], g[3]] }; }); })) }];
+    return window.__setx.center(M); };
   var aset = function (k, t, keys) {
     page(k, t, ['gear-six', 'slate'], 'par', function (S) {
-      var J = A.lists; if (!J) return [note('جارٍ التحميل…')];
+      var J = A.lists; if (window.__setx && k === 'par-set-pf') return [pfCenter(S, k, J)];
+      if (!J) return [note('جارٍ التحميل…')];
       var wallet = k === 'par-set-pf', tab = wallet ? S.tab || 'gen' : 'gen';
       var top = wallet ? tabs([['gen', 'الإعدادات العامة'], ['tpl', 'القوالب'], ['codes', 'الرموز']], tab, function (v) { S.tab = v; draw(k); }) : null;
       if (tab === 'tpl') return [top].concat(tplTab(k, J));
@@ -4480,20 +4506,42 @@ if (ADM) {
   var ivKpis = function (c) { return '<div class="egh-kpis">' + [['squares-four', 'blue', 'الإجمالي', c.n], ['check-circle', 'green', 'مفعّل', c.on], ['x-circle', 'slate', 'موقوف', c.off], ['warning', 'saffron', 'لا يظهر في أي مكان', c.warn]].map(function (x) { return '<div class="egh-kpi">' + ivTl(x[0], x[1], 'is-sm') + '<span><b>' + x[3] + '</b><small>' + x[2] + '</small></span></div>'; }).join('') + '</div>'; };
   var ivHead = function (g, tone, t, sub, acts) { return '<div class="eg9-head egh-head"><div class="egh-head-t">' + ivTl(g, tone, 'is-lg') + '<div><h2>' + ivE(t) + '</h2><small>' + ivE(sub) + '</small></div></div><div class="egh-head-a">' + acts + '</div></div>'; };
   var ivBtn = function (lb, ic, attr, cls) { return '<button type="button" class="eg9-btn' + (cls ? ' ' + cls : '') + '" ' + attr + '>' + ivU(ic, 16) + lb + '</button>'; };
-  var ivDlg = function (x, G, can) { var t = ivTT(x), isL = x.src === 'l', hasT = isL || ['section', 'sub', 'value', 'option', 'pledge', 'flag'].indexOf(x.kind) >= 0, hasB = x.kind !== 'sub' && x.kind !== 'flag';
+  var ivDlg = function (x, G, can, inl) { var t = ivTT(x), isL = x.src === 'l', hasT = isL || ['section', 'sub', 'value', 'option', 'pledge', 'flag'].indexOf(x.kind) >= 0, hasB = x.kind !== 'sub' && x.kind !== 'flag';
     var val = isL ? (x.list_key === 'fee_item' ? ['ر.س', x.value, 'الرسم قبل الضريبة'] : x.list_key === 'payout' ? ['شهر', x.value, 'كل كم شهر يُصرف'] : null) : x.kind === 'value' ? (/cap_|days_|^cl\./.test(x.id) ? ['يوم', x.value, 'عدد الأيام'] : ['٪', x.value, 'النسبة']) : null;
     var b = isL && x.list_key === 'sub_type' ? ivPkgCard(x, can, true)
       : '<div class="ivs-el' + (x.active ? '' : ' is-off') + '"><div class="ivs-elr">' + ivSw(x.k, x.active, 'مفعّل', can) + (val ? '<label class="ivs-v"><small class="par-mut">' + val[2] + '</small><input type="number" inputmode="decimal" data-iv-v="' + ivE(x.k) + '" value="' + (val[1] == null ? '' : ivE(val[1])) + '"' + (can ? '' : ' disabled') + ' aria-label="' + val[2] + '"><small>' + val[0] + '</small></label>' : '') + '</div>' + (x.kind === 'para' || x.kind === 'sub' ? '<small class="par-mut">يظهر حيث يظهر قسمه — من بطاقة القسم</small>' : x.grp === 'names' ? '<small class="par-mut">يُستخدم في نموذج الفرصة لتكوين الاسم تلقائيًا</small>' : x.grp === 'note' ? '<small class="par-mut">' + ivE(x.body || '') + ' — الإيقاف يمنع إرسال هذا الإشعار، والمعاينة تنبّه لذلك.</small>' : x.grp === 'cl' ? '<small class="par-mut">' + ivE(x.body || '') + (x.kind === 'option' ? ' — اختيار واحد من هذا القسم: تفعيله يوقف غيره.' : '') + ' للإدارة فقط — لا يظهر للشريك.</small>' : ivLocs(x, can))
       + (isL && x.list_key === 'risk' ? '<div class="ivs-lc is-b"><small>قوة الضمانات التلقائية</small>' + [['high', 'مرتفعة'], ['mid', 'متوسطة'], ['low', 'منخفضة']].map(function (z) { var on = (ivCfg(x).strength || '') === z[0]; return '<button type="button" class="ivs-lch' + (on ? ' is-on' : '') + '" data-iv-rs="' + ivE(x.k) + '|' + z[0] + '"' + (can ? '' : ' disabled') + '>' + z[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
     var tx = can && (hasT || hasB) && x.kind !== 'flag' ? '<div class="ivs-el"><b>النص</b>' + (hasT ? '<label class="ivs-pf"><small>' + (isL ? 'الاسم' : x.kind === 'section' ? 'عنوان القسم' : 'العنوان') + '</small><input class="t2-input" data-iv-tt="1" value="' + ivE(isL ? x.label : x.title) + '" maxlength="200"></label>' : '')
       + (hasB ? '<label class="ivs-pf"><small>' + (isL ? 'الشرح' : x.kind === 'section' ? 'الترتيب (أولاً، ثانياً…)' : 'النص') + '</small><textarea class="t2-input" data-iv-tb="1" rows="' + (x.kind === 'section' ? 1 : 5) + '" maxlength="4000">' + ivE(x.body) + '</textarea></label>' : '') + '<div class="ivs-dm" role="alert"></div><div class="par-acts is-end">' + ivBtn('حفظ النص', 'check', 'data-iv-tx="' + ivE(x.k) + '"', 'is-pri') + '</div></div>' : '';
+    if (inl) return b + tx;
     return '<div class="egh-drb" data-iv-bg="1"><div class="egh-dr" role="dialog" aria-modal="true" aria-label="' + ivE(t[0]) + '"><div class="egh-dr-h">' + ivTl(G.g, G.tone, 'is-sm') + '<div class="egh-dr-t"><small>' + ivE(G.t) + '</small><b>' + ivE(t[0]) + '</b></div><button type="button" class="egh-dr-x" aria-label="إغلاق" data-iv-x="1">' + ivU('x', 18) + '</button></div><div class="egh-dr-b">' + b + tx + '</div></div></div>'; };
+  /* v2155: «إعدادات الشراكات» بقالب إعدادات الأقسام — المجموعات والعناصر والحفظ نفسها، والعنصر يُفتح تحت سطره */
+  var ivNode = function (h) { var n = el('div'); n.innerHTML = h; return [].slice.call(n.childNodes); };
+  var ivCenter = function (S, k, G, can) {
+    var groups = IV_G.map(function (g) { var gi = ivBy('i:grp.' + g.id), nL = !!g.noLoc, on = ivGOn(g.id);
+      return { k: g.id, t: g.t, d: g.d, ic: g.g, col: g.tone, off: on ? '' : g.off || 'القسم موقوف',
+        items: [].concat.apply([], ivSecs(g).map(function (s) { return s.L.map(function (x) { var t = ivTT(x), rg = x.src === 'l' && x.list_key === 'risk' ? String(x.label || '').split(' ')[0] : '', gs = x.src === 'l' && x.list_key === 'guar_strength' ? { high: 'green', mid: 'teal', low: 'saffron', vlow: 'red' }[x.code] : '', gk = x.src === 'l' && x.list_key === 'guarantee' ? { econtract: 'file-text', promissory: 'seal-check', cheques: 'receipt', debit: 'bank', salary: 'money', guarantor: 'user-circle' }[x.code] : '';
+          var ic0 = x.kind === 'section' ? 'file-text' : x.kind === 'para' ? 'list-checks' : x.id === 'note.risk' ? 'info' : g.g;
+          return { id: x.k, t: rg ? String(t[0]).slice(rg.length).trim() || t[0] : t[0], s: t[1] || '', st: ivSt(x), grp: s.h, tile: gs ? ['shield-check', gs] : [gk || ic0, g.tone], node: rg ? ivNode('<span class="tr-g ' + ({ 'A+': 'g1', A: 'g2', B: 'g3', C: 'g4', D: 'g5' }[rg] || 'g3') + '"><bdi dir="ltr">' + ivE(rg) + '</bdi></span>')[0] : null, open: function () { return ivNode(ivDlg(x, g, can, true)); } }; }); })),
+        top: function () { var ids = ivAll(g).filter(function (x) { return x.kind !== 'sub' && x.kind !== 'para'; }), O = [];
+          if (gi) O.push('<div class="stx-sec">' + ivSw(gi.k, gi.active, g.all || (nL ? 'القسم مفعّل' : 'القسم ظاهر للشريك'), can) + '</div>');
+          if (!nL) O.push('<div class="stx-sec"><div class="ivs-lc is-b"><small>كل العناصر تظهر في</small>' + IV_LOC.map(function (l) { var a = ids.length && ids.every(function (x) { return (x.locs || []).indexOf(l[0]) >= 0; }); return '<button type="button" class="ivs-lch' + (a ? ' is-on' : '') + '" aria-pressed="' + !!a + '" data-iv-bulk="' + l[0] + '|' + (a ? 0 : 1) + '"' + (can ? '' : ' disabled') + '>' + ivU(l[2], 15) + l[1] + '</button>'; }).join('') + '</div>' + ivBtn(S.pvOn ? 'إخفاء المعاينة' : 'معاينة كما يراها الشريك', S.pvOn ? 'eye-slash' : 'eye', 'data-iv-pvt="1"') + '</div>');
+          return O.length ? el('div', { class: 'cmx-card stx-top' }, ivNode(O.join(''))) : null; },
+        foot: function () { var F = ''; if (S.pvOn && !nL) { var pvL = S.pv || g.pv;
+            F += '<section class="cmx-card ivs-pv"><div class="ivs-pvh"><span class="par-seg">' + IV_LOC.map(function (l) { return '<button type="button" class="' + (pvL === l[0] ? 'is-on' : '') + '" data-iv-pv="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</span><span class="par-seg">' + [['m', 'الجوال'], ['d', 'الحاسوب']].map(function (d) { return '<button type="button" class="' + ((S.dev || 'd') === d[0] ? 'is-on' : '') + '" data-iv-dev="' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</span></div><div class="ivs-stg">' + ivSim(S.sim) + '<div class="ivs-dev' + (S.dev === 'm' ? ' is-m' : '') + '">' + ivPv(Object.assign({}, S.sim, { pv: pvL })) + '</div></div></section>'; }
+          if (g.id === 'freq') { var HL = IVR.hol; if (!HL) holLoad(function () { draw(k); });
+            F += '<section class="cmx-card stx-hol"><header>' + ivT('calendar-blank', 'red', 'is-s') + '<b>العطل الرسمية والإجازات</b>' + (can ? ivBtn('إضافة عطلة', 'plus', 'data-iv-hadd="1"') : '') + '</header><p class="cmx-mute">لا تُحتسب ضمن أيام العمل عند إتاحة رأس المال وتنفيذ السحب.</p>'
+              + (HL && HL.length ? '<div class="stx-rs">' + HL.map(function (x) { return '<div class="stx-r"><div class="stx-h is-x">' + ivT('calendar-blank', 'red', 'is-s') + '<span class="cmx-nm"><b>' + ivE(x.name) + '</b><small>' + ocD(x.date_from) + (x.date_to !== x.date_from ? ' – ' + ocD(x.date_to) : '') + '</small></span>' + (can ? '<button type="button" class="eg9-btn" data-iv-hed="' + x.id + '">' + ivU('pencil-simple', 15) + 'تعديل</button><button type="button" class="eg9-btn is-del" data-iv-hdel="' + x.id + '">' + ivU('trash', 15) + 'حذف</button>' : '') + '</div></div>'; }).join('') + '</div>' : '<p class="cmx-mute">' + (HL ? 'لا عطل بعد.' : 'جارٍ التحميل…') + '</p>') + '</section>'; }
+          return F ? el('div', { class: 'cmx-stk' }, ivNode(F)) : null; } }; });
+    if (S.it && !ivBy(S.it)) S.it = null;
+    return window.__setx.center({ key: 'parinv', groups: groups, cur: S.g || '', hit: S.it ? { id: S.it } : null, warn: 'لا يظهر', dirty: '[data-iv-tt],[data-iv-tb]', reload: function () { IVR.inv = null; IVR.hol = null; draw(k); reload(k); },
+      go: function (g, q) { S.g = g || null; S.pv = ''; S.it = null; if (!g) S.pvOn = false; if (!q) draw(k); }, openIt: function (g, h) { S.g = g; S.it = h.id; draw(k); }, close: function (q) { S.it = null; if (!q) draw(k); } }); };
   page('par-set-inv', 'إعدادات الشراكات', ['gear-six', 'slate'], 'par', function (S, k) {
-    var J = IVR.inv; if (!J) return [note('جارٍ التحميل…')];
+    var J = IVR.inv; if (!J) return [window.__setx ? window.__setx.center({ key: 'parinv', groups: [], wait: true }) : note('جارٍ التحميل…')];
     var can = !!J.can_manage, E = ivEls(); if (!S.sim) S.sim = { t: 'partnership', sh: 10, sp: 1000, rt: 18, mr: 1.5, mo: 12, fq: 'monthly', rk: 'b', gs: ['econtract', 'promissory'], st: 'high', pk: 'classic', pay: 'pay.wallet', ok: false };
-    var root = el('div', { class: 'eg9 ivs' }), h = '', G = S.g ? IV_G.filter(function (g) { return g.id === S.g; })[0] : null, has = function (x, q) { var t = ivTT(x); return !q || (t[0] + ' ' + t[1] + ' ' + (x.body || '')).indexOf(q) >= 0; };
+    var NEW = !!window.__setx, root = el('div', { class: NEW ? 'ivs' : 'eg9 ivs' }), h = '', G = S.g ? IV_G.filter(function (g) { return g.id === S.g; })[0] : null, has = function (x, q) { var t = ivTT(x); return !q || (t[0] + ' ' + t[1] + ' ' + (x.body || '')).indexOf(q) >= 0; };
     var reloadB = ivBtn('تحديث', 'arrows-clockwise', 'data-iv-rl="1"');
-    if (!G) { var A0 = IV_G.map(function (g) { var L = ivAll(g); return { g: g, L: L, c: ivCnt(L), on: ivGOn(g.id) }; }), all = { n: 0, on: 0, off: 0, warn: 0 }; A0.forEach(function (a) { ['n', 'on', 'off', 'warn'].forEach(function (z) { all[z] += a.c[z]; }); });
+    if (NEW) { root.appendChild(ivCenter(S, k, G, can)); } else if (!G) { var A0 = IV_G.map(function (g) { var L = ivAll(g); return { g: g, L: L, c: ivCnt(L), on: ivGOn(g.id) }; }), all = { n: 0, on: 0, off: 0, warn: 0 }; A0.forEach(function (a) { ['n', 'on', 'off', 'warn'].forEach(function (z) { all[z] += a.c[z]; }); });
       var q = S.q || '', f = S.f || 'all', so = S.so || 'def', cf = function (a, z) { return z === 'all' || (z === 'off' ? a.c.off > 0 || !a.on : z === 'warn' ? a.c.warn > 0 : a.c.off + a.c.warn === 0 && a.on); };
       var V = A0.filter(function (a) { return cf(a, f) && (!q || (a.g.t + ' ' + a.g.d).indexOf(q) >= 0 || a.L.some(function (x) { return has(x, q); })); });
       if (so === 'count') V = V.slice().sort(function (a, b) { return b.c.n - a.c.n; }); else if (so === 'name') V = V.slice().sort(function (a, b) { return a.g.t.localeCompare(b.g.t, 'ar'); }); else if (so === 'off') V = V.slice().sort(function (a, b) { return (b.c.off + b.c.warn) - (a.c.off + a.c.warn); });
@@ -4534,7 +4582,7 @@ if (ADM) {
         + (HL && HL.length ? '<div class="tr-cards">' + HL.map(function (x) { return '<div class="tr-c">' + ivT('calendar-blank', 'red', 'is-s') + '<span><b>' + ivE(x.name) + '</b><small>' + ocD(x.date_from) + (x.date_to !== x.date_from ? ' – ' + ocD(x.date_to) : '') + '</small>' + (can ? '<span class="jf-dra"><button type="button" class="eg9-btn" data-iv-hed="' + x.id + '">' + ivU('pencil-simple', 15) + 'تعديل</button><button type="button" class="eg9-btn par-danger" data-iv-hdel="' + x.id + '">' + ivU('trash', 15) + 'حذف</button></span>' : '') + '</span></div>'; }).join('') + '</div>' : HL ? '<small class="eg9-hint">لم تُضف عطل بعد.</small>' : '') + '</section>'; if (!HL) holLoad(function () { draw(k); }); }
       var X = S.it && ivBy(S.it); if (X) h += ivDlg(X, G, can); else S.it = null;
     }
-    root.innerHTML = h;
+    if (!NEW) root.innerHTML = h;
     root.addEventListener('click', function (e) { var b = e.target.closest('button'), d0 = e.target.dataset || {};
       if (!b) { if (d0.ivBg) { S.it = null; draw(k); } return; } if (b.disabled) return; var d = b.dataset;
       if (d.ivBack) { S.g = null; S.pv = ''; S.it = null; S.pvOn = false; draw(k); }
@@ -4554,7 +4602,7 @@ if (ADM) {
       else if (d.ivIt) { S.it = d.ivIt; draw(k); setTimeout(function () { var n = document.querySelector('.egh-dr .egh-dr-x'); if (n) n.focus(); }, 30); }
       else if (d.ivX) { S.it = null; draw(k); }
       else if (d.ivPvt) { S.pvOn = !S.pvOn; draw(k); }
-      else if (d.ivTx) { var z0 = ivBy(d.ivTx), dr = b.closest('.egh-dr'), tt = dr.querySelector('[data-iv-tt]'), tb = dr.querySelector('[data-iv-tb]'), m0 = dr.querySelector('.ivs-dm'), p0 = {};
+      else if (d.ivTx) { if (window.__setx) window.__setx.clean(); var z0 = ivBy(d.ivTx), dr = b.closest('.egh-dr,.stx-b'), tt = dr.querySelector('[data-iv-tt]'), tb = dr.querySelector('[data-iv-tb]'), m0 = dr.querySelector('.ivs-dm'), p0 = {};
         if (!z0) return; if (tt) { if (blank(tt.value) && z0.src === 'l') { m0.textContent = 'اكتب الاسم.'; return; } p0[z0.src === 'l' ? 'label' : 'title'] = tt.value.trim(); }
         if (tb) { if (blank(tb.value) && ['step', 'note', 'para', 'pledge'].indexOf(z0.kind) >= 0) { m0.textContent = 'اكتب النص.'; return; } p0.body = tb.value.trim(); }
         ivSave(k, z0, p0); }
