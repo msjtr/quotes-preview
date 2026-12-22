@@ -34203,6 +34203,23 @@ return [e('div', { class: 'eg9' }, eg9List(paint))];
 if (window.__teraApp) {
 window.__teraApp.page = function (k, t, ic, run, up) { try { ICON[k] = ic; lp(k, t, up || null, k, run); /* v862: الأصل للمسار ورأس الصفحة */ LIVE_PAGES.admin[k] = run; return true; } catch (err) { return false; } };
 window.__teraApp.token = function () { return liveToken(); };
+/* مركز التواصل (comm-staff.js): النداء والصلاحية وأقسام الفهرس وقراءة ملفات الاستيراد — بلا منطق عرض هنا */
+window.__teraApp.cmx = function () { return { get: clApi, post: clPost, adm: ADM, sec: MSGC_SEC,
+  can: function (k) { return typeof cuSecOk !== 'function' || cuSecOk(k); },
+  view: function (fn, t) { window.tqView(fn, t); },
+  file: async function (path, type) { const r = await fetch(path, { headers: { Authorization: 'Bearer ' + (await liveToken()) }, cache: 'no-store' }); if (!r.ok) throw new Error('تعذّر فتح المرفق.'); const b = await r.arrayBuffer(); return new Blob([b], { type: type || r.headers.get('content-type') || 'application/octet-stream' }); },
+  imp: { tpl: function (k) { ciTemplate(k); },
+    save: function (j) { const b = Uint8Array.from(atob(j.b64), function (c) { return c.charCodeAt(0); }); ciSave(new Blob([b], { type: j.mime || 'application/octet-stream' }), j.name || 'file'); },
+    parse: async function (fl) {
+      const nm = String(fl.name || ''), ext = (nm.match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase();
+      if (fl.size > 2 * 1024 * 1024) throw new Error('الملف أكبر من 2 ميغابايت.');
+      if (['xlsx', 'csv', 'vcf'].indexOf(ext) < 0) throw new Error('المقبول: Excel (xlsx) أو CSV أو vCard.');
+      const buf = await fl.arrayBuffer(), file = { name: nm, mime: fl.type || '', kind: ext, b64: ciB64(buf) };
+      if (ext === 'vcf') return { rows: commVcf(new TextDecoder().decode(buf)), role: true, file: file };
+      let M; try { M = ciMap(ext === 'csv' ? ciReadCsv(new TextDecoder().decode(buf)) : await ciReadXlsx(buf)); } catch (err) { throw new Error('تعذّرت قراءة الملف — استخدم النموذج نفسه.'); }
+      if (M.err) return { err: M.err, file: file };
+      return { file: file, rows: M.rows.filter(function (x) { return !x.errs.length; }), bad: M.rows.filter(function (x) { return x.errs.length; }).map(function (x) { return { row: x.row, name: x.name, why: x.errs.map(function (k) { return CI_ERR[k] || k; }).join('، ') }; }) };
+    } } }; };
 window.__teraApp.me = function () { try { return LIVE.me || {}; } catch (err) { return {}; } };
 /* v1784: مكوّنات المنصة نفسها للوحدات المستقلة (par-pages.js) — حقول وقوائم بحث وتقويم ومرفقات بالهوية الموحّدة */
 window.__teraApp.kit = function () { return { DS: DS, datePick: datePick, combo: combo, e: e, frag: frag, ui: ui, tile: tile, DOC_ACCEPT: typeof DOC_ACCEPT !== 'undefined' ? DOC_ACCEPT : '' }; }; /* v1779: اسم الحساب لرئيسية منصة الشريك (par-pages.js) */
@@ -36974,133 +36991,7 @@ function ciFilesOpen() {
   draw2();
 }
 /* ---------- البطاقة الأولى: الدليل ---------- */
-/* ═════ v1012: «جهات الاتصال» في المنصة الجديدة (staff/next/) — بلا تكرار ولا أدراج:
-   ‏• المفضلة واحدة (stf_339): النجمة هنا هي نجمة «التذكير» ومركز الإرسال نفسها.
-   ‏• المراسلة: تحديد جهات أو قائمة ثم زر واحد «إرسال للمحددين» يفتح مركز الإرسال بالمستلمين — لا زر مراسلة في كل صف.
-   ‏• الأعداد في الفئات نفسها (لا بطاقات أرقام مكررة)، والتفاصيل والتعديل صفحة داخل القسم لا درج، وشاشة تأكيد بعد كل إجراء. ═════ */
-const CDN = { sel: {}, open: '', ed: null, ask: '', done: null, lsel: '', busy: false, err: '' };
-function cdnDone(D) {
-  return e('section', { class: 'rmn-done is-' + (D.tone || 'ok'), role: 'status', 'aria-live': 'polite' }, [rmnTile(D.ic || 'check-circle', D.tone || 'ok'), e('h2', {}, D.t), D.s ? e('p', {}, D.s) : null,
-    e('div', { class: 'rmn-done-a' }, [DS.button(D.back || 'العودة إلى جهات الاتصال', { tone: 'primary', onClick: function () { CDN.done = null; if (D.open === undefined) CDN.open = ''; else CDN.open = D.open; draw(); } }),
-      D.send ? liveOk(DS.button('فتح مركز الإرسال', { ui: 'paper-plane-tilt', onClick: function () { const ids = D.send; CDN.done = null; scGo({ ids: ids }); } })) : null])]);
-}
-async function cdnRun(fn, done) {
-  CDN.busy = true; CDN.err = ''; draw();
-  try { await fn(); CDN.busy = false; CDN.ask = ''; await commLoad('ct'); try { RM.ca = 0; } catch (err) { void err; } CDN.done = typeof done === 'function' ? done() : done; draw(); try { window.scrollTo(0, 0); } catch (err) { void err; } }
-  catch (err) { CDN.busy = false; CDN.err = commErr(err); draw(); }
-}
-function cdnFit(c, k) { return k === 'all' ? !c.archived : k === 'arch' ? c.archived : c.archived ? false : k === 'fav' ? !!c.favorite : String(k).indexOf('L:') === 0 ? commInL(String(k).slice(2), c.id) : k === 'manual' ? c.source !== 'auto' : (c.roles || []).indexOf(k) >= 0; }
-function cdnPage() {
-  const w = commReady('جهات الاتصال', ['ct']); if (w) return w;
-  if (COMM.ctErr && !(COMM.ct || []).length) return [clFail('جهات الاتصال', COMM.ctErr, function () { COMM.ctAt = 0; draw(); })];
-  const head = e('header', { class: 'rmn-head' }, [e('div', { class: 'rmn-head-t' }, [e('p', {}, 'دليل العملاء والشركاء وقوائمهم ومفضلتهم — حدّد جهات أو قائمة ثم «إرسال للمحددين»، والإرسال نفسه من مركز الإرسال.')]),
-    e('div', { class: 'rmn-acts' }, [liveOk(DS.button('إضافة جهة اتصال', { tone: 'primary', ui: 'plus', onClick: function () { CDN.open = 'new'; CDN.ed = null; CDN.err = ''; draw(); } })),
-      liveOk(DS.button('استيراد', { ui: 'upload-simple', onClick: function () { commImpHub(); } }))])]);
-  if (CDN.done) return [e('div', { class: 'rmn' }, [head, cdnDone(CDN.done)])];
-  if (CDN.open) return [e('div', { class: 'rmn' }, [head].concat(cdnView()))];
-  const all = COMM.ct || [], A = all.filter(function (c) { return !c.archived; }), f = ADM.cdF || 'all', q = String(COMM.q || '').trim().toLowerCase();
-  if (String(f).indexOf('L:') === 0 && !(COMM.lists || []).some(function (l) { return 'L:' + l.id === f; })) ADM.cdF = 'all';
-  const R = all.filter(function (c) { return cdnFit(c, ADM.cdF || 'all') && (!q || [c.name, c.phone, c.email, c.ident, c.partner_type].join(' ').toLowerCase().indexOf(q) >= 0); });
-  const F = [['all', 'الكل'], ['client', 'العملاء'], ['staff', 'الموظفون'], ['marketer', 'المسوّقون'], ['investor', 'المستثمرون'], ['fav', '★ المفضلة']]
-    .concat((COMM.lists || []).map(function (l) { return ['L:' + l.id, l.name]; })).concat([['manual', 'أُضيفت يدويًا'], ['arch', 'المؤرشفة']]);
-  const chips = e('div', { class: 'cdn-chips', role: 'group', 'aria-label': 'الفئة' }, F.map(function (x) {
-    const on = (ADM.cdF || 'all') === x[0], n = all.filter(function (c) { return cdnFit(c, x[0]); }).length;
-    return e('button', { type: 'button', class: 'rmn-chip' + (on ? ' is-on' : '') + (String(x[0]).indexOf('L:') === 0 ? ' is-list' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: function () { if ((ADM.cdF || 'all') !== x[0]) { ADM.cdF = x[0]; CDN.ask = ''; draw(); } } },
-      [String(x[0]).indexOf('L:') === 0 ? frag(ui('list-bullets', 14)) : null, x[1], e('i', { class: 'rmn-cnt' }, fmtNum(n))]);
-  }));
-  const qi = DS.input({ value: COMM.q || '', placeholder: 'ابحث بالاسم أو الجوال أو البريد', onInput: function (v) { COMM.q = v; } });
-  if (qi && qi.addEventListener) { /* v1012: البحث يعمل أثناء الكتابة — ويبقى المؤشر في الحقل بعد التحديث */
-    const qf = function () { clearTimeout(CDN.qt); draw(); const n = document.querySelector('input[aria-label="بحث في جهات الاتصال"]'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (err) { void err; } } };
-    qi.setAttribute('aria-label', 'بحث في جهات الاتصال'); qi.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') qf(); }); qi.addEventListener('input', function () { clearTimeout(CDN.qt); CDN.qt = setTimeout(qf, 350); }); }
-  const pick = R.filter(function (c) { return c.user_id && !c.archived; });
-  const nSel = Object.keys(CDN.sel).filter(function (k) { return CDN.sel[k]; }).length;
-  const tools = e('div', { class: 'rmn-tools' }, [e('div', { class: 'rmn-search' }, [frag(ui('magnifying-glass', 16)), qi]), e('span', { class: 'rmn-grow' }),
-    pick.length ? DS.button(pick.every(function (c) { return CDN.sel[c.id]; }) ? 'إلغاء تحديد الظاهر' : 'تحديد الظاهر (' + fmtNum(pick.length) + ')', { size: 'sm', ui: 'check', onClick: function () { const allOn = pick.every(function (c) { return CDN.sel[c.id]; }); pick.forEach(function (c) { CDN.sel[c.id] = !allOn; }); draw(); } }) : null,
-    liveOk(DS.button('قائمة جديدة', { size: 'sm', ui: 'plus', onClick: function () { COMM.lnew = { id: null, name: '' }; draw(); } })),
-    DS.button('تحديث', { size: 'sm', ui: 'arrows-clockwise', onClick: function () { COMM.ctAt = 0; draw(); } })]);
-  const lsave = function () {
-    const nm = String((COMM.lnew || {}).name || '').trim(); if (!nm) { CDN.err = 'اكتب اسم القائمة.'; draw(); return; }
-    const was = COMM.lnew.id; let nid = null;
-    cdnRun(async function () { const j = await admRpc('admin_contact_list_save', { p_id: was, p_name: nm }); nid = j && j.id; COMM.lnew = null; }, function () { if (!was && nid) ADM.cdF = 'L:' + nid; return { tone: 'ok', ic: 'list-bullets', t: was ? 'حُفظ اسم القائمة' : 'أُنشئت القائمة', s: '«' + nm + '» — ' + (was ? 'الاسم الجديد يظهر في الفئات وفي مركز الإرسال والتذكير.' : 'أضف إليها بتحديد الجهات ثم «إضافة إلى قائمة».') }; });
-  };
-  const lform = COMM.lnew ? e('div', { class: 'rmn-sch' }, [DS.editField(COMM.lnew.id ? 'اسم القائمة' : 'اسم القائمة الجديدة', e('input', { class: 't2-input', type: 'text', maxlength: '60', value: COMM.lnew.name || '', placeholder: 'مثال: عملاء الرياض المميزون', onInput: function (ev) { COMM.lnew.name = ev.target.value; } })),
-    e('div', { class: 'rmn-acts' }, [liveOk(DS.button('حفظ القائمة', { tone: 'primary', size: 'sm', ui: 'check', disabled: CDN.busy, onClick: lsave })), DS.button('إلغاء', { size: 'sm', onClick: function () { COMM.lnew = null; CDN.err = ''; draw(); } })])]) : null;
-  const curL = String(ADM.cdF || '').indexOf('L:') === 0 ? (COMM.lists || []).filter(function (l) { return 'L:' + l.id === ADM.cdF; })[0] : null;
-  const lbar = curL ? e('div', { class: 'cdn-lbar' }, [e('b', {}, [frag(ui('list-bullets', 16)), ' القائمة: ' + curL.name]), e('span', { class: 'rmn-grow' }),
-    CDN.ask === 'ldel' ? e('span', { class: 'rmn-acts' }, [e('small', {}, 'حذف القائمة؟ تبقى الجهات في الدليل.'), liveOk(DS.button('نعم، احذف', { size: 'sm', tone: 'danger', disabled: CDN.busy, onClick: function () { const nm = curL.name; cdnRun(function () { return admRpc('admin_contact_list_delete', { p_id: curL.id }); }, function () { ADM.cdF = 'all'; return { tone: 'warn', ic: 'trash', t: 'حُذفت القائمة', s: '«' + nm + '» — بقيت جهات الاتصال نفسها في الدليل.' }; }); } })), DS.button('تراجع', { size: 'sm', onClick: function () { CDN.ask = ''; draw(); } })])
-      : e('span', { class: 'rmn-acts' }, [liveOk(DS.button('إعادة التسمية', { size: 'sm', ui: 'pencil-simple', onClick: function () { COMM.lnew = { id: curL.id, name: curL.name }; draw(); } })), DS.button('حذف القائمة', { size: 'sm', ui: 'trash', onClick: function () { CDN.ask = 'ldel'; draw(); } })])]) : null;
-  const star = function (c) {
-    return e('button', { type: 'button', class: 'rmn-star' + (c.favorite ? ' is-on' : ''), 'aria-pressed': c.favorite ? 'true' : 'false', 'aria-label': c.favorite ? 'إزالة ' + c.name + ' من المفضلة' : 'إضافة ' + c.name + ' إلى المفضلة', 'data-live-ok': '',
-      onClick: async function () { const on = !c.favorite; c.favorite = on; draw(); try { await admRpc('admin_contact_flag', { p_id: c.id, p_flag: 'favorite', p_on: on }); try { RM.ca = 0; } catch (err) { void err; } } catch (err) { c.favorite = !on; CDN.err = commErr(err); draw(); } } }, frag(ui('star', 20)));
-  };
-  const row = function (c) {
-    const can = !!c.user_id && !c.archived, on = !!CDN.sel[c.id];
-    return e('article', { class: 'rmn-row cdn-row' + (on ? ' is-sel' : '') + (c.archived ? ' is-arch' : '') }, [e('div', { class: 'rmn-row-t' }, [
-      can ? e('label', { class: 'cdn-ck' }, [e('input', { type: 'checkbox', checked: on ? 'checked' : null, 'aria-label': 'تحديد ' + c.name, onChange: function (ev) { CDN.sel[c.id] = !!ev.target.checked; draw(); } })]) : e('span', { class: 'cdn-ck is-off', title: 'جهة بلا حساب في المنصة — لا تصلها رسائل المنصة' }),
-      star(c), e('span', { class: 'rmn-av', 'aria-hidden': 'true' }, String(c.name || '؟').trim().charAt(0)),
-      e('button', { type: 'button', class: 'cdn-who', 'data-live-ok': '', onClick: function () { CDN.open = c.id; CDN.ed = null; CDN.err = ''; draw(); try { window.scrollTo(0, 0); } catch (err) { void err; } } }, [e('b', {}, c.name || '—'),
-        e('small', {}, [commRoleT(c.roles), c.phone ? [' · ', e('bdi', { class: 'rmn-ltr' }, '+' + c.phone)] : ' · بلا جوال', c.email ? [' · ', e('bdi', { class: 'rmn-ltr' }, c.email)] : ''])]),
-      c.archived ? rmnPill('مؤرشفة') : c.source === 'auto' ? (c.file_status === 'suspended' ? rmnPill('ملف موقوف', 'warn') : rmnPill('حساب في المنصة', 'info')) : rmnPill(c.source === 'device' ? 'من الجوال' : c.source === 'file' ? 'من ملف' : 'يدوية'),
-      e('span', { class: 'cdn-go', 'aria-hidden': 'true' }, frag(ui('caret-left', 16)))])]);
-  };
-  const sel = all.filter(function (c) { return CDN.sel[c.id] && c.user_id && !c.archived; }), ids = sel.map(function (c) { return c.user_id; });
-  const lists = COMM.lists || [];
-  const sbar = sel.length ? e('div', { class: 'cdn-sbar', role: 'region', 'aria-label': 'المحدد' }, [e('b', {}, fmtNum(sel.length) + (sel.length === 1 ? ' جهة محددة' : ' جهات محددة')),
-    e('span', { class: 'rmn-acts' }, [
-      liveOk(DS.button('إرسال للمحددين', { tone: 'primary', size: 'sm', ui: 'paper-plane-tilt', onClick: function () { CDN.sel = {}; scGo({ ids: ids }); } })),
-      lists.length ? DS.select({ value: '', ph: 'إضافة إلى قائمة…', title: 'إضافة المحددين إلى قائمة', options: lists.map(function (l) { return [l.id, l.name]; }), onChange: function (v) { if (!v) return; const L = lists.filter(function (l) { return l.id === v; })[0]; cdnRun(async function () { for (const c of sel) await admRpc('admin_contact_list_set', { p_list: v, p_contact: c.id, p_on: true }); CDN.sel = {}; }, { tone: 'ok', ic: 'list-bullets', t: 'أُضيفت إلى القائمة', s: fmtNum(sel.length) + ' جهة إلى «' + (L ? L.name : '') + '».' }); } }) : null,
-      curL ? liveOk(DS.button('إزالة من القائمة', { size: 'sm', ui: 'x-circle', disabled: CDN.busy, onClick: function () { const nm = curL.name; cdnRun(async function () { for (const c of sel) await admRpc('admin_contact_list_set', { p_list: curL.id, p_contact: c.id, p_on: false }); CDN.sel = {}; }, { tone: 'warn', ic: 'x-circle', t: 'أُزيلت من القائمة', s: fmtNum(sel.length) + ' جهة من «' + nm + '» — بقيت في الدليل.' }); } })) : null,
-      liveOk(DS.button(sel.every(function (c) { return c.favorite; }) ? 'إزالة من المفضلة' : '★ إلى المفضلة', { size: 'sm', disabled: CDN.busy, onClick: function () { const off = sel.every(function (c) { return c.favorite; }); cdnRun(async function () { for (const c of sel) if (!!c.favorite === off) await admRpc('admin_contact_flag', { p_id: c.id, p_flag: 'favorite', p_on: !off }); CDN.sel = {}; }, { tone: 'ok', ic: 'star', t: off ? 'أُزيلت من المفضلة' : 'أُضيفت إلى المفضلة', s: fmtNum(sel.length) + ' جهة — المفضلة نفسها في التذكير ومركز الإرسال.' }); } })),
-      DS.button('إلغاء التحديد', { size: 'sm', onClick: function () { CDN.sel = {}; draw(); } })])]) : null;
-  return [e('div', { class: 'rmn' }, [head, CDN.err ? DS.note('warn', 'تعذّر التنفيذ', CDN.err) : null, chips, tools, lform, lbar,
-    R.length ? e('div', { class: 'rmn-list' }, R.slice(0, 400).map(row)) : DS.note('info', q ? 'لا نتائج للبحث' : 'لا جهات هنا', q ? 'جرّب الاسم أو الجوال أو البريد.' : (ADM.cdF || 'all') === 'fav' ? 'ضع نجمة على أي جهة لتظهر هنا — وتظهر في «المفضلة» بالتذكير ومركز الإرسال.' : ''),
-    R.length > 400 ? e('small', { class: 'rmn-sm' }, 'يظهر أول 400 — استخدم البحث للوصول إلى البقية.') : null, sbar])];
-}
-/* التفاصيل والتعديل صفحة داخل القسم */
-function cdnView() {
-  const isNew = CDN.open === 'new', c = isNew ? null : (COMM.ct || []).filter(function (x) { return x.id === CDN.open; })[0];
-  const back = e('div', { class: 'rmn-back' }, [DS.button('العودة إلى جهات الاتصال', { size: 'sm', ui: 'caret-right', onClick: function () { CDN.open = ''; CDN.ed = null; CDN.err = ''; CDN.ask = ''; draw(); } })]);
-  if (!isNew && !c) { CDN.open = ''; CDN.ed = null; return [DS.note('info', 'جهة الاتصال غير موجودة', 'ربما أُرشفت أو حُدّثت القائمة.', liveOk(DS.button('العودة إلى جهات الاتصال', { size: 'sm', onClick: function () { draw(); } })))]; }
-  const auto = c && c.source === 'auto';
-  if (isNew || CDN.ed) {
-    const D = CDN.ed || (CDN.ed = c ? { name: c.name, phone: c.phone ? '+' + c.phone : '', email: c.email || '', ident: c.ident || '', partner_type: c.partner_type || '', roles: (c.roles || ['client']).slice(), note: c.note || '', favorite: !!c.favorite } : { name: '', phone: '', email: '', ident: '', partner_type: '', roles: ['client'], note: '', favorite: false });
-    const inp = function (k, ph, ro, type) { return commIn({ value: D[k], placeholder: ph || '', type: type || 'text', onInput: function (v) { D[k] = v; }, disabled: !!ro }); };
-    const save = function () {
-      if (String(D.name || '').trim().length < 2) { CDN.err = 'اكتب الاسم.'; draw(); return; }
-      cdnRun(function () { return admRpc('admin_contact_save', { p_id: c ? c.id : null, p_data: { name: D.name, phone: D.phone, email: D.email, ident: D.ident, partner_type: D.partner_type, roles: D.roles, note: D.note, favorite: D.favorite } }); },
-        function () { CDN.ed = null; return { tone: 'ok', ic: 'check-circle', t: c ? 'حُفظت جهة الاتصال' : 'أُضيفت جهة الاتصال', s: '«' + D.name + '» في الدليل' + (D.favorite ? ' وفي المفضلة.' : '.'), open: c ? c.id : '', back: c ? 'العودة إلى جهة الاتصال' : 'العودة إلى جهات الاتصال' }; });
-    };
-    return [back, e('section', { class: 'rmn-card' }, [e('h2', {}, c ? 'تعديل «' + c.name + '»' : 'إضافة جهة اتصال'),
-      auto ? DS.note('info', 'مرتبطة بحساب في المنصة', 'الاسم والجوال والبريد والمعرّف والدور من الحساب نفسه — يُعدَّل هنا نوع الشريك والملاحظة والمفضلة.') : null,
-      e('div', { class: 'cdn-form' }, [commFld('الاسم', inp('name', 'الاسم الكامل', auto)), commFld('رقم الجوال', inp('phone', '+9665XXXXXXXX', auto, 'tel')), commFld('البريد الإلكتروني', inp('email', 'name@example.com', auto, 'email')),
-        commFld('المعرّف', inp('ident', 'رقم الهوية أو السجل', auto)), commFld('نوع الشريك', inp('partner_type', 'مثال: مورد، وكيل'))]),
-      auto ? null : e('div', {}, [e('p', { class: 'rmn-lbl' }, 'الدور'), e('div', { class: 'rmn-chips' }, Object.keys(COMM_ROLE).map(function (r) { const o = D.roles.indexOf(r) >= 0; return e('button', { type: 'button', class: 'rmn-chip' + (o ? ' is-on' : ''), 'aria-pressed': o ? 'true' : 'false', onClick: function () { D.roles = o ? D.roles.filter(function (x) { return x !== r; }) : D.roles.concat([r]); if (!D.roles.length) D.roles = [r]; draw(); } }, [o ? frag(ui('check', 12)) : null, COMM_ROLE[r][0]]); }))]),
-      DS.editField('ملاحظة', e('textarea', { class: 't2-input rmn-ta', rows: '2', onInput: function (ev) { D.note = ev.target.value; } }, D.note || '')),
-      e('div', { class: 'rmn-chips' }, [e('button', { type: 'button', class: 'rmn-chip' + (D.favorite ? ' is-on' : ''), 'aria-pressed': D.favorite ? 'true' : 'false', onClick: function () { D.favorite = !D.favorite; draw(); } }, [frag(ui('star', 14)), D.favorite ? 'في المفضلة' : 'إضافة إلى المفضلة'])]),
-      CDN.err ? DS.note('warn', 'تعذّر الحفظ', CDN.err) : null,
-      e('div', { class: 'rmn-nav' }, [liveOk(DS.button(CDN.busy ? 'جارٍ الحفظ…' : 'حفظ', { tone: 'primary', ui: 'check', disabled: CDN.busy, onClick: save })), DS.button('إلغاء', { onClick: function () { CDN.ed = null; CDN.err = ''; if (isNew) CDN.open = ''; draw(); } })])])];
-  }
-  const inL = (COMM.lists || []).filter(function (l) { return (l.members || []).indexOf(c.id) >= 0; });
-  return [back, e('section', { class: 'rmn-card cdn-view' }, [
-    e('div', { class: 'cdn-vh' }, [e('span', { class: 'rmn-av cdn-av-lg', 'aria-hidden': 'true' }, String(c.name || '؟').trim().charAt(0)), e('div', { class: 'rmn-grow' }, [e('h2', {}, c.name), e('small', { class: 'rmn-sm' }, commRoleT(c.roles) + (auto ? ' · من حسابه في المنصة' : ''))]),
-      e('button', { type: 'button', class: 'rmn-star' + (c.favorite ? ' is-on' : ''), 'aria-pressed': c.favorite ? 'true' : 'false', 'aria-label': c.favorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة', 'data-live-ok': '', onClick: function () { cdnRun(function () { return admRpc('admin_contact_flag', { p_id: c.id, p_flag: 'favorite', p_on: !c.favorite }); }, { tone: 'ok', ic: 'star', t: c.favorite ? 'أُزيلت من المفضلة' : 'أُضيفت إلى المفضلة', s: '«' + c.name + '» — المفضلة نفسها في التذكير ومركز الإرسال.', open: c.id, back: 'العودة إلى جهة الاتصال' }); } }, frag(ui('star', 22)))]),
-    DS.fields([['رقم الجوال', c.phone ? ltr('+' + c.phone) : '—'], ['البريد الإلكتروني', c.email ? ltr(c.email) : '—'], ['المعرّف', c.ident ? ltr(c.ident) : '—'], ['نوع الشريك', c.partner_type || '—'],
-      ['المصدر', c.source === 'auto' ? 'حسابه في المنصة' : c.source === 'device' ? 'جهات اتصال الجوال' : c.source === 'file' ? 'نموذج الاستيراد' : 'إضافة يدوية'], ['حالة الملف', c.source === 'auto' ? (c.file_status === 'suspended' ? 'موقوف' : 'نشط') : '—'], ['ملاحظة', c.note || '—']]),
-    (COMM.lists || []).length ? e('div', {}, [e('p', { class: 'rmn-lbl' }, 'القوائم'), e('div', { class: 'rmn-chips' }, (COMM.lists || []).map(function (l) {
-      const o = (l.members || []).indexOf(c.id) >= 0;
-      return e('button', { type: 'button', class: 'rmn-chip' + (o ? ' is-on' : ''), 'aria-pressed': o ? 'true' : 'false', 'data-live-ok': '', disabled: CDN.busy ? 'disabled' : null, onClick: function () { cdnRun(function () { return admRpc('admin_contact_list_set', { p_list: l.id, p_contact: c.id, p_on: !o }); }, { tone: 'ok', ic: 'list-bullets', t: o ? 'أُزيلت من القائمة' : 'أُضيفت إلى القائمة', s: '«' + c.name + '» ' + (o ? 'من' : 'إلى') + ' «' + l.name + '».', open: c.id, back: 'العودة إلى جهة الاتصال' }); } }, [o ? frag(ui('check', 12)) : null, l.name]);
-    })), inL.length ? null : e('small', { class: 'rmn-sm' }, 'ليست في أي قائمة.')]) : null,
-    CDN.err ? DS.note('warn', 'تعذّر التنفيذ', CDN.err) : null,
-    CDN.ask === 'arch' ? DS.note('warn', c.archived ? 'إعادة «' + c.name + '» من الأرشيف؟' : 'أرشفة «' + c.name + '»؟', c.archived ? '' : 'تختفي من الدليل والقوائم والمفضلة دون حذف، ويمكن إعادتها.', e('div', { class: 'rmn-acts' }, [
-      liveOk(DS.button(c.archived ? 'نعم، أعدها' : 'نعم، أرشفها', { size: 'sm', tone: c.archived ? 'primary' : 'danger', disabled: CDN.busy, onClick: function () { cdnRun(function () { return admRpc('admin_contact_flag', { p_id: c.id, p_flag: 'archived', p_on: !c.archived }); }, { tone: c.archived ? 'ok' : 'warn', ic: 'tray', t: c.archived ? 'أُعيدت جهة الاتصال' : 'أُرشفت جهة الاتصال', s: '«' + c.name + '»' + (c.archived ? ' عادت إلى الدليل.' : ' — لا حذف، وتجدها في «المؤرشفة».') }); } })),
-      DS.button('تراجع', { size: 'sm', onClick: function () { CDN.ask = ''; draw(); } })])) : null,
-    e('div', { class: 'rmn-nav' }, [liveOk(DS.button('تعديل', { tone: 'primary', ui: 'pencil-simple', onClick: function () { CDN.err = ''; CDN.ed = { name: c.name, phone: c.phone ? '+' + c.phone : '', email: c.email || '', ident: c.ident || '', partner_type: c.partner_type || '', roles: (c.roles || ['client']).slice(), note: c.note || '', favorite: !!c.favorite }; draw(); } })),
-      c.phone ? e('a', { class: 't2-btn', href: 'tel:+' + c.phone }, [frag(ui('phone', 16)), 'اتصال']) : null,
-      e('span', { class: 'rmn-grow' }),
-      !auto ? DS.button(c.archived ? 'إعادة من الأرشيف' : 'أرشفة', { ui: 'tray', onClick: function () { CDN.ask = 'arch'; draw(); } }) : null])])];
-}
 function commDirPage() {
-  if (TQN) return cdnPage(); /* v1012: التصميم الجديد في المنصة الجديدة وحدها */
   const w = commReady('دليل هواتف وبريد الشركاء', ['ct']); if (w) return w;
   if (COMM.ctErr && !(COMM.ct || []).length) return [clFail('دليل هواتف وبريد الشركاء', COMM.ctErr, function () { COMM.ctAt = 0; draw(); })];
   const all = COMM.ct || [], A = all.filter(function (c) { return !c.archived; }), f = ADM.cdF || 'all', q = String(COMM.q || '').trim().toLowerCase();
@@ -37608,7 +37499,7 @@ if (/^sv:/.test(id)) { const k = id.slice(3), t = (Array.isArray(SC.SV) ? SC.SV 
 return null;
 }
 function scStep(n, t, kids, sub) { return e('section', { class: 'cx-step' }, [e('h3', {}, [e('i', {}, String(n)), t]), sub ? e('small', { class: 'cu-dr-hint' }, sub) : null].concat(kids)); }
-function scGo(o) { o = o || {}; Object.assign(SC, { mode: o.ids ? 'pick' : 'grp', grp: o.grp || (o.ids ? '' : SC.grp), ids: o.ids || [], ex: [], q: '', sq: '', S: null, tpl: o.tpl || SC.tpl, ch: o.ch && SC_CH.some(function (c) { return c[0] === o.ch; }) ? o.ch : (o.ch === 'whatsapp_email' ? 'custom' : SC.ch), res: null, ask: false, err: '', pAt: '', PV: null, pvAt: '' }); if (o.ch === 'whatsapp_email') SC.cs = ['whatsapp', 'email']; if (o.ch === 'inbox') { SC.ch = 'custom'; SC.cs = []; } commGo('send'); }
+function scGo(o) { o = o || {}; if (TQN && window.__commSend && !scFin() && !scFinKey(String(o.tpl || '').replace(/^(cat|off):/, ''))) { window.__commSend(o); return; } /* مركز التواصل */ Object.assign(SC, { mode: o.ids ? 'pick' : 'grp', grp: o.grp || (o.ids ? '' : SC.grp), ids: o.ids || [], ex: [], q: '', sq: '', S: null, tpl: o.tpl || SC.tpl, ch: o.ch && SC_CH.some(function (c) { return c[0] === o.ch; }) ? o.ch : (o.ch === 'whatsapp_email' ? 'custom' : SC.ch), res: null, ask: false, err: '', pAt: '', PV: null, pvAt: '' }); if (o.ch === 'whatsapp_email') SC.cs = ['whatsapp', 'email']; if (o.ch === 'inbox') { SC.ch = 'custom'; SC.cs = []; } commGo('send'); }
 window.__scGo = scGo;
 /* v1717: موعد الإرسال المجدول — بتوقيت الرياض */
 function scAtIso() { const A = SC.at || {}; if (!/^\d{4}-\d{2}-\d{2}$/.test(A.d || '') || !/^\d{2}:\d{2}$/.test(A.t || '')) return ''; const t = Date.parse(A.d + 'T' + A.t + ':00+03:00'); return isNaN(t) || t < Date.now() + 120000 || t > Date.now() + 60 * 864e5 ? '' : new Date(t).toISOString(); }
@@ -42665,7 +42556,7 @@ let SC_OV = false;
 function scOverrides() {
 if (SC_OV || typeof LP === 'undefined') return;
 /* v641: أماكن الإرسال القديمة تفتح مركز الإرسال — الإرسال اليدوي من مكان واحد */
-['sys-push', 'cu-comms', 'cx-send'].forEach(function (k) { if (LP[k]) LP[k].run = function () { COMMT.t = 'send'; return TQN ? scPage() : commHubPage(); }; });
+['sys-push', 'cu-comms', 'cx-send'].forEach(function (k) { if (LP[k]) LP[k].run = function () { COMMT.t = 'send'; return TQN ? (window.__commRun ? window.__commRun(k) : scPage()) : commHubPage(); }; });
 SC_OV = !!(LP['cu-comms'] && LP['cx-send']);
 }
 setTimeout(scOverrides, 0);
@@ -42879,7 +42770,6 @@ function deskBoardPage() {
         e('span', { class: 'nr-meta' }, [e('span', { class: 'nr-k is-' + dskTone(r.status) }, DSK_ST[r.status] || r.status), e('span', { class: 'nr-s' }, DSK_KIND[r.kind] || r.kind), e('span', { class: 'nr-s' }, ltr(r.ref))])]),
       r.status === 'new' ? e('i', { class: 'nr-dot', 'aria-label': 'جديدة' }) : e('span', { class: 'nsc-go' }, frag(ui('caret-left', 16)))])]);
   })) : e('p', { class: 'fx-empty' }, 'لا توجد مراسلات بهذه الحالة.');
-  if (TQN) return [e('div', { class: 'rmn' }, [e('header', { class: 'rmn-head' }, [e('div', { class: 'rmn-head-t' }, [e('p', {}, 'الطلبات والشكاوى وطلبات الدعم الواردة من العملاء — افتح المراسلة للرد أو الإسناد أو تغيير الحالة، والرد يصل العميل بالبريد وواتساب.')])]), e('div', { class: 'rmn-tools dsk-tools' }, [chips, e('span', { class: 'rmn-grow' }), whoBar]), tools, list])]; /* v1012: بلا ملاحظة طويلة ولا ملخص مكرر للأعداد */
   return [DS.note('info', 'مراسلات العملاء', 'الطلبات والشكاوى وطلبات الدعم الواردة من «مركز المراسلات» — افتح المراسلة للرد عليها أو تغيير حالتها أو إسنادها. الرد وتغيير الحالة يصلان العميل بالبريد وواتساب.'), whoBar, chips, tools, list, stats]; /* v578 */
 }
 /* v631: «رد جاهز» من الكتالوج المعتمد (17.x) — يملأ مربع الرد فقط، فيراجعه الموظف ويكمل ما بين { } ثم يرسله بزر «إرسال الرد» */
@@ -42902,6 +42792,7 @@ redraw();
 } }));
 }
 function deskOpen(ref) {
+  if (TQN && window.__commTicket) { window.__commTicket(ref); return; } /* مركز التواصل */
   const D = DSKD[ref] || (DSKD[ref] = { t: null, err: '', busy: false, reply: '', patch: {}, sending: false, saving: false });
   const redraw = function () { if (DSKD[ref] === D) deskOpen(ref); };
   if (!D.t && !D.busy && !D.err) {
@@ -46831,7 +46722,7 @@ if (LIVE.on) {
     /* stf_657: «عرض سعر مبدئي» — الصفحة في pq-staff.js (تُسجَّل عبر __teraApp.page)؛ هنا الأيقونة والصلاحية فقط */
     Object.assign(ICON, { 'cu-quote': ['currency-circle-dollar', 'teal'] });
     CU_NAV_PERM['cu-quote'] = CU_NAV_PERM.cu;
-    lp('comm-hub', 'التواصل', null, 'comm-hub', commHub);
+    lp('comm-hub', TQN ? 'مركز التواصل' : 'التواصل', null, 'comm-hub', function () { return TQN && window.__commRun ? window.__commRun('comm-hub') : commHub(); });
     lp('team-hub', 'الفريق', null, 'team-hub', teamHub);
     /* v1771: «قسم الشركاء» (docs/partners/PLAN.md — الخطوة 10) — صفحاته قيد الإعداد حتى تُبنى قاعدة الشركاء، بلا بيانات وهمية */
     /* v1774: صفحات الإدارة بترتيب منصة الشريك وأسمائها نفسها (قرار المشرف العام) — الاستثمار · المحفظة · التقارير، بلا بنود من خارج البوابة الأصلية */

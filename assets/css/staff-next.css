@@ -749,7 +749,7 @@ html.tq-next { --tqn-top: 0px; --tqn-side: 0px; --tqn-bottom: 0px; }
   .tq-next #pv-host .t2-app > .t2-side .tqn-gh .t2-chev { display: none; }
   .tq-next #pv-host .t2-app > .t2-side .tqn-g > .t2-side-gb { display: grid !important; gap: 2px; height: auto !important; max-height: none !important; overflow: visible !important; opacity: 1 !important; visibility: visible !important; }
   .tq-next #pv-host .t2-app > .t2-side .tqn-g:has(> .t2-side-gb > :only-child) > .tqn-gh { display: none; }
-  .tq-next #pv-host .t2-app > .t2-side .tqn-nav [data-next-nav="cu"], .tq-next #pv-host .t2-app > .t2-side .tqn-nav [data-next-nav="comm-hub"] { display: none; }
+  .tq-next #pv-host .t2-app > .t2-side .tqn-nav [data-next-nav="cu"] { display: none; }
   .tq-next #pv-host .t2-app > .t2-side .tqn-i { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 12px; border-radius: 14px; font-size: 15px; font-weight: 700; color: rgba(255, 255, 255, .86); background: none; border: 0; }
   .tq-next #pv-host .t2-app > .t2-side .tqn-i:hover { background: rgba(255, 255, 255, .06); color: #fff; }
   .tq-next #pv-host .t2-app > .t2-side .tqn-i.is-on, .tq-next #pv-host .t2-app > .t2-side .tqn-i[aria-current="page"] { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
