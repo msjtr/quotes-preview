@@ -313,12 +313,12 @@
   function claimData() {
     var D = DF.filter(function (d) { return d.st === 'open' && (d.k === 'claim' || d.k === 'q') && dfPk(d) === ST.party; }).sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
     var S = D.map(function (d) { var w = dfWhy(d, false); return w && w.n ? Object.assign({ id: d.id }, w.n) : null; }).filter(Boolean);
-    var F = function (v) { return R2(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }, sm = function (L, f) { return R2(L.reduce(function (a, x) { return a + f(x); }, 0)); };
+    var F = function (v) { return (R2(v) + 0 === 0 ? 0 : R2(v)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }, sm = function (L, f) { return R2(L.reduce(function (a, x) { return a + f(x); }, 0)); };
     var C = S.filter(function (x) { return x.k === 'claim'; }), Q = S.filter(function (x) { return x.k === 'q'; });
     var CK = {}, CO = [];
-    S.forEach(function (x) { var k = (x.c || ('?' + x.trx)) + ':' + x.k; if (!CK[k]) { CK[k] = { c: x.c, n: 0, pm: 0, cr: {}, diff: 0, q: x.k === 'q', trx: [] }; CO.push(k); } var g = CK[k]; g.n++; g.pm = Math.max(g.pm, x.pm || 0); g.cr[x.cls + ' · ' + x.rt] = 1; g.diff += x.diff; g.trx.push(x.trx); });
+    S.forEach(function (x) { var k = (x.c || ('?' + x.trx)) + ':' + x.k; if (!CK[k]) { CK[k] = { c: x.c, n: 0, pm: 0, diff: 0, q: x.k === 'q', ops: [] }; CO.push(k); } var g = CK[k]; g.n++; g.pm = Math.max(g.pm, x.pm || 0); g.diff = R2(g.diff + x.diff); g.ops.push(x); });
     return { S: S, ids: D.map(function (d) { return d.id; }), F: F, nC: C.length, nQ: Q.length, vC: sm(C, function (x) { return x.diff; }), vQ: sm(Q, function (x) { return x.diff; }), fd: sm(S, function (x) { return x.pf - x.ef; }), vd: sm(S, function (x) { return x.pv - x.ev; }), td: sm(S, function (x) { return x.diff; }),
-      cards: CO.map(function (k) { var g = CK[k]; return [g.c ? '•' + g.c : '—', g.q ? 'استفسار' : 'مطالبة', g.q ? 'لا يوجد' : cntA(g.pm), cntA(g.n), Object.keys(g.cr).join(' / '), g.trx.join('، '), F(g.diff)]; }) };
+      groups: CO.map(function (k) { return CK[k]; }), cards: CO.map(function (k) { var g = CK[k]; return [g.c ? '•' + g.c : '—', g.q ? 'استفسار' : 'مطالبة', g.q ? 'لا يوجد' : cntA(g.pm), cntA(g.n), F(g.diff)]; }) };
   }
   function wTable(head, rows, hl) { return '<div class="gw-wtx"><table class="gw-wt"><thead><tr>' + head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r, i) { return '<tr' + (i === hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
   function claimPage() {
@@ -329,8 +329,15 @@
       + '<span class="gw-end">' + (btn('ملف Paymob', 'cfpdf:pm', { g: 'download-simple', pri: 1, dis: ST.busy === 'pdf' }) + btn('ملف داخلي', 'cfpdf:full', { g: 'download-simple', dis: ST.busy === 'pdf' })) + '</span></div>';
     if (v === 'sum') h += card('file-text', 'ملخص المطالبة', kv([['عدد العمليات', cntA(X.S.length)], ['مطالبات — بطاقات صُنّفت «مدى» قبلها', cntA(X.nC) + ' · ' + F(X.vC) + ' ريال'], ['استفسارات — نسبة غير واردة في الاتفاقية', cntA(X.nQ) + ' · ' + F(X.vQ) + ' ريال'], ['فرق الرسوم', F(X.fd) + ' ريال'], ['فرق الضريبة 15٪', F(X.vd) + ' ريال'], ['الإجمالي المطلوب ردّه', '<b>' + F(X.td) + ' ريال</b>']]))
       + card('info', 'توضيح', '<div class="gw-bd">' + wTable(['البند', 'المقصود'], [['البطاقات', 'جميع البطاقات المستخدمة لدينا صادرة في السعودية من بنوك ومحافظ سعودية، فلا ينطبق عليها سعر البطاقات الدولية.'], ['خصمه Paymob', 'الرسوم التي خصمها Paymob فعلًا من التحويل، شاملةً الضريبة.'], ['المستحق حسب الاتفاقية', 'الرسوم حسب الملحق رقم (1)، شاملةً الضريبة 15٪.'], ['التفاصيل', 'لكل عملية إيصالها وملحقها في الملف المطبوع بعد الملخص.']]) + '</div>');
-    else if (v === 'cards') h += card('credit-card', 'ملخص البطاقات', '<div class="gw-bd">' + wTable(['البطاقة', 'نوع الطلب', 'صنّفها Paymob «مدى» قبل ذلك', 'عمليات بفرق', 'تصنيف Paymob وسعره في عمليات الفرق', 'أرقام عمليات الفرق', 'المطلوب ردّه (ريال)'], X.cards.concat([['الإجمالي', '', '', cntA(X.S.length), '', '', F(X.td)]]), X.cards.length)
-        + '<p class="gw-sm" style="margin-top:8px">مثال: «صنّفها Paymob مدى قبل ذلك: 5 عمليات» تعني أن البطاقة نفسها دُفع بها 5 مرات سابقة صنّفها Paymob «مدى» واحتسبها 1٪ + 1، ثم احتسب عمليات الفرق بالسعر الأعلى. في نسخة Paymob تُكتب «البطاقة 1، 2…» بدل أرقام البطاقات.</p></div>');
+    else if (v === 'cards') {
+      /* v2114: ملخص قصير لكل بطاقة، ثم كل بطاقة في بطاقة مستقلة بجدول عملياتها — بلا نصوص طويلة داخل الخلايا */
+      h += card('credit-card', 'ملخص البطاقات', '<div class="gw-bd">' + wTable(['البطاقة', 'نوع الطلب', 'سابقًا «مدى»', 'عمليات بفرق', 'المطلوب ردّه (ريال)'], X.cards.concat([['الإجمالي', '', '', cntA(X.S.length), F(X.td)]]), X.cards.length) + '</div>');
+      X.groups.forEach(function (g) {
+        h += card(g.q ? 'question' : 'warning', (g.c ? 'البطاقة •' + g.c : 'بطاقة') + ' — ' + (g.q ? 'استفسار' : 'مطالبة'), '<div class="gw-bd">'
+          + '<p class="gw-sm" style="margin:0 0 8px">' + (g.q ? 'احتسبها Paymob بنسبة غير واردة في الاتفاقية، ولم يحدّد نوعها في تقريره.' : 'صنّفها Paymob «مدى» في ' + cntA(g.pm) + ' سابقة واحتسبها 1٪ + 1، ثم احتسب العمليات التالية بسعر أعلى.') + '</p>'
+          + wTable(['رقم العملية', 'التاريخ', 'تصنيف Paymob', 'السعر المحتسب', 'مبلغ العملية', 'المطلوب ردّه'], g.ops.map(function (x) { return [x.trx, x.d, x.cls, x.rt, F(x.amt), F(x.diff)]; })) + '</div>', '<b>' + F(g.diff) + '</b> ريال');
+      });
+    }
     else h += card('tray', 'عمليات المطالبة', '<div class="gw-bd">' + wTable(['م', 'رقم العملية', 'التاريخ', 'رقم التحويل', 'مبلغ العملية', 'خصمه Paymob (شامل الضريبة)', 'المستحق حسب الاتفاقية', 'فرق الرسوم', 'فرق الضريبة', 'المطلوب ردّه'],
         X.S.map(function (x, i) { return [String(i + 1), x.trx, x.d, x.xf || 'لم يُحوَّل', F(x.amt), F(x.act), F(x.ef + x.ev), F(x.pf - x.ef), F(x.pv - x.ev), F(x.diff)]; }).concat([['', 'الإجمالي', '', '', F(sum(X.S, function (x) { return x.amt; })), F(sum(X.S, function (x) { return x.act; })), F(sum(X.S, function (x) { return x.ef + x.ev; })), F(X.fd), F(X.vd), F(X.td)]]), X.S.length) + '</div>');
     return h + '</section>';
