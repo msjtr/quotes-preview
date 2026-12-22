@@ -34211,7 +34211,7 @@ if (window.__teraApp) {
 window.__teraApp.page = function (k, t, ic, run, up) { try { ICON[k] = ic; lp(k, t, up || null, k, run); /* v862: الأصل للمسار ورأس الصفحة */ LIVE_PAGES.admin[k] = run; return true; } catch (err) { return false; } };
 window.__teraApp.token = function () { return liveToken(); };
 /* مركز التواصل (comm-staff.js): النداء والصلاحية وأقسام الفهرس وقراءة ملفات الاستيراد — بلا منطق عرض هنا */
-window.__teraApp.cmx = function () { return { get: clApi, post: clPost, adm: ADM, sec: MSGC_SEC,
+window.__teraApp.cmx = function () { return { get: clApi, post: clPost, up: deskUp, pick: deskPick, adm: ADM, sec: MSGC_SEC,
   can: function (k) { return typeof cuSecOk !== 'function' || cuSecOk(k); }, perm: function (k) { return typeof cuCan === 'function' && !!cuCan(k); }, msg: { img: MSGC_IMG, att: MSGC_ATT },
   view: function (fn, t) { window.tqView(fn, t); },
   file: async function (path, type) { const r = await fetch(path, { headers: { Authorization: 'Bearer ' + (await liveToken()) }, cache: 'no-store' }); if (!r.ok) throw new Error('تعذّر فتح المرفق.'); const b = await r.arrayBuffer(); return new Blob([b], { type: type || r.headers.get('content-type') || 'application/octet-stream' }); },
@@ -36541,7 +36541,7 @@ const commStop = () => DS.note('warn', 'الإرسال الفعلي موقوف �
 const MSGC = { at: 0, rows: null, sup: false, err: '', sec: '', key: '', ed: null, pv: null, pvKey: '', pvBusy: false, pvErr: '', busy: '' };
 const MSGC_SEC = { 1: 'السداد والإيصالات', 2: 'التذكير بالدفعات', 3: 'التحصيل والمتأخرات', 4: 'الإجراءات القانونية والنظامية', 5: 'الدفع غير المكتمل والاسترداد', 6: 'التحويل البنكي', 7: 'روابط الدفع والفواتير', 8: 'الطلبات', 9: 'التقييم والاستبانات', 10: 'الحساب', 11: 'التدشين', 12: 'توثيق الملف الشخصي', 13: 'تحديث البيانات', 14: 'المستندات والمرفقات', 15: 'الدعم والتواصل', 16: 'العروض والصيانة', 17: 'إشعارات الفريق', 18: 'ردود جاهزة للفريق', 19: 'محفظة الشريك' } /* stf_436: القسم 19 المؤقت أُلغي — الأهلية بقوالب الطلبات (8) */ /* v894 (stf_276): الفهرس النهائي — docs/messages/README.md */; /* v674 (stf_210): الأهلية قسم مستقل 9 والأقسام بعده +1 */ /* v649 (stf_182): فهرسة بلا فراغ */ /* v648 (stf_180): الحساب وحده والتدشين وحده، وتوثيق الملف مقسوم */ /* v627: الفهرس المعتمد (stf_169) — 16 قسمًا، والقسم 9 (المستندات) أُلغي: المرفق يصل مع قالبه */
 const MSGC_COL = { 1: '#1F8A5B', 2: '#C99A2E', 3: '#8A1C2B', 4: '#2B2B2B', 5: '#A16207', 6: '#1E5AA8', 7: '#0B6E99', 8: '#6D4BC2', 9: '#7C3AED', 10: '#B8860B', 11: '#2563EB', 12: '#0F766E', 13: '#9333EA', 14: '#0891B2', 15: '#475569', 16: '#0369A1', 17: '#64748B', 18: '#334155', 19: '#0F766E' }; /* v674 */
-const MSGC_IMG = ['acct-ready', 'ev-req-submitted', 'ev-points-earned', 'ev-points-used', 'ev-sec-locked', 'ev-sec-login', 'ev-sec-password', 'ev-sec-2fa', 'ev-sec-status', 'ev-sec-wa-pin', 'ev-pay-today', 'ev-collect-demand', 'ev-elig-received', 'ev-elig-fix', 'ev-elig-back', 'ev-elig-ok', 'ev-elig-less', 'ev-elig-no', 'ev-elig-accepted', 'ev-elig-declined', 'ev-elig-quote', 'ev-elig-purchase', 'ev-final-notice', 'ev-launch-v2', 'ev-legal-start', 'ev-login', 'ev-maint', 'ev-order-approved', 'ev-order-changes', 'ev-order-done', 'ev-order-expired', 'ev-order-new', 'ev-order-rejected', 'ev-order-status', 'ev-pay-deferred', 'ev-pay-due', 'ev-pay-link', 'ev-pay-overdue', 'ev-pay-partial', 'ev-profile', 'ev-quote', 'ev-rate-pay', 'ev-rate-thanks-v2', 'ev-refund-rejected', 'ev-refund-request', 'ev-service-approved', 'ev-service-rejected', 'ev-settle-done', 'ev-settle-invoice', 'ev-store-offer', 'ev-support', 'ev-survey-launch', 'ev-survey-nps', 'ev-survey-service', 'ev-survey-settle', 'ev-survey-support', 'ev-transfer-approved', 'ev-transfer-fix', 'ev-transfer-received', 'ev-transfer-rejected', 'ev-transfer-remind', 'ev-transfer-request', 'pv-approved', 'pv-complete', 'pv-data', 'pv-doc-fix', 'pv-doc-ok', 'pv-film_ready', 'pv-item', 'pv-job-fix', 'pv-launched', 'pv-received', 'pv-registered', 'pv-rejected', 'pv-resubmitted', 'pv-returned', 'pv-review', 'pv-submitted', 'receipt-failed', 'receipt-paid', 'receipt-refund', 'receipt-void', 'upd-approved', 'upd-received', 'upd-rejected', 'ev-req-received', 'ev-req-fix', 'ev-req-offer', 'ev-req-approved', 'ev-req-done', 'ev-req-rejected', 'ev-req-declined', 'ev-req-expired', 'ev-req-cancelled', 'ev-req-preparing', 'ev-req-shipped', 'ev-req-transit', 'ev-req-pickup', 'ev-req-delivered']; /* v627: 66 صورة — لكل رسالة صورتها بالتصميم المعتمد */
+const MSGC_IMG = ['acct-ready', 'ev-invite', 'ev-req-submitted', 'ev-points-earned', 'ev-points-used', 'ev-sec-locked', 'ev-sec-login', 'ev-sec-password', 'ev-sec-2fa', 'ev-sec-status', 'ev-sec-wa-pin', 'ev-pay-today', 'ev-collect-demand', 'ev-elig-received', 'ev-elig-fix', 'ev-elig-back', 'ev-elig-ok', 'ev-elig-less', 'ev-elig-no', 'ev-elig-accepted', 'ev-elig-declined', 'ev-elig-quote', 'ev-elig-purchase', 'ev-final-notice', 'ev-launch-v2', 'ev-legal-start', 'ev-login', 'ev-maint', 'ev-order-approved', 'ev-order-changes', 'ev-order-done', 'ev-order-expired', 'ev-order-new', 'ev-order-rejected', 'ev-order-status', 'ev-pay-deferred', 'ev-pay-due', 'ev-pay-link', 'ev-pay-overdue', 'ev-pay-partial', 'ev-profile', 'ev-quote', 'ev-rate-pay', 'ev-rate-thanks-v2', 'ev-refund-rejected', 'ev-refund-request', 'ev-service-approved', 'ev-service-rejected', 'ev-settle-done', 'ev-settle-invoice', 'ev-store-offer', 'ev-support', 'ev-survey-launch', 'ev-survey-nps', 'ev-survey-service', 'ev-survey-settle', 'ev-survey-support', 'ev-transfer-approved', 'ev-transfer-fix', 'ev-transfer-received', 'ev-transfer-rejected', 'ev-transfer-remind', 'ev-transfer-request', 'pv-approved', 'pv-complete', 'pv-data', 'pv-doc-fix', 'pv-doc-ok', 'pv-film_ready', 'pv-item', 'pv-job-fix', 'pv-launched', 'pv-received', 'pv-registered', 'pv-rejected', 'pv-resubmitted', 'pv-returned', 'pv-review', 'pv-submitted', 'receipt-failed', 'receipt-paid', 'receipt-refund', 'receipt-void', 'upd-approved', 'upd-received', 'upd-rejected', 'ev-req-received', 'ev-req-fix', 'ev-req-offer', 'ev-req-approved', 'ev-req-done', 'ev-req-rejected', 'ev-req-declined', 'ev-req-expired', 'ev-req-cancelled', 'ev-req-preparing', 'ev-req-shipped', 'ev-req-transit', 'ev-req-pickup', 'ev-req-delivered']; /* v627: 66 صورة — لكل رسالة صورتها بالتصميم المعتمد */
 const MSGC_CH = [['app', 'إشعار المنصة'], ['push', 'إشعار الجوال'], ['email', 'البريد'], ['wa', 'واتساب']];
 const MSGC_ATT = { '': 'بلا مرفق', pdf_receipt: 'إيصال PDF — مرفق مع الرسالة نفسها (رأس واتساب ومرفق البريد)', pdf_thanks: 'خطاب الشكر المستقل — موقوف لا يُستخدم (الشكر شريط داخل الإيصال PDF)', pdf_cert: 'شهادة «تقدير ووفاء» PDF — مرفقة مع الرسالة نفسها', video_film: 'الفيلم — يرسله البوت ملف فيديو عند الضغط', rating_buttons: 'أزرار التقييم بالوجوه — مع الرسالة نفسها' };
 function msgcCss() {
@@ -42619,7 +42619,40 @@ function deskLinkTake() {
   if (!ref) return;
   S.tab = 'msg'; DSK.cur = ref; DSK.view = null; DSK.vErr = ''; DSK.vBusy = false; DSK.reply = '';
 }
+/* v2129: مرفقات المراسلة — الرفع بالمسار القائم (/api/desk/uploads ثم files)، والصورة الكبيرة تُصغَّر قبل الرفع (الحد 2 ميغابايت) */
+const deskShrink = function (f) {
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type || '') || f.size < 1800000 || typeof createImageBitmap !== 'function') return Promise.resolve(f);
+  return createImageBitmap(f).then(function (b) {
+    const k = Math.min(1, 2000 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
+    return new Promise(function (ok) { c.toBlob(function (o) { ok(o ? new File([o], String(f.name || 'صورة').replace(/\.[a-z0-9]+$/i, '') + '.jpg', { type: 'image/jpeg' }) : f); }, 'image/jpeg', .85); });
+  }).catch(function () { return f; });
+};
+/* box: { t: رمز جلسة الإرفاق } تبقى للرد كله — يعيد { id, name } */
+async function deskUp(box, file) {
+  const f = await deskShrink(file);
+  if (f.size > 2 * 1024 * 1024) throw new Error('«' + file.name + '» أكبر من 2 ميغابايت.');
+  if (!box.t) { const u = await (await fetch('/api/desk/uploads', { method: 'POST' })).json(); if (!u || !u.upload_token) throw new Error('تعذّر تجهيز الإرفاق.'); box.t = u.upload_token; }
+  const n = new TextEncoder().encode(f.name || 'file'); let b = ''; n.forEach(function (c) { b += String.fromCharCode(c); });
+  const r = await fetch('/api/desk/files', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-desk-upload': box.t, 'x-desk-type': f.type || '', 'x-desk-name': btoa(b) }, body: f });
+  const j = await r.json().catch(function () { return null; }); if (!j || !j.ok || !j.file) throw new Error((j && j.message) || 'تعذّر إرفاق الملف.');
+  return { id: j.file.id, name: j.file.name || f.name };
+}
+function deskPick(multi, on) { const i = e('input', { type: 'file', hidden: true, accept: 'image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt' }); if (multi) i.multiple = true; i.addEventListener('change', function () { const L = [].slice.call(i.files || []); i.remove(); if (L.length) on(L); }); document.body.appendChild(i); i.click(); }
+function deskFiles(ref, L) { return (L || []).length ? e('div', { class: 'mt-fl' }, L.map(function (a) { return e('button', { type: 'button', class: 'mt-f', 'data-live-ok': '', onClick: function () { window.tqView(async function () { const r = await fetch('/api/desk/threads/' + encodeURIComponent(ref) + '/files/' + encodeURIComponent(a.id), { headers: { Authorization: 'Bearer ' + (await liveToken()) }, cache: 'no-store' }); if (!r.ok) throw new Error('تعذّر فتح المرفق.'); return new Blob([await r.arrayBuffer()], { type: a.type || r.headers.get('content-type') || 'application/octet-stream' }); }, a.name || 'مرفق'); } }, [frag(ui('paperclip', 16)), e('span', {}, a.name || 'مرفق')]); })) : null; }
+/* ما يطلبه الفريق: كل مطلوب في سطره بزر إرفاق أو خانة كتابة */
+function deskAsks(t, RP) {
+  const L = (t.asks || []).filter(function (a) { return !a.off; }); if (!L.length) return null;
+  const n = L.filter(function (a) { return a.done_at; }).length;
+  return e('section', { class: 'mt-ask' }, [e('div', { class: 'mt-ask-h' }, [frag(tile('mail')), e('b', {}, n === L.length ? 'أرسلت كل المطلوب' : 'المطلوب منك'), e('span', {}, ltr(n + ' / ' + L.length))]),
+    e('ul', {}, L.map(function (a) { const D = RP.a[a.id] || (RP.a[a.id] = { text: '', files: [] });
+      return e('li', { class: a.done_at ? 'is-done' : '' }, [e('b', {}, [a.done_at ? frag(ui('check-circle', 20)) : null, a.label].filter(Boolean)),
+        a.done_at ? (a.t === 'file' ? deskFiles(t.ref, a.files) : e('span', { class: 'mt-ans' }, a.answer || '')) : a.t === 'text' ? e('input', { class: 't2-input', type: 'text', maxlength: '1000', value: D.text, placeholder: 'اكتب ' + a.label, 'aria-label': a.label, onInput: function (ev) { D.text = ev.target.value; } })
+          : e('div', { class: 'mt-fl' }, D.files.map(function (f) { return e('button', { type: 'button', class: 'mt-f', 'data-live-ok': '', 'aria-label': 'إزالة ' + f.name, onClick: function () { D.files = D.files.filter(function (x) { return x !== f; }); draw(); } }, [e('span', {}, f.name), frag(ui('x', 14))]); }).concat([liveOk(DS.button(RP.up === a.id ? 'جارٍ الرفع…' : D.files.length ? 'ملف آخر' : 'إرفاق', { size: 'sm', ui: 'paperclip', disabled: !!RP.up || !!DSK.sending, onClick: function () { deskAdd(RP, a.id, D.files); } }))]))].filter(Boolean)); }))]);
+}
+function deskAdd(RP, k, to) { deskPick(true, function (L) { RP.up = k; draw(); L.slice(0, 5).reduce(function (p, f) { return p.then(function () { return deskUp(RP, f).then(function (x) { to.push(x); }); }); }, Promise.resolve()).catch(function (err) { snack((err && err.message) || 'تعذّر إرفاق الملف.'); }).then(function () { RP.up = ''; draw(); }); }); }
 function deskMineView(ref) {
+  const RP = DSK.rp && DSK.rp.ref === ref ? DSK.rp : (DSK.rp = { ref: ref, t: '', up: '', files: [], a: {} });
   const back = DS.button('رجوع إلى مراسلاتي', { size: 'sm', ui: 'caret-right', onClick: function () { DSK.cur = ''; DSK.view = null; DSK.vErr = ''; DSK.reply = ''; DSK.mine = null; draw(); toTop(); } });
   const top = e('div', { class: 'mt-top' }, [back, e('span')]);
   if (!DSK.view && !DSK.vErr && !DSK.vBusy) {
@@ -42641,20 +42674,23 @@ function deskMineView(ref) {
   const conv = msgs.length ? e('ol', { class: 'mt-c' }, msgs.map(function (m) {
     const me = m.role !== 'staff';
     return e('li', { class: 'mt-m ' + (me ? 'is-me' : 'is-staff') }, [e('span', { class: 'mt-av' }, me ? (ME.name || 'ع').slice(0, 1) : frag(tile('payshield'))),
-      e('div', { class: 'mt-bub' }, [e('div', { class: 'mt-who' }, [e('b', {}, me ? 'أنت' : 'فريق تيرا'), e('time', {}, ltr(dskDate(m.at)))]), e('p', { style: 'white-space:pre-wrap' }, m.body || '')])]);
+      e('div', { class: 'mt-bub' }, [e('div', { class: 'mt-who' }, [e('b', {}, me ? 'أنت' : 'فريق تيرا'), e('time', {}, ltr(dskDate(m.at)))]), e('p', { style: 'white-space:pre-wrap' }, m.body || ''), deskFiles(ref, m.attachments)].filter(Boolean))]);
   })) : e('p', { style: 'white-space:pre-wrap;line-height:1.9' }, t.details || '—');
-  const need = t.status === 'waiting_customer' ? DS.note('warn', 'نحتاج إلى معلومات إضافية', 'أضف المطلوب في الرد أدناه.') : null;
+  const asks = closed ? null : deskAsks(t, RP), open = (t.asks || []).filter(function (a) { return !a.off && !a.done_at; });
+  const need = t.status === 'waiting_customer' && !open.length ? DS.note('warn', 'نحتاج إلى معلومات إضافية', 'أضف المطلوب في الرد أدناه.') : null;
   const reply = closed ? DS.note('info', 'المراسلة مغلقة', 'لا يمكن الرد عليها. إن احتجت شيئًا آخر فافتح مراسلة جديدة.')
-    : e('section', { class: 'mt-r' }, [e('textarea', { class: 't2-input', rows: '3', placeholder: 'اكتب ردك…', 'aria-label': 'ردّك', onInput: function (ev) { DSK.reply = ev.target.value; } }, DSK.reply || ''),
-      e('div', { class: 'mt-r-a' }, [liveOk(DS.button(DSK.sending ? 'جارٍ الإرسال…' : 'إرسال الرد', { tone: 'primary', ui: 'caret-left', disabled: !!DSK.sending, onClick: function () {
-        const v = String(DSK.reply || '').trim(); if (v.length < 2) { snack('اكتب ردك أولًا.'); return; }
+    : e('section', { class: 'mt-r' }, [e('textarea', { class: 't2-input', rows: '3', placeholder: open.length ? 'أضف توضيحًا إن أردت…' : 'اكتب ردك…', 'aria-label': 'ردّك', onInput: function (ev) { DSK.reply = ev.target.value; } }, DSK.reply || ''),
+      RP.files.length ? e('div', { class: 'mt-fl' }, RP.files.map(function (f) { return e('button', { type: 'button', class: 'mt-f', 'data-live-ok': '', 'aria-label': 'إزالة ' + f.name, onClick: function () { RP.files = RP.files.filter(function (x) { return x !== f; }); draw(); } }, [e('span', {}, f.name), frag(ui('x', 14))]); })) : null,
+      e('div', { class: 'mt-r-a' }, [liveOk(DS.button(RP.up === '*' ? 'جارٍ الرفع…' : 'إرفاق ملف', { ui: 'paperclip', disabled: !!RP.up || !!DSK.sending, onClick: function () { deskAdd(RP, '*', RP.files); } })), liveOk(DS.button(DSK.sending ? 'جارٍ الإرسال…' : open.length ? 'إرسال المطلوب' : 'إرسال الرد', { tone: 'primary', ui: 'caret-left', disabled: !!DSK.sending || !!RP.up, onClick: function () {
+        const v = String(DSK.reply || '').trim(), ans = open.map(function (a) { const D = RP.a[a.id] || {}; return { id: a.id, text: String(D.text || '').trim(), file_ids: (D.files || []).map(function (f) { return f.id; }) }; }).filter(function (x) { return x.text || x.file_ids.length; });
+        if (v.length < 2 && !ans.length && !RP.files.length) { snack(open.length ? 'أرفق المطلوب أو اكتب ردك أولًا.' : 'اكتب ردك أولًا.'); return; }
         DSK.sending = true; draw();
-        clPost('/api/desk/threads/' + encodeURIComponent(ref) + '/reply', { text: v }).then(function (j) {
+        clPost('/api/desk/threads/' + encodeURIComponent(ref) + '/reply', { text: v, upload_token: RP.t || undefined, file_ids: RP.files.map(function (f) { return f.id; }), answers: ans }).then(function (j) {
           if (!j || j.ok === false) throw new Error((j && j.message) || 'تعذّر الإرسال.');
-          DSK.view = j.thread || null; DSK.reply = ''; DSK.sending = false; DSK.mine = null; snack('أُرسل ردك إلى فريق تيرا.'); draw();
+          DSK.view = j.thread || null; DSK.rp = null; DSK.reply = ''; DSK.sending = false; DSK.mine = null; snack('أُرسل ردك إلى فريق تيرا.'); draw();
         }).catch(function (err) { DSK.sending = false; snack((err && err.message) || 'تعذّر الإرسال.'); draw(); });
       } }))])]);
-  return [top, head, need, conv, reply].filter(Boolean);
+  return [top, head, need, asks, conv, reply].filter(Boolean);
 }
 /* v561: «التذاكر والمراسلات» قسمٌ مستقل في القائمة الجانبية = مراسلات العملاء الحقيقية (مركز المراسلات)،
  * وخانات لوحة المشرف تُقرأ منها، وملاحظة أعلى ملف العميل للعقود المسدَّدة بالكامل غير المُقفلة. */

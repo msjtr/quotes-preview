@@ -12679,3 +12679,16 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .fxb-kd-s{display:none}
 @container (max-width:480px){.fxb-kd-l{display:none}.fxb-kd-s{display:inline}}
 .fxb-col.is-side .fxb-it-mc{display:block}.fxb-col.is-side .fxb-it-wc{display:none}
+
+/* v2129: ما يطلبه الفريق من العميل ومرفقات المراسلة */
+.mt-r-a{gap:10px;flex-wrap:wrap}
+.mt-fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mt-f{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:38px;padding:0 12px;border:1px solid #CFDBE8;border-radius:12px;background:#F4F8FC;color:#0A1F44;font-family:inherit;font-weight:600;font-size:.82rem;cursor:pointer}
+.mt-f>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.mt-ask{display:grid;gap:12px;padding:16px;border-radius:20px;background:#FFF8EA;border:1.5px solid #F0C27A}
+.mt-ask-h{display:flex;align-items:center;gap:10px}.mt-ask-h b{flex:1;font-size:1rem;color:#5C3803}.mt-ask-h svg{width:34px;height:38px;flex:none}.mt-ask-h>span:last-child{font-weight:700;color:#8A5300}
+.mt-ask ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mt-ask li{display:grid;gap:9px;padding:13px 14px;border-radius:15px;background:#fff;border:1px solid #F1E2C4}
+.mt-ask li>b{display:flex;align-items:center;gap:7px;font-size:.92rem;color:#0A1F44}.mt-ask li.is-done{background:#F1FAF5;border-color:#BFE6D0}.mt-ask li.is-done>b{color:#0F6B43}
+.mt-ans{font-size:.88rem;color:#3A4D6E;overflow-wrap:anywhere}
+.t2.is-dark .mt-ask{background:#2E2412;border-color:#7A5A1E}.t2.is-dark .mt-ask-h b,.t2.is-dark .mt-ask-h>span:last-child{color:#FFD58C}.t2.is-dark .mt-ask li{background:var(--t2-surface);border-color:var(--t2-line)}.t2.is-dark .mt-ask li>b{color:inherit}.t2.is-dark .mt-ask li.is-done>b{color:#7FE6B2}.t2.is-dark .mt-f{background:var(--t2-surface-2);border-color:var(--t2-line);color:inherit}.t2.is-dark .mt-ans{color:inherit}
