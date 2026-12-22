@@ -1,0 +1,68 @@
+/* إعدادات النظام (sys-staff.js) — فوق مكوّنات مركز التواصل (cmx-*) نفسها، وهنا ما يخص هذا القسم وحده. للويب شكل ولتطبيق الجوال شكل. */
+.syx .cmx-hero-g.syx-hg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.syx div.cmx-hc { cursor: default; } .syx div.cmx-hc:hover { transform: none; }
+.syx .cmx-hc b { font-size: 26px; }
+.syx .cmx-tabs { position: sticky; top: calc(var(--tqn-top, 70px) + 6px); z-index: 6; }
+.syx-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.syx .syx-c { min-height: 92px; padding: 14px 18px; gap: 16px; cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.syx button.syx-c:hover { transform: translateY(-2px); border-color: var(--ac); box-shadow: var(--sh); }
+.syx .syx-c.is-at { cursor: default; border-style: dashed; }
+.syx .syx-c > .cmx-i { color: var(--mute); }
+.syx .cmx-nm { gap: 5px; } .syx .cmx-nm > small.is-wrap { white-space: normal; overflow-wrap: anywhere; }
+.syx-c .cmx-nm > b { -webkit-line-clamp: 1; font-size: 16px; }
+.syx .syx-ph { display: flex; flex-direction: row; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 20px; } .syx-ph h2 { flex: 1; min-width: 0; font-size: 19px; font-weight: 700; line-height: 1.5; }
+/* الأقسام المطوية */
+.syx .syx-ac { overflow: visible; box-shadow: 0 2px 8px rgba(10,31,68,.04); } .syx .syx-ac .cmx-ac-h { min-height: 70px; border-radius: 19px; }
+.syx .syx-ac.is-hot { border-color: #E0705F; }
+.syx-ac-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .syx .syx-ac-t b { flex: none; } .syx-ac-t small { color: var(--mute); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.syx-ac-h > .cmx-i { color: var(--mute); }
+.syx-ac-b { display: flex; flex-direction: column; gap: 18px; padding: 18px 18px 20px; border-top: 1px solid var(--ln); }
+.syx-h { margin: 8px 4px -4px; font-size: 15px; font-weight: 700; color: var(--ink2); }
+/* الحقول */
+.syx .cmx-form { gap: 18px; } .syx .cmx-fld.is-w { grid-column: 1 / -1; }
+.syx-er { font-style: normal; font-size: 13px; font-weight: 600; color: #B42318; } .syx-er:empty { display: none; } html.pv-dark .syx-er { color: #FF9C8D; }
+.syx .is-bad .cmx-in, .syx .is-bad .cmx-sel { border-color: #E0705F; background: color-mix(in srgb, #E0705F 8%, var(--sf)); }
+.syx-un { display: flex; align-items: center; gap: 10px; } .syx-un i { font-style: normal; font-size: 14px; color: var(--mute); white-space: nowrap; min-width: 26px; }
+.syx-col { display: flex; align-items: center; gap: 12px; color: var(--mute); } .syx-col input { width: 84px; height: 46px; padding: 4px; border-radius: 14px; border: 1px solid var(--ln); background: var(--sf); cursor: pointer; }
+.syx .cmx-fld .t2-dp, .syx .cmx-fld .t2-dp-btn { width: 100%; }
+.syx-bx { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 18px; border: 1px solid var(--ln); background: var(--sf2); }
+.syx-bf { display: flex; gap: 10px; align-items: center; } .syx-bf .cmx-swr { flex: 1; background: var(--sf); }
+/* قوائم الأسماء */
+.syx-nms { list-style: none; display: flex; flex-direction: column; gap: 9px; } .syx-nms li { display: flex; align-items: center; gap: 8px; } .syx-nms li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; } .syx-nms .cmx-stn { background: var(--sf3); color: var(--ink2); }
+/* الصفوف */
+.syx-ls { display: flex; flex-direction: column; } .syx-ln { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--ln); } .syx-ln:last-child { border-bottom: 0; }
+.syx-at { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--ln); } .syx-at:first-child { padding-top: 0; } .syx-at:last-child { border-bottom: 0; padding-bottom: 0; } .syx-at > b { font-size: 14.5px; }
+.syx .cmx-chs button:disabled { opacity: .7; cursor: default; }
+.syx-prm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; } .syx-prm span { display: flex; align-items: flex-start; gap: 8px; color: var(--mute); font-size: 14px; } .syx-prm span.is-on { color: var(--ink); } .syx-prm .cmx-i { margin-top: 5px; color: var(--ln2); } .syx-prm .is-on .cmx-i { color: #22A86B; }
+.syx-ib { flex-wrap: wrap; } .syx-ib .cmx-nm { flex-basis: 220px; }
+/* نموذج الجدول */
+.syx .syx-pv { background: #fff; padding: 16px; } .syx-tb { width: 100%; border-collapse: separate; border-spacing: 0; color: #0b2552; font-size: 14px; } .syx-tb th, .syx-tb td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--l); } .syx-tb th { color: var(--a); font-weight: 700; border-bottom: 2px solid var(--a); } .syx-tb .t td { font-weight: 700; }
+.syx-tb.is-min td { border-bottom-color: transparent; } .syx-tb.is-grid :is(th, td) { border: 1px solid var(--l); } .syx-tb.is-box { border: 1.5px solid var(--a); border-radius: 12px; overflow: hidden; } .syx-tb.is-head th { background: var(--a); color: #fff; } .syx-tb.is-zebra tbody tr:nth-child(even) td { background: var(--z); }
+/* التوقيع */
+.syx-pad { width: 100%; max-width: 600px; aspect-ratio: 3; border: 2px dashed var(--ln2); border-radius: 18px; background: #fff; touch-action: none; cursor: crosshair; } .syx-sg { width: 150px; height: 62px; object-fit: contain; border-radius: 12px; background: #fff; border: 1px solid var(--ln); }
+/* السجل */
+.syx-fl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .syx-fl .cmx-sel { width: 100%; }
+.syx .syx-log { list-style: none; padding: 4px 18px; gap: 0; } .syx-log li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; position: relative; border-bottom: 1px solid var(--ln); } .syx-log li:last-child { border: 0; } .syx-log .cmx-nm > b { display: block; font-size: 14.5px; font-weight: 600; }
+.syx-log .cmx-nm > small { white-space: normal; }
+.syx-log li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 15px; top: 52px; bottom: -14px; width: 2px; background: var(--ln); }
+/* الحفظ والتأكيد */
+.syx-bar { position: sticky; bottom: calc(var(--tqn-bottom, 0px) + 12px); z-index: 5; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 19px; border: 1px solid var(--ac); background: var(--sf); box-shadow: var(--sh2); } .syx-bar b { flex: 1; min-width: 0; }
+.syx .cmx-ok.syx-ok { max-width: 460px; max-height: 86dvh; overflow: auto; gap: 14px; } .syx-ok ul { list-style: none; width: 100%; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; } .syx-ok li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 11px 14px; border-radius: 14px; background: var(--sf2); border: 1px solid var(--ln); text-align: start; } .syx-ok li b { font-size: 14.5px; overflow-wrap: anywhere; } .syx-ok li s { color: var(--mute); font-size: 13.5px; overflow-wrap: anywhere; } .syx-ok .cmx-row { justify-content: center; }
+.syx .syx-no { align-items: center; text-align: center; gap: 12px; padding: 30px 16px; }
+.syx-sk { display: flex; flex-direction: column; gap: 12px; } .syx-sk i { height: 70px; border-radius: 19px; background: var(--sf3); animation: syx-sk 1.1s ease-in-out infinite alternate; } @keyframes syx-sk { to { opacity: .45; } }
+.syx-raw { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .syx *, .syx *::before { animation: none !important; transition: none !important; } }
+/* تطبيق الجوال */
+@container cmx (max-width: 640px) {
+  .syx .cmx-hero-g.syx-hg { gap: 7px; } .syx .syx-hg .cmx-hc { flex-direction: column; text-align: center; gap: 7px; padding: 11px 5px; } .syx .syx-hg .cmx-hc b { font-size: 21px; } .syx .syx-hg .cmx-hc small { white-space: normal; font-size: 12.5px; line-height: 1.45; }
+  .syx .syx-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 5px; } .syx .syx-tabs .cmx-tab { flex-direction: column; gap: 4px; min-height: 66px; padding: 7px 1px; font-size: 12.5px; } .syx .syx-tabs .cmx-tile { width: 28px; height: 32px; }
+  .syx-g, .syx .cmx-form, .syx-prm { grid-template-columns: minmax(0, 1fr); } .syx .syx-c { min-height: 80px; padding: 12px 14px; }
+  .syx-ac-b { padding: 16px 14px 18px; } .syx-fl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .syx-fl > :first-child { grid-column: 1 / -1; }
+  .syx-nms .cmx-stn { display: none; } .syx-nms .cmx-b { width: 40px; } .syx-nms li { gap: 5px; }
+  .syx-ib .cmx-b { width: 100%; } .syx-bar { flex-wrap: wrap; } .syx-bar b { flex: 1 1 100%; } .syx-bar .cmx-b { flex: 1; }
+}
+.syx .cmx-card { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 20px; border: 1px solid var(--ln); background: var(--sf); box-shadow: 0 2px 8px rgba(10,31,68,.04); }
+.syx .syx-ph.cmx-card { flex-direction: row; gap: 14px; padding: 12px 16px; }
+
+/* رقم الإصدار لا يغطي شريط الحفظ */
+body:has(.syx-bar) .pv-rel { visibility: hidden; }

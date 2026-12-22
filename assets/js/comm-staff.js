@@ -1027,6 +1027,8 @@ function reg() {
   Object.keys(KEYS).forEach(function (k) { if (k === 'cu-comms') return; a.page(k, 'مركز التواصل', ['chat-circle-dots', 'sky'], function () { return run(k); }, ''); }); return true;
 }
 window.__commRun = run;
+/* مكوّنات الشكل المعتمد للوحدات الأخرى (sys-staff.js): بلاطات · أزرار · قوائم · مفاتيح */
+window.__cmxKit = { el: el, btn: btn, pill: pill, ltr: ltr, num: num, tile: tile, ic: ic, IC: IC, W: W, norm: norm, dt: dt, rel: rel, sel: sel, sw: sw, keep: keep };
 /* فتح مركز الإرسال بمستلمين أو قالب محددين — من أي مكان في المنصة */
 window.__commSend = function (o) { o = o || {}; SN = newSend(); if (o.ids && o.ids.length) { SN.mode = 'pick'; SN.ids = o.ids.slice(); SN.step = 2; } if (o.grp) { SN.grp = o.grp; SN.step = 2; } if (o.tpl) SN.tpl = o.tpl; if (o.ch === 'whatsapp' || o.ch === 'email' || o.ch === 'push') SN.chs = [o.ch]; else if (o.ch === 'whatsapp_email') SN.chs = ['whatsapp', 'email']; goTab('send', 'new'); };
 /* فتح مراسلة بعينها — من ملف العميل والإشعارات */

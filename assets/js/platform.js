@@ -34230,6 +34230,19 @@ window.__teraApp.cmx = function () { return { get: clApi, post: clPost, up: desk
       return { file: file, rows: M.rows.filter(function (x) { return !x.errs.length; }), bad: M.rows.filter(function (x) { return x.errs.length; }).map(function (x) { return { row: x.row, name: x.name, why: x.errs.map(function (k) { return CI_ERR[k] || k; }).join('، ') }; }) };
     } } }; };
 window.__teraApp.me = function () { try { return LIVE.me || {}; } catch (err) { return {}; } };
+/* v2137: إعدادات النظام (sys-staff.js) — القراءة والحفظ بالدوال القائمة نفسها، بلا منطق عرض هنا */
+window.__teraApp.sysx = function () {
+  let P = null; const mine = function (t) { lvLogPush.call(CU_SETLOG, [new Date(), t, (LIVE.me && LIVE.me.full_name) || cuWho()]); };
+  const put = async function (k, v, t) { const old = JSON.parse(JSON.stringify(LV_SETS[k][0]())); try { LV_SETS[k][1](JSON.parse(JSON.stringify(v))); const j = await admRpc('platform_settings_save', { p_key: k, p_value: LV_SETS[k][0](), p_summary: t }); if (!j || j.ok !== true) throw new Error('تعذّر الحفظ.'); mine(t); } catch (err) { LV_SETS[k][1](old); throw err; } };
+  return { sb: liveSb, sets: LV_SETS, log: function () { return CU_SETLOG; }, saveSet: put,
+    ready: function () { if (LIVE_SET.at > 0 && !LIVE_SET.err) return Promise.resolve(); return P || (P = lvSetLoad().then(function () { P = null; if (LIVE_SET.err) throw new Error(LIVE_SET.err); })); },
+    saveTax: async function (v, t) { await put('tax', v, t); QSI.vatNo = TAX.v.vat; ADM.taxD = null; await admRpc('platform_settings_save', { p_key: 'si', p_value: LV_SETS.si[0](), p_summary: 'الرقم الضريبي في فاتورة المتاجر' }); },
+    fee: { S: LIVE_FEE, load: lvFeeLoad, FK: LV_FK, EK: FEE_KIND, save: async function (d) { const j = await clPost('/admin/api/fees/settings', d); if (!j || j.ok !== true) throw new Error((j && j.message) || 'تعذّر الحفظ.'); } },
+    banks: { load: axBanksLoad, apply: axBanksApply }, sla: { rows: CU_SLA_ROWS, req: function () { return Object.keys(CU_REQ_SLA).map(function (k) { return [k, rType(k)[1]]; }); } }, ssp: SSP_OPT,
+    tax: { F: TAXF, req: TAX_REQ, keys: taxKeys }, ds: DS_DOC, tb: { P: TB_PRESETS, D: TB_DOCS }, sgn: { docs: SGN_DOCS, pos: SGN_POS },
+    sig: { S: SIGS, load: sigLoad, id: sigMyId, fit: sigFit, me: function () { return (LIVE.me && LIVE.me.full_name) || ''; }, save: async function (o) { const id = await sigMyId(); await sigApi('POST', 'doc_signatures?on_conflict=user_id', { user_id: id, name: o.name, title: o.title || null, img: o.img, updated_at: new Date().toISOString() }, 'resolution=merge-duplicates,return=minimal'); await sigLoad(true); await put('sgn', LV_SETS.sgn[0](), 'حفظ توقيعه المعتمد'); } },
+    film: function () { return lvFilmPanel(); }, es: function () { return sysEsPage().filter(Boolean); } };
+};
 /* v1784: مكوّنات المنصة نفسها للوحدات المستقلة (par-pages.js) — حقول وقوائم بحث وتقويم ومرفقات بالهوية الموحّدة */
 window.__teraApp.kit = function () { return { DS: DS, datePick: datePick, combo: combo, e: e, frag: frag, ui: ui, tile: tile, DOC_ACCEPT: typeof DOC_ACCEPT !== 'undefined' ? DOC_ACCEPT : '' }; }; /* v1779: اسم الحساب لرئيسية منصة الشريك (par-pages.js) */
 /* v1152→v1179: جسر تصميم صفحة «طلبات التحقق من الأهلية» (assets/js/elig-staff.js): نداء الدوال وقائمة الطلبات والمرفقات فقط — بلا منطق هنا */
@@ -35029,7 +35042,7 @@ if (LIVE.on) {
     if (S.tab === 'paynow' && !bad && !pg) livePayNowExtras();
     if (S.tab === 'payment' && !bad && !pg) { const pp = payById(FX.pid); if (pp && (pp.trPend || pp.trRej)) ROOT.insertBefore(pp.trPend ? DS.note('warn', 'إيصال تحويل بانتظار المراجعة', ['الطلب ', ltr(pp.trPend.no), ' — ', SR(pp.trPend.amount), '. تُعتمد الدفعة بعد مطابقة التحويل، ويصدر إيصال السداد.']) : DS.note('danger', 'رُفض إيصال التحويل السابق', (pp.trRej.review_note || '') + ' — يمكنك إرسال إيصال جديد.'), ROOT.firstChild); }
     if (S.tab === 'pay' && LIVE_PAY.ret && !bad) { const r = LIVE_PAY.ret; LIVE_PAY.ret = null; ROOT.insertBefore(DS.note(r[0], r[1], r[2]), ROOT.firstChild); }
-    if (pg) { ROOT.innerHTML = ''; ROOT.appendChild(pg()); return; }
+    if (pg) { ROOT.innerHTML = ''; const pgn = pg(); if (Array.isArray(pgn)) pgn.forEach(function (x) { if (x) ROOT.appendChild(x); }); else if (pgn) ROOT.appendChild(pgn); return; } /* v2137: صفحة ترجع قائمة عناصر (كانت تُسقط خطأ) */
     /* v270: كل صفحة تُرسم بتصميمها؛ لا يُحجب إلا ما يحتاج ربطًا لم يكتمل (كالسداد) أو ما تعذّر رسمه */
     if (hold || bad) { ROOT.innerHTML = ''; ROOT.appendChild(liveHold(hold)); }
   };
@@ -45592,6 +45605,14 @@ function sysSessionPage() {
         changed.length ? DS.button('تراجع', { ui: 'x', onClick: function () { st.v = null; st.err = ''; paint(); } }) : null])];
   });
 }
+/* v2137: ما يخص قسمًا واحدًا مكانه القسم نفسه — المفاتيح القديمة تفتح مكانها الوحيد، ولا صفحة ثانية له في «إعدادات النظام» */
+if (LIVE.on && TQN) { try {
+  const to = function (k, t, f) { lp(k, t, null, k, function () { return [clWait(t)]; }); LIVE_PAGES.admin[k] = function () { setTimeout(f, 0); return [clWait(t)]; }; };
+  to('sys-pay', 'بوابة الدفع Paymob', function () { try { if (window.__gxS) Object.assign(window.__gxS, { tab: 'set', view: null, prev: null }); } catch (err) { void err; } go('other', 'pay-center'); });
+  to('sys-launch', 'طلبات الحسابات', function () { if (window.__acxState) window.__acxState.modal = { k: 'settings' }; go('other', 'cu-pf-launch'); });
+  [['sys-loy', 'cu-mem'], ['sys-loy-appr', 'cu-mem'], ['sys-settle', 'fin-req'], ['sys-cpf', 'cu-list']].forEach(function (x) { if (LP[x[0]]) LP[x[0]].up = x[1]; });
+  DSC.pts.on = false; /* قيمة النقطة واستبدالها من «إعدادات النقاط» وحدها */
+} catch (err) { try { console.warn('[tq-v2137]', err && err.message); } catch (x) { void x; } } }
 if (LIVE.on) { try { Object.assign(ICON, { 'sys-session': ['clock-countdown', 'teal'] }); lp('sys-session', 'مدة الجلسة', 'sys', 'sys-session', sysSessionPage); LIVE_PAGES.admin['sys-session'] = sysSessionPage; } catch (err) { try { console.warn('[tq-v577s]', err && err.message); } catch (x) { void x; } } }
 /* ===== v464: سداد قيمة المنتج في حساب العميل (stf_76) — العرض المعتمد ← موافقة العميل ← السداد عبر بوابة الدفع ← التنفيذ آليًا ===== */
 const STL_C = { offers: [] };

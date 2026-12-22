@@ -740,6 +740,7 @@ function mRemind(M) {
       btn(ST.busy ? 'جارٍ…' : 'تجربة على رقمي أولًا', { cls: 'out wide2', ic: 'phone', disabled: !!ST.busy, on: function () { send('me'); } })] };
 }
 function mSettings(M) {
+  if (!ST.D) return { t: 'إعدادات القسم', b: [el('div', { class: 'ax-mute', role: 'status' }, ['جارٍ التحميل…'])], f: [] }; /* v2137: تُفتح من رابط مباشر قبل وصول البيانات */
   var D = ST.D, set = D.lset || {}, S = M.s || (M.s = { auto: D.dAuto, tier: set.default_tier || 'plus', p: { plus: String((set.points || {}).plus || 500), premium: String((set.points || {}).premium || 500), elite: String((set.points || {}).elite || 500) }, film: set.film_on !== false, al: set.auto_launch === true });
   var sw = function (on, can, flip, aria) { return el('button', { type: 'button', role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': aria, class: 'ax-sw' + (on ? ' is-on' : ''), disabled: can ? null : true, 'data-live-ok': '', onclick: function () { flip(); draw(); } }, [el('span')]); };
   return { t: 'إعدادات القسم', b: [
@@ -751,7 +752,9 @@ function mSettings(M) {
       el('span', { class: 'ax-mute' }, ['مثال: تعتمد ملف العميل الساعة 4:00 فيجهز فيلمه نحو 4:06، بالمستوى والنقاط الافتراضية أعلاه.']),
       el('div', { class: 'ax-row' }, [el('b', { style: 'flex:1;font-weight:600' }, ['التدشين تلقائيًا عند جهوزية الفيلم']), el('span', { class: 'ax-mute' }, [S.al ? 'مفعّل' : 'موقوف']), sw(S.al, D.lCan, function () { S.al = !S.al; }, 'التدشين تلقائيًا عند جهوزية الفيلم')]),
       el('span', { class: 'ax-mute' }, [S.al ? 'يُدشَّن الحساب وتصل العميل رسالته فور جهوز الفيلم — بلا مشاهدة منك، ويصلك إشعار بالتدشين.' : 'لا يُدشَّن الحساب حتى تشاهد الفيلم وتعتمده من صفحة «التدشين».']),
-      D.lCan ? null : el('span', { class: 'ax-warnt' }, ['تغيير التدشين الافتراضي يحتاج صلاحية «إدارة الحسابات»'])])],
+      D.lCan ? null : el('span', { class: 'ax-warnt' }, ['تغيير التدشين الافتراضي يحتاج صلاحية «إدارة الحسابات»'])]),
+    /* v2137: «أفلام التدشين» انتقلت من «إعدادات النظام» إلى إعدادات القسم نفسه */
+    A().sysx ? el('div', { class: 'ax-setc' }, [el('div', { class: 'ax-row' }, [tile('rocket', 'teal', 30), el('b', { style: 'flex:1' }, ['أفلام التدشين']), btn(M.films ? 'إخفاء' : 'عرض', { cls: 'out', on: function () { M.films = !M.films; draw(); } })]), M.films ? A().sysx().film() : null]) : null],
     f: [big('حفظ', 'pri', async function () {
       var pts = { plus: Number(S.p.plus), premium: Number(S.p.premium), elite: Number(S.p.elite) };
       if (Object.keys(pts).some(function (k) { return !isFinite(pts[k]) || pts[k] < 0 || pts[k] > 100000; })) { M.err = ERR.bad_points; draw(); return; }
