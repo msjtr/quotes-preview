@@ -9,7 +9,7 @@
 .gw-root .t2-tile.is-sm{width:34px;height:38px}
 .gw-root .gw-n{font-variant-numeric:tabular-nums}
 .gw{display:flex;flex-direction:column;gap:12px}
-.gw-body{display:flex;flex-direction:column;gap:12px}
+.gw-body{display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 150px)}
 .gw-col{display:flex;flex-direction:column;gap:12px;animation:gwIn .16s ease}
 @keyframes gwIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gw-col{animation:none}}

@@ -66,7 +66,10 @@
     ((ex && ex.ops) || []).forEach(function (x) {
       if (opBy(x.trx)) return;
       OPS.push({ id: x.trx, trx: x.trx, k: x.party === 'par' ? 'par' : x.contract ? 'ctr' : 'out', pk: 'wal', oc: x.party === 'par' || x.contract ? null : x.test ? 'test' : 'nc', name: x.name || '—', ref: x.contract || '', amt: x.amt, at: x.at, m: NETM[x.net] || 'unk', l4: x.last4 || '',
-        st: x.st === 'failed' ? 'fail' : 'pend', why: whyAr(x.why), fee: 0, vat: 0, xf: null, gw: {} });
+        st: x.st === 'failed' ? 'fail' : 'pend', why: whyAr(x.why), fee: 0, vat: 0, xf: null, gw: {}, later: x.later || '' });
+      /* v2100: المعلّقة أكثر من 24 ساعة محاولة لم تكتمل (لم يُكمل الدافع تحقق البنك) — لا خصم ولا إجراء، تُعرض مع الفاشلة */
+      var o2 = OPS[OPS.length - 1];
+      if (o2.st === 'pend' && Date.now() - new Date(o2.at).getTime() > 864e5) { o2.st = 'fail'; o2.inc = 1; o2.why = 'لم تكتمل — لم يُدخل الدافع رمز التحقق من البنك، ولم يُخصم شيء' + (o2.later ? ' · سُدّدت الدفعة بعدها بالعملية ' + o2.later : ''); }
     });
     OPS.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
     XF = PX.X.map(function (x) {
@@ -203,7 +206,7 @@
     var L = [];
     if (!done) OPS.filter(needOp).forEach(function (o) { var x = issues(o)[0]; L.push({ ty: 'op', id: o.id, t: x[1], s: 'العملية ' + o.trx + ' · ' + o.name, amt: o.amt, at: o.at, party: o.k, need: o.st === 'pend' ? 'استعلام عن حالتها' : 'مراجعة', g: x[0], c: 'saffron', k: 'op', st: ['تحتاج مراجعة', 'warn'] }); });
     RQ.filter(function (r) { return done ? r.st !== 'open' : r.st === 'open'; }).forEach(function (r) { L.push({ ty: 'rq', id: r.id, t: 'طلب ' + RQK[r.kind], s: 'العملية ' + r.trx + ' · ' + r.name, amt: r.amt, at: r.at, party: rqPk(r), need: r.st === 'open' ? 'اعتماد أو رفض' : RQS[r.st][0], g: r.kind === 'void' ? 'x-circle' : 'arrow-counter-clockwise', c: 'blue', k: 'rq', st: [RQS[r.st][0], r.st === 'open' ? 'warn' : r.st === 'done' ? 'ok' : 'none'] }); });
-    DF.filter(function (d) { return done ? d.st === 'closed' || d.st === 'sent' || d.st === 'info' : d.st === 'open'; }).forEach(function (d) { var K = DK[d.k] || DK.other, o = opBy(d.op) || {}; L.push({ ty: 'df', id: d.id, t: d.t, s: 'العملية ' + d.trx + (o.name ? ' · ' + o.name : ''), amt: d.diff, at: d.at, party: dfPk(d), need: d.st === 'open' ? (d.k === 'claim' ? 'مطالبة Paymob ثم التسوية' : 'متابعة وتسوية') : DST[d.st][0], g: K[0], c: K[1], k: d.k, st: [DST[d.st][0], d.st === 'closed' ? 'ok' : d.st === 'open' ? 'warn' : 'info'] }); });
+    DF.filter(function (d) { return done ? d.st === 'closed' || d.st === 'sent' || d.st === 'info' : d.st === 'open'; }).forEach(function (d) { var K = DK[d.k] || DK.other, o = opBy(d.op) || {}; L.push({ ty: 'df', id: d.id, t: d.t, s: 'العملية ' + d.trx + (o.name ? ' · ' + o.name : ''), amt: d.diff, at: d.at, party: dfPk(d), need: d.st === 'open' ? (d.k === 'claim' ? 'مطالبة Paymob باسترداد الفرق' : d.k === 'q' ? 'اسأل Paymob عن نوع البطاقة والسعر' : 'متابعة وتسوية') : DST[d.st][0], g: K[0], c: K[1], k: d.k, st: [DST[d.st][0], d.st === 'closed' ? 'ok' : d.st === 'open' ? 'warn' : 'info'] }); });
     return L.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
   }
 
@@ -472,7 +475,8 @@
     var h = rhead(KIND[o.k][0], KIND[o.k][1], KIND[o.k][2] + (o.k === 'ctr' && o.inst ? ' · الدفعة ' + o.inst + (o.n ? ' من ' + o.n : '') : ' · ' + WH(refOf(o))), H(o.name), chip(S0[0], S0[1]) + '<span class="gw-n">' + dD(o.at) + ' · ' + tT(o.at) + '</span>' + (o.st === 'fail' || o.st === 'pend' ? '' : '<span>' + (MT[o.m] || '') + (o.l4 ? ' ' + B('•' + o.l4) : '') + '</span>'), par ? 'دفع الشريك' : 'المبلغ', Mb(o.amt), S0[1]);
     if (o.st === 'rf') h += strip([['arrow-counter-clockwise', 'saffron', 'أُعيد للدافع', 'neg', N(-o.amt)], ['receipt', 'slate', 'رسوم البوابة', '', '<span class="gw-sm">ملغاة</span>']]);
     else if (okk) h += strip([['receipt', 'red', 'رسوم Paymob' + (o.est ? ' (تقديرية)' : ''), 'neg', N(-o.fee)], ['receipt', 'saffron', 'ضريبة الرسوم', 'neg', N(-o.vat)], ['wallet', 'green', 'الصافي للمنصة', 'hl', N(net(o))]]);
-    else h += strip([[o.st === 'fail' ? 'x-circle' : 'hourglass-medium', o.st === 'fail' ? 'red' : 'saffron', o.st === 'fail' ? 'سبب الرفض' : 'الحالة', '', '<span class="gw-sm">' + H(o.st === 'fail' ? o.why || 'رفض البنك المُصدر' : 'لم يصل تأكيد Paymob') + '</span>'], ['wallet', 'slate', 'خُصم من الدافع', '', '0.00']]);
+    else if (o.st === 'fail') h += strip([[o.inc ? 'hourglass-medium' : 'x-circle', o.inc ? 'saffron' : 'red', o.inc ? 'ما حدث' : 'سبب الرفض', '', '<span class="gw-sm">' + H(o.why || 'رفض البنك المُصدر') + '</span>'], ['wallet', 'slate', 'خُصم من الدافع', '', '0.00']]);
+    else h += strip([['wallet', 'slate', 'خُصم من الدافع حتى الآن', '', '0.00']]);
     var IS = issues(o);
     var main = (IS.length ? card('warning', 'تحتاج مراجعة', '<div class="gw-bd gw-stack">' + IS.map(function (q) { return warnB('<b>' + q[1] + '</b> — ' + q[2]); }).join('') + '</div>') : '')
       + card('credit-card', 'تفاصيل الدفع', kv([['الدافع', H(o.name)], [par ? 'الغرض' : 'المرجع', WH(refOf(o))], o.k === 'ctr' && o.inst ? ['الدفعة', o.inst + (o.n ? ' من ' + o.n : '')] : null, par && o.sh ? ['الحصص', o.sh] : null, ['الوسيلة', (MT[o.m] || '—') + (o.l4 ? ' ' + B('•' + o.l4) : '')], ['التاريخ', dD(o.at) + ' · ' + tT(o.at)], ['المصدر', o.pl ? 'الرابط ' + B(o.pl) : o.src === 'app' ? 'تطبيق Paymob' : par ? '«إيداع رصيد»' : 'بوابة الدفع']]))
@@ -487,7 +491,7 @@
     if (o.st === 'fail') log.push(['x-circle', 'رُفضت', H(o.why || 'رفض البنك'), 'is-b']); else if (o.st === 'pend') log.push(['hourglass-medium', 'بانتظار تأكيد Paymob', 'لم يصل الإشعار', 'is-w']);
     else { log.push(['check-circle', 'نجح الدفع', tT(o.at)]); log.push(par ? ['wallet', 'أُضيف لمحفظة الشريك', o.ref || ''] : o.k === 'ctr' ? ['receipt', 'سُجّلت في العقد', B(o.ref)] : ['tray', 'سُجّلت خارج العقود', '']); log.push(x ? ['bank', 'دخلت التحويل ' + x.id, dD(x.at)] : ['hourglass-medium', 'تنتظر تحويل Paymob', '', 'is-w']); }
     if (o.st === 'rf') log.push(['arrow-counter-clockwise', 'استُردت', N(o.rfd || o.amt) + ' ر.س أُعيدت للبطاقة']);
-    var side = acts(A) + rel([x ? ['go:xf:' + x.id, 'bank', 'teal', 'التحويل ' + B(x.id), XS[x.st][0] + ' · ' + dD(x.at)] : null, lk ? ['go:lk:' + lk.id, 'link-simple', 'teal', 'الرابط ' + B(lk.id), LKS[lk.st][0]] : null, rq ? ['go:rq:' + rq.id, 'arrow-counter-clockwise', 'blue', 'طلب ' + RQK[rq.kind], RQS[rq.st][0]] : null].concat(D.map(function (d) { return ['go:df:' + d.id, (DK[d.k] || DK.other)[0], (DK[d.k] || DK.other)[1], d.t, 'الفرق ' + N(d.diff) + ' ر.س · ' + DST[d.st][0]]; }))) + tlog(log);
+    var side = acts(A) + rel([x ? ['go:xf:' + x.id, 'bank', 'teal', 'التحويل ' + B(x.id), XB(x)[0] + ' · ' + dD(x.at)] : null, lk ? ['go:lk:' + lk.id, 'link-simple', 'teal', 'الرابط ' + B(lk.id), LKS[lk.st][0]] : null, rq ? ['go:rq:' + rq.id, 'arrow-counter-clockwise', 'blue', 'طلب ' + RQK[rq.kind], RQS[rq.st][0]] : null].concat(D.map(function (d) { return ['go:df:' + d.id, (DK[d.k] || DK.other)[0], (DK[d.k] || DK.other)[1], d.t, 'الفرق ' + N(d.diff) + ' ر.س · ' + DST[d.st][0]]; }))) + tlog(log);
     return h + rec(main, side);
   }
   function pageXf(x) {
@@ -515,8 +519,12 @@
     var o = opBy(d.op) || { id: '', trx: d.trx, name: '', m: 'unk', l4: '' }, K = DK[d.k] || DK.other, x = d.xf && xfBy(d.xf), S0 = DST[d.st], pk = dfPk(d);
     var lab = { claim: ['المتفق عليه مع الضريبة', 'في تقرير Paymob'], q: ['أقرب سعر في الاتفاق', 'في تقرير Paymob'], amt: ['المطلوب', 'المدفوع'], par: ['المحصّل من الشريك', 'رسوم Paymob الفعلية'], other: ['المتوقع', 'الفعلي'] }[d.k] || ['المتوقع', 'الفعلي'];
     var h = rhead(K[0], K[1], K[2] + ' · ' + (d.manual ? 'سُجّل ' : 'رُصد ') + dD(d.at), H(d.t), chip(S0[0], d.st === 'closed' ? 'ok' : d.st === 'open' ? 'warn' : 'info') + '<span>العملية ' + B(d.trx) + (o.name ? ' · ' + H(o.name) : '') + '</span>', 'الفرق', Mb(d.diff), d.st === 'closed' ? 'ok' : 'warn');
+    var rt = function (v) { var a = o.amt || 0; if (!a || !v) return ''; var r = (v / 1.15 - 1) / a * 100; return r > 0 && r < 20 ? (Math.round(r * 100) / 100) + '٪ + 1' : ''; }, rAct = rt(d.act), rExp = rt(d.exp);
+    var AGR = 'مدى <bdi dir="ltr">1٪ + 1</bdi> · البطاقات المحلية <bdi dir="ltr">2.7٪ + 1</bdi> · الدولية <bdi dir="ltr">3.7٪ + 1</bdi> ر.س (والضريبة 15٪ على الرسوم)';
+    var why = d.k === 'q' ? '<b>ما المشكلة:</b> على عملية ' + N(o.amt) + ' ر.س' + (o.m && MT[o.m] ? ' (' + MT[o.m] + ')' : '') + ' أخذ Paymob ' + N(d.act) + ' ر.س' + (rAct ? ' — أي <bdi dir="ltr">' + rAct + '</bdi> ر.س' : '') + '، وهذا السعر غير موجود في الاتفاق: ' + AGR + '. ولم يذكر Paymob نوع البطاقة في تقريره، فلا يُعرف أي سعر كان يجب.<br><b>المطلوب:</b> اسأل Paymob عن نوع البطاقة والسعر الذي طبّقه — إن كانت محلية فالفرق ' + N(d.diff) + ' ر.س مطالبة، وإن كانت دولية فالرسوم الصحيحة أعلى.'
+      : d.k === 'claim' ? '<b>ما المشكلة:</b> Paymob سجّل البطاقة ' + (o.m === 'mada' || o.m === 'stc' ? '«مدى»' : '«' + (MT[o.m] || 'محلية') + '»') + ' وأخذ ' + N(d.act) + ' ر.س' + (rAct ? ' (<bdi dir="ltr">' + rAct + '</bdi>)' : '') + ' بدل ' + N(d.exp) + ' ر.س' + (rExp ? ' (<bdi dir="ltr">' + rExp + '</bdi>)' : '') + ' المتفق عليها.<br><b>المطلوب:</b> مطالبة Paymob باسترداد ' + N(d.diff) + ' ر.س — أرسل له «إيصال لـ Paymob» ثم سجّل الإرسال.' : '';
     var main = card('arrows-left-right', 'المقارنة', '<div class="gw-bd gw-stack"><div class="gw-cmp"><div><small>' + lab[0] + '</small><b class="gw-n">' + N(d.exp) + '</b></div>' + I('arrows-left-right', 20) + '<div class="is-hl"><small>' + lab[1] + '</small><b class="gw-n">' + N(d.act) + '</b></div></div>'
-      + (d.k === 'claim' ? '<div class="gw-note">' + I('info', 16) + '<span>المتفق عليه مع Paymob: ' + (o.m === 'mada' || o.m === 'stc' ? 'مدى <bdi dir="ltr">1٪ + 1</bdi> ر.س' : 'البطاقات المحلية <bdi dir="ltr">2.7٪ + 1</bdi> ر.س · الدولية <bdi dir="ltr">3.7٪ + 1</bdi> ر.س') + ' — وما سجّله Paymob «مدى» يُحاسَب بسعر مدى.</span></div>' : d.k === 'q' ? '<div class="gw-note">' + I('info', 16) + '<span>الرسوم لا تطابق أي سعر في الاتفاق، وPaymob لم يحدد نوع البطاقة — استفسار لا يُحسب مطالبة.</span></div>' : '')
+      + (why ? '<div class="gw-note">' + I('info', 16) + '<span>' + why + '</span></div>' : '')
       + (d.note ? '<div class="gw-note">' + I('note-pencil', 16) + '<span>' + H(d.note) + '</span></div>' : '') + '</div>')
       + (o.id ? card('list-checks', 'العملية ' + B(o.trx), kv([['الدافع', H(o.name)], ['المرجع', WH(refOf(o))], ['المبلغ', N(o.amt) + ' ر.س'], ['الوسيلة', (MT[o.m] || '—') + (o.l4 ? ' ' + B('•' + o.l4) : '')], ['التاريخ', dD(o.at)]]) + '<div class="gw-bd gw-pt0">' + btn('فتح العملية', 'go:op:' + o.id, { sm: 1, g: 'caret-left' }) + '</div>') : '')
       + (d.st === 'closed' ? card('check-circle', 'التسوية', kv([['كيف سُوّي', H(d.res || 'أُغلق')], ['بواسطة', H(d.by || '—')], ['التاريخ', d.sat ? dD(d.sat) : '—'], d.rnote ? ['الملاحظة', H(d.rnote)] : null]) + (d.att && d.uid ? '<div class="gw-bd gw-pt0">' + btn(H(d.att.n || 'المرفق'), 'dfdl:' + d.uid, { sm: 1, g: 'paperclip' }) + '</div>' : '')) : '');
@@ -530,7 +538,7 @@
           + fBtns('dsok:' + d.id, 'اعتماد التسوية', { dis: ST.opt == null || !!ST.busy || !!(ST.dfa && ST.dfa.busy) }); } } : null,
       { k: 'pdfpm', g: 'receipt', c: 'red', t: 'إيصال لـ Paymob', s: 'العملية والفرق فقط — بلا بيانات العميل', form: function () { return '<p>للإرسال إلى Paymob: رقم العملية والطلب والتحويل، ومبلغ العملية وتاريخها وشبكة البطاقة، والرسوم المتفق عليها والتي في التقرير والفرق. لا اسم عميل ولا رقم بطاقة ولا عقد.</p>' + fBtns('dfpdf:pm:' + d.id, ST.busy === 'pdf' ? 'جارٍ التجهيز…' : 'تنزيل', { g: 'download-simple', dis: ST.busy === 'pdf' }); } },
       { k: 'pdffull', g: 'receipt', c: 'slate', t: 'إيصال داخلي كامل', s: 'بكل تفاصيل العملية والعميل', form: function () { return '<p>للاستخدام الداخلي: اسم العميل، والعملية ومرجعها ومبلغها ووسيلتها، والتحويل، والمتفق عليه والفعلي، والتسوية.</p>' + fBtns('dfpdf:full:' + d.id, ST.busy === 'pdf' ? 'جارٍ التجهيز…' : 'تنزيل', { g: 'download-simple', dis: ST.busy === 'pdf' }); } }], d.st === 'closed' ? 'سُوّي الفرق — لا إجراءات عليه' : d.st === 'sent' ? 'أُرسلت لـ Paymob — بانتظار ردها' : '')
-      + rel([x ? ['go:xf:' + x.id, 'bank', 'teal', 'التحويل ' + B(x.id), XS[x.st][0] + ' · ' + dD(x.at)] : null])
+      + rel([x ? ['go:xf:' + x.id, 'bank', 'teal', 'التحويل ' + B(x.id), XB(x)[0] + ' · ' + dD(x.at)] : null])
       + tlog([d.manual ? ['note-pencil', 'سُجّل يدويًا', dD(d.at)] : ['upload-simple', 'رصده النظام من تقرير Paymob', dD(d.at)]].concat(d.st === 'sent' ? [['paper-plane-tilt', 'أُرسلت لـ Paymob', ''], ['hourglass-medium', 'بانتظار الرد', '', 'is-w']] : d.st === 'closed' ? [['check-circle', 'سُوّي: ' + H(d.res || ''), (d.by ? H(d.by) + ' · ' : '') + (d.sat ? dD(d.sat) : '')]] : [['hourglass-medium', 'لم يُسوَّ بعد', '', 'is-w']]));
     return h + rec(main, side);
   }
@@ -718,7 +726,7 @@
     return ST.tab === 'ops' ? tabOps() : ST.tab === 'act' ? tabAct() : ST.tab === 'lk' ? tabLk() : ST.tab === 'xf' ? tabXf() : ST.tab === 'fl' ? tabFl() : tabSet();
   }
   var viewOk = function (v) { return v[0] === 'op' ? opBy(v[1]) : v[0] === 'xf' ? xfBy(v[1]) : v[0] === 'df' ? DF.some(function (d) { return d.id === v[1]; }) : v[0] === 'rq' ? RQ.some(function (r) { return r.id === v[1]; }) : v[0] === 'lk' ? LK.some(function (l) { return l.id === v[1]; }) : v[0] === 'fl' ? flBy(v[1]) : true; };
-  var root = null;
+  var root = null, ANC = null; /* v2100: الشاشة ثابتة — الزر المضغوط يبقى في مكانه بعد إعادة الرسم */
   function paint() {
     if (!root) return;
     if (LOAD.st !== 'ok') { root.innerHTML = '<div class="gw-pn">' + emp(LOAD.st === 'err' ? 'warning' : 'hourglass-medium', LOAD.st === 'err' ? 'red' : 'slate', LOAD.st === 'err' ? 'تعذّر تحميل بوابة الدفع' : 'جارٍ تحميل بوابة الدفع…', LOAD.st === 'err' ? H(LOAD.err) + '<br>' + btn('إعادة المحاولة', 'refresh', { pri: 1, g: 'arrows-clockwise' }) : '') + '</div>'; return; }
@@ -731,7 +739,9 @@
     if (ST.scr) { var sk = ST.scr; ST.scr = 0; var tb = root.querySelector('.gw-tabs'), bd = root.querySelector('.gw-body');
       if (typeof sk === 'number') window.scrollTo(0, sk);
       else if (tb && bd) { var hd = document.querySelector('.t2-head'), hh = (hd ? hd.getBoundingClientRect().height : 0) + 8, stk = getComputedStyle(tb).position === 'sticky', y = stk ? bd.getBoundingClientRect().top + window.scrollY - hh - tb.getBoundingClientRect().height - 6 : tb.getBoundingClientRect().top + window.scrollY - hh;
-        if (sk === 'top' || window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } }
+        if (window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } }
+    else if (ANC) { var ea = null; try { ea = root.querySelector('[data-a="' + (window.CSS && CSS.escape ? CSS.escape(ANC.a) : ANC.a) + '"]'); } catch (er) { ea = null; } if (ea) { var dy = ea.getBoundingClientRect().top - ANC.y; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } }
+    ANC = null;
     crumbs(); fixBidi(root); fixBidi(document.querySelector('.tqn-cr'));
     if (ST.toast && ST.toast[0] === 'ok') { clearTimeout(window.__gwT); window.__gwT = setTimeout(function () { ST.toast = null; paint(); }, 3500); }
   }
@@ -758,11 +768,13 @@
     else if (k === 'rt') ST.rt = v;
     else if (k === 'untoast') ST.toast = null;
     else if (k === 'refresh') { load(); return; }
-    else if (k === 'selm') { ST.selm = true; ST.sel = {}; }
+    else if (k === 'selm') { ST.selm = true; ST.sel = {}; /* v2100: وضع التحديد يفتح الأشهر كلها */
+      if (ST.tab === 'xf') OPS.filter(function (o) { return ST.xfv === 'gen' || o.k === ST.xfv; }).forEach(function (o) { ST.open['st' + (ST.xfv === 'gen' ? 'all' : ST.xfv) + mk(o.at)] = true; });
+      else queue(ST.av === 'done').filter(function (x) { return x.party === ST.party && x.ty === 'df'; }).forEach(function (x) { ST.open[ST.tab + ST.party + mk(x.at)] = true; }); }
     else if (k === 'selx') { ST.selm = false; ST.sel = {}; }
     else if (k === 'sel') ST.sel[v] = !ST.sel[v];
-    else if ((k === 'selall' || k === 'selnone') && ST.tab === 'xf') { OPS.filter(function (o) { return ST.xfv === 'gen' || o.k === ST.xfv; }).forEach(function (o) { ST.sel[o.id] = k === 'selall'; }); }
-    else if (k === 'selall' || k === 'selnone') { var Lq = queue(ST.av === 'done').filter(function (x) { return x.party === ST.party && x.ty === 'df'; }); Lq.forEach(function (x) { ST.sel[x.id] = k === 'selall'; }); }
+    else if ((k === 'selall' || k === 'selnone') && ST.tab === 'xf') { OPS.filter(function (o) { return ST.xfv === 'gen' || o.k === ST.xfv; }).forEach(function (o) { ST.sel[o.id] = k === 'selall'; if (k === 'selall') ST.open['st' + (ST.xfv === 'gen' ? 'all' : ST.xfv) + mk(o.at)] = true; }); }
+    else if (k === 'selall' || k === 'selnone') { var Lq = queue(ST.av === 'done').filter(function (x) { return x.party === ST.party && x.ty === 'df'; }); Lq.forEach(function (x) { ST.sel[x.id] = k === 'selall'; if (k === 'selall') ST.open[ST.tab + ST.party + mk(x.at)] = true; }); if (k === 'selall') ST.size = 9999; }
     else if (k === 'selpdf') { diffPdf(Object.keys(ST.sel).filter(function (k2) { return ST.sel[k2]; }), v); return; }
     else if (k === 'dfpdf') { diffPdf([p.slice(2).join(':')], p[1]); return; }
     else if (k === 'stpdf') { stPdf(v); return; }
@@ -835,7 +847,7 @@
       api('POST', '/admin/api/pay/diffs/upload-url', { type: fl.type, size: fl.size }).then(function (u) {
         return fetch(u.url, { method: 'PUT', headers: { 'Content-Type': u.mime, 'x-upsert': 'false' }, body: fl }).then(function (r) { if (!r.ok) throw new Error('تعذّر رفع المرفق — أعد المحاولة.'); ST.dfa = { path: u.path, name: fl.name, size: fl.size }; paint(); });
       }).catch(function (e) { ST.dfa = null; ST.toast = ['bad', (e && e.message) || 'تعذّر رفع المرفق.']; paint(); }); } });
-  document.addEventListener('click', function (ev) { var t = ev.target.closest && ev.target.closest('.gw-root [data-a], .tqn-cr [data-a]'); if (!t || t.disabled) return; ev.preventDefault(); act(t.getAttribute('data-a')); });
+  document.addEventListener('click', function (ev) { var t = ev.target.closest && ev.target.closest('.gw-root [data-a], .tqn-cr [data-a]'); if (!t || t.disabled) return; ev.preventDefault(); if (root && root.contains(t)) ANC = { a: t.getAttribute('data-a'), y: t.getBoundingClientRect().top }; act(t.getAttribute('data-a')); });
   document.addEventListener('input', function (ev) {
     var t = ev.target; if (!t.getAttribute || !root || !root.contains(t)) return;
     if (t.getAttribute('data-q')) { ST.f.q = t.value; ST.page = 1; paint(); }
