@@ -231,3 +231,4 @@ textarea.gw-inp{resize:vertical;min-height:62px}
   .gw-row .gw-b{flex:1}
 }
 @media (min-width:761px) and (max-width:1100px){.gw-rg{grid-template-columns:minmax(0,1fr) 300px}.gw-tabs button span{font-size:12.5px}}
+@media (min-width:761px){.gw-root .gw-tabs button,.gw-root .gw-seg button,.gw-root .gw-b,.gw-root .gw-sum button,.gw-root .gw-sv,.gw-root .gw-bk{min-width:max-content}.gw-tabs{flex-wrap:wrap}.gw-tabs button{flex:1 1 auto}}
