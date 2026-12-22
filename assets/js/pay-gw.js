@@ -249,14 +249,18 @@
   function emp(g, c, t, s) { return '<div class="gw-emp">' + T(g, c || 'slate') + '<b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; }
   function ledger(o) {
     var L = o.L; if (!L.length) return emp('magnifying-glass', 'slate', 'لا نتائج', 'غيّر البحث أو التصفية');
-    var size = ST.size, pages = Math.max(1, Math.ceil(L.length / size)); if (ST.page > pages) ST.page = pages;
-    var P = L.slice((ST.page - 1) * size, ST.page * size), G = {}, ord = []; P.forEach(function (x) { var k = mk(x.at); if (!G[k]) { G[k] = []; ord.push(k); } G[k].push(x); });
+    /* v2099: كل الأشهر ظاهرة دائمًا بعددها ومبلغها الكاملين — والصفحات (10/20/50/100/الكل) داخل الشهر المفتوح، لا تقطيع للقائمة قبل التجميع */
+    var size = ST.size, G = {}, ord = []; L.forEach(function (x) { var k = mk(x.at); if (!G[k]) { G[k] = []; ord.push(k); } G[k].push(x); });
     var h = '<div class="gw-lt"><div class="gw-lh" style="grid-template-columns:' + o.cols + '">' + o.head + '</div>';
     ord.forEach(function (k) { var key = ST.tab + ST.party + k, on = !!ST.open[key], A = G[k];
       h += '<button type="button" class="gw-lg" data-a="grp:' + key + '" aria-expanded="' + on + '">' + T('calendar-blank', 'blue', 'is-sm') + '<span><b>' + mName(k) + '</b><small> · ' + cnt(A.length, o.w || OPW) + '</small></span><span class="gw-am gw-n gw-cx">' + (o.amt ? N(sum(A, o.amt)) + '<small>ر.س</small>' : '') + '</span>' + I('caret-down', 18).replace('class="gx-i"', 'class="gx-i gw-cv"') + '</button>';
-      if (on) h += A.map(o.row).join(''); });
-    return h + '</div><div class="gw-ft"><span>عرض</span><span class="gw-sz">' + [10, 20, 50, 100, 'الكل'].map(function (n) { var v = n === 'الكل' ? 9999 : n; return '<button type="button" class="' + (ST.size === v ? 'is-on' : '') + '" data-a="size:' + v + '">' + n + '</button>'; }).join('') + '</span>'
-      + '<span class="gw-pgr"><span class="gw-n">' + ((ST.page - 1) * size + 1) + '–' + Math.min(L.length, ST.page * size) + ' من ' + L.length + '</span>' + btn('السابق', 'pg:-1', { sm: 1, dis: ST.page <= 1 }) + btn('التالي', 'pg:1', { sm: 1, dis: ST.page >= pages }) + '</span></div>';
+      if (!on) return;
+      var pages = Math.max(1, Math.ceil(A.length / size)), pg = Math.min(pages, Math.max(1, (ST.gpg || {})[key] || 1));
+      h += A.slice((pg - 1) * size, pg * size).map(o.row).join('');
+      if (pages > 1) h += '<div class="gw-gpg"><span class="gw-n">' + ((pg - 1) * size + 1) + '–' + Math.min(A.length, pg * size) + ' من ' + A.length + ' في ' + mName(k) + '</span>' + btn('السابق', 'gpg:' + key + ':-1', { sm: 1, dis: pg <= 1 }) + btn('التالي', 'gpg:' + key + ':1', { sm: 1, dis: pg >= pages }) + '</div>';
+    });
+    return h + '</div><div class="gw-ft"><span>عرض في كل شهر</span><span class="gw-sz">' + [10, 20, 50, 100, 'الكل'].map(function (n) { var v = n === 'الكل' ? 9999 : n; return '<button type="button" class="' + (ST.size === v ? 'is-on' : '') + '" data-a="size:' + v + '">' + n + '</button>'; }).join('') + '</span>'
+      + '<span class="gw-pgr"><span class="gw-n">' + L.length + ' في ' + ord.length + (ord.length > 2 && ord.length < 11 ? ' أشهر' : ' شهر') + '</span></span></div>';
   }
   var qm = function (x, keys) { var q = String(ST.f.q || '').trim(); return !q || keys.some(function (k) { return String(x[k] == null ? '' : x[k]).indexOf(q) >= 0; }); };
   var sorter = function (L, f) { var s = ST.f.sort; L = L.slice(); if (s === 'الأقدم') L.reverse(); else if (s === 'الأعلى مبلغًا') L.sort(function (a, b) { return Math.abs(f(b)) - Math.abs(f(a)); }); return L; };
@@ -747,7 +751,8 @@
     else if (k === 'fst') { ST.f.st = v; ST.page = 1; }
     else if (k === 'dd') ST.dd = ST.dd === v ? null : v;
     else if (k === 'pick') { ST.f[p[1]] = p.slice(2).join(':'); ST.page = 1; }
-    else if (k === 'size') { ST.size = +v; ST.page = 1; } else if (k === 'pg') ST.page = Math.max(1, ST.page + (+v));
+    else if (k === 'size') { ST.size = +v; ST.page = 1; ST.gpg = {}; } else if (k === 'pg') ST.page = Math.max(1, ST.page + (+v));
+    else if (k === 'gpg') { ST.gpg = ST.gpg || {}; ST.gpg[p[1]] = Math.max(1, (ST.gpg[p[1]] || 1) + (+p[2] || 0)); }
     else if (k === 'form') { ST.form = !v || ST.form === v ? null : v; ST.opt = null; ST.dfa = null; }
     else if (k === 'opt') ST.opt = +v;
     else if (k === 'rt') ST.rt = v;
