@@ -529,9 +529,10 @@
       rows: [['مدى', '1٪ + 1', F(inc(1))], ['محلية (Visa / Mastercard)', '2.7٪ + 1', F(inc(2.7))], ['دولية — لا تنطبق', '3.7٪ + 1', F(inc(3.7))], ['المحتسب من Paymob', rAct || '—', F(d.act)]], hl: 3, key: KEY,
       need: 'البطاقة سعودية فسعرها المحلي 2.7٪ + 1 على الأكثر: ردّ الفرق ' + F(d.diff) + ' ريال (' + F(d.act) + ' − ' + F(d.exp) + ')، وإن كانت مدى فالفرق أكبر.' };
     if (d.k === 'claim') {
-      var PM = OPS.filter(function (x) { return x.id !== o.id && o.l4 && x.l4 === o.l4 && x.m === 'mada' && OKST.indexOf(x.st) >= 0 && String(x.at) < String(o.at); }).sort(function (p1, p2) { return String(p1.at) < String(p2.at) ? 1 : -1; });
-      var self = o.m === 'mada' || o.m === 'stc', n = PM.length, nT = n === 1 ? 'عملية سابقة' : n === 2 ? 'عمليتين سابقتين' : n + ' عمليات سابقة';
-      var rows = PM.slice(0, 1).map(function (x) { return [String(x.trx), dD(x.at), 'مدى', rate(x.fee, x.amt) || '1٪ + 1']; });
+      var isM = function (x) { return (x.t && x.t.net === 'mada') || x.m === 'mada'; }; /* v2107: تصنيف Paymob في تقريره (Apple Pay ببطاقة مدى = مدى) لا وسيلة الدفع */
+      var PM = OPS.filter(function (x) { return x.id !== o.id && o.l4 && x.l4 === o.l4 && isM(x) && OKST.indexOf(x.st) >= 0 && String(x.at) < String(o.at); }).sort(function (p1, p2) { return String(p1.at) < String(p2.at) ? 1 : -1; });
+      var self = isM(o) || o.m === 'stc', n = PM.length, nT = n === 1 ? 'عملية سابقة' : n === 2 ? 'عمليتين سابقتين' : n + ' عمليات سابقة';
+      var rows = PM.slice(0, 1).map(function (x) { return [String(x.trx), dD(x.at), x.m === 'apple' ? 'مدى (عبر Apple Pay)' : 'مدى', rate(x.fee, x.amt) || '1٪ + 1']; });
       if (n > 1) rows.unshift(['…', (n - 1 === 1 ? 'عملية أقدم' : n - 1 === 2 ? 'عمليتان أقدم' : (n - 1) + ' عمليات أقدم'), 'مدى', '1٪ + 1']);
       rows.push([String(o.trx), dD(o.at), MT[o.m] || '—', rAct || '—']);
       return { p: self ? 'صنّف Paymob هذه العملية «مدى»، لكنه احتسب رسومها بسعر أعلى من سعر مدى.' : 'البطاقة نفسها' + (pm ? '' : ' •' + o.l4) + ' صنّفها Paymob «مدى» في ' + (n ? nT : 'عمليات سابقة') + '، ثم صنّف هذه العملية «' + (MT[o.m] || '—') + '» واحتسب رسومها بسعر أعلى.',
