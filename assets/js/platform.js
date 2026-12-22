@@ -4417,7 +4417,7 @@ const openNs = (k) => { FX.ns = k; FX.nv = 'client'; go('notif'); };
 /* v390: الإشعارات المرسلة للحساب من الإدارة (الرسالة المباشرة وإشعار الجوال لحساب محدد) — تُحفظ في القاعدة وتظهر في مركز الإشعارات
    (my_inbox · stf_38 — إشعارات صاحب الجلسة وحده). في العيّنة لا شيء. */
 const DBN = { at: 0, busy: false, rows: [] };
-const DBN_STAFF = ['pay_received', 'pay_refund', 'pay_failed', 'pay_op_request', 'transfer_submitted', 'service_request', 'profile_review']; /* v537: + إشعارات التوثيق */
+const DBN_STAFF = ['pay_received', 'pay_refund', 'pay_failed', 'pay_op_request', 'transfer_submitted', 'service_request', 'profile_review', 'par_dep', 'par_join', 'par_fin', 'par_req']; /* v2122: + إشعارات الشركاء */ /* v537: + إشعارات التوثيق */
 const DBN_KINDS = ['direct_message', 'pay_op_decision', 'transfer_decision', 'client_event', 'bank_transfer'].concat(DBN_STAFF); /* v577: + أحداث العميل وروابط التحويل البنكي */
 /* v646: كل إشعار للفريق يفتح صفحة إجرائه — إيصال التحويل يفتح مراجعته نفسها، وطلب الإلغاء أو الاسترداد صندوقه، وفشل الدفع عمليات البوابة؛ والسداد والاسترداد ملف العميل */
 function ntStaffAct(x) {
@@ -4426,7 +4426,7 @@ function ntStaffAct(x) {
     if (ver && typeof admVerOpen2 === 'function') return ['فتح طلب التوثيق', function () { admVerOpen2({ id: ver, name: '' }); }];
     if (desk && typeof deskOpen === 'function') return ['فتح المراسلة', function () { deskOpen(desk); }];
     /* v655: الإشعار الذي يحمل صفحته يفتحها مباشرة (طلبات تحديث الملف، الطلبات الجديدة…) */
-    const pg = x.page || xm.page; if (pg && /^[a-z0-9-]{2,30}$/.test(String(pg))) return ['فتح الصفحة', function () { if (xm.uid || x.uid) { FX.pfc = xm.uid || x.uid; ADM.pfc = xm.uid || x.uid; } go('other', String(pg)); }]; }
+    const pg = x.page || xm.page; if (pg && /^[a-z0-9-]{2,30}$/.test(String(pg))) return ['فتح الصفحة', function () { if (/^par_/.test(x.kind || '') && x.pid && (pg === 'par-dep' || pg === 'par-ctr') && window.__parOpen) return window.__parOpen(pg, x.pid, x.pno || ''); if (xm.uid || x.uid) { FX.pfc = xm.uid || x.uid; ADM.pfc = xm.uid || x.uid; } go('other', String(pg)); }]; }
 if (x.kind === 'service_request') { const rf = String(x.ref || (x.meta && x.meta.ref) || (x.data && x.data.ref) || ''); return ['فتح الطلب', function () { const r = ((typeof LV_SR !== 'undefined' && LV_SR.all) || []).filter(function (y) { return y && y.req_no === rf; })[0]; ADM.svF = 'all'; ADM.svC = ''; ADM.svFocus = r ? r.id : ''; ADM.svOpen = r ? r.id : ''; go('other', typeof tqnSrPage === 'function' ? tqnSrPage(r ? r.id : '') : 'cu-svc'); }]; } /* v657: إشعار طلب الخدمة يفتح الطلب نفسه — v1365: وطلب الأهلية في صفحته مباشرة بلا صفحة وسيطة */
 if (x.kind === 'transfer_submitted') return ['مراجعة الإيصال', function () { ADM.tiF = 'all'; ADM.tiC = x.uid; FX.trOpen = x.uid; try { LV_PAY.at = 0; } catch (err) { void err; } go('other', 'cu-trin'); }];
 if (x.kind === 'pay_op_request') return ['طلبات الإلغاء والاسترداد', function () { ADM.opF = 'open'; go('other', 'cu-opin'); }];
@@ -4438,11 +4438,11 @@ function dbNotifs() {
     if (!LIVE.on || !LIVE.me) return [];
     if (!window.__cpvUid && !DBN.busy && Date.now() - DBN.at > 60000) {
       DBN.busy = true;
-      liveToken().then(function (tk) { return fetch('/api/push/inbox', { cache: 'no-store', credentials: 'same-origin', headers: { Authorization: 'Bearer ' + tk } }); }).then(function (r) { return r.json(); }).then(function (j) {
+      liveToken().then(function (tk) { return fetch('/api/push/inbox' + (S.role === 'admin' ? (TQP ? '?for=partner' : '?for=staff') : ''), { cache: 'no-store', credentials: 'same-origin', headers: { Authorization: 'Bearer ' + tk } }); }).then(function (r) { return r.json(); }).then(function (j) {
         const R = (j && j.ok && Array.isArray(j.rows)) ? j.rows : [];
         DBN.rows = R.filter(function (x) { return x && DBN_KINDS.indexOf(x.kind) >= 0; }); DBN.at = Date.now(); DBN.busy = false;
         /* v537: إشعارات التوثيق للفريق (طلب اعتماد جديد للمراجع، وحالة طلبي لصاحبه) من my_notifications بصلاحيات القاعدة */
-        (S.role === 'admin' && typeof admRpc === 'function' ? admRpc('my_notifications', { p_only_open: false, p_limit: 30, p_offset: 0 }).catch(function () { return null; }) : Promise.resolve(null)).then(function (n) {
+        (S.role === 'admin' && !TQP && typeof admRpc === 'function' ? admRpc('my_notifications', { p_only_open: false, p_limit: 30, p_offset: 0 }).catch(function () { return null; }) : Promise.resolve(null)).then(function (n) {
           const N = (n && n.ok !== false && Array.isArray(n.rows)) ? n.rows.filter(function (x) { return x && x.kind === 'profile_review'; }).map(function (x) { return { id: x.id, kind: 'profile_review', title: x.title, body: x.body, created_at: x.created_at, read_at: x.is_read ? x.created_at : null, role: 'staff', aud: null, uid: x.entity_id || null /* v2044 */, mine: !x.is_role_wide }; }) : [];
           if (N.length) DBN.rows = DBN.rows.concat(N).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
           if (DBN.rows.length) { dbFresh(); if (S.tab === 'notif' || S.other === 'tq-notif' || (S.role !== 'admin' && S.tab === 'dash')) draw(); else nbSync(); } /* v577: لا إعادة رسم كاملة للصفحة مع كل تحديث للإشعارات — الأرقام وحدها */
@@ -4452,7 +4452,8 @@ function dbNotifs() {
     /* v399: كل دور يرى إشعاراته فقط — لوحة الفريق: الموجّه للفريق · حساب العميل/الشريك: الموجّه له · والموجّه للجميع في الدورين */
     /* v469: إشعارات الإدارة (السداد · طلبات الإلغاء والاسترداد · التحويلات · طلبات الخدمة) تفتح ملف العميل من لوحة الإدارة وحدها */
     return DBN.rows.filter(dbRole).map(function (x) {
-      const staffK = DBN_STAFF.indexOf(x.kind) >= 0 && S.role === 'admin' && x.uid;
+      const staffK = DBN_STAFF.indexOf(x.kind) >= 0 && S.role === 'admin' && (x.uid || x.page);
+      if (TQP) { const pp = ntPtnPage(x); return { id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: String(x.body || '').replace(/\n*https?:\/\/\S*\/clients\/partner\/\s*$/, ''), act: [pp[1], function () { go('other', pp[0]); }] }; } /* v2122 */
       return { id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: DBN_STAFF.indexOf(x.kind) >= 0 ? 'system' : 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: x.body || '',
         act: x.kind === 'profile_review' ? (S.role !== 'admin' ? ['متابعة ملفي', function () { go('dash'); }] /* v683: العميل والشريك إلى لوحتهما حيث «أعد الإرسال» */ : x.mine ? ['حالة طلبي', function () { go('other', 'me-verify'); }] : ['فتح طلب التوثيق', function () { /* v2044: يفتح طلب صاحب الإشعار نفسه في «طلبات الحسابات» */ if (!(typeof window.__acxOpen === 'function' && x.uid && window.__acxOpen({ uid: x.uid }))) go('other', 'cu-pf-ver'); }]) : x.kind === 'service_request' ? (S.role === 'admin' ? ntStaffAct(x) /* v684: يفتح الطلب نفسه برقمه (تكليف الإسناد وغيره) */ : ['طلبات خدماتي', function () { go('reqs'); }]) /* v577: لكل دور صفحته */ : staffK ? ntStaffAct(x) : undefined };
     });
@@ -4462,7 +4463,9 @@ function dbNotifs() {
    فيصل محتواه حتى لو فُتح التطبيق دون الضغط على الإشعار أو بعد تسجيل الدخول. */
 const DBN_K = 'tq.inbox.seen';
 /* v469: كل دور يرى إشعاراته فقط — بلا دور = إشعار عميل (لا يظهر في لوحة الإدارة)، وإشعارات الإدارة لا تظهر في حساب العميل */
-function dbRole(x) { const adm = S.role === 'admin'; if (x.aud === 'all') return true; if (x.role === 'client' || (x.role === 'investor' && x.kind === 'profile_review')) return !adm; /* v683: إشعار مراحل التوثيق لصاحب الملف */ /* v577: إشعار موجّه للعميل (طلباته) يظهر في حسابه */ if (DBN_STAFF.indexOf(x.kind) >= 0) return adm; return adm ? x.role === 'staff' : x.role !== 'staff'; }
+/* v2122: منصة الشريك تعرض رسائل محفظته ومشاركاته وحدها — كانت تعرض إشعارات الفريق، والشريك من غير الفريق لا يرى شيئًا */
+function ntPtnPage(x) { const r = String(x.ref || ''); return /^(WDR|PRF|CAP)-/.test(r) ? ['pt-wd', 'طلبات السحب'] : /^(DEP|DPG)-/.test(r) ? ['pt-dep', 'طلبات الإيداع'] : /^PRT-/.test(r) ? ['pt-ctr', 'المشاركات'] : /^OPP-/.test(r) ? ['pt-opp', 'سوق الفرص'] : ['pt-stmt', 'كشف الحساب']; }
+function dbRole(x) { if (TQP) return x.aud === 'all' || x.role === 'investor' || (x.role !== 'staff' && /\/clients\/partner\//.test(x.body || '')); const adm = S.role === 'admin'; if (x.aud === 'all') return true; if (x.role === 'client' || (x.role === 'investor' && x.kind === 'profile_review')) return !adm; /* v683: إشعار مراحل التوثيق لصاحب الملف */ /* v577: إشعار موجّه للعميل (طلباته) يظهر في حسابه */ if (DBN_STAFF.indexOf(x.kind) >= 0) return adm; return adm ? x.role === 'staff' : x.role !== 'staff'; }
 function dbSeen() { try { return JSON.parse(localStorage.getItem(DBN_K) || '{}') || {}; } catch (err) { return {}; } }
 function dbMark(ids) { try { const m = dbSeen(); ids.forEach(function (i) { if (!m[i]) m[i] = 1; }); const k = Object.keys(m); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete m[x]; }); localStorage.setItem(DBN_K, JSON.stringify(m)); } catch (err) { void err; } }
 function dbFresh() {
@@ -4488,7 +4491,7 @@ function tqNotifPage() {
   const ids = L.map(function (n) { return n.id; }); ids.forEach(function (i) { rd[i] = true; }); try { const m = dbSeen(); ids.forEach(function (i) { m[i] = 2; }); localStorage.setItem(DBN_K, JSON.stringify(m)); } catch (err) { void err; }
   setTimeout(nbSync, 0);
   return [DS.panel('إشعاراتي', L.length ? fmtNum(L.length) + ' إشعار' : null, [list]),
-    S.role === 'admin' ? e('div', { class: 't2-pb-actions' }, [DS.button('التذاكر الجديدة', { onClick: function () { ADM.tst = 'new'; go('other', 'cs-tickets'); } })]) : null];
+    S.role === 'admin' && !TQP ? e('div', { class: 't2-pb-actions' }, [DS.button('التذاكر الجديدة', { onClick: function () { ADM.tst = 'new'; go('other', 'cs-tickets'); } })]) : null];
 }
 function extraNotifs() {
   const r31 = REQS.filter(function (x) { return x.no === 'RQ-50231'; })[0], c31 = cByNo('TC-26-0031');
