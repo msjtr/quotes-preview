@@ -127,9 +127,14 @@
 
   /* ===== الحالة ===== */
   var F0 = function () { return { q: '', st: '', mt: '', per: '', sort: '', pk: '', oc: '', who: '', kind: '', k: '' }; };
-  var ST = window.__gxS = { tab: 'ctr', pv: { ctr: 'ops', par: 'ops', out: 'ops' }, pxm: 'list', dso: null, seg: 'all', op: {}, xo: {}, fo: {}, fd: {}, flt: 'ops', flc: null, flv: 'txns', f: F0(), page: 1, size: 10, shut: {}, view: null, stack: [], modal: null, toast: null, dd: null, sheet: false, xs: 'list', ls: 'all', ss: 'svc', subs: 'plans', rq: 'open', xv: 'all', nl: null };
+  var ST = window.__gxS = { tab: 'ctr', pv: { ctr: 'ops', par: 'ops', out: 'ops' }, pxm: 'list', dso: null, seg: 'all', op: {}, xo: {}, fo: {}, fd: {}, flt: 'ops', flc: null, flv: 'txns', f: F0(), page: 1, size: 10, shut: {}, view: null, prev: null, lpk: 'ctr', lav: 'rq', stack: [], modal: null, toast: null, dd: null, sheet: false, xs: 'list', ls: 'all', ss: 'svc', subs: 'plans', rq: 'open', xv: 'all', nl: null };
   var root = null;
   var TABS = [['ctr', 'users-three', 'العقود'], ['par', 'handshake', 'الشركاء'], ['out', 'tray', 'خارج العقود'], ['xf', 'bank', 'تحويلات Paymob'], ['fl', 'files', 'الملفات'], ['set', 'gear-six', 'الإعدادات']];
+  /* v2086: تبويبات البوابة بالوظيفة لا بالطرف — والطرف (العقود · الشركاء · خارج العقود) شرائح داخل التبويب، فلا تتكرر وظائف كل طرف في ثلاثة أماكن */
+  var FT = [['ops', 'list-checks', 'العمليات'], ['act', 'warning', 'تحتاج إجراء'], ['lk', 'link-simple', 'الروابط والاشتراكات'], ['xf', 'bank', 'التحويلات والتسويات'], ['fl', 'files', 'الملفات'], ['set', 'gear-six', 'الإعدادات']];
+  var PV2FT = { ops: 'ops', rq: 'act', df: 'act', lk: 'lk', sub: 'lk', px: 'xf' };
+  var fx = function () { return PSUB[ST.tab] ? PV2FT[ST.pv[ST.tab]] || 'ops' : ST.tab; };
+  var hasPv = function (pk, v) { return (PSUB[pk] || []).some(function (x) { return x[0] === v; }); };
   /* كل طرف له تبويبه ووظائفه — العقود (العملاء) والشركاء لا تختلط قوائمهم ولا نوافذهم */
   var PSUB = { ctr: [['ops', 'العمليات', 'list-checks'], ['lk', 'الروابط', 'link-simple'], ['rq', 'الطلبات', 'arrow-counter-clockwise'], ['df', 'الفروقات', 'warning'], ['px', 'التسويات', 'bank'], ['sub', 'الاشتراكات', 'calendar-check']], par: [['ops', 'العمليات', 'list-checks'], ['lk', 'الروابط', 'link-simple'], ['rq', 'الطلبات', 'arrow-counter-clockwise'], ['df', 'الفروقات', 'warning'], ['px', 'التسويات', 'bank']], out: [['ops', 'العمليات', 'list-checks'], ['px', 'التسويات', 'bank']] };
   var cur = function () { return PSUB[ST.tab] ? ST.pv[ST.tab] : ST.tab === 'fl' ? 'fl-' + ST.flv : ST.tab; };
@@ -217,25 +222,13 @@
 
   /* ===== الرأس والملخص العام ===== */
   function head() {
-    var pk = PSUB[ST.tab] ? ST.tab : null;
-    if (pk) {
-      var O1 = OPS.filter(function (o) { return o.k === pk && OKST.indexOf(o.st) >= 0; }), t1 = sum(O1, function (o) { return o.amt; }), f1 = sum(O1, function (o) { return o.fee + o.vat; }), n1 = R2(t1 - f1);
-      var b1 = sum(O1.filter(function (o) { return o.xf && xfBy(o.xf) && xfBy(o.xf).st !== 'wait'; }), function (o) { return o.amt - o.fee - o.vat; }), nr = O1.filter(function (o) { return !o.xf; }).length;
-      var K1 = function (g, col, l, v, foot) { return '<div class="gx-k">' + T(g, col) + '<div class="gx-kt"><small>' + l + '</small><b>' + v + '</b></div>' + foot + '</div>'; };
-      var nm = { ctr: ['دفعات العقود', 'المحصّل من العملاء'], par: ['عمليات الشركاء', 'المحصّل من الشركاء'], out: ['خارج العقود', 'المحصّل خارج العقود'] }[pk];
-      return '<header class="gx-hd"><div class="gx-ttl">' + T(KIND[pk][0], KIND[pk][1]) + '<div><b class="gx-h1">بوابة الدفع · ' + nm[0] + '</b><p>' + (pk === 'out' ? 'لا تدخل أرقامها في العقود ولا الشركاء' : 'تسجيلها وفروقاتها وتسوياتها هنا وحدها — لا تدخل مع ' + (pk === 'par' ? 'العقود' : 'الشركاء')) + '</p></div></div>'
-        + '<div class="gx-act">' + (CAN.methods ? btn('رفع تقرير Paymob', 'm:up', { g: 'upload-simple' }) : '') + '<button type="button" class="gx-ib" data-a="refresh" aria-label="تحديث">' + I('arrows-clockwise', 18) + '</button></div></header>'
-        + '<section class="gx-ks">' + K1('coins', 'blue', nm[1], SAR(t1), '<div class="gx-kf"><span class="gx-mut">' + cntL(O1.length, ['عملية واحدة', 'عمليتان', 'عمليات', 'عملية']) + ' محصّلة</span></div>')
-        + K1('receipt', 'red', 'رسوم Paymob مع الضريبة', SAR(f1), '<div class="gx-kf">' + (nr ? pill(nr + ' بانتظار التقرير', 'warn', 'hourglass-medium') : pill('كلها في التقارير', 'ok')) + '</div>')
-        + K1('wallet', 'green', 'الصافي', SAR(n1), '<div class="gx-kf"><span class="gx-mut">بعد الرسوم والضريبة</span></div>')
-        + K1('bank', 'teal', 'وصل البنك', SAR(b1), '<div class="gx-prog"><i style="width:' + (n1 ? (b1 / n1 * 100).toFixed(0) : 0) + '%"></i></div><div class="gx-kf"><span class="gx-mut">لم يصل بعد ' + N(n1 - b1) + '</span></div>') + '</section>';
-    }
+    /* v2086: رأس واحد للبوابة في كل التبويبات — أرقامها لكل الأطراف مع تقسيمها */
     var ok = OPS.filter(function (o) { return OKST.indexOf(o.st) >= 0; });
     var c = sum(ok.filter(function (o) { return o.k === 'ctr'; }), function (o) { return o.amt; }), p = sum(ok.filter(function (o) { return o.k === 'par'; }), function (o) { return o.amt; }), out = sum(ok.filter(function (o) { return o.k === 'out'; }), function (o) { return o.amt; });
     var tot = R2(c + p + out), fee = sum(ok, function (o) { return o.fee + o.vat; }), net = R2(tot - fee);
     var bank = sum(XF.filter(function (x) { return x.st !== 'wait'; }), function (x) { return x.net; }), noRep = ok.filter(function (o) { return !o.xf; }).length;
     var K = function (g, col, l, v, foot) { return '<div class="gx-k">' + T(g, col) + '<div class="gx-kt"><small>' + l + '</small><b>' + v + '</b></div>' + foot + '</div>'; };
-    return '<header class="gx-hd"><div class="gx-ttl">' + T('credit-card', 'saffron') + '<div><b class="gx-h1">كل الدفع الإلكتروني في مكان واحد</b><p>نظام واحد عبر Paymob — لكل طرف تبويبه: العقود · الشركاء · خارج العقود</p></div></div>'
+    return '<header class="gx-hd"><div class="gx-ttl">' + T('credit-card', 'saffron') + '<div><b class="gx-h1">كل الدفع الإلكتروني في مكان واحد</b><p>نظام واحد عبر Paymob — العمليات والتحويلات والملفات، ولكل طرف (العقود · الشركاء · خارج العقود) أرقامه منفصلة</p></div></div>'
       + '<div class="gx-act">' + (CAN.methods ? btn('رفع تقرير Paymob', 'm:up', { g: 'upload-simple' }) : '') + '<button type="button" class="gx-ib" data-a="refresh" aria-label="تحديث">' + I('arrows-clockwise', 18) + '</button></div></header>'
       + '<section class="gx-ks">'
       + K('coins', 'blue', 'المحصّل عبر البوابة', SAR(tot), '<div class="gx-split"><i style="width:' + (tot ? c / tot * 100 : 0).toFixed(1) + '%"></i><b style="width:' + (tot ? p / tot * 100 : 0).toFixed(1) + '%"></b></div><div class="gx-leg"><span><i></i>العقود ' + N(c) + '</span><span><b></b>الشركاء ' + N(p) + '</span></div>')
@@ -245,22 +238,29 @@
       + '</section>';
   }
   function tabs() {
-    var bk = function (pk) { return OPS.filter(function (o) { return o.k === pk && needOp(o); }).length + RQ.filter(function (r) { return r.st === 'open' && rqPk(r) === pk; }).length + DF.filter(function (d) { return d.st === 'open' && dfPk(d) === pk; }).length; };
-    var badge = { ctr: bk('ctr'), par: bk('par'), out: bk('out') };
-    var cnt = { ctr: OPS.filter(function (o) { return o.k === 'ctr'; }).length, par: OPS.filter(function (o) { return o.k === 'par'; }).length, out: OPS.filter(function (o) { return o.k === 'out'; }).length, xf: XF.length, fl: FL.length };
-    return '<nav class="gx-tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (ST.tab === t[0]) + '" data-a="tab:' + t[0] + '">' + I(t[1], 18) + '<span>' + t[2] + '</span>' + (badge[t[0]] ? '<em class="gx-bd" title="تحتاج إجراء">' + badge[t[0]] + '</em>' : cnt[t[0]] ? '<em class="gx-cn">' + cnt[t[0]] + '</em>' : '') + '</button>'; }).join('') + '</nav>';
+    var nrq = RQ.filter(function (r) { return r.st === 'open'; }).length + DF.filter(function (d) { return d.st === 'open'; }).length, nop = OPS.filter(needOp).length;
+    var bd = { ops: nop, act: nrq }, cn = { ops: OPS.length, lk: LK.length, xf: XF.length, fl: FL.length }, f = fx();
+    return '<nav class="gx-tabs" role="tablist">' + FT.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (f === t[0]) + '" data-a="ft:' + t[0] + '">' + I(t[1], 18) + '<span>' + t[2] + '</span>' + (bd[t[0]] ? '<em class="gx-bd" title="تحتاج إجراء">' + bd[t[0]] + '</em>' : cn[t[0]] ? '<em class="gx-cn">' + cn[t[0]] + '</em>' : '') + '</button>'; }).join('') + '</nav>';
   }
-
-  /* ===== تبويب الطرف: شريط وظائفه ثم محتواه ===== */
-  function pbar(pk) {
-    var cn = { ops: function () { return OPS.filter(function (o) { return o.k === pk && needOp(o); }).length; }, rq: function () { return RQ.filter(function (r) { return r.st === 'open' && rqPk(r) === pk; }).length; }, df: function () { return DF.filter(function (d) { return d.st === 'open' && dfPk(d) === pk; }).length; }, lk: function () { return 0; }, px: function () { return 0; }, sub: function () { return 0; } };
-    return '<div class="gx-pbar"><div class="gx-sub">' + PSUB[pk].map(function (x) { var b = cn[x[0]](); return '<button type="button" aria-pressed="' + (ST.pv[pk] === x[0]) + '" data-a="pv:' + pk + ':' + x[0] + '">' + I(x[2], 15) + x[1] + (b ? ' <i class="is-bd">' + b + '</i>' : '') + '</button>'; }).join('') + '</div>'
-      + (pk === 'ctr' && CAN.links ? btn('رابط دفع لعميل', 'nlnew', { pri: 1, sm: 1, g: 'link-simple' }) : pk === 'par' && CAN.links ? btn('رابط دفع لشريك', 'pl:open', { pri: 1, sm: 1, g: 'link-simple' }) : '') + '</div>';
+  /* v2086: شريط النطاق تحت التبويب — الطرف ثم العرض، وزر الإنشاء في تبويبه وحده */
+  function scope() {
+    var f = fx(); if (['ops', 'act', 'lk', 'xf'].indexOf(f) < 0) return '';
+    var pk = PSUB[ST.tab] ? ST.tab : null, v = pk ? ST.pv[pk] : '';
+    var need = { ops: 'ops', act: v === 'df' ? 'df' : 'rq', lk: v === 'sub' ? 'lk' : 'lk', xf: 'px' }[f];
+    var bdg = function (k) { return f === 'ops' ? OPS.filter(function (o) { return o.k === k && needOp(o); }).length : f === 'act' ? RQ.filter(function (r) { return r.st === 'open' && rqPk(r) === k; }).length + DF.filter(function (d) { return d.st === 'open' && dfPk(d) === k; }).length : 0; };
+    var P = [['ctr', 'العقود', 'users-three'], ['par', 'الشركاء', 'handshake'], ['out', 'خارج العقود', 'tray']].filter(function (x) { return hasPv(x[0], need); });
+    var seg = (f === 'xf' ? '<button type="button" aria-pressed="' + (ST.tab === 'xf') + '" data-a="sc:all">' + I('bank', 15) + 'كل التحويلات</button>' : '') + P.map(function (x) { var b = bdg(x[0]); return '<button type="button" aria-pressed="' + (pk === x[0]) + '" data-a="sc:' + x[0] + '">' + I(x[2], 15) + (f === 'xf' ? 'تسويات ' : '') + x[1] + (b ? ' <i class="is-bd">' + b + '</i>' : '') + '</button>'; }).join('');
+    var V = f === 'act' ? [['rq', 'الطلبات', RQ.filter(function (r) { return r.st === 'open' && rqPk(r) === pk; }).length], ['df', 'الفروقات', DF.filter(function (d) { return d.st === 'open' && dfPk(d) === pk; }).length]].filter(function (x) { return hasPv(pk, x[0]); })
+      : f === 'lk' && pk === 'ctr' ? [['lk', 'الروابط', 0], ['sub', 'الاشتراكات', 0]] : [];
+    var vw = V.length > 1 ? '<div class="gx-chips gx-scv">' + V.map(function (x) { return '<button type="button" class="gx-chip' + (v === x[0] ? ' is-on' : '') + '" data-a="sv:' + x[0] + '">' + x[1] + (x[2] ? ' <b>' + x[2] + '</b>' : '') + '</button>'; }).join('') + '</div>' : '';
+    var mk = f === 'lk' && v === 'lk' && CAN.links ? (pk === 'ctr' ? btn('رابط دفع لعميل', 'nlnew', { pri: 1, sm: 1, g: 'plus' }) : pk === 'par' ? btn('رابط دفع لشريك', 'pl:open', { pri: 1, sm: 1, g: 'plus' }) : '') : '';
+    return '<div class="gx-scope"><div class="gx-sub">' + seg + '</div>' + vw + (mk ? '<span class="gx-scope-a">' + mk + '</span>' : '') + '</div>';
   }
+  /* ===== محتوى الطرف حسب العرض المختار ===== */
   function tabParty(pk) {
-    if (pk === 'par' && ST.pv.par === 'ops' && !OPS.some(function (o) { return o.k === 'par'; })) return '<section class="gx-pn">' + pbar(pk) + '<div class="gx-emp">' + T('handshake', 'violet') + '<b>لا عمليات للشركاء عبر البوابة بعد</b><small>تظهر هنا عمليات شحن المحفظة والدفع في الفرصة وروابط الشريك (DPG) بعد تشغيلها من «الإعدادات ← الشركاء» — وفروقاتها وتسوياتها هنا وحدها</small></div></section>';
+    if (pk === 'par' && ST.pv.par === 'ops' && !OPS.some(function (o) { return o.k === 'par'; })) return '<section class="gx-pn"><div class="gx-emp">' + T('handshake', 'violet') + '<b>لا عمليات للشركاء عبر البوابة بعد</b><small>تظهر هنا عمليات شحن المحفظة والدفع في الفرصة وروابط الشريك (DPG) بعد تشغيلها من «الإعدادات ← الشركاء» — وفروقاتها وتسوياتها هنا وحدها</small></div></section>';
     var v = ST.pv[pk], b = v === 'ops' ? tabOps(pk) : v === 'lk' ? tabLk(pk) : v === 'rq' ? tabRq(pk) : v === 'df' ? tabDf(pk) : v === 'px' ? tabPx(pk) : tabSub();
-    return b.replace('<section class="gx-pn">', '<section class="gx-pn">' + pbar(pk));
+    return b;
   }
 
   /* ===== العمليات ===== */
@@ -348,7 +348,7 @@
     var segX = '<div class="gx-segs is-5">' + XSG.map(function (g) { var L = XF.filter(function (x) { return !g[0] || x.st === g[0]; }); return '<button type="button" class="gx-seg" aria-pressed="' + ((ST.f.st || '') === g[0]) + '" data-a="xst:' + g[0] + '">' + T(g[2], g[3]) + '<span><small>' + g[1] + '</small><b>' + N(sum(L, function (x) { return x.net; })) + '</b></span><em>' + L.length + '</em></button>'; }).join('') + '</div>';
     var D = [['per', 'الفترة', ST.f.per, ['الكل', 'هذا الشهر', 'الشهر الماضي']], ['sort', 'الترتيب', ST.f.sort, ['الأحدث', 'الأقدم', 'الأعلى مبلغًا'], 'الأحدث']];
     var L = XF.filter(function (x) { return (!ST.f.st || x.st === ST.f.st) && (!ST.f.per || (ST.f.per === 'هذا الشهر' ? x.at.slice(0, 7) === '2026-12' : x.at.slice(0, 7) === '2026-11')) && qm(x, ['id']); });
-    return '<section class="gx-pn">' + al('info', 'bank', 'blue', 'مطابقة تحويلات Paymob مع البنك', 'عمليات كل طرف وكشف حسابه في «التسويات» داخل تبويبه') + segX + toolbar('ابحث برقم التحويل…', D) + listed(sorter(L, 'net'), xfRow, function (x) { return x.net; }, 'المودَع') + '</section>';
+    return '<section class="gx-pn">' + al('info', 'bank', 'blue', 'مطابقة تحويلات Paymob مع البنك', 'تسوية كل طرف وكشف حسابه من شرائح «تسويات العقود · الشركاء · خارج العقود» أعلاه') + segX + toolbar('ابحث برقم التحويل…', D) + listed(sorter(L, 'net'), xfRow, function (x) { return x.net; }, 'المودَع') + '</section>';
   }
   /* صف عملية يُفتح في مكانه (داخل التحويل وكشف الشهر) — بلا صفحة فوق صفحة */
   function xoRow(o) {
@@ -887,20 +887,15 @@
 
   /* ===== المسار (breadcrumb) والرسم ===== */
   var VT = { sg: function (v) { return SETG.filter(function (x) { return x.id === v; })[0].t; }, st: function (v) { var d = new Date(v + '-01'); return 'كشف ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }, op: function (v) { return 'عملية ' + v; }, xf: function (v) { return 'التحويل ' + v; }, rq: function (v) { return 'الطلب ' + v; }, df: function (v) { return 'فرق العملية ' + String(v).split('_')[0]; }, lk: function (v) { return 'الرابط ' + v; }, fl: function (v) { var f = flBy(v); return f ? f.n : 'الملف'; } };
-  var VTAB = function (v) { return v[0] === 'op' ? [(opBy(v[1]) || {}).k || 'ctr', 'ops'] : v[0] === 'lk' ? [((LK.filter(function (l) { return l.id === v[1]; })[0] || {}).who === 'par' ? 'par' : 'ctr'), 'lk'] : v[0] === 'rq' ? [rqPk(RQ.filter(function (r) { return r.id === v[1]; })[0] || {}), 'rq'] : v[0] === 'df' ? [dfPk(DF.filter(function (d) { return d.id === v[1]; })[0] || {}), 'df'] : v[0] === 'st' ? ['xf', ''] : v[0] === 'sg' ? ['set', ''] : [v[0], '']; };
+  /* v2086: المسار — يبقى «الرئيسية» و«المالية» من المنصة نفسها (بروابطهما)، ثم البوابة والتبويب والعنصر المفتوح */
   function crumbs() {
     var ol = document.querySelector('.tqn-cr-ol'); if (!ol) return;
-    var it = function (t, a, cur) { return '<li class="tqn-cr-li"><' + (cur ? 'span class="tqn-cr-c" aria-current="page"' : 'button class="tqn-cr-a" type="button" data-a="' + a + '"') + '><span class="tqn-cr-l">' + H(t) + '</span></' + (cur ? 'span' : 'button') + '></li>'; };
-    var h = '<li class="tqn-cr-li is-home"><button class="tqn-cr-a" type="button"><span class="tqn-cr-h"></span><span class="tqn-cr-l">الرئيسية</span></button></li><li class="tqn-cr-li is-grp"><button class="tqn-cr-a" type="button"><span class="tqn-cr-l">المالية</span></button></li>';
-    if (!ST.view) h += it('بوابة الدفع Paymob', '', 1);
-    else {
-      h += it('بوابة الدفع Paymob', 'home');
-      var path = ST.stack.concat([ST.view]);
-      var vt = VTAB(path[0]); h += it(tabName(vt[0]), 'tab:' + vt[0]);
-      if (vt[1] && PSUB[vt[0]]) h += it(PSUB[vt[0]].filter(function (x) { return x[0] === vt[1]; })[0][1], 'pv:' + vt[0] + ':' + vt[1]);
-      path.forEach(function (v, j) { h += it(VT[v[0]](v[1]), 'crumb:' + j, j === path.length - 1); });
-    }
-    ol.innerHTML = h;
+    var it = function (t, a, cur) { return '<li class="tqn-cr-li gx-cr"><' + (cur ? 'span class="tqn-cr-c" aria-current="page"' : 'button class="tqn-cr-a" type="button" data-a="' + a + '"') + '><span class="tqn-cr-l">' + H(t) + '</span></' + (cur ? 'span' : 'button') + '></li>'; };
+    [].slice.call(ol.children).forEach(function (li) { if (!/is-home|is-grp/.test(li.className)) ol.removeChild(li); });
+    var tn = (FT.filter(function (t) { return t[0] === fx(); })[0] || ['', '', ''])[2], v = ST.view, pk = PSUB[ST.tab] ? ST.tab : null;
+    var h = it('بوابة الدفع Paymob', 'ft:ops', fx() === 'ops' && pk === 'ctr' && !v) + (fx() === 'ops' && pk === 'ctr' && !v ? '' : it(tn + (pk && fx() !== 'set' ? ' · ' + tabName(pk) : ''), v && v[0] !== 'sg' ? 'dwx' : v ? 'home' : '', !v));
+    if (v) h += it(String(VT[v[0]](v[1])), '', 1);
+    ol.insertAdjacentHTML('beforeend', h);
   }
 
   /* اتجاه الأرقام والرموز اللاتينية داخل النص العربي — يُطبَّق على كل ما يُرسم */
@@ -915,14 +910,21 @@
     if (LOAD.st !== 'ok') { root.innerHTML = '<div class="gx-in0"><div class="gx-emp">' + T(LOAD.st === 'err' ? 'warning' : 'hourglass-medium', LOAD.st === 'err' ? 'red' : 'slate') + '<b>' + (LOAD.st === 'err' ? 'تعذّر تحميل بوابة الدفع' : 'جارٍ تحميل بوابة الدفع…') + '</b>' + (LOAD.st === 'err' ? '<small>' + H(LOAD.err) + '</small>' + btn('إعادة المحاولة', 'refresh', { pri: 1, g: 'arrows-clockwise' }) : '') + '</div></div>'; return; }
     var v = ST.view, body; ST._rel = [];
     if (v) { var ok0 = v[0] === 'op' ? opBy(v[1]) : v[0] === 'xf' ? xfBy(v[1]) : v[0] === 'rq' ? RQ.filter(function (r) { return r.id === v[1]; })[0] : v[0] === 'df' ? DF.filter(function (d) { return d.id === v[1]; })[0] : v[0] === 'lk' ? LK.filter(function (l) { return l.id === v[1]; })[0] : v[0] === 'fl' ? flBy(v[1]) : v[0] === 'st' || v[0] === 'sg';
-      if (!ok0) { ST.view = null; ST.stack = []; v = null; } }
-    if (v) body = (v[0] === 'op' ? pageOp(opBy(v[1])) : v[0] === 'xf' ? pageXf(xfBy(v[1])) : v[0] === 'rq' ? pageRq(RQ.filter(function (r) { return r.id === v[1]; })[0]) : v[0] === 'df' ? pageDf(DF.filter(function (d) { return d.id === v[1]; })[0]) : v[0] === 'lk' ? pageLk(LK.filter(function (l) { return l.id === v[1]; })[0]) : v[0] === 'fl' ? pageFl(flBy(v[1])) : v[0] === 'st' ? pageSt(v[1]) : pageSg(v[1]));
-    else body = head() + tabs() + (PSUB[ST.tab] ? tabParty(ST.tab) : ST.tab === 'xf' ? tabXf() : ST.tab === 'fl' ? tabFl() : tabSet());
+      if (!ok0) { ST.view = null; ST.prev = null; ST.stack = []; v = null; } }
+    /* v2086: البوابة ثابتة (الرأس والتبويبات والنطاق)، وتفاصيل أي عنصر تُفتح في لوح جانبي فوق القائمة — مستوى واحد بلا تكديس؛ صفحات الإعدادات داخل تبويبها */
+    var dv = v && v[0] !== 'sg' ? v : null, pageOf = function (x) { return x[0] === 'op' ? pageOp(opBy(x[1])) : x[0] === 'xf' ? pageXf(xfBy(x[1])) : x[0] === 'rq' ? pageRq(RQ.filter(function (r) { return r.id === x[1]; })[0]) : x[0] === 'df' ? pageDf(DF.filter(function (d) { return d.id === x[1]; })[0]) : x[0] === 'lk' ? pageLk(LK.filter(function (l) { return l.id === x[1]; })[0]) : x[0] === 'fl' ? pageFl(flBy(x[1])) : pageSt(x[1]); };
+    var content = PSUB[ST.tab] ? tabParty(ST.tab) : ST.tab === 'xf' ? tabXf() : ST.tab === 'fl' ? tabFl() : v && v[0] === 'sg' ? pageSg(v[1]).replace('<!--REL-->', '') : tabSet();
+    body = head() + tabs() + scope() + content;
+    var dw = '';
+    if (dv) { var nm = function (x) { return H(String(VT[x[0]](x[1]))); };
+      dw = '<div class="gx-dwb" data-a="dwx"></div><aside class="gx-dw" role="dialog" aria-modal="true" aria-label="' + nm(dv) + '"><div class="gx-dwh">' + (ST.prev ? '<button type="button" class="gx-dwk" data-a="back">' + I('caret-right', 16) + '<span>' + nm(ST.prev) + '</span></button>' : '') + '<b>' + nm(dv) + '</b><button type="button" class="gx-ib" data-a="dwx" aria-label="إغلاق">' + I('x', 18) + '</button></div><div class="gx-dwc">' + pageOf(dv).replace('<!--REL-->', relDD()) + '</div></aside>'; }
     var M = ST.modal, mh = '';
     if (M) { var k = M[0], rqm = RQ.filter(function (r) { return r.id === M[1]; })[0], dfm = DF.filter(function (d) { return d.id === M[1]; })[0]; mh = k === 'pl' ? mdPl() : k === 'rel' ? mdRel() : k === 'up' ? mdUp() : k === 'rf' ? mdRf(opBy(M[1])) : k === 'ntf' ? mdNtf(opBy(M[1])) : k === 'cnl' ? mdCnl(M[1]) : k === 'cf' && rqm ? mdCf(rqm) : k === 'rj' && rqm ? mdRj(rqm) : k === 'claim' && dfm ? mdClaim(dfm) : k === 'dset' && dfm ? mdSet(dfm) : k === 'se' ? mdSe(M[1]) : k === 'dfn' ? mdDfn(M[1]) : ''; }
     var foc = document.activeElement && document.activeElement.getAttribute && (document.activeElement.getAttribute('data-q') ? '[data-q]' : document.activeElement.getAttribute('data-nlf') ? '[data-nlf="' + document.activeElement.getAttribute('data-nlf') + '"]' : document.activeElement.getAttribute('data-nlq') ? '[data-nlq]' : null);
-    if (v) body = body.replace('<!--REL-->', relDD());
-    root.innerHTML = '<div class="gx-in0' + (v ? ' is-page' : '') + '">' + body + '</div>' + mh + sheet() + toast();
+    var dk = dv ? dv.join(':') : '', oc = root.querySelector('.gx-dwc'), top = oc && ST._dwk === dk ? oc.scrollTop : 0; ST._dwk = dk;
+    root.innerHTML = '<div class="gx-in0">' + body + '</div>' + dw + mh + sheet() + toast();
+    document.documentElement.classList.toggle('gx-noscroll', !!dv);
+    if (dv) { var nc = root.querySelector('.gx-dwc'); if (nc) nc.scrollTop = top; }
     if (foc) { var e = root.querySelector(foc); if (e) { e.focus(); var l = e.value.length; try { e.setSelectionRange(l, l); } catch (er) { void er; } } }
     crumbs(); fixBidi(root); fixBidi(document.querySelector('.tqn-cr'));
   }
@@ -943,10 +945,23 @@
     if (k === 'm' && p[1] === 'dset') { ST.dso = null; ST.dfa = null; }
     if (k === 'm' && p[1] === 'se') ST.seOn = null;
     if (k === 'tab' || (k === 'go' && p[1] === 'sg') || k === 'home') ST.sf = 'all';
-    if (k === 'tab') { ST.tab = p[1]; ST.view = null; ST.stack = []; ST.modal = null; ST.f = F0(); ST.page = 1; ST.dd = null; window.scrollTo(0, 0); }
-    else if (k === 'home') { ST.view = null; ST.stack = []; }
-    else if (k === 'jump') { ST.tab = p[2]; if (ST.pv[p[2]]) ST.pv[p[2]] = 'ops'; ST.view = null; ST.stack = []; ST.f = F0(); ST.page = 1; window.scrollTo(0, 0); }
-    else if (k === 'pv') { ST.tab = p[1]; ST.pv[p[1]] = p[2]; ST.view = null; ST.stack = []; ST.f = F0(); ST.page = 1; ST.rq = 'open'; window.scrollTo(0, 0); }
+    if (k === 'tab') { ST.tab = p[1]; ST.view = null; ST.prev = null; ST.stack = []; ST.modal = null; ST.f = F0(); ST.page = 1; ST.dd = null; window.scrollTo(0, 0); }
+    /* v2086: تبويب بالوظيفة — يبقى الطرف الأخير، ويُختار العرض المناسب له */
+    else if (k === 'ft') { var w = p[1], lp = PSUB[ST.tab] ? ST.tab : ST.lpk || 'ctr';
+      if (w === 'ops') { ST.tab = lp; ST.pv[lp] = 'ops'; }
+      else if (w === 'act') { var ap = hasPv(lp, 'rq') ? lp : 'ctr'; ST.tab = ap; ST.pv[ap] = hasPv(ap, ST.lav) ? ST.lav : 'rq'; }
+      else if (w === 'lk') { var kp = hasPv(lp, 'lk') ? lp : 'ctr'; ST.tab = kp; ST.pv[kp] = 'lk'; }
+      else ST.tab = w;
+      ST.view = null; ST.prev = null; ST.stack = []; ST.modal = null; ST.f = F0(); ST.page = 1; ST.dd = null; ST.rq = 'open'; window.scrollTo(0, 0); }
+    else if (k === 'sc') { var f0 = fx(), np = p[1];
+      if (np === 'all') ST.tab = 'xf';
+      else { var nv = f0 === 'ops' ? 'ops' : f0 === 'act' ? (hasPv(np, ST.pv[ST.tab]) && /rq|df/.test(ST.pv[ST.tab]) ? ST.pv[ST.tab] : 'rq') : f0 === 'lk' ? 'lk' : 'px'; ST.tab = np; ST.pv[np] = nv; ST.lpk = np; }
+      ST.view = null; ST.prev = null; ST.f = F0(); ST.page = 1; ST.dd = null; ST.rq = 'open'; }
+    else if (k === 'sv') { ST.pv[ST.tab] = p[1]; if (/rq|df/.test(p[1])) ST.lav = p[1]; ST.view = null; ST.prev = null; ST.f = F0(); ST.page = 1; ST.rq = 'open'; }
+    else if (k === 'dwx') { ST.view = null; ST.prev = null; }
+    else if (k === 'home') { ST.view = null; ST.prev = null; ST.stack = []; }
+    else if (k === 'jump') { ST.tab = p[2]; if (ST.pv[p[2]]) ST.pv[p[2]] = 'ops'; ST.view = null; ST.prev = null; ST.stack = []; ST.f = F0(); ST.page = 1; window.scrollTo(0, 0); }
+    else if (k === 'pv') { ST.tab = p[1]; ST.pv[p[1]] = p[2]; ST.view = null; ST.prev = null; ST.stack = []; ST.f = F0(); ST.page = 1; ST.rq = 'open'; window.scrollTo(0, 0); }
     else if (k === 'ost') { ST.f.st = p[1] || ''; ST.page = 1; }
     else if (k === 'xst' || k === 'dst' || k === 'lst') { ST.f.st = p[1] || ''; ST.page = 1; }
     else if (k === 'dd') ST.dd = ST.dd === p[1] ? null : p[1];
@@ -963,9 +978,8 @@
     else if (k === 'sec') ST.shut['s:' + p[1]] = p[2] !== '1';
     else if (k === 'size') { ST.size = p[1] === 'الكل' ? 999 : +p[1]; ST.page = 1; }
     else if (k === 'pg') ST.page = Math.max(1, ST.page + +p[1]);
-    else if (k === 'go') { if (ST.view) ST.stack.push(ST.view); ST.view = [p[1], p.slice(2).join(':')]; ST.modal = null; ST.xv = 'all'; if (p[1] === 'fl') { ST.flt = 'ops'; ST.flc = null; ST.f = F0(); ST.page = 1; } window.scrollTo(0, 0); }
-    else if (k === 'crumb') { var j = +p[1], path = ST.stack.concat([ST.view]); ST.view = path[j]; ST.stack = path.slice(0, j); }
-    else if (k === 'back') { ST.view = ST.stack.pop() || null; }
+    else if (k === 'go') { var nv2 = [p[1], p.slice(2).join(':')]; if (!(ST.view && ST.view.join(':') === nv2.join(':'))) { ST.prev = ST.view && ST.view[0] !== 'sg' && p[1] !== 'sg' ? ST.view : null; ST.view = nv2; } ST.modal = null; ST.xv = 'all'; if (p[1] === 'fl') { ST.flt = 'ops'; ST.flc = null; ST.fo = {}; } if (p[1] === 'sg') window.scrollTo(0, 0); }
+    else if (k === 'back') { ST.view = ST.prev || null; ST.prev = null; }
     else if (k === 'xs' || k === 'ls' || k === 'ss' || k === 'subs' || k === 'rq' || k === 'xv') { ST[k] = p[1]; ST.f = F0(); ST.page = 1; }
     else if (k === 'm') ST.modal = [p[1], p.slice(2).join(':')];
     else if (k === 'close') ST.modal = null;
@@ -1010,7 +1024,7 @@
       var kk = gv('k'), tt = { claim: 'رسوم أعلى من المتفق عليه', amt: 'المبلغ لا يطابق المطلوب', q: 'نوع البطاقة غير مؤكد في التقرير', par: 'فرق رسوم الشريك', other: 'فرق آخر' }[kk] || 'فرق';
       run('df', function () { return api('POST', '/admin/api/pay/diffs', { act: 'save', trx: oo.trx, kind: kk, party: oo.k, xfer: oo.xf, title: tt, expected: ex, actual: ac, note: gv('note') }); }, 'سُجّل الفرق على العملية ' + oo.trx); ST.view = ['df', oo.trx + '_' + kk]; ST.stack = []; return; }
     else if (k === 'pxm') { ST.pxm = p[1]; }
-    else if (k === 'jumpx') { ST.tab = p[1]; ST.pv[p[1]] = 'px'; ST.pxm = 'list'; ST.xo['x' + p[1] + p.slice(2).join(':')] = true; ST.view = null; ST.stack = []; ST.f = F0(); window.scrollTo(0, 0); }
+    else if (k === 'jumpx') { ST.tab = p[1]; ST.pv[p[1]] = 'px'; ST.pxm = 'list'; ST.xo['x' + p[1] + p.slice(2).join(':')] = true; ST.view = null; ST.prev = null; ST.stack = []; ST.f = F0(); window.scrollTo(0, 0); }
     else if (k === 'lkx') { run('lk', function () { return api('POST', '/admin/api/pay/links/' + encodeURIComponent(p[1]) + '/cancel', {}); }, 'أُلغي الرابط'); return; }
     else if (k === 'lksend') { run('lk', function () { return api('POST', '/admin/api/pay/links/' + encodeURIComponent(p[1]) + '/send', {}); }, 'أُعيد إرسال الرابط'); return; }
     else if (k === 'lkcopy') { var lc = LK.filter(function (l) { return l.uid === p[1]; })[0]; if (lc && lc.url) { (navigator.clipboard ? navigator.clipboard.writeText(lc.url) : Promise.reject()).then(function () { ST.toast = ['ok', 'نُسخ الرابط']; paint(); }).catch(function () { window.prompt('انسخ الرابط:', lc.url); }); } return; }
@@ -1044,7 +1058,9 @@
   function mount(tab, sub) {
     var d = document.createElement('div'); d.className = 'gx adm-live'; d.dir = 'rtl'; root = d;
     if (window.__gxBackTo) { tab = window.__gxBackTo[0]; sub = window.__gxBackTo[1]; window.__gxBackTo = null; }
-    if (tab) { ST.tab = tab; if (sub && ST.pv[tab]) ST.pv[tab] = sub; ST.view = null; ST.stack = []; ST.f = F0(); }
+    if (tab) { ST.tab = tab; if (sub && ST.pv[tab]) ST.pv[tab] = sub; ST.f = F0(); }
+    ST.view = null; ST.prev = null; ST.stack = []; ST.modal = null; /* v2086: الدخول للبوابة يفتح قائمتها لا آخر تفاصيل */
+    if (!window.__gxEsc) { window.__gxEsc = 1; document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && root.isConnected && ST.view && !ST.modal && ST.view[0] !== 'sg') { ST.view = null; ST.prev = null; paint(); } }); }
     if (LOAD.st === 'idle' || LOAD.st === 'err') load(); else { setTimeout(paint, 0); load(true); }
     return d;
   }
