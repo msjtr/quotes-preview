@@ -38381,7 +38381,7 @@ function pxfParse(src) {
   return { kind: kind, rows: rows, cols: Object.keys(M).filter(function (k) { return k !== 'ok' && k !== 'pend'; }), map: Object.keys(M).map(function (k) { return [PXF_KL[k] || PXF_KL2[k] || k, String(head[M[k]] || '').trim()]; }), unused: head.filter(function (h, i) { return !used[i] && String(h || '').trim(); }).map(function (h) { return String(h).trim(); }), head: head };
 }
 async function pxfSend(P, dry) {
-  const agg = {}; const add = function (j) { Object.keys(j).forEach(function (k) { if (typeof j[k] === 'number') agg[k] = (agg[k] || 0) + j[k]; else if (k === 'miss' || k === 'fresh_ids' || k === 'cmp') agg[k] = (agg[k] || []).concat(j[k]).slice(0, 1500); }); }; /* v2080 */
+  const agg = {}; const add = function (j) { Object.keys(j).forEach(function (k) { if (typeof j[k] === 'number') agg[k] = (agg[k] || 0) + j[k]; else if (k === 'miss' || k === 'miss_rows' || k === 'fresh_ids' || k === 'cmp') agg[k] = (agg[k] || []).concat(j[k]).slice(0, 1500); }); }; /* v2080 */
   for (let i = 0; i < P.rows.length; i += 100) {
     const j = await clPost('/admin/api/pay/xfers/import', { kind: P.kind, dry: dry, rows: P.rows.slice(i, i + 100) }).catch(function () { return { ok: false, message: 'تعذّر الاتصال بالخادم — تحقق من الاتصال وأعد المحاولة.' }; });
     if (!j || !j.ok) return { ok: false, message: (j && j.message) || 'تعذّر قراءة التقرير.', done: dry ? 0 : i };
@@ -38757,7 +38757,7 @@ async function pxvUpGo(paint, RF) {
     const P = U.P, R = P.rows || [], sp = span(R);
     if (!res && U.done) sp.done = U.done;
     if (P.kind === 'xfers') return fit(Object.assign({ fresh: res ? res.fresh : null, update: res ? res.update : null, fresh_ids: res && Array.isArray(res.fresh_ids) ? res.fresh_ids.slice(0, 1500) : [], linked: res ? res.linked : null, ids: R.map(function (r) { return String(r.id || ''); }).filter(Boolean).slice(0, 1500), net: sumOf(R, 'net'), gross: sumOf(R, 'gross'), cmp: res && Array.isArray(res.cmp) ? res.cmp : [] }, sp));
-    return fit(Object.assign({ scheme: res ? res.scheme : null, fee: res ? res.fee : null, xfer: res ? res.xfer : null, ext: res ? res.ext : null, missing: res ? res.missing : null, changed: res ? res.changed : null, added: res ? res.added : null, miss: res && Array.isArray(res.miss) ? res.miss.slice(0, 1500) : [],
+    return fit(Object.assign({ scheme: res ? res.scheme : null, fee: res ? res.fee : null, xfer: res ? res.xfer : null, ext: res ? res.ext : null, missing: res ? res.missing : null, changed: res ? res.changed : null, added: res ? res.added : null, miss: res && Array.isArray(res.miss) ? res.miss.slice(0, 1500) : [], miss_rows: res && Array.isArray(res.miss_rows) ? res.miss_rows.slice(0, 1500) : [],
       ids: R.map(function (r) { return String(r.trx || ''); }).filter(Boolean).slice(0, 1500), sum: sumOf(R, 'amount'), cmp: res && Array.isArray(res.cmp) ? res.cmp : [] }, sp));
   };
   const save = async function (res, failed) {
