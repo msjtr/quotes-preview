@@ -22,7 +22,9 @@ function tile(g, tone, w) {
     '<ellipse cx="50" cy="103" rx="34" ry="5" fill="#07152E" opacity=".16"/><rect x="10" y="17" width="80" height="80" rx="25" fill="' + t[0] + '"/><rect x="10" y="7" width="80" height="80" rx="25" fill="url(#' + k + ')"/><g clip-path="url(#' + k + 'c)"><ellipse cx="34" cy="14" rx="58" ry="30" fill="#fff" opacity=".22"/></g><rect x="11.500" y="8.500" width="77" height="77" rx="23.500" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>' +
     '<g transform="translate(29,28.500) scale(1.75)" fill="none" stroke="' + t[0] + '" opacity=".55" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></g><g transform="translate(29,26) scale(1.75)" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></g></svg>');
 }
-function ic(g, s) { return svg('<svg class="dkm-i" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (IC[g] || IC.chat) + '"/></svg>'); }
+/* v2154: كل رمز له معنى بلاطة ثلاثية الأبعاد؛ الأسهم والإغلاق والبحث علامات تنقل فتبقى رفيعة */
+var GT = { send: 'saffron', clip: 'violet', refresh: 'sky', star: 'saffron', check: 'green', copy: 'sky', mail: 'sky', mob: 'green', shield: 'navy', alert: 'red', edit: 'violet', file: 'navy', chat: 'teal' };
+function ic(g, s) { s = s || 18; if (s >= 15 && s <= 24 && !/^(back|next|x|plus|search|wa)$/.test(g)) return tile(g, GT[g] || 'teal', Math.round(s * 1.4)); return svg('<svg class="dkm-i" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (IC[g] || IC.chat) + '"/></svg>'); }
 function el(tag, a, kids) {
   var n = document.createElement(tag); a = a || {};
   Object.keys(a).forEach(function (k) { var v = a[k]; if (v === null || v === undefined || v === false) return; if (k === 'class') n.className = v; else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v); else if (k === 'value') n.value = v; else n.setAttribute(k, v === true ? '' : v); });
@@ -38,8 +40,21 @@ var reMail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var ST = { new: ['جديدة', 'sky', 0], review: ['قيد المراجعة', 'sky', 1], processing: ['قيد المعالجة', 'sky', 1], waiting_other: ['بانتظار جهة أخرى', 'sky', 1], waiting_customer: ['بانتظارك', 'saffron', 2], replied: ['تم الرد', 'teal', 2], resolved: ['تم الحل', 'green', 3], closed: ['مغلقة', 'slate', 3] };
 function gateGet() { try { var g = JSON.parse(sessionStorage.getItem(GK) || 'null'); return g && g.t && Date.now() - g.at < 11 * 3600000 ? g : null; } catch (e) { return null; } }
 function gateSet(t, who) { try { if (t) sessionStorage.setItem(GK, JSON.stringify({ t: t, who: who || '', at: Date.now() })); else sessionStorage.removeItem(GK); } catch (e) { /* */ } }
+/* v2154: الوجوه ثلاثية الأبعاد (Fluent 3D) — تُحفظ رمزًا في الرسالة وتُعرض صورة في المحادثة، فشكلها واحد على كل جهاز */
+var FC = { on: [], m: {}, rx: null };
+function setFaces(c) { if (!c || !Array.isArray(c.faceAll)) return; FC.on = c.faces || []; FC.m = {}; c.faceAll.forEach(function (x) { FC.m[x[0]] = x; }); FC.rx = new RegExp('(' + c.faceAll.map(function (x) { return x[0]; }).sort(function (a, b) { return b.length - a.length; }).join('|') + ')'); }
+function face(x, w) { return el('img', { class: 'dkm-fc', src: '/assets/brand/faces/' + x[1] + '.webp', alt: x[0], title: x[2], width: String(w), height: String(w), draggable: 'false', decoding: 'async' }); }
+function facing(t) { t = String(t == null ? '' : t); if (!FC.rx || !FC.rx.test(t)) return [t]; var P = t.split(FC.rx), big = P.length <= 7 && !P.some(function (s, i) { return i % 2 === 0 && s.trim(); }); return P.map(function (s, i) { return i % 2 ? face(FC.m[s], big ? 46 : 24) : s; }).filter(function (s) { return s !== ''; }); }
+function faceIn(ta, txt, ch) { var a = txt.length, b = a; if (ta && ta.value === txt && ta.selectionStart != null) { a = ta.selectionStart; b = ta.selectionEnd; } return [txt.slice(0, a) + ch + txt.slice(b), a + ch.length]; }
 var META = null;
-function meta() { return META ? Promise.resolve(META) : fetch(API + '/meta', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.catalog || !j.catalog.topics) throw new Error('تعذّر التحميل.'); META = j.catalog; return META; }); }
+/* v2154: دليل التواصل في صفحة الزائر نص ثابت — تُحدَّث فيه المدة وحجم الملف وأسماء الحالات من الإعدادات */
+var GN = { new: 'جديدة', review: 'قيد المراجعة', processing: 'قيد المعالجة', waiting_customer: 'بانتظار معلومات من العميل', replied: 'تم الرد', waiting_other: 'بانتظار جهة أخرى', resolved: 'تم الحل', closed: 'مغلقة' };
+function guide(L) {
+  if (!document.querySelector('[data-dkm]')) return;
+  document.querySelectorAll('.ts-p').forEach(function (n) { var t = n.textContent, z = t.replace('من يوم عمل إلى 7 أيام عمل', META.replyWindow || '$&').replace('بحد 2 ميجابايت للملف', 'بحد ' + Math.round(MAXB / 1048576) + ' ميجابايت للملف'); if (z !== t && !n.children.length) n.textContent = z; });
+  document.querySelectorAll('li b').forEach(function (n) { Object.keys(GN).forEach(function (k) { if (L[k] && n.textContent === GN[k] + ':') n.textContent = L[k] + ':'; }); });
+}
+function meta() { return META ? Promise.resolve(META) : fetch(API + '/meta', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.catalog || !j.catalog.topics) throw new Error('تعذّر التحميل.'); META = j.catalog; MAXB = META.maxFileBytes || MAXB; MAXN = META.maxFiles || MAXN; var L = (META.labels || {}).st || {}; guide(L); setFaces(META); Object.keys(ST).forEach(function (k) { if (L[k] && k !== 'waiting_customer') ST[k][0] = L[k]; }); return META; }); }
 
 /* «#/desk/follow» من الرسائل يفتح «متابعة مراسلة» */
 /* o: { aud: client|partner|guest, token: () => Promise<string>, mode: home|new|follow, ref, onNew } */
@@ -105,7 +120,7 @@ function mount(o) {
     L.slice(0, MAXN - D.files.length).reduce(function (p, file) {
       var f = { name: file.name || 'ملف', st: 'up', id: '' }; D.files.push(f);
       return p.then(function () { return shrink(file); }).then(function (z) {
-        if (z.size > MAXB) throw new Error('«' + f.name + '» أكبر من 2 ميجابايت.');
+        if (z.size > MAXB) throw new Error('«' + f.name + '» أكبر من ' + Math.round(MAXB / 1048576) + ' ميجابايت.');
         return Promise.resolve(box.tok || fetch(API + '/uploads', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (u) { if (!u || !u.upload_token) throw new Error('تعذّر الإرفاق.'); return (box.tok = u.upload_token); })).then(function (tok) {
           var b = ''; new TextEncoder().encode(z.name || f.name).forEach(function (c) { b += String.fromCharCode(c); });
           return fetch(API + '/files', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-desk-upload': tok, 'x-desk-type': z.type || '', 'x-desk-name': btoa(b) }, body: z }).then(function (r) { return r.json().catch(function () { return null; }); });
@@ -242,9 +257,13 @@ function mount(o) {
         el('ol', { class: 'dkm-stp' }, nm.map(function (x, i) { return el('li', { class: i < step || (end && i === 3) ? 'is-done' : i === step ? 'is-now' : '' }, [el('i', {}, i < step || (end && i === 3) ? ic('check', 14) : i + 1), x]); })),
         t.order_ref ? el('p', { class: 'dkm-or' }, ['الرقم المرتبط: ', ltr(t.order_ref)]) : null]),
       K.length && !closed ? asksBox(t, K, left, R) : null,
-      el('section', { class: 'dkm-card is-talk' }, [el('ol', { class: 'dkm-ms' }, (t.messages || []).map(function (m) { var me = m.role === 'customer'; return el('li', { class: me ? 'is-me' : 'is-us' }, [el('div', {}, [el('span', {}, [el('b', {}, me ? 'أنت' : 'فريق تيرا'), el('time', {}, when(m.at, 1))]), el('p', {}, m.body || ''), atts(m.attachments)])]); })),
-        end ? null : el('div', { class: 'dkm-rp' }, [el('textarea', { class: 'dkm-in', rows: '3', 'data-k': 'rp', maxlength: '4000', value: R.text, placeholder: left.length ? 'أضف توضيحًا إن أردت…' : 'اكتب ردك…', 'aria-label': 'ردك', oninput: function (ev) { R.text = ev.target.value; } }), el('div', { class: 'dkm-ra' }, [filesBox(R, R, 1), btn(S.busy ? 'جارٍ الإرسال…' : left.length ? 'إرسال المطلوب' : 'إرسال', S.busy ? '' : 'send', 'pri', function () { reply(left); }, S.busy || uploading(R) || left.some(function (a) { return R.a[a.id] && uploading(R.a[a.id]); }))])])]),
+      el('section', { class: 'dkm-card is-talk' }, [el('ol', { class: 'dkm-ms' }, (t.messages || []).map(function (m) { var me = m.role === 'customer'; return el('li', { class: me ? 'is-me' : 'is-us' }, [el('div', {}, [el('span', {}, [el('b', {}, me ? 'أنت' : 'فريق تيرا'), el('time', {}, when(m.at, 1))]), el('p', {}, facing(m.body)), atts(m.attachments)])]); })),
+        end ? null : el('div', { class: 'dkm-rp' }, [el('textarea', { class: 'dkm-in', rows: '3', 'data-k': 'rp', maxlength: '4000', value: R.text, placeholder: left.length ? 'أضف توضيحًا إن أردت…' : 'اكتب ردك…', 'aria-label': 'ردك', oninput: function (ev) { R.text = ev.target.value; } }), faceBar(R), el('div', { class: 'dkm-ra' }, [el('div', { class: 'dkm-tls' }, [FC.on.length ? el('button', { class: 'dkm-b is-fc' + (R.fo ? ' is-on' : ''), 'aria-expanded': R.fo ? 'true' : 'false', onclick: function () { R.fo = !R.fo; paint(); } }, [face(FC.on[0], 26), el('span', {}, 'وجوه')]) : null, filesBox(R, R, 1)]), btn(S.busy ? 'جارٍ الإرسال…' : left.length ? 'إرسال المطلوب' : 'إرسال', S.busy ? '' : 'send', 'pri', function () { reply(left); }, S.busy || uploading(R) || left.some(function (a) { return R.a[a.id] && uploading(R.a[a.id]); }))])])]),
       end ? endBox(t, R) : null];
+  }
+  function faceBar(R) {
+    return !R.fo || !FC.on.length ? null : el('div', { class: 'dkm-fcs', role: 'group', 'aria-label': 'الوجوه' }, FC.on.map(function (x) { return el('button', { 'aria-label': x[2], title: x[2], onclick: function () {
+      var ta = root.querySelector('[data-k="rp"]'), n = faceIn(ta, R.text, x[0]); if (n[0].length > 4000) return; R.text = n[0]; if (ta) { ta.value = R.text; try { ta.setSelectionRange(n[1], n[1]); } catch (e) { /* */ } } } }, face(x, 34)); }));
   }
   function reply(left) {
     var R = S.R, v = R.text.trim(), A = left.map(function (a) { var D = R.a[a.id] || { text: '', files: [] }; return { id: a.id, text: String(D.text || '').trim(), file_ids: D.files.map(function (f) { return f.id; }) }; }).filter(function (x) { return x.text || x.file_ids.length; });
@@ -257,9 +276,9 @@ function mount(o) {
   }
   /* بعد الحل: تقييم، أو إعادة فتح بسبب */
   function endBox(t, R) {
-    var done = t.rating && t.rating.score, n = done || R.star;
-    return el('section', { class: 'dkm-card is-end' }, [el('b', {}, done ? 'شكرًا لتقييمك' : 'كيف كانت خدمتنا؟'),
-      el('div', { class: 'dkm-stars', role: 'radiogroup', 'aria-label': 'التقييم' }, [1, 2, 3, 4, 5].map(function (i) { return el('button', { class: i <= n ? 'is-on' : '', role: 'radio', 'aria-checked': String(i === n), 'aria-label': i + ' من 5', disabled: done ? true : null, onclick: function () { R.star = i; paint(); } }, ic('star', 34)); })),
+    var done = t.rating && t.rating.score, n = done || R.star, rt = done || !META || META.rate !== false; /* v2154: التقييم يُوقف من الإعدادات */
+    return el('section', { class: 'dkm-card is-end' }, [rt ? el('b', {}, done ? 'شكرًا لتقييمك' : 'كيف كانت خدمتنا؟') : null,
+      !rt ? null : el('div', { class: 'dkm-stars', role: 'radiogroup', 'aria-label': 'التقييم' }, [1, 2, 3, 4, 5].map(function (i) { return el('button', { class: i <= n ? 'is-on' : '', role: 'radio', 'aria-checked': String(i === n), 'aria-label': i + ' من 5', disabled: done ? true : null, onclick: function () { R.star = i; paint(); } }, ic('star', 34)); })),
       !done && R.star ? [el('input', { class: 'dkm-in', 'data-k': 'nt', maxlength: '500', value: R.note, placeholder: 'ملاحظة (اختياري)', 'aria-label': 'ملاحظة', oninput: function (ev) { R.note = ev.target.value; } }), btn('إرسال التقييم', 'star', 'pri', function () { act('/rating', { score: R.star, note: R.note.trim() }, 'وصل تقييمك.'); }, S.busy)] : null,
       R.re === null ? btn('لم تُحل؟ أعد فتحها', 'refresh', 'ghost', function () { R.re = ''; paint(); }) : el('div', { class: 'dkm-re' }, [el('textarea', { class: 'dkm-in', rows: '2', 'data-k': 're', maxlength: '1000', value: R.re, placeholder: 'ما الذي لم يُحل؟', 'aria-label': 'سبب إعادة الفتح', oninput: function (ev) { R.re = ev.target.value; } }), el('div', { class: 'dkm-act' }, [btn('إعادة الفتح', 'refresh', 'pri', function () { if (R.re.trim().length < 5) return toast('اكتب ما الذي لم يُحل.', 1); act('/reopen', { reason: R.re.trim() }, 'أُعيد فتح المراسلة.'); }, S.busy), btn('تراجع', '', 'ghost', function () { R.re = null; paint(); })])])]);
   }
