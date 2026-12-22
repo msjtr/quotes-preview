@@ -10082,7 +10082,9 @@ function axPdfOpen(cid) {
     foot: [e('div', { class: 'cu-dr-fa' }, [DS.button('معاينة التقرير', { tone: 'primary', ui: 'file-text', onClick: function () { if (!Object.keys(G.s).some(function (k) { return G.s[k]; })) { snack('اختر قسمًا واحدًا على الأقل'); return; } const d = document.querySelector('.cu-dr'); if (d && d.__close) d.__close(); axPdfPreview(cid); } }), DS.button('إغلاق', { onClick: cuBdClose })])], onClose: function () { draw(); } });
 }
 const AX_LIB = { img: 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js', pdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js' }, AX_LIBP = {};
-const axLib = (k) => AX_LIBP[k] || (AX_LIBP[k] = new Promise(function (ok, no) { const s = document.createElement('script'); s.src = AX_LIB[k]; s.async = true; s.onload = function () { ok(); }; s.onerror = function () { delete AX_LIBP[k]; no(new Error('lib')); }; document.head.appendChild(s); }));
+/* v2153: بصمة كل مكتبة خارجية — إن تغيّر ملفها عند المصدر يرفضه المتصفح */
+const AX_SRI = { img: 'sha384-UbfRVKN3/elS1r7JcK2FhmPP+KlJ4CvYwbyYD7tH+uTkbT9bNJr9eJeQ0FoFbAgz', pdf: 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk' };
+const axLib = (k) => AX_LIBP[k] || (AX_LIBP[k] = new Promise(function (ok, no) { const s = document.createElement('script'); s.src = AX_LIB[k]; s.integrity = AX_SRI[k]; s.crossOrigin = 'anonymous'; s.async = true; s.onload = function () { ok(); }; s.onerror = function () { delete AX_LIBP[k]; no(new Error('lib')); }; document.head.appendChild(s); }));
 const axMaskAcct = (s, G) => { const v = String(s || ''); if (!G.mask) return v; const m = v.replace(/\s+/g, ''); return m.length > 6 ? '•••• ' + m.slice(-4) : v; };
 function axPdfBlocks(r, G) {
   const B = [], today = iso(T0), c0 = AX_CLS[r.cls], RT = axRecText(r);
@@ -35436,7 +35438,7 @@ function ocrOk() {
 function ocrLib() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   if (OCR_P) return OCR_P;
-  OCR_P = new Promise(function (ok, no) { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.async = true;
+  OCR_P = new Promise(function (ok, no) { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.integrity = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'; sc.crossOrigin = 'anonymous'; sc.async = true;
     sc.onload = function () { if (window.Tesseract) ok(window.Tesseract); else { OCR_P = null; no(new Error('ocr')); } }; sc.onerror = function () { OCR_P = null; no(new Error('ocr')); }; document.head.appendChild(sc); });
   return OCR_P;
 }
