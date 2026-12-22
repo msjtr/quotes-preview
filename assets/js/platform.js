@@ -29109,7 +29109,7 @@ function admSysPage() {
   const c = function (ic, t, d, k) { return { ic: ic, t: t, d: d, go: k ? function () { go('other', k); } : later(t), badge: k ? null : ADM_LATER }; };
   return e('div', { class: 't2-stack' }, secHub('sys', { t: 'إعدادات النظام', s: 'الأدوار والصلاحيات والمسمّيات وبيانات المنشأة وإعدادات الدفع — من القاعدة مباشرة.', ic: 'gear-six:navy' }, [
     ['acc', 'الوصول والصلاحيات', 'key:navy', [c('key:navy', 'الأدوار والصلاحيات', 'الأدوار وصلاحيات كل دور كما في القاعدة', 'sys-roles'), c('identification-badge:teal', 'المسمّيات الوظيفية', 'المسمّيات وتصنيفاتها', 'sys-titles'),
-      c('users-three:teal', 'دليل الحسابات', 'الهويات وأدوارها — مع قسم الموظفين', null), c('paper-plane-tilt:teal', 'دعوات الحسابات', 'الدعوات وحالتها', 'sys-invites')]],
+      c('users-three:teal', 'دليل الحسابات', 'الهويات وأدوارها — مع قسم الموظفين', null)].concat(TQN ? [] : [c('paper-plane-tilt:teal', 'دعوات الحسابات', 'الدعوات وحالتها', 'sys-invites')])],
     /* v315: إعدادات كل قسم في مجموعة باسمه — ولا إعدادات داخل الأقسام نفسها */
     ['fin', 'قسم المالية', 'coins:gold', [c('coins:gold', 'الرسوم والضرائب والعمولات', 'ضريبة القيمة المضافة وبنود الرسوم والنسب والمصاريف والعمولات — إضافة وتفعيل وإيقاف', 'sys-fees'), c('credit-card:teal', 'إعدادات الدفع الإلكتروني', 'الخدمات ووسائل الدفع · الاشتراكات · البطاقات المحفوظة', 'sys-pay'), c('bank:teal', 'البنوك والمحافظ الإلكترونية', 'قائمة واحدة للمنصة كلها — ملف العميل · نموذج الأهلية ورابطها · التحويلات والإيصالات', 'sys-banks')]],
     ['cu', 'قسم العملاء', 'users-three:teal', [c('rocket-launch:teal', 'إعدادات تدشين الحساب', 'المستوى الافتراضي ونقاط التدشين لكل مستوى وفيلم التدشين', 'sys-launch'), c('identification-card:teal', 'أقسام ملف العميل', 'ما يُخفى عن العميل · ما يطلبه الفريق من ملفه داخل الطلبات · حساب الاستلام', 'sys-cpf'), /* v2065 */
@@ -29117,7 +29117,7 @@ function admSysPage() {
     /* v405: كل مهمة في مكان واحد — المراسلة والإشعارات مجتمعة، وبيانات المنشأة والضريبة معًا، والخصم والنقاط مع نظام النقاط،
        والقوالب والمستندات للمستندات وحدها، والتشغيل للمدد والسجل */
     /* v591: القوالب بطاقةً لكل مجموعة (عنوان المجموعة ورسائلها) تفتح مركز القوالب على مجموعتها — بدل بطاقة جامعة، وأدوات التحرير والإرسال في مجموعة مستقلة بلا تكرار */
-    ['comm', 'التواصل', 'chat-circle-dots:teal', /* v641: كل إعدادات التواصل في مجموعة واحدة — القوالب (الرسائل الموحّدة) وإعدادات الإرسال وتجربة العملاء — بلا مجموعات مكررة ولا صفحات قديمة */
+    /* المنصة الجديدة: إعدادات التواصل داخل «مركز التواصل» وحده */ TQN ? null : ['comm', 'التواصل', 'chat-circle-dots:teal', /* v641: كل إعدادات التواصل في مجموعة واحدة — القوالب (الرسائل الموحّدة) وإعدادات الإرسال وتجربة العملاء — بلا مجموعات مكررة ولا صفحات قديمة */
       [c('file-text:navy', 'قوالب الرسائل', 'كل رسائل المنصة بأقسامها: التعديل · المعاينة كما تصل · التجربة على جوالك وبريدك', 'sys-msgc'),
       c('clock:teal', 'إعدادات الإرسال للعملاء', 'متى تصل رسائل العملاء الآلية (ساعات الإرسال) · تقييم السداد فورًا بعد كل دفعة', 'sys-csend'),
       c('star:gold', 'إعدادات تجربة العملاء والجودة', 'مسمّى الفريق · النشر على الصفحة الرئيسية وشروطه · مدد الدعوات والمتابعة · قوالب الاستبانات', 'sys-cx'),
@@ -29127,7 +29127,7 @@ c('chat-circle-dots:teal', 'الرد الآلي', 'محادثة تجريبية �
     ['ops', 'التشغيل', 'sliders-horizontal:teal', [c('timer:saffron', 'مدد الإنجاز', 'المدة المسموحة لكل نوع عمل', 'sys-sla'), c('clock-counter-clockwise:navy', 'سجل الإعدادات', 'ماذا تغيّر ومن غيّره ومتى', 'sys-log')]],
     ['tpl', 'القوالب والمستندات', 'seal-check:navy', (function () { try { return tmTplCards('p').concat(tmTplCards('s'), tmShared().filter(function (x) { return ['سياسة التسعير والسداد', 'الضريبة ومواضعها في المستندات', 'الخصم والنقاط في العروض'].indexOf(x.t) < 0; })); } catch (err) { return [c('contract', 'قوالب العروض والعقود والفواتير', 'قوالب الشركاء والمتاجر والمستندات المشتركة', null)]; } })()],
     ['loy', 'نقاط ومكافآت تيرا', 'star:gold', [c('star:gold', 'إعدادات النقاط', 'معدلات الاكتساب وقيمة النقاط والحدود', 'sys-loy'), c('check-circle:teal', 'اعتماد النقاط', 'النقاط المعلّقة بانتظار الاعتماد', 'sys-loy-appr'),
-      c('tag:gold', 'الخصم والنقاط في العروض', 'حدود الخصم وأسبابه وقيمة النقطة في كل العروض', 'sys-disc')]]]));
+      c('tag:gold', 'الخصم والنقاط في العروض', 'حدود الخصم وأسبابه وقيمة النقطة في كل العروض', 'sys-disc')]]].filter(Boolean)));
 }
 function admRolesPage() {
   return admMount('roles', 'الأدوار والصلاحيات', async function () {
@@ -34212,7 +34212,7 @@ window.__teraApp.page = function (k, t, ic, run, up) { try { ICON[k] = ic; lp(k,
 window.__teraApp.token = function () { return liveToken(); };
 /* مركز التواصل (comm-staff.js): النداء والصلاحية وأقسام الفهرس وقراءة ملفات الاستيراد — بلا منطق عرض هنا */
 window.__teraApp.cmx = function () { return { get: clApi, post: clPost, adm: ADM, sec: MSGC_SEC,
-  can: function (k) { return typeof cuSecOk !== 'function' || cuSecOk(k); },
+  can: function (k) { return typeof cuSecOk !== 'function' || cuSecOk(k); }, perm: function (k) { return typeof cuCan === 'function' && !!cuCan(k); }, msg: { img: MSGC_IMG, att: MSGC_ATT },
   view: function (fn, t) { window.tqView(fn, t); },
   file: async function (path, type) { const r = await fetch(path, { headers: { Authorization: 'Bearer ' + (await liveToken()) }, cache: 'no-store' }); if (!r.ok) throw new Error('تعذّر فتح المرفق.'); const b = await r.arrayBuffer(); return new Blob([b], { type: type || r.headers.get('content-type') || 'application/octet-stream' }); },
   imp: { tpl: function (k) { ciTemplate(k); },
@@ -36055,7 +36055,7 @@ if (LIVE.on) {
   CU_SETLOG.push = function (row) { const r = lvLogPush.call(CU_SETLOG, row); lvSetPersist(row); return r; };
   ['sys-sla', 'sys-replies', 'sys-ntpl', 'sys-log', 'sys-disc', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-tax', 'sys-es'].forEach(function (k) {
     const P = LP[k]; if (!P) return; const r0 = P.run; P.run = function () { return lvSetReady(P.t || 'إعدادات النظام') || lvOk([].concat(r0.apply(this, arguments)).filter(Boolean)); }; });
-  LIVE_PAGES.admin['sys-invites'] = lvInvPage;
+  if (!TQN) LIVE_PAGES.admin['sys-invites'] = lvInvPage; /* المنصة الجديدة: «مركز التواصل ← الدعوات» (comm-staff.js) */
   if (/^\/staff/.test(location.pathname)) { LIVE_SET.at = -1; lvSetLoad(); }
 }
 /* ---------- v298: الإشعارات والإعلانات — ما وصل العملاء فعليًا داخل المنصة (admin_client_notifications · stf_21). الإرسال الجماعي موقوف: لا تُرسل أي رسالة من هنا الآن ---------- */

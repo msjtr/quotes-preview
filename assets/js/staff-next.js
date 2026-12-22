@@ -85,6 +85,7 @@
     'cu-admx-tr': 'fin', 'cu-admx-ck': 'fin', 'cu-admx-rp': 'fin', 'cu-admx-rpc': 'fin',
     'cu-admx-fee': 'fin', 'pay-center': 'fin-xfer', 'cu-paylinks': 'fin-xfer',
     'comm': 'comm-hub', 'comm-dir': 'comm-hub', 'comm-send': 'comm-hub', 'comm-rep': 'comm-hub', 'sys-push': 'comm-hub', 'cs-tickets': 'comm-hub', 'cx': 'comm-hub',
+    'comm-inv': 'comm-hub', 'sys-invites': 'comm-hub', 'sys-msgc': 'comm-hub', 'sys-msg': 'comm-hub', 'sys-tpl': 'comm-hub', 'sys-ntpl': 'comm-hub', 'comm-tpl': 'comm-hub', 'sys-csend': 'comm-hub', 'sys-cx': 'comm-hub', 'sys-cx-tpl': 'comm-hub', 'sys-bot': 'comm-hub',
     'cs-ticket': 'comm-hub', 'cx-dash': 'comm-hub', 'cx-review': 'comm-hub', 'cx-send': 'comm-hub', 'cx-log': 'comm-hub',
     'soon-emp': 'team-hub', 'soon-par': 'par-opp', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-opp' /* v1771 · v1774 */, 'par-opp-ext': 'par-opp' /* v1772 */, 'pt-opp-ext': 'pt-opp' /* v1773 */, 'par-rec-opp': 'par-ctr', 'par-rec-ext': 'par-ctr', 'pt-rec-opp': 'pt-ctr', 'pt-rec-ext': 'pt-ctr' /* v1819 */
   };
@@ -3129,12 +3130,11 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
   }
   /* v808: إعدادات النظام — مجموعات واضحة وكل عنصر في مكان واحد + بحث بدل شريط الشرائح المكرّر لعناوين الأقسام */
   var SG = [
-    ['الوصول والأمان', ['الأدوار والصلاحيات', 'المسمّيات الوظيفية', 'دعوات الحسابات', 'مدة الجلسة']],
+    ['الوصول والأمان', ['الأدوار والصلاحيات', 'المسمّيات الوظيفية', 'مدة الجلسة']],
     ['المنشأة والضريبة', ['بيانات المنشأة', 'الضريبة ومواضعها في المستندات']],
     ['المالية والدفع', ['الرسوم والضرائب والعمولات', 'إعدادات الدفع الإلكتروني', 'سداد قيمة المنتج']],
     ['العملاء والأهلية', ['إعدادات تدشين الحساب', 'أقسام ملف العميل', 'مركز إعدادات الأهلية']],
     ['النقاط والخصومات', ['إعدادات النقاط', 'الخصم والنقاط في العروض', 'اعتماد النقاط']],
-    ['التواصل', ['قوالب الرسائل', 'إعدادات الإرسال للعملاء', 'إعدادات تجربة العملاء والجودة', 'الرد الآلي']],
     ['القوالب والمستندات', ['قوالب المستندات', 'تنسيق الجداول', 'صفحة التحقق', 'التواقيع المعتمدة']],
     ['التشغيل', ['مدد الإنجاز', 'سجل الإعدادات']]
   ];
