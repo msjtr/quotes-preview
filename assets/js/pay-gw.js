@@ -325,10 +325,10 @@
   }
   function wTable(head, rows, hl) { return '<div class="gw-wtx"><table class="gw-wt"><thead><tr>' + head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r, i) { return '<tr' + (i === hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
   function claimPage() {
-    var X = claimData(), F = X.F, v = ST.cfv || 'sum';
+    var X = claimData(), F = X.F, v = ST.cfv || 'xf';
     if (!X.S.length) return '<section class="gw-pn">' + emp('check-circle', 'green', 'لا مطالبات ولا استفسارات مفتوحة في ' + PARTY[ST.party][0]) + '</section>';
     var h = '<section class="gw-pn">' + sumBar([['', 'عمليات المطالبة', X.S.length, X.td], ['c', 'مطالبات', X.nC, X.vC], ['q', 'استفسارات', X.nQ, X.vQ]])
-      + '<div class="gw-sc">' + seg([['sum', 'الملخص', 'file-text'], ['xf', 'التحويلات', 'bank'], ['cards', 'البطاقات', 'credit-card']], v, 'cfv')
+      + '<div class="gw-sc">' + seg([['xf', 'التحويلات', 'bank'], ['sum', 'الملخص', 'file-text'], ['cards', 'البطاقات', 'credit-card']], v, 'cfv')
       + '<span class="gw-end">' + (btn('ملف Paymob', 'cfpdf:pm', { g: 'download-simple', pri: 1, dis: ST.busy === 'pdf' }) + btn('ملف داخلي', 'cfpdf:full', { g: 'download-simple', dis: ST.busy === 'pdf' })) + '</span></div>';
     if (v === 'sum') h += card('file-text', 'ملخص المطالبة', kv([['عدد العمليات', cntA(X.S.length)], ['مطالبات — بطاقات صُنّفت «مدى» قبلها', cntA(X.nC) + ' · ' + F(X.vC) + ' ريال'], ['استفسارات — نسبة غير واردة في الاتفاقية', cntA(X.nQ) + ' · ' + F(X.vQ) + ' ريال'], ['فرق الرسوم', F(X.fd) + ' ريال'], ['فرق الضريبة 15٪', F(X.vd) + ' ريال'], ['الإجمالي المطلوب ردّه', '<b>' + F(X.td) + ' ريال</b>']]))
       + card('info', 'توضيح', '<div class="gw-bd">' + wTable(['البند', 'المقصود'], [['البطاقات', 'جميع البطاقات المستخدمة لدينا صادرة في السعودية من بنوك ومحافظ سعودية، فلا ينطبق عليها سعر البطاقات الدولية.'], ['خصمه Paymob', 'الرسوم التي خصمها Paymob فعلًا من التحويل، شاملةً الضريبة.'], ['المستحق حسب الاتفاقية', 'الرسوم حسب الملحق رقم (1)، شاملةً الضريبة 15٪.'], ['التفاصيل', 'لكل عملية إيصالها وملحقها في الملف المطبوع بعد الملخص.']]) + '</div>');
