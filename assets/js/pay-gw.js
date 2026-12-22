@@ -1023,7 +1023,7 @@
     var foc = document.activeElement && document.activeElement.getAttribute && (document.activeElement.getAttribute('data-q') ? '[data-q]' : document.activeElement.getAttribute('data-nlf') ? '[data-nlf="' + document.activeElement.getAttribute('data-nlf') + '"]' : document.activeElement.getAttribute('data-nlq') ? '[data-nlq]' : null);
     root.innerHTML = '<div class="gx-in0">' + body + '</div>' + mh + sheet() + toast();
     document.documentElement.classList.remove('gx-noscroll');
-    if (ST._scr) { var sk = ST._scr; ST._scr = 0; var tb = root.querySelector('.gx-tabs'); if (sk === 'top' && tb) { var y = tb.getBoundingClientRect().top + window.scrollY - 76; if (window.scrollY > y) window.scrollTo(0, y); } else if (typeof sk === 'number') window.scrollTo(0, sk); }
+    if (ST._scr) { var sk = ST._scr; ST._scr = 0; var tb = root.querySelector('.gx-tabs'), bd = root.querySelector('.gx-body'); if ((sk === 'top' || sk === 'up') && tb && bd) { var hd = document.querySelector('.t2-head'), hh = (hd ? hd.getBoundingClientRect().height : 0) + 8, stk = getComputedStyle(tb).position === 'sticky', y = stk ? bd.getBoundingClientRect().top + window.scrollY - hh - tb.getBoundingClientRect().height - 4 : tb.getBoundingClientRect().top + window.scrollY - hh; if (sk === 'top' || window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } else if (typeof sk === 'number') window.scrollTo(0, sk); }
     if (foc) { var e = root.querySelector(foc); if (e) { e.focus(); var l = e.value.length; try { e.setSelectionRange(l, l); } catch (er) { void er; } } }
     crumbs(); fixBidi(root); fixBidi(document.querySelector('.tqn-cr'));
   }
@@ -1051,7 +1051,7 @@
       else if (w === 'act') { var ap = hasPv(lp, 'rq') ? lp : 'ctr'; ST.tab = ap; ST.pv[ap] = hasPv(ap, ST.lav) ? ST.lav : 'rq'; }
       else if (w === 'lk') { var kp = hasPv(lp, 'lk') ? lp : 'ctr'; ST.tab = kp; ST.pv[kp] = 'lk'; }
       else ST.tab = w;
-      ST.view = null; ST.prev = null; ST.stack = []; ST.modal = null; ST.nw = null; ST.f = F0(); ST.page = 1; ST.dd = null; ST.rq = 'open'; ST._scr = 'top'; }
+      ST.view = null; ST.prev = null; ST.stack = []; ST.modal = null; ST.nw = null; ST.f = F0(); ST.page = 1; ST.dd = null; ST.rq = 'open'; ST._scr = 'up'; }
     else if (k === 'sc') { var f0 = fx(), np = p[1];
       if (np === 'all') ST.tab = 'xf';
       else { var nv = f0 === 'ops' ? 'ops' : f0 === 'act' ? (hasPv(np, ST.pv[ST.tab]) && /rq|df/.test(ST.pv[ST.tab]) ? ST.pv[ST.tab] : 'rq') : f0 === 'lk' ? 'lk' : 'px'; ST.tab = np; ST.pv[np] = nv; ST.lpk = np; }
@@ -1081,7 +1081,7 @@
     else if (k === 'back') { ST.view = ST.prev || null; ST.prev = null; ST._scr = 'top'; }
     else if (k === 'xs' || k === 'ls' || k === 'ss' || k === 'subs' || k === 'rq' || k === 'xv') { ST[k] = p[1]; ST.f = F0(); ST.page = 1; }
     else if (k === 'm') ST.modal = [p[1], p.slice(2).join(':')];
-    else if (k === 'close') { if (ST.modal && ST.modal[0] === 'pl') { ST._scr = ST._ly || 'top'; ST._ly = null; } ST.modal = null; }
+    else if (k === 'close') { if ((ST.modal && ST.modal[0] === 'pl') || (!ST.modal && ST.nw)) { ST._scr = ST._ly || 'top'; ST._ly = null; if (!ST.modal) ST.nw = null; } ST.modal = null; }
     else if (k === 'nlnew') { ST.nw = { step: 1, q: '', hours: '72', ltype: 'direct' }; ST.modal = null; ST._ly = window.scrollY; ST._scr = 'top'; if (!NWD.D) nwLoad(); }
     else if (k === 'nw') { if (nwAct(p)) return; }
     else if (k === 'pl') { var sp = ST.pl;
