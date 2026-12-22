@@ -99,6 +99,8 @@ button.gw-lr:hover{background:#F8FAFD}
 .gw-pgr{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
 .gw-gpg{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:8px 14px;border-top:1px dashed var(--line,#e3e8f0);font-size:12px;color:var(--mut)}
 .gw-gpg .gw-n{margin-inline-end:auto}
+.gw-lg + .gw-lh{background:var(--bg);border-top:1px solid var(--line)}
+.gw-aml{display:block;font-size:10.5px;font-weight:600;color:var(--mut);line-height:1.2}
 .gw-emp{padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--mut)}
 .gw-emp b{color:var(--ink);font-size:15px}
 

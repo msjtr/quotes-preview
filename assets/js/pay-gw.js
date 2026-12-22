@@ -254,16 +254,18 @@
     var L = o.L; if (!L.length) return emp('magnifying-glass', 'slate', 'لا نتائج', 'غيّر البحث أو التصفية');
     /* v2099: كل الأشهر ظاهرة دائمًا بعددها ومبلغها الكاملين — والصفحات (10/20/50/100/الكل) داخل الشهر المفتوح، لا تقطيع للقائمة قبل التجميع */
     var size = ST.size, G = {}, ord = []; L.forEach(function (x) { var k = mk(x.at); if (!G[k]) { G[k] = []; ord.push(k); } G[k].push(x); });
-    var h = '<div class="gw-lt"><div class="gw-lh" style="grid-template-columns:' + o.cols + '">' + o.head + '</div>';
+    /* v2102: عناوين الأعمدة داخل الشهر المفتوح فوق بنوده — لا رأس أعمدة فوق أشهر مطوية فارغة؛ وصف الشهر يحمل عدده وتفصيله ومبلغه */
+    var h = '<div class="gw-lt">';
     ord.forEach(function (k) { var key = ST.tab + ST.party + k, on = !!ST.open[key], A = G[k];
-      h += '<button type="button" class="gw-lg" data-a="grp:' + key + '" aria-expanded="' + on + '">' + T('calendar-blank', 'blue', 'is-sm') + '<span><b>' + mName(k) + '</b><small> · ' + cnt(A.length, o.w || OPW) + '</small></span><span class="gw-am gw-n gw-cx">' + (o.amt ? N(sum(A, o.amt)) + '<small>ر.س</small>' : '') + '</span>' + I('caret-down', 18).replace('class="gx-i"', 'class="gx-i gw-cv"') + '</button>';
+      h += '<button type="button" class="gw-lg" data-a="grp:' + key + '" aria-expanded="' + on + '">' + T('calendar-blank', 'blue', 'is-sm') + '<span><b>' + mName(k) + '</b><small> · ' + cnt(A.length, o.w || OPW) + (o.gsub ? o.gsub(A) : '') + '</small></span><span class="gw-am gw-n gw-cx">' + (o.amt ? (o.amtL ? '<small class="gw-aml">' + o.amtL + '</small>' : '') + N(sum(A, o.amt)) + '<small>ر.س</small>' : '') + '</span>' + I('caret-down', 18).replace('class="gx-i"', 'class="gx-i gw-cv"') + '</button>';
       if (!on) return;
+      h += '<div class="gw-lh" style="grid-template-columns:' + o.cols + '">' + o.head + '</div>';
       var pages = Math.max(1, Math.ceil(A.length / size)), pg = Math.min(pages, Math.max(1, (ST.gpg || {})[key] || 1));
       h += A.slice((pg - 1) * size, pg * size).map(o.row).join('');
       if (pages > 1) h += '<div class="gw-gpg"><span class="gw-n">' + ((pg - 1) * size + 1) + '–' + Math.min(A.length, pg * size) + ' من ' + A.length + ' في ' + mName(k) + '</span>' + btn('السابق', 'gpg:' + key + ':-1', { sm: 1, dis: pg <= 1 }) + btn('التالي', 'gpg:' + key + ':1', { sm: 1, dis: pg >= pages }) + '</div>';
     });
-    return h + '</div><div class="gw-ft"><span>عرض في كل شهر</span><span class="gw-sz">' + [10, 20, 50, 100, 'الكل'].map(function (n) { var v = n === 'الكل' ? 9999 : n; return '<button type="button" class="' + (ST.size === v ? 'is-on' : '') + '" data-a="size:' + v + '">' + n + '</button>'; }).join('') + '</span>'
-      + '<span class="gw-pgr"><span class="gw-n">' + L.length + ' في ' + ord.length + (ord.length > 2 && ord.length < 11 ? ' أشهر' : ' شهر') + '</span></span></div>';
+    return h + '</div><div class="gw-ft"><span>عدد البنود الظاهرة في الشهر</span><span class="gw-sz">' + [10, 20, 50, 100, 'الكل'].map(function (n) { var v = n === 'الكل' ? 9999 : n; return '<button type="button" class="' + (ST.size === v ? 'is-on' : '') + '" data-a="size:' + v + '">' + n + '</button>'; }).join('') + '</span>'
+      + '</div>';
   }
   var qm = function (x, keys) { var q = String(ST.f.q || '').trim(); return !q || keys.some(function (k) { return String(x[k] == null ? '' : x[k]).indexOf(q) >= 0; }); };
   var sorter = function (L, f) { var s = ST.f.sort; L = L.slice(); if (s === 'الأقدم') L.reverse(); else if (s === 'الأعلى مبلغًا') L.sort(function (a, b) { return Math.abs(f(b)) - Math.abs(f(a)); }); return L; };
@@ -299,7 +301,8 @@
     var cur = TY.filter(function (t) { return t[0] === ST.f.st; })[0];
     var L = sorter(L0.filter(function (x) { return (!cur || cur[3](x)) && qm(x, ['s', 't']); }), function (x) { return x.amt; });
     return '<section class="gw-pn">' + sumBar([['', 'الكل', L0.length]].concat(TY.map(function (t) { return [t[0], t[1], t[2].length, t[0] === 'rq' || t[0] === 'op' ? null : sum(t[2], function (x) { return x.amt; })]; })))
-      + toolbar('ابحث برقم العملية أو الاسم…', [sortD]) + selBar(L) + ledger({ L: L, cols: QC, head: '<span>البند</span><span>' + (done ? 'النتيجة' : 'المطلوب') + '</span><span>التاريخ</span><span class="gw-am">المبلغ / الفرق</span><span>الحالة</span>', row: qRow, w: ['بند واحد', 'بندان', 'بنود', 'بندًا'] }) + '</section>';
+      + toolbar('ابحث برقم العملية أو الاسم…', [sortD]) + selBar(L) + ledger({ L: L, cols: QC, head: '<span>البند</span><span>' + (done ? 'النتيجة' : 'المطلوب') + '</span><span>التاريخ</span><span class="gw-am">المبلغ / الفرق</span><span>الحالة</span>', row: qRow, w: ['بند واحد', 'بندان', 'بنود', 'بندًا'], amtL: 'الفروقات', amt: function (x) { return x.ty === 'df' ? Math.abs(x.amt) : 0; },
+        gsub: function (A) { var c = A.filter(function (x) { return x.k === 'claim'; }).length, q = A.filter(function (x) { return x.k === 'q'; }).length, r = A.length - c - q; return [c ? ' · مطالبات ' + c : '', q ? ' · استفسارات ' + q : '', r ? ' · أخرى ' + r : ''].join(''); } }) + '</section>';
   }
 
   /* v2093: تحديد فروقات وتنزيل إيصالاتها PDF بهوية تيرا */
