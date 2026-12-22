@@ -4417,13 +4417,14 @@ const openNs = (k) => { FX.ns = k; FX.nv = 'client'; go('notif'); };
 /* v390: الإشعارات المرسلة للحساب من الإدارة (الرسالة المباشرة وإشعار الجوال لحساب محدد) — تُحفظ في القاعدة وتظهر في مركز الإشعارات
    (my_inbox · stf_38 — إشعارات صاحب الجلسة وحده). في العيّنة لا شيء. */
 const DBN = { at: 0, busy: false, rows: [] };
-const DBN_STAFF = ['pay_received', 'pay_refund', 'pay_failed', 'pay_op_request', 'transfer_submitted', 'service_request', 'profile_review', 'par_dep', 'par_join', 'par_fin', 'par_req']; /* v2122: + إشعارات الشركاء */ /* v537: + إشعارات التوثيق */
+const DBN_STAFF = ['desk_new', 'desk_reply', /* v2132: التذاكر الجديدة وردود العملاء — كانت تُحفظ ولا تظهر في إشعارات الفريق */ 'pay_received', 'pay_refund', 'pay_failed', 'pay_op_request', 'transfer_submitted', 'service_request', 'profile_review', 'par_dep', 'par_join', 'par_fin', 'par_req']; /* v2122: + إشعارات الشركاء */ /* v537: + إشعارات التوثيق */
 const DBN_KINDS = ['direct_message', 'pay_op_decision', 'transfer_decision', 'client_event', 'bank_transfer'].concat(DBN_STAFF); /* v577: + أحداث العميل وروابط التحويل البنكي */
 /* v646: كل إشعار للفريق يفتح صفحة إجرائه — إيصال التحويل يفتح مراجعته نفسها، وطلب الإلغاء أو الاسترداد صندوقه، وفشل الدفع عمليات البوابة؛ والسداد والاسترداد ملف العميل */
 function ntStaffAct(x) {
   /* v649: إشعار إسناد التوثيق يفتح الطلب، وإسناد المراسلة يفتح المراسلة */
   { const xm = x.meta || x.data || {}, ver = x.ver || xm.ver, desk = x.desk || xm.desk;
     if (ver && typeof admVerOpen2 === 'function') return ['فتح طلب التوثيق', function () { admVerOpen2({ id: ver, name: '' }); }];
+    if (desk && TQN) return ['فتح التذكرة', function () { go('other', 'cs-tickets'); setTimeout(function () { if (window.__commTicket) window.__commTicket(desk); }, 60); }]; /* v2132 */
     if (desk && typeof deskOpen === 'function') return ['فتح المراسلة', function () { deskOpen(desk); }];
     /* v655: الإشعار الذي يحمل صفحته يفتحها مباشرة (طلبات تحديث الملف، الطلبات الجديدة…) */
     const pg = x.page || xm.page; if (pg && /^[a-z0-9-]{2,30}$/.test(String(pg))) return ['فتح الصفحة', function () { if (/^par_/.test(x.kind || '') && x.pid && (pg === 'par-dep' || pg === 'par-ctr') && window.__parOpen) return window.__parOpen(pg, x.pid, x.pno || ''); if (xm.uid || x.uid) { FX.pfc = xm.uid || x.uid; ADM.pfc = xm.uid || x.uid; } go('other', String(pg)); }]; }
@@ -4474,7 +4475,7 @@ function dbFresh() {
     const seen = dbSeen(), rd = FX.nread || (FX.nread = {});
     Object.keys(seen).forEach(function (k) { if (seen[k] === 2) rd[k] = true; });
     DBN.rows.forEach(function (x) { if (!seen['db:' + x.id] && window.TQ_PUSH_SEEN && window.TQ_PUSH_SEEN(x.title, x.body)) { seen['db:' + x.id] = 1; dbMark(['db:' + x.id]); } });
-    const n = DBN.rows.filter(function (x) { return dbRole(x) && !(x.kind === 'par_dep' && /أُرسل له «/.test(x.body || '')) /* v2126: نسخة رسالة أرسلها الفريق تبقى في المركز ولا تنبثق */ && !seen['db:' + x.id] && Date.now() - new Date(x.created_at).getTime() < 864e5; })[0];
+    const n = DBN.rows.filter(function (x) { return dbRole(x) && !/^desk_/.test(x.kind || '') /* v2132: التذاكر في الجرس بلا نافذة منبثقة */ && !(x.kind === 'par_dep' && /أُرسل له «/.test(x.body || '')) /* v2126: نسخة رسالة أرسلها الفريق تبقى في المركز ولا تنبثق */ && !seen['db:' + x.id] && Date.now() - new Date(x.created_at).getTime() < 864e5; })[0];
     if (!n || !window.TQ_PUSH_SHOW) return;
     dbMark(['db:' + n.id]);
     window.TQ_PUSH_SHOW({ k: 'admin', t: n.title || 'إشعار من تيرا', b: n.body || '' });
