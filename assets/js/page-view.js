@@ -16,7 +16,7 @@ var want = V && (V.role === 'investor' ? 'partner' : 'staff');
 /* جلسة قديمة أو لموظف آخر، أو فُتحت منصة أخرى أثناءها: تُغلق ولا يبقى أثرها */
 if (V && (V.by !== sub() || !(Date.now() - V.t < 36e5) || want !== SEC || !Array.isArray(V.reads))) { if (V.by === sub()) log('exit', '', 'أُغلقت صفحة الاطلاع', true); clear(); V = null; }
 function goBack() { var n = 0, t = setInterval(function () { var a = window.__teraApp; if (++n > 160) return clearInterval(t); if (!a || !a.secReady || !a.secReady()) return; clearInterval(t); try { sessionStorage.removeItem(BACK); } catch (e) { void e; } a.go('other', 'cpg-access'); }, 250); }
-if (!V) { try { if (SEC === 'staff' && sessionStorage.getItem(BACK)) goBack(); } catch (e) { void e; } return; }
+if (!V) { try { if (SEC === 'staff' && sessionStorage.getItem(BACK)) { sessionStorage.setItem('tera-preview-nav-v1:staff', JSON.stringify({ tab: 'other', other: 'cpg-access' })); /* المنصة تستعيد آخر موضع محفوظ بعد اكتمال التحميل */ goBack(); } } catch (e) { void e; } return; }
 
 var MSG = 'هذه صفحة ' + V.name + ' للاطلاع فقط، ولا يُنفَّذ منها أي إجراء.', busy = false, told = 0, seen = {};
 var PAR = ['par_market', 'par_my_bank', 'par_my_contract', 'par_my_contracts', 'par_my_deposits', 'par_my_home', 'par_my_ledger', 'par_my_restrictions', 'par_my_schedule', 'par_my_withdrawals', 'par_wd_info', 'par_holidays', 'par_upload_mb', 'par_bank_accounts', 'par_inv_view', 'par_contract_terms', 'par_contract_sign', 'par_sign_state', 'par_ct_cancel_preview'];
