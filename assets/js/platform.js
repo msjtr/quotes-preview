@@ -27785,7 +27785,9 @@ async function clPost(path, body) {
   const t = await liveToken();
   const r = await fetch(path, { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body || {}) });
   if (r.status === 401) { toLogin(); throw new Error('auth'); }
-  return (await r.json().catch(function () { return null; })) || { ok: false, message: 'تعذّر الاتصال بالخادم.' };
+  const j = (await r.json().catch(function () { return null; })) || { ok: false, message: 'تعذّر الاتصال بالخادم.' };
+  /* v2138: خطأ الوسيط (502) يصل JSON بلا ok ولا error، فلا يُعامل كنجاح */
+  return !r.ok && j.ok === undefined && j.error === undefined ? { ok: false, status: r.status, message: j.message || 'تعذّر الاتصال بالخادم. حاول مرة أخرى.' } : j;
 }
 const liveOk = (b) => { b.setAttribute('data-live-ok', ''); return b; };
 const LIVE_FX = { email_code: 'رمز إلى البريد الإلكتروني', whatsapp_code: 'رمز عبر واتساب', totp: 'تطبيق المصادقة', recovery_code: 'الرقم الإضافي', extra_code: 'الرقم الإضافي' };
