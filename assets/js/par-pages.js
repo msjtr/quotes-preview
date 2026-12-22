@@ -940,7 +940,7 @@ var tsv = function (g, c) { var h = typeof window.__tqTile === 'function' ? wind
 var DHEX = { saffron: '#F0A12B', blue: '#3B74E8', violet: '#7559F0', teal: '#0FA3A8', green: '#22A86B', red: '#EB5A45', slate: '#7C8899' };
 var rowsV = function (n) { var a = Math.ceil(n / 2), b = Math.max(1, n - a); return '--egc:' + (2 * a * b) + ';--eg1:' + (2 * b) + ';--eg2:' + (2 * a) + ';--egt:' + (a * b); };
 var atT = function (t) { if (!t) return ''; try { return new Date(t).toLocaleString('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(t); } };
-var DEP_DONE = ['credited', 'completed'], DEP_DEAD = ['rejected', 'cancelled'];
+var DEP_DONE = ['credited', 'completed'], DEP_DEAD = ['rejected', 'cancelled', 'refunded'];
 var shortN = function (n) { var a = String(n || '').trim().split(/\s+/); return a.length > 1 ? a[0] + ' ' + a[a.length - 1] : a[0] || ''; };
 var tAgo = function (t) { var m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? 'الآن' : m < 60 ? 'منذ ' + m + ' د' : m < 1440 ? 'منذ ' + Math.round(m / 60) + ' س' : 'منذ ' + Math.round(m / 1440) + ' يوم'; };
 /* تصنيف أحداث السجل (eg13LogC) بمطابقة نصّية: تُحذف الحركات عدا الشدّة، و«أُنشئ» تبقى بضمّتها كما يطابقها القالب */
@@ -959,7 +959,7 @@ var depTrack = function (d, pt) {
     d.status === 'needs_changes' ? ['بانتظار الاستكمال', 'arrow-counter-clockwise', 'violet', ''] : [pt ? 'المراجعة' : 'المطابقة مع الكشف', 'list-checks', 'violet', d.resubmitted_at ? 'بعد الاستكمال' : ''], ['القرار', 'seal-check', 'teal', d.decided_at && !dead ? atT(d.decided_at) : ''], ['إضافة الرصيد', 'wallet', 'green', done ? atT(d.decided_at) : '']];
   var trkEl = el('div', { class: 'egl-trk8 egl-trk7' + (done ? ' is-done' : dead ? ' is-dead' : ''), role: 'list', style: rowsV(S5.length), 'aria-label': 'مراحل الطلب' }, S5.map(function (z, i) {
     var s = dead ? (i < lvl ? 'is-ok' : i === lvl ? 'is-stop' : 'is-todo') : i < lvl ? 'is-ok' : i === lvl ? 'is-now' : 'is-todo';
-    var cn = s === 'is-stop' ? 'red' : s === 'is-todo' ? 'slate' : done ? 'green' : z[2], nt = s === 'is-now' ? (d.status === 'needs_changes' ? (pt ? 'عندك للاستكمال' : d.fix_opened_at && new Date(d.fix_opened_at) >= new Date(d.returned_at) ? 'يستكمل الآن' : d.seen_at && new Date(d.seen_at) >= new Date(d.returned_at) ? 'اطّلع' : 'عند الشريك') : 'الآن') : s === 'is-stop' ? (d.status === 'rejected' ? 'رُفض' : 'أُلغي') : z[3];
+    var cn = s === 'is-stop' ? 'red' : s === 'is-todo' ? 'slate' : done ? 'green' : z[2], nt = s === 'is-now' ? (d.status === 'needs_changes' ? (pt ? 'عندك للاستكمال' : d.fix_opened_at && new Date(d.fix_opened_at) >= new Date(d.returned_at) ? 'يستكمل الآن' : d.seen_at && new Date(d.seen_at) >= new Date(d.returned_at) ? 'اطّلع' : 'عند الشريك') : 'الآن') : s === 'is-stop' ? (d.status === 'rejected' ? 'رُفض' : d.status === 'refunded' ? 'أُعيد المبلغ' : 'أُلغي') : z[3];
     return el('div', { class: 'egl-stp ' + s + (i >= Math.ceil(S5.length / 2) ? ' is-r2' : ''), role: 'listitem', style: '--sc:' + DHEX[cn] }, [
       el('span', { class: 'egl-stp-h' }, [el('span', { class: 'egl-stp-ic', 'aria-hidden': 'true' }, [tsv(s === 'is-stop' ? 'x-circle' : z[1], cn)]), el('span', { class: 'egl-stp-t' }, [el('span', { class: 'egl-stp-n', text: z[0] })])]),
       el('span', { class: 'egl-stp-bar' }), nt ? el('span', { class: 'egl-stp-st' + (s === 'is-ok' ? ' is-ok' : ''), text: nt }) : null]);
@@ -3484,7 +3484,7 @@ if (ADM) {
    * ← مسار الطلب (egl-trk8) والمطلوب الآن ← الأقسام (eg13-path): بيانات التحويل · المرفقات (معاينة · استبدال · إضافة) · القرار · السجل */
   var eqk = function () { try { return window.__teraApp.eqKit ? window.__teraApp.eqKit() : null; } catch (e) { return null; } };
   var depNow = function (d) {
-    if (DEP_DEAD.indexOf(d.status) >= 0) return d.status === 'rejected' ? 'رُفض الطلب' + (d.reject_reason ? ': ' + d.reject_reason : '') : 'ألغى الشريك الطلب';
+    if (DEP_DEAD.indexOf(d.status) >= 0) return d.status === 'rejected' ? 'رُفض الطلب' + (d.reject_reason ? ': ' + d.reject_reason : '') : d.status === 'refunded' ? 'أُعيد المبلغ' : 'ألغى الشريك الطلب';
     if (DEP_DONE.indexOf(d.status) >= 0) return 'أُضيف المبلغ إلى محفظة الشريك';
     if (d.status === 'needs_changes') return 'بانتظار استكمال الشريك';
     if (!d.received_at) return 'استلم الطلب للبدء';

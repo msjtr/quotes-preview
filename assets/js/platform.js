@@ -14701,7 +14701,7 @@ function secTwofa() {
       : lvRow(DS.button(LVS.app ? 'إعادةُ التهيئة' : 'تهيئةُ التطبيق', { tone: LVS.app ? null : 'primary', size: 'sm', onClick: function () { LVS.flow = 'app'; draw(); } }))]);
   return [f === 'app' ? app : lvGrid2([mail, app]), f === 'app' ? mail : null, DS.note('info', 'التأكيدُ يتمُّ داخلَ نافذةِ التهيئة', 'سرُّ التطبيقِ لا يُعرَضُ ولا يُسجَّلُ بعدَ التأكيد.')].filter(Boolean);
 }
-const DEV_ST = { ok: ['مُصرَّح', 'ok'], wait: ['بانتظار التصريح', 'warn'], block: ['محجوب', 'danger'], off: ['سُحب التصريح', null] };
+const DEV_ST = { ok: ['مُصرَّح', 'ok'], wait: ['بانتظار التصريح', 'warn'], block: ['محجوب', 'danger'], off: ['سُحب التصريح', null], cur: ['نشِط الآن', 'info'] };
 function secDevices() {
   const D = lvDevs(), cnt = (s) => D.filter(function (d) { return d.st === s; }).length;
   return [lvStats([{ ic: 'ok', k: 'مُصرَّحٌ لها', v: cnt('ok') }, { ic: 'clock', k: 'بانتظارِ التصريح', v: cnt('wait'), tone: cnt('wait') ? 'warn' : null }, { ic: 'warn', k: 'محجوبة', v: cnt('block') }, { ic: 'device', k: 'حدُّ الأجهزة', v: 3 }]),
@@ -26595,7 +26595,7 @@ function liveFactorFlags() {
 /* مركز الأمان: الأجهزة والجلسات الحقيقية — والتحقق بالبريد مفروض عند كل دخول */
 function liveSec(o) {
   const D = function (v) { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d : T0; };
-  LVS.devs = (o.devices || []).map(function (d, i) { return { id: d.id || 'd' + i, did: d.device_id || d.id || '', n: d.label || d.device_label || 'جهاز', type: d.type || d.device_type || '', os: d.os || '', br: d.browser || '', st: d.status === 'authorized' ? 'ok' : d.status === 'blocked' ? 'block' : d.status === 'deauthorized' || d.status === 'rejected' ? 'off' : 'wait',
+  LVS.devs = (o.devices || []).map(function (d, i) { return { id: d.id || 'd' + i, did: d.device_id || d.id || '', n: d.label || d.device_label || 'جهاز', type: d.type || d.device_type || '', os: d.os || '', br: d.browser || '', st: d.status === 'authorized' ? 'ok' : d.status === 'blocked' ? 'block' : d.status === 'deauthorized' || d.status === 'rejected' || d.status === 'replaced' ? 'off' : 'wait',
     first: D(d.first_seen_at || d.created_at), last: D(d.last_seen_at || d.updated_at), uses: Number(d.uses || d.login_count) || 0, why: d.status === 'authorized' ? '' : 'جهاز جديد', cur: !!(d.current || d.is_current) }; });
   LVS.sess = (o.sessions || []).map(function (x, i) { return { id: String(x.id || 'S' + i).slice(0, 8).toUpperCase(), in: D(x.started_at || x.created_at), last: D(x.last_seen_at || x.started_at), st: x.ended_at ? 'انتهت' : 'نشطة', role: S.role === 'admin' ? 'الموظف' : 'العميل', dev: [x.browser, x.os].filter(Boolean).join(' · ') || x.device_label || x.label || 'جهاز', cur: !!(x.current || x.is_current) }; });
   LVS.mail = true;
@@ -26605,7 +26605,7 @@ function liveSecFill() { if (window.__cpvUid) return; /* v505: في «صفحة �
   const ua = navigator.userAgent, br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : 'المتصفح';
   const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac OS/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : '';
   if (!Array.isArray(LVS.devs)) LVS.devs = []; if (!Array.isArray(LVS.sess)) LVS.sess = [];
-  if (!LVS.devs.some(function (d) { return d.cur; })) LVS.devs.unshift({ id: 'cur', n: 'هذا الجهاز', type: /Mobi/.test(ua) ? 'جوال' : 'حاسوب', os: os, br: br, st: 'ok', first: T0, last: new Date(), uses: 1, why: '', cur: true });
+  if (!LVS.devs.some(function (d) { return d.cur; })) LVS.devs.unshift({ id: 'cur', n: 'هذا الجهاز', type: /Mobi/.test(ua) ? 'جوال' : 'حاسوب', os: os, br: br, st: 'cur' /* الخادم لم يؤكد تصريحه، فلا يُحسب ضمن حد الأجهزة */, first: T0, last: new Date(), uses: 1, why: '', cur: true });
   if (!LVS.sess.some(function (x) { return x.cur; })) LVS.sess.unshift({ id: 'CURRENT', in: new Date(), last: new Date(), st: 'نشطة', role: S.role === 'admin' ? 'الموظف' : 'العميل', dev: [br, os].filter(Boolean).join(' · '), cur: true });
 }
 /* العضوية: من my_membership؛ وإن لم تُدشَّن بعد تظهر البطاقة نفسها بحالة «بانتظار التدشين» وبلا نقاط */
