@@ -315,7 +315,7 @@
   function diffPdf(ids, mode) {
     var L = ids.map(function (id) { return DF.filter(function (d) { return d.id === id; })[0]; }).filter(Boolean); if (!L.length) return;
     ST.busy = 'pdf'; paint();
-    window.__teraApp.token().then(function (t) { return fetch('/admin/api/pay/diffs/pdf', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode === 'pm' ? 'pm' : 'full', items: L.map(function (d) { var o = opBy(d.op) || {}; return { trx: d.trx, kind: d.k, expected: d.exp, actual: d.act, status: d.st, party: dfPk(d), xfer: d.xf, order: (o.gw && o.gw.order) || '', name: o.name || '', ref: o.ref || '' }; }) }) }); })
+    window.__teraApp.token().then(function (t) { return fetch('/admin/api/pay/diffs/pdf', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode === 'pm' ? 'pm' : 'full', items: L.map(function (d) { var o = opBy(d.op) || {}; return { trx: d.trx, kind: d.k, expected: d.exp, actual: d.act, status: d.st, party: dfPk(d), xfer: d.xf, order: (o.gw && o.gw.order) || '', name: o.name || '', ref: o.ref || '', why: dfWhy(d, mode === 'pm') }; }) }) }); })
       .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error((j && j.message) || 'تعذّر إنشاء الإيصالات.'); }, function () { throw new Error('تعذّر إنشاء الإيصالات.'); }); return r.blob(); })
       .then(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = (mode === 'pm' ? 'paymob-' : 'tera-') + (L.length === 1 ? 'diff-' + L[0].trx : 'diffs-' + L.length) + '.pdf'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
         ST.busy = ''; ST.toast = ['ok', (L.length === 1 ? 'نُزّل الإيصال' : 'نُزّلت ' + L.length + ' إيصالات في ملف واحد') + (mode === 'pm' ? ' — نسخة Paymob بلا بيانات العملاء' : ' — النسخة الداخلية الكاملة')]; paint(); })
@@ -518,19 +518,28 @@
     if (d.k === 'amt') return [['clipboard-text', 'يبقى مستحقًا في الدفعة', 'يظهر الباقي ' + N(Math.abs(d.diff)) + ' ر.س على الدفعة نفسها', 1], ['link-simple', 'تحصيله برابط دفع للعميل', 'يُنشأ رابط بالباقي من «رابط دفع لعميل»', 1], ['buildings', 'تتحمله المنصة', 'تُقفل الدفعة ويُقيَّد الفرق على المنصة', 0]];
     return [['arrow-counter-clockwise', 'استُرد من Paymob', 'يُسجَّل المبلغ المسترد وتاريخه في التحويل القادم', 0], ['file-text', 'خطأ في التقرير', 'لا فرق فعلي — يُصحَّح من التقرير التالي', 0], ['buildings', 'تتحمله المنصة', 'يُقيَّد مصروفًا على المنصة', 0]];
   }
+  /* v2104: «ما المشكلة / المطلوب» لكل فرق — نص واحد للصفحة وللإيصالات. pm: نسخة Paymob بلا رقم بطاقة ولا بيانات عميل (البطاقة تُعرَّف بأرقام عملياتها السابقة) */
+  function dfWhy(d, pm) {
+    var o = opBy(d.op) || {}, a = o.amt || 0, rt = function (v) { if (!a || !v) return ''; var r = (v / 1.15 - 1) / a * 100; return r > 0 && r < 20 ? (Math.round(r * 100) / 100) + '٪ + 1 ريال' : ''; }, rAct = rt(d.act), F = function (v) { return R2(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var AGR = 'مدى 1٪ + 1 ريال، والبطاقات المحلية 2.7٪ + 1 ريال، والدولية 3.7٪ + 1 ريال، وتُضاف ضريبة 15٪ على الرسوم';
+    if (d.k === 'q') return [['المشكلة', 'عملية بمبلغ ' + F(a) + ' ريال' + (MT[o.m] ? ' عبر ' + MT[o.m] : '') + ' احتُسبت رسومها ' + F(d.act) + ' ريال' + (rAct ? ' (' + rAct + ')' : '') + '، وهذه النسبة غير واردة في الاتفاقية (' + AGR + ')، ولم يُحدَّد نوع البطاقة في تقرير Paymob.'],
+      ['المطلوب', 'تحديد نوع البطاقة وتطبيق سعر الاتفاقية عليها: إن كانت محلية فالرسوم الصحيحة ' + F(d.exp) + ' ريال والفرق ' + F(d.diff) + ' ريال يُرَدّ.']];
+    if (d.k === 'claim') {
+      var PM = OPS.filter(function (x) { return x.id !== o.id && o.l4 && x.l4 === o.l4 && x.m === 'mada' && OKST.indexOf(x.st) >= 0 && String(x.at) < String(o.at); }).sort(function (p1, p2) { return String(p1.at) < String(p2.at) ? 1 : -1; });
+      var cnt = PM.length === 1 ? 'عملية سابقة' : PM.length === 2 ? 'عمليتين سابقتين' : PM.length + ' عمليات سابقة', ex = PM.slice(0, 3).map(function (x) { return x.trx + ' (' + dD(x.at) + ')'; }).join('، ');
+      var p = o.m === 'mada' || o.m === 'stc' ? 'سُجّلت هذه العملية «مدى»' : 'سُجّلت هذه العملية «' + (MT[o.m] || '—') + '»' + (PM.length ? '، والبطاقة نفسها' + (pm ? '' : ' •' + o.l4) + ' سُجّلت «مدى» في ' + cnt + ': ' + ex + (PM.length > 3 ? ' وغيرها' : '') : '');
+      return [['المشكلة', p + '، ثم احتُسبت رسومها ' + F(d.act) + ' ريال' + (rAct ? ' (' + rAct + ')' : '') + ' بدل ' + F(d.exp) + ' ريال بسعر مدى المتفق عليه (1٪ + 1 ريال).'],
+        ['المطلوب', 'ردّ الفرق ' + F(d.diff) + ' ريال، ومعاملة البطاقة بسعر مدى في العمليات القادمة.']];
+    }
+    return d.t ? [['المشكلة', d.t + (d.note ? ' — ' + d.note : '')]] : [];
+  }
   function pageDf(d) {
     var o = opBy(d.op) || { id: '', trx: d.trx, name: '', m: 'unk', l4: '' }, K = DK[d.k] || DK.other, x = d.xf && xfBy(d.xf), S0 = DST[d.st], pk = dfPk(d);
     var lab = { claim: ['المتفق عليه مع الضريبة', 'في تقرير Paymob'], q: ['أقرب سعر في الاتفاق', 'في تقرير Paymob'], amt: ['المطلوب', 'المدفوع'], par: ['المحصّل من الشريك', 'رسوم Paymob الفعلية'], other: ['المتوقع', 'الفعلي'] }[d.k] || ['المتوقع', 'الفعلي'];
     var h = rhead(K[0], K[1], K[2] + ' · ' + (d.manual ? 'سُجّل ' : 'رُصد ') + dD(d.at), H(d.t), chip(S0[0], d.st === 'closed' ? 'ok' : d.st === 'open' ? 'warn' : 'info') + '<span>العملية ' + B(d.trx) + (o.name ? ' · ' + H(o.name) : '') + '</span>', 'الفرق', Mb(d.diff), d.st === 'closed' ? 'ok' : 'warn');
     var rt = function (v) { var a = o.amt || 0; if (!a || !v) return ''; var r = (v / 1.15 - 1) / a * 100; return r > 0 && r < 20 ? (Math.round(r * 100) / 100) + '٪ + 1' : ''; }, rAct = rt(d.act), rExp = rt(d.exp);
     var AGR = 'مدى <bdi dir="ltr">1٪ + 1</bdi> · البطاقات المحلية <bdi dir="ltr">2.7٪ + 1</bdi> · الدولية <bdi dir="ltr">3.7٪ + 1</bdi> ر.س (والضريبة 15٪ على الرسوم)';
-    var why = d.k === 'q' ? '<b>ما المشكلة:</b> على عملية ' + N(o.amt) + ' ر.س' + (o.m && MT[o.m] ? ' (' + MT[o.m] + ')' : '') + ' أخذ Paymob ' + N(d.act) + ' ر.س' + (rAct ? ' — أي <bdi dir="ltr">' + rAct + '</bdi> ر.س' : '') + '، وهذا السعر غير موجود في الاتفاق: ' + AGR + '. ولم يذكر Paymob نوع البطاقة في تقريره، فلا يُعرف أي سعر كان يجب.<br><b>المطلوب:</b> اسأل Paymob عن نوع البطاقة والسعر الذي طبّقه — إن كانت محلية فالفرق ' + N(d.diff) + ' ر.س مطالبة، وإن كانت دولية فالرسوم الصحيحة أعلى.'
-      : d.k === 'claim' ? (function () {
-        /* v2103: سبب المطالبة من البيانات — البطاقة نفسها سجّلها Paymob «مدى» في عمليات سابقة ثم احتسب هذه بسعر أعلى */
-        var PM = OPS.filter(function (x) { return x.id !== o.id && o.l4 && x.l4 === o.l4 && x.m === 'mada' && OKST.indexOf(x.st) >= 0 && String(x.at) < String(o.at); }), last = PM.sort(function (p1, p2) { return String(p1.at) < String(p2.at) ? 1 : -1; })[0];
-        var reg = o.m === 'mada' || o.m === 'stc' ? 'سجّل Paymob هذه العملية «مدى»' : 'سجّل Paymob هذه العملية «' + (MT[o.m] || '—') + '»' + (PM.length ? '، والبطاقة نفسها ' + B('•' + o.l4) + ' سجّلها «مدى» قبلها ' + (PM.length === 1 ? 'مرة' : PM.length === 2 ? 'مرتين' : PM.length + ' مرات') + (last ? ' (آخرها العملية ' + B(last.trx) + ' في ' + dD(last.at) + ')' : '') : '');
-        return '<b>ما المشكلة:</b> ' + reg + '، ثم أخذ ' + N(d.act) + ' ر.س' + (rAct ? ' (<bdi dir="ltr">' + rAct + '</bdi>)' : '') + ' بدل ' + N(d.exp) + ' ر.س بسعر مدى المتفق عليه (<bdi dir="ltr">1٪ + 1</bdi>).<br><b>المطلوب:</b> مطالبة Paymob باسترداد ' + N(d.diff) + ' ر.س — أرسل له «إيصال لـ Paymob» ثم سجّل الإرسال.';
-      })() : '';
+    var why = d.k === 'q' || d.k === 'claim' ? dfWhy(d, false).map(function (w) { return '<b>' + (w[0] === 'المشكلة' ? 'ما المشكلة' : w[0]) + ':</b> ' + H(w[1]); }).join('<br>') : '';
     var main = card('arrows-left-right', 'المقارنة', '<div class="gw-bd gw-stack"><div class="gw-cmp"><div><small>' + lab[0] + '</small><b class="gw-n">' + N(d.exp) + '</b></div>' + I('arrows-left-right', 20) + '<div class="is-hl"><small>' + lab[1] + '</small><b class="gw-n">' + N(d.act) + '</b></div></div>'
       + (why ? '<div class="gw-note">' + I('info', 16) + '<span>' + why + '</span></div>' : '')
       + (d.note ? '<div class="gw-note">' + I('note-pencil', 16) + '<span>' + H(d.note) + '</span></div>' : '') + '</div>')
