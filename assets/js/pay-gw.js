@@ -518,30 +518,39 @@
     if (d.k === 'amt') return [['clipboard-text', 'يبقى مستحقًا في الدفعة', 'يظهر الباقي ' + N(Math.abs(d.diff)) + ' ر.س على الدفعة نفسها', 1], ['link-simple', 'تحصيله برابط دفع للعميل', 'يُنشأ رابط بالباقي من «رابط دفع لعميل»', 1], ['buildings', 'تتحمله المنصة', 'تُقفل الدفعة ويُقيَّد الفرق على المنصة', 0]];
     return [['arrow-counter-clockwise', 'استُرد من Paymob', 'يُسجَّل المبلغ المسترد وتاريخه في التحويل القادم', 0], ['file-text', 'خطأ في التقرير', 'لا فرق فعلي — يُصحَّح من التقرير التالي', 0], ['buildings', 'تتحمله المنصة', 'يُقيَّد مصروفًا على المنصة', 0]];
   }
-  /* v2104: «ما المشكلة / المطلوب» لكل فرق — نص واحد للصفحة وللإيصالات. pm: نسخة Paymob بلا رقم بطاقة ولا بيانات عميل (البطاقة تُعرَّف بأرقام عملياتها السابقة) */
+  /* v2106: «ملاحظاتنا على العملية» — سطر المشكلة + جدول يميّز العمليات والتواريخ والأسعار + المطلوب (ردّ فرق هذه العملية بالأرقام الظاهرة أعلاه). pm: بلا رقم بطاقة ولا بيانات عميل */
   function dfWhy(d, pm) {
-    var o = opBy(d.op) || {}, a = o.amt || 0, rt = function (v) { if (!a || !v) return ''; var r = (v / 1.15 - 1) / a * 100; return r > 0 && r < 20 ? (Math.round(r * 100) / 100) + '٪ + 1 ريال' : ''; }, rAct = rt(d.act), F = function (v) { return R2(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-    var AGR = 'مدى 1٪ + 1 ريال، والبطاقات المحلية 2.7٪ + 1 ريال، والدولية 3.7٪ + 1 ريال، وتُضاف ضريبة 15٪ على الرسوم';
-    if (d.k === 'q') return [['المشكلة', 'عملية بمبلغ ' + F(a) + ' ريال' + (MT[o.m] ? ' عبر ' + MT[o.m] : '') + ' احتُسبت رسومها ' + F(d.act) + ' ريال' + (rAct ? ' (' + rAct + ')' : '') + '، وهذه النسبة غير واردة في الاتفاقية (' + AGR + ')، ولم يُحدَّد نوع البطاقة في تقرير Paymob.'],
-      ['المطلوب', 'تحديد نوع البطاقة وتطبيق سعر الاتفاقية عليها: إن كانت محلية فالرسوم الصحيحة ' + F(d.exp) + ' ريال والفرق ' + F(d.diff) + ' ريال يُرَدّ.']];
+    var o = opBy(d.op) || {}, a = o.amt || 0, F = function (v) { return R2(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var rate = function (fee, amt) { if (!amt || fee == null) return ''; var r = Math.round((fee - 1) / amt * 10000) / 100; return r > 0 && r < 20 ? r + '٪ + 1' : ''; };
+    var rAct = rate(d.act / 1.15, a), inc = function (pct) { return R2((a * pct / 100 + 1) * 1.15); };
+    var KEY = 'جميع البطاقات المستخدمة في الدفع لدينا صادرة في السعودية من بنوك ومحافظ سعودية، فلا ينطبق عليها سعر البطاقات الدولية.';
+    if (d.k === 'q') return { p: 'احتسب Paymob رسوم هذه العملية بنسبة ' + (rAct || 'غير معروفة') + '، وهي نسبة غير موجودة في الاتفاقية، ولم يحدّد نوع البطاقة في تقريره.',
+      tt: 'رسوم هذه العملية (' + F(a) + ' ريال) حسب أسعار الاتفاقية', head: ['نوع البطاقة', 'السعر في الاتفاقية', 'الرسوم مع الضريبة'],
+      rows: [['مدى', '1٪ + 1', F(inc(1))], ['محلية (Visa / Mastercard)', '2.7٪ + 1', F(inc(2.7))], ['دولية — لا تنطبق', '3.7٪ + 1', F(inc(3.7))], ['المحتسب من Paymob', rAct || '—', F(d.act)]], hl: 3, key: KEY,
+      need: 'البطاقة سعودية فسعرها المحلي 2.7٪ + 1 على الأكثر: ردّ الفرق ' + F(d.diff) + ' ريال (' + F(d.act) + ' − ' + F(d.exp) + ')، وإن كانت مدى فالفرق أكبر.' };
     if (d.k === 'claim') {
       var PM = OPS.filter(function (x) { return x.id !== o.id && o.l4 && x.l4 === o.l4 && x.m === 'mada' && OKST.indexOf(x.st) >= 0 && String(x.at) < String(o.at); }).sort(function (p1, p2) { return String(p1.at) < String(p2.at) ? 1 : -1; });
-      var cnt = PM.length === 1 ? 'عملية سابقة' : PM.length === 2 ? 'عمليتين سابقتين' : PM.length + ' عمليات سابقة', ex = PM.slice(0, 3).map(function (x) { return x.trx + ' (' + dD(x.at) + ')'; }).join('، ');
-      var p = o.m === 'mada' || o.m === 'stc' ? 'سُجّلت هذه العملية «مدى»' : 'سُجّلت هذه العملية «' + (MT[o.m] || '—') + '»' + (PM.length ? '، والبطاقة نفسها' + (pm ? '' : ' •' + o.l4) + ' سُجّلت «مدى» في ' + cnt + ': ' + ex + (PM.length > 3 ? ' وغيرها' : '') : '');
-      return [['المشكلة', p + '، ثم احتُسبت رسومها ' + F(d.act) + ' ريال' + (rAct ? ' (' + rAct + ')' : '') + ' بدل ' + F(d.exp) + ' ريال بسعر مدى المتفق عليه (1٪ + 1 ريال).'],
-        ['المطلوب', 'ردّ الفرق ' + F(d.diff) + ' ريال، ومعاملة البطاقة بسعر مدى في العمليات القادمة.']];
+      var self = o.m === 'mada' || o.m === 'stc', n = PM.length, nT = n === 1 ? 'عملية سابقة' : n === 2 ? 'عمليتين سابقتين' : n + ' عمليات سابقة';
+      var rows = PM.slice(0, 1).map(function (x) { return [String(x.trx), dD(x.at), 'مدى', rate(x.fee, x.amt) || '1٪ + 1']; });
+      if (n > 1) rows.unshift(['…', (n - 1 === 1 ? 'عملية أقدم' : n - 1 === 2 ? 'عمليتان أقدم' : (n - 1) + ' عمليات أقدم'), 'مدى', '1٪ + 1']);
+      rows.push([String(o.trx), dD(o.at), MT[o.m] || '—', rAct || '—']);
+      return { p: self ? 'صنّف Paymob هذه العملية «مدى»، لكنه احتسب رسومها بسعر أعلى من سعر مدى.' : 'البطاقة نفسها' + (pm ? '' : ' •' + o.l4) + ' صنّفها Paymob «مدى» في ' + (n ? nT : 'عمليات سابقة') + '، ثم صنّف هذه العملية «' + (MT[o.m] || '—') + '» واحتسب رسومها بسعر أعلى.',
+        tt: 'تصنيف البطاقة في تقارير Paymob', head: ['رقم العملية', 'التاريخ', 'التصنيف', 'السعر المحتسب'], rows: rows, hl: rows.length - 1, key: KEY,
+        need: 'ردّ فرق هذه العملية ' + F(d.diff) + ' ريال: الرسوم في تقرير Paymob ' + F(d.act) + ' − المتفق عليها ' + F(d.exp) + '.' };
     }
-    return d.t ? [['المشكلة', d.t + (d.note ? ' — ' + d.note : '')]] : [];
+    return d.t ? { p: d.t + (d.note ? ' — ' + d.note : '') } : null;
   }
+  function whyHtml(w) { if (!w) return '';
+    return '<div class="gw-why"><p><b>المشكلة:</b> ' + H(w.p) + '</p>' + (w.rows ? '<small>' + H(w.tt || '') + '</small><table class="gw-wt"><thead><tr>' + w.head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + w.rows.map(function (r, i) { return '<tr' + (i === w.hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' : '') + (w.key ? '<p class="gw-key"><b>نقطة جوهرية:</b> ' + H(w.key) + '</p>' : '') + (w.need ? '<p><b>المطلوب:</b> ' + H(w.need) + '</p>' : '') + '</div>'; }
   function pageDf(d) {
     var o = opBy(d.op) || { id: '', trx: d.trx, name: '', m: 'unk', l4: '' }, K = DK[d.k] || DK.other, x = d.xf && xfBy(d.xf), S0 = DST[d.st], pk = dfPk(d);
     var lab = { claim: ['المتفق عليه مع الضريبة', 'في تقرير Paymob'], q: ['أقرب سعر في الاتفاق', 'في تقرير Paymob'], amt: ['المطلوب', 'المدفوع'], par: ['المحصّل من الشريك', 'رسوم Paymob الفعلية'], other: ['المتوقع', 'الفعلي'] }[d.k] || ['المتوقع', 'الفعلي'];
     var h = rhead(K[0], K[1], K[2] + ' · ' + (d.manual ? 'سُجّل ' : 'رُصد ') + dD(d.at), H(d.t), chip(S0[0], d.st === 'closed' ? 'ok' : d.st === 'open' ? 'warn' : 'info') + '<span>العملية ' + B(d.trx) + (o.name ? ' · ' + H(o.name) : '') + '</span>', 'الفرق', Mb(d.diff), d.st === 'closed' ? 'ok' : 'warn');
     var rt = function (v) { var a = o.amt || 0; if (!a || !v) return ''; var r = (v / 1.15 - 1) / a * 100; return r > 0 && r < 20 ? (Math.round(r * 100) / 100) + '٪ + 1' : ''; }, rAct = rt(d.act), rExp = rt(d.exp);
     var AGR = 'مدى <bdi dir="ltr">1٪ + 1</bdi> · البطاقات المحلية <bdi dir="ltr">2.7٪ + 1</bdi> · الدولية <bdi dir="ltr">3.7٪ + 1</bdi> ر.س (والضريبة 15٪ على الرسوم)';
-    var why = d.k === 'q' || d.k === 'claim' ? dfWhy(d, false).map(function (w) { return '<b>' + (w[0] === 'المشكلة' ? 'ما المشكلة' : w[0]) + ':</b> ' + H(w[1]); }).join('<br>') : '';
+    var why = d.k === 'q' || d.k === 'claim' ? whyHtml(dfWhy(d, false)) : '';
     var main = card('arrows-left-right', 'المقارنة', '<div class="gw-bd gw-stack"><div class="gw-cmp"><div><small>' + lab[0] + '</small><b class="gw-n">' + N(d.exp) + '</b></div>' + I('arrows-left-right', 20) + '<div class="is-hl"><small>' + lab[1] + '</small><b class="gw-n">' + N(d.act) + '</b></div></div>'
-      + (why ? '<div class="gw-note">' + I('info', 16) + '<span>' + why + '</span></div>' : '')
+      + why
       + (d.note ? '<div class="gw-note">' + I('note-pencil', 16) + '<span>' + H(d.note) + '</span></div>' : '') + '</div>')
       + (o.id ? card('list-checks', 'العملية ' + B(o.trx), kv([['الدافع', H(o.name)], ['المرجع', WH(refOf(o))], ['المبلغ', N(o.amt) + ' ر.س'], ['الوسيلة', (MT[o.m] || '—') + (o.l4 ? ' ' + B('•' + o.l4) : '')], ['التاريخ', dD(o.at)]]) + '<div class="gw-bd gw-pt0">' + btn('فتح العملية', 'go:op:' + o.id, { sm: 1, g: 'caret-left' }) + '</div>') : '')
       + (d.st === 'closed' ? card('check-circle', 'التسوية', kv([['كيف سُوّي', H(d.res || 'أُغلق')], ['بواسطة', H(d.by || '—')], ['التاريخ', d.sat ? dD(d.sat) : '—'], d.rnote ? ['الملاحظة', H(d.rnote)] : null]) + (d.att && d.uid ? '<div class="gw-bd gw-pt0">' + btn(H(d.att.n || 'المرفق'), 'dfdl:' + d.uid, { sm: 1, g: 'paperclip' }) + '</div>' : '')) : '');
