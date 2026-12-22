@@ -134,12 +134,12 @@ function ok(k) { try { return typeof X().can === 'function' ? !!X().can(k) : tru
 function tabs() { return TABS.filter(function (t) { return t[0] === 'inv' ? (typeof X().perm === 'function' && !!X().perm(t[5])) : ok(t[5]); }); }
 function top() { try { window.scrollTo({ top: 0 }); } catch (e) { void e; } }
 function goTab(tab, sub, view) {
-  var was = ST.set; ST.view[tab] = view || ''; if (sub) ST.sub[tab] = sub; ST.modal = null; ST.set = ''; ST.sv = '';
+  var was = ST.set; ST.view[tab] = view || ''; if (tab === 'tk' && view && ST.TH && ST.TH[view] && !ST.TH[view].b) ST.TH[view].at = 0; if (sub) ST.sub[tab] = sub; ST.modal = null; ST.set = ''; ST.sv = '';
   var t = TABS.filter(function (x) { return x[0] === tab; })[0];
   if ((ST.tab === tab && !(was && (KEYS[ST.key] || [])[0] === '@')) || !A().go) { ST.tab = tab; draw(); return; }
   ST.tab = tab; ST.hop = true; A().go('other', t[4]);
 }
-function open(tab, id, vt) { ST.view[tab] = id; ST.vt[tab] = vt || ''; draw(); toTabs(); }
+function open(tab, id, vt) { if (tab === 'tk' && ST.TH && ST.TH[id] && !ST.TH[id].b) ST.TH[id].at = 0; ST.view[tab] = id; ST.vt[tab] = vt || ''; draw(); toTabs(); }
 function back(tab) { ST.view[tab] = ''; draw(); toTabs(); }
 /* فتح التفاصيل يبقي التبويبات في مكانها: لا قفز إلى أعلى الصفحة إلا إن كانت التبويبات فوق الشاشة */
 function toTabs() { try { var n = R.querySelector('.cmx-tabs'); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView({ block: 'start' }); } catch (e) { void e; } }
@@ -477,7 +477,16 @@ function tabTk() {
     P.rows.length ? el('div', { class: 'cmx-list' }, P.rows.map(function (t) { var s = TS[t.status] || [t.status, 'slate'], k = TK[t.kind] || TK.request, p = TP[t.priority], N = tkNext(t), go = function () { open('tk', t.ref); }; return pcard({ tone: s[1], av: avatar(t.name), t: t.name || 'عميل', s: t.subject || '—', on: go, btn: 'فتح التذكرة',
       chips: [pill(ltr(t.ref), 'slate'), pill(AU[audT(t)][0], AU[audT(t)][2], AU[audT(t)][1]), pill(t.topic || k[0], k[2], k[1]), pill(rel(t.updated_at || t.created_at), 'slate', 'clock'), t.assignee_id ? pill(t.assignee_name, 'navy', 'user') : pill('بلا مسؤول', 'red', 'userx'), p && t.priority !== 'normal' ? pill('أولوية ' + p[0], p[1], 'flag') : null], steps: tkSteps(t), now: [s[0], N[0], s[1]] }); })) : empty('لا تذاكر هنا', f.q || asg !== 'all' || (f.kind || 'all') !== 'all' ? 'غيّر البحث أو التصفية.' : 'كل شيء منجز.', 'ticket', 'sky'), P.nav];
 }
-function th(ref, force) { ST.TH = ST.TH || {}; var D = ST.TH[ref]; if (!D || force) { D = ST.TH[ref] = Object.assign({ reply: '', asks: [], att: [], box: {}, up: false }, D || {}, { b: 1, err: '' }); get('/api/desk/admin/threads/' + encodeURIComponent(ref)).then(function (j) { D.t = j.thread; }, function (e) { D.err = why(e); }).then(function () { D.b = 0; draw(); }); } return D; }
+/* v2133: التذكرة المفتوحة تتجدد — كانت تبقى كما فُتحت أول مرة حتى تحديث الصفحة، فلا يظهر رد العميل. الجلب بهدوء مع تجدد الصفحة، ولا يمس ما يكتبه الموظف */
+function thNew(ref, D) {
+  if (D.b || D.q || ST.busy || Date.now() - (D.at || 0) < 8000) return; D.q = 1;
+  get('/api/desk/admin/threads/' + encodeURIComponent(ref)).then(function (j) {
+    var o = D.t; if (!j || !j.thread || ST.busy || (o && String(o.updated_at || '') > String(j.thread.updated_at || ''))) return;
+    var ch = JSON.stringify(o) !== JSON.stringify(j.thread); D.t = j.thread; if (!ch) return; drop('tk');
+    var a = document.activeElement; if (!ST.modal && !ST.toast && !MN && !(a && R.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName))) draw();
+  }, function () { /* تبقى النسخة الحالية */ }).then(function () { D.q = 0; D.at = Date.now(); });
+}
+function th(ref, force) { ST.TH = ST.TH || {}; var D = ST.TH[ref]; if (D && !force) thNew(ref, D); if (!D || force) { D = ST.TH[ref] = Object.assign({ reply: '', asks: [], att: [], box: {}, up: false }, D || {}, { b: 1, err: '' }); get('/api/desk/admin/threads/' + encodeURIComponent(ref)).then(function (j) { D.t = j.thread; }, function (e) { D.err = why(e); }).then(function () { D.b = 0; D.at = Date.now(); draw(); }); } return D; }
 function tkView(ref) {
   var D = th(ref), t = D.t, bk = backB('tk', 'كل التذاكر'); if (!t) return [bk, D.err ? note('bad', 'تعذّر فتح التذكرة', D.err) : wait()];
   Q.tk(); if (ok('comm')) Q.ct();
@@ -517,7 +526,7 @@ function tkSteps(t) { var over = t.status === 'resolved' || t.status === 'closed
   S.push([wt ? 'دور العميل' : 'المعالجة', wt ? 'clock' : 'gear', wt ? 'saffron' : 'violet', over ? 'done' : !as && t.status === 'new' ? 'todo' : t.status === 'replied' ? 'done' : 'now', '']); S.push(['الرد', 'chat', 'teal', rep ? 'done' : 'todo', t.last_reply_at ? dt0(t.last_reply_at) : '']); S.push(['الإنهاء', 'check', 'green', over ? 'done' : t.status === 'replied' ? 'now' : 'todo', over ? (TS[t.status] || [''])[0] : '']); return S; }
 function dt0(t) { return t ? day(t).slice(5).split('-').reverse().join('/') + ' ' + tm(t) : ''; }
 function tkNext(t) { var op = Array.isArray(t.asks) ? t.asks.filter(function (a) { return !a.off && !a.done_at; }).length : Number(t.asks) || 0; /* v2132: القائمة تحمل العدد، والتذكرة تحمل التفاصيل */ return t.status === 'closed' ? ['مغلقة — يمكن إعادة فتحها', 'slate', 'lock'] : t.status === 'resolved' ? ['حُلّت — تُفتح من جديد إن ردّ العميل', 'green', 'check'] : t.status === 'waiting_customer' ? [op ? 'ننتظر من العميل ' + W(op, 'مطلوبًا واحدًا', 'مطلوبين', 'مطلوبات', 'مطلوبًا') : 'ننتظر معلومات من العميل', 'saffron', 'clock'] : t.status === 'waiting_other' ? ['ننتظر جهة أخرى', 'saffron', 'clock'] : t.status === 'replied' ? ['وصل ردّك — أنهِها إن اكتملت حاجة العميل', 'teal', 'check'] : !t.assignee_id ? ['التالي: أسندها لموظف ثم ردّ على العميل', 'red', 'bell'] : ['التالي: ردّ على العميل أو اطلب منه ما ينقص', 'violet', 'edit']; }
-function tkSet(D, j, t) { if (j && j.thread) D.t = Object.assign({}, j.thread, { wa: j.thread.wa || t.wa }); drop('tk'); }
+function tkSet(D, j, t) { if (j && j.thread) D.t = Object.assign({}, j.thread, { wa: j.thread.wa || t.wa }); D.at = Date.now(); drop('tk'); }
 function tkSave(ref, P, okT, okS) { var D = th(ref), t = D.t; act('mng', function () { return post('/api/desk/admin/threads/' + encodeURIComponent(ref), P); }, okT, okS || 'التذكرة ' + ref, function (j) { tkSet(D, j, t); }); }
 function fileB(ref, a) { return el('button', { type: 'button', class: 'cmx-fl', 'data-live-ok': '', onclick: function () { X().view(function () { return X().file('/api/desk/admin/threads/' + encodeURIComponent(ref) + '/files/' + encodeURIComponent(a.id), a.type); }, a.name || 'مرفق'); } }, [ic(/^image/.test(a.type || '') ? 'eye' : 'file', 16), el('span', {}, [a.name || 'ملف'])]); }
 function tkAsked(ref, t) { var L = (t.asks || []).filter(function (a) { return !a.off; }); if (!L.length) return null; var n = L.filter(function (a) { return a.done_at; }).length;
