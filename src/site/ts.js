@@ -1010,13 +1010,13 @@
       if (!em || !em.proof || !ph || !ph.proof) return msg('rg4-msg', 'bad', 'تحقق من البريد والجوال أولًا.');
       if (em.dest !== $('#rg-em').value.trim().toLowerCase()) return msg('rg4-msg', 'bad', 'عدّلت البريد بعد التحقق. ارجع وأعد التحقق.');
       var b = $('#rg4-go'); b.disabled = true; var t0 = b.textContent; b.textContent = 'جارٍ إنشاء الحساب…'; msg('rg4-msg');
-      api('/admin/api/register', { requested_user_type: 'client', invite: null, full_name: $('#rg-name').value.trim().replace(/\s+/g, ' '),
+      api('/admin/api/register', { requested_user_type: S.inv ? S.inv.kind : 'client', invite: S.inv ? S.inv.t : null, full_name: $('#rg-name').value.trim().replace(/\s+/g, ' '),
         email: em.dest, phone: ph.dest, password: $('#rg-pw').value, policies_accepted: !!$('#rg-terms').checked,
         email_proof: em.proof, phone_proof: ph.proof, wa_link_proof: (ynVal('wa') === 'yes' && WAID.ok && S.reg.walink) ? S.reg.walink : null }).then(function (r) {
         b.disabled = false; b.textContent = t0;
         if (!r || !r.ok) return msg('rg4-msg', 'bad', (r && r.message) || 'تعذّر إنشاء الحساب حاليًا. أعد المحاولة بعد قليل.');
         var via = []; if (r.email_sent) via.push('بريدك'); if (r.wa_sent) via.push('واتساب');
-        $('#rg-pw').value = ''; $('#rg-pw2').value = ''; S.reg = {};
+        $('#rg-pw').value = ''; $('#rg-pw2').value = ''; S.reg = {}; if (S.inv) invEnd();
         finish('تم إنشاء حسابكم', 'رقم الطلب المرجعي: ' + (r.request_no || '—') + (via.length ? ' — أُرسل إلى ' + via.join(' وإلى ') + '.' : '.') +
           ' سجّل الدخول الآن ببريدك وكلمة المرور لتفعيل التحقق الثنائي وإكمال استمارة ملفك.', { login: true });
       });
@@ -1195,5 +1195,28 @@
     })();
 
     reset();
+
+    /* ---- v2140: رابط الدعوة (/invite/) يفتح نموذج إنشاء الحساب هذا نفسه، ومعه بيانات المدعو.
+       ومن له حساب يصل إلى الدخول. الرمز يصل عبر sessionStorage لا في العنوان ---- */
+    function invEnd() {
+      S.inv = null; try { sessionStorage.removeItem('tq.inv'); } catch (e) { void e; }
+      try { parent.history.replaceState(null, '', parent.location.pathname + '?login=1'); } catch (e) { void e; }
+      ['#rg-em', '#rg-ph'].forEach(function (x) { $(x).readOnly = false; }); $('#rg-ph-cc').disabled = false; var w = $('#rg-inv'); if (w) w.remove();
+    }
+    (function () {
+      var t = '', on = false; try { on = /[?&]invite=1/.test(parent.location.search); t = sessionStorage.getItem('tq.inv') || ''; } catch (e) { return; }
+      if (!LIVE || !on || !/^[A-Za-z0-9_-]{20,200}$/.test(t)) return;
+      api('/api/invite/state', { t: t }).then(function (d) {
+        if (!d || d.reason === 'unavailable') return msg('lg-msg', 'bad', 'تعذّر التحقق من الدعوة. تأكد من اتصالك ثم حدّث الصفحة.');
+        if (d.registered || d.reason === 'used') { invEnd(); if (d.email) $('#lg-id').value = d.email; return msg('lg-msg', 'ok', 'لديك حساب في منصة تيرا. سجّل الدخول مباشرة.'); }
+        if (d.ok !== true) { invEnd(); return msg('lg-msg', 'bad', ({ expired: 'انتهت مدة الدعوة.', revoked: 'أُلغيت هذه الدعوة.' }[d.reason] || 'رابط الدعوة غير صالح.') + ' اطلب دعوة جديدة ممن دعاك.'); }
+        S.inv = { t: t, kind: d.kind }; go0('register', 0);
+        if (d.name) $('#rg-name').value = d.name;
+        if (d.email) { $('#rg-em').value = d.email; $('#rg-em').readOnly = true; }
+        var p = String(d.phone || '').replace(/\D/g, '').replace(/^00/, ''), cs = $('#rg-ph-cc'); if (/^05\d{8}$/.test(p)) p = '966' + p.slice(1); else if (/^5\d{8}$/.test(p)) p = '966' + p;
+        [].slice.call(cs.options).some(function (o) { var c = String(o.value).replace(/\D/g, ''); if (!p || p.indexOf(c) !== 0) return false; cs.value = o.value; cs.dispatchEvent(new Event('change')); $('#rg-ph').value = p.slice(c.length); if (!d.email) { $('#rg-ph').readOnly = true; cs.disabled = true; } return true; });
+        var w = document.createElement('p'); w.id = 'rg-inv'; w.className = 'pt-who'; w.innerHTML = 'دعوة خاصة — <b>حساب ' + ({ client: 'عميل', staff: 'موظف', marketer: 'مسوّق', investor: 'شريك' }[d.kind] || 'عميل') + '</b>'; $('#f-reg1').insertBefore(w, $('#f-reg1').firstChild);
+      });
+    })();
   })();
 })();
