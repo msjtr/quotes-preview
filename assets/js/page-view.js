@@ -57,7 +57,7 @@ function out(why) { if (busy) return; busy = true; var b = document.getElementBy
 function bar() {
   if (!document.body || document.getElementById('pgv-bar')) return; var T = { investor: 'صفحة الشريك', staff: 'صفحة الموظف', marketer: 'صفحة المسوّق' }, b = document.createElement('div'); b.id = 'pgv-bar'; b.className = 'cpv-bar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'جلسة اطلاع'); b.setAttribute('data-live-ok', '');
   b.innerHTML = '<span class="cpv-av"></span><span class="cpv-t"><b></b><small>للاطلاع فقط</small></span><button type="button" class="cpv-btn is-exit" data-live-ok=""><span>خروج</span></button>';
-  b.children[0].textContent = String(V.name || '؟').charAt(0); b.querySelector('b').textContent = T[V.role] + ': ' + V.name; b.lastChild.addEventListener('click', function () { out(''); }); document.body.appendChild(b); document.documentElement.classList.add('pgv-on');
+  if (V.role !== 'investor') b.querySelector('small').textContent = 'للاطلاع فقط · الأرقام بصلاحيتك أنت'; b.children[0].textContent = String(V.name || '؟').charAt(0); b.querySelector('b').textContent = T[V.role] + ': ' + V.name; b.lastChild.addEventListener('click', function () { out(''); }); document.body.appendChild(b); document.documentElement.classList.add('pgv-on');
 }
 if (document.body) bar(); else document.addEventListener('DOMContentLoaded', bar);
 var last = ''; setInterval(function () { bar(); if (busy) return; var n = page(); if (n && n !== last && document.querySelector('.tqn-nav')) { last = n; log('view', n, n); touch(); } }, 1500);
