@@ -4417,7 +4417,7 @@ const openNs = (k) => { FX.ns = k; FX.nv = 'client'; go('notif'); };
 /* v390: الإشعارات المرسلة للحساب من الإدارة (الرسالة المباشرة وإشعار الجوال لحساب محدد) — تُحفظ في القاعدة وتظهر في مركز الإشعارات
    (my_inbox · stf_38 — إشعارات صاحب الجلسة وحده). في العيّنة لا شيء. */
 const DBN = { at: 0, busy: false, rows: [] };
-const DBN_STAFF = ['desk_new', 'desk_reply', /* v2132: التذاكر الجديدة وردود العملاء — كانت تُحفظ ولا تظهر في إشعارات الفريق */ 'pay_received', 'pay_refund', 'pay_failed', 'pay_op_request', 'transfer_submitted', 'service_request', 'profile_review', 'par_dep', 'par_join', 'par_fin', 'par_req']; /* v2122: + إشعارات الشركاء */ /* v537: + إشعارات التوثيق */
+const DBN_STAFF = ['desk_new', 'desk_reply', /* v2132: التذاكر الجديدة وردود العملاء — كانت تُحفظ ولا تظهر في إشعارات الفريق */ 'pay_received', 'pay_refund', 'pay_failed', 'pay_op_request', 'transfer_submitted', 'service_request', 'profile_review', 'par_dep', 'par_join', 'par_fin', 'par_req'].concat(['assignment_sent', 'assignment_delivered', 'assignment_approve', 'assignment_return', 'assignment_reject', 'fin_approve', 'fin_return', 'fin_reject', 'mkt_agreement', 'mkt_reply', 'mkt_active', 'mkt_withdrawn', 'mkt_ended', 'mkt_commission', 'mkt_paid', 'mkt_cancelled']); /* v2156: إشعارات «الفريق» — كانت التكليفات تُحفظ ولا تظهر */ /* v2122: + إشعارات الشركاء */ /* v537: + إشعارات التوثيق */
 const DBN_KINDS = ['direct_message', 'pay_op_decision', 'transfer_decision', 'client_event', 'bank_transfer'].concat(DBN_STAFF); /* v577: + أحداث العميل وروابط التحويل البنكي */
 /* v646: كل إشعار للفريق يفتح صفحة إجرائه — إيصال التحويل يفتح مراجعته نفسها، وطلب الإلغاء أو الاسترداد صندوقه، وفشل الدفع عمليات البوابة؛ والسداد والاسترداد ملف العميل */
 function ntStaffAct(x) {
@@ -4444,7 +4444,7 @@ function dbNotifs() {
         DBN.rows = R.filter(function (x) { return x && DBN_KINDS.indexOf(x.kind) >= 0; }); DBN.at = Date.now(); DBN.busy = false;
         /* v537: إشعارات التوثيق للفريق (طلب اعتماد جديد للمراجع، وحالة طلبي لصاحبه) من my_notifications بصلاحيات القاعدة */
         (S.role === 'admin' && !TQP && typeof admRpc === 'function' ? admRpc('my_notifications', { p_only_open: false, p_limit: 30, p_offset: 0 }).catch(function () { return null; }) : Promise.resolve(null)).then(function (n) {
-          const N = (n && n.ok !== false && Array.isArray(n.rows)) ? n.rows.filter(function (x) { return x && x.kind === 'profile_review'; }).map(function (x) { return { id: x.id, kind: 'profile_review', title: x.title, body: x.body, created_at: x.created_at, read_at: x.is_read ? x.created_at : null, role: 'staff', aud: null, uid: x.entity_id || null /* v2044 */, mine: !x.is_role_wide }; }) : [];
+          const N = (n && n.ok !== false && Array.isArray(n.rows)) ? n.rows.filter(function (x) { return x && (x.kind === 'profile_review' || /^(assignment_|fin_|mkt_)/.test(x.kind || '')); }).map(function (x) { const tm = x.kind !== 'profile_review'; return { id: x.id, kind: x.kind, page: tm ? 'team-hub' : null, /* v2156 */ title: x.title, body: x.body, created_at: x.created_at, read_at: x.is_read ? x.created_at : null, role: 'staff', aud: null, uid: tm ? null : x.entity_id || null /* v2044 */, mine: !x.is_role_wide }; }) : [];
           if (N.length) DBN.rows = DBN.rows.concat(N).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
           if (DBN.rows.length) { dbFresh(); if (S.tab === 'notif' || S.other === 'tq-notif' || (S.role !== 'admin' && S.tab === 'dash')) draw(); else nbSync(); } /* v577: لا إعادة رسم كاملة للصفحة مع كل تحديث للإشعارات — الأرقام وحدها */
         });
@@ -46727,12 +46727,8 @@ if (LIVE.on) {
     };
     /* قسم «التواصل» و«الفريق والشركاء»: رأس ثم بطاقات مباشرة — بلا مجموعة تكرر عنوان الصفحة */
     const commHub = function () { /* v645: «التواصل» صفحة واحدة بأقسامها — بلا صفحة بطاقات وسيطة */ return typeof commHubPage === 'function' ? commHubPage() : []; };
-    const teamHub = function () {
-      /* v1771: الشركاء قسم مستقل «قسم الشركاء» — «الفريق» للموظفين والمسوّقين فقط */
-      const L = [(typeof cuSecOk !== 'function' || cuSecOk('soon-emp')) ? ['users:navy', 'الموظفون', 'حسابات الفريق وأدوارهم ومسمّياتهم', null, function () { go('other', 'soon-emp'); }] : null,
-        (typeof cuSecOk !== 'function' || cuSecOk('soon-mkt')) ? ['megaphone-simple:gold', 'المسوّقون', 'المسوّقون ورموزهم وعمولاتهم', null, function () { go('other', 'soon-mkt'); }] : null].filter(Boolean);
-      return [lvHero({ ic: 'team-hub', eye: 'الأقسام', t: 'الفريق', sub: 'الموظفون والمسوّقون.' }), L.length ? e('div', { 'data-live-ok': '' }, lvHub(L)) : LDS.emptyState({ icon: 'info', title: 'لا أقسام متاحة لصلاحيتك هنا', compact: true })];
-    };
+    /* v2156: «الفريق» وحدة مستقلة (team-staff.js) تُسجَّل عبر __teraApp.page — هنا حالة الانتظار فقط */
+    const teamHub = function () { return [LDS.emptyState({ icon: 'info', title: 'تعذّر تحميل قسم الفريق. حدّث الصفحة.', compact: true })]; };
     Object.assign(ICON, { 'comm-hub': ['chat-circle-dots', 'sky'], 'team-hub': ['users', 'navy'] });
     /* stf_657: «عرض سعر مبدئي» — الصفحة في pq-staff.js (تُسجَّل عبر __teraApp.page)؛ هنا الأيقونة والصلاحية فقط */
     Object.assign(ICON, { 'cu-quote': ['currency-circle-dollar', 'teal'] });
@@ -46774,8 +46770,8 @@ if (LIVE.on) {
     lp('par-set-inv', 'إعدادات الشراكات', 'par', 'par-set-inv', parSet('إعدادات الشراكات'));
     lp('par-set-pf', 'إعدادات المالية', 'par', 'par-set-pf', parSet('إعدادات المالية'));
     const uni = function (keys) { const L = []; for (let i = 0; i < keys.length; i++) { const p = CU_NAV_PERM[keys[i]]; if (!p) return null; p.forEach(function (x) { if (L.indexOf(x) < 0) L.push(x); }); } return L; };
-    const cp = uni(['cu', 'comm', 'cx']), tp = uni(['soon-emp', 'soon-mkt']); /* v1771: الشركاء خارج «الفريق» */
-    if (cp) CU_NAV_PERM['comm-hub'] = cp; if (tp) CU_NAV_PERM['team-hub'] = tp;
+    const cp = uni(['cu', 'comm', 'cx']); /* v2156: «الفريق» لكل موظف (مساحته) — وتبويبات الإدارة بصلاحيتها داخل القسم وفي القاعدة */
+    if (cp) CU_NAV_PERM['comm-hub'] = cp;
     /* الصفحات الأم: «رجوع إلى …» والتمييز في القائمة */
     ['cs-tickets', 'comm', 'cx'].forEach(function (k) { if (LP[k] && !LP[k].up) LP[k].up = 'comm-hub'; });
     ['soon-emp', 'soon-par', 'soon-mkt'].forEach(function (k) { if (LP[k] && !LP[k].up) LP[k].up = 'team-hub'; });

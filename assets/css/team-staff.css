@@ -1,0 +1,10 @@
+/* «الفريق» (team-staff.js) — فوق أشكال scx-* (sec-staff.css) */
+.tmx .tmx-f { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .tmx .cmx-dp { width: 100%; }
+.tmx .tmx-ta { min-height: 92px; padding-block: 12px; line-height: 1.8; resize: vertical; height: auto; }
+.tmx .tmx-m { font-size: 15.5px; white-space: nowrap; }
+.tmx .tmx-cl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; } .tmx .tmx-cl b { display: block; font-size: 15px; line-height: 1.7; } .tmx .tmx-cl p { margin: 2px 0 0; color: var(--ink2); font-size: 14.5px; line-height: 1.95; overflow-wrap: anywhere; }
+.tmx .tmx-old { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 11px 0; border-bottom: 1px solid var(--ln); font-size: 14.5px; } .tmx .tmx-old:last-child { border: 0; } .tmx .tmx-old small { margin-inline-start: auto; color: var(--mute); white-space: nowrap; }
+.tmx .tmx-td { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .tmx .tmx-td button { min-height: 38px; padding: 4px 13px; border: 1px solid #F3D6A2; border-radius: 12px; background: var(--sf); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; } .tmx .tmx-td button:hover { border-color: #E3962A; }
+.tmx .scx-kv dd { white-space: pre-line; }
+@container (max-width: 640px) { .tmx .tmx-f { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .tmx .tmx-f { grid-template-columns: minmax(0, 1fr); } }
