@@ -56,7 +56,7 @@
 @container cmx (max-width: 640px) {
   .syx .cmx-hero-g.syx-hg { gap: 7px; } .syx .syx-hg .cmx-hc { flex-direction: column; text-align: center; gap: 7px; padding: 11px 5px; } .syx .syx-hg .cmx-hc b { font-size: 21px; } .syx .syx-hg .cmx-hc small { white-space: normal; font-size: 12.5px; line-height: 1.45; }
   .syx .syx-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 5px; } .syx .syx-tabs .cmx-tab { flex-direction: column; gap: 4px; min-height: 66px; padding: 7px 1px; font-size: 12.5px; } .syx .syx-tabs .cmx-tile { width: 28px; height: 32px; }
-  .syx-g, .syx .cmx-form, .syx-prm { grid-template-columns: minmax(0, 1fr); } .syx .syx-c { min-height: 80px; padding: 12px 14px; }
+  .syx-g, .syx .cmx-form, .syx-prm { grid-template-columns: minmax(0, 1fr); } .syx .syx-c { min-height: 80px; padding: 12px 14px; } .syx .cmx-rc.syx-c { flex-wrap: nowrap; } .syx .cmx-rc.syx-c > .cmx-nm { flex: 1 1 0; }
   .syx-ac-b { padding: 16px 14px 18px; } .syx-fl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .syx-fl > :first-child { grid-column: 1 / -1; }
   .syx-nms .cmx-stn { display: none; } .syx-nms .cmx-b { width: 40px; } .syx-nms li { gap: 5px; }
   .syx-ib .cmx-b { width: 100%; } .syx-bar { flex-wrap: wrap; } .syx-bar b { flex: 1 1 100%; } .syx-bar .cmx-b { flex: 1; }

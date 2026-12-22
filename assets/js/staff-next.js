@@ -42,6 +42,7 @@
     ['fin-due', 'التحصيل', ['fin']], /* لم يُسدَّد بعد — v1699: ومعه «التذكير» تبويبًا (والمؤجلون/مهلة السداد تبويب داخله) */
     ['fin-out', 'صرف العملاء', ['fin']], /* مال خرج منا */
     ['fin-case', 'مطابقة العملاء', ['fin']], /* مراجعة ومستندات */
+    ['fin-fee', 'تقرير الرسوم والضرائب', ['fin']], /* v2150: تقرير لا إعداد — كان في «الإعدادات»، وإعداده الوحيد في «إعدادات النظام ← المالية» */
     ['cu-admx-rp', 'تقارير العملاء', ['fin']] /* v1775: تمييزها عن «تقارير الشركاء» (قرار المشرف العام) */
   ], 'المالية'],
     /* v1771 · v1774: الشركاء بترتيب منصة الشريك وأسمائها نفسها — الاستثمار · المحفظة · التقارير، كل مجموعة تنزل بصفحاتها (قرار المشرف العام) */
@@ -52,7 +53,7 @@
     ['', [['comm-hub', 'مركز التواصل', ['comm-hub']]]], /* بند واحد — الإرسال · التذاكر والمراسلات · جهات الاتصال · تجربة العملاء أقسام داخل الصفحة (comm-staff.js) */
     ['', [['cu-secc', 'مركز الأمان', ['cu']]]], /* v2145: بند واحد — نظرة عامة · الصفحات · الحسابات · الصلاحيات · السجل · الإعدادات أقسام داخل الصفحة (sec-staff.js) */
     ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
-    ['الإعدادات', [['sys', 'إعدادات النظام', ['sys']], ['fin-fee', 'الرسوم والضرائب', ['fin']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
+    ['', [['sys', 'إعدادات النظام', ['sys']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
   /* v1773: قائمة منصة الشريك — الأقسام الأربعة بصفحاتها المعتمدة (docs/partners/PLAN.md — القسم 3) */
   if (PTN) TREE = [
@@ -88,7 +89,7 @@
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
   'fin': 'fin-due', 'fin-rec': 'fin-cin', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-due', 'cu-admx-dd': 'fin-due', 'cu-admx-ck': 'fin-due', /* v1656: مكان واحد */
-  'cu-admx-tr': 'fin-out', 'cu-admx-rpc': 'cu-admx-rp', 'cu-admx-fee': 'cu-admx-rp', 'cu-trin': 'fin-cin', 'cu-opin': 'fin-req', 'fin-fee-i': 'fin-fee', 'fin-plnew': 'fin-xfer' /* v712 · v1665: إنشاء رابط الدفع من «بوابة الدفع Paymob» */,
+  'cu-admx-tr': 'fin-out', 'cu-admx-rpc': 'cu-admx-rp', 'cu-admx-fee': 'fin-fee', /* v2150: داخل تقرير الرسوم وحده */ 'cu-trin': 'fin-cin', 'cu-opin': 'fin-req', 'fin-fee-i': 'fin-fee', 'fin-plnew': 'fin-xfer' /* v712 · v1665: إنشاء رابط الدفع من «بوابة الدفع Paymob» */,
   'comm-rem': 'fin-due', 'fin-grace': 'fin-due', 'cx-rate': 'comm-hub',
   'fin-send': 'fin-due', 'fin-srep': 'fin-due', /* v1703 */
   'fin-bond': 'fin-due', 'fin-legal': 'fin-due', 'fin-log': 'fin-due' /* v1701: السندات والقانوني والسجل داخل «التحصيل» */
@@ -112,8 +113,7 @@ var VIEWS = [
   /* v2038: «طلبات الحسابات» صارت وحدة مستقلة (acct-staff.js) بتبويباتها الأربعة — لا تبويبات VIEWS هنا */
   ['fin-req', [['fin-req', 'طلبات السداد المبكر'] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد'], ['sys-settle', 'إعدادات السداد المبكر']]],
   /* v2137: إعدادات كل قسم داخله */
-  ['cu-list', [['cu-list', 'ملفات العملاء'], ['sys-cpf', 'إعدادات ملف العميل']]],
-  ['cu-admx-rp', [['cu-admx-rp', 'تقرير العملاء'], ['cu-admx-fee', 'الرسوم والإيراد']]]
+  ['cu-list', [['cu-list', 'ملفات العملاء'], ['sys-cpf', 'إعدادات ملف العميل']]]
 ];
 var TABS = { 'fin-due': true }; /* v1699: مجموعات تبقى تبويباتها ظاهرة بدل قائمة «العرض» */
 /* سجل السداد حسب الطريقة — اختيارات داخل التبويب نفسه */
@@ -153,7 +153,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'adm-home': 'teal', 'cu-list': 'blue', 'cu-new': 'blue', 'cu-pf-ver': 'blue', 'cu-pf-launch': 'blue', 'cu-pf-req': 'blue', 'cu-mem': 'blue', 'cu-secc': 'teal', 'cpg': 'teal', 'cpg-access': 'teal', 'cpg-log': 'navy', 'cu-inbox': 'violet',
     'cu-quote': 'teal', 'cu-quote-ad': 'teal', 'cu-svc': 'violet', 'cu-crq-defer': 'violet', 'cu-crq-merge': 'teal', 'cu-elig': 'teal', 'cu-docs-pq': 'violet', 'cu-docs-pc': 'teal', 'cu-docs-sq': 'violet',
     'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'fin-rec-cash': 'saffron', 'fin-rec-merge': 'saffron', 'fin-rec-defer': 'saffron', 'fin-rec-settle': 'saffron', 'fin-grace': 'saffron', 'fin-case': 'saffron', 'cu-admx-rp': 'blue',
-    'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-tr': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'slate', 'pay-center': 'slate'
+    'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-tr': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'saffron', 'pay-center': 'slate'
   };
   GLY['comm-hub'] = 'chat-circle-dots'; COLK['comm-hub'] = 'red'; GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
   Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'handshake', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-bank': 'bank', 'par-tr': 'bank', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-msg': 'chat-circle-dots' }); /* v1773 */
@@ -235,6 +235,14 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     if (rest.length) out.push(['أقسام أخرى', rest]);
     return out;
   }
+
+  /* v2150: فهرس البحث العام (find-staff.js) — صفحات القائمة نفسها بصلاحيات صاحبها · ومرجع القسم للشريط السفلي */
+  window.__tqnIndex = function () { var L = []; if (LAST) groups(LAST).forEach(function (g) { g[1].forEach(function (i) { L.push({ k: i[0], t: i[1], at: [g[2], g[0]].filter(Boolean).join(' ← '), ic: iconOf(LAST, i[0]), go: function () { go(i[0]); } }); }); }); return L; };
+  window.__tqnTile = function (k) { return iconOf(LAST, k); };
+  if (!PTN) window.__tqnUp = upOf;
+  /* v2150: صفحات قديمة لم يبقَ لها مدخل — تفتح مكانها الحالي بدل شاشة قديمة */
+  var MOVED = { 'sys-team': 'team-hub', 'sys-staff': 'team-hub', 'sys-acct': 'team-hub', 'soon-emp': 'team-hub', 'soon-mkt': 'team-hub', 'soon-par': 'par-list', 'sys-replies': 'sys-rp' };
+  if (!PTN) (function reg(n) { var a = window.__teraApp; if (!a || typeof a.page !== 'function') { if (n < 200) setTimeout(function () { reg(n + 1); }, 100); return; } Object.keys(MOVED).forEach(function (k) { a.page(k, '', ['info', 'navy'], function () { setTimeout(function () { if (window.__lvKey === k || !window.__lvKey) a.go('other', MOVED[k]); }, 0); return document.createElement('div'); }, ''); }); })(0);
 
   /* القسم الموجود في القائمة الأصلية يُفتح بزرّه نفسه (معالج المنصة نفسه)، وغيره بواجهة المنصة المعلنة */
   function go(k) {

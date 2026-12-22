@@ -32,9 +32,18 @@ var ITEMS = {
   'sys-sla': { tab: 'ops', t: 'مدد الإنجاز', g: 'clock', c: 'green', w: 'أيام تأخر' }, 'sys-log': { tab: 'ops', t: 'سجل الإعدادات', g: 'hist', c: 'navy', w: 'تغييرات' }
 };
 var ALIAS = { sys: '' };
-/* ما يخص قسمًا واحدًا — مكانه الوحيد (للبحث فقط) */
-var HOME = [['الأدوار والصلاحيات', 'مركز الأمان ← الصلاحيات', 'دور صلاحية منح'], ['المسمّيات الوظيفية', 'مركز الأمان ← الصلاحيات', 'مسمى وظيفة'], ['مدة الجلسة', 'مركز الأمان ← الإعدادات', 'خمول انقطاع موقع دولة'], ['إعدادات الدفع الإلكتروني', 'المالية ← بوابة الدفع Paymob ← الإعدادات', 'بوابة وسائل الدفع روابط'], ['إعدادات تدشين الحساب', 'قسم العملاء ← طلبات الحسابات ← إعدادات القسم', 'فيلم المستوى نقاط'], ['مركز إعدادات الأهلية', 'الطلبات والعقود ← طلبات التحقق من الأهلية ← الإعدادات', 'مرفقات تقييم معايير تسعير'], ['سداد قيمة المنتج', 'الطلبات والعقود ← طلبات السداد المبكر', 'خصم العضوية إعفاء'],
-  ['أقسام ملف العميل', 'قسم العملاء ← ملفات العملاء', 'إخفاء مستندات'], ['إعدادات النقاط واعتمادها', 'قسم العملاء ← العضويات والنقاط', 'استبدال اكتساب'], ['الردود الجاهزة ومواضيع التواصل والدعوات', 'مركز التواصل ← الإعدادات', 'تذاكر رد دعوة'], ['قوالب الرسائل والإرسال والرد الآلي', 'مركز التواصل ← الإعدادات', 'واتساب بريد إشعار'], ['إعدادات الشراكات ومالية الشركاء', 'قسم الشركاء', 'شريك']];
+/* ما يخص قسمًا واحدًا — مكانه الوحيد — نتيجة البحث تفتحه هناك: [الاسم, المكان, كلمات, الصفحة, البند في القائمة] */
+var HOME = [['الأدوار والصلاحيات', 'مركز الأمان ← الصلاحيات', 'دور صلاحية منح', 'sys-roles', 'cu-secc'], ['المسمّيات الوظيفية', 'مركز الأمان ← الصلاحيات', 'مسمى وظيفة', 'sys-titles', 'cu-secc'], ['مدة الجلسة', 'مركز الأمان ← الإعدادات', 'خمول انقطاع موقع دولة', 'sys-session', 'cu-secc'], ['إعدادات الدفع الإلكتروني', 'المالية ← بوابة الدفع Paymob', 'بوابة وسائل الدفع روابط', 'sys-pay', 'fin-xfer'], ['التذكير التلقائي', 'المالية ← التحصيل', 'قواعد تذكير دفعات جدولة', 'comm-rem', 'fin-due'],
+  ['إعدادات تدشين الحساب', 'قسم العملاء ← طلبات الحسابات', 'فيلم المستوى نقاط', 'sys-launch', 'cu-new'], ['إعدادات ملف العميل', 'قسم العملاء ← ملفات العملاء', 'إخفاء مستندات أقسام', 'sys-cpf', 'cu-list'], ['إعدادات النقاط', 'قسم العملاء ← العضويات والنقاط', 'استبدال اكتساب كسب عضوية مكافآت', 'sys-loy', 'cu-mem'],
+  ['مركز إعدادات الأهلية', 'الطلبات والعقود ← طلبات التحقق من الأهلية', 'مرفقات تقييم معايير تسعير', 'sys-jobdocs', 'cu-elig'], ['إعدادات السداد المبكر', 'الطلبات والعقود ← طلبات السداد المبكر', 'خصم العضوية إعفاء سداد قيمة المنتج', 'sys-settle', 'fin-req'],
+  ['الردود الجاهزة', 'مركز التواصل ← الإعدادات', 'رد تذاكر', 'sys-rp', 'comm-hub'], ['مواضيع التواصل', 'مركز التواصل ← الإعدادات', 'موضوع تذاكر', 'sys-top', 'comm-hub'], ['إعدادات الدعوات', 'مركز التواصل ← الإعدادات', 'دعوة تسجيل', 'sys-inv', 'comm-hub'], ['قوالب الرسائل', 'مركز التواصل ← الإعدادات', 'واتساب بريد إشعار قالب', 'sys-msgc', 'comm-hub'], ['أوقات الإرسال', 'مركز التواصل ← الإعدادات', 'هدوء وقت', 'sys-csend', 'comm-hub'], ['الرد الآلي', 'مركز التواصل ← الإعدادات', 'بوت واتساب', 'sys-bot', 'comm-hub'], ['إعدادات تجربة العملاء', 'مركز التواصل ← الإعدادات', 'استبانة تقييم', 'sys-cx', 'comm-hub'],
+  ['إعدادات الشراكات', 'قسم الشركاء ← الشراكات', 'شريك فرصة', 'par-set-inv', 'par-set-inv'], ['إعدادات مالية الشركاء', 'قسم الشركاء ← مالية الشركاء', 'شريك إيداع سحب', 'par-set-pf', 'par-set-pf']];
+/* البحث العام: كل إعداد باسمه ومكانه — ما لا يملك صاحب الحساب قسمه لا يظهر له */
+window.__sysIndex = function (has) {
+  var T = function (g, c) { return tile(g, c, 36).outerHTML; }, L = [];
+  if (has('sys')) Object.keys(ITEMS).forEach(function (k) { var i = ITEMS[k]; L.push({ k: k, set: 1, t: i.t, w: i.w, at: 'إعدادات النظام ← ' + TABS.filter(function (t) { return t[0] === i.tab; })[0][1], ic: T(i.g, i.c), go: function () { go(k); } }); });
+  HOME.forEach(function (h) { if (has(h[4]) && h[3] !== h[4]) L.push({ k: h[3], set: 1, t: h[0], w: h[2], at: h[1], ic: T('gear', 'slate'), go: function () { go(h[3]); } }); }); return L;
+};
 
 /* ════════ الحالة ════════ */
 var ST = { key: '', tab: 'org', q: '', D: {}, B: {}, L: {}, E: {}, open: {}, busy: false, bad: {}, ask: null, toast: null, pg: 1, size: '10', lf: 'all', ls: 'new', tq: '', ie: null, dc: 'rc', sc: 'rc' };
@@ -245,8 +254,8 @@ function head() {
     el('div', { class: 'cmx-tabs syx-tabs is-4', role: 'tablist', 'aria-label': 'أقسام الإعدادات' }, TABS.map(function (t) { var on = ST.tab === t[0]; return el('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'cmx-tab' + (on ? ' is-on' : ''), 'data-live-ok': '', onclick: function () { ST.tab = t[0]; ST.q = ''; if (ST.key) go('sys'); else draw(); } }, [tile(t[2], t[3], 36), el('span', { class: 'syx-tt' }, [t[1]])]); }))];
 }
 function hub() {
-  var q = norm(ST.q), K = Object.keys(ITEMS), L = q ? K.filter(function (k) { var i = ITEMS[k]; return norm(i.t + ' ' + i.w).indexOf(q) >= 0; }) : K.filter(function (k) { return ITEMS[k].tab === ST.tab; }), H = q ? HOME.filter(function (h) { return norm(h.join(' ')).indexOf(q) >= 0; }) : [];
-  return [search(ST.q, 'ابحث في كل الإعدادات', 'hub', function (v) { ST.q = v; }), el('div', { class: 'syx-g' }, L.map(card).concat(H.map(function (h) { return el('div', { class: 'cmx-rc syx-c is-at' }, [tile('pin', 'slate', 48), el('span', { class: 'cmx-nm' }, [el('b', {}, [h[0]]), el('small', { class: 'is-wrap' }, [h[1]])])]); }))), L.length || H.length ? null : none('لا إعداد بهذا الاسم')];
+  var q = norm(ST.q), K = Object.keys(ITEMS), L = q ? K.filter(function (k) { var i = ITEMS[k]; return norm(i.t + ' ' + i.w).indexOf(q) >= 0; }) : K.filter(function (k) { return ITEMS[k].tab === ST.tab; }), H = q ? HOME.filter(function (h) { return norm(h.slice(0, 3).join(' ')).indexOf(q) >= 0; }) : [];
+  return [search(ST.q, 'ابحث في كل الإعدادات', 'hub', function (v) { ST.q = v; }), el('div', { class: 'syx-g' }, L.map(card).concat(H.map(function (h) { return el('button', { type: 'button', class: 'cmx-rc syx-c', 'data-live-ok': '', onclick: function () { go(h[3]); } }, [tile('pin', 'slate', 48), el('span', { class: 'cmx-nm' }, [el('b', {}, [h[0]]), el('small', { class: 'is-wrap' }, [h[1]])]), ic('left', 18, 2.4)]); }))), L.length || H.length ? null : none('لا إعداد بهذا الاسم')];
 }
 function page() {
   var k = ST.key, i = it(), f = DEF[k], out = [el('header', { class: 'cmx-card syx-ph' }, [btn('', { cls: 'ic', ic: 'right', aria: 'رجوع إلى ' + TABS.filter(function (t) { return t[0] === i.tab; })[0][1], on: function () { go('sys'); } }), tile(i.g, i.c, 44, true), el('h2', {}, [i.t]), f.save && ST.D[k] !== undefined && !can() ? pill('للعرض فقط', 'slate', 'lock') : null])];

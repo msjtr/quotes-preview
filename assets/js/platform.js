@@ -13119,7 +13119,7 @@ function cuRegister() {
   lp('soon-par', 'الشركاء', null, 'soon-par', cuSoon('الشركاء', 'handshake', 'قسم مستقل للشركاء وعروضهم وتسوياتهم — مرحلة قادمة.'));
   lp('soon-mkt', 'المسوّقون', null, 'soon-mkt', cuSoon('المسوّقون', 'megaphone-simple', 'قسم مستقل للمسوّقين وعمولاتهم وروابطهم — مرحلة قادمة.'));
 }
-const cuNavOf = (o) => o === 'comm-tpl' || o === 'sys-pay' || o === 'pay-center' || o === 'sys-cx' || o === 'sys-cx-tpl' ? 'sys' : o === 'cx' || /^cx-/.test(o || '') ? 'cx' : o === 'fin' || /^fin-/.test(o || '') || o === 'pay-center' || /^cu-admx/.test(o || '') ? 'fin' : o === 'cpg' || /^cpg-/.test(o || '') ? 'cpg' : o === 'comm' || /^comm-/.test(o || '') ? 'comm' : o === 'ctr' || /^cu-docs/.test(o || '') ? 'cu' : /^(cu|cu-.*|cs.*)$/.test(o || '') ? 'cu' : /^sys/.test(o || '') ? 'sys' : o === 'adm-more' ? 'adm-more' : /^par(-|$)/.test(o || '') ? 'par' /* v1771: قسم الشركاء */ : /^soon-/.test(o || '') ? o : null; const cuNavOfOld = (o) => o === 'cu-inbox' ? 'cu-inbox' : o === 'cu-mem' || o === 'cu-comms' ? o : (o === 'cu-list' || o === 'cu-file' || o === 'cs-customers' || o === 'cs-customer') ? 'cu-list' : o === 'cu' ? 'cu' : /^soon-/.test(o) ? o : (o === 'cs-tickets' || o === 'cs-ticket' || o === 'cs-complaints') ? 'cs-tickets' : (o === 'cs' || o === 'cs-updates' || o === 'cs-devices' || o === 'cs-requests') ? 'cu' : null;
+const cuNavOf = (o) => window.__tqnUp && /^sys-/.test(o || '') && window.__tqnUp(o) !== 'sys' ? 'cu' /* v2150: إعداد يخص قسمًا — الشريط السفلي على «الأقسام» لا «الإعدادات» */ : o === 'comm-tpl' || o === 'sys-pay' || o === 'pay-center' || o === 'sys-cx' || o === 'sys-cx-tpl' ? 'sys' : o === 'cx' || /^cx-/.test(o || '') ? 'cx' : o === 'fin' || /^fin-/.test(o || '') || o === 'pay-center' || /^cu-admx/.test(o || '') ? 'fin' : o === 'cpg' || /^cpg-/.test(o || '') ? 'cpg' : o === 'comm' || /^comm-/.test(o || '') ? 'comm' : o === 'ctr' || /^cu-docs/.test(o || '') ? 'cu' : /^(cu|cu-.*|cs.*)$/.test(o || '') ? 'cu' : /^sys/.test(o || '') ? 'sys' : o === 'adm-more' ? 'adm-more' : /^par(-|$)/.test(o || '') ? 'par' /* v1771: قسم الشركاء */ : /^soon-/.test(o || '') ? o : null; const cuNavOfOld = (o) => o === 'cu-inbox' ? 'cu-inbox' : o === 'cu-mem' || o === 'cu-comms' ? o : (o === 'cu-list' || o === 'cu-file' || o === 'cs-customers' || o === 'cs-customer') ? 'cu-list' : o === 'cu' ? 'cu' : /^soon-/.test(o) ? o : (o === 'cs-tickets' || o === 'cs-ticket' || o === 'cs-complaints') ? 'cs-tickets' : (o === 'cs' || o === 'cs-updates' || o === 'cs-devices' || o === 'cs-requests') ? 'cu' : null;
 function cuHomeBlock() {
   const IB = cuInbox(), late = IB.filter(function (x) { return x.sla[1] === 'danger'; }).length;
   return sec('قسم العملاء', null, [lvHub([['cu-inbox', 'بانتظار إجراء', fmtNum(IB.length) + ' عنصر' + (late ? ' · ' + fmtNum(late) + ' متأخر' : ''), late ? 'danger' : IB.length ? 'warn' : 'ok', function () { ADM.cuf = ''; go('other', 'cu-inbox'); }, IB.length || null], ['cu-list', 'ملفات العملاء', fmtNum(cuList().length) + ' عملاء', 'ok', function () { go('other', 'cu-list'); }], ['cu', 'قسم العملاء', 'الأدوات والطلبات والإجراءات', 'ok', function () { go('other', 'cu'); }]])], true, 'adm:cu');
@@ -17048,7 +17048,7 @@ function shell() {
   }).join('');
   const dock = (ADMIN ? (TQP ? [['pt-home', 'الرئيسية'], ['pt-opp', 'الشراكات'], ['pt-ov', 'المالية'], ['pt-rep', 'التقارير'], ['pt-msg', 'التواصل'], ['tq-account', 'حسابك']] /* v1773 · v2131 */ : (typeof cuDockAdm === 'function' ? cuDockAdm : function (x) { return x; })([['adm-home', admHomeT()], ['adm-more', 'الأقسام'], ['sys', 'الإعدادات'], ['tq-account', 'حسابك']])) : (window.__clPre && window.__clPre() ? window.__CL_PRE_DOCK : [['dash', 'الرئيسية'], ['store', 'المتجر'], ['more', 'الأقسام'], ['tq-account', 'حسابك']])).map(function (i) { return '<button type="button" class="t2-dock-i' + (i[0] === on ? ' is-on' : '') + '" data-nav="' + i[0] + '">' + tile(i[0]) + '<span class="t2-dock-l">' + i[1] + '</span></button>'; }).join('');
   return '<div class="t2 t2-app ' + (ADMIN ? 'is-admin' : 'is-client') + '"><header class="t2-head is-v3"><div class="t2-hd-brand"><img class="t2-hd-logo" src="' + IMG.logo + '" alt="تيرا"><span class="t2-hd-name">منصةُ الخدمات</span></div>' +
-    '<button type="button" class="t2-hcmd" aria-label="البحث"><span class="t2-hcmd-i" aria-hidden="true"></span><span class="t2-hcmd-t">ابحث عن منتج أو قسم…</span><kbd class="t2-kbd">Ctrl K</kbd></button><div class="t2-hd-sp"></div>' +
+    '<button type="button" class="t2-hcmd" aria-label="البحث"><span class="t2-hcmd-i" aria-hidden="true"></span><span class="t2-hcmd-t">' + (/^\/staff\/next(\/|$)/.test(location.pathname) ? 'ابحث عن قسم أو إعداد…' : 'ابحث عن منتج أو قسم…') + '</span><kbd class="t2-kbd">Ctrl K</kbd></button><div class="t2-hd-sp"></div>' +
     '<div class="t2-hd-r"><button type="button" class="t2-hwho lv-who" aria-haspopup="dialog" aria-expanded="false"><span class="t2-avatar">' + (ADMIN ? 'م' : 'ع') + '</span><span class="t2-hwho-n">' + (ADMIN && !TQP ? 'المشرف العام' : ME.name) + '</span><span class="t2-hwho-r">' + (TQP ? 'الشريك' : ADMIN ? (typeof cuCtxLabel === 'function' ? cuCtxLabel() : 'المشرف') : 'العميل') + '</span><span class="lv-caret" aria-hidden="true">' + ui('caret-down', 12) + '</span></button>' +
     '<button class="t2-hbtn t2-hmode" type="button" aria-label="الوضع الليلي" title="الوضع الليلي / النهاري"><span class="t2-hm-moon">' + tile('moon') + '</span><span class="t2-hm-sun">' + tile('sun:gold') + '</span></button><button class="t2-hbtn t2-hcart" type="button" aria-label="سلتي" title="سلتي" data-nav="cart">' + tile('cart') + '</button><button class="t2-hbtn" type="button" aria-label="الإشعارات" data-nav="bell">' + tile('bell') + '</button>' +
     '<button class="t2-hbtn is-out" type="button" aria-label="تسجيل الخروج">' + tile('out') + '<span class="t2-out-ui" aria-hidden="true">' + ui('sign-out', 24) + '</span>' + '<span class="t2-hbtn-t">تسجيل الخروج</span></button></div></header>' +
@@ -25468,7 +25468,6 @@ function sysSettlePage() {
       DS.panel('الاعتماد والصلاحية', null, [e('div', { class: 'stl-ln-g' }, [DS.editField('سقف خصم الرسوم الإدارية وفرق البيع % (فوقه اعتماد المشرف)', num(F, 'cap')), DS.editField('صلاحية الفاتورة (أيام)', num(F, 'days'))]),
         DS.editField('الإعفاء من ربح الأشهر التي لم تبدأ مفعّل افتراضيًا', ex),
         DS.note('info', 'الخصم الاستثنائي يحتاج دائمًا اعتماد المشرف', 'ويعتمده من يملك صلاحية «اعتماد خصومات سداد قيمة المنتج» (المشرف العام).')]),
-      DS.panel('النقاط', 'من إعدادات النقاط — تُعدَّل هناك', [DS.fields([['كل 500 نقطة — بلس', SR(P5.plus || 0)], ['بريميوم', SR(P5.premium || 0)], ['إيليت', SR(P5.elite || 0)], ['الحد الأدنى للاستبدال', fmtNum(LY.min_redeem || 0) + ' نقطة'], ['الاستبدال', LY.redeem ? 'مفعّل' : 'موقوف']])]),
       st.err ? e('span', { class: 'cu-err', role: 'alert' }, st.err) : null,
       e('small', { class: 'cu-dr-hint' }, 'آخر تعديل: ' + (X.updated_by_name || '—') + ' · ' + iso(new Date(X.updated_at)) + (X.history_n ? ' · ' + fmtNum(X.history_n) + ' تعديل سابق' : '')),
       cs ? e('div', { class: 't2-pb-actions' }, [DS.button(st.busy ? 'جارٍ الحفظ…' : 'حفظ الإعدادات', { tone: 'primary', ui: 'check', disabled: st.busy, onClick: save })]) : DS.note('info', 'للاطلاع', 'التعديل لمن يملك صلاحية إعدادات النظام.')];
@@ -33848,27 +33847,6 @@ function eqsFsBar(FS, paint, ro) {
 }
 /* v1381: حقول العميل — يسارًا ما في المستند بترتيبه (الاسم قابل للتغيير، والأسهم للترتيب، و«إرجاع للقائمة»)، ويمينًا كل حقول ملف العميل بمجموعاتها */
 function shxCliFields(k, paint, ro) { return shxFsFields(eqsFS('cli'), k, paint, ro); }
-/* v1404: «حاسبة النقاط» — تجربة الحسبة نفسها التي يراها العميل في الرابط (كل 500 نقطة = قيمة البطاقة) ولا تحفظ شيئًا */
-/* v1414: خصم النقاط في عرض السعر — متاح أو غير متاح، والحد الأعلى للنقاط (فارغ = رصيد العميل كاملًا). يُكتب في كل عرض عند حفظه (q_off · q_pts_max) */
-function shxPtsSet(paint, ro) {
-  const SH = EQS.SH, on = SH.ptsOn !== false, re = function () { paint(); eqsRefresh(); };
-  const mx = e('input', { class: 't2-input', type: 'text', inputmode: 'numeric', dir: 'ltr', value: SH.ptsMax || '', placeholder: 'فارغ = رصيد العميل كاملًا', 'aria-label': 'الحد الأعلى للنقاط', disabled: ro || !on ? true : null });
-  mx.addEventListener('input', function () { mx.value = mx.value.replace(/[^0-9]/g, '').slice(0, 9); SH.ptsMax = mx.value; eqsRefresh(); });
-  return shxCard('star', 'خصم النقاط في عرض السعر', 'يطبَّق على كل عرض عند حفظه', e('div', { class: 'shx-ptset' }, [
-    e('div', { class: 'shx-fin-r' + (on ? '' : ' is-off') }, [eqsSw(on, 'خصم النقاط في عرض السعر', function () { SH.ptsOn = !on; re(); }, ro), e('b', {}, on ? 'متاح للعميل' : 'غير متاح')]),
-    e('label', { class: 'shx-fld' }, [e('span', {}, 'الحد الأعلى للنقاط'), mx])]));
-}
-function shxPtsCalc() {
-  const C = EQS.ptc || (EQS.ptc = { p: '1000', r: '25', v: '4600', vat: String(Math.round(eqRate() * 100)) });
-  const num = function (v) { return Number(String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d.]/g, '')) || 0; };
-  const out = e('div', { class: 'shx-pc-o' });
-  const calc = function () { const p = Math.floor(num(C.p)), r = num(C.r), v = num(C.v), t = num(C.vat) / 100, d = Math.min(v, Math.round(p * r / 500 * 100) / 100), v2 = Math.round((v - d) * 100) / 100, x1 = Math.round(v * t * 100) / 100, x2 = Math.round(v2 * t * 100) / 100;
-    out.innerHTML = ''; [['الخصم', qMoney(d), 'is-d'], ['قيمة المنتج بعد الخصم', qMoney(v2)], ['الضريبة بعد الخصم', qMoney(x2)], ['التوفير مع الضريبة', qMoney(Math.round((v + x1 - v2 - x2) * 100) / 100), 'is-s']].forEach(function (z) { out.appendChild(e('div', { class: 'shx-pc-k ' + (z[2] || '') }, [e('small', {}, z[0]), e('b', {}, z[1])])); });
-    out.appendChild(e('p', { class: 'shx-pc-f' }, fmtNum(p) + ' نقطة × ' + qMoney(r) + ' لكل 500 نقطة = ' + qMoney(d))); };
-  const fld = function (k, lbl, suf) { const i = e('input', { class: 't2-input', type: 'text', inputmode: 'decimal', dir: 'ltr', value: C[k], 'aria-label': lbl }); i.addEventListener('input', function () { C[k] = i.value; calc(); }); return e('label', { class: 'shx-pc-f1' }, [e('span', {}, lbl), e('div', { class: 'shx-pc-in' }, [i, e('em', {}, suf)])]); };
-  calc();
-  return shxCard('coins', 'حاسبة النقاط', 'للتجربة فقط', [e('div', { class: 'shx-pc' }, [e('div', { class: 'shx-pc-i' }, [fld('p', 'النقاط', 'نقطة'), fld('r', 'قيمة كل 500 نقطة', 'ر.س'), fld('v', 'قيمة المنتج', 'ر.س'), fld('vat', 'الضريبة', '٪')]), out])], null, 'shx-pcard');
-}
 /* v1398: نموذج بند الطلب الذي يضيفه المشرف — اسمه وقيمته وقسمه؛ وفي التعديل حذفه بتأكيد */
 function shxRqXForm(FS, key, paint, add) {
   const SH = EQS.SH, L = Array.isArray(SH.rqX) ? SH.rqX : (SH.rqX = []), x = key ? L.filter(function (z) { return 'x_' + z.id === key; })[0] : null;
@@ -34053,7 +34031,7 @@ function eqsShBody(tab, paint, ro) {
   } else if (tab === 'cli') { /* v1381: بيانات العميل — العنوان والإظهار ثم الحقول */
     out.push(eqsCliBar(paint, ro)); out.push(shxCliFields(EQS.shk || 'all', paint, ro));
   } else if (tab === 'rq') { /* v1388: بيانات الطلب — العنوان والإظهار ثم الحقول (اسم الحقل لكل مستند) */
-    out.push(eqsFsBar(eqsFS('rq'), paint, ro)); out.push(shxFsFields(eqsFS('rq'), EQS.shk || 'all', paint, ro)); out.push(shxPtsSet(paint, ro)); out.push(shxPtsCalc()); /* v1404 · v1414: إعداد خصم النقاط */
+    out.push(eqsFsBar(eqsFS('rq'), paint, ro)); out.push(shxFsFields(eqsFS('rq'), EQS.shk || 'all', paint, ro)); /* v2150: مفتاح خصم النقاط وحدّه وحاسبته في «العضويات والنقاط ← الإعدادات» وحدها */
   } else if (tab === 'fin' || tab === 'plan') { /* v1403: قسم واحد للمستندات الثلاثة · v1405: أعمدة الجدول وصف المنتج والبنود · v1410: «إظهار القسم» أعلى الصفحة (بدل زر رأس كل بطاقة) وأعمدة جدول الدفعات وسطر مجموعها */
     const k0 = EQS.shk || 'all', KS = k0 === 'all' ? EQS_K : [k0], FIN = tab === 'fin', SS = FIN ? SH.finS : SH.planS, NM = FIN ? 'الجدول المالي' : 'خطة الدفع';
     const colsCard = function (ttl, DEF, key, fixed, offDef) { const C = SH[key] || (SH[key] = {});
@@ -34618,7 +34596,7 @@ const ptsN = Math.round(Number(String(D.pts == null ? '' : D.pts).replace(/[^\d.
         DS.editField('البطاقة الممنوحة (المستوى)', DS.select({ value: D.tier, options: Object.keys(LCH_T).map(function (k) { return [k, LCH_T[k][1] + ' — ' + LCH_T[k][0]]; }), onChange: function (v) { D.tier = v; D.touched = true; D.pts = String(((S0.points || {})[v]) || 500); rerun(); } })),
         DS.editField('نقاط التدشين', DS.input({ value: D.pts, numeric: true, onInput: function (v) { D.pts = v; D.touched = true; lchCalcUpd(); } }))]), calcBox,
         e('textarea', { class: 't2-input cu-why', rows: '2', placeholder: 'ملاحظة على التدشين (اختيارية) — تُحفظ في السجل', onInput: function (ev) { D.note = ev.target.value; } }, D.note || ''),
-        e('small', { class: 'cu-dr-hint' }, 'الافتراضي من «إعدادات النظام › قسم العملاء › إعدادات تدشين الحساب». عند التدشين تُصدَر العضوية والنقاط، وتصل العميل رسالة «تم تدشين حسابكم — يمكنكم الاستفادة من الخدمات الآن»، ويُسجَّل اليوم والتاريخ والساعة ومن دشّن.'),
+        e('small', { class: 'cu-dr-hint' }, 'الافتراضي من «طلبات الحسابات ← إعدادات القسم». عند التدشين تُصدَر العضوية والنقاط، وتصل العميل رسالة «تم تدشين حسابكم — يمكنكم الاستفادة من الخدمات الآن»، ويُسجَّل اليوم والتاريخ والساعة ومن دشّن.'),
         D.ask ? DS.note('warn', 'تأكيد التدشين', 'سيُدشَّن حساب ' + (x.name || '') + ' بالبطاقة ' + (LCH_T[D.tier] || LCH_T.plus)[1] + ' و' + fmtNum(Number(D.pts) || 0) + ' نقطة. لا يمكن التراجع عن التدشين.') : null,
         D.err ? e('span', { class: 'cu-err', role: 'alert' }, D.err) : null])];
   const foot = x.launched ? [] : [e('div', { class: 'cu-dr-fa is-wrap' }, D.ask ? [liveOk(DS.button(D.busy ? 'جارٍ التدشين…' : 'تأكيد التدشين', { tone: 'primary', ui: 'rocket-launch', disabled: D.busy, onClick: run })), DS.button('تراجع', { onClick: function () { D.ask = false; rerun(); } })]
@@ -35310,7 +35288,7 @@ function lvFeePage() {
   const R = cuList().map(function (c) { return axRep(c.id); }).filter(function (r) { return r.any; }), cq = ADM.feC || '', can = LIVE_FEE.can;
   const flOf = function (r) { return r.FE.map(function (f) { f.cid = r.cid; f.name = r.name; return f; }).filter(function (f) { return !f.def; }); };
   /* v315: إضافة النسب والمصاريف وتفعيلها من «إعدادات النظام › قسم المالية» — هذه الصفحة للتقرير فقط */
-  const acts = e('small', { class: 'cu-dr-hint lv-fee-acts' }, 'النسب والمصاريف وتفعيلها تُدار من «إعدادات النظام › قسم المالية › الرسوم والضرائب والعمولات».');
+  const acts = e('small', { class: 'cu-dr-hint lv-fee-acts' }, 'النسب والمصاريف وتفعيلها تُدار من «إعدادات النظام ← المالية ← الرسوم والضرائب والعمولات».');
   const kp = function (s) { return axKpis([['المحمَّل على العملاء', sar(s.chg), 'warn', 'coins'], ['منه الضريبة', sar(s.vat), '', 'receipt'], ['الداخلي', sar(s.exp), 'danger', 'users-three'], ['صافي إيراد الرسوم', sar(s.net), feeTone(s.net), 'trend-up']]); };
   const r0 = cq ? R.filter(function (r) { return r.cid === cq; })[0] : null;
   if (r0) {
@@ -37163,7 +37141,7 @@ function commSendPage() {
     K: [['لهم بريد', fmtNum(C.filter(function (c) { return c.email; }).length), '', 'envelope-simple'], ['لهم جوال', fmtNum(C.filter(function (c) { return c.phone; }).length), '', 'device-mobile'], ['القوالب الجاهزة', fmtNum(T.length), '', 'file-text'], ['رسائل محجوزة', fmtNum((COMM.msgs || []).filter(function (m) { return m.status === 'held'; }).length), 'warn', 'lock-key']],
     chips: commChips('csF', [['all', 'كل القوالب', 'list:navy'], ['email', 'للبريد', 'envelope-simple:sky'], ['whatsapp', 'لواتساب', 'whatsapp-logo:teal']], T, fit),
     filter: null,
-    list: axList(T.filter(function (t) { return fit(t, f); }).map(function (t) { return axRow({ ic: COMM_CH[t.channel][1], t: t.name, sub: 'ابدأ من القالب — ' + COMM_CH[t.channel][0] + (t.subject ? ' — ' + t.subject : ''), go: function () { commCompose(t); } }); }), 'لا قوالب — تُنشأ من «إعدادات النظام › التواصل المباشر › القوالب الجاهزة للمراسلة»') });
+    list: axList(T.filter(function (t) { return fit(t, f); }).map(function (t) { return axRow({ ic: COMM_CH[t.channel][1], t: t.name, sub: 'ابدأ من القالب — ' + COMM_CH[t.channel][0] + (t.subject ? ' — ' + t.subject : ''), go: function () { commCompose(t); } }); }), 'لا قوالب — تُنشأ من «مركز التواصل ← الإعدادات ← قوالب الرسائل»') });
 }
 function commAud(W) { const A = (COMM.ct || []).filter(function (c) { return !c.archived; }); return W.mode === 'all' ? A : W.mode === 'fav' ? A.filter(function (c) { return c.favorite; }) : W.mode === 'role' ? A.filter(function (c) { return (c.roles || []).some(function (r) { return W.roles.indexOf(r) >= 0; }); }) : A.filter(function (c) { return W.ids.indexOf(c.id) >= 0; }); }
 function commCompose(tpl, ids) {
