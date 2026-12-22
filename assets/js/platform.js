@@ -42577,7 +42577,7 @@ setTimeout(scOverrides, 0);
  * الموظفون: «مراسلات العملاء» في التواصل المباشر — القائمة والفتح والرد وتغيير الحالة والأولوية والإسناد. */
 const DSK = { mine: null, mineErr: '', mineBusy: false, rows: null, at: 0, err: '', busy: false, st: 'open', q: '', cat: null, staff: [] };
 const DSKD = {};
-const DSK_OPEN = ['new', 'review', 'processing', 'waiting_customer', 'replied', 'waiting_other'];
+const DSK_OPEN = ['new', 'review', 'processing', 'waiting_customer', 'waiting_other']; /* v2134: «تم الرد» من المنتهية حتى يرد العميل */
 const DSK_ST = { new: 'جديدة', review: 'قيد المراجعة', processing: 'قيد المعالجة', waiting_customer: 'بانتظار معلومات من العميل', replied: 'تم الرد', waiting_other: 'بانتظار جهة أخرى', resolved: 'تم الحل', closed: 'مغلقة' };
 const DSK_KIND = { request: 'طلب', complaint: 'شكوى', support: 'دعم' };
 const DSK_PRI = { normal: 'عادية', medium: 'متوسطة', high: 'عالية', urgent: 'عاجلة' };
@@ -42688,7 +42688,7 @@ function deskBoardPage() {
   const whoBar = e('div', { class: 'sys-form is-2 cu-bd-form' }, [DS.editField('المسؤول', DS.select({ value: who, options: [['all', 'كل المسؤولين'], ['mine', 'تذاكري'], ['-', 'بلا إسناد']].concat(Object.keys(SG).filter(function (k) { return k !== '-'; }).map(function (k) { return [k, SG[k].n]; })), onChange: function (v) { DSK.who = v; draw(); } }))]);
   const stats = lvSec('المراسلات حسب المسؤول', fmtNum(Object.keys(SG).length), [DS.fields(Object.keys(SG).sort(function (a, b) { return SG[b].o - SG[a].o; }).map(function (k) { const g = SG[k]; return [g.n, 'مفتوحة ' + fmtNum(g.o) + ' · جديدة ' + fmtNum(g.w) + ' · بانتظار العميل ' + fmtNum(g.c) + ' · محلولة ' + fmtNum(g.d) + ' · الكل ' + fmtNum(g.t)]; }))], 'desk:stats', false);
   const F = [['open', 'المفتوحة'], ['new', 'الجديدة'], ['waiting_customer', 'بانتظار العميل'], ['done', 'المحلولة والمغلقة'], ['all', 'الكل']];
-  const fit = function (r, k) { return k === 'all' || (k === 'open' && DSK_OPEN.indexOf(r.status) >= 0) || (k === 'done' && (r.status === 'resolved' || r.status === 'closed')) || r.status === k; };
+  const fit = function (r, k) { return k === 'all' || (k === 'open' && DSK_OPEN.indexOf(r.status) >= 0) || (k === 'done' && (r.status === 'resolved' || r.status === 'closed' || r.status === 'replied')) || r.status === k; };
   const q = String(DSK.q || '').trim().toLowerCase();
   const L = all.filter(function (r) { return fit(r, DSK.st) && (!q || [r.ref, r.subject, r.name, r.email, r.phone, r.order_ref].join(' ').toLowerCase().indexOf(q) >= 0); });
   const chips = e('div', { class: 'sc-seg' }, F.map(function (f) {
@@ -46442,7 +46442,7 @@ function deskAuditSec(t) {
 function cfDeskSec(id, RF) {
   if (!DSK.rows && !DSK.busy && !DSK.err) { try { deskLoad(false); } catch (err) { void err; } }
   const L = (DSK.rows || []).filter(function (r) { return r && r.status !== 'draft' && r.user_id === id; });
-  const open = L.filter(function (r) { return DSK_OPEN.indexOf(r.status) >= 0; }), nw = L.filter(function (r) { return r.status === 'new'; }), done = L.filter(function (r) { return r.status === 'resolved' || r.status === 'closed'; });
+  const open = L.filter(function (r) { return DSK_OPEN.indexOf(r.status) >= 0; }), nw = L.filter(function (r) { return r.status === 'new'; }), done = L.filter(function (r) { return r.status === 'resolved' || r.status === 'closed' || r.status === 'replied'; });
   const list = L.length ? e('div', { class: 'nr-gl' }, L.map(function (r) {
     return e('article', { class: 'nr' + (r.status === 'new' ? ' is-unread is-ok' : '') }, [e('button', { type: 'button', class: 'nr-main', onClick: function () { deskOpen(r.ref); } }, [
       e('span', { class: 'nr-ic' }, frag(tile('mail'))),
