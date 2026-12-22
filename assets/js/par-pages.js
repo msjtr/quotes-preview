@@ -1954,6 +1954,8 @@ function repWho(p, Lg, C) { var o = { id: p.id, full_name: p.full_name, tera_id:
 /* ═══ v2102 — مُخرج الكشف الواحد: التقارير والمحفظة (الإدارة والشريك) بالأزرار والمستند الرسمي نفسه ═══ */
 async function repAsk(path, body) { var t = await window.__teraApp.token(), r = await fetch(BASE + path, { method: 'POST', cache: 'no-store', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) { var j = null; try { j = await r.json(); } catch (e) { j = null; } throw new Error((j && j.message) || 'تعذّر تجهيز الكشف الآن — أعد المحاولة بعد قليل.'); } return r; }
+/* v2123: الاسم العربي من الخادم — مصدر واحد للتنزيل والمشاركة والبريد وواتساب */
+function repName(r, d) { var m = /filename\*=UTF-8''([^;]+)/i.exec(r.headers.get('Content-Disposition') || ''); try { return m ? decodeURIComponent(m[1]) : d; } catch (e) { return d; } }
 function repSave(blob, name) { var a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 10000); }
 function repHeads(h) { return String(h).replace('</head>', Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis"]'), function (n) { return n.outerHTML; }).join('') + '</head>'); }
 async function repPrint(body) { var j = await (await repAsk('/report-pdf', Object.assign({}, body, { print: true }))).json();
@@ -1967,13 +1969,13 @@ function repTools(S, C) {
   var job = function (k, bad, f) { return async function () { T.busy = k; re(); try { await f(); } catch (e) { pop(false, bad, [e.message]); } T.busy = ''; re(); }; }, w = function (k, t, a) { return T.busy === k ? 'جارٍ التجهيز…' : t; };
   if (T.key !== key) { T.key = key; T.pv = null; T.err = ''; T.shr = null; T.done = null; if (T.open && !cp) T.open = false; }
   var load = async function () { var k0 = T.key; T.ld = true; T.err = ''; re(); try { var j = await (await repAsk('/report-preview', body)).json(); if (T.key === k0) { T.pv = j; T.ch = { whatsapp: !!j.wa.ok, email: !!(j.to.email && !j.wa.ok) }; } } catch (e) { if (T.key === k0) T.err = e.message; } T.ld = false; re(); };
-  var btns = [repB3(w('pdf', 'تنزيل PDF'), 'download-simple', 'saffron', { cls: 'is-pri', disabled: !!T.busy, on: job('pdf', 'لم يُنزَّل الكشف', async function () { repSave(await (await repAsk('/report-pdf', body)).blob(), C.file); }) }),
+  var btns = [repB3(w('pdf', 'تنزيل PDF'), 'download-simple', 'saffron', { cls: 'is-pri', disabled: !!T.busy, on: job('pdf', 'لم يُنزَّل الكشف', async function () { var r = await repAsk('/report-pdf', body); repSave(await r.blob(), repName(r, C.file)); }) }),
     repB3(w('print', 'طباعة'), 'file-text', 'navy', { disabled: !!T.busy, on: job('print', 'لم يُطبع الكشف', function () { return repPrint(body); }) })];
   if (cp) btns.push(repB3('إرسال للشريك', 'paper-plane-tilt', 'green', { cls: T.open ? 'is-on' : '', disabled: !!T.busy, on: function () { T.open = !T.open; if (T.open && !T.pv) load(); else re(); } }));
   if (!C.admin) {
     btns.push(repB3(T.shr ? 'اضغط للمشاركة' : w('shr', 'مشاركة'), 'share-network', 'violet', { disabled: !!T.busy, on: async function () { var go = async function () { try { await navigator.share({ files: [T.shr], title: C.kind }); T.shr = null; } catch (e) { if (e && e.name === 'AbortError') T.shr = null; } };
       if (T.shr) { await go(); re(); return; }
-      T.busy = 'shr'; re(); try { var f = new File([await (await repAsk('/report-pdf', body)).blob()], C.file, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { T.shr = f; await go(); } else { repSave(f, C.file); pop(true, 'نُزّل الكشف على جهازك', ['المشاركة المباشرة غير متاحة في هذا المتصفح — أرفق الملف من جهازك.']); } } catch (e) { pop(false, 'لم تتم المشاركة', [e.message]); } T.busy = ''; re(); } }));
+      T.busy = 'shr'; re(); try { var r = await repAsk('/report-pdf', body), f = new File([await r.blob()], repName(r, C.file), { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { T.shr = f; await go(); } else { repSave(f, f.name); pop(true, 'نُزّل الكشف على جهازك', ['المشاركة المباشرة غير متاحة في هذا المتصفح — أرفق الملف من جهازك.']); } } catch (e) { pop(false, 'لم تتم المشاركة', [e.message]); } T.busy = ''; re(); } }));
     btns.push(repB3(w('mail', 'إلى بريدي'), 'envelope-simple', 'blue', { disabled: !!T.busy, on: job('mail', 'لم يُرسل الكشف', async function () { var j = await (await repAsk('/report-email', body)).json(); pop(true, 'أُرسل الكشف إلى بريدك', [j.to]); }) })); }
   if (!cp || !T.open) return { btns: btns, panel: null };
   /* معاينة ما يصل الشريك قبل الإرسال */
@@ -2032,7 +2034,7 @@ function repView(S, D0, M) {
   var body = function () { return Object.assign(M.fixed ? { file: 1 } : {}, { tab: S.ex === 'all' ? 'all' : kst ? S.kd : tab, user: M.admin ? u : undefined, from: rg[0], to: rg[1], st: fv('st'), opp: fv('op'), src: fv('src'), pf: S.pf, mk: fv('mk'), md: fv('md'), pk: fv('pk') }); };
   /* أزرار التقارير بأيقونات المنصة ثلاثية الأبعاد */
   var b3 = repB3;
-  var out = repTools(S, { re: re, admin: !!M.admin, single: sng && !(tab === 'opp' && S.ex !== 'all'), kind: Q.KT[S.ex === 'all' ? 'all' : kst ? S.kd : tab], body: body, file: 'TERA-' + (sng && who.tera ? who.tera : 'PARTNERS') + '-' + (S.ex === 'all' ? 'all' : kst ? S.kd : tab) + '-' + R.today + '.pdf' });
+  var out = repTools(S, { re: re, admin: !!M.admin, single: sng && !(tab === 'opp' && S.ex !== 'all'), kind: Q.KT[S.ex === 'all' ? 'all' : kst ? S.kd : tab], body: body, file: Q.KT[S.ex === 'all' ? 'all' : kst ? S.kd : tab] + '.pdf' });
   var ptO = [['all', 'كل الشركاء', 'users-three:teal', { sub: 'بلا الحسابات التجريبية' }]].concat((D0.partners || []).map(function (p) { return [p.id, p.full_name || p.tera_id || '—', 'user-circle:teal', { sub: (TESTU[p.id] ? 'تجريبي · ' : '') + (p.tera_id || '') }]; }));
   var bar = el('section', { class: 'rpx-b' + (M.admin && !M.fixed ? ' has-p' : '') }, [M.admin && !M.fixed ? cmb('الشريك', ptO, u || 'all', function (v) { S.u = v === 'all' ? '' : v; rst(); S.o = {}; set('pg', 0); }) : null,
     el('div', { class: 'prf-cb rpx-x' }, [el('small', { text: 'محتوى الملف' }), seg([['sec', 'القسم المفتوح'], ['all', 'التقرير كاملًا']], S.ex, function (v) { set('ex', v); }, 'محتوى الملف')]), el('div', { class: 'rpx-a' }, out.btns)]);
@@ -2563,7 +2565,7 @@ function stmtView(S, k, rows, title, extra, who, M) {
   var active = [S.p !== 'all' ? [perL, function () { S.p = 'all'; draw(k); }] : null, S.f !== 'all' ? [kindL, function () { S.f = 'all'; draw(k); }] : null, S.dir !== 'all' ? [DIRS.filter(function (d) { return d[0] === S.dir; })[0][1], function () { S.dir = 'all'; draw(k); }] : null, S.q ? ['«' + S.q + '»', function () { S.q = ''; draw(k); }] : null].filter(Boolean);
   /* v2102: الكشف والطباعة والإرسال من المُخرج الواحد نفسه الذي في التقارير — نوع الكشف وفترته هنا، وتصفية الصفحة لا تغيّرهما */
   var RK9 = window.TeraParReport, OT = [['mv', 'كشف الحساب', 'file-text:teal'], ['pos', 'المركز المالي', 'chart-bar:teal'], ['inv', 'المشاركات', 'handshake:teal'], ['prf', 'الأرباح', 'coins:teal'], ['all', 'التقرير الكامل', 'stack:teal']].concat(RK9.KINDS.map(function (x) { return [x[0], x[1], x[3] + ':teal']; })); S.rt = S.rt || 'mv';
-  S.xp = S.xp || { pr: 'all' }; var hasP = S.rt !== 'pos' && S.rt !== 'inv' && !(RK9.KD[S.rt] && !RK9.KD[S.rt][4]), rg9 = hasP ? repRange(S.xp) : ['', ''], out9 = repTools(S, { re: function () { draw(k); }, admin: !!M.admin, single: true, kind: RK9.KT[S.rt], file: 'TERA-statement-' + S.rt + '-' + ocToday() + '.pdf',
+  S.xp = S.xp || { pr: 'all' }; var hasP = S.rt !== 'pos' && S.rt !== 'inv' && !(RK9.KD[S.rt] && !RK9.KD[S.rt][4]), rg9 = hasP ? repRange(S.xp) : ['', ''], out9 = repTools(S, { re: function () { draw(k); }, admin: !!M.admin, single: true, kind: RK9.KT[S.rt], file: RK9.KT[S.rt] + '.pdf',
     body: function () { return { tab: S.rt, user: M.admin ? M.uid : undefined, file: M.admin ? 1 : undefined, from: rg9[0], to: rg9[1] }; } });
   var kindC = repCmb('نوع الكشف', OT, S.rt, function (v) { S.rt = v; draw(k); }), perX = hasP ? repPer(S.xp, repMonths(rows.map(function (l) { return l.at; })), function () { draw(k); }) : [];
   var rowEl = function (x) { var ic = PS_IC[x.k] || PS_IC.fee;
