@@ -50,7 +50,7 @@
     var t = await window.__teraApp.token();
     var r = await fetch(path, { method: method, cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + t, Accept: 'application/json' }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
     var j = null; try { j = await r.json(); } catch (e) { j = null; }
-    if (!r.ok || !j || j.ok === false) throw new Error((j && j.message) || 'تعذّر تنفيذ الإجراء.');
+    if (!r.ok || !j || j.ok === false) { var er = new Error((j && j.message) || 'تعذّر تنفيذ الإجراء.'); er.status = r.status; throw er; }
     return j;
   };
   /* سبب الرفض كما يرسله البنك عبر Paymob — بالعربي */
@@ -110,7 +110,12 @@
         api('GET', '/admin/api/pay/gw-extra').catch(function () { return { ops: [], rq: [] }; }), api('GET', '/admin/api/pay/diffs').catch(function () { return { diffs: [] }; })]);
       var j = R[0]; j.files = (R[1] && R[1].files) || [];
       build(j, R[2], R[3], R[4]); LOAD.st = 'ok'; LOAD.err = '';
-    } catch (e) { LOAD.st = 'err'; LOAD.err = (e && e.message) || 'تعذّر تحميل بوابة الدفع.'; }
+    } catch (e) {
+      /* v2082: بعد خمول طويل يرفض الخادم أول الطلبات قبل أن تتجدد الجلسة (403) — نعيد المحاولة مرة واحدة بعد لحظة */
+      if (e && e.status === 403 && !LOAD.retried) { LOAD.retried = 1; await new Promise(function (r) { setTimeout(r, 1500); }); return load(quiet); }
+      LOAD.st = 'err'; LOAD.err = e && e.status === 403 ? 'انتهت الجلسة لعدم النشاط أو لا تملك صلاحية مركز الدفع — أعد تحميل الصفحة، وإن تكرر فراجع صلاحياتك.' : (e && e.message) || 'تعذّر تحميل بوابة الدفع.';
+    }
+    LOAD.retried = 0;
     paint();
   }
   /* تنفيذ إجراء حقيقي: ينتظر الخادم، ثم يعيد التحميل ويعرض النتيجة */
