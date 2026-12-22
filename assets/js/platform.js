@@ -7716,6 +7716,7 @@ const CU_PKEYS = [['الطلبات', [['quotes.view', 'مشاهدة الطلبا
   ['عروض الأسعار', [['quotations.view', 'مشاهدة عروض الأسعار'], ['quotations.create', 'إنشاء عرض سعر'], ['quotations.settings', 'تعديل إعدادات عروض الأسعار']]],
   ['الخطابات الرسمية', [['letters.manage', 'إدارة الخطابات الرسمية وإصدارها'], ['documents.sign', 'توقيع المستندات (إضافة توقيعه المعتمد وظهوره في الاعتماد)']]],
   ['التقارير', [['reports.view', 'مشاهدة التقارير'], ['earnings.view', 'مشاهدة أرباحه وعمولاته هو'], ['earnings.view.all', 'مشاهدة السجلّ المالي لكل الموظفين']]],
+  ['المكافآت', [['loyalty.view', 'عرض نقاط ومكافآت العملاء'], ['loyalty.approve', 'اعتماد نقاط العملاء وتصحيحها'], ['loyalty.settings', 'إعدادات نقاط ومكافآت تيرا']]],
   ['النظام', [['notifications.manage', 'إدارة التنبيهات'], ['system.settings', 'إدارة إعدادات النظام'], ['forms.arrange', 'ترتيب محتوى النماذج ونقله']]],
   ['أمان الحسابات', [['accounts.view', 'عرض الحسابات'], ['accounts.manage', 'إدارة الحسابات'], ['accounts.lock', 'قفل الحسابات'], ['accounts.unlock', 'فك قفل الحسابات'], ['accounts.security.manage', 'إدارة أمان الحسابات'], ['accounts.sessions.manage', 'إدارة جلسات الحسابات'], ['accounts.recovery.manage', 'إدارة استرداد الحسابات']]],
   ['واتساب', [['whatsapp.templates.view', 'عرض قوالب واتساب'], ['whatsapp.rules.manage', 'إدارة قواعد أتمتة واتساب'], ['whatsapp.send', 'إرسال رسائل واتساب'], ['whatsapp.outbox.view', 'عرض صف إرسال واتساب'], ['whatsapp.inbox.handle', 'التعامل مع محادثات واتساب'], ['whatsapp.surveys.view', 'عرض استبيانات واتساب']]]];
@@ -17429,7 +17430,7 @@ const loyDay0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; 
 const loyMon0 = () => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d; };
 function loyWallet() {
   const s = loyS(), t = loyTier(), bal = ptsBal(), H = ptsHist(), per = loyPV(s, t);
-  const pend = LOY.acc.filter(function (a) { return a.cid === 'me' && a.st === 'pending'; }).reduce(function (x, a) { return x + loyEarn(loyCfgBy(a.sid), t, a.prod, a.type, a.excl).pts; }, 0);
+  const pend = LOY.acc.filter(function (a) { return a.cid === 'me' && a.st === 'pending'; }).reduce(function (x, a) { return x + (a.px != null ? a.px : loyEarn(loyCfgBy(a.sid), t, a.prod, a.type, a.excl).pts); }, 0);
   const pendN = Math.floor(pend + LOY.carry);
   return { s: s, t: t, bal: bal, val: r2(bal * per / 500), per: per, pend: pendN, tot: bal + pendN, totVal: r2((bal + pendN) * per / 500), min: loyN(s.min_redeem) || 500,
     earned: H.filter(function (x) { return x.n > 0; }).reduce(function (a, x) { return a + x.n; }, 0), used: LOY.red.filter(function (r) { return r.st !== 'reversed'; }).reduce(function (a, r) { return a + r.pts; }, 0),
@@ -17499,7 +17500,7 @@ function loyCalcBox(W) {
   if (F.n > W.bal) F.n = Math.max(W.min, W.bal);
   const out = { rew: e('b', { dir: 'ltr' }), rem: e('b', { dir: 'ltr' }), why: e('p', { class: 'lxr-why', role: 'status', 'aria-live': 'polite' }) };
   const btn = DS.button('متابعة الاستبدال', { tone: 'primary', ui: 'caret-left', onClick: function () { loyConfirm(F.n); } });
-  btn.classList.add('lxr-btn');
+  btn.classList.add('lxr-btn'); const use = e('p', { class: 'lxr-why', style: 'color:inherit' }, 'تستخدم نقاطك عند موافقتك على عرض السعر.');
   const num = e('input', { class: 'lxr-num', type: 'number', inputmode: 'numeric', min: String(W.min), max: String(Math.max(W.bal, W.min)), step: '1', value: String(F.n), 'aria-label': 'عدد النقاط', dir: 'ltr' });
   const rng = e('input', { class: 'lxr-rng', type: 'range', min: String(W.min), max: String(Math.max(W.bal, W.min)), step: '1', value: String(F.n), 'aria-label': 'اختيار عدد النقاط', disabled: canR ? null : 'disabled' });
   const paint = function () {
@@ -17516,10 +17517,10 @@ function loyCalcBox(W) {
   rng.addEventListener('input', function () { set(rng.value); });
   const step = function (d) { return e('button', { type: 'button', class: 'lxr-step', dir: 'ltr', 'aria-label': (d > 0 ? 'زيادة ' : 'إنقاص ') + Math.abs(d), onClick: function () { set(Math.min(Math.max(W.min, W.bal), Math.max(W.min, F.n + d))); } }, (d > 0 ? '+' : '−') + Math.abs(d)); };
   const box = e('section', { class: 'lxr', 'aria-label': 'استبدال النقاط' }, [
-    e('div', { class: 'lxr-h' }, [e('span', { class: 'lxr-ic' }, frag(tile('gift:gold'))), e('b', {}, 'استبدل نقاطك')]),
+    e('div', { class: 'lxr-h' }, [e('span', { class: 'lxr-ic' }, frag(tile('gift:gold'))), e('b', {}, LIVE.on ? 'احسب قيمة نقاطك' : 'استبدل نقاطك')]),
     e('div', { class: 'lxr-pick' }, [step(-100), step(-10), num, step(10), step(100)]), rng,
     e('div', { class: 'lxr-res' }, [e('div', { class: 'is-rew' }, [e('small', {}, 'مكافأتك'), e('span', {}, [out.rew, e('i', {}, 'ر.س')])]), e('div', {}, [e('small', {}, 'المتبقي'), e('span', {}, [out.rem, e('i', {}, 'نقطة')])])]),
-    out.why, btn]);
+    out.why, LIVE.on ? use : btn]);
   paint();
   return box;
 }
@@ -17528,19 +17529,19 @@ function loyLogRows(W) {
   const R = { earn: [], red: [], off: [], exp: [] };
   const clean = function (t) { return String(t || '').replace(/^نقاط الطلب /, 'طلب ').replace(/ عند تدشين الحساب$/, ''); };
   LOY.acc.filter(function (a) { return a.cid === 'me'; }).forEach(function (a) {
-    const x = loyEarn(loyCfgBy(a.sid), W.t, a.prod, a.type, a.excl), n = a.st === 'approved' ? null : Math.floor(x.pts);
+    const x = a.px != null ? { pts: a.px } : loyEarn(loyCfgBy(a.sid), W.t, a.prod, a.type, a.excl), n = a.st === 'approved' ? null : Math.floor(x.pts);
     if (a.st === 'pending') R.earn.push({ at: a.at, n: n, t: 'طلب ' + a.q, chip: ['معلّقة', 'is-pend'], ic: 'hourglass-medium:saffron', cls: 'is-pend' });
     else if (a.st === 'rejected' || a.st === 'cancelled') R.off.push({ at: a.dAt || a.at, n: n, t: 'طلب ' + a.q, chip: [a.st === 'rejected' ? 'لم تُمنح' : 'أُلغي الطلب', 'is-off'], sub: a.why || '', ic: 'x-circle:danger', cls: 'is-off' });
   });
   ptsHist().forEach(function (x) {
     if (x.k === 'redeem') { const r = LOY.red.filter(function (y) { return y.id === x.ref; })[0];
-      const row = { at: x.at, n: x.n, t: 'استبدال بمكافأة ' + loySar(r ? r.reward : 0) + ' ر.س', ic: 'gift:gold' };
+      const row = { at: x.at, n: x.n, t: LIVE.on && !r ? clean(x.t) : 'استبدال بمكافأة ' + loySar(r ? r.reward : 0) + ' ر.س', ic: 'gift:gold' };
       if (r && r.st === 'reversed') R.off.push(Object.assign(row, { chip: ['أُلغي الاستبدال — أُعيدت النقاط', 'is-off'], cls: 'is-off' }));
       else R.red.push(Object.assign(row, { chip: r && r.st === 'applied' ? ['طُبّقت', 'is-ok'] : ['جاهزة', 'is-ok'], cls: 'is-neg' }));
     } else if (x.k === 'expire') R.exp.push({ at: x.at, n: x.n, t: 'انتهت صلاحيتها', ic: 'timer:sky', cls: 'is-exp' });
     else if (x.k === 'reverse' && x.n < 0) R.off.push({ at: x.at, n: x.n, t: clean(x.t), chip: ['سُحبت', 'is-off'], ic: 'shield-warning:danger', cls: 'is-neg' });
     else if (x.k === 'reverse') return;
-    else if (x.n > 0) R.earn.push({ at: x.at, n: x.n, t: clean(x.t), ic: 'arrow-up:teal', cls: '', exp: x.at ? addMonths(new Date(x.at), loyN(W.s.expiry_months) || 12) : null });
+    else if (x.n > 0) R.earn.push({ at: x.at, n: x.n, t: clean(x.t), ic: 'arrow-up:teal', cls: '', exp: LIVE.on ? x.exp || null : x.at ? addMonths(new Date(x.at), loyN(W.s.expiry_months) || 12) : null });
     else if (x.n < 0) R.red.push({ at: x.at, n: x.n, t: clean(x.t), ic: 'arrow-down:saffron', cls: 'is-neg' });
   });
   Object.keys(R).forEach(function (k) { R[k].sort(function (a, b) { return new Date(b.at) - new Date(a.at); }); });
@@ -17584,12 +17585,12 @@ function loyTerms(W) {
   const C = [
     ['star:gold', 'اكتساب النقاط', ['تُحتسب النقاط على صافي قيمة المنتج بعد الخصم فقط.', 'لا تُحتسب الضريبة ولا رسوم الشحن والخدمة ولا أي رسوم أو تكاليف خارج قيمة المنتج.', earnT].concat(['تُضاف النقاط بعد تنفيذ الطلب واعتماد الإدارة، وتبقى معلّقة حتى ذلك.', 'لا تُمنح نقاط عن أي عملية ملغاة أو مستردة أو مرفوضة.'])],
     ['gift:gold', 'الاستبدال', ['الحد الأدنى للاستبدال ' + min + ' نقطة، ثم أي عدد حتى رصيدك المتاح.', 'قيمة النقاط حسب مستوى عضويتك وقت الاستبدال:', redT, 'تُستخدم النقاط في الخدمات المؤهلة للاستبدال والمتاحة لك.', 'النقاط المعلّقة لا تُستبدل.', 'يخضع الاستبدال للحدود المعتمدة، ويُتحقق منه لحظة التنفيذ.']],
-    ['timer:sky', 'صلاحية النقاط', ['صلاحية النقاط ' + exp + ' شهرًا من تاريخ إضافتها إلى رصيدك.', 'لا تُرحَّل ولا تُمدَّد، وتسقط تلقائيًا عند انتهاء صلاحيتها.', 'تُستخدم النقاط الأقدم أولًا.']],
+    ['timer:sky', 'صلاحية النقاط', loyN(s.expiry_months) === null ? ['نقاطك لا تنتهي صلاحيتها.', 'تُستخدم النقاط الأقدم أولًا.'] : ['صلاحية النقاط ' + (exp === 1 ? 'شهر واحد' : exp === 2 ? 'شهران' : exp <= 10 ? exp + ' أشهر' : exp + ' شهرًا') + ' من تاريخ إضافتها إلى رصيدك.', 'لا تُرحَّل ولا تُمدَّد، وتسقط تلقائيًا عند انتهاء صلاحيتها.', 'تُستخدم النقاط الأقدم أولًا.']],
     ['shield-warning:danger', 'سحب النقاط', ['يحق للمنصة سحب أي نقاط مُضافة متى تبيّن عدم استحقاقها، في أي وقت.', 'تُسحب نقاط أي عملية أُلغيت أو استُردّت بعد إضافتها.', 'عند تقديم بيانات غير صحيحة أو إساءة الاستخدام أو التحايل تُسحب النقاط، وقد تُخفَّض العضوية أو تُوقف.', 'إن كانت النقاط المسحوبة قد استُبدلت تُخصم من رصيدك، وما تعذّر خصمه تبتّ فيه الإدارة.']],
     ['crown-simple:gold', 'العضوية والمستويات', ['يُراجَع مستوى العضوية دوريًا وفق سجل تعاملاتك والتزامك.', 'لا تتم الترقية تلقائيًا، وتعتمدها الإدارة بعد التحقق من الشروط.', 'يمكن خفض المستوى أو إيقاف العضوية عند الإخلال بالشروط أو التعثّر أو عدم الالتزام.', 'عند تغيّر المستوى تُطبَّق معدلاته على العمليات اللاحقة فقط.', 'العضوية شخصية ولا تُنقل.']],
     ['seal-check:navy', 'أحكام عامة', ['يحق للمنصة تعديل قواعد البرنامج ومعدلاته وحدوده، ويسري التعديل على العمليات اللاحقة.', 'قرار المنصة في احتساب النقاط واعتمادها وسحبها نهائي.']]];
   /* طريقة الحساب — مثال بقيم الإعدادات المعتمدة */
-  const P = 3000, X = 600, tk = W.t, pv = loyPV(s, tk), num = function (v) { return e('bdi', { dir: 'ltr' }, v); };
+  const P = 3000, X = Math.max(600, loyN(s.min_redeem) || 0), tk = W.t, pv = loyPV(s, tk), num = function (v) { return e('bdi', { dir: 'ltr' }, v); };
   const ex = e('section', { class: 'lxk-c lxk-ex' }, [e('div', { class: 'lxk-h' }, [e('span', { class: 'lxk-ic' }, frag(tile('coins:gold'))), e('h3', {}, 'طريقة الحساب — مثال')]),
     e('div', { class: 'lxk-ex-b' }, [e('b', {}, 'الاكتساب'), e('small', {}, ['طلب قيمة منتجه ', num(fmtN(P)), ' ر.س'])]),
     e('div', { class: 'lxk-ex-g' }, ['plus', 'premium', 'elite'].map(function (k) { const sp = loyN(s.tiers[k].earn_spend) || 1;
@@ -17631,8 +17632,6 @@ function loyConfirm(n) {
 function loyHowPage() { return loyWalletPage('t'); }
 
 /* ---------- الإدارة: «إعدادات نقاط ومكافآت تيرا» ---------- */
-CU_PEND['loyalty.settings'] = ['إعدادات نقاط ومكافآت تيرا', 'system.settings', 'إعدادات نقاط ومكافآت تيرا'];
-CU_PEND['loyalty.approve'] = ['اعتماد نقاط العملاء وتصحيحها', 'customers.manage', 'اعتماد النقاط'];
 const LOY_KEYS = [['enabled', 'تشغيل النظام'], ['earn_enabled', 'اكتساب النقاط'], ['redeem_enabled', 'الاستبدال'], ['min_redeem', 'الحد الأدنى للاستبدال'], ['expiry_months', 'انتهاء النقاط (أشهر)'], ['wait_days', 'مدة الانتظار (أيام)'], ['fraction', 'سياسة الكسور']];
 function loyValid(s) {
   for (const k of ['plus', 'premium', 'elite']) { if (!(loyN(s.tiers[k].earn_spend) > 0)) return 'معدل الإنفاق مطلوب وأكبر من صفر — ' + LOY_T[k][1]; if (loyN(s.tiers[k].redeem_per_500) === null || loyN(s.tiers[k].redeem_per_500) < 0) return 'قيمة 500 نقطة مطلوبة — ' + LOY_T[k][1]; }
@@ -22318,7 +22317,7 @@ const STL_TIER = { plus: 'بلس', premium: 'بريميوم', elite: 'إيليت
 const STL_ST = { pending: ['بانتظار اعتماد المشرف', 'warn'], approved: ['معتمد — جاهز للتنفيذ', 'ok'], rejected: ['مرفوض', 'danger'], executed: ['نُفّذ', 'ok'], cancelled: ['ملغى', null] };
 try { Object.assign(ADM_ERR, { no_quote: 'لا عرض سعر بمكوّنات لهذا العقد — لا يُحسب سداد قيمة المنتج بلا مكوّنات.', nothing_left: 'لا متبقٍّ على هذا العقد.', bad_line: 'بند خصم غير مكتمل — راجع النوع والبند والقيمة.',
   unknown_item: 'في عرض السعر بند غير معروف للمحرّك.', no_tier: 'العميل بلا مستوى عضوية — احذف بند خصم العضوية.', points_off: 'استبدال النقاط غير مفعّل لهذا العميل أو لمستواه.',
-  points_min: 'النقاط أقل من الحد الأدنى للاستبدال.', points_balance: 'النقاط أكثر من رصيد العميل.', reason_required: 'اكتب سبب الخصم الإضافي أو الاستثنائي.', zero_amount: 'الخصومات تستغرق المتبقي كله — لا سداد بصفر.',
+  points_min: 'النقاط أقل من الحد الأدنى للاستبدال.', points_type: 'هذا المنتج لا يقبل الخصم بالنقاط.', points_other: 'لا تُستخدم النقاط مع خصم آخر.', points_pct: 'خصم النقاط يتجاوز أقصى نسبة من قيمة المنتج.', points_txn: 'النقاط أكثر من الحد في العملية الواحدة.', points_reward: 'خصم النقاط يتجاوز أقصى خصم في العملية.', points_day: 'تجاوز العميل حد استخدام النقاط اليومي.', points_month: 'تجاوز العميل حد استخدام النقاط الشهري.', insufficient_balance: 'الرصيد لا يكفي لهذا الإجراء.', not_scheduled: 'هذه النسخة لم تعد مجدولة.', needs_client: 'اربط العملية بحساب العميل أولًا.', no_membership: 'لا توجد عضوية نشطة لهذا العميل.', waiting: 'لم تنتهِ مدة الانتظار.', already_decided: 'سبق حسم هذه العملية.', bad_status: 'حالة غير صالحة.', bad_tier: 'مستوى غير صالح.', points_balance: 'النقاط أكثر من رصيد العميل.', reason_required: 'اكتب سبب الخصم الإضافي أو الاستثنائي.', zero_amount: 'الخصومات تستغرق المتبقي كله — لا سداد بصفر.',
   needs_approval: 'العرض بانتظار اعتماد المشرف — لا يُنفَّذ قبله.', quote_expired: 'انتهت صلاحية العرض — أعدّ عرضًا جديدًا.', benefit_expired: 'انتهت مدة الاستفادة من الفاتورة — أعدّ فاتورة جديدة.', quote_stale: 'تغيّر العقد أو رصيد النقاط أو المستوى بعد إعداد العرض — أعدّ عرضًا جديدًا.' }); } catch (err) { void err; }
 const stlN = (n) => SAR(qr2(Number(n) || 0));
 const stlLbl = (k) => (STL_K.filter(function (x) { return x[0] === k; })[0] || [k, k])[1];
@@ -26610,8 +26609,16 @@ function liveSecFill() { if (window.__cpvUid) return; /* v505: في «صفحة �
   if (!LVS.sess.some(function (x) { return x.cur; })) LVS.sess.unshift({ id: 'CURRENT', in: new Date(), last: new Date(), st: 'نشطة', role: S.role === 'admin' ? 'الموظف' : 'العميل', dev: [br, os].filter(Boolean).join(' · '), cur: true });
 }
 /* العضوية: من my_membership؛ وإن لم تُدشَّن بعد تظهر البطاقة نفسها بحالة «بانتظار التدشين» وبلا نقاط */
+/* النقاط عند العميل: معدلات الكسب وقيمة النقاط والصلاحية والحدود من الإعدادات السارية، والمعلّقة والاستبدالات من القاعدة (stf_815) — كانت القيم الافتراضية ثابتة مهما غيّرها المشرف */
+function liveLoy(L) {
+  if (!L || !L.s) return; try {
+    LOY.ver.length = 0; LOY.ver.push({ id: L.id, s: loyMerge(L.s), at: T0, eff: T0, by: '', note: '' }); LOY.cur = L.id;
+    LOY.acc.length = 0; (L.pend || []).forEach(function (a) { LOY.acc.push({ id: a.id, q: a.q || '—', cid: 'me', client: '', link: 'matched', type: a.type, order: Number(a.order) || 0, prod: Number(a.prod) || 0, excl: Number(a.excl) || 0, sid: L.id, at: new Date(a.at), st: a.st, px: Number(a.pts) || 0, dAt: a.d_at ? new Date(a.d_at) : null, why: '' }); });
+    LOY.red.length = 0; (L.reds || []).forEach(function (x) { LOY.red.push({ id: x.id, key: x.id, pts: Number(x.pts) || 0, reward: Number(x.reward) || 0, st: x.st, at: new Date(x.at), ref: x.ref || '' }); });
+  } catch (err) { void err; }
+}
 function liveMem() {
-  const m = LIVE_DATA.mem, me = LIVE.me || {};
+  const m = LIVE_DATA.mem, me = LIVE.me || {}; if (m && m.loy) liveLoy(m.loy);
   if (m && m.exists !== false && m.ok !== false && m.member_no) return Object.assign({ points: { balance: 0, earned: 0, redeemed: 0, expiring_30: 0 }, ledger: [] }, m, { name_ar: m.name_ar || me.full_name || '' });
   const now = iso(T0);
   return { ok: true, exists: false, pending: true, tier: 'plus', status: 'active', member_no: '—', name_ar: me.full_name || '', name_en: (m && m.name_en) || '', issued_at: now, expires_at: now, launch_pending: true,
@@ -27135,7 +27142,7 @@ csHubCards = function () {
 };
 adminNotifs = function () { return []; };
 if (typeof quoteNotifs === 'function') quoteNotifs = function () { return []; };
-ptsHist = function () { const m = window.__LIVE_MEM; return ((m && m.ledger) || []).map(function (x) { return { at: x.created_at ? new Date(x.created_at) : T0, n: Number(x.points) || 0, t: x.note || '' }; }); };
+ptsHist = function () { const m = window.__LIVE_MEM; return ((m && m.ledger) || []).map(function (x) { const at = x.created_at ? new Date(x.created_at) : T0, n = Number(x.points) || 0, rd = x.kind === 'redeem' ? LOY.red.filter(function (y) { return y.pts === -n && Math.abs(y.at - at) < 5000; })[0] : null; return { at: at, n: n, t: x.note || '', k: x.kind, ref: rd ? rd.id : x.ref, exp: x.expires_at ? new Date(x.expires_at) : null }; }); };
 /* قسم العملاء عند الموظف: العملاء الحقيقيون وما ينتظر إجراءً فعليًا */
 cuList = function () {
   const R = (LIVE_DATA.clients && LIVE_DATA.clients.reg) || [];
