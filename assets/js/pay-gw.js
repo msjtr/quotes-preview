@@ -233,7 +233,7 @@
   function scope() {
     var t = ST.tab, end = function (h) { return !inPage() && h ? '<span class="gw-end">' + h + '</span>' : ''; };
     if (t === 'ops') return '<div class="gw-sc">' + partySeg() + '</div>';
-    if (t === 'act') { var Q = queue(); return '<div class="gw-sc">' + partySeg(null, function (k) { return Q.filter(function (x) { return x.party === k; }).length; }) + seg([['open', 'تنتظر إجراء', 'hourglass-medium'], ['done', 'المُنجزة', 'check-circle']], ST.av, 'av') + end(CAN.methods && ST.party !== 'out' ? btn('تسجيل فرق', 'dfn', { g: 'plus' }) : '') + '</div>'; }
+    if (t === 'act') { var Q = queue(); return '<div class="gw-sc">' + partySeg(null, function (k) { return Q.filter(function (x) { return x.party === k; }).length; }) + seg([['open', 'تنتظر إجراء', 'hourglass-medium'], ['done', 'المُنجزة', 'check-circle'], ['file', 'ملف المطالبة', 'file-text']], ST.av, 'av') + end(CAN.methods && ST.party !== 'out' ? btn('تسجيل فرق', 'dfn', { g: 'plus' }) : '') + '</div>'; }
     if (t === 'lk') return '<div class="gw-sc">' + partySeg(['ctr', 'par']) + (ST.party === 'ctr' ? seg([['links', 'الروابط', 'link-simple'], ['plans', 'الخطط', 'calendar-check'], ['subs', 'الاشتراكات', 'arrows-clockwise'], ['cards', 'البطاقات المحفوظة', 'credit-card']], ST.lkv, 'lkv') : '')
       + end(ST.lkv === 'links' || ST.party === 'par' ? (CAN.links ? btn(ST.party === 'par' ? 'رابط دفع لشريك' : 'رابط دفع لعميل', ST.party === 'par' ? 'pl:open' : 'nw:open', { pri: 1, g: 'plus' }) : '') : '') + '</div>';
     if (t === 'xf') return '<div class="gw-sc">' + seg([['all', 'التحويلات', 'bank'], ['gen', 'الكشف العام', 'file-text'], ['ctr', 'كشف العقود', 'users-three'], ['par', 'كشف الشركاء', 'handshake'], ['out', 'كشف خارج العقود', 'tray']], ST.xfv, 'xfv') + '</div>';
@@ -296,6 +296,7 @@
     + '<small class="gw-m gw-cx">' + x.need + '</small><small class="gw-m gw-cdt gw-n">' + dS(x.at) + '</small><span class="gw-am gw-n' + (x.ty === 'df' ? ' is-neg' : '') + '">' + N(x.amt) + '<small>ر.س</small></span>' + stc(x.st[0], x.st[1]) + '</button>'; }
   function tabAct() {
     if (ST.dfn) return dfnPage();
+    if (ST.av === 'file') return claimPage();
     var done = ST.av === 'done', L0 = queue(done).filter(function (x) { return x.party === ST.party; });
     if (!L0.length) return '<section class="gw-pn">' + emp(done ? 'clock-counter-clockwise' : 'check-circle', done ? 'slate' : 'green', done ? 'لا شيء مُنجز بعد في ' + PARTY[ST.party][0] : 'لا شيء يحتاج إجراء في ' + PARTY[ST.party][0]) + '</section>';
     var TY = [['claim', 'مطالبات رسوم', function (x) { return x.k === 'claim'; }], ['q', 'استفسارات', function (x) { return x.k === 'q'; }], ['amt', 'مبالغ لا تطابق', function (x) { return x.k === 'amt'; }], ['par', 'رسوم الشركاء', function (x) { return x.k === 'par'; }], ['other', 'فروقات أخرى', function (x) { return x.k === 'other'; }], ['rq', 'طلبات', function (x) { return x.ty === 'rq'; }], ['op', 'عمليات تحتاج مراجعة', function (x) { return x.ty === 'op'; }]]
@@ -305,6 +306,34 @@
     return '<section class="gw-pn">' + sumBar([['', 'الكل', L0.length]].concat(TY.map(function (t) { return [t[0], t[1], t[2].length, t[0] === 'rq' || t[0] === 'op' ? null : sum(t[2], function (x) { return x.amt; })]; })))
       + toolbar('ابحث برقم العملية أو الاسم…', [sortD]) + selBar(L) + ledger({ L: L, cols: QC, head: '<span>البند</span><span>' + (done ? 'النتيجة' : 'المطلوب') + '</span><span>التاريخ</span><span class="gw-am">المبلغ / الفرق</span><span>الحالة</span>', row: qRow, w: ['بند واحد', 'بندان', 'بنود', 'بندًا'], amtL: 'الفروقات', amt: function (x) { return x.ty === 'df' ? Math.abs(x.amt) : 0; },
         gsub: function (A) { var c = A.filter(function (x) { return x.k === 'claim'; }).length, q = A.filter(function (x) { return x.k === 'q'; }).length, r = A.length - c - q; return [c ? ' · مطالبات ' + c : '', q ? ' · استفسارات ' + q : '', r ? ' · أخرى ' + r : ''].join(''); } }) + '</section>';
+  }
+
+  /* v2113: «ملف المطالبة» — الفروقات المفتوحة (مطالبات واستفسارات) في ثلاثة تبويبات: الملخص · البطاقات · العمليات، بنفس جداول الملف المطبوع، ومنه يُنزَّل الملف كاملًا */
+  var cntA = function (n) { return n === 0 ? 'لا يوجد' : n === 1 ? 'عملية واحدة' : n === 2 ? 'عمليتان' : n <= 10 ? n + ' عمليات' : n + ' عملية'; };
+  function claimData() {
+    var D = DF.filter(function (d) { return d.st === 'open' && (d.k === 'claim' || d.k === 'q') && dfPk(d) === ST.party; }).sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
+    var S = D.map(function (d) { var w = dfWhy(d, false); return w && w.n ? Object.assign({ id: d.id }, w.n) : null; }).filter(Boolean);
+    var F = function (v) { return R2(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }, sm = function (L, f) { return R2(L.reduce(function (a, x) { return a + f(x); }, 0)); };
+    var C = S.filter(function (x) { return x.k === 'claim'; }), Q = S.filter(function (x) { return x.k === 'q'; });
+    var CK = {}, CO = [];
+    S.forEach(function (x) { var k = (x.c || ('?' + x.trx)) + ':' + x.k; if (!CK[k]) { CK[k] = { c: x.c, n: 0, pm: 0, cr: {}, diff: 0, q: x.k === 'q', trx: [] }; CO.push(k); } var g = CK[k]; g.n++; g.pm = Math.max(g.pm, x.pm || 0); g.cr[x.cls + ' · ' + x.rt] = 1; g.diff += x.diff; g.trx.push(x.trx); });
+    return { S: S, ids: D.map(function (d) { return d.id; }), F: F, nC: C.length, nQ: Q.length, vC: sm(C, function (x) { return x.diff; }), vQ: sm(Q, function (x) { return x.diff; }), fd: sm(S, function (x) { return x.pf - x.ef; }), vd: sm(S, function (x) { return x.pv - x.ev; }), td: sm(S, function (x) { return x.diff; }),
+      cards: CO.map(function (k) { var g = CK[k]; return [g.c ? '•' + g.c : '—', g.q ? 'استفسار' : 'مطالبة', g.q ? 'لا يوجد' : cntA(g.pm), cntA(g.n), Object.keys(g.cr).join(' / '), g.trx.join('، '), F(g.diff)]; }) };
+  }
+  function wTable(head, rows, hl) { return '<div class="gw-wtx"><table class="gw-wt"><thead><tr>' + head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r, i) { return '<tr' + (i === hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
+  function claimPage() {
+    var X = claimData(), F = X.F, v = ST.cfv || 'sum';
+    if (!X.S.length) return '<section class="gw-pn">' + emp('check-circle', 'green', 'لا مطالبات ولا استفسارات مفتوحة في ' + PARTY[ST.party][0]) + '</section>';
+    var h = '<section class="gw-pn">' + sumBar([['', 'عمليات المطالبة', X.S.length, X.td], ['c', 'مطالبات', X.nC, X.vC], ['q', 'استفسارات', X.nQ, X.vQ]])
+      + '<div class="gw-sc">' + seg([['sum', 'الملخص', 'file-text'], ['cards', 'البطاقات', 'credit-card'], ['ops', 'العمليات', 'tray']], v, 'cfv')
+      + '<span class="gw-end">' + (btn('ملف Paymob', 'cfpdf:pm', { g: 'download-simple', pri: 1, dis: ST.busy === 'pdf' }) + btn('ملف داخلي', 'cfpdf:full', { g: 'download-simple', dis: ST.busy === 'pdf' })) + '</span></div>';
+    if (v === 'sum') h += card('file-text', 'ملخص المطالبة', kv([['عدد العمليات', cntA(X.S.length)], ['مطالبات — بطاقات صُنّفت «مدى» قبلها', cntA(X.nC) + ' · ' + F(X.vC) + ' ريال'], ['استفسارات — نسبة غير واردة في الاتفاقية', cntA(X.nQ) + ' · ' + F(X.vQ) + ' ريال'], ['فرق الرسوم', F(X.fd) + ' ريال'], ['فرق الضريبة 15٪', F(X.vd) + ' ريال'], ['الإجمالي المطلوب ردّه', '<b>' + F(X.td) + ' ريال</b>']]))
+      + card('info', 'توضيح', '<div class="gw-bd">' + wTable(['البند', 'المقصود'], [['البطاقات', 'جميع البطاقات المستخدمة لدينا صادرة في السعودية من بنوك ومحافظ سعودية، فلا ينطبق عليها سعر البطاقات الدولية.'], ['خصمه Paymob', 'الرسوم التي خصمها Paymob فعلًا من التحويل، شاملةً الضريبة.'], ['المستحق حسب الاتفاقية', 'الرسوم حسب الملحق رقم (1)، شاملةً الضريبة 15٪.'], ['التفاصيل', 'لكل عملية إيصالها وملحقها في الملف المطبوع بعد الملخص.']]) + '</div>');
+    else if (v === 'cards') h += card('credit-card', 'ملخص البطاقات', '<div class="gw-bd">' + wTable(['البطاقة', 'نوع الطلب', 'صنّفها Paymob «مدى» قبل ذلك', 'عمليات بفرق', 'تصنيف Paymob وسعره في عمليات الفرق', 'أرقام عمليات الفرق', 'المطلوب ردّه (ريال)'], X.cards.concat([['الإجمالي', '', '', cntA(X.S.length), '', '', F(X.td)]]), X.cards.length)
+        + '<p class="gw-sm" style="margin-top:8px">مثال: «صنّفها Paymob مدى قبل ذلك: 5 عمليات» تعني أن البطاقة نفسها دُفع بها 5 مرات سابقة صنّفها Paymob «مدى» واحتسبها 1٪ + 1، ثم احتسب عمليات الفرق بالسعر الأعلى. في نسخة Paymob تُكتب «البطاقة 1، 2…» بدل أرقام البطاقات.</p></div>');
+    else h += card('tray', 'عمليات المطالبة', '<div class="gw-bd">' + wTable(['م', 'رقم العملية', 'التاريخ', 'رقم التحويل', 'مبلغ العملية', 'خصمه Paymob (شامل الضريبة)', 'المستحق حسب الاتفاقية', 'فرق الرسوم', 'فرق الضريبة', 'المطلوب ردّه'],
+        X.S.map(function (x, i) { return [String(i + 1), x.trx, x.d, x.xf || 'لم يُحوَّل', F(x.amt), F(x.act), F(x.ef + x.ev), F(x.pf - x.ef), F(x.pv - x.ev), F(x.diff)]; }).concat([['', 'الإجمالي', '', '', F(sum(X.S, function (x) { return x.amt; })), F(sum(X.S, function (x) { return x.act; })), F(sum(X.S, function (x) { return x.ef + x.ev; })), F(X.fd), F(X.vd), F(X.td)]]), X.S.length) + '</div>');
+    return h + '</section>';
   }
 
   /* v2093: تحديد فروقات وتنزيل إيصالاتها PDF بهوية تيرا */
@@ -787,6 +816,8 @@
     if (k === 'tab') { reset(); ST.tab = v; if (v === 'lk' && ST.party === 'out') ST.party = 'ctr'; ST.scr = 'up'; }
     else if (k === 'party') { reset(); ST.party = v; }
     else if (k === 'lkv' || k === 'xfv' || k === 'flv' || k === 'av') { reset(); ST[k] = v; }
+    else if (k === 'cfv') ST.cfv = v;
+    else if (k === 'cfpdf') { var XC = claimData(); if (XC.ids.length) diffPdf(XC.ids, v); return; }
     else if (k === 'go') { var nv = [p[1], p.slice(2).join(':')]; if (!(ST.view && ST.view.join(':') === nv.join(':'))) { if (!ST.view) ST.ly = window.scrollY; ST.prev = ST.view && nv[0] !== 'sg' ? ST.view : null; ST.view = nv; } ST.form = null; ST.opt = null; ST.dfa = null; ST.rt = 'ops'; ST.sgo = null; ST.scr = 'top'; }
     else if (k === 'back') { ST.view = ST.prev; ST.prev = null; ST.form = null; ST.opt = null; ST.scr = 'top'; }
     else if (k === 'home') { var y0 = ST.ly; ST.view = null; ST.prev = null; ST.form = null; ST.opt = null; ST.nw = null; ST.pl = null; ST.up = false; ST.dfn = false; ST.sgo = null; ST.scr = y0 || 'top'; ST.ly = 0; }
