@@ -346,7 +346,8 @@
       X.xgroups.forEach(function (g) {
         h += card('bank', g.xf ? 'التحويل ' + g.xf + (g.xd ? ' · ' + g.xd : '') : 'عمليات لم تُحوَّل بعد', '<div class="gw-bd">'
           + (g.xf ? kv([['صافي المحوَّل إلى الحساب', g.xn != null ? F(g.xn) + ' ريال' : '—'], ['عمليات التحويل كلها', cntA(g.xc)], ['عمليات فيها فرق', cntA(g.ops.length)], ['المطلوب ردّه من هذا التحويل', '<b>' + F(g.diff) + ' ريال</b>']]) : '')
-          + wTable(['رقم العملية', 'التاريخ', 'البطاقة', 'تصنيف Paymob · السعر', 'مبلغ العملية', 'خصمه Paymob', 'المستحق', 'المطلوب ردّه'], g.ops.map(function (x) { return [x.trx, x.d, X.cardOf(x), x.cls + ' · ' + x.rt, F(x.amt), F(x.act), F(x.ef + x.ev), F(x.diff)]; })) + '</div>', '<b>' + F(g.diff) + '</b> ريال');
+          + wTable(['العملية', 'المبلغ', 'خصمه Paymob', 'المستحق', 'المطلوب ردّه', 'ما المشكلة'], g.ops.map(function (x) { return [x.trx + ' · ' + x.d, F(x.amt), F(x.act), F(x.ef + x.ev), F(x.diff), x.prob || '—']; }))
+          + '<div class="gw-acts" style="margin-top:10px">' + btn('طباعة هذا التحويل — ملف Paymob', 'cfx:pm:' + (g.xf || '-'), { g: 'download-simple', sm: 1, dis: ST.busy === 'pdf' }) + btn('نسخة داخلية', 'cfx:full:' + (g.xf || '-'), { g: 'download-simple', sm: 1, gh: 1, dis: ST.busy === 'pdf' }) + '</div></div>', '<b>' + F(g.diff) + '</b> ريال');
       });
     }
     return h + '</section>';
@@ -359,10 +360,10 @@
     if (!ST.selm) return '<div class="gw-tb gw-selb"><span class="gw-tbt">' + I('receipt', 16) + ' إيصالات الفروقات PDF — لـ Paymob (العملية والفرق بلا بيانات العملاء) أو داخلية كاملة · حدّد ثم نزّل ملفًا واحدًا</span>' + btn('تحديد للتنزيل', 'selm', { sm: 1, g: 'list-checks' }) + '</div>';
     return '<div class="gw-tb gw-selb is-on"><span class="gw-tbt"><b>' + n + '</b> محدد من ' + D.length + ' فرقًا</span>' + btn(n === D.length ? 'إلغاء تحديد الكل' : 'تحديد الكل', n === D.length ? 'selnone' : 'selall', { sm: 1, gh: 1 }) + btn(ST.busy === 'pdf' ? 'جارٍ تجهيز الملف…' : 'إيصالات لـ Paymob (' + n + ')', 'selpdf:pm', { sm: 1, pri: 1, g: 'download-simple', dis: !n || ST.busy === 'pdf' }) + btn('إيصالات داخلية (' + n + ')', 'selpdf:full', { sm: 1, g: 'download-simple', dis: !n || ST.busy === 'pdf' }) + btn('إلغاء', 'selx', { sm: 1, gh: 1 }) + '</div>';
   }
-  function diffPdf(ids, mode) {
+  function diffPdf(ids, mode, cover) {
     var L = ids.map(function (id) { return DF.filter(function (d) { return d.id === id; })[0]; }).filter(Boolean); if (!L.length) return;
     ST.busy = 'pdf'; paint();
-    window.__teraApp.token().then(function (t) { return fetch('/admin/api/pay/diffs/pdf', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode === 'pm' ? 'pm' : 'full', items: L.map(function (d) { var o = opBy(d.op) || {}; return { trx: d.trx, kind: d.k, expected: d.exp, actual: d.act, status: d.st, party: dfPk(d), xfer: d.xf, order: (o.gw && o.gw.order) || '', name: o.name || '', ref: o.ref || '', why: dfWhy(d, mode === 'pm') }; }) }) }); })
+    window.__teraApp.token().then(function (t) { return fetch('/admin/api/pay/diffs/pdf', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ cover: !!cover, mode: mode === 'pm' ? 'pm' : 'full', items: L.map(function (d) { var o = opBy(d.op) || {}; return { trx: d.trx, kind: d.k, expected: d.exp, actual: d.act, status: d.st, party: dfPk(d), xfer: d.xf, order: (o.gw && o.gw.order) || '', name: o.name || '', ref: o.ref || '', why: dfWhy(d, mode === 'pm') }; }) }) }); })
       .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error((j && j.message) || 'تعذّر إنشاء الإيصالات.'); }, function () { throw new Error('تعذّر إنشاء الإيصالات.'); }); return r.blob(); })
       .then(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = (mode === 'pm' ? 'paymob-' : 'tera-') + (L.length === 1 ? 'diff-' + L[0].trx : 'diffs-' + L.length) + '.pdf'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
         ST.busy = ''; ST.toast = ['ok', (L.length === 1 ? 'نُزّل الإيصال' : 'نُزّلت ' + L.length + ' إيصالات في ملف واحد') + (mode === 'pm' ? ' — نسخة Paymob بلا بيانات العملاء' : ' — النسخة الداخلية الكاملة')]; paint(); })
@@ -580,6 +581,11 @@
     /* عمليات البطاقة نفسها حتى هذه العملية: المطالبة = عمليات «مدى» السابقة · الاستفسار = كل عمليات البطاقة */
     var C = OPS.filter(function (x) { return o.l4 && x.l4 === o.l4 && OKST.indexOf(x.st) >= 0 && String(x.at) <= String(o.at) && (x.id === o.id || q || isM(x)); }).sort(function (p1, p2) { return String(p1.at) < String(p2.at) ? -1 : 1; });
     var nP = C.filter(function (x) { return x.id !== o.id; }).length, nT = nP === 1 ? 'عملية سابقة' : nP === 2 ? 'عمليتين سابقتين' : nP + ' عمليات سابقة';
+    /* v2118: «ما المشكلة» لهذه العملية وحدها — بلا رقم البطاقة؛ تُعرَّف البطاقة بآخر عملية «مدى» سابقة لها */
+    var PR = C.filter(function (x) { return x.id !== o.id && isM(x); }), lastM = PR[PR.length - 1];
+    var probTxt = q ? 'احتسب Paymob ' + (rAct ? rAct.replace(' + 1', '٪ + 1').replace('٪٪', '٪') : 'نسبة') + ' ريال، وهي غير موجودة في الاتفاقية، ولم يحدّد نوع البطاقة. البطاقة سعودية فسعرها المحلي 2.7٪ + 1 على الأكثر.'
+      : isM(o) ? 'صنّف Paymob هذه العملية «مدى» لكنه احتسبها ' + (rAct || 'بسعر أعلى') + ' بدل 1٪ + 1.'
+      : 'البطاقة نفسها صنّفها Paymob «مدى» في ' + (nP === 1 ? 'عملية سابقة' : nP === 2 ? 'عمليتين سابقتين' : nP + ' عمليات سابقة') + ' واحتسبها 1٪ + 1' + (lastM ? ' (آخرها العملية ' + lastM.trx + ' في ' + dD(lastM.at) + ')' : '') + '، ثم صنّف هذه العملية «' + (MT[o.m] || '—') + '» واحتسبها ' + (rAct || 'بسعر أعلى') + '.';
     var ann = C.length > 1 ? { tt: 'عمليات البطاقة نفسها في تقارير Paymob' + (q ? '' : ' — صُنّفت «مدى» ثم هذه العملية'), head: ['رقم العملية', 'التاريخ', 'المبلغ', 'التصنيف', 'السعر', 'الرسوم', 'الضريبة 15٪', 'رقم التحويل', 'صافي التحويل'],
       rows: C.map(function (x) { var xf = x.xf && xfBy(x.xf); return [String(x.trx), dD(x.at), F(x.amt), cl(x), rate(x.fee, x.amt) || '—', F(x.fee || 0), F(x.vat || 0), x.xf ? String(x.xf) : 'لم يُحوَّل', xf && xf.net != null ? F(xf.net) : '—']; }), hl: C.length - 1 } : null;
     return {
@@ -590,7 +596,7 @@
       rows: [['المحتسب من Paymob' + (rAct ? ' (' + rAct + ')' : ''), F(pf), F(pv), F(d.act)], ['المستحق حسب الاتفاقية (' + (q ? 'محلية 2.7٪ + 1' : 'مدى 1٪ + 1') + ')', F(E[0]), F(E[1]), F(E[2])], ['الفرق المطلوب ردّه', F(pf - E[0]), F(pv - E[1]), F(d.diff)]], hl: 2,
       key: KEY,
       need: 'ردّ ' + F(d.diff) + ' ريال شاملة الضريبة' + (o.xf ? ' عن هذه العملية المحوَّلة ضمن التحويل رقم ' + o.xf + (xfBy(o.xf) && xfBy(o.xf).net != null ? ' (المحوَّل ' + F(xfBy(o.xf).net) + ' ريال)' : '') : ' عن هذه العملية') + '.' + (q ? ' وإن كانت البطاقة مدى فالمستحق ' + F(parts(1)[2]) + ' ريال والفرق ' + F(d.act - parts(1)[2]) + ' ريال.' : ''),
-      ann: ann, n: { trx: String(o.trx), d: dD(o.at), xf: o.xf ? String(o.xf) : '', amt: a, pf: pf, pv: pv, ef: E[0], ev: E[1], act: d.act, diff: d.diff, k: d.k, c: o.l4 || '', pm: q ? 0 : nP, cls: MT[o.m] || '—', rt: rAct || '—', xd: o.xf && xfBy(o.xf) ? dD(xfBy(o.xf).at) : '', xn: o.xf && xfBy(o.xf) && xfBy(o.xf).net != null ? xfBy(o.xf).net : null, xc: o.xf && xfBy(o.xf) ? xfBy(o.xf).ops.length : 0 } };
+      ann: ann, n: { trx: String(o.trx), d: dD(o.at), xf: o.xf ? String(o.xf) : '', amt: a, pf: pf, pv: pv, ef: E[0], ev: E[1], act: d.act, diff: d.diff, k: d.k, c: o.l4 || '', pm: q ? 0 : nP, cls: MT[o.m] || '—', rt: rAct || '—', xd: o.xf && xfBy(o.xf) ? dD(xfBy(o.xf).at) : '', xn: o.xf && xfBy(o.xf) && xfBy(o.xf).net != null ? xfBy(o.xf).net : null, xc: o.xf && xfBy(o.xf) ? xfBy(o.xf).ops.length : 0, prob: probTxt } };
   }
   function whyHtml(w) { if (!w) return '';
     return '<div class="gw-why"><p><b>المشكلة:</b> ' + H(w.p) + '</p>' + (w.rows ? '<small>' + H(w.tt || '') + '</small><table class="gw-wt"><thead><tr>' + w.head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + w.rows.map(function (r, i) { return '<tr' + (i === w.hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' : '') + (w.key ? '<p class="gw-key"><b>نقطة جوهرية:</b> ' + H(w.key) + '</p>' : '') + (w.need ? '<p><b>المطلوب:</b> ' + H(w.need) + '</p>' : '') + (w.ann ? '<small>' + H(w.ann.tt) + '</small><div class="gw-wtx"><table class="gw-wt"><thead><tr>' + w.ann.head.map(function (h) { return '<th>' + H(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + w.ann.rows.map(function (r, i) { return '<tr' + (i === w.ann.hl ? ' class="is-hl"' : '') + '>' + r.map(function (c) { return '<td>' + WH(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>'; }
@@ -833,7 +839,8 @@
     else if (k === 'party') { reset(); ST.party = v; }
     else if (k === 'lkv' || k === 'xfv' || k === 'flv' || k === 'av') { reset(); ST[k] = v; }
     else if (k === 'cfv') ST.cfv = v;
-    else if (k === 'cfpdf') { var XC = claimData(); if (XC.ids.length) diffPdf(XC.ids, v); return; }
+    else if (k === 'cfpdf') { var XC = claimData(); if (XC.ids.length) diffPdf(XC.ids, v, true); return; }
+    else if (k === 'cfx') { var XC2 = claimData(), want = p[2]; var ids2 = XC2.S.filter(function (x) { return (x.xf || '-') === want; }).map(function (x) { return x.id; }); if (ids2.length) diffPdf(ids2, p[1], true); return; }
     else if (k === 'go') { var nv = [p[1], p.slice(2).join(':')]; if (!(ST.view && ST.view.join(':') === nv.join(':'))) { if (!ST.view) ST.ly = window.scrollY; ST.prev = ST.view && nv[0] !== 'sg' ? ST.view : null; ST.view = nv; } ST.form = null; ST.opt = null; ST.dfa = null; ST.rt = 'ops'; ST.sgo = null; ST.scr = 'top'; }
     else if (k === 'back') { ST.view = ST.prev; ST.prev = null; ST.form = null; ST.opt = null; ST.scr = 'top'; }
     else if (k === 'home') { var y0 = ST.ly; ST.view = null; ST.prev = null; ST.form = null; ST.opt = null; ST.nw = null; ST.pl = null; ST.up = false; ST.dfn = false; ST.sgo = null; ST.scr = y0 || 'top'; ST.ly = 0; }
