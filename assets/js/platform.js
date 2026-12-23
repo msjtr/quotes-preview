@@ -26608,7 +26608,7 @@ jobs.push(liveSb('rpc/my_profile_confirms', { body: {} }).then(function (v) { LI
     if (!window.__cpvUid) jobs.push(clApi('/api/account/my-requests').then(function (j) { (j.requests || []).forEach(function (q) { REQS.push(liveReq(q)); }); }).catch(function () { /* فارغ */ }));
   }
   if (LIVE.allow.indexOf('admin') >= 0 && LROLE === 'admin') {
-    jobs.push(admClients('').then(function (j) { LIVE_DATA.clients = j; ADMS.cl = ADMS.cl || { q: '', f: 'all' }; ADMS.cl.data = j; ADMS.cl.at = Date.now(); }).catch(function () { LIVE_DATA.clients = null; }));
+    jobs.push(admClients('').then(function (j) { LIVE_DATA.clients = j; /* v2159: لا تُعبَّأ صفحة «ملفات العملاء» من هنا إلا ومعها الحسابات — كانت تُفتح ناقصة (بلا متعدد الأدوار ولا فلتر الحالة) أول دقيقة */ const c0 = ADMS.cl; if (c0 && c0.data && c0.data.ACC) { c0.data = Object.assign({}, j, { ACC: c0.data.ACC }); } }).catch(function () { LIVE_DATA.clients = null; }));
     jobs.push(admRpc('admin_quotes_list', { p_status: null, p_search: null, p_sort: null, p_limit: 100, p_offset: 0 }).then(function (j) { LIVE_DATA.quotes = j; ADMS.quotes = { q: '', f: 'all', data: j, at: Date.now() }; }).catch(function () { LIVE_DATA.quotes = null; }));
     jobs.push(admRpc('admin_verification_list', { p: { status: 'all' } }).then(function (j) { LIVE_DATA.ver = j.rows || []; ADMS.ver = { q: '', f: 'all', data: j, at: Date.now() }; }).catch(function () { LIVE_DATA.ver = null; }));
     /* v577: عقود كل العملاء وسنداتهم تُحمَّل في الخلفية بعد ظهور اللوحة — كانت تؤخّر فتح اللوحة كلها حتى تكتمل */
