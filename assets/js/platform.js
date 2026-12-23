@@ -2576,11 +2576,11 @@ function tqnExtMix(r, X, nums) {
 /* v784: «التقرير الائتماني الخارجي» في طلب الأهلية (تبويب التقرير والقرار) — التقرير المرفق (من العميل «تقرير سمة (ملم)» أو ملف يختاره الموظف)،
    والبيانات المستخرجة، ومكوّنات الدرجة الخارجية، والقدرة على السداد، وسلوك العميل في المنصة، والتوصية المدمجة — والقرار النهائي للإدارة */
 const TQN_EXT = {};
-window.__teraApp.upStaff = async function (path, f) { /* v2160: إيصال صرف مستحق موظف — خزنة staff-docs بصلاحية employees.manage */
+async function tqnUpStaff(path, f) { /* v2160: إيصال صرف مستحق موظف — خزنة staff-docs بصلاحية employees.manage */
   const tk = await liveToken(), cfg = LIVE.cfg || (LIVE.cfg = await liveCfg());
   const r = await fetch(cfg.supabaseUrl + '/storage/v1/object/staff-docs/' + String(path).split('/').map(encodeURIComponent).join('/'), { method: 'POST', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + tk, 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f });
   if (!r.ok) throw new Error('تعذّر رفع الإيصال. أعد المحاولة.'); return path;
-};
+}
 async function tqnDocBuf(d) {
   const tk = await liveToken(), cfg = LIVE.cfg || (LIVE.cfg = await liveCfg());
   const p = String(d.path).split('/').map(encodeURIComponent).join('/');
@@ -17221,7 +17221,7 @@ if (TQN && (tab !== S.tab || (other || '') !== (S.other || ''))) { TQGO.on = tru
   if (TQN && tab === 'other' && other === 'fin-due') { if (ADM.fdKeep) ADM.fdKeep = false; else if (!ADM.fdOpen) ADM.fdCu = ''; } /* v1708: القائمة الجانبية وبطاقة «المستحقات» تفتحان القائمة لا آخر عميل */
   if (TQN && tab === 'other' && other === 'cu-elig' && (S.tab !== 'other' || S.other !== 'cu-elig')) { try { eg9Enter(); } catch (err) { void err; } } /* v1365: الدخول من القائمة يفتح القائمة لا آخر طلب */
   scrMemSave(); S.tab = tab; S.other = other || ''; S.msg = 'list'; S.miss = []; S.files = []; S.fileErr = ''; draw(); scrMemGo(); }
-window.__teraApp = { keys: function () { return { fin: Object.keys(FIN), acct: Object.keys(ACCT) }; }, role: function () { return S.role; }, go: function (k, o) { go(k, o); }, pay: function (pid, k) { FX.pid = String(pid || ''); go(k || 'payment'); }, pdf: function (o) { return dcPdf(o); }, home: function () { S.out = ''; S.cmd = false; if (typeof showOverlay === 'function') showOverlay(); go('dash'); } };
+window.__teraApp = { upStaff: tqnUpStaff, /* v2161 */ keys: function () { return { fin: Object.keys(FIN), acct: Object.keys(ACCT) }; }, role: function () { return S.role; }, go: function (k, o) { go(k, o); }, pay: function (pid, k) { FX.pid = String(pid || ''); go(k || 'payment'); }, pdf: function (o) { return dcPdf(o); }, home: function () { S.out = ''; S.cmd = false; if (typeof showOverlay === 'function') showOverlay(); go('dash'); } };
 const MSTL = { reply: 'بانتظار الرد', open: 'المفتوحة', done: 'المغلقة' };
 function draw() { if (TQN && TQGO.on) return; /* v707 */ if (typeof m2Migrate === 'function') { m2Migrate(); m3Migrate(); }
   profSeed();
