@@ -969,7 +969,7 @@ var c = x.chat || {}, v = subOf('chat', 'chat');
 var nav = subNav('chat', [['chat', 'المحادثة', 'mail', Number(c.client_n) || 0], ['asks', 'المطلوب من العميل', 'list', Number(c.open) || 0], ['files', 'المرفقات', 'file'], ['tpl', 'رسائل العميل الجاهزة', 'send']], v);
 if (v === 'tpl') return [nav].concat(tabMsg(x));
 var gd = ST.guar && ST.guar.d && ST.guar.key && ST.guar.key.split('|')[0] === x.id ? Number(ST.guar.d.gap) || 0 : 0;
-var box = window.CRQC.msgBox({ mode: 'staff', view: v, id: x.id, x: x, toast: toast, onSum: function (s) { if (ST.x && ST.x.id === x.id && s) { ST.x.chat = s; paintHead(); } },
+var box = window.CRQC.msgBox({ mode: 'staff', view: v, id: x.id, x: x, toast: toast, skin: window.__rqKinds && window.__rqKinds.on(x) ? function (a) { return window.__rqKinds.chat(x, ST, a, v); } : null, onSum: function (s) { if (ST.x && ST.x.id === x.id && s) { ST.x.chat = s; paintHead(); } },
 ask: { gap: gd, preset: pre ? pre.items : null, reset: !!(pre && pre.reset), open: !!(pre && pre.open), onSent: function () { ST.askPre = null; reload(); } } });
 if (pre) { pre.reset = false; pre.open = false; }
 return [nav, box];
