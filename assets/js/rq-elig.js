@@ -16,7 +16,7 @@ function fold(S, C, k, t, kids) { var on = !!S.more[k]; return el('div', { class
 function note(tone, t, s) { return el('div', { class: 'rqe-nt is-' + tone, role: tone === 'bad' ? 'alert' : null }, [el('b', {}, [t]), s ? el('span', {}, [s]) : null]); }
 
 function staffName(C, H) { var x = C.x, id = x.assigned_to; if (!id) return ''; var L = (x.log || []).filter(function (l) { return l && l.by === id && l.by_name; }), n = L.length ? L[L.length - 1].by_name : H.who(id); return n && n !== 'موظف' ? n : ''; }
-function nextAct(C, H) { var x = C.x, B = C.B, k = C.k, q = B && B.q, go = function (t, l, i) { return C.tab === t && t !== 'adm' ? null : H.main(l, { ic: i || 'arrow-left', on: function () { C.go(t, ''); } }); };
+function nextAct(C, H) { var x = C.x, B = C.B, k = C.k, q = B && B.q, go = function (t, l, i) { C._nl = l; return C.tab === t && t !== 'adm' ? null : H.main(l, { ic: i || 'arrow-left', on: function () { C.go(t, ''); } }); };
   if (C.dead || x.executed_at && k >= 7) return null;
   if (x.status === 'submitted') return H.main(H.W9.busy === 'admin_sr_decide' ? 'جارٍ الاستلام…' : 'استلام الطلب', { ic: 'tray', disabled: !!H.W9.busy, on: function () { H.run('admin_sr_decide', { p_id: x.id, p_act: 'review', p_note: null }, 'تم استلام الطلب', ['الطلب ' + x.req_no + ' الآن «قيد المراجعة» — التالي: القرار.', 'وصل العميلَ: «استلمنا طلبك وهو قيد المراجعة».'], C.paint, null, function () { H.drop(x.id); H.asgDrop(x.id); }); } });
   if (x.status === 'in_review') return go('dec', 'إصدار القرار', 'seal-check');
@@ -29,17 +29,31 @@ function nextAct(C, H) { var x = C.x, B = C.B, k = C.k, q = B && B.q, go = funct
   return null; }
 /* ════════ الواجهة: من هو وأزراره، ثم المحطات بأيقونات كبيرة وهي التنقّل كله ════════ */
 function hbtn(g, t, on, f, cls, small) { return el('button', { type: 'button', class: 'rqa-hb' + (on ? ' is-on' : '') + (cls ? ' ' + cls : ''), 'data-go': cls === 'is-x' ? null : '', 'data-live-ok': '', 'aria-expanded': on === null ? null : on ? 'true' : 'false', onclick: f }, [g[1] ? tile(g[0], g[1], 34) : ic(g[0], 18, 2.6), el('span', {}, [small ? el('small', {}, [small]) : null, el('b', {}, [t])])]); }
+/* ════ إطار الطلب — واحد لكل الأنواع (الأهلية هنا، والبقية من rq-kinds.js) ════
+ * الرأس: العميل وبيانات تواصله ثم المحطات. تحته شريط ثابت بثلاث خانات لا تتغير مواضعها: الخطوة التالية · المسؤول · إجراءات أخرى.
+ * o: {P, name, no, st, tone, test, uid, road, step:{tone,t,s,b}, own:{t,on,go,why}, acts:[أزرار dbtn]} */
+var DT = { now: ['flag', 'saffron'], wait: ['user', 'sky'], ok: ['check', 'green'], bad: ['alert', 'red'], off: ['x', 'slate'] };
+function dbtn(t, f, cls, on) { return el('button', { type: 'button', class: 'rqa-db ' + (cls || '') + (on ? ' is-on' : ''), 'data-go': cls === 'is-x' ? null : '', 'data-live-ok': '', 'aria-expanded': on === undefined ? null : on ? 'true' : 'false', onclick: f }, [t]); }
+function contactEl(uid) { var ul = el('ul', { class: 'rqa-cx' }), put = function (d) { ul.replaceChildren.apply(ul, [['phone', 'الجوال', d.phone], ['idc', 'رقم العميل', d.tera_id], ['mail', 'البريد', d.email]].map(function (z) { return el('li', { class: 'is-' + z[0] }, [el('small', {}, [z[1]]), el('b', {}, [z[2] ? ltr(z[2]) : 'غير مسجَّل'])]); })); }, d = R.contact(uid, put); if (d) put(d); else if (!uid) put({}); else ul.replaceChildren.apply(ul, ['الجوال', 'رقم العميل', 'البريد'].map(function (t) { return el('li', {}, [el('small', {}, [t]), el('b', {}, ['…'])]); })); return ul; }
+function frame(o) { var P = o.P, s = o.step || { tone: 'off', t: '—' }, g = DT[s.tone] || DT.now, w = o.own || {}, L = (o.acts || []).filter(Boolean);
+  return [el('header', { class: 'rqa-h' }, [el('div', { class: 'rqa-h1' }, [
+      el('button', { type: 'button', class: 'rqa-bk', 'aria-label': 'رجوع إلى القائمة', 'data-go': '', 'data-live-ok': '', onclick: function () { R.back(P); } }, [ic('right', 20, 2.6)]),
+      el('i', { class: 'rqa-av', 'aria-hidden': 'true' }, [R.ini(P.cur)]),
+      el('div', { class: 'rqa-id' }, [el('h2', {}, [o.name]), el('p', {}, [ltr(o.no), pill(o.st, o.tone), R.trial ? pill(o.test ? 'حساب تجربة' : 'للاطلاع', o.test ? 'teal' : 'slate') : null])]),
+      contactEl(o.uid), el('button', { type: 'button', class: 'rqa-fl', disabled: o.uid ? null : true, 'data-go': '', 'data-live-ok': '', onclick: function () { R.file(o.uid); } }, [tile('user', 'sky', 34), 'ملف العميل'])]), o.road]),
+    el('section', { class: 'rqa-dk is-' + s.tone, 'aria-label': 'إجراءات الطلب' }, [
+      el('div', { class: 'rqa-dk-s' }, [tile(g[0], g[1], 54), el('div', {}, [el('b', {}, [s.t]), s.s ? el('p', {}, bd(s.s)) : null]), s.b ? el('div', { class: 'rqa-na' }, [s.b]) : null]),
+      el(w.go ? 'button' : 'div', Object.assign({ class: 'rqa-dk-o' + (w.on ? ' is-on' : '') + (w.go ? '' : ' is-lk') }, w.go ? { type: 'button', 'data-go': '', 'data-live-ok': '', 'aria-expanded': w.on ? 'true' : 'false', onclick: w.go } : {}), [tile('users', w.t ? 'teal' : 'slate', 42), el('span', {}, [el('small', {}, ['المسؤول']), el('b', {}, [w.t || 'لم يُسنَد']), w.go ? el('em', {}, [w.t ? 'تغيير' : 'إسناد لموظف']) : w.why ? el('em', {}, [w.why]) : null])]),
+      el('div', { class: 'rqa-dk-a' }, [el('small', {}, ['إجراءات أخرى'])].concat(L.length ? [el('div', {}, L)] : [el('span', {}, ['لا إجراء آخر الآن'])]))])]; }
+var STX = { 'إصدار القرار': 'راجع بيانات العميل ثم أصدر قرار الأهلية.', 'اعتماد عرض السعر': 'عرض السعر جاهز وينتظر الاعتماد.', 'إعداد عرض السعر': 'جهّز عرض السعر للعميل.', 'المعاينة والإرسال': 'راجع ما سيراه العميل ثم أرسل الرابط.', 'إغلاق العقد': 'وقّع العميل. أكمل إجراءات التنفيذ ثم أغلق العقد.', 'اعتماد النقاط': 'نُفّذ العقد. اعتمد نقاط العميل.' };
+function stepOf(C, H) { var x = C.x, k = C.k; C._nl = ''; var na = nextAct(C, H), nx = nice(String(H.next(x, C.B, k, C.dead) || '')).replace(/^بانتظار العميل\s*(·|—|،)?\s*/, '');
+  if (C.dead) return { tone: 'off', t: 'أُغلق الطلب', s: nx.replace(/ — /g, '، ') }; if (x.executed_at && k >= 7) return { tone: 'ok', t: 'اكتملت المعاملة', s: 'نُفّذت ' + U.day(x.executed_at) };
+  if (((x.meta || {}).ob || {}).open) return { tone: 'wait', t: 'بانتظار العميل', s: 'لم يقدّم طلبه من الرابط بعد.', b: na }; if (k === 4) return { tone: 'wait', t: 'بانتظار العميل', s: nx, b: na }; if (k === 1 && /استكمال/.test(nx)) return { tone: 'wait', t: 'بانتظار العميل', s: nx, b: na };
+  return { tone: 'now', t: 'المطلوب منك الآن', s: x.status === 'submitted' ? 'استلم الطلب لتبدأ مراجعته.' : STX[C._nl] || nx, b: na }; }
 function head(P, C, H, S) {
-  var x = C.x, l = H.lbl(x, C.B, C.k, C.dead), who = staffName(C, H), r = P.cur, na = nextAct(C, H), TN = { ok: 'green', warn: 'saffron', danger: 'red', info: 'sky' }, tg = function (k) { return function () { S.pnl = S.pnl === k ? '' : k; S.fn = null; C.paint(); }; };
-  return el('header', { class: 'rqa-h' }, [el('div', { class: 'rqa-h1' }, [
-      el('button', { type: 'button', class: 'rqa-bk', 'aria-label': 'رجوع إلى طلبات الأهلية', 'data-go': '', 'data-live-ok': '', onclick: function () { R.back(P); } }, [ic('right', 20, 2.6)]),
-      el('div', { class: 'rqa-id' }, [el('h2', {}, [H.name(x)]), el('p', {}, [ltr(x.req_no), pill(String(l[0]).replace(/ — إجراءات الإدارة$/, ''), x.executed_at ? 'green' : C.dead ? 'slate' : TN[l[1]] || 'sky'), R.trial ? pill(r.test ? 'حساب تجربة' : 'للاطلاع', r.test ? 'teal' : 'slate') : null])]),
-      el('div', { class: 'rqa-hbs' }, [na ? el('div', { class: 'rqa-na' }, [na]) : null,
-        hbtn(['users', 'teal'], who || (x.assigned_to ? 'مُسند' : 'إسناد لموظف'), S.pnl === 'asg', tg('asg'), '', x.assigned_to ? 'المسؤول' : null),
-        x.executed_at ? hbtn(['refresh', 'saffron'], 'إعادة فتح', S.pnl === 'ro', tg('ro')) : null,
-        hbtn(['user', 'sky'], 'ملف العميل', null, function () { R.file(x.user_id); }),
-        !x.executed_at && C.open && !(C.B && C.B.sign) ? hbtn(['x'], x.status === 'submitted' ? 'رفض الطلب' : 'إلغاء الطلب', null, function () { H.W9.cx[x.id] = H.W9.cx[x.id] ? null : { note: '', internal: false }; C.paint(); }, 'is-x') : null])]),
-    road(C, H)]);
+  var x = C.x, l = H.lbl(x, C.B, C.k, C.dead), who = staffName(C, H), r = P.cur, TN = { ok: 'green', warn: 'saffron', danger: 'red', info: 'sky' }, tg = function (k) { return function () { S.pnl = S.pnl === k ? '' : k; S.fn = null; C.paint(); }; };
+  return frame({ P: P, name: H.name(x), no: x.req_no, st: String(l[0]).replace(/ — إجراءات الإدارة$/, ''), tone: x.executed_at ? 'green' : C.dead ? 'slate' : TN[l[1]] || 'sky', test: r.test, uid: x.user_id, road: road(C, H), step: stepOf(C, H), own: { t: who || (x.assigned_to ? 'مُسند' : ''), on: S.pnl === 'asg', go: tg('asg') },
+    acts: [x.executed_at ? dbtn('إعادة فتح', tg('ro'), '', S.pnl === 'ro') : null, !x.executed_at && C.open && !(C.B && C.B.sign) ? dbtn(x.status === 'submitted' ? 'رفض الطلب' : 'إلغاء الطلب', function () { H.W9.cx[x.id] = H.W9.cx[x.id] ? null : { note: '', internal: false }; C.paint(); }, 'is-x') : null] });
 }
 function road(C, H) {
   var x = C.x, b = function (t, cls, badge, v) { var on = C.tab === t[0]; return el('li', { class: (cls || '') + (on ? ' is-on' : '') }, [el('button', { type: 'button', 'data-go': '', 'data-live-ok': '', 'aria-current': on ? 'page' : null, onclick: function () { C.go(t[0], ''); } }, [el('span', { class: 'rqa-st' }, [tile(TI[t[0]][0], TI[t[0]][1], 54), badge]), el('b', {}, [t[1].replace('المعاينة والإرسال', 'المعاينة').replace('الإدارة والتنفيذ', 'التنفيذ')]), v ? el('small', {}, [v]) : null])]); };
@@ -310,13 +324,13 @@ function pgLog(C, H, S) {
 /* المحطة المفتوحة في وسط الشريط على الجوال */
 function scroll(root) { [].forEach.call(root.querySelectorAll('.rqa-rd, .rqa-fm'), function (l) { var o = l.querySelector('.is-on'); if (!o || l.scrollWidth <= l.clientWidth + 4) return; var a = o.getBoundingClientRect(), b = l.getBoundingClientRect(); l.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }); }
 /* القطع نفسها لبقية أنواع الطلبات (rq-kinds.js) */
-window.__rqA = { txt: txt, sar: sar, amt: amt, sv: sv, box: box, ttl: ttl, scene: scene, ribbon: ribbon, stamp: stamp, chips: chips, paper: paper, ILL: ILL, hbtn: hbtn, lk: lk, act: act, via: via, kids: kids, bd: bd, nice: nice, when: when, fold: fold, road: roadLog, LT: LT, scroll: scroll };
+window.__rqA = { frame: frame, dbtn: dbtn, txt: txt, sar: sar, amt: amt, sv: sv, box: box, ttl: ttl, scene: scene, ribbon: ribbon, stamp: stamp, chips: chips, paper: paper, ILL: ILL, hbtn: hbtn, lk: lk, act: act, via: via, kids: kids, bd: bd, nice: nice, when: when, fold: fold, road: roadLog, LT: LT, scroll: scroll };
 var PG = { req: pgReq, dec: pgDec, grt: pgGrt, qt: pgQt, snd: pgSnd, adm: pgAdm, msg: pgMsg, log: pgLog };
 window.__rqElig = function (C, E, H) {
   var P = R.pages[0], r = P.cur; if (P.k !== 'elig' || P.v !== 'item' || !r || r.id !== C.x.id) return null; /* عند فتح قسم آخر تعود الحالة إلى القائمة (tq-key) فتُرسم صفحته هو */
   H0 = H; var S = st(C.x.id), B; try { B = (PG[C.tab] || pgReq)(C, H, S); } catch (e) { try { console.error('[rqe]', C.tab, e); } catch (y) { void y; } B = [el('section', { class: 'rqe-c' }, [note('bad', 'تعذّر عرض هذه الصفحة', 'أعد تحميل الصفحة.')])]; }
   setTimeout(function () { scroll(P.R); }, 0);
-  return el('div', { class: 'eg9 eg10 eg12 eg13 rqe is-' + C.tab, 'data-sr': C.x.id }, [el('i', { class: 'eg12-hd', hidden: true }), head(P, C, H, S), panel(C, H, S), E.extra && E.extra.length ? el('div', { class: 'rqe-ext' }, E.extra) : null, C.tab === 'req' ? null : E.ob && (C.x.meta.ob || {}).open ? E.ob : null,
-    el('div', { class: 'rqe-w eg12-sec', 'data-t': C.tab }, [].concat(B).filter(Boolean))]);
+  return el('div', { class: 'eg9 eg10 eg12 eg13 rqe is-' + C.tab, 'data-sr': C.x.id }, [el('i', { class: 'eg12-hd', hidden: true })].concat(head(P, C, H, S), [panel(C, H, S), E.extra && E.extra.length ? el('div', { class: 'rqe-ext' }, E.extra) : null, C.tab === 'req' ? null : E.ob && (C.x.meta.ob || {}).open ? E.ob : null,
+    el('div', { class: 'rqe-w eg12-sec', 'data-t': C.tab }, [].concat(B).filter(Boolean))]));
 };
 })();

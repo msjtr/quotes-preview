@@ -487,7 +487,7 @@ paintSave();
 return CHAIN;
 }
 function paintSave() { R.querySelectorAll('.cr-save').forEach(function (n) { n.replaceWith(saveInd()); }); }
-function paintHead() { if (R.querySelector('.rqk')) { var nw = detailView()[0], a0 = R.querySelector('.rqk > .rqa-h'), b0 = nw && nw.querySelector && nw.querySelector(':scope > .rqa-h'); if (a0 && b0) a0.replaceWith(b0); return; } var h = R.querySelector('.cr-hd'), t = R.querySelector('.cr-tabs'); if (h && !h.contains(document.activeElement)) h.replaceWith(headEl(ST.x)); if (t) t.replaceWith(tabsEl(ST.x)); } /* v1126 */
+function paintHead() { if (R.querySelector('.rqk')) { var nw = detailView()[0], a0 = R.querySelector('.rqk > .rqa-h'), b0 = nw && nw.querySelector && nw.querySelector(':scope > .rqa-h'); var a1 = R.querySelector('.rqk > .rqa-dk'), b1 = nw && nw.querySelector && nw.querySelector(':scope > .rqa-dk'); if (a0 && b0) a0.replaceWith(b0); if (a1 && b1) a1.replaceWith(b1); return; } var h = R.querySelector('.cr-hd'), t = R.querySelector('.cr-tabs'); if (h && !h.contains(document.activeElement)) h.replaceWith(headEl(ST.x)); if (t) t.replaceWith(tabsEl(ST.x)); } /* v1126 */
 
 /* ── 1) الطلب — v879: بطاقتا العميل والعقد، الدفعات صفوفًا واضحة بحالتها، وبيانات الطلب بطاقات صغيرة ── */
 /* ═════════ v1127: «الطلب» — ما أرسله العميل فقط، للقراءة (القرار كله في «القرار والحسبة»)
