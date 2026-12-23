@@ -18254,7 +18254,7 @@ function cfFinSigned(d) { /* v796: العقد الموقّع بالقالب ال
   if (cls.length) B.push(d3Card('بنود العقد', 'list', [e('div', { class: 'd3-exp d3-cfs-cls' }, cls.map(function (c) { return e('div', { class: 'd3-cfs-cl' }, [c[0] ? e('b', {}, String(c[0])) : null, e('p', {}, String(c[1] || ''))]); }))])); /* v938: بطاقة واحدة — يقسمها d3Paginate عند حدود البنود فلا تتكرّر «(تابع)» */
   if (D.sign) B.push(e('p', { class: 'd3-cfs-p' }, String(D.sign)));
   const img = /^data:image\/(png|jpeg);base64,/.test(g.image || '');
-  const fac = /email/.test(g.factor || '') ? 'رمز البريد' : /wa|whats/.test(g.factor || '') ? 'رمز واتساب' : (g.factor || '—');
+  const fac = /email/.test(g.factor || '') ? 'رمز البريد' : /wa|whats/.test(g.factor || '') ? 'رمز واتساب' : (/^link_?$/.test(g.factor || '') ? 'بلا رمز (موقوف)' : g.factor || '—');
   B.push(d3Card('توقيع العميل', 'pen', [e('div', { class: 'd3-cfs-sig' }, [img ? e('img', { src: g.image, alt: 'توقيع العميل' }) : e('b', { class: 'is-typed' }, g.name || '—'), null /* v938: الاسم مرّة واحدة في الجدول */]),
     d3KV([['الاسم', g.name || '—'], ['طريقة التوقيع', CF_FIN_M[g.method] || g.method || '—'], ['وقت التوقيع', sdt, true], ['التحقق', fac]]),
     g.statement ? e('p', { class: 'd3-cfs-p is-st' }, 'الإقرار: ' + g.statement) : null]));
@@ -30967,7 +30967,7 @@ const S = cfFinLoad(cid), d = S && S.d, g = d && d.sign, Q = eg11QFull(x, B, pai
 try { sgLogLoad(x, paint); } catch (err) { void err; }
 if (!d) return eg12Wait(S && S.st === 'err' ? 'تعذّرت قراءة العقد.' : 'جارٍ القراءة…');
 if (!g) return e('p', { class: 'eg13-p' }, 'لم يوقّع العميل العقد بعد.');
-const M = { draw: 'رسم التوقيع', type: 'كتابة الاسم', typed: 'كتابة الاسم', otp: 'رمز تحقق' }, fac = /mail/.test(g.factor || '') ? 'رمز البريد' : /wa|whats/.test(g.factor || '') ? 'رمز واتساب' : (g.factor || '—');
+const M = { draw: 'رسم التوقيع', type: 'كتابة الاسم', typed: 'كتابة الاسم', otp: 'رمز تحقق' }, fac = /mail/.test(g.factor || '') ? 'رمز البريد' : /wa|whats/.test(g.factor || '') ? 'رمز واتساب' : (/^link_?$/.test(g.factor || '') ? 'بلا رمز (موقوف)' : g.factor || '—');
 const open = function () {
   if (!Q) { snack('جارٍ قراءة العقد — أعد المحاولة بعد لحظة.'); return; }
   const k = 'contract:' + Q.id, o = SGLOG[k] && typeof SGLOG[k] === 'object' && SGLOG[k].to ? SGLOG[k] : (SGLOG['csr:' + x.id] || {});
