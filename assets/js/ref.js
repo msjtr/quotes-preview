@@ -8,7 +8,7 @@
   function raw() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
   /* call(الرمز أو null) ينادي my_ref بجلسة العميل */
   function sync(uid, call) { var x = get() ? raw() : null; if (x && x.o && x.o !== uid) { put(null); x = null; } var send = x && x.s !== uid && !x.o;
-    return Promise.resolve(call(send ? x.c : null)).then(function (j) { if (!j || !j.ok) return; if (send) { x.s = uid; put(x); } if (!x && j.ref && j.ref.code) put({ c: j.ref.code, k: j.ref.kind, till: new Date(j.ref.till).getTime(), o: uid }); }).catch(function () { /* الرمز المحفوظ على الجهاز يبقى */ }); }
+    return Promise.resolve(call(send ? x.c : null)).then(function (j) { if (!j || !j.ok) return; var ok = j.ref && j.ref.code; if (send && ok && j.ref.code === x.c) { x.s = uid; put(x); return; } if (x && (!ok || j.ref.code !== x.c)) { put(null); x = null; } /* رمز صاحب الحساب نفسه أو رمز متوقف: لا يبقى على جهازه */ if (!x && ok) put({ c: j.ref.code, k: j.ref.kind, till: new Date(j.ref.till).getTime(), o: uid }); }).catch(function () { /* الرمز المحفوظ على الجهاز يبقى */ }); }
   window.__teraRef = { get: get, sync: sync };
   try {
     var u = new URL(location.href), c = String(u.searchParams.get('ref') || '').trim().toUpperCase(); if (!/^[A-Z0-9-]{3,20}$/.test(c) || !window.fetch) return;
