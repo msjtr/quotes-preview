@@ -911,4 +911,5 @@ window.__acxOpen = function (r) {
   return true;
 };
 window.__acxState = ST; /* للفحص فقط */
+document.addEventListener('tq-key', function () { if (!ST.busy) { ST.modal = ST.nextModal || null; ST.nextModal = null; } }); /* v2158: النافذة المفتوحة تُغلق عند مغادرة القسم */
 })();

@@ -391,4 +391,5 @@ function run() {
 function reg() { return true; }
 function regOld() { if (window.__teraApp && typeof window.__teraApp.page === 'function' && typeof window.__teraApp.rpc === 'function') { window.__teraApp.page(KEY, TITLE, ['identification-badge', 'violet'], run, 'cu'); return true; } return false; }
 if (!reg()) { var n = 0, t = setInterval(function () { if (reg() || ++n > 60) clearInterval(t); }, 250); }
+document.addEventListener('tq-key', function () { if (!ST.busy) ST.modal = null; }); /* v2158: النافذة المفتوحة تُغلق عند مغادرة القسم */
 })();

@@ -285,4 +285,5 @@ window.__sysRun = run; window.__sysState = ST; /* للفحص فقط */
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (ST.ask || ST.toast)) { ST.ask = null; ST.toast = null; drawOv(); } });
 window.addEventListener('beforeunload', function (e) { if (Object.keys(ST.D).some(dirtyOf)) { e.preventDefault(); e.returnValue = ''; } });
 if (!reg()) (window.__crqQ = window.__crqQ || []).push(reg);
+document.addEventListener('tq-key', function () { if (!ST.busy) ST.ask = null; }); /* v2158: النافذة المفتوحة تُغلق عند مغادرة القسم */
 })();

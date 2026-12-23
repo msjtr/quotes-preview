@@ -273,4 +273,5 @@ window.__ptsState = { ST: ST, DB: DB, VER: VER, get D() { return D; } }; /* لل
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ST.dlg && !ST.busy) shut(); });
 window.addEventListener('beforeunload', function (e) { if (B && D && diffs().length) { e.preventDefault(); e.returnValue = ''; } });
 if (!reg()) (window.__crqQ = window.__crqQ || []).push(reg);
+document.addEventListener('tq-key', function () { if (!ST.busy) ST.dlg = null; }); /* v2158: النافذة المفتوحة تُغلق عند مغادرة القسم */
 })();

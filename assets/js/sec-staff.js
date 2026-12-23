@@ -317,4 +317,5 @@ function reg() { var a = window.__teraApp; if (!a || typeof a.page !== 'function
 window.__secRun = run; window.__secState = ST; /* للفحص، ولمعرفة المنصة أن المركز محمّل */
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (ST.ask || ST.toast)) { ST.ask = null; ST.toast = null; over(); } });
 if (!reg()) (window.__crqQ = window.__crqQ || []).push(reg);
+document.addEventListener('tq-key', function () { ST.ask = null; }); /* v2158: النافذة المفتوحة تُغلق عند مغادرة القسم */
 })();

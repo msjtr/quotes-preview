@@ -14161,6 +14161,7 @@ function finTidy(nodes, title) {
 }
 function lvRun(k) {
   const p = LP[k]; if (!p) return morePage();
+  if (window.__lvKey !== k) { try { document.dispatchEvent(new CustomEvent('tq-key', { detail: k })); } catch (err) { void err; } } /* v2158: كل قسم يغلق نافذته المفتوحة عند الانتقال — كانت تعود عند الرجوع إليه */
   window.__lvKey = k; window.__lvRoot = lvRoot(k); /* v597 */
   const out = [].concat(p.run()).filter(Boolean);
   if (window.__lvRoot === 'fin') finTidy(out, p.t);
@@ -31568,7 +31569,7 @@ function eg15Up(sel) {
   if (sel.hidden) cb.hidden = true;
   sel.replaceWith(cb); cb.appendChild(sel); sel.hidden = true; sel.tabIndex = -1;
 }
-const EG15_UP_IN = '[class*="eg9"],[class*="eg1"],[class*="egl-"],[class*="egh"],.tqn-xp';
+const EG15_UP_IN = '[class*="eg9"],[class*="eg1"],[class*="egl-"],[class*="egh"],.tqn-xp,.tqn-ltb,.ax-bar,.ax-fld,.ax-asg-form';
 (function () { try {
   const scan = function (n) { if (!n || n.nodeType !== 1) return; const L = n.tagName === 'SELECT' ? [n] : n.querySelectorAll ? n.querySelectorAll('select') : []; Array.prototype.forEach.call(L, function (sl) { if (sl.closest && sl.closest(EG15_UP_IN) && !sl.closest('.stx-b:not(.is-wide)')) eg15Up(sl); }); }; /* v2155: قوائم set-staff.js من مكوّناتها */
   const mo = new MutationObserver(function (M) { M.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, scan); }); });
@@ -45668,7 +45669,7 @@ function sysSessionPage() {
 if (LIVE.on && TQN) { try {
   const to = function (k, t, f) { lp(k, t, null, k, function () { return [clWait(t)]; }); LIVE_PAGES.admin[k] = function () { setTimeout(f, 0); return [clWait(t)]; }; };
   to('sys-pay', 'بوابة الدفع Paymob', function () { try { if (window.__gxS) Object.assign(window.__gxS, { tab: 'set', view: null, prev: null }); } catch (err) { void err; } go('other', 'pay-center'); });
-  to('sys-launch', 'طلبات الحسابات', function () { if (window.__acxState) window.__acxState.modal = { k: 'settings' }; go('other', 'cu-pf-launch'); });
+  to('sys-launch', 'طلبات الحسابات', function () { if (window.__acxState) window.__acxState.nextModal = { k: 'settings' }; go('other', 'cu-pf-launch'); });
   [['sys-loy', 'cu-mem'], ['sys-loy-appr', 'cu-mem'], ['sys-settle', 'fin-req'], ['sys-cpf', 'cu-list']].forEach(function (x) { if (LP[x[0]]) LP[x[0]].up = x[1]; });
   DSC.pts.on = false; /* قيمة النقطة واستبدالها من «إعدادات النقاط» وحدها */
 } catch (err) { try { console.warn('[tq-v2137]', err && err.message); } catch (x) { void x; } } }

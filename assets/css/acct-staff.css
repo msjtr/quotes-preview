@@ -523,3 +523,6 @@
   .ax-dev { align-self: stretch; } .ax-dev button { flex: 1; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .ax-mcard::after, .ax-conf i, .ax-cel .ax-mcard { animation: none; } }
+/* v2158: قوائم المنصة بدل قائمة المتصفح */
+.ax-bar .up-ax-sel { min-width: 140px; } .ax-fld .up-ax-sel, .ax-asg-form .up-ax-sel { display: block; width: 100%; }
+@media (max-width: 760px) { .ax-bar .up-ax-sel { flex: 1 1 calc(50% - 4px); min-width: 0; } .ax-bar .up-ax-sel .t2-cb-btn { width: 100%; } }

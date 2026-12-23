@@ -1123,4 +1123,5 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (S
 setInterval(function () { var a = document.activeElement; if (document.hidden || !R.isConnected || ST.modal || ST.toast || ST.busy || MN || ST.set || (a && R.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName))) return; draw(); }, 30000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && R.isConnected && !ST.modal && !MN) draw(); });
 if (!reg()) (window.__crqQ = window.__crqQ || []).push(reg);
+document.addEventListener('tq-key', function () { if (!ST.busy) ST.modal = null; }); /* v2158: النافذة المفتوحة تُغلق عند مغادرة القسم */
 })();
