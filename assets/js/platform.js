@@ -4435,7 +4435,7 @@ function ntStaffAct(x) {
     if (desk && TQN) return ['فتح التذكرة', function () { go('other', 'cs-tickets'); setTimeout(function () { if (window.__commTicket) window.__commTicket(desk); }, 60); }]; /* v2132 */
     if (desk && typeof deskOpen === 'function') return ['فتح المراسلة', function () { deskOpen(desk); }];
     /* v655: الإشعار الذي يحمل صفحته يفتحها مباشرة (طلبات تحديث الملف، الطلبات الجديدة…) */
-    const pg = x.page || xm.page; if (pg && /^[a-z0-9-]{2,30}$/.test(String(pg))) return ['فتح الصفحة', function () { if (/^par_/.test(x.kind || '') && x.pid && (pg === 'par-dep' || pg === 'par-ctr') && window.__parOpen) return window.__parOpen(pg, x.pid, x.pno || ''); if (xm.uid || x.uid) { FX.pfc = xm.uid || x.uid; ADM.pfc = xm.uid || x.uid; } go('other', String(pg)); }]; }
+    const pg = x.page || xm.page; if (pg === 'cu-rq' && (x.ref || xm.ref) && window.__rqOpen) return ['فتح المحادثة', function () { window.__rqOpen('store', x.ref || xm.ref); }]; /* stf_846 */ if (pg && /^[a-z0-9-]{2,30}$/.test(String(pg))) return ['فتح الصفحة', function () { if (/^par_/.test(x.kind || '') && x.pid && (pg === 'par-dep' || pg === 'par-ctr') && window.__parOpen) return window.__parOpen(pg, x.pid, x.pno || ''); if (xm.uid || x.uid) { FX.pfc = xm.uid || x.uid; ADM.pfc = xm.uid || x.uid; } go('other', String(pg)); }]; }
 if (x.kind === 'service_request') { const rf = String(x.ref || (x.meta && x.meta.ref) || (x.data && x.data.ref) || ''); return ['فتح الطلب', function () { const r = ((typeof LV_SR !== 'undefined' && LV_SR.all) || []).filter(function (y) { return y && y.req_no === rf; })[0]; ADM.svF = 'all'; ADM.svC = ''; ADM.svFocus = r ? r.id : ''; ADM.svOpen = r ? r.id : ''; go('other', typeof tqnSrPage === 'function' ? tqnSrPage(r ? r.id : '') : 'cu-svc'); }]; } /* v657: إشعار طلب الخدمة يفتح الطلب نفسه — v1365: وطلب الأهلية في صفحته مباشرة بلا صفحة وسيطة */
 if (x.kind === 'transfer_submitted') return ['مراجعة الإيصال', function () { ADM.tiF = 'all'; ADM.tiC = x.uid; FX.trOpen = x.uid; try { LV_PAY.at = 0; } catch (err) { void err; } go('other', 'cu-trin'); }];
 if (x.kind === 'pay_op_request') return ['طلبات الإلغاء والاسترداد', function () { ADM.opF = 'open'; go('other', 'cu-opin'); }];
@@ -4464,7 +4464,7 @@ function dbNotifs() {
       const staffK = DBN_STAFF.indexOf(x.kind) >= 0 && S.role === 'admin' && (x.uid || x.page);
       if (TQP) { const pp = ntPtnPage(x); return { kind: x.kind, id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: String(x.body || '').replace(/\n*https?:\/\/\S*\/clients\/partner\/\s*$/, ''), act: [pp[1], function () { go('other', pp[0]); }] }; } /* v2122 */
       return { kind: x.kind, eid: x.eid || null, id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: DBN_STAFF.indexOf(x.kind) >= 0 ? 'system' : 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: x.body || '',
-        act: x.kind === 'profile_review' ? (S.role !== 'admin' ? ['متابعة ملفي', function () { go('dash'); }] /* v683: العميل والشريك إلى لوحتهما حيث «أعد الإرسال» */ : x.mine ? ['حالة طلبي', function () { go('other', 'me-verify'); }] : ['فتح طلب التوثيق', function () { /* v2044: يفتح طلب صاحب الإشعار نفسه في «طلبات الحسابات» */ if (!(typeof window.__acxOpen === 'function' && x.uid && window.__acxOpen({ uid: x.uid }))) go('other', 'cu-pf-ver'); }]) : x.kind === 'service_request' ? (S.role === 'admin' ? ntStaffAct(x) /* v684: يفتح الطلب نفسه برقمه (تكليف الإسناد وغيره) */ : ['طلبات خدماتي', function () { go('reqs'); }]) /* v577: لكل دور صفحته */ : staffK ? ntStaffAct(x) : undefined };
+        act: x.kind === 'profile_review' ? (S.role !== 'admin' ? ['متابعة ملفي', function () { go('dash'); }] /* v683: العميل والشريك إلى لوحتهما حيث «أعد الإرسال» */ : x.mine ? ['حالة طلبي', function () { go('other', 'me-verify'); }] : ['فتح طلب التوثيق', function () { /* v2044: يفتح طلب صاحب الإشعار نفسه في «طلبات الحسابات» */ if (!(typeof window.__acxOpen === 'function' && x.uid && window.__acxOpen({ uid: x.uid }))) go('other', 'cu-pf-ver'); }]) : x.kind === 'service_request' ? (S.role === 'admin' ? ntStaffAct(x) /* v684: يفتح الطلب نفسه برقمه (تكليف الإسناد وغيره) */ : x.page === 'st-orders' && x.ref ? ['فتح المحادثة', function () { soChatGo(x.ref); }] /* stf_846 */ : ['طلبات خدماتي', function () { go('reqs'); }]) /* v577: لكل دور صفحته */ : staffK ? ntStaffAct(x) : undefined };
     });
   } catch (err) { return []; }
 }
@@ -4608,7 +4608,7 @@ function notifPage() {
     e('div', { class: 'nh-a' }, [e('div', { class: 'nh-seg', role: 'group', 'aria-label': 'تصفية' }, [['all', 'الكل', list.length], ['new', 'الجديدة', fresh]].map(function (x) { const on = (FX.nf || 'all') === x[0]; return e('button', { type: 'button', class: 'nh-seg-i' + (on ? ' is-on' : ''), 'aria-pressed': String(on), onClick: function () { FX.nf = x[0]; draw(); } }, [x[1], e('b', {}, String(x[2]))]); })),
       fresh ? DS.button('تعليم الكل كمقروء', { size: 'sm', onClick: function () { list.forEach(function (n) { FX.nread[n.id] = true; }); FX.nf = 'all'; draw(); } }) : null])]);
   /* التجميع حسب اليوم: اليوم، أمس، هذا الأسبوع، أقدم */
-  const grp = [['اليوم', 0, 0], ['أمس', 1, 1], ['هذا الأسبوع', 2, 7], ['أقدم', 8, 1e9]].map(function (g) { return [g[0], shown.filter(function (n) { const d = daysBetween(n.at, T0); return d >= g[1] && d <= g[2]; })]; }).filter(function (g) { return g[1].length; });
+  const grp = [['اليوم', -1e9, 0], ['أمس', 1, 1], ['هذا الأسبوع', 2, 7], ['أقدم', 8, 1e9]].map(function (g) { return [g[0], shown.filter(function (n) { const d = daysBetween(n.at, T0); return d >= g[1] && d <= g[2]; })]; }).filter(function (g) { return g[1].length; });
   const remind = FX.ns === 'all' || FX.ns === 'remind';
   return [head,
     shown.length ? e('div', { class: 'nr-list' }, grp.map(function (g) { return e('section', { class: 'nr-g' }, [e('h3', { class: 'nr-gh' }, [g[0], e('small', {}, String(g[1].length))]), e('div', { class: 'nr-gl' }, g[1].map(card))]); }))
@@ -6166,6 +6166,18 @@ function soReceipt(o) {
   const copy = DS.button(pend ? 'نسخ رقم الطلب' : 'نسخ رقم الإيصال', { size: 'sm', ui: 'link-simple', onClick: function () { copyText(pend ? o.no : 'RC-' + o.no.slice(4)); } });
   soSheet(pend ? 'تفاصيل الطلب' : o.st === 'cancel' ? 'إشعار الإلغاء' : 'إيصال الدفع', o.no, [e('div', { class: 'sorc' }, [head, meta, items, sums, e('p', { class: 'sorc-n' }, o.st === 'offer' ? 'اقبل العرض وادفع من «مدفوعات المتجر» قبل انتهاء صلاحيته.' : o.st === 'quote' ? 'نرسل لك عرض السعر خلال يوم عمل.' : o.st === 'new' ? 'يصدر إيصال الدفع بعد تأكيد الدفع.' : o.st === 'refund' ? 'يصل المبلغ المسترد إلى وسيلة الدفع نفسها حسب إجراءات البنك.' : o.st === 'cancel' ? 'لم يُخصم أي مبلغ من هذا الطلب.' : 'الأسعار شاملة ضريبة القيمة المضافة.')]), e('div', { class: 't2-row-wrap' }, [copy, o.qt && o.qt.no ? qtStoreBtn(o) : null, dcOrdInv(o) ? DS.button('الفاتورة الضريبية (PDF)', { size: 'sm', ui: 'receipt', onClick: function () { dcPdf(dcInvDoc(dcInvOf('so', o), false)); } }) : null]), e('p', { class: 'ck-prev' }, 'معاينة: بيانات توضيحية.')]);
 }
+/* stf_846: محادثة طلب المتجر من بطاقته — تتحدّث وهي مفتوحة ما لم يكن يكتب */
+function soChat(o) {
+  if (!o || !o.live) return;
+  const x = { id: o.live.id, status: o.live.status }, host = e('div', { class: 'so-chat', 'data-live-ok': '' });
+  const paint = function () { host.replaceChildren(reqMsgBox('so', x, { paint: paint }, 'client')); const l = host.querySelector('.srm-list'); if (l) l.scrollTop = l.scrollHeight; };
+  const c = SRM['so:' + x.id]; if (c) c.at = 0;
+  paint(); soSheet('محادثة الطلب', o.no, [host]);
+  const t = setInterval(function () { if (!host.isConnected) { clearInterval(t); return; } const k = SRM['so:' + x.id]; if (!k || k.busy || k.txt || host.contains(document.activeElement)) return; k.at = 0; paint(); }, 30000);
+}
+const soChatB = (o) => o.live && S.role !== 'admin' ? DS.button('محادثة الطلب', { size: 'sm', ui: 'chat-circle-dots', onClick: function () { soChat(o); } }) : null;
+/* من الإشعار: صفحة طلبات المتجر ثم محادثة الطلب نفسه */
+function soChatGo(no) { FX.ot = 'pay'; FX.of = ''; go('other', 'st-orders'); setTimeout(function () { soChat(soOf(no)); }, 80); }
 function soThumbs(skus) { return e('span', { class: 'so-ims' }, skus.slice(0, 3).map(function (k) { return PIMG[k] ? e('img', { src: PIMG[k], alt: '' }) : null; })); }
 function soPayTab() {
   cusInit();
@@ -6180,8 +6192,8 @@ function soPayTab() {
         e('b', { class: 'so-t' }, ls.map(function (l) { return l.t + (l.q > 1 ? ' × ' + fmtNum(l.q) : ''); }).join('، ')),
         e('span', { class: 'so-m' }, [bdiD(o.at), ' · ', o.pay + (o.card ? ' •••• ' + o.card : '')]),
         e('div', { class: 'so-f' }, [e('b', { class: 'so-amt' + (o.st === 'done' ? '' : ' is-' + o.st) }, o.st === 'cancel' ? 'لم يُخصم مبلغ' : o.st === 'quote' ? 'السعر عند الطلب' : o.st === 'offer' ? 'العرض: ' + sar(soTotal(o)) : (o.st === 'refund' ? 'استُرد ' : '') + sar(soTotal(o))),
-          o.st === 'offer' ? e('div', { class: 't2-row-wrap' }, [DS.button('قبول ودفع', { size: 'sm', tone: 'primary', ui: 'credit-card', onClick: function () { soAccept(o); } }), DS.button('التفاصيل', { size: 'sm', onClick: function () { soReceipt(o); } })])
-            : DS.button(o.st === 'cancel' ? 'إشعار الإلغاء' : o.st === 'new' || o.st === 'quote' ? 'تفاصيل الطلب' : 'إيصال الدفع', { size: 'sm', ui: 'file-text', onClick: function () { soReceipt(o); } })])])]);
+          o.st === 'offer' ? e('div', { class: 't2-row-wrap' }, [DS.button('قبول ودفع', { size: 'sm', tone: 'primary', ui: 'credit-card', onClick: function () { soAccept(o); } }), DS.button('التفاصيل', { size: 'sm', onClick: function () { soReceipt(o); } }), soChatB(o)])
+            : e('div', { class: 't2-row-wrap' }, [DS.button(o.st === 'cancel' ? 'إشعار الإلغاء' : o.st === 'new' || o.st === 'quote' ? 'تفاصيل الطلب' : 'إيصال الدفع', { size: 'sm', ui: 'file-text', onClick: function () { soReceipt(o); } }), soChatB(o)])])])]);
   })))];
 }
 function soShipTab() {
@@ -21626,7 +21638,8 @@ function egQtNotify(id) {
 const SRM = {};
 const SRM_K = {
   sr: { title: 'المراسلة', ls: ['admin_sr_msgs', 'my_sr_msgs', 'p_sr'], snd: ['admin_sr_msg_send', 'my_sr_msg_send', 'p_sr'], up: function (x, m) { return '/api/account/service-requests/' + x.id + '/msg-file/' + m.id; }, vw: ['/admin/api/sr-msg-file/', '/api/account/sr-msg-file/'], who: 'العميل' },
-  pv: { title: 'المراسلة مع فريق التوثيق', ls: ['admin_pv_msgs', 'my_pv_msgs', 'p_pv'], snd: ['admin_pv_msg_send', 'my_pv_msg_send', 'p_pv'], up: function (x, m) { return '/api/account/verification/' + x.id + '/msg-file/' + m.id; }, vw: ['/admin/api/pv-msg-file/', '/api/account/pv-msg-file/'], who: 'صاحب الملف' }
+  pv: { title: 'المراسلة مع فريق التوثيق', ls: ['admin_pv_msgs', 'my_pv_msgs', 'p_pv'], snd: ['admin_pv_msg_send', 'my_pv_msg_send', 'p_pv'], up: function (x, m) { return '/api/account/verification/' + x.id + '/msg-file/' + m.id; }, vw: ['/admin/api/pv-msg-file/', '/api/account/pv-msg-file/'], who: 'صاحب الملف' },
+  so: { title: 'المحادثة', ls: ['', 'my_store_msgs', 'p_order'], snd: ['', 'my_store_msg_send', 'p_order'], up: null, vw: ['', ''], who: 'العميل' } /* stf_846: طلب المتجر — جهة العميل؛ جهة الموظف في rq-kinds.js */
 };
 const SRM_T = [['pdf', 'PDF'], ['image', 'صورة (JPG · PNG · WEBP)'], ['any', 'PDF أو صورة أو أي مستند']];
 const SRM_MB = [['2', '2 ميجا'], ['5', '5 ميجا'], ['10', '10 ميجا'], ['20', '20 ميجا']];
@@ -21636,7 +21649,7 @@ function pvMsgBox(x, RF, who) { return reqMsgBox('pv', x, RF, who); }
 function reqMsgBox(kind, x, RF, who) {
   const K = SRM_K[kind] || SRM_K.sr, ck = kind + ':' + x.id;
   const staff = who === 'staff', c = SRM[ck] || (SRM[ck] = { at: 0, rows: [], busy: false, txt: '', ask: false, lbl: '', t: 'pdf', mb: '5', err: '' });
-  const rep = function () { if (staff && RF && typeof RF.paint === 'function') RF.paint(); else draw(); };
+  const rep = function () { if ((staff || kind === 'so') && RF && typeof RF.paint === 'function') RF.paint(); else draw(); };
   const load = function () {
     c.at = Date.now(); c.busy = true;
     const A = {}; A[K.ls[2]] = x.id;
@@ -21695,7 +21708,7 @@ function reqMsgBox(kind, x, RF, who) {
   const when = function (s) { const d = new Date(s); return isNaN(d) ? '' : iso(d) + ' · ' + hm(d); };
   const list = c.rows.length ? e('ol', { class: 'srm-list', style: 'list-style:none;margin:0;padding:0;display:grid;gap:8px' }, c.rows.map(function (m) {
     const mine = staff ? m.who === 'staff' : m.who === 'client';
-    const kids = [e('small', { style: 'opacity:.75' }, (m.who === 'staff' ? 'فريق تيرا' : K.who) + ' · ' + when(m.at))];
+    const kids = [e('small', { style: 'opacity:.75' }, (m.who === 'staff' ? 'فريق تيرا' : kind === 'so' ? 'أنت' : K.who) + ' · ' + when(m.at))];
     if (m.body) kids.push(e('div', { style: 'white-space:pre-wrap;line-height:1.7' }, String(m.body)));
     if (m.ask) kids.push(DS.note(m.open ? 'warn' : 'ok', (m.open ? 'مطلوب مرفق: ' : 'طُلب مرفق: ') + m.ask.label, (SRM_TN[m.ask.types] || '') + ' · حتى ' + m.ask.mb + ' ميجا' + (m.open ? '' : ' · أُرفق')));
     if (m.ask && m.open && !staff) { const ph = e('input', { type: 'file' }); ph.click = function () { upload(m); }; kids.push(tqAttach({ input: ph, label: m.ask.label, need: true, mb: Number(m.ask.mb) || 0, types: SRM_TN[m.ask.types] || null, busy: !!c.busy, missing: 'مطلوب منك — أرفقه هنا.' })); } /* v696: القالب الموحّد */
@@ -21721,9 +21734,9 @@ function reqMsgBox(kind, x, RF, who) {
   const askT = staff && TQN ? liveOk(DS.button(c.ask ? 'بدون طلب مرفق' : 'طلب مرفق من العميل', { size: 'sm', ui: c.ask ? 'x' : 'paperclip', onClick: function () { c.ask = !c.ask; rep(); } })) : null; /* v1430: زر بدل قائمة «نوع الرسالة» */
   if (askT && c.ask) askT.classList.add('is-on');
   form.push(e('div', { class: 't2-pb-actions srm-bar' }, [askT, liveOk(DS.button(c.busy ? 'جارٍ الإرسال…' : 'إرسال', { size: 'sm', tone: 'primary', ui: 'paper-plane-tilt', disabled: c.busy, onClick: send }))]));
-  const closed = kind === 'sr' ? (!staff && x.status === 'cancelled') : (x.status === 'approved' || x.status === 'rejected');
+  const closed = kind === 'so' ? (x.status === 'cancel' || x.status === 'refund') : kind === 'sr' ? (!staff && x.status === 'cancelled') : (x.status === 'approved' || x.status === 'rejected');
   return e('section', { class: 'sr-msg', style: 'display:grid;gap:10px' }, [e('b', {}, K.title + (c.rows.length ? ' (' + fmtNum(c.rows.length) + ')' : '')), list]
-    .concat(closed ? [e('small', { class: 'cu-dr-hint' }, kind === 'sr' ? 'الطلب ملغى — لا يمكن الرد.' : 'صدر القرار في طلب التوثيق — المراسلة للاطلاع.')] : form));
+    .concat(closed ? [e('small', { class: 'cu-dr-hint' }, kind === 'so' ? 'انتهى هذا الطلب، والمحادثة للاطلاع.' : kind === 'sr' ? 'الطلب ملغى — لا يمكن الرد.' : 'صدر القرار في طلب التوثيق — المراسلة للاطلاع.')] : form));
 }
 function srCard(x, RF, o) {
   o = o || {};

@@ -12692,3 +12692,7 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .mt-ask li>b{display:flex;align-items:center;gap:7px;font-size:.92rem;color:#0A1F44}.mt-ask li.is-done{background:#F1FAF5;border-color:#BFE6D0}.mt-ask li.is-done>b{color:#0F6B43}
 .mt-ans{font-size:.88rem;color:#3A4D6E;overflow-wrap:anywhere}
 .t2.is-dark .mt-ask{background:#2E2412;border-color:#7A5A1E}.t2.is-dark .mt-ask-h b,.t2.is-dark .mt-ask-h>span:last-child{color:#FFD58C}.t2.is-dark .mt-ask li{background:var(--t2-surface);border-color:var(--t2-line)}.t2.is-dark .mt-ask li>b{color:inherit}.t2.is-dark .mt-ask li.is-done>b{color:#7FE6B2}.t2.is-dark .mt-f{background:var(--t2-surface-2);border-color:var(--t2-line);color:inherit}.t2.is-dark .mt-ans{color:inherit}
+
+/* stf_846: محادثة طلب المتجر في حساب العميل */
+.so-chat .sr-msg>b{display:none}.so-chat .srm-list{max-height:min(46vh,420px);overflow-y:auto;gap:10px!important}
+.so-chat .srm-i{max-width:85%;justify-self:start;border:0!important;background:#F1F5F9!important;border-radius:16px 16px 16px 4px!important;overflow-wrap:anywhere}.so-chat .srm-i.is-me{justify-self:end;background:#E3F3EF!important;border-radius:16px 16px 4px 16px!important}

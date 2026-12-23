@@ -6,8 +6,8 @@
 'use strict';
 var R = window.__rqX; if (!R) return;
 var U = R.ui, el = U.el, tile = U.tile, ic = U.ic, ltr = U.ltr, T = function () { return window.__teraApp; };
-var HI = 'مرحبًا {الاسم}، ', SV = ['settle'], CR = ['defer', 'merge'], EL = ['elig'];
-var CATS = [['doc', 'المستندات', 'clip', 'violet'], ['go', 'متابعة الطلب', 'clock', 'sky'], ['dec', 'القرار والتنفيذ', 'check', 'green'], ['care', 'خدمة العميل', 'heart', 'red']];
+var HI = 'مرحبًا {الاسم}، ', SV = ['settle'], SO = ['store'], CR = ['defer', 'merge'], EL = ['elig'];
+var CATS = [['doc', 'المستندات', 'clip', 'violet'], ['go', 'متابعة الطلب', 'clock', 'sky'], ['dec', 'القرار والتنفيذ', 'check', 'green'], ['ship', 'السداد والتوصيل', 'send', 'violet'], ['care', 'خدمة العميل', 'heart', 'red']];
 /* c القسم · t العنوان · b النص · e مفتاحه في ردود الأهلية · q مفتاحه في ردود بقية الأنواع · on الأنواع (الغياب = الكل) */
 var LIB = [
   { c: 'doc', t: 'طلب مستند أو ضمان', e: '8.51', q: '8.41', b: HI + 'لإكمال طلبك {رقم الطلب} نحتاج: {المطلوب}. أرفقه من صفحة طلبك قبل {المهلة}.' },
@@ -30,6 +30,16 @@ var LIB = [
   { c: 'dec', t: 'تذكير بالسداد', on: SV, b: HI + 'بقي سداد المبلغ لإكمال طلبك {رقم الطلب}. تجد تفاصيله في حسابك.' },
   { c: 'dec', t: 'اكتمل التنفيذ', b: HI + 'اكتمل تنفيذ طلبك {رقم الطلب}. التفاصيل محفوظة في حسابك.' },
   { c: 'dec', t: 'تعذّر قبول الطلب', b: HI + 'نعتذر، تعذّر قبول طلبك {رقم الطلب}. السبب: {السبب}.' },
+  /* المتجر: لا مرفقات فيه ولا توقيع، فله ردوده ومعها «خدمة العميل» */
+  { c: 'go', t: 'استلمنا طلبك', on: SO, b: HI + 'استلمنا طلبك {رقم الطلب} من المتجر، ونبلغك بكل جديد عليه.' },
+  { c: 'go', t: 'نتأكد من التوفر', on: SO, b: HI + 'نتأكد الآن من توفر {المنتج} لطلبك {رقم الطلب}، ونبلغك بالنتيجة.' },
+  { c: 'go', t: 'المنتج غير متوفر', on: SO, b: HI + '{المنتج} في طلبك {رقم الطلب} غير متوفر حاليًا. هل تفضّل بديلًا عنه أم إلغاء الطلب؟' },
+  { c: 'go', t: 'نحتاج توضيحًا', on: SO, b: HI + 'نحتاج منك توضيحًا في طلبك {رقم الطلب} عن: {التوضيح}. اكتب لنا هنا.' },
+  { c: 'go', t: 'اعتذار عن التأخير', on: SO, b: HI + 'نعتذر عن تأخرنا في طلبك {رقم الطلب}، ونبلغك فور صدور أي جديد.' },
+  { c: 'ship', t: 'لم يصلنا السداد', on: SO, b: HI + 'لم يصلنا سداد طلبك {رقم الطلب} بعد. تجد تفاصيله في «طلبات متجري» داخل حسابك.' },
+  { c: 'ship', t: 'تأكيد عنوان التوصيل', on: SO, b: HI + 'نرجو تأكيد عنوان التوصيل لطلبك {رقم الطلب}: المدينة والحي ورقم الجوال.' },
+  { c: 'ship', t: 'رقم التتبع', on: SO, b: HI + 'شحنة طلبك {رقم الطلب} مع {شركة الشحن}، ورقم التتبع {رقم التتبع}.' },
+  { c: 'ship', t: 'هل وصلك الطلب؟', on: SO, b: HI + 'هل وصلك طلبك {رقم الطلب} كاملًا وسليمًا؟ اكتب لنا هنا.' },
   { c: 'care', t: 'نود الاتصال بك', b: HI + 'نود الاتصال بك بخصوص طلبك {رقم الطلب}. ما الوقت المناسب لك؟' },
   { c: 'care', t: 'اتصلنا ولم نتمكن من الوصول إليك', b: HI + 'اتصلنا بك بخصوص طلبك {رقم الطلب} ولم نتمكن من الوصول إليك. اكتب لنا الوقت المناسب للاتصال.' },
   { c: 'care', t: 'الرد على استفسار', b: HI + 'بخصوص استفسارك عن طلبك {رقم الطلب}: {الرد}.' },
@@ -48,6 +58,7 @@ function load(cb) { if (Date.now() - AT < 12e4) return; if (!BZ) BZ = Promise.al
     Promise.resolve().then(function () { return T().cmx().get('/admin/api/crq-lists'); }).then(function (j) { if (j && j.lists && Array.isArray(j.lists.replies)) DB.q = j.lists.replies; }, function () { void 0; })
   ]).then(function () { AT = Date.now(); BZ = null; }); BZ.then(cb); }
 function list(kind, file) {
+  if (kind === 'store') return LIB.filter(function (r) { return r.on === SO || r.c === 'care'; }).map(function (r) { return { c: r.c, t: r.t, b: r.b }; });
   var side = kind === 'elig' ? 'e' : 'q', D = DB[side], by = {}, used = {}; (D || []).forEach(function (r) { by[r.k] = r; });
   var L = LIB.filter(function (r) { return (!r.on || r.on.indexOf(kind) >= 0) && (!r.file || file); }).map(function (r) { var k = r[side], d = k && by[k]; if (k) used[k] = 1; return d ? d.active === false ? null : { c: r.c, t: r.t, b: d.body } : { c: r.c, t: r.t, b: r.b }; }).filter(Boolean);
   LIB.forEach(function (r) { if (r[side]) used[r[side]] = 1; });
