@@ -34243,6 +34243,10 @@ window.__teraApp.rqx = {
   srs: function (kind) { return (LV_SR.all || []).filter(function (x) { return x.kind === kind && !(x.status === 'cancelled' && x.internal) && !(!ADM.tqnTest && /^SR-TEST/i.test(String(x.req_no || ''))); }).map(function (x) { return { x: x, stat: srStat(x), open: srOpenSt(x) }; }); },
   settled: async function () { await fsReqLoad(); return fsReqRows(''); },
   orders: async function () { await liveSoLoad(); return SO_PAY.filter(function (o) { return o.live; }).map(function (o) { return { r: o.live, name: o.custN || '', recv: o.recv || '', pay: o.pay || '', total: soTotal(o), lines: soLines(o) }; }); },
+  /* عرض سعر المتجر: بنود القالب وحدود الخصم وأسبابه من الإعدادات نفسها، والحسبة نفسها */
+  sq: { on: function () { return tqOn(QTS); }, days: function () { return QTS.days; }, max: function () { return DSC.maxPct; }, disc: function () { return !!(DSC.on && DSC.on.sq); }, why: function () { return DSC.why.slice(); },
+    items: function (on, base, qty) { return (QTS.items || []).map(function (it) { const one = {}; one[it.id] = true; const z = tqExtras(QTS, one, base, qty)[0]; return { id: it.id, t: it.t, on: !!on[it.id], amt: z ? z[1] : 0 }; }); },
+    off: function (D, tot) { const x = dsX(D, tot); return x.disc && Number(x.disc.amt) > 0 ? { amt: Number(x.disc.amt), t: dsLbl(x.disc) } : null; }, check: function (D, tot, no) { return dsCheck('sq', D, tot, tot, 'o:' + no) || {}; } },
   quotes: async function () { const A = []; for (let i = 0; i < 20; i++) { const j = await admRpc('admin_quotations_list', { p_limit: 100, p_offset: A.length }), R = (j && j.rows) || []; A.push.apply(A, R); if (R.length < 100 || A.length >= (Number(j.total) || 0)) break; }
     const mig = {}; Object.keys(LIVE_ADM.rows || {}).forEach(function (k) { const r = (LIVE_ADM.rows[k] || {}).r || {}; if (r.source === 'mig' && r.quotation_id) mig[r.quotation_id] = 1; });
     return A.filter(function (q) { return !mig[q.id]; }).map(function (q) { const s = q.is_expired && ['draft', 'issued', 'sent'].indexOf(q.status) >= 0 ? 'expired' : q.status; return { q: q, st: s, lbl: LV_QT[s] || [s, 'info'] }; }); },

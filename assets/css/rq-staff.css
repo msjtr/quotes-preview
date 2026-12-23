@@ -86,7 +86,7 @@
 /* ════════ «الطلبات» — شريط الأنواع · القائمة · الطلب ومساره داخله ════════ */
 .rqx.is-map { gap: 16px; }
 .rqt { display: flex; align-items: center; gap: 14px; padding: 6px 14px; border-radius: 20px; background: var(--sf); border: 1px solid var(--ln); }
-.rqt-t { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.rqt-t { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--k, 5), minmax(0, 1fr)); gap: 4px; }
 .rqt-t button { position: relative; display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 64px; padding: 4px 10px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; } .rqt-t button:hover { background: var(--sf3); }
 .rqt-t button[aria-selected=true]::after { content: ''; position: absolute; inset-inline: 10px; bottom: -6px; height: 5px; border-radius: 5px 5px 0 0; background: var(--c); }
 .rqt-t span { min-width: 0; } .rqt-t b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; } .rqt-t [aria-selected=true] b { font-weight: 700; } .rqt-t small { display: block; font-size: 12.5px; color: var(--mute); white-space: nowrap; } .rqt-t small.is-n { color: #8A4B05; font-weight: 600; } html.pv-dark .rqt-t small.is-n { color: #FFC27A; }
@@ -183,3 +183,7 @@ html.pv-dark .rql-t { --l: #3CC7A4; } html.pv-dark .rql-t.is-cl { --l: #6CB4F2; 
 /* بطاقة الطلب واحدة لكل الأنواع: خطّا المعاملة والعميل يبدآن وينتهيان في الموضع نفسه مهما اختلف عدد الخطوات */
 .rql-r { --d: 52px; } .rql-r .rql-t { overflow: hidden; } .rql-r .rql-t ol { margin-inline: calc((50% - var(--n) * var(--d)) / (1 - var(--n))); } .rql-v b.is-0 { color: var(--mute); font-weight: 400; } .rql-r .rql-t li > i { flex: none; } .rql-r .rql-t li:first-child { padding-inline: 0; } .rql-r .rql-t ol { padding-block: 4px 0; }
 @media (max-width: 760px) { .rql-r { --d: 32px; } .rql-r .rql-t li > span { max-width: min(62px, 100%); white-space: normal; } }
+
+/* حتى 1100: اسم النوع بلا عددٍ جانبي يقطعه */
+@media (min-width: 761px) and (max-width: 1100px) { .rqt-t button { flex-direction: column; gap: 5px; padding: 6px 2px 10px; text-align: center; } .rqt-t b { font-size: 13.5px; } }
+@media (min-width: 761px) and (max-width: 1100px) { .rql-g button { gap: 8px; padding-inline: 10px; } }

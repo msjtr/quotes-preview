@@ -274,8 +274,15 @@ function listView() {
 /* ── صفحة الطلب ── */
 function kv(a, b) { return el('div', { class: 'pq-kv' }, [el('span', { text: a }), el('span', {}, [b === null || b === undefined || b === '' ? '—' : b])]); }
 function card(g, c, t, kids, cls) { return el('section', { class: 'egl-card' + (cls ? ' ' + cls : '') }, [el('div', { class: 'pq-ch' }, [tile(g, c, false), t])].concat(kids)); }
+var NX = { get ST() { return ST; }, D: { work: WORK, income: INCOME, susp: SUSP, ref: REF, recv: RECV, oi: OINM }, draw: function () { draw(); }, typeT: typeT, prod: reqProd, qt: qtTab, calc: function (x) { return calc((ST.cfg && ST.cfg.cfg) || { fees: [] }, x.st === 'filled' && x.recv_at ? ST.qt : initQt(x)); }, cfg: function () { return (ST.cfg && ST.cfg.cfg) || {}; }, cd: cdOf, wa: waTxt, ago: agoTxt,
+  receive: receive, resend: resend, withdraw: withdraw, cancel: cancel, sim: simOpen, offer: offer, saveRes: saveRes, editNode: function (x) { return askCard(x).querySelector('.pq-edit'); }, editReset: function () { saveEdit(true); },
+  editOn: function (x) { var p = reqProd(x); ST.ed = { sku: p.sku, name: p.name, qty: p.qty, note: '' }; draw(); },
+  asg: function (x) { try { return window.__teraApp.asgLine({ id: x.id, req_no: x.no, user_id: ST.uid || null, created_at: x.at, __after: async function () { await openReq(x.id); } }, function () { if (ST.view === 'req' && ST.x && ST.x.id === x.id) draw(); }); } catch (e) { return null; } } };
+window.__pqOpen = function (id) { ST.keepTab = false; openReq(id); }; window.__pqBack = function () { if (ST.view === 'req') { ST.view = 'list'; ST.x = null; draw(); } };
 function reqView() {
   var x = ST.x; if (!x) return [el('div', { class: 'egl-card pq-mut', text: ST.err || 'جارٍ التحميل…' })];
+  /* صفحة العرض في قسم «العروض والأسعار» الجديد (rq-kinds.js): العرض وحده يختلف، والحفظ والإرسال والحسبة من هنا */
+  try { var NV = window.__rqKinds && window.__rqKinds.pq && window.__rqKinds.pq(x, NX); if (NV) return [NV]; } catch (e) { try { console.error('[rq-pq]', e); } catch (z) { void z; } }
   var f = x.form || {}, open = ['sent', 'filled', 'offered'].indexOf(x.st) >= 0, done = ['approved', 'done', 'noelig'].indexOf(x.st) >= 0;
   /* الرأس بقالب طلب «التحقق من الأهلية» (eg12Head · eg13ActBar): الاسم والمعرّف ← الشرائح ← شريط الإجراء (الحالة · الإجراءات · المسؤول · ملف العميل) ← الإسناد بالمهمة (egAsgLine) */
   var K = kit(), PP = reqProd(x), asgN = x.assigned_t || '', rcvd = !!x.recv_at;
@@ -772,7 +779,7 @@ async function saveSet() {
 }
 
 /* مسار الصفحة (الرئيسية › … › عرض سعر مبدئي › الطلب) — من هذه الصفحة وحدها، لا يبقى مسار صفحة أخرى */
-function crumbs() { window.__tqnSub = function () { if (!document.body.contains(R)) return null; var back = function () { ST.view = 'list'; ST.x = null; loadList(); };
+function crumbs() { if (window.__rqHost === 'pq') return; /* مسار الصفحة للقسم الجديد حين يُفتح منه */ window.__tqnSub = function () { if (!document.body.contains(R)) return null; var back = function () { ST.view = 'list'; ST.x = null; loadList(); };
   if (ST.view === 'req') { var A = [[ST.x ? ST.x.no + ' — ' + (ST.x.name || '') : 'الطلب', null]]; A.root = back; return A; }
   if (ST.view === 'set') { var B = [['الإعدادات', null]]; B.root = back; return B; } return null; }; }
 function draw() {
