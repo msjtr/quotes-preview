@@ -137,17 +137,19 @@
   function esc(s){return String(s).replace(/<\/script/gi,'<\\/script')}
   function js(v){return esc(JSON.stringify(v))}
   function dark(){ try{ var t=localStorage.getItem('tera-theme'); if(t) return t==='night' }catch(e){} return document.documentElement.classList.contains('pv-dark') }
+  /* stf_825: صفحات الموقع والدخول داخل إطار له fetch خاص به — طلباته إلى خادمنا تمر على نافذة التحقق في الصفحة الأم، وسؤال الجمع القديم (في المتصفح فقط) يُلغى حتى لا يتكرر */
+  var GATE_IN="(function(){try{var G=parent.TeraGate;if(!G||!G.fetch)return;var F=window.fetch.bind(window);window.fetch=function(u,o){return (typeof u==='string'&&/^\\/(api|admin\\/api)\\//.test(u)&&o&&typeof o.body==='string'&&String(o.method||'').toUpperCase()==='POST')?G.fetch(u,o):F(u,o)}}catch(e){}})();";
   function build(r,pg,opening){
     var d=dark();
     var head='<!DOCTYPE html><html lang="ar" dir="rtl" class="'+(d?'is-dark':'')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="format-detection" content="telephone=no,email=no,address=no,date=no"><base href="'+document.baseURI.replace(/"/g,'&quot;')+'"><title>'+pg.t+'</title>'+
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">'+
-      '<style>'+C.css+'</style><script>window.__PATH='+js(r.path)+';window.__HASH='+js(r.hash)+';window.__FOCUS='+js(r.focus)+';window.__GROUP='+js(pg.g||'')+';window.__DARK='+d+';window.__ICON='+js(C.icons)+';window.__FIND='+js(C.find)+';window.__OPT='+js(C.opt)+';<\/script></head><body>';
+      '<style>'+C.css+'</style><script>window.__PATH='+js(r.path)+';window.__HASH='+js(r.hash)+';window.__FOCUS='+js(r.focus)+';window.__GROUP='+js(pg.g||'')+';window.__DARK='+d+';window.__ICON='+js(C.icons)+';window.__FIND='+js(C.find)+';window.__OPT='+js(C.opt)+';'+GATE_IN+'<\/script></head><body>';
     var shell=C.shell.replace('@@ROOT@@',function(){return pg.h});
     var sideOpen=false; /* القائمة تبدأ مغلقة دائمًا، والمستخدم يفتحها */
     var cls='t2 t2-app is-guest'+(sideOpen?'':' is-side-min')+(d?' is-dark':'');
     shell=shell.replace('class="t2 t2-app is-guest is-side-min"',function(){return 'class="'+cls+'"'});
     var tq=TESTI&&r.path==='/'?'<script>window.__TESTI='+js(TESTI)+';'+esc(TESTI_RUN)+'<\/script>':'';
-    return head+(opening?C.opening:'')+shell+'<script>'+esc(C.run)+'<\/script>'+tq+'<script>try{parent.postMessage({tera:"ready"},"*")}catch(e){}<\/script></body></html>';
+    return head+(opening?C.opening:'')+shell+'<script>'+esc(C.run)+'<\/script>'+tq+'<script>try{if(parent.TeraGate&&window.TeraNotify)TeraNotify.math=null}catch(e){}try{parent.postMessage({tera:"ready"},"*")}catch(e){}<\/script></body></html>';
   }
   function render(href,opening){
     opening=false; first=false;
