@@ -1,10 +1,10 @@
 /* page-view.js — «الوصول للصفحات»: فتح صفحة الشريك أو الموظف أو المسوّق كما يراها صاحبها، للاطلاع فقط (مركز الأمان).
  * الدخول من «مركز الأمان ← الصفحات» بسبب يُوثَّق (sec_page_log). هنا: لا يخرج من الصفحة أي طلب يكتب، والشريط العلوي يبيّن صاحب الصفحة وزر الخروج.
- * صفحة الشريك تُقرأ بهوية صاحبها من القاعدة (sec_page_read — قائمة دوال قراءة)، وصفحة الموظف والمسوّق تظهر بصلاحياته الفعلية.
- * لا يعمل إلا على /staff/next/ و/clients/partner/ وبجلسة اطلاع مفتوحة لصاحبها نفسه. */
+ * صفحتا الشريك والمسوّق تُقرآن ببيانات صاحبهما من القاعدة (sec_page_read — قائمة دوال قراءة)، وصفحة الموظف تظهر بصلاحياته الفعلية.
+ * لا يعمل إلا على /staff/next/ و/clients/partner/ و/clients/marketer/ وبجلسة اطلاع مفتوحة لصاحبها نفسه. */
 (function () {
 'use strict';
-var K = 'tera-view-v1', BACK = 'tera-view-back', P = location.pathname, SEC = /^\/clients\/partner(\/|$)/.test(P) ? 'partner' : /^\/staff\/next(\/|$)/.test(P) ? 'staff' : ''; if (!SEC) return;
+var K = 'tera-view-v1', BACK = 'tera-view-back', P = location.pathname, SEC = /^\/clients\/partner(\/|$)/.test(P) ? 'partner' : /^\/clients\/marketer(\/|$)/.test(P) ? 'marketer' : /^\/staff\/next(\/|$)/.test(P) ? 'staff' : ''; if (!SEC) return;
 function rd() { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (e) { return null; } }
 function tok() { try { return (JSON.parse(localStorage.getItem('tera.admin.session') || 'null') || {}).access_token || ''; } catch (e) { return ''; } }
 function sub() { try { return JSON.parse(atob(tok().split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } }
@@ -15,7 +15,7 @@ function log(ev, page, detail, keep) { return rpc('sec_page_log', { p_user: V.ui
 var rn = null; function renew() { if (rn) return rn; var a = new Uint8Array(9), s; crypto.getRandomValues(a); s = 'CP-' + [].map.call(a, function (n) { return n.toString(16).padStart(2, '0'); }).join('').toUpperCase();
   return rn = rpc('sec_page_log', { p_user: V.uid, p_role: V.role, p_session: s, p_event: 'enter', p_reason: (V.why || 'متابعة الاطلاع').replace(/ — استئناف.*$/, '') + ' — استئناف بعد تحديث الصفحة' }).then(function (r) { rn = null; if (r && r.ok) { V.sess = s; V.t = Date.now(); try { sessionStorage.setItem(K, JSON.stringify(V)); } catch (e) { void e; } return true; } out('تعذّر متابعة الاطلاع. ادخل الصفحة من جديد من مركز الأمان.'); return false; }, function () { rn = null; return false; }); }
 function clear() { try { sessionStorage.removeItem(K); } catch (e) { void e; } }
-var want = V && (V.role === 'investor' ? 'partner' : 'staff');
+var want = V && (V.role === 'investor' ? 'partner' : V.role === 'marketer' && Array.isArray(V.reads) && V.reads.indexOf('sec_mkt_page') >= 0 ? 'marketer' : 'staff');
 /* جلسة قديمة أو لموظف آخر، أو فُتحت منصة أخرى أثناءها: تُغلق ولا يبقى أثرها */
 if (V && (V.by !== sub() || !(Date.now() - (V.t0 || V.t) < 432e5) || want !== SEC || !Array.isArray(V.reads))) { if (V.by === sub()) log('exit', '', 'أُغلقت صفحة الاطلاع', true); clear(); V = null; }
 function goBack() { var n = 0, t = setInterval(function () { var a = window.__teraApp; if (++n > 160) return clearInterval(t); if (!a || !a.secReady || !a.secReady()) return; clearInterval(t); try { sessionStorage.removeItem(BACK); } catch (e) { void e; } a.go('other', 'cpg-access'); }, 250); }
@@ -36,18 +36,21 @@ window.fetch = function (input, init) {
   var p = u.pathname, get = m === 'GET' || m === 'HEAD', own = u.origin === location.origin || raw.indexOf(V.url) === 0; if (!own) return get ? F(input, init) : block('إرسال إلى خدمة خارجية');
   var r = /\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p);
   if (r) { var fn = r[1];
-    if (fn === 'set_active_role') return js({ ok: true }); if (fn === 'active_role') return js(SEC === 'partner' ? 'investor' : 'staff'); if (fn === 'my_permissions') return js((V.keys || []).map(function (k) { return { permission_key: k }; }));
+    if (fn === 'set_active_role') return js({ ok: true }); if (fn === 'active_role') return js({ partner: 'investor', marketer: 'marketer' }[SEC] || 'staff'); if (fn === 'my_permissions') return js((V.keys || []).map(function (k) { return { permission_key: k }; }));
     if (/^sec_page_/.test(fn)) return F(input, init);
     if (SEC === 'partner' && /^par_/.test(fn)) { if (fn === 'par_draft_get') return js({ ok: true, draft: null }); if (PAR.indexOf(fn) < 0) return block('إجراء باسم الشريك: ' + fn); var a = {}; try { a = JSON.parse((init && init.body) || '{}'); } catch (e) { a = {}; }
       var ask = function () { return F(V.url + '/rest/v1/rpc/sec_page_read', Object.assign({}, init, { method: 'POST', body: JSON.stringify({ p_user: V.uid, p_sess: V.sess, p_fn: fn, p_args: a }) })); };
       return ask().then(function (x) { return x.clone().json().then(function (j) { return j && j.ok === false && j.error === 'no_session' ? renew().then(function (y) { return y ? ask() : x; }) : x; }, function () { return x; }); }); }
-    if (SEC === 'partner' && !/^(test_account_ids)$/.test(fn)) return block('قراءة خارج صفحة الشريك: ' + fn);
+    /* المسوّق: بياناته هو من القاعدة بجلسة الاطلاع، ونص اتفاقيته بصلاحية الموظف نفسه */
+    if (SEC === 'marketer' && (fn === 'my_team' || fn === 'my_mkt_notes')) return F(V.url + '/rest/v1/rpc/sec_mkt_page', Object.assign({}, init, { method: 'POST', body: JSON.stringify({ p_user: V.uid, p_sess: V.sess, p_fn: fn }) }));
+    if (SEC === 'marketer' && fn === 'team_doc_text') return F(input, init);
+    if (SEC !== 'staff' && !/^(test_account_ids)$/.test(fn)) return block('قراءة خارج الصفحة: ' + fn);
     return READS[fn] || get ? F(input, init) : block('حفظ: ' + fn); }
   if (/\/auth\/v1\//.test(p) || /^\/api\/account\/session\//.test(p)) return F(input, init); /* جلسة الموظف نفسه */
   if (/\/rest\/v1\/notifications$/.test(p)) return get ? js([]) : block('إشعارات');
-  if (SEC === 'partner') {
+  if (SEC !== 'staff') {
     if (get && /^\/api\/partner\/file\//.test(p)) return F('/admin' + p + u.search, init); if (p === '/api/partner/pay/cfg') return js({ ok: true, wal: false, opp: false });
-    if (/^\/api\/desk/.test(p)) return js({ ok: false, message: 'مراسلات الشريك في «مركز التواصل».' }, 403); if (/^\/(api|admin\/api)\//.test(p) && p !== '/admin/api/config' && !/^\/api\/(geo|version)/.test(p)) return get ? js({ ok: false, message: MSG }, 403) : block('طلب: ' + p); if (/\/rest\/v1\//.test(p) && !get) return block('حفظ في القاعدة'); }
+    if (/^\/api\/desk/.test(p)) return js({ ok: false, message: 'مراسلاته في «مركز التواصل».' }, 403); if (/^\/(api|admin\/api)\//.test(p) && p !== '/admin/api/config' && !/^\/api\/(geo|version)/.test(p)) return get ? js({ ok: false, message: MSG }, 403) : block('طلب: ' + p); if (/\/rest\/v1\//.test(p) && !get) return block('حفظ في القاعدة'); }
   if (get || /^\/api\/geo\//.test(p)) return F(input, init);
   return block('حفظ: ' + p.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '…'));
 };
@@ -61,10 +64,10 @@ function out(why) { if (busy) return; busy = true; var b = document.getElementBy
 function bar() {
   if (!document.body || document.getElementById('pgv-bar')) return; var T = { investor: 'صفحة الشريك', staff: 'صفحة الموظف', marketer: 'صفحة المسوّق' }, b = document.createElement('div'); b.id = 'pgv-bar'; b.className = 'cpv-bar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'جلسة اطلاع'); b.setAttribute('data-live-ok', '');
   b.innerHTML = '<span class="cpv-av"></span><span class="cpv-t"><b></b><small>للاطلاع فقط</small></span><button type="button" class="cpv-btn is-exit" data-live-ok=""><span>خروج</span></button>';
-  if (V.role !== 'investor') b.querySelector('small').textContent = 'للاطلاع فقط · الأرقام بصلاحيتك أنت'; b.children[0].textContent = String(V.name || '؟').charAt(0); b.querySelector('b').textContent = T[V.role] + ': ' + V.name; b.lastChild.addEventListener('click', function () { out(''); }); document.body.appendChild(b); document.documentElement.classList.add('pgv-on');
+  if (SEC === 'staff') b.querySelector('small').textContent = 'للاطلاع فقط · الأرقام بصلاحيتك أنت'; b.children[0].textContent = String(V.name || '؟').charAt(0); b.querySelector('b').textContent = T[V.role] + ': ' + V.name; b.lastChild.addEventListener('click', function () { out(''); }); document.body.appendChild(b); document.documentElement.classList.add('pgv-on');
 }
 if (document.body) bar(); else document.addEventListener('DOMContentLoaded', bar);
 var last = ''; setInterval(function () { bar(); if (busy) return; var n = page(); if (n && n !== last && document.querySelector('.tqn-nav')) { last = n; log('view', n, n); touch(); } }, 1500);
 /* ما تأخذه المنصة عند الإقلاع: صاحب الصفحة وأدواره وصلاحياته */
-window.__pgView = { role: V.role, keys: V.keys || [], label: V.label || '', load: function (x) { x.me = Object.assign({}, V.me, { user_type: SEC === 'partner' ? 'client' : 'staff', status: 'active' }); x.roles = [SEC === 'partner' ? 'investor' : 'staff']; x.rolesOk = true; return x; } };
+window.__pgView = { role: V.role, keys: V.keys || [], label: V.label || '', load: function (x) { x.me = Object.assign({}, V.me, { user_type: SEC !== 'staff' ? 'client' : 'staff', status: 'active' }); x.roles = [{ partner: 'investor', marketer: 'marketer' }[SEC] || 'staff']; x.rolesOk = true; return x; } };
 })();

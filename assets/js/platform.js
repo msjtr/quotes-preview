@@ -1439,6 +1439,8 @@ function stepGeneral() {
     if (F.service_suspension_type.indexOf('traffic_violations') >= 0) sus.push(req('قيمة المخالفات المرورية (ريال)', 'suspension_traffic_value', txt('suspension_traffic_value', { numeric: 'decimal' })));
     if (F.service_suspension_type.indexOf('financial_claims') >= 0) sus.push(req('قيمة المطالبات المالية (ريال)', 'suspension_claims_value', txt('suspension_claims_value', { numeric: 'decimal' })));
   }
+  /* رابط الإحالة (ref.js): يُملأ مرة واحدة، وللعميل تغييره */
+  if (!F._ref) { F._ref = 1; const rf = window.__teraRef && window.__teraRef.get(); if (rf && !F.referral_source) { F.referral_source = rf.kind === 'mkt' ? 'marketer' : 'employee'; F[rf.kind === 'mkt' ? 'marketer_code' : 'employee_code'] = rf.code; } }
   const ref = [req('ودنا نعرف كيف عرفت عنا؟', 'referral_source', sel('referral_source', opts(REF), true), null, true)];
   if (F.referral_source === 'employee') ref.push(req('رمز الموظف', 'employee_code', txt('employee_code', { dir: 'ltr' })));
   if (F.referral_source === 'marketer') ref.push(req('رمز المسوق', 'marketer_code', txt('marketer_code', { dir: 'ltr' })));
