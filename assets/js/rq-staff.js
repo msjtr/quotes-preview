@@ -144,6 +144,7 @@ function deny(e) { if (e) { e.preventDefault(); e.stopImmediatePropagation(); } 
 function guard(box) {
   ['click', 'change', 'input', 'beforeinput', 'submit', 'drop', 'paste', 'mousedown', 'keydown'].forEach(function (ev) { box.addEventListener(ev, function (e) {
     if (!GUARD.why || GUARD.own) return; var t = e.target, act = t.closest && t.closest('button,a,input,select,textarea,label,[contenteditable=true],[role=button],[role=switch]');
+    if (t.closest && t.closest('[data-draft]') && !t.closest('[data-send]')) return; /* كتابة الرسالة ومعاينتها محلية لا تحفظ شيئًا؛ الإرسال وحده ممنوع (والخادم ممنوع بالحارس أدناه) */
     if (ev === 'keydown') { if (!t.closest('input,select,textarea,[contenteditable=true]') || e.key === 'Tab') return; return deny(e); }
     if (t.closest('[data-int],.t2-cb-pop')) return; if (ev === 'mousedown') { if (t.closest('select')) deny(e); return; }
     if (ev === 'click') { if (!act || t.closest(NAVOK)) return; if (act.matches('button,a,[role=button]') && TXTOK.test((act.textContent || '').trim())) return; return deny(e); }
