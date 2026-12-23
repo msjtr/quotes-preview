@@ -7,3 +7,4 @@
 .tgt .tgt-m{min-height:26px;margin:4px 0 8px;font-size:14px}.tgt .tgt-m.is-bad{color:#B3261E}
 .tgt button{width:100%;min-height:48px;border:0;border-radius:14px;font:600 16px/1.4 "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer}.tgt-ok{background:#0B2552;color:#fff}.tgt-ok:disabled{opacity:.6}.tgt .tgt-no{margin-top:6px;background:transparent;color:#43587C;font-size:15px}
 .tgt button:focus-visible,.tgt input:focus-visible{outline:3px solid #5BC7CD;outline-offset:2px}
+.lg-c .cq-ch button{justify-content:center;gap:10px}.lg-c .cq-ch .cq-ic{margin:0;display:inline-block}
