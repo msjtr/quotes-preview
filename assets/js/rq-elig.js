@@ -293,7 +293,7 @@ function pgMsg(C, H, S) {
   var tb0 = n.querySelector('.eg15-mt'); if (tb0) tb0.remove(); out.push(el('section', { class: 'rqa-c rqe-fx' }, [n])); return out; }
 
 /* ════════ السجل: طريق في الوسط، العميل على جانب وفريق تيرا على الآخر ════════ */
-var LT = { bad: ['x', 'red'], ok: ['check', 'green'], sub: ['tray', 'sky'], up: ['clip', 'saffron'], open: ['eye', 'sky'], qt: ['coin', 'teal'], sign: ['doc', 'navy'], dec: ['check', 'violet'], exe: ['lock', 'green'] };
+var LT = { bad: ['x', 'red'], ok: ['check', 'green'], sub: ['tray', 'sky'], up: ['clip', 'saffron'], open: ['eye', 'sky'], qt: ['coin', 'teal'], sign: ['doc', 'navy'], dec: ['check', 'violet'], exe: ['lock', 'green'], rcv: ['tray', 'saffron'], new: ['plus', 'sky'], msg: ['chat', 'teal'], ntf: ['bell', 'red'], asg: ['users', 'teal'] };
 /* E: كل حدث {at وقته, t نصه, cl من العميل, w من فعله, c تصنيفه, g أيقونته, n تفصيل تحته} · cats تصنيفات القائمة */
 function roadLog(E, S, C, cats) {
   var V = E.filter(function (r) { return (S.who === 'all' || (S.who === 'cl') === r.cl) && (!S.cat || r.c === S.cat); }), G = [], dy = function (v) { return new Date(v).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }, nc = E.filter(function (r) { return r.cl; }).length;
@@ -310,7 +310,7 @@ function pgLog(C, H, S) {
 /* المحطة المفتوحة في وسط الشريط على الجوال */
 function scroll(root) { [].forEach.call(root.querySelectorAll('.rqa-rd, .rqa-fm'), function (l) { var o = l.querySelector('.is-on'); if (!o || l.scrollWidth <= l.clientWidth + 4) return; var a = o.getBoundingClientRect(), b = l.getBoundingClientRect(); l.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }); }
 /* القطع نفسها لبقية أنواع الطلبات (rq-kinds.js) */
-window.__rqA = { txt: txt, sar: sar, amt: amt, sv: sv, box: box, ttl: ttl, scene: scene, ribbon: ribbon, stamp: stamp, chips: chips, paper: paper, ILL: ILL, hbtn: hbtn, lk: lk, act: act, via: via, kids: kids, bd: bd, nice: nice, when: when, fold: fold, road: roadLog, scroll: scroll };
+window.__rqA = { txt: txt, sar: sar, amt: amt, sv: sv, box: box, ttl: ttl, scene: scene, ribbon: ribbon, stamp: stamp, chips: chips, paper: paper, ILL: ILL, hbtn: hbtn, lk: lk, act: act, via: via, kids: kids, bd: bd, nice: nice, when: when, fold: fold, road: roadLog, LT: LT, scroll: scroll };
 var PG = { req: pgReq, dec: pgDec, grt: pgGrt, qt: pgQt, snd: pgSnd, adm: pgAdm, msg: pgMsg, log: pgLog };
 window.__rqElig = function (C, E, H) {
   var P = R.pages[0], r = P.cur; if (P.k !== 'elig' || P.v !== 'item' || !r || r.id !== C.x.id) return null; /* عند فتح قسم آخر تعود الحالة إلى القائمة (tq-key) فتُرسم صفحته هو */

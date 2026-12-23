@@ -179,3 +179,7 @@ html.pv-dark .rql-t { --l: #3CC7A4; } html.pv-dark .rql-t.is-cl { --l: #6CB4F2; 
 .tq-next .rqv-eng .sr-full.tqn-drw-on > :not(.tqn-st):not(section), .tq-next .rqv-eng .sr-full.tqn-drw-on > section.tqn-st-hide { display: none !important; }
 .tq-next .rqv-eng .sr-full-top { display: flex !important; flex-wrap: wrap; align-items: center; gap: 10px; } .tq-next .rqv-eng .sr-full-top > * { flex: 0 1 auto !important; width: auto !important; margin: 0 !important; }
 .tq-next .rqv-eng .sr-full-top.is-0 { display: none !important; }
+
+/* بطاقة الطلب واحدة لكل الأنواع: خطّا المعاملة والعميل يبدآن وينتهيان في الموضع نفسه مهما اختلف عدد الخطوات */
+.rql-r { --d: 52px; } .rql-r .rql-t { overflow: hidden; } .rql-r .rql-t ol { margin-inline: calc((50% - var(--n) * var(--d)) / (1 - var(--n))); } .rql-v b.is-0 { color: var(--mute); font-weight: 400; } .rql-r .rql-t li > i { flex: none; } .rql-r .rql-t li:first-child { padding-inline: 0; } .rql-r .rql-t ol { padding-block: 4px 0; }
+@media (max-width: 760px) { .rql-r { --d: 32px; } .rql-r .rql-t li > span { max-width: min(62px, 100%); white-space: normal; } }

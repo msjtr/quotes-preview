@@ -79,3 +79,5 @@ html.pv-dark .rqk-desk, html.pv-dark .rqx .rqk .is-page .cr-pvcol { background: 
 @container rqe (max-width: 640px) { .rqk-q-m { display: none; } .rqk-q blockquote { padding-left: 0; } }
 .rqx .rqk .rqk-en :is(.cr-card-h, .q-card-h, .cr-du-h) { align-items: center; } .rqx .rqk .cx-step { padding: 0; border: 0; background: none; box-shadow: none; } .rqx .rqk .is-page .q-st-h { display: none; } .rqx .rqk .cr-rcv-i { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; text-align: center; } .rqk .cr-rcv-i .rqk-hd { margin-bottom: 6px; }
 .rqk .rqk-vc-b > small { display: block; margin-bottom: 4px; }
+.rqx .rqk .rqk-au { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; color: var(--grn); font-weight: 600; } .rqk .rqa-nf .rqe-b1, .rqk .rqa-nf .is-pri { margin-top: 20px; }
+.rqx .rqk .rqa-nf h3 { margin: 0 0 16px; color: inherit; }
