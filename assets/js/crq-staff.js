@@ -1526,7 +1526,9 @@ var CRQ_MSGS = [['sr_received', 'عند تقديم الطلب'], ['req_offer', '
 var MS = { rows: null, err: '', pv: {}, busy: '' };
 function MX() { return window.__teraApp && window.__teraApp.docx && window.__teraApp.docx.msg; }
 function msgVars(x) { var exp = x.link && x.link.expires_at ? at(x.link.expires_at) : 'بعد ' + ((x.settings || {}).consent_hours || 48) + ' ساعة من الإرسال';
-return { '{product}': x.kind_t || '', '{service}': x.kind_t || 'تأجيل دفعة', '{req}': x.no, '{contract}': x.contract_no || '', '{link}': location.origin + '/crq/?t=…', '{valid}': exp, '{reason}': x.close_t || 'انتهت مدة العرض', '{name}': x.client || '' }; }
+return Object.assign({ '{product}': x.kind_t || '', '{service}': x.kind_t || 'تأجيل دفعة', '{req}': x.no, '{contract}': x.contract_no || '', '{link}': location.origin + '/crq/?t=…', '{valid}': exp, '{reason}': x.close_t || 'انتهت مدة العرض', '{name}': x.client || '' }, window.__rqKinds && window.__rqKinds.on(x) ? doneVars(x) : {}); }
+/* نص رسالة التنفيذ كما يرسله الخادم (say في crqapi.js) — لا نص نموذجي للتوحيد في طلب تأجيل */
+function doneVars(x) { var e = x.executed_ref || {}, m = /^MG-/.test(String(x.no || '')) && e.new_contract_no; return { '{done_note}': m ? (e.closed || []).length ? 'صدر عقدك الموحّد، وأُغلقت عقودك السابقة.' : 'صدر عقدك الموحّد.' : 'نسعد بخدمتك دائمًا.', '{done_more}': 'التفاصيل محفوظة في حسابك.' }; }
 function msgFill(t, V) { return String(t || '').replace(/\{[a-z_]+\}/g, function (m) { return V[m] != null ? V[m] : m; }); }
 function msgRow(r, x) { var V = msgVars(x); return { title: msgFill(r.title, V), status: msgFill(r.status, V), l1: msgFill(r.l1, V), l2: msgFill(r.l2, V), l3: msgFill(r.l3, V), l4: msgFill(r.l4, V), btn_label: r.btn_label, btn_path: r.btn_path, img: r.img, attach: r.attach, channels: (r.channels || []).slice(), state: r.state }; }
 /* v1134: «رسائل العميل الجاهزة» — بناء جديد: قائمة الرسائل · رأس الرسالة (متى تُرسل وأين تصل) · قناة واحدة في كل مرة بمعاينتها الحقيقية
