@@ -29,4 +29,5 @@ function paint() {
   app.textContent = ''; app.appendChild(el('section', { class: 'cq-card cq-done lg-c' }, k)); var c = document.getElementById('lg-code'); if (c && !S.busy) c.focus();
 }
 paint();
+if (!D.code) send(''); /* تحقق بشري فقط: يبدأ وحده */
 })();

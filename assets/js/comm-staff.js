@@ -5,7 +5,8 @@
  * رسائل الأقسام المالية (1–7) في «المالية ← التحصيل» وحده، وإعدادات التواصل وقوالبه هنا وحدها. */
 (function () {
 'use strict';
-if (!/^\/staff\/next(\/|$)/.test(location.pathname) && !window.__CMX_SIM) return;
+var KIT = /^\/clients\/marketer(\/|$)/.test(location.pathname); /* v2169: منصة المسوّق تأخذ مكوّنات الشكل وحدها — لا تُسجَّل صفحات المركز */
+if (!/^\/staff\/next(\/|$)/.test(location.pathname) && !KIT && !window.__CMX_SIM) return;
 
 /* ════════ الأيقونات والبلاطة ثلاثية الأبعاد بطبقات ════════ */
 var IC = {
@@ -1106,7 +1107,7 @@ function run(key) {
   draw.first = true; paint(); draw.first = false; setTimeout(function () { chatEnd(); drawOv(); }, 0); return R;
 }
 function reg() {
-  var a = window.__teraApp; if (!a || typeof a.page !== 'function' || typeof a.cmx !== 'function') return false;
+  if (KIT) return true; var a = window.__teraApp; if (!a || typeof a.page !== 'function' || typeof a.cmx !== 'function') return false;
   Object.keys(KEYS).forEach(function (k) { if (k === 'cu-comms') return; a.page(k, 'مركز التواصل', ['chat-circle-dots', 'sky'], function () { return run(k); }, ''); }); return true;
 }
 window.__commRun = run;

@@ -6,8 +6,8 @@
    أو ظهرت فيها كل الأقسام التي يتبعها. وما في القائمة الأصلية ولا تغطيه الشجرة يظهر في «أقسام أخرى». */
 (function () {
   'use strict';
-  if (!/^\/(staff\/next|clients\/partner)(\/|$)/.test(location.pathname)) return;
-  var PTN = /^\/clients\/partner(\/|$)/.test(location.pathname); /* v1773: منصة الشريك بالغلاف نفسه وقائمتها */
+  if (!/^\/(staff\/next|clients\/partner|clients\/marketer)(\/|$)/.test(location.pathname)) return;
+  var MKN = /^\/clients\/marketer(\/|$)/.test(location.pathname), PTN = MKN || /^\/clients\/partner(\/|$)/.test(location.pathname); /* v1773: منصة الشريك بالغلاف نفسه وقائمتها */
   document.documentElement.classList.add('tq-next');
 
   /* الشجرة: [عنوان المجموعة, [[مفتاح الصفحة, الاسم, [الأقسام التي يلزم ظهورها كلها في القائمة الأصلية]]]] */
@@ -58,7 +58,8 @@
     ['', [['sys', 'إعدادات النظام', ['sys']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
   /* v1773: قائمة منصة الشريك — الأقسام الأربعة بصفحاتها المعتمدة (docs/partners/PLAN.md — القسم 3) */
-  if (PTN) TREE = [
+  if (MKN) TREE = [['', [['pt-home', 'الرئيسية', ['pt-home']], ['pt-msg', 'التواصل', ['pt-msg']]]]]; /* v2169 */
+  else if (PTN) TREE = [
     ['', [['pt-home', 'الرئيسية', ['pt-home']]]],
     ['الشراكات', [['pt-opp', 'سوق الفرص', ['pt-opp']], ['pt-ctr', 'المشاركات', ['pt-ctr']]]],
     ['المالية', [['pt-ov', 'محفظتي', ['pt-ov']], ['pt-dep', 'إيداع رصيد', ['pt-dep']], ['pt-wd', 'سحب إلى حسابي', ['pt-wd']], ['pt-bank', 'حسابي البنكي', ['pt-bank']], ['pt-profit', 'الأرباح الدورية', ['pt-profit']], ['pt-stmt', 'كشف الحساب', ['pt-stmt']]]],
@@ -552,7 +553,7 @@ function geoQ() {
   if (stop && !stop.querySelector('.tqn-brand')) {
     var bd = document.createElement('div');
     bd.className = 'tqn-brand';
-    bd.innerHTML = '<span class="tqn-brand-l" aria-hidden="true">TERA</span><span class="tqn-brand-t"><b>تيرا</b><small>' + (PTN ? 'منصة الشريك' : 'منصة الموظفين') + '</small></span>';
+    bd.innerHTML = '<span class="tqn-brand-l" aria-hidden="true">TERA</span><span class="tqn-brand-t"><b>تيرا</b><small>' + (MKN ? 'منصة المسوّق' : PTN ? 'منصة الشريك' : 'منصة الموظفين') + '</small></span>';
     stop.insertBefore(bd, stop.firstChild);
   }
     /* v707: تبويبات الصفحة تُعاد بعد كل رسم داخلها، وموضع لوحة التفاصيل يتبع الشريط والقائمة */
@@ -581,12 +582,12 @@ function geoQ() {
    · زر ثابت في الشريط العلوي للانتقال إلى المنصة الحالية (/staff/) — الصفحة المفتوحة محفوظة في الجلسة فتُفتح هناك إن وُجدت.
    · بطاقة المستخدم أسفل القائمة الجانبية (الاسم والدور، وزر الخروج) — تضغط أزرار الشريط الأصلية نفسها، فلا منطق جديد. */
 (function () {
-  var PT1 = /^\/clients\/partner(\/|$)/.test(location.pathname); /* v1773 */
+  var MK1 = /^\/clients\/marketer(\/|$)/.test(location.pathname), PT1 = MK1 || /^\/clients\/partner(\/|$)/.test(location.pathname); /* v1773 */
   function put() {
     var r = document.querySelector('#pv-host .t2-hd-r');
     /* v726: شعار تيرا الرسمي الأبيض في رأس القائمة */
     var br = document.querySelector('#pv-host .tqn-brand');
-    if (br && window.__tqLogo && window.__tqLogo.w && !br.classList.contains('has-logo')) { br.classList.add('has-logo'); br.innerHTML = '<img class="tqn-brand-img" alt="تيرا" src="' + window.__tqLogo.w + '"><small>' + (PT1 ? 'منصة الشريك' : 'منصة الموظفين') + '</small>'; }
+    if (br && window.__tqLogo && window.__tqLogo.w && !br.classList.contains('has-logo')) { br.classList.add('has-logo'); br.innerHTML = '<img class="tqn-brand-img" alt="تيرا" src="' + window.__tqLogo.w + '"><small>' + (MK1 ? 'منصة المسوّق' : PT1 ? 'منصة الشريك' : 'منصة الموظفين') + '</small>'; }
     if (r && !PT1 && !r.querySelector('.tqn-sw')) { /* v1773: لا زر «المنصة الحالية» في منصة الشريك */
       var a = document.createElement('a');
       a.className = 'tqn-sw';

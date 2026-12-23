@@ -2,7 +2,8 @@
 'use strict';
 /* v704: المنصة الجديدة للموظفين — كل إضافة مشروطة بهذا الثابت فلا تعمل إلا على /staff/next/ */
 const TQN = /^\/(staff\/next|clients\/partner)(\/|$)/.test(location.pathname); /* v1773: منصة الشريك تعمل بغلاف المنصة الجديدة نفسه */
-const TQP = /^\/clients\/partner(\/|$)/.test(location.pathname); /* v1773: منصة الشريك (docs/partners/PLAN.md) */
+const TQM = /^\/clients\/marketer(\/|$)/.test(location.pathname); /* v2169: منصة المسوّق — غلاف منصة الشريك نفسه بصفحات المسوّق */
+const TQP = TQM || /^\/clients\/partner(\/|$)/.test(location.pathname); /* v1773: منصة الشريك (docs/partners/PLAN.md) */
 /* v724: زر ثابت في الشريط العلوي لمنصة الموظفين الحالية (/staff/) للانتقال إلى المنصة الجديدة (/staff/next/) — الصفحة المفتوحة محفوظة في الجلسة فتُفتح هناك إن وُجدت.
    إضافة زر وحده في /staff/؛ لا تغيير في صفحاتها ولا بياناتها. والزر المقابل في staff/next/ تضيفه staff-next.js */
 if (!TQN && /^\/staff(\/|$)/.test(location.pathname)) {
@@ -4444,9 +4445,9 @@ function dbNotifs() {
     if (!LIVE.on || !LIVE.me) return [];
     if (!window.__cpvUid && !DBN.busy && Date.now() - DBN.at > 60000) {
       DBN.busy = true;
-      liveToken().then(function (tk) { return fetch('/api/push/inbox' + (S.role === 'admin' ? (TQP ? '?for=partner' : '?for=staff') : ''), { cache: 'no-store', credentials: 'same-origin', headers: { Authorization: 'Bearer ' + tk } }); }).then(function (r) { return r.json(); }).then(function (j) {
+      (TQM ? liveSb('rpc/my_mkt_notes', { body: {} }) : liveToken().then(function (tk) { return fetch('/api/push/inbox' + (S.role === 'admin' ? (TQP ? '?for=partner' : '?for=staff') : ''), { cache: 'no-store', credentials: 'same-origin', headers: { Authorization: 'Bearer ' + tk } }); }).then(function (r) { return r.json(); })).then(function (j) {
         const R = (j && j.ok && Array.isArray(j.rows)) ? j.rows : [];
-        DBN.rows = R.filter(function (x) { return x && DBN_KINDS.indexOf(x.kind) >= 0; }); DBN.at = Date.now(); DBN.busy = false;
+        DBN.rows = TQM ? R : R.filter(function (x) { return x && DBN_KINDS.indexOf(x.kind) >= 0; }); DBN.at = Date.now(); DBN.busy = false;
         /* v537: إشعارات التوثيق للفريق (طلب اعتماد جديد للمراجع، وحالة طلبي لصاحبه) من my_notifications بصلاحيات القاعدة */
         (S.role === 'admin' && !TQP && typeof admRpc === 'function' ? admRpc('my_notifications', { p_only_open: false, p_limit: 30, p_offset: 0 }).catch(function () { return null; }) : Promise.resolve(null)).then(function (n) {
           const N = (n && n.ok !== false && Array.isArray(n.rows)) ? n.rows.filter(function (x) { return x && (x.kind === 'profile_review' || /^(assignment_|fin_|mkt_|emp_)/.test(x.kind || '')); }).map(function (x) { const tm = x.kind !== 'profile_review'; return { id: x.id, kind: x.kind, get page() { return tm ? (window.__teamX && window.__teamX.pageOf ? window.__teamX.pageOf(x.kind, x.entity_id) : /^mkt_/.test(x.kind) ? 'team-mkt' : 'team-hub') : null; }, /* v2163: صفحة جهته */ title: x.title, body: x.body, created_at: x.created_at, read_at: x.is_read ? x.created_at : null, role: 'staff', aud: null, uid: tm ? null : x.entity_id || null /* v2044 */, mine: !x.is_role_wide }; }) : [];
@@ -4470,8 +4471,8 @@ function dbNotifs() {
 const DBN_K = 'tq.inbox.seen';
 /* v469: كل دور يرى إشعاراته فقط — بلا دور = إشعار عميل (لا يظهر في لوحة الإدارة)، وإشعارات الإدارة لا تظهر في حساب العميل */
 /* v2122: منصة الشريك تعرض رسائل محفظته ومشاركاته وحدها — كانت تعرض إشعارات الفريق، والشريك من غير الفريق لا يرى شيئًا */
-function ntPtnPage(x) { const r = String(x.ref || ''); return /^TERA-[0-9]{6,8}$/.test(r) ? ['pt-msg', 'التواصل'] : /^(WDR|PRF|CAP)-/.test(r) ? ['pt-wd', 'طلبات السحب'] : /^(DEP|DPG)-/.test(r) ? ['pt-dep', 'طلبات الإيداع'] : /^PRT-/.test(r) ? ['pt-ctr', 'المشاركات'] : /^OPP-/.test(r) ? ['pt-opp', 'سوق الفرص'] : ['pt-stmt', 'كشف الحساب']; }
-function dbRole(x) { if (TQP) return x.aud === 'all' || x.role === 'investor' || (x.role !== 'staff' && /\/clients\/partner\//.test(x.body || '')); const adm = S.role === 'admin'; if (x.aud === 'all') return true; if (x.role === 'client' || (x.role === 'investor' && x.kind === 'profile_review')) return !adm; /* v683: إشعار مراحل التوثيق لصاحب الملف */ /* v577: إشعار موجّه للعميل (طلباته) يظهر في حسابه */ if (DBN_STAFF.indexOf(x.kind) >= 0) return adm; return adm ? x.role === 'staff' : x.role !== 'staff'; }
+function ntPtnPage(x) { if (TQM) return ['pt-home', 'فتح منصتي']; const r = String(x.ref || ''); return /^TERA-[0-9]{6,8}$/.test(r) ? ['pt-msg', 'التواصل'] : /^(WDR|PRF|CAP)-/.test(r) ? ['pt-wd', 'طلبات السحب'] : /^(DEP|DPG)-/.test(r) ? ['pt-dep', 'طلبات الإيداع'] : /^PRT-/.test(r) ? ['pt-ctr', 'المشاركات'] : /^OPP-/.test(r) ? ['pt-opp', 'سوق الفرص'] : ['pt-stmt', 'كشف الحساب']; }
+function dbRole(x) { if (TQM) return true; if (TQP) return x.aud === 'all' || x.role === 'investor' || (x.role !== 'staff' && /\/clients\/partner\//.test(x.body || '')); const adm = S.role === 'admin'; if (x.aud === 'all') return true; if (x.role === 'client' || (x.role === 'investor' && x.kind === 'profile_review')) return !adm; /* v683: إشعار مراحل التوثيق لصاحب الملف */ /* v577: إشعار موجّه للعميل (طلباته) يظهر في حسابه */ if (DBN_STAFF.indexOf(x.kind) >= 0) return adm; return adm ? x.role === 'staff' : x.role !== 'staff'; }
 function dbSeen() { try { return JSON.parse(localStorage.getItem(DBN_K) || '{}') || {}; } catch (err) { return {}; } }
 function dbMark(ids) { try { const m = dbSeen(); ids.forEach(function (i) { if (!m[i]) m[i] = 1; }); const k = Object.keys(m); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete m[x]; }); localStorage.setItem(DBN_K, JSON.stringify(m)); } catch (err) { void err; } }
 function dbFresh() {
@@ -17054,10 +17055,10 @@ function shell() {
     return '<div class="t2-side-g">' + (g[0] ? '<button class="t2-side-gh" type="button"><span>' + g[0] + '</span><span class="t2-chev" aria-hidden="true"></span></button>' : '') + '<div class="t2-side-gb">' +
       (g[1].map(function (i) { return '<button class="t2-side-i' + (i[0] === on ? ' is-on' : '') + '" type="button" data-nav="' + i[0] + '"><span class="t2-side-ic">' + tile(i[0]) + '</span><span class="t2-side-l">' + (i[0] === 'adm-home' ? admHomeT() : i[1]) + '</span></button>'; }).join('')) + '</div></div>';
   }).join('');
-  const dock = (ADMIN ? (TQP ? [['pt-home', 'الرئيسية'], ['pt-opp', 'الشراكات'], ['pt-ov', 'المالية'], ['pt-rep', 'التقارير'], ['pt-msg', 'التواصل'], ['tq-account', 'حسابك']] /* v1773 · v2131 */ : (typeof cuDockAdm === 'function' ? cuDockAdm : function (x) { return x; })([['adm-home', admHomeT()], ['adm-more', 'الأقسام'], ['sys', 'الإعدادات'], ['tq-account', 'حسابك']])) : (window.__clPre && window.__clPre() ? window.__CL_PRE_DOCK : [['dash', 'الرئيسية'], ['store', 'المتجر'], ['more', 'الأقسام'], ['tq-account', 'حسابك']])).map(function (i) { return '<button type="button" class="t2-dock-i' + (i[0] === on ? ' is-on' : '') + '" data-nav="' + i[0] + '">' + tile(i[0]) + '<span class="t2-dock-l">' + i[1] + '</span></button>'; }).join('');
+  const dock = (ADMIN ? (TQM ? [['pt-home', 'الرئيسية'], ['pt-msg', 'التواصل'], ['tq-account', 'حسابك']] : TQP ? [['pt-home', 'الرئيسية'], ['pt-opp', 'الشراكات'], ['pt-ov', 'المالية'], ['pt-rep', 'التقارير'], ['pt-msg', 'التواصل'], ['tq-account', 'حسابك']] /* v1773 · v2131 */ : (typeof cuDockAdm === 'function' ? cuDockAdm : function (x) { return x; })([['adm-home', admHomeT()], ['adm-more', 'الأقسام'], ['sys', 'الإعدادات'], ['tq-account', 'حسابك']])) : (window.__clPre && window.__clPre() ? window.__CL_PRE_DOCK : [['dash', 'الرئيسية'], ['store', 'المتجر'], ['more', 'الأقسام'], ['tq-account', 'حسابك']])).map(function (i) { return '<button type="button" class="t2-dock-i' + (i[0] === on ? ' is-on' : '') + '" data-nav="' + i[0] + '">' + tile(i[0]) + '<span class="t2-dock-l">' + i[1] + '</span></button>'; }).join('');
   return '<div class="t2 t2-app ' + (ADMIN ? 'is-admin' : 'is-client') + '"><header class="t2-head is-v3"><div class="t2-hd-brand"><img class="t2-hd-logo" src="' + IMG.logo + '" alt="تيرا"><span class="t2-hd-name">منصةُ الخدمات</span></div>' +
     '<button type="button" class="t2-hcmd" aria-label="البحث"><span class="t2-hcmd-i" aria-hidden="true"></span><span class="t2-hcmd-t">' + (/^\/staff\/next(\/|$)/.test(location.pathname) ? 'ابحث عن قسم أو إعداد…' : 'ابحث عن منتج أو قسم…') + '</span><kbd class="t2-kbd">Ctrl K</kbd></button><div class="t2-hd-sp"></div>' +
-    '<div class="t2-hd-r"><button type="button" class="t2-hwho lv-who" aria-haspopup="dialog" aria-expanded="false"><span class="t2-avatar">' + (ADMIN ? 'م' : 'ع') + '</span><span class="t2-hwho-n">' + (ADMIN && !TQP ? 'المشرف العام' : ME.name) + '</span><span class="t2-hwho-r">' + (TQP ? 'الشريك' : ADMIN ? (typeof cuCtxLabel === 'function' ? cuCtxLabel() : 'المشرف') : 'العميل') + '</span><span class="lv-caret" aria-hidden="true">' + ui('caret-down', 12) + '</span></button>' +
+    '<div class="t2-hd-r"><button type="button" class="t2-hwho lv-who" aria-haspopup="dialog" aria-expanded="false"><span class="t2-avatar">' + (ADMIN ? 'م' : 'ع') + '</span><span class="t2-hwho-n">' + (ADMIN && !TQP ? 'المشرف العام' : ME.name) + '</span><span class="t2-hwho-r">' + (TQM ? 'المسوّق' : TQP ? 'الشريك' : ADMIN ? (typeof cuCtxLabel === 'function' ? cuCtxLabel() : 'المشرف') : 'العميل') + '</span><span class="lv-caret" aria-hidden="true">' + ui('caret-down', 12) + '</span></button>' +
     '<button class="t2-hbtn t2-hmode" type="button" aria-label="الوضع الليلي" title="الوضع الليلي / النهاري"><span class="t2-hm-moon">' + tile('moon') + '</span><span class="t2-hm-sun">' + tile('sun:gold') + '</span></button><button class="t2-hbtn t2-hcart" type="button" aria-label="سلتي" title="سلتي" data-nav="cart">' + tile('cart') + '</button><button class="t2-hbtn" type="button" aria-label="الإشعارات" data-nav="bell">' + tile('bell') + '</button>' +
     '<button class="t2-hbtn is-out" type="button" aria-label="تسجيل الخروج">' + tile('out') + '<span class="t2-out-ui" aria-hidden="true">' + ui('sign-out', 24) + '</span>' + '<span class="t2-hbtn-t">تسجيل الخروج</span></button></div></header>' +
     '<aside class="t2-side" aria-label="شريطُ التنقُّل"><div class="t2-side-top"><button class="t2-side-t" type="button"><span class="t2-chev" aria-hidden="true"></span><span>طيُّ القائمة</span></button></div><nav class="t2-side-n">' + side + '</nav></aside>' +
@@ -27745,9 +27746,11 @@ if (LIVE.on) {
     const others = LIVE.allow.filter(function (k) { return k !== cur; });
     /* v1769: «منصة الشريك» لمن يملك دور الشريك (investor) — صفحة مستقلة clients/partner/؛ يُضبط دور الجلسة ثم تُفتح (docs/partners/PLAN.md — الخطوة 1) */
     const par = (LIVE.roles || []).indexOf('investor') >= 0 ? e('button', { type: 'button', class: 'cu-ctx', 'data-live-ok': '', onClick: function () { S.whoOpen = false; whoMenu(); snack('جارٍ فتح منصة الشريك…'); liveSb('rpc/set_active_role', { body: { p_role: 'investor', p_user_agent: navigator.userAgent } }).catch(function () { return null; }).then(function () { location.assign('/clients/partner/'); }); } }, [e('span', { class: 'cu-ctx-ic' }, frag(tile('handshake:teal'))), e('span', { class: 'cu-ctx-t' }, [e('b', {}, 'منصة الشريك'), e('small', {}, 'فرصك وعقودك ومحفظتك')]), e('span', { class: 'cu-ctx-go' }, 'تبديل')]) : null;
-    const nOther = others.length + (par ? 1 : 0);
+    /* v2169: «منصة المسوّق» لمن له دور المسوّق */
+    const mkt = (LIVE.roles || []).indexOf('marketer') >= 0 ? e('button', { type: 'button', class: 'cu-ctx', 'data-live-ok': '', onClick: function () { S.whoOpen = false; whoMenu(); snack('جارٍ فتح منصة المسوّق…'); liveSb('rpc/set_active_role', { body: { p_role: 'marketer', p_user_agent: navigator.userAgent } }).catch(function () { return null; }).then(function () { location.assign('/clients/marketer/'); }); } }, [e('span', { class: 'cu-ctx-ic' }, frag(tile('megaphone-simple:gold'))), e('span', { class: 'cu-ctx-t' }, [e('b', {}, 'منصة المسوّق'), e('small', {}, 'عملاؤك وعمولاتك واتفاقيتك')]), e('span', { class: 'cu-ctx-go' }, 'تبديل')]) : null;
+    const nOther = others.length + (par ? 1 : 0) + (mkt ? 1 : 0);
     return e('div', { class: 'lv-whom cu-whom', role: 'dialog', 'aria-label': 'حسابي' }, [e('div', { class: 'lv-whom-h' }, [e('span', { class: 't2-avatar' }, (me.full_name || '؟').charAt(0)), e('div', {}, [e('b', {}, me.full_name || ''), e('small', {}, ltr(me.tera_id || me.email || ''))])]),
-      e('small', { class: 'cu-whom-k' }, 'الدورُ الحالي'), card(cur, true), nOther ? e('small', { class: 'cu-whom-k' }, 'التبديلُ إلى') : null, nOther ? e('div', { class: 'cu-ctx-l' }, others.map(function (k) { return card(k, false); }).concat(par ? [par] : [])) : null,
+      e('small', { class: 'cu-whom-k' }, 'الدورُ الحالي'), card(cur, true), nOther ? e('small', { class: 'cu-whom-k' }, 'التبديلُ إلى') : null, nOther ? e('div', { class: 'cu-ctx-l' }, others.map(function (k) { return card(k, false); }).concat(par ? [par] : []).concat(mkt ? [mkt] : [])) : null,
       nOther ? e('small', { class: 'cu-dr-hint' }, 'معرّفٌ واحد وأكثر من دور. التبديلُ يغيِّرُ سياقَ العرضِ والبيانات، ولا يُنشئُ جلسةً جديدة.') : null, /* v696: لمن يملك أكثر من دور فقط */
       e('dl', { class: 'lv-whom-l' }, [e('div', {}, [e('dt', {}, 'حالة الأمان'), e('dd', {}, n ? fmtNum(n) + (n === 1 ? ' عاملُ تحقُّقٍ مُفعَّل' : ' عواملِ تحقُّقٍ مُفعَّلة') : 'تحتاجُ مراجعة')]), e('div', {}, [e('dt', {}, 'حالة الحساب'), e('dd', {}, DS.badge(me.status === 'active' ? 'نشِط' : 'غير مفعّل', me.status === 'active' ? 'ok' : 'warn'))])]),
       e('div', { class: 't2-row-wrap' }, [liveOk(DS.button('الأمان', { tone: 'primary', size: 'sm', ui: 'shield-check', onClick: function () { S.whoOpen = false; whoMenu(); go('other', S.role === 'client' ? 'shield' : 'cu-secc'); } })), liveOk(DS.button('تسجيل الخروج', { size: 'sm', onClick: function () { S.whoOpen = false; whoMenu(); askOut(); } }))])]);
@@ -35173,7 +35176,7 @@ if (LIVE.on) {
     ME.name = x.me.full_name || ME.name; ME.email = x.me.email || ''; ME.phone = x.me.phone ? '+' + String(x.me.phone).replace(/^\+/, '') : ''; ME.region = ''; ME.city = '';
     if (LIVE.allow.indexOf(S.role) < 0) { S.role = LIVE.allow[0]; S.tab = S.role === 'admin' ? 'other' : 'dash'; S.other = S.role === 'admin' ? 'adm-home' : ''; }
     /* v493: الرابط يحدّد الدور — /staff/ منصة الموظف و/clients/ منصة العميل؛ وإن لم يملك الحساب دور الصفحة يُنقل إلى صفحة دوره */
-    try { const sec = (window.__TERA || {}).section, pr = sec === 'staff' || sec === 'partner' ? 'admin' : sec === 'clients' ? 'client' : ''; /* v1773: منصة الشريك بغلاف الموظف وقائمتها */ if (pr && LIVE.allow.indexOf(pr) >= 0 && S.role !== pr) { S.role = pr; S.tab = pr === 'admin' ? 'other' : 'dash'; S.other = pr === 'admin' ? 'adm-home' : ''; } else if (pr && LIVE.allow.indexOf(pr) < 0) { if (!LIVE.rolesOk) { LIVE.me = null; LIVE.err = 'تعذّر التحقق من أدوار حسابك الآن — أعد تحميل الصفحة.'; draw(); return; } roleKeep(S.role); location.replace(S.role === 'admin' ? '/staff/' : '/clients/'); return; } } catch (err) { void err; }
+    try { const sec = (window.__TERA || {}).section, pr = sec === 'staff' || sec === 'partner' || sec === 'marketer' ? 'admin' : sec === 'clients' ? 'client' : ''; /* v1773: منصة الشريك بغلاف الموظف وقائمتها */ if (pr && LIVE.allow.indexOf(pr) >= 0 && S.role !== pr) { S.role = pr; S.tab = pr === 'admin' ? 'other' : 'dash'; S.other = pr === 'admin' ? 'adm-home' : ''; } else if (pr && LIVE.allow.indexOf(pr) < 0) { if (!LIVE.rolesOk) { LIVE.me = null; LIVE.err = 'تعذّر التحقق من أدوار حسابك الآن — أعد تحميل الصفحة.'; draw(); return; } roleKeep(S.role); location.replace(S.role === 'admin' ? '/staff/' : '/clients/'); return; } } catch (err) { void err; }
     roleKeep(S.role);
     liveRoleSync().then(function () { return liveData(); }).catch(function () { /* الأقسام تبقى فارغة بلا بيانات تجريبية */ }).then(function () {
       /* التحديث يُبقي الصفحة نفسها: يُعاد استرجاع موضع التنقل بعد وصول البيانات الحقيقية (العقد والدفعة والإيصال وملف العميل) */
@@ -42694,7 +42697,7 @@ const DKM = { h: null };
 function deskMine() {
   if (typeof CPV !== 'undefined' && CPV.on) return [DS.note('info', 'مراسلات العميل', 'لا تُعرض في المعاينة. تجدها في «التذاكر والمراسلات».')];
   if (!window.TeraDesk) return [DS.note('warn', 'تعذّر تحميل التواصل', 'حدّث الصفحة.')];
-  const aud = TQP ? 'partner' : 'client', ref = DSK.cur, cmp = S.msg === 'new' ? (S.mf && S.mf.link) || '' : null; DSK.cur = ''; if (cmp !== null) S.msg = 'list';
+  const aud = TQP && !TQM ? 'partner' : 'client', ref = DSK.cur, cmp = S.msg === 'new' ? (S.mf && S.mf.link) || '' : null; DSK.cur = ''; if (cmp !== null) S.msg = 'list';
   if (!DKM.h) DKM.h = TeraDesk.mount({ aud: aud, token: liveToken, ref: ref || '' });
   else if (ref) DKM.h.open(ref); else if (!DKM.h.el.isConnected) DKM.h.fresh();
   if (cmp !== null && !ref) DKM.h.topic(cmp ? 'complaint' : '', cmp);
@@ -46822,13 +46825,13 @@ if (TQP && LIVE.on) {
   try {
     document.documentElement.classList.add('tq-partner');
     const hasR = function (r) { return (LIVE.roles || []).indexOf(r) >= 0; };
-    const allow0 = liveAllowed;
-    liveAllowed = function () { if (!hasR('investor')) return []; const a = allow0(); if (a.indexOf('admin') < 0) a.push('admin'); return a; };
+    const allow0 = liveAllowed, RK = TQM ? 'marketer' : 'investor';
+    liveAllowed = function () { if (!hasR(RK)) return []; const a = allow0(); if (a.indexOf('admin') < 0) a.push('admin'); return a; };
     liveData = function () { return Promise.resolve(); };
-    liveStaffRole = function () { LIVE.sup = false; LIVE.roleAr = 'الشريك'; return Promise.resolve(); };
+    liveStaffRole = function () { LIVE.sup = false; LIVE.roleAr = TQM ? 'المسوّق' : 'الشريك'; return Promise.resolve(); };
     liveRoleSync = function () {
-      if (!hasR('investor')) return Promise.resolve();
-      return liveSb('rpc/active_role', { body: {} }).then(function (cur) { if (cur === 'investor') return; return liveSb('rpc/set_active_role', { body: { p_role: 'investor', p_user_agent: navigator.userAgent } }).then(function () { liveRoleNote(20); }); }).catch(function () { /* */ });
+      if (!hasR(RK)) return Promise.resolve();
+      return liveSb('rpc/active_role', { body: {} }).then(function (cur) { if (cur === RK) return; return liveSb('rpc/set_active_role', { body: { p_role: RK, p_user_agent: navigator.userAgent } }).then(function () { liveRoleNote(20); }); }).catch(function () { /* */ });
     };
     /* الأقسام وصفحاتها بأسمائها المعتمدة (PLAN.md — القسم 3) */
     const PT = [['pt-home', 'الرئيسية', 'house'],
@@ -46846,11 +46849,11 @@ if (TQP && LIVE.on) {
       return [e('div', { class: 't2-stack tqn-home pt-home' }, [e('section', { class: 'tqn-hero pt-hero' }, [e('div', { class: 'tqn-hero-me' }, [e('span', { class: 'tqn-hero-av' }, (shortNm || '؟').charAt(0)), e('div', { class: 'tqn-hero-tx' }, [e('p', { class: 'tqn-hero-g' }, h < 12 ? 'صباح الخير' : 'مساء الخير'), e('h1', {}, shortNm), e('p', { class: 'tqn-hero-m' }, [e('span', { class: 'tqn-hero-r' }, 'الشريك'), e('span', {}, dt)]), e('p', { class: 'tqn-hero-m' }, 'منصة الشريك قيد الإعداد — تُبنى الأقسام تباعًا')])])]),
         e('div', { class: 'tqn-hk-g' }, [hk('chart-bar', 'blue', 'آخر تقييم للمحفظة'), hk('handshake', 'violet', 'عدد العقود الإجمالي'), hk('wallet', 'saffron', 'الرصيد المتاح')])])]; /* v1774: حاوية tqn-home — بلا عنوان صفحة فوق بطاقة الترحيب كما في الرئيسية */
     };
-    lp('pt-home', 'الرئيسية', null, 'pt-home', ptHome);
-    PT.slice(1).forEach(function (x) { lp(x[0], x[1], 'pt-home', x[0], x[0] === 'pt-msg' ? deskMine : ptSoon(x[1], x[2])); });
+    lp('pt-home', 'الرئيسية', null, 'pt-home', TQM ? function () { return [LDS.emptyState({ icon: 'info', title: 'تعذّر تحميل منصة المسوّق. حدّث الصفحة.', compact: true })]; } : ptHome); /* المسوّق: شاشته في team-staff.js */
+    PT.slice(TQM ? PT.length - 1 : 1).forEach(function (x) { lp(x[0], x[1], 'pt-home', x[0], x[0] === 'pt-msg' ? deskMine : ptSoon(x[1], x[2])); });
     /* القائمة الأصلية (مصدر بنود المنصة الجديدة): مفاتيح الشريك وحدها */
     NAV_ADM.length = 0;
-    NAV_ADM.push(['', [['pt-home', 'الرئيسية']]], ['الشراكات', [['pt-opp', 'سوق الفرص'], ['pt-ctr', 'المشاركات']]],
+    if (TQM) NAV_ADM.push(['', [['pt-home', 'الرئيسية'], ['pt-msg', 'التواصل']]]); else NAV_ADM.push(['', [['pt-home', 'الرئيسية']]], ['الشراكات', [['pt-opp', 'سوق الفرص'], ['pt-ctr', 'المشاركات']]],
       ['المالية', PT.slice(6, 12).map(function (x) { return [x[0], x[1]]; })], ['التقارير', PT.slice(12, 13).map(function (x) { return [x[0], x[1]]; })], ['التواصل', [['pt-msg', 'التواصل']]]);
     /* قائمة الحساب: الدور الحالي «منصة الشريك» والتبديل إلى أدوار الحساب الأخرى — كل منصة تُفتح في رابطها */
     const toRole = function (role, url) { liveSb('rpc/set_active_role', { body: { p_role: role, p_user_agent: navigator.userAgent } }).catch(function () { return null; }).then(function () { location.assign(url); }); };
@@ -46858,9 +46861,11 @@ if (TQP && LIVE.on) {
       const me = LIVE.me || {}, n = Array.isArray(LIVE_DATA.factors) ? LIVE_DATA.factors.length : lvFactors();
       const card = function (ic, t, d, on, go1) { return e(on ? 'div' : 'button', on ? { class: 'cu-ctx is-on' } : { type: 'button', class: 'cu-ctx', 'data-live-ok': '', onClick: function () { S.whoOpen = false; whoMenu(); go1(); } }, [e('span', { class: 'cu-ctx-ic' }, frag(tile(ic))), e('span', { class: 'cu-ctx-t' }, [e('b', {}, t), e('small', {}, d)]), on ? DS.badge('نشط', 'ok') : e('span', { class: 'cu-ctx-go' }, 'تبديل')]); };
       const others = [hasR('staff') ? card('shield-check:navy', 'منصة الموظف', 'المنصة الجديدة', false, function () { snack('جارٍ فتح منصة الموظف…'); toRole('staff', '/staff/next/'); }) : null,
-        hasR('client') ? card('user:teal', 'منصة العميل', 'عقودك ومدفوعاتك وطلباتك', false, function () { snack('جارٍ فتح منصة العميل…'); toRole('client', '/clients/'); }) : null].filter(Boolean);
+        hasR('client') ? card('user:teal', 'منصة العميل', 'عقودك ومدفوعاتك وطلباتك', false, function () { snack('جارٍ فتح منصة العميل…'); toRole('client', '/clients/'); }) : null,
+        TQM && hasR('investor') ? card('handshake:teal', 'منصة الشريك', 'فرصك وعقودك ومحفظتك', false, function () { snack('جارٍ فتح منصة الشريك…'); toRole('investor', '/clients/partner/'); }) : null,
+        !TQM && hasR('marketer') ? card('megaphone-simple:gold', 'منصة المسوّق', 'عملاؤك وعمولاتك واتفاقيتك', false, function () { snack('جارٍ فتح منصة المسوّق…'); toRole('marketer', '/clients/marketer/'); }) : null].filter(Boolean);
       return e('div', { class: 'lv-whom cu-whom', role: 'dialog', 'aria-label': 'حسابي' }, [e('div', { class: 'lv-whom-h' }, [e('span', { class: 't2-avatar' }, (me.full_name || '؟').charAt(0)), e('div', {}, [e('b', {}, me.full_name || ''), e('small', {}, ltr(me.tera_id || me.email || ''))])]),
-        e('small', { class: 'cu-whom-k' }, 'الدورُ الحالي'), card('handshake:teal', 'منصة الشريك', 'فرصك وعقودك ومحفظتك', true),
+        e('small', { class: 'cu-whom-k' }, 'الدورُ الحالي'), TQM ? card('megaphone-simple:gold', 'منصة المسوّق', 'عملاؤك وعمولاتك واتفاقيتك', true) : card('handshake:teal', 'منصة الشريك', 'فرصك وعقودك ومحفظتك', true),
         others.length ? e('small', { class: 'cu-whom-k' }, 'التبديلُ إلى') : null, others.length ? e('div', { class: 'cu-ctx-l' }, others) : null,
         others.length ? e('small', { class: 'cu-dr-hint' }, 'معرّفٌ واحد وأكثر من دور. التبديلُ يغيِّرُ سياقَ العرضِ والبيانات، ولا يُنشئُ جلسةً جديدة.') : null,
         e('dl', { class: 'lv-whom-l' }, [e('div', {}, [e('dt', {}, 'حالة الأمان'), e('dd', {}, n ? fmtNum(n) + (n === 1 ? ' عاملُ تحقُّقٍ مُفعَّل' : ' عواملِ تحقُّقٍ مُفعَّلة') : 'تحتاجُ مراجعة')]), e('div', {}, [e('dt', {}, 'حالة الحساب'), e('dd', {}, DS.badge(me.status === 'active' ? 'نشِط' : 'غير مفعّل', me.status === 'active' ? 'ok' : 'warn'))])]),
