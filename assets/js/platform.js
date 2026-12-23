@@ -2576,6 +2576,11 @@ function tqnExtMix(r, X, nums) {
 /* v784: «التقرير الائتماني الخارجي» في طلب الأهلية (تبويب التقرير والقرار) — التقرير المرفق (من العميل «تقرير سمة (ملم)» أو ملف يختاره الموظف)،
    والبيانات المستخرجة، ومكوّنات الدرجة الخارجية، والقدرة على السداد، وسلوك العميل في المنصة، والتوصية المدمجة — والقرار النهائي للإدارة */
 const TQN_EXT = {};
+window.__teraApp.upStaff = async function (path, f) { /* v2160: إيصال صرف مستحق موظف — خزنة staff-docs بصلاحية employees.manage */
+  const tk = await liveToken(), cfg = LIVE.cfg || (LIVE.cfg = await liveCfg());
+  const r = await fetch(cfg.supabaseUrl + '/storage/v1/object/staff-docs/' + String(path).split('/').map(encodeURIComponent).join('/'), { method: 'POST', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + tk, 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f });
+  if (!r.ok) throw new Error('تعذّر رفع الإيصال. أعد المحاولة.'); return path;
+};
 async function tqnDocBuf(d) {
   const tk = await liveToken(), cfg = LIVE.cfg || (LIVE.cfg = await liveCfg());
   const p = String(d.path).split('/').map(encodeURIComponent).join('/');
@@ -4417,7 +4422,7 @@ const openNs = (k) => { FX.ns = k; FX.nv = 'client'; go('notif'); };
 /* v390: الإشعارات المرسلة للحساب من الإدارة (الرسالة المباشرة وإشعار الجوال لحساب محدد) — تُحفظ في القاعدة وتظهر في مركز الإشعارات
    (my_inbox · stf_38 — إشعارات صاحب الجلسة وحده). في العيّنة لا شيء. */
 const DBN = { at: 0, busy: false, rows: [] };
-const DBN_STAFF = ['desk_new', 'desk_reply', /* v2132: التذاكر الجديدة وردود العملاء — كانت تُحفظ ولا تظهر في إشعارات الفريق */ 'pay_received', 'pay_refund', 'pay_failed', 'pay_op_request', 'transfer_submitted', 'service_request', 'profile_review', 'par_dep', 'par_join', 'par_fin', 'par_req'].concat(['assignment_sent', 'assignment_delivered', 'assignment_approve', 'assignment_return', 'assignment_reject', 'fin_approve', 'fin_return', 'fin_reject', 'mkt_agreement', 'mkt_reply', 'mkt_active', 'mkt_withdrawn', 'mkt_ended', 'mkt_commission', 'mkt_paid', 'mkt_cancelled']); /* v2156: إشعارات «الفريق» — كانت التكليفات تُحفظ ولا تظهر */ /* v2122: + إشعارات الشركاء */ /* v537: + إشعارات التوثيق */
+const DBN_STAFF = ['desk_new', 'desk_reply', /* v2132: التذاكر الجديدة وردود العملاء — كانت تُحفظ ولا تظهر في إشعارات الفريق */ 'pay_received', 'pay_refund', 'pay_failed', 'pay_op_request', 'transfer_submitted', 'service_request', 'profile_review', 'par_dep', 'par_join', 'par_fin', 'par_req'].concat(['assignment_sent', 'assignment_delivered', 'assignment_approve', 'assignment_return', 'assignment_reject', 'fin_approve', 'fin_return', 'fin_reject', 'mkt_client', 'mkt_agreement', 'mkt_reply', 'mkt_active', 'mkt_withdrawn', 'mkt_ended', 'mkt_commission', 'mkt_paid', 'mkt_cancelled']); /* v2156: إشعارات «الفريق» — كانت التكليفات تُحفظ ولا تظهر */ /* v2122: + إشعارات الشركاء */ /* v537: + إشعارات التوثيق */
 const DBN_KINDS = ['direct_message', 'pay_op_decision', 'transfer_decision', 'client_event', 'bank_transfer'].concat(DBN_STAFF); /* v577: + أحداث العميل وروابط التحويل البنكي */
 /* v646: كل إشعار للفريق يفتح صفحة إجرائه — إيصال التحويل يفتح مراجعته نفسها، وطلب الإلغاء أو الاسترداد صندوقه، وفشل الدفع عمليات البوابة؛ والسداد والاسترداد ملف العميل */
 function ntStaffAct(x) {

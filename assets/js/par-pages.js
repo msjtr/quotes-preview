@@ -2722,6 +2722,7 @@ if (ADM) {
   window.__teraApp.cfTabs.push({ k: 'emp', t: 'الموظف',
     has: function (id, rp) { var R = rolesOf(id, rp); return !!R && R.indexOf('staff') >= 0; },
     render: function (id, rp) {
+      if (window.__teamX) return window.__teamX.emp(id, rp); /* v2160: صفحة الموظف نفسها التي في «الفريق» */
       css();
       var sec = function (t, n, kids) { return el('section', { class: 't2-sec tqn-sec tqn-top' }, [el('div', { class: 't2-group-h t2-sec-h tqn-sec-h' }, [el('span', { class: 't2-sec-tx' }, [el('h2', { class: 't2-group-t', text: t }), n === null || n === undefined ? null : el('span', { class: 'lv-cnt', text: num(n) })])]), el('div', { class: 't2-sec-b' }, kids)]); };
       var kp = function (l, v, g, tone, cls) { var h = typeof window.__tqTile === 'function' ? window.__tqTile(g, tone) : ''; return el('div', { class: 'fx-kpi' + (cls ? ' ' + cls : '') }, [el('span', { class: 'fx-kpi-ic' }, [h ? svgOf(h) : ui(g, 22)]), el('div', { class: 'fx-kpi-b' }, [el('span', { class: 'fx-kpi-l', text: l }), el('b', { class: 'fx-kpi-v', text: blank(v) ? '—' : String(v) })])]); };
@@ -2731,13 +2732,12 @@ if (ADM) {
       if (!D.ok || !f) return el('div', { class: 'par-pf' }, [sec('الموظف', null, [hint(D.error === 'no_permission' ? 'لا صلاحية لعرض بيانات هذا الموظف.' : 'تعذّر تحميل بيانات الموظف.')])]);
       var TY = { admin: 'مشرف', employee: 'موظف', marketer: 'مسوّق' }, roles = D.roles || [], ov = D.overrides || [];
       var cur = ESUB[id] || 'work';
-      var SUB = [['work', 'بيانات العمل', null], ['asg', 'التكليفات والعقد', null], ['roles', 'الأدوار والصلاحيات', roles.length]].filter(function (t) { return t[0] !== 'asg' || window.__teamX; });
+      var SUB = [['work', 'بيانات العمل', null], ['roles', 'الأدوار والصلاحيات', roles.length]];
       var bar = el('div', { class: 'tqn-st is-s par-pf-st', role: 'tablist', 'aria-label': 'أقسام الموظف' }, SUB.map(function (t) { var on = t[0] === cur; return el('button', { type: 'button', class: 'tqn-st-b' + (on ? ' is-on' : ''), role: 'tab', 'aria-selected': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { if (on) return; ESUB[id] = t[0]; rp(); } }, [el('span', { text: t[1] }), t[2] ? el('i', { text: num(t[2]) }) : null]); }));
       var V = {
         work: function () { return sec('بيانات العمل', null, [
           el('div', { class: 'fx-kpis cf-kpis par-pf-k' }, [kp('المسمّى الوظيفي', f.job_title, 'identification-badge', 'navy'), kp('القسم', f.department, 'users', 'teal'), kp('نوع الحساب', TY[f.staff_type] || f.staff_type, 'briefcase', 'violet')]),
           el('div', { class: 'fx-kpis cf-kpis par-pf-k' }, [kp('الرقم الوظيفي', f.employee_code, 'identification-card', 'blue'), kp('تاريخ الالتحاق', f.join_date ? day(f.join_date) : '', 'clock', 'saffron'), kp('حالة الحساب', f.status === 'active' ? 'نشط' : f.status, 'shield-check', f.status === 'active' ? 'green' : 'red', f.status === 'active' ? 'is-ok' : 'is-bad')])]); },
-        asg: function () { return window.__teamX.emp(id, rp); }, /* v2156 */
         roles: function () { return sec('الأدوار والصلاحيات', roles.length, [
           roles.length ? el('div', { class: 'cu-mgr-docs' }, roles.map(function (r) { return el('div', { class: 'cu-mgr-doc' }, [el('span', { class: 'cu-mgr-doc-t' }, [el('b', { text: r.label || r.key }), el('small', { dir: 'ltr', text: r.key })])]); })) : hint('لا أدوار مسندة.'),
           ov.length ? hint(num(ov.length) + ' صلاحية مخصّصة لهذا الموظف خارج أدواره.') : null]); }
