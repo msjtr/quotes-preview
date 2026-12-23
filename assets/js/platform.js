@@ -17916,8 +17916,9 @@ function liveRoleNote(n) { try { if (window.TeraSession && typeof window.TeraSes
 function liveRoleSync() {
   const want = (S.role === 'admin' || window.__cpvUid) ? 'staff' : 'client'; /* v573: «صفحة العميل» من حساب الموظف تبقى بدور الموظف — كان يتحوّل لدور العميل فتُرفض قراءات الفريق (فاتورة العميل · بياناته الوظيفية) */
   if (!LIVE.roles || LIVE.roles.indexOf(want) < 0) return Promise.resolve();
-  return liveSb('rpc/active_role', { body: {} }).then(function (cur) {
-    if (cur === want) return;
+  window.TQ_ROLE = want; /* v2189 (stf_837): صفة هذه النافذة وحدها — لا تتأثر بنافذة أخرى */
+  return liveSb('user_active_context?select=active_role&user_id=eq.' + encodeURIComponent((LIVE.me && LIVE.me.id) || '')).then(function (R) {
+    const cur = Array.isArray(R) && R[0] ? R[0].active_role : ''; if (cur === want) return;
     return liveSb('rpc/set_active_role', { body: { p_role: want, p_user_agent: navigator.userAgent } }).then(function () { liveRoleNote(20); });
   }).catch(function () { /* يبقى الدور كما هو */ });
 }
@@ -27745,7 +27746,7 @@ if (LIVE.on) {
   cuWhoMenu = function () {
     if (TQP) return ptWhoMenu(); /* v1773 */
     const me = LIVE.me || {}, cur = S.role === 'admin' ? 'admin' : 'client', n = Array.isArray(LIVE_DATA.factors) ? LIVE_DATA.factors.length : lvFactors();
-    const RC = { admin: ['منصة الموظف', 'shield-check:navy', (LIVE.sup ? 'المشرف العام' : (LIVE.roleAr || 'موظف'))], client: ['منصة العميل', 'user:teal', 'عقودك ومدفوعاتك وطلباتك'] };
+    const RC = { admin: [LIVE.sup ? 'منصة المشرف العام' : 'منصة الموظف', 'shield-check:navy', (LIVE.sup ? 'كل الأقسام والصلاحيات' : (LIVE.roleAr || 'موظف'))], client: ['منصة العميل', 'user:teal', 'عقودك ومدفوعاتك وطلباتك'] };
     const card = function (k, on) { const C = RC[k]; return e(on ? 'div' : 'button', on ? { class: 'cu-ctx is-on' } : { type: 'button', class: 'cu-ctx', 'data-live-ok': '', onClick: function () { S.whoOpen = false; whoMenu(); setRole(k); } }, [e('span', { class: 'cu-ctx-ic' }, frag(tile(C[1]))), e('span', { class: 'cu-ctx-t' }, [e('b', {}, C[0]), e('small', {}, C[2])]), on ? DS.badge('نشط', 'ok') : e('span', { class: 'cu-ctx-go' }, 'تبديل')]); };
     const others = LIVE.allow.filter(function (k) { return k !== cur; });
     /* v1769: «منصة الشريك» لمن يملك دور الشريك (investor) — صفحة مستقلة clients/partner/؛ يُضبط دور الجلسة ثم تُفتح (docs/partners/PLAN.md — الخطوة 1) */
@@ -46838,7 +46839,8 @@ if (TQP && LIVE.on) {
     liveStaffRole = function () { LIVE.sup = false; LIVE.roleAr = TQM ? 'المسوّق' : 'الشريك'; return Promise.resolve(); };
     liveRoleSync = function () {
       if (!hasR(RK)) return Promise.resolve();
-      return liveSb('rpc/active_role', { body: {} }).then(function (cur) { if (cur === RK) return; return liveSb('rpc/set_active_role', { body: { p_role: RK, p_user_agent: navigator.userAgent } }).then(function () { liveRoleNote(20); }); }).catch(function () { /* */ });
+      window.TQ_ROLE = RK;
+      return liveSb('user_active_context?select=active_role&user_id=eq.' + encodeURIComponent((LIVE.me && LIVE.me.id) || '')).then(function (R) { const cur = Array.isArray(R) && R[0] ? R[0].active_role : ''; if (cur === RK) return; return liveSb('rpc/set_active_role', { body: { p_role: RK, p_user_agent: navigator.userAgent } }).then(function () { liveRoleNote(20); }); }).catch(function () { /* */ });
     };
     /* الأقسام وصفحاتها بأسمائها المعتمدة (PLAN.md — القسم 3) */
     const PT = [['pt-home', 'الرئيسية', 'house'],
