@@ -29030,7 +29030,7 @@ function admSysPage() {
   const later = function (t) { return function () { snack('«' + t + '» يُربط بالخادم في مرحلة لاحقة — لا تُعرض قيم تجريبية.'); }; };
   const c = function (ic, t, d, k) { return { ic: ic, t: t, d: d, go: k ? function () { go('other', k); } : later(t), badge: k ? null : ADM_LATER }; };
   return e('div', { class: 't2-stack' }, secHub('sys', { t: 'إعدادات النظام', s: 'الأدوار والصلاحيات والمسمّيات وبيانات المنشأة وإعدادات الدفع — من القاعدة مباشرة.', ic: 'gear-six:navy' }, [
-    ['acc', 'الوصول والصلاحيات', 'key:navy', [c('key:navy', 'الأدوار والصلاحيات', 'الأدوار وصلاحيات كل دور كما في القاعدة', 'sys-roles'), c('identification-badge:teal', 'المسمّيات الوظيفية', 'المسمّيات وتصنيفاتها', 'sys-titles'),
+    ['acc', 'الوصول والصلاحيات', 'key:navy', [
       c('users-three:teal', 'دليل الحسابات', 'الهويات وأدوارها — مع قسم الموظفين', null)].concat(TQN ? [] : [c('paper-plane-tilt:teal', 'دعوات الحسابات', 'الدعوات وحالتها', 'sys-invites')])],
     /* v315: إعدادات كل قسم في مجموعة باسمه — ولا إعدادات داخل الأقسام نفسها */
     ['fin', 'قسم المالية', 'coins:gold', [c('coins:gold', 'الرسوم والضرائب والعمولات', 'ضريبة القيمة المضافة وبنود الرسوم والنسب والمصاريف والعمولات — إضافة وتفعيل وإيقاف', 'sys-fees'), c('credit-card:teal', 'إعدادات الدفع الإلكتروني', 'الخدمات ووسائل الدفع · الاشتراكات · البطاقات المحفوظة', 'sys-pay'), c('bank:teal', 'البنوك والمحافظ الإلكترونية', 'قائمة واحدة للمنصة كلها — ملف العميل · نموذج الأهلية ورابطها · التحويلات والإيصالات', 'sys-banks')]],
@@ -29050,36 +29050,6 @@ c('chat-circle-dots:teal', 'الرد الآلي', 'محادثة تجريبية �
     ['tpl', 'القوالب والمستندات', 'seal-check:navy', (function () { try { return tmTplCards('p').concat(tmTplCards('s'), tmShared().filter(function (x) { return ['سياسة التسعير والسداد', 'الضريبة ومواضعها في المستندات', 'الخصم والنقاط في العروض'].indexOf(x.t) < 0; })); } catch (err) { return [c('contract', 'قوالب العروض والعقود والفواتير', 'قوالب الشركاء والمتاجر والمستندات المشتركة', null)]; } })()],
     ['loy', 'نقاط ومكافآت تيرا', 'star:gold', [c('star:gold', 'إعدادات النقاط', 'معدلات الاكتساب وقيمة النقاط والحدود', 'sys-loy'), c('check-circle:teal', 'اعتماد النقاط', 'النقاط المعلّقة بانتظار الاعتماد', 'sys-loy-appr'),
       c('tag:gold', 'الخصم والنقاط في العروض', 'حدود الخصم وأسبابه وقيمة النقطة في كل العروض', 'sys-disc')]]].filter(Boolean)));
-}
-function admRolesPage() {
-  return admMount('roles', 'الأدوار والصلاحيات', async function () {
-    const R = await liveSb('roles?select=id,key,label_ar,description,is_system&order=created_at'), P = await liveSb('permissions?select=key,label_ar,category,sort_order&order=sort_order'), RP = await liveSb('role_permissions?select=role_id,permission_key');
-    if (!Array.isArray(R) || !Array.isArray(P) || !Array.isArray(RP)) throw new Error('لا تملك صلاحية الاطلاع على الأدوار.');
-    return { R: R, P: P, RP: RP };
-  }, function (D, st, paint, refetch) {
-    const of = function (r) { return D.RP.filter(function (x) { return x.role_id === r.id; }).map(function (x) { return x.permission_key; }); };
-    const rows = D.R.map(function (r) { const n = of(r).length; return admRow([admName(r.label_ar || r.key, r.description || null), ltr(r.key), fmtNum(n) + ' / ' + fmtNum(D.P.length), r.is_system ? DS.badge('أساسي', 'info') : DS.badge('مخصص', null)], function () { admRoleOpen(r, of(r), D.P); }, [r.key, r.label_ar].join(' ')); });
-    return [admKpis([['دورًا', D.R.length, '', 'shield-check'], ['صلاحية', D.P.length, '', 'key'], ['ربط دور بصلاحية', D.RP.length, '', 'list-checks']]),
-      DS.panel('الأدوار والصلاحيات', 'من القاعدة مباشرة — للاطلاع', [admTools(st, null, paint, refetch, 'ابحث باسم الدور'), admTable(['الدور', 'المفتاح', 'الصلاحيات', 'النوع'], rows, D.R.length, 'لا أدوار')]),
-      DS.note('info', 'الصلاحيات تتبع الدور لا الحساب', 'كل حساب يأخذ صلاحيات أدواره فقط، والتبديل بين أدوارك يعرض أقسام الدور المختار وحده. تعديل الأدوار يُفعَّل مع قسم الموظفين.')];
-  });
-}
-function admRoleOpen(r, keys, P) {
-  const cats = []; P.forEach(function (p) { if (cats.indexOf(p.category || 'عام') < 0) cats.push(p.category || 'عام'); });
-  cuDrawer({ key: 'role:' + r.id, ic: 'shield-check:teal', title: r.label_ar || r.key, sub: fmtNum(keys.length) + ' صلاحية · من القاعدة مباشرة', foot: admFoot(), body: [e('div', { class: 'cu-secs' }, cats.map(function (cat) {
-    const L = P.filter(function (p) { return (p.category || 'عام') === cat; });
-    return cuSec(cat, 'key', [e('div', { class: 'cu-mt' }, L.map(function (p) { const on = keys.indexOf(p.key) >= 0; return DS.badge((on ? '✓ ' : '— ') + (p.label_ar || p.key), on ? 'ok' : null); }))]);
-  }))] });
-}
-function admTitlesPage() {
-  return admMount('titles', 'المسمّيات الوظيفية', async function () {
-    const L = await liveSb('job_titles?select=id,category,label,description,sort_order,active&order=category,sort_order'); if (!Array.isArray(L)) throw new Error('تعذّر قراءة المسمّيات.'); return L;
-  }, function (L, st, paint, refetch) {
-    const cats = []; L.forEach(function (t) { if (cats.indexOf(t.category || '—') < 0) cats.push(t.category || '—'); });
-    const chips = [['all', 'الكل', L.length]].concat(cats.map(function (c) { return [c, c, L.filter(function (t) { return (t.category || '—') === c; }).length]; }));
-    const rows = L.filter(function (t) { return st.f === 'all' || (t.category || '—') === st.f; }).map(function (t) { return admRow([admName(t.label, t.description || null), t.category || '—', t.active ? DS.badge('مفعّل', 'ok') : DS.badge('موقوف', null)], null, [t.label, t.category].join(' ')); });
-    return [DS.panel('المسمّيات الوظيفية', fmtNum(L.length) + ' مسمّى في ' + fmtNum(cats.length) + ' تصنيفات', [admTools(st, chips, paint, refetch, 'ابحث بالمسمّى'), admTable(['المسمّى', 'التصنيف', 'الحالة'], rows, L.length, 'لا مسمّيات', true)])];
-  });
 }
 /* ═════ v564: حسابات الاستلام البنكية — عدة حسابات وحساب افتراضي يظهر للعميل (صلاحية إعدادات الدفع) ═════ */
 const BTR_BANKS = { at: 0, L: [], busy: false, err: '', ed: null };
@@ -29716,7 +29686,7 @@ const lvSrOpenSt = (x) => x.status === 'submitted' || x.status === 'in_review';
 function lvSrNames() { const N = {}; ((LIVE_DATA.clients && LIVE_DATA.clients.reg) || []).forEach(function (c) { N[c.id] = c.name; }); return N; }
 const LIVE_PAGES = { client: {},
   admin: {  'pay-center': function () { return window.pxvTab('s'); }, 'cs-customer': admPfFilePage, 'cu-file': admPfFilePage, 'cu-pf-file': admPfFilePage, 'cu-pf-mig': function () { return e('div', { class: 't2-stack adm-live' }, cuPfMigPage()); }, /* v499: العملاء المنقولون (حساباتهم في المنصة) — رسالة تدشين الهوية الجديدة */ 'cu-pf-files': admPfFilesPage, 'cu-list': admPfFilesPage, 'cs-customers': admPfFilesPage, 'cu-pf-ver': admVerPage, 'cs-requests': admQuotesPage,
-    sys: admSysPage, 'sys-roles': admRolesPage, 'sys-role': admRolesPage, 'sys-titles': admTitlesPage, 'sys-org': admOrgPage,
+    sys: admSysPage, 'sys-roles': teamMoved, 'sys-role': teamMoved, 'sys-titles': teamMoved, 'sys-org': admOrgPage,
     'sys-pay': function () { ADM.payMode = 'set'; return admPayPage(); } } };
 /* v917: تحسينات العرض بعد التجربة — العنوان مرة واحدة · أيقونات · الاسم من الطلب · المستندات في نصف العرض · العودة لأعلى التبويب عند التبديل.
 ═══ v916: «طلبات التحقق من الأهلية» — صفحة مستقلة بأيقونتها في «الطلبات والعقود» (staff/next/) ═══
