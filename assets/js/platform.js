@@ -4452,7 +4452,7 @@ function dbNotifs() {
         DBN.rows = TQM ? R : R.filter(function (x) { return x && DBN_KINDS.indexOf(x.kind) >= 0; }); DBN.at = Date.now(); DBN.busy = false;
         /* v537: إشعارات التوثيق للفريق (طلب اعتماد جديد للمراجع، وحالة طلبي لصاحبه) من my_notifications بصلاحيات القاعدة */
         (S.role === 'admin' && !TQP && typeof admRpc === 'function' ? admRpc('my_notifications', { p_only_open: false, p_limit: 30, p_offset: 0 }).catch(function () { return null; }) : Promise.resolve(null)).then(function (n) {
-          const N = (n && n.ok !== false && Array.isArray(n.rows)) ? n.rows.filter(function (x) { return x && (x.kind === 'profile_review' || /^(assignment_|fin_|mkt_|emp_)/.test(x.kind || '')); }).map(function (x) { const tm = x.kind !== 'profile_review'; return { id: x.id, kind: x.kind, get page() { return tm ? (window.__teamX && window.__teamX.pageOf ? window.__teamX.pageOf(x.kind, x.entity_id) : /^mkt_/.test(x.kind) ? 'team-mkt' : 'team-hub') : null; }, /* v2163: صفحة جهته */ title: x.title, body: x.body, created_at: x.created_at, read_at: x.is_read ? x.created_at : null, role: 'staff', aud: null, uid: tm ? null : x.entity_id || null /* v2044 */, mine: !x.is_role_wide }; }) : [];
+          const N = (n && n.ok !== false && Array.isArray(n.rows)) ? n.rows.filter(function (x) { return x && (x.kind === 'profile_review' || /^(assignment_|fin_|mkt_|emp_)/.test(x.kind || '')); }).map(function (x) { const tm = x.kind !== 'profile_review'; return { id: x.id, kind: x.kind, get page() { return tm ? (window.__teamX && window.__teamX.pageOf ? window.__teamX.pageOf(x.kind, x.entity_id) : /^mkt_/.test(x.kind) ? 'team-mkt' : 'team-hub') : null; }, /* v2163: صفحة جهته */ title: x.title, body: x.body, created_at: x.created_at, read_at: x.is_read ? x.created_at : null, role: 'staff', aud: null, uid: tm ? null : x.entity_id || null /* v2044 */, eid: tm ? x.entity_id || null : null, mine: !x.is_role_wide }; }) : [];
           if (N.length) DBN.rows = DBN.rows.concat(N).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
           if (DBN.rows.length) { dbFresh(); if (S.tab === 'notif' || S.other === 'tq-notif' || (S.role !== 'admin' && S.tab === 'dash')) draw(); else nbSync(); } /* v577: لا إعادة رسم كاملة للصفحة مع كل تحديث للإشعارات — الأرقام وحدها */
         });
@@ -4462,8 +4462,8 @@ function dbNotifs() {
     /* v469: إشعارات الإدارة (السداد · طلبات الإلغاء والاسترداد · التحويلات · طلبات الخدمة) تفتح ملف العميل من لوحة الإدارة وحدها */
     return DBN.rows.filter(dbRole).map(function (x) {
       const staffK = DBN_STAFF.indexOf(x.kind) >= 0 && S.role === 'admin' && (x.uid || x.page);
-      if (TQP) { const pp = ntPtnPage(x); return { id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: String(x.body || '').replace(/\n*https?:\/\/\S*\/clients\/partner\/\s*$/, ''), act: [pp[1], function () { go('other', pp[0]); }] }; } /* v2122 */
-      return { id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: DBN_STAFF.indexOf(x.kind) >= 0 ? 'system' : 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: x.body || '',
+      if (TQP) { const pp = ntPtnPage(x); return { kind: x.kind, id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: String(x.body || '').replace(/\n*https?:\/\/\S*\/clients\/partner\/\s*$/, ''), act: [pp[1], function () { go('other', pp[0]); }] }; } /* v2122 */
+      return { kind: x.kind, eid: x.eid || null, id: 'db:' + x.id, cat: 'admin', k: 'admin', ns: DBN_STAFF.indexOf(x.kind) >= 0 ? 'system' : 'admin', at: new Date(x.created_at), title: x.title || 'إشعار من تيرا', text: x.body || '',
         act: x.kind === 'profile_review' ? (S.role !== 'admin' ? ['متابعة ملفي', function () { go('dash'); }] /* v683: العميل والشريك إلى لوحتهما حيث «أعد الإرسال» */ : x.mine ? ['حالة طلبي', function () { go('other', 'me-verify'); }] : ['فتح طلب التوثيق', function () { /* v2044: يفتح طلب صاحب الإشعار نفسه في «طلبات الحسابات» */ if (!(typeof window.__acxOpen === 'function' && x.uid && window.__acxOpen({ uid: x.uid }))) go('other', 'cu-pf-ver'); }]) : x.kind === 'service_request' ? (S.role === 'admin' ? ntStaffAct(x) /* v684: يفتح الطلب نفسه برقمه (تكليف الإسناد وغيره) */ : ['طلبات خدماتي', function () { go('reqs'); }]) /* v577: لكل دور صفحته */ : staffK ? ntStaffAct(x) : undefined };
     });
   } catch (err) { return []; }
@@ -4486,12 +4486,13 @@ function dbFresh() {
     const n = DBN.rows.filter(function (x) { return dbRole(x) && !/^desk_/.test(x.kind || '') /* v2132: التذاكر في الجرس بلا نافذة منبثقة */ && !(x.kind === 'par_dep' && /أُرسل له «/.test(x.body || '')) /* v2126: نسخة رسالة أرسلها الفريق تبقى في المركز ولا تنبثق */ && !seen['db:' + x.id] && Date.now() - new Date(x.created_at).getTime() < 864e5; })[0];
     if (!n || !window.TQ_PUSH_SHOW) return;
     dbMark(['db:' + n.id]);
+    if (window.__ntc) { const m = dbNotifs().filter(function (x) { return x.id === 'db:' + n.id; })[0]; if (m && window.__ntc.toast(m)) return; } /* v2176: بطاقة جانبية في منصتي الموظف والمسوّق لا تحجب العمل */
     window.TQ_PUSH_SHOW({ k: 'admin', t: n.title || 'إشعار من تيرا', b: n.body || '' });
   } catch (err) { void err; }
 }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && LIVE.on && LIVE.me) { DBN.at = 0; dbNotifs(); } });
 function tqNotifPage() {
-  const L = dbNotifs(), rd = FX.nread || (FX.nread = {});
+  const L = dbNotifs(), rd = FX.nread || (FX.nread = {}), NC = window.__ntc ? window.__ntc.page(L, isNew, DBN.busy && !DBN.rows.length, draw) : null; /* v2176: مركز الإشعارات (notif-center.js) */
   const when = function (d) { try { return d.toLocaleString('ar-SA-u-nu-latn-ca-gregory', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); } catch (err) { return ''; } };
   const list = L.length ? e('div', { class: 'tqn-list' }, L.map(function (n) { const nw = isNew(n);
     return e('article', { class: 'tqn-row' + (nw ? ' is-new' : '') }, [e('div', { class: 'tqn-h' }, [e('b', {}, n.title), nw ? DS.badge('جديد', 'warn') : null]), n.text ? e('p', { class: 'nt-ls' }, ntBlock(n.text)) : null, e('small', {}, when(n.at)),
@@ -4499,6 +4500,7 @@ function tqNotifPage() {
     : LDS.emptyState({ icon: 'bell', title: 'لا إشعارات بعد', body: 'تظهر هنا الرسائل والإشعارات المرسلة إلى حسابك من الإدارة والنظام.' });
   const ids = L.map(function (n) { return n.id; }); ids.forEach(function (i) { rd[i] = true; }); try { const m = dbSeen(); ids.forEach(function (i) { m[i] = 2; }); localStorage.setItem(DBN_K, JSON.stringify(m)); } catch (err) { void err; }
   setTimeout(nbSync, 0);
+  if (NC) return [NC];
   return [DS.panel('إشعاراتي', L.length ? fmtNum(L.length) + ' إشعار' : null, [list]),
     S.role === 'admin' && !TQP ? e('div', { class: 't2-pb-actions' }, [DS.button('التذاكر الجديدة', { onClick: function () { ADM.tst = 'new'; go('other', 'cs-tickets'); } })]) : null];
 }
@@ -34288,7 +34290,7 @@ window.__teraApp.cmx = function () { return { get: clApi, post: clPost, up: desk
       return { file: file, rows: M.rows.filter(function (x) { return !x.errs.length; }), bad: M.rows.filter(function (x) { return x.errs.length; }).map(function (x) { return { row: x.row, name: x.name, why: x.errs.map(function (k) { return CI_ERR[k] || k; }).join('، ') }; }) };
     } } }; };
 window.__teraApp.me = function () { try { return LIVE.me || {}; } catch (err) { return {}; } };
-/* v2145: مركز الأمان (sec-staff.js) — النداءات القائمة نفسها، بلا منطق عرض هنا */
+/* v2145: مركز الأمان (sec-center.js) — النداءات القائمة نفسها، بلا منطق عرض هنا */
 window.__teraApp.secReady = function () { return !!(LIVE.on && LIVE.loaded && LIVE.me && S.role === 'admin' && ROOT); };
 window.__teraApp.secx = function () { return { get: function (p) { return clApi(p); }, enter: cpgEnter, inside: function () { return CPV.on; }, cfg: function () { return LIVE.cfg ? Promise.resolve(LIVE.cfg) : liveCfg(); }, dev: function (id) { return lvDevGet(id ? '?status=all&user=' + encodeURIComponent(id) : '?status=all&all=1'); }, mon: secMonFetch, ssp: SSP_OPT, why: lvLockWhy, close: SESS_CLOSE_AR,
   file: function (id, name) { ADM.pfc = id; FX.pfc = id; (ADM.pfN || (ADM.pfN = {}))[id] = name; go('other', 'cu-pf-file'); }, test: function (id) { return !!TEST_UIDS[id]; } }; };

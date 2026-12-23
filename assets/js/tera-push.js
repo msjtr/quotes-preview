@@ -7,7 +7,7 @@
  *  API: TeraPush.state() · install() · enable() · test() · off() · panel(opt) · on(fn) */
 (function (W, D) {
   'use strict';
-  if (W.TeraPush) return;
+  if (W.TeraPush || (W.top !== W.self && /[?&]ckpv=1/.test(W.location.search))) return; /* stf_832: محاكاة مركز الأمان */
   var APPS = { 'staging.tera-services.com.sa': '79ac623c-a2c1-42ec-a839-af47dacaedd3' };
   var HOST = W.location.hostname, APP_ID = APPS[HOST] || '';
   var LIVE = /(^|\.)tera-services\.com\.sa$/.test(HOST);

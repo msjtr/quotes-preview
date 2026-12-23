@@ -156,16 +156,16 @@
           if (!n) { rs.hidden = true; send.disabled = false; } if (!v) { clearInterval(st.t); msg(m, 'bad', 'انتهت صلاحية الرمز. أعد إرسال رمز جديد.'); } }, 1000);
         setTimeout(function () { ins[0].focus({ preventScroll: true }); }, 30);
       }
-      function done() {
-        clearInterval(st.t); st.ok = true; st.d = vcDest(card); card.classList.add('is-ok'); $('.vc-st', card).textContent = VCH[ch][1];
-        $('.vc-code', card).hidden = true; send.hidden = true; msg(m, 'ok', (fgLive || rgLive) ? 'تم التحقق.' : VCH[ch][2]); vcChanged();
+      function done(skip) {
+        clearInterval(st.t); st.ok = true; st.d = vcDest(card); card.classList.add('is-ok'); $('.vc-st', card).textContent = skip === true ? 'مقبول' : VCH[ch][1];
+        $('.vc-code', card).hidden = true; send.hidden = true; msg(m, 'ok', skip === true ? 'لا يلزم رمز.' : (fgLive || rgLive) ? 'تم التحقق.' : VCH[ch][2]); vcChanged();
       }
       send.addEventListener('click', function () {
         var d = vcDest(card); vcPaint(card);
         if (!d) { var el = $('#' + card.dataset.dest); if (el) bad(el, true); return msg(m, 'bad', ch === 'mail' ? 'اكتب بريدًا إلكترونيًا صحيحًا أولًا.' : (window.TQ_TEL ? TQ_TEL.err(card.dataset.dest) : 'اكتب رقم الجوال بدون صفر في أوله (9 أرقام تبدأ بـ 5).')); }
         send.disabled = true; send.textContent = 'جارٍ الإرسال…';
         if (fgLive) return liveFgSend(card, open, function (t) { send.disabled = false; send.textContent = 'أرسل رمز التحقق'; msg(m, 'bad', t); });
-        if (rgLive) return liveRegSend(card, open, function (t) { send.disabled = false; send.textContent = 'أرسل رمز التحقق'; msg(m, 'bad', t); });
+        if (rgLive) return liveRegSend(card, open, function (t) { send.disabled = false; send.textContent = 'أرسل رمز التحقق'; msg(m, 'bad', t); }, function () { done(true); });
         setTimeout(function () { open(60, 300, VCH[ch][0]); }, 600);
       });
       wireOtp(ins, function () {
@@ -228,7 +228,7 @@
       $('#rg4-go').disabled = !(vok('#f-reg4 .vc[data-ch=mail]') && vok('#f-reg4 .vc[data-ch=sms]') && (wa !== 'yes' || (waVer() && WAID.ok)));
       $('#fg1-go').disabled = !vok('#f-fg1 .vc'); $('#fg2-go').disabled = !vok('#f-fg2 .vc');
     }
-    function reg4Enter() { $$('#f-reg4 .vc').forEach(function (c) { if (c._st.ok && vcDest(c) !== c._st.d) vcReset(c); else if (!c._st.ok) vcPaint(c); }); vcChanged(); }
+    function reg4Enter() { if (LIVE && !reg4Enter.q) { reg4Enter.q = fetch('/api/public-config', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { reg4Enter.no = (c.nocode || []).indexOf('register') >= 0; }, function () { reg4Enter.no = false; }).then(function () { if (reg4Enter.no) reg4Enter(); }); } $$('#f-reg4 .vc').forEach(function (c) { if (c._st.ok && vcDest(c) !== c._st.d) vcReset(c); else if (!c._st.ok) vcPaint(c); if (reg4Enter.no && !c._st.ok && !c.closest('#wa-box') && vcDest(c)) $('.vc-send', c).click(); /* stf_832: رمز إنشاء الحساب موقوف */ }); vcChanged(); }
 
     /* ---- yes / no choice ---- */
     function ynVal(n) { var y = $('.pt-yn[data-yn="' + n + '"]'); return y ? y.dataset.val || '' : ''; }
@@ -571,13 +571,13 @@
       if (card.dataset.ch === 'mail') return $('#rg-em').value.trim().toLowerCase();
       return String($('#rg-ph-cc').value || '966').replace(/\D/g, '') + ascii($('#rg-ph').value).replace(/\D/g, '').replace(/^0+/, '');
     }
-    function liveRegSend(card, onOpen, onFail) {
+    function liveRegSend(card, onOpen, onFail, onSkip) {
       var ch = card.dataset.ch === 'mail' ? 'email' : 'whatsapp', dest = regDest(card);
       api('/admin/api/register/code', { channel: ch, dest: dest }).then(function (r) {
         if (!r) return onFail('تعذّر الاتصال. أعد المحاولة.');
         if (r.error === 'account_exists') return onFail(r.message || 'هذا البريد أو رقم الجوال مرتبط بحساب موجود. سجّل الدخول أو استخدم «نسيت كلمة المرور».');
         if (r.ok === false && !(r.sent === false && Number(r.expires_in_seconds) > 0)) return onFail(r.message || 'تعذّر إرسال الرمز. حاول مرة أخرى.');
-        S.reg[ch] = { dest: dest, proof: '' };
+        S.reg[ch] = { dest: dest, proof: r.skip && r.proof ? r.proof : '' }; if (r.skip && r.proof) return onSkip();
         onOpen(Number(r.retry_after_seconds) || 60, Number(r.expires_in_seconds) || 300,
           r.sent === false ? 'الرمز السابق ما زال صالحًا. لم يُرسل رمز جديد.' : (ch === 'email' ? 'أُرسل الرمز إلى بريدك.' : 'أُرسل الرمز إلى واتساب.'));
       });

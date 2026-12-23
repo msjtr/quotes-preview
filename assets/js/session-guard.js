@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var HOSTS = ['staging.tera-services.com.sa', 'quotes.tera-services.com.sa'];
-  if (HOSTS.indexOf(location.hostname) < 0) return;
+  if (HOSTS.indexOf(location.hostname) < 0 || (window.top !== window.self && /[?&]ckpv=1/.test(location.search))) return; /* stf_832: محاكاة مركز الأمان لا تحرّك الجلسة */
   var SESSION_KEY = 'tera.admin.session';
   /* v584: الصفحة الرئيسية عامة — انتهاء الجلسة فيها يمسحها بهدوء دون حجب ولا تحويل إلى بوابة الدخول، ولا يُطلب فيها تحديد الموقع */
   var PUBLIC = !!(window.__TERA && window.__TERA.section === 'home');
@@ -137,7 +137,7 @@ var tries = 0;
     if (PUBLIC) { clearInterval(boot); return; } /* v585: الصفحة الرئيسية عامة — لا يُحمَّل مُجمِّع الجلسة وتحديد الموقع فيها (كانت تفتح «حدّد موقعك على الخريطة» بجلسة قديمة فلا تعمل الخريطة) */
     if (!token()) { if (tries > 400) clearInterval(boot); return; }
     clearInterval(boot);
-    var s = document.createElement('script'); s.src = '/assets/js/session-location.js?v=' + ((window.TQ_VERSION && window.TQ_VERSION.v) || '2175'); s.async = true;
+    var s = document.createElement('script'); s.src = '/assets/js/session-location.js?v=' + ((window.TQ_VERSION && window.TQ_VERSION.v) || '2177'); s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }, 1500);
 })();

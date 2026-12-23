@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 if (window.TeraGate) return;
-var F = window.fetch.bind(window), jobs = {}, pass = {}, TS = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', ST = { login: 'الدخول', forgot: 'استعادة الحساب', recover: 'استعادة الحساب', register: 'إنشاء الحساب', quote: 'طلبك', track: 'متابعة طلبك', link: 'فتح الرابط', pay: 'فتح الرابط', rate: 'تسجيل تقييمك' };
+var F = window.fetch.bind(window), jobs = {}, pass = {}, TS = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', ST = { login: 'الدخول', forgot: 'استعادة الحساب', recover: 'استعادة الحساب', register: 'إنشاء الحساب', quote: 'طلبك', track: 'متابعة طلبك', link: 'فتح الرابط', elig: 'فتح طلبك', pq: 'فتح عرضك', pay: 'فتح الرابط', rate: 'تسجيل تقييمك' };
 function el(t, a, k) { var n = document.createElement(t); Object.keys(a || {}).forEach(function (x) { if (x.slice(0, 2) === 'on') n.addEventListener(x.slice(2), a[x]); else if (a[x] != null) n.setAttribute(x, a[x]); }); (k || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return n; }
 function dig(v) { return String(v || '').replace(/[٠-٩]/g, function (x) { return String(x.charCodeAt(0) - 0x660); }).replace(/\D/g, '').slice(0, 2); }
 function ts(cb) { if (window.turnstile && window.turnstile.render) return cb(); var s = document.getElementById('tera-gate-ts'); if (!s) { s = el('script', { id: 'tera-gate-ts', src: TS }); s.async = true; document.head.appendChild(s); } var n = 0, t = setInterval(function () { if ((window.turnstile && window.turnstile.render) || ++n > 60) { clearInterval(t); cb(); } }, 250); }

@@ -126,12 +126,12 @@
     var I = S.info || {};
     var head = [el('div', { class: 'cq-vh' }, [tile('shield', 'nv'), el('h1', { class: 'cq-h1', text: I.ext ? 'تمديد مهلة السداد' : 'طلب مهلة سداد' })]), extBox(),
       el('span', { class: 'cq-no', text: 'الدفعة ' + I.seq + (I.n ? ' من ' + I.n : '') + ' · ' + (I.contract_no || '') }),
-      el('p', { class: 'cq-muted', text: (I.name ? 'أهلًا ' + I.name + '، ' : '') + 'للحفاظ على خصوصيتك نرسل رمز تحقق إلى وسيلتك المسجلة قبل عرض دفعتك.' }),
+      el('p', { class: 'cq-muted', text: (I.name ? 'أهلًا ' + I.name + '، ' : '') + (I.code === false ? 'اضغط «متابعة» لعرض دفعتك.' : 'للحفاظ على خصوصيتك نرسل رمز تحقق إلى وسيلتك المسجلة قبل عرض دفعتك.') }),
       I.link_expires ? el('p', { class: 'gr-note', text: 'الرابط صالح حتى ' + when(I.link_expires) }) : null];
     if (!S.sent) {
-      var F = I.factors || [];
+      var F = I.factors || []; if (I.code === false) F = F.slice(0, 1); /* stf_832: الرمز موقوف من مركز الأمان */
       var ch = el('div', { class: 'cq-ch' }, F.map(function (f) {
-        return el('button', { type: 'button', disabled: S.busy, onclick: function () { send(f); } }, [icon(f === 'whatsapp' ? 'chat' : 'mail'), (f === 'whatsapp' ? 'أرسل الرمز إلى واتساب ' : 'أرسل الرمز إلى البريد ') + ((I.masked || {})[f] || '')]);
+        return el('button', { type: 'button', disabled: S.busy, onclick: function () { send(f); } }, I.code === false ? ['متابعة'] : [icon(f === 'whatsapp' ? 'chat' : 'mail'), (f === 'whatsapp' ? 'أرسل الرمز إلى واتساب ' : 'أرسل الرمز إلى البريد ') + ((I.masked || {})[f] || '')]);
       }));
       paint([steps(0), free(), card(head.concat([F.length ? ch : el('p', { class: 'cq-err', text: 'لا توجد وسيلة تحقق مرتبطة بحسابك. تواصل مع فريق تيرا.' }), S.err ? el('p', { class: 'cq-err', text: S.err }) : null]))]);
       return;
@@ -144,7 +144,7 @@
   }
   async function send(ch) {
     if (S.busy) return; S.busy = true; S.err = ''; S.ch = ch; verifyPage();
-    try { var j = await api('send', { channel: ch }); S.busy = false; if (j.ok || j.code === 'RESEND_TOO_SOON') { S.sent = true; if (!j.ok) S.err = msgOf(j); } else S.err = msgOf(j, 'تعذّر إرسال الرمز.'); verifyPage(); } catch (e) { S.busy = false; }
+    try { var j = await api('send', { channel: ch }); S.busy = false; if (j.ok && j.auto) return verify(j.auto); if (j.ok || j.code === 'RESEND_TOO_SOON') { S.sent = true; if (!j.ok) S.err = msgOf(j); } else S.err = msgOf(j, 'تعذّر إرسال الرمز.'); verifyPage(); } catch (e) { S.busy = false; }
   }
   async function verify(code) {
     if (S.busy) return;
