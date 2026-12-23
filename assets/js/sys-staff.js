@@ -27,7 +27,7 @@ function errT(e) { return String((e && e.message) || '') || 'تعذّر التن
 var TABS = [['org', 'المنشأة', 'bld', 'sky'], ['fin', 'المالية', 'coins', 'saffron'], ['doc', 'المستندات', 'file', 'violet'], ['ops', 'التشغيل', 'clock', 'green']];
 var ITEMS = {
   'sys-org': { tab: 'org', t: 'بيانات المنشأة', g: 'bld', c: 'sky', w: 'الاسم السجل العنوان الهاتف واتساب البريد الموقع المفوض التوقيع' }, 'sys-iban': { tab: 'org', t: 'حسابات الاستلام البنكية', g: 'bank', c: 'green', w: 'آيبان ايبان مستفيد تحويل' }, 'sys-tax': { tab: 'org', t: 'الضريبة في المستندات', g: 'tax', c: 'saffron', w: 'الرقم الضريبي شهادة التسجيل المكلف' },
-  'sys-fees': { tab: 'fin', t: 'الرسوم والضرائب والعمولات', g: 'pct', c: 'saffron', w: 'ضريبة القيمة المضافة بنود مسوق موظف مصاريف' }, 'sys-banks': { tab: 'fin', t: 'البنوك والمحافظ', g: 'wallet', c: 'green', w: 'بنك محفظة قائمة' },
+  'sys-fees': { tab: 'fin', t: 'الرسوم والضرائب', g: 'pct', c: 'saffron', w: 'ضريبة القيمة المضافة بنود مسوق موظف مصاريف' }, 'sys-banks': { tab: 'fin', t: 'البنوك والمحافظ', g: 'wallet', c: 'green', w: 'بنك محفظة قائمة' },
   'sys-es': { tab: 'doc', t: 'قوالب المستندات', g: 'file', c: 'violet', w: 'عرض سعر عقد فاتورة إيصال ختم شعار' }, 'sys-tbl': { tab: 'doc', t: 'تنسيق الجداول', g: 'tbl', c: 'sky', w: 'نمط لون خطوط' }, 'sys-vf': { tab: 'doc', t: 'صفحة التحقق', g: 'shield', c: 'green', w: 'رمز باركود' }, 'sys-sig': { tab: 'doc', t: 'التواقيع المعتمدة', g: 'sign', c: 'navy', w: 'توقيع مكان' }, 'sys-disc': { tab: 'doc', t: 'الخصم في العروض', g: 'tag', c: 'red', w: 'سبب نسبة' },
   'sys-sla': { tab: 'ops', t: 'مدد الإنجاز', g: 'clock', c: 'green', w: 'أيام تأخر' }, 'sys-log': { tab: 'ops', t: 'سجل الإعدادات', g: 'hist', c: 'navy', w: 'تغييرات' }
 };
