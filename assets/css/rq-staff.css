@@ -1,0 +1,84 @@
+/* الأقسام الجديدة (rq-staff.js): إطار واحد لأربعة أقسام — الألوان والمقاسات من متغيرات مركز التواصل (cmx) */
+.rqx { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rqx-b { gap: 14px; }
+.rqx-tabs { position: sticky; top: calc(var(--tqn-top, 70px) + 6px); z-index: 6; }
+.rqx .cmx-tabs.is-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.rqx-b .stx > .cmx-hero { display: none; }
+.rqx-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.rqx-bar .cmx-q { flex: 1 1 220px; }
+.rqx-ch { display: flex; flex-wrap: wrap; gap: 8px; }
+.rqx-ch button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--ln); background: var(--sf); color: var(--ink2); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.rqx-ch button b { min-width: 22px; padding: 1px 6px; border-radius: 99px; background: var(--sf3); font-size: 12px; text-align: center; }
+.rqx-ch button.is-0:not(.is-on) { opacity: .62; }
+.rqx-ch button.is-on { background: var(--pri); border-color: var(--pri); color: #fff; }
+.rqx-ch button.is-on b { background: rgba(255,255,255,.2); color: #fff; }
+/* القائمة */
+.rqx-l { padding: 6px !important; display: flex; flex-direction: column; gap: 0 !important; }
+.rqx-r { display: grid; grid-template-columns: 44px minmax(170px, 1.5fr) minmax(190px, 1.6fr) minmax(110px, auto) minmax(150px, 1fr) 18px; align-items: center; gap: 14px; width: 100%; padding: 12px; border: 0; border-radius: 16px; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.rqx-r + .rqx-r { border-top: 1px solid var(--ln); border-radius: 0 0 16px 16px; }
+.rqx-r:hover { background: var(--sf3); }
+.rqx-r:focus-visible, .rqx-ch button:focus-visible { outline: 3px solid var(--ac); outline-offset: -2px; }
+.rqx-r > * { min-width: 0; }
+.rqx-r > .cmx-i { color: var(--mute); }
+.rqx-av { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; font-size: 18px; font-weight: 700; color: #fff; background: linear-gradient(145deg, #AAB4C3, #5A6577); box-shadow: 0 4px 0 rgba(10,31,68,.18); }
+.rqx-av.is-green { background: linear-gradient(145deg, #3CC88A, #137148); } .rqx-av.is-saffron { background: linear-gradient(145deg, #F7B24F, #B8650F); }
+.rqx-av.is-sky { background: linear-gradient(145deg, #5FB4E6, #1C5F94); } .rqx-av.is-red { background: linear-gradient(145deg, #F4796A, #A8321F); } .rqx-av.is-violet { background: linear-gradient(145deg, #8F78FA, #4B35B0); }
+.rqx-id b { display: block; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.rqx-id small { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--mute); font-size: 12.5px; }
+.rqx-am { text-align: start; } .rqx-am small { display: block; font-size: 12px; color: var(--mute); }
+.rqx-amt { font-weight: 700; white-space: nowrap; }
+.rqx-en { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; } .rqx-en small { color: var(--mute); font-size: 12.5px; }
+.rqx-pg .cmx-sel { min-width: 120px; }
+/* مسار المراحل — شكل واحد في القائمة وفي رأس الطلب */
+.rqx-st { display: flex; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.rqx-st li { flex: 1; min-width: 0; }
+.rqx-st i { display: block; height: 6px; border-radius: 99px; background: var(--ln2, #D9E1EA); }
+.rqx-st .is-done i { background: #22A86B; } .rqx-st .is-cur i { background: #F0962A; }
+.rqx-st.is-off i { background: var(--ln); }
+.rqx-r .rqx-st span { display: none; } .rqx-r .rqx-st { flex-wrap: wrap; }
+.rqx-r .rqx-st .is-cur { display: contents; } .rqx-r .rqx-st .is-cur i { flex: 1; min-width: 0; }
+.rqx-r .rqx-st .is-cur span { display: block; order: 9; flex: 0 0 100%; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+/* رأس الطلب */
+.rqx-h { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px !important; flex-direction: row !important; }
+.rqx-ht { flex: 1 1 200px; min-width: 0; } .rqx-ht h2 { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; } .rqx-ht small { color: var(--mute); font-size: 13px; }
+.rqx-h > .rqx-st { flex: 1 0 100%; padding-top: 4px; } .rqx-h .rqx-st span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--mute); } .rqx-h .rqx-st .is-cur span { color: var(--ink); font-weight: 700; }
+/* المحرّك داخل الإطار: رأسه وزر رجوعه ومساره وقائمته مخفية لأن الإطار يعرضها — فلا تكرار */
+.rqx-eng { overflow-x: clip; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rqx-eng.is-item :is(.cr-hd-top > .cr-hd-back, .cr-hd-top > .cr-hd-no, .cr-hd-main > .cr-av, .cr-hd-id, .cr-hd-path, .q-pipe, .cr-ltb, .q-lt, .cr-lf, .eg10-backbar, .eg12-hd-r, .eg12-chips, .eg13-cl, .pq > .pq-row:first-child, .pq > .egl-head, .pq > .egl-kpis, .egl-row, .sr-full-top > button:first-child, .sr-full-h, .tqn-stage, .sr-kpis, .srd-lh),
+.rqx-eng.is-new :is(.q-pipe, .cr-ltb, .q-lt, .cr-lf, .cr-empty, .cr-nw .cr-pop-x, .egl-head, .egl-kpis, .egl-row, .egl-tools, .eg10-backbar),
+.rqx-eng.is-lt :is(.tl-bar [data-a=new], .reg), .rqx-eng.is-lt > * > .ax-top, .rqx-eng.is-lt .ax-top,
+.rqx-eng.is-set :is(.q-pipe, .cr-ltb, .q-lt, .cr-lf, .cr-empty, .cr-set .cr-pop-x, .cr-set > .cr-nw-h, .cr-set-src),
+.rqx-eng.is-sec :is(.cmx-hero, .stx-tabs, .stx-ph, .egl-kpis, .egl-head, .eg9-head) { display: none !important; }
+.rqx-eng [id$=docbar], .rqx-eng.is-set .pq > .pq-row:first-child { display: none !important; } /* مبدّل القوالب: كل قالب في نوعه */
+.rqx-eng.is-new.is-pq .pq > *:not(.pq-ov) { display: none !important; }
+.rqx-eng.is-crq-t .cr-set-ls, .rqx-eng.is-crq-l .cr-set-g, .rqx-eng.is-crq-l .cr-nw-f { display: none !important; }
+.rqx-eng.is-lt .grid { grid-template-columns: minmax(0, 1fr) 320px; }
+.rqx-eng.is-new.is-pq .pq-ov { position: static; background: none; padding: 0; } .rqx-eng.is-new.is-pq .pq-dlg { width: 100%; max-height: none; box-shadow: none; border: 1px solid var(--ln); }
+/* حالة الطلب وملف العميل في رأس الإطار وحده، ورأس «السداد المبكر» الداكن يصير بطاقة كغيره */
+.rqx-eng.is-item :is(.eg13-act-n, .sr-full-top > .t2-pill, .sr-full-top .tqn-pf) { display: none !important; }
+.rqx-eng.is-svc .sr-full-top { background: var(--sf) !important; color: var(--ink) !important; border: 1px solid var(--ln); box-shadow: none; } .rqx-eng.is-svc .sr-full-top :is(button, .t2-btn) { background: var(--sf) !important; color: var(--ink) !important; border-color: var(--ln) !important; } .rqx-eng.is-svc .sr-full-top::before, .rqx-eng.is-svc .sr-full-top::after { display: none; }
+/* توحيد شكل البطاقات بين المحرّكات */
+.rqx-eng :is(.cr-hd, .q-card, .cr-card, .eg12-hd, .eg12-sec, .egl-card, .sr-full-top, .sr-full, .t2-sec) { border-radius: 20px; }
+.rqx-eng .cr-hd-main { justify-content: flex-start; } .rqx-eng .cr-hd-acts { flex: 1; }
+/* حقائق وقوائم صغيرة */
+.rqx-kv { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px !important; }
+.rqx-kv > div:not(.syx-sk, .syx-no) { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 14px; background: var(--sf3); min-width: 0; } .rqx-kv > :is(.syx-sk, .syx-no) { grid-column: 1 / -1; }
+.rqx-kv small { color: var(--mute); font-size: 12.5px; } .rqx-kv b { font-size: 14.5px; overflow-wrap: anywhere; }
+.rqx-vs > b { font-size: 15px; } .rqx-v { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; } .rqx-v + .rqx-v { border-top: 1px solid var(--ln); } .rqx-v small { color: var(--mute); }
+.rqx-fm { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; align-items: end; }
+.rqx-ent { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; } .rqx-ent > div:not(.syx-sk) { padding: 10px 14px; border-radius: 14px; background: var(--sf3); } .rqx-ent b { display: block; font-size: 14px; } .rqx-ent small { color: var(--mute); font-size: 12.5px; }
+.rqx-sch { overflow-x: auto; }
+@media (max-width: 1080px) { .rqx-r { grid-template-columns: 44px minmax(0, 1fr) auto; } .rqx-r .rqx-md { grid-column: 2 / -1; } .rqx-r .rqx-am { grid-column: 2; } .rqx-r .rqx-en { grid-column: 2 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; } .rqx-r > .cmx-i { grid-column: 3; grid-row: 1; } }
+@media (max-width: 760px) {
+  .rqx .cmx-hero-g:not(.is-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rqx .cmx-tabs.rqx-tabs { display: flex; overflow-x: auto; scrollbar-width: none; position: static; } .rqx .rqx-tabs::-webkit-scrollbar { display: none; }
+  .rqx .rqx-tabs .cmx-tab { flex: 1 0 auto; flex-direction: column; gap: 4px; min-width: 82px; font-size: 13px; }
+  .rqx .cmx-tabs.rqx-tabs.is-5 { gap: 4px; padding: 6px; } .rqx .rqx-tabs.is-5 .cmx-tab { flex: 1 1 0; min-width: 0; padding: 8px 1px; font-size: 11.5px; }
+  .rqx .rqx-tabs .cmx-tab > .syx-tt { overflow: visible; }
+  .rqx-bar .cmx-q { flex: 1 0 100%; } .rqx-bar > .cmx-sel { flex: 1 1 140px; } .rqx-bar > .cmx-b:not(.is-ic) { flex: 1 1 140px; }
+  .rqx-ch { flex-wrap: nowrap; overflow-x: auto; margin-inline: -4px; padding: 2px 4px; scrollbar-width: none; } .rqx-ch::-webkit-scrollbar { display: none; }
+  .rqx-r { gap: 8px 12px; padding: 14px 8px; }
+  .rqx-h .rqx-st span { display: none; } .rqx-h .rqx-st { flex-wrap: wrap; } .rqx-h .rqx-st .is-cur { display: contents; } .rqx-h .rqx-st .is-cur i { flex: 1; } .rqx-h .rqx-st .is-cur span { display: block; order: 9; flex: 0 0 100%; margin: 2px 0 0; }
+  .rqx-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rqx-eng.is-lt .grid { grid-template-columns: minmax(0, 1fr); }
+}

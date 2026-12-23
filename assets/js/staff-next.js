@@ -31,6 +31,8 @@
       ['cu-docs-sq', 'عروض المتاجر', ['cu']],
     ['cu-docs-tl', 'الخطابات الرسمية', ['cu']]
     ], 'الطلبات والعقود'],
+    /* الأقسام الجديدة (rq-staff.js) — فترة التجربة: للمشرف العام وحده؛ و«الطلبات والعقود» فوقها كما هو حتى يعتمد المشرف العام حذفه */
+    ['', [['cu-rq', 'الطلبات', ['rq-trial']]]], ['', [['cu-rq-qt', 'العروض والأسعار', ['rq-trial']]]], ['', [['cu-rq-ct', 'العقود', ['rq-trial']]]], ['', [['cu-rq-lt', 'الخطابات الرسمية', ['rq-trial']]]],
     ['', [
     /* v707: خمس صفحات لكل منها عمل واحد — وما تفرّع عنها تبويبات أعلى الصفحة نفسها (VIEWS) لا بنود في القائمة ولا صفحات فهرس */
     /* v1678: المالية للمبالغ فقط — كل مبلغ في بند واحد بحسب نوعه، والطلبات وقراراتها في «الطلبات والعقود» */
@@ -123,7 +125,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   /* v703: بلاطة ثلاثية الأبعاد لكل بند — رمز من مكتبة رموز المنصة (window.__PGL) بوصفة البلاطة نفسها */
   var GLY = {
     'cu-list': 'identification-card', 'cu-new': 'user', 'cu-pf-ver': 'seal-check', 'cu-pf-launch': 'rocket-launch', 'cu-pf-req': 'note-pencil', 'cu-mem': 'crown-simple', 'cu-secc': 'shield-check', 'cpg-access': 'user-circle', 'cpg-log': 'clock-counter-clockwise', 'cpg': 'user-circle', 'cu-inbox': 'tray',
-    'cu-quote': 'currency-circle-dollar', 'cu-quote-ad': 'megaphone-simple', 'cu-svc': 'clipboard-text', 'cu-crq-defer': 'clock', 'cu-crq-merge': 'stack', 'cu-elig': 'identification-badge', 'cu-docs-pq': 'file-text', 'cu-docs-pc': 'handshake', 'cu-docs-sq': 'storefront', 'cu-docs-tl': 'envelope-simple',
+    'cu-quote': 'currency-circle-dollar', 'cu-quote-ad': 'megaphone-simple', 'cu-svc': 'clipboard-text', 'cu-rq': 'clipboard-text', 'cu-rq-qt': 'currency-circle-dollar', 'cu-rq-ct': 'handshake', 'cu-rq-lt': 'envelope-simple', 'cu-crq-defer': 'clock', 'cu-crq-merge': 'stack', 'cu-elig': 'identification-badge', 'cu-docs-pq': 'file-text', 'cu-docs-pc': 'handshake', 'cu-docs-sq': 'storefront', 'cu-docs-tl': 'envelope-simple',
     'fin-due': 'calendar-check', 'cu-trin': 'bank', 'cu-opin': 'arrow-counter-clockwise', 'cu-paylinks': 'link-simple',
     'fin-pay': 'receipt', 'comm-send': 'paper-plane-tilt', 'comm-rem': 'bell-ringing', 'comm-dir': 'users-three', 'cs-tickets': 'ticket', 'cx': 'star'
   };
@@ -151,7 +153,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   };
   var COLK = {
     'adm-home': 'teal', 'cu-list': 'blue', 'cu-new': 'blue', 'cu-pf-ver': 'blue', 'cu-pf-launch': 'blue', 'cu-pf-req': 'blue', 'cu-mem': 'blue', 'cu-secc': 'teal', 'cpg': 'teal', 'cpg-access': 'teal', 'cpg-log': 'navy', 'cu-inbox': 'violet',
-    'cu-quote': 'teal', 'cu-quote-ad': 'teal', 'cu-svc': 'violet', 'cu-crq-defer': 'violet', 'cu-crq-merge': 'teal', 'cu-elig': 'teal', 'cu-docs-pq': 'violet', 'cu-docs-pc': 'teal', 'cu-docs-sq': 'violet',
+    'cu-quote': 'teal', 'cu-quote-ad': 'teal', 'cu-rq': 'violet', 'cu-rq-qt': 'teal', 'cu-rq-ct': 'saffron', 'cu-rq-lt': 'navy', 'cu-svc': 'violet', 'cu-crq-defer': 'violet', 'cu-crq-merge': 'teal', 'cu-elig': 'teal', 'cu-docs-pq': 'violet', 'cu-docs-pc': 'teal', 'cu-docs-sq': 'violet',
     'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'fin-rec-cash': 'saffron', 'fin-rec-merge': 'saffron', 'fin-rec-defer': 'saffron', 'fin-rec-settle': 'saffron', 'fin-grace': 'saffron', 'fin-case': 'saffron', 'cu-admx-rp': 'blue',
     'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'team-mkt': 'saffron', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-tr': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'saffron', 'pay-center': 'slate'
   };
@@ -224,7 +226,8 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     return { set: set, icon: icon, name: name, order: order };
   }
   function has(A, r) { return (ALIAS[r] || [r]).some(function (k) { return A.set[k]; }); }
-  function visible(A, i) { return !!A.set[i[0]] || i[2].every(function (r) { return has(A, r); }); }
+  function visible(A, i) { if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.sup(); } catch (err) { return false; } }
+    return !!A.set[i[0]] || i[2].every(function (r) { return has(A, r); }); }
 
   function groups(A) {
     var out = TREE.map(function (g) {

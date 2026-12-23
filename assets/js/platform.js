@@ -34367,6 +34367,33 @@ window.__teraApp.docx = { spec: function () { return esxGDf(); }, tpl: function 
 lib: function () { return SRD_LIB; },
 msg: { list: function () { return admRpc('admin_msg_list', {}); }, preview: function (key, row, name, ref) { return clPost('/admin/api/msg/preview', { key: key, name: name || '', ref: ref || '', row: row }); }, test: function (key, row, ch) { return clPost('/admin/api/msg/test', { key: key, row: row, ch: ch }); } },
 open: function () { ADM.esxStart = 'df'; go('sys-es'); setTimeout(function () { try { if (ADM.esxEl && ADM.esxEl.__esxGo) ADM.esxEl.__esxGo('df'); } catch (x) { void x; } }, 450); } };
+/* جسر الأقسام الجديدة «الطلبات · العروض والأسعار · العقود · الخطابات الرسمية» (rq-staff.js): يفتح الصفحات القائمة نفسها ويقرأ بياناتها بدوالها — إضافة فقط، بلا تغيير في أي صفحة */
+window.__teraApp.rqx = {
+  sup: function () { return LIVE.sup === true; },
+  page: function (k) { const x = LP[k]; if (!x) return null; const r = [].concat((LIVE_PAGES.admin[k] || x.run)()).filter(Boolean); return r.length === 1 ? r[0] : e('div', { class: 't2-stack adm-live' }, r); },
+  load: async function (force, sr) { if (!LIVE_ADM.at || (force && !sr)) await liveAdmLoad(); if (!LV_SR.ok || force) await lvSrLoad(); },
+  elig: function (rp) { return eg9Rows().map(function (x) { const B = eg9Bd(x, rp), k = eg10K(x, B), dead = eg10Dead(x, B), l = eg10Lbl(x, B, k, dead); return { x: x, B: B, k: k, dead: dead, open: eg9IsOpen(x), fix: eg9Fix(x), lbl: l[0], tone: l[1] }; }); },
+  srs: function (kind) { return (LV_SR.all || []).filter(function (x) { return x.kind === kind && !(x.status === 'cancelled' && x.internal) && !(!ADM.tqnTest && /^SR-TEST/i.test(String(x.req_no || ''))); }).map(function (x) { return { x: x, stat: srStat(x), open: srOpenSt(x) }; }); },
+  settled: async function () { await fsReqLoad(); return fsReqRows(''); },
+  orders: async function () { await liveSoLoad(); return SO_PAY.filter(function (o) { return o.live; }).map(function (o) { return { r: o.live, name: o.custN || '', recv: o.recv || '', pay: o.pay || '', total: soTotal(o), lines: soLines(o) }; }); },
+  quotes: async function () { const A = []; for (let i = 0; i < 20; i++) { const j = await admRpc('admin_quotations_list', { p_limit: 100, p_offset: A.length }), R = (j && j.rows) || []; A.push.apply(A, R); if (R.length < 100 || A.length >= (Number(j.total) || 0)) break; }
+    const mig = {}; Object.keys(LIVE_ADM.rows || {}).forEach(function (k) { const r = (LIVE_ADM.rows[k] || {}).r || {}; if (r.source === 'mig' && r.quotation_id) mig[r.quotation_id] = 1; });
+    return A.filter(function (q) { return !mig[q.id]; }).map(function (q) { const s = q.is_expired && ['draft', 'issued', 'sent'].indexOf(q.status) >= 0 ? 'expired' : q.status; return { q: q, st: s, lbl: LV_QT[s] || [s, 'info'] }; }); },
+  contracts: function () { cfEdLoad();
+    const rvOf = function (x) { const r = ((LIVE_ADM.rows || {})[x.c.no] || {}).r || {}; return x.rh ? !r.closed : r.review_state === 'needs_review'; };
+    const RH = [].concat.apply([], Object.keys(LIVE_ADM.rh || {}).map(function (cid) { return (LIVE_ADM.rh[cid] || []).map(function (c) { const fi = c.n ? cInfo(c) : null; return { cid: cid, name: srName(cid), rh: true, c: { no: c.no, k: 'rv', rem: fi ? fi.remain : 0, live: c, from: '' } }; }); }));
+    return dcCts().filter(function (x) { return !/^TEST-/.test(x.c.no || ''); }).concat(RH).map(function (x) { const c = x.c.live || cByNo(x.c.no) || {}; return { cid: x.cid, name: x.name, no: x.c.no, rem: x.c.rem, live: c, ed: !!cfEdAt(x.c.no), sec: rvOf(x) ? 'rv' : x.rh ? 'cnl' : x.c.k === 'merged' ? 'done' : x.c.k === 'clrem' ? 'rv' : x.c.k }; }); },
+  sched: function (c) { return c && c.payments && c.payments.length ? cfSchedP(c) : []; },
+  svc: function (id) { ADM.svOpen = id || ''; },
+  srNew: function (rp) { return srCreate(rp, {}); },
+  eligOpen: function (id, tab) { const x = (LV_SR.all || []).filter(function (y) { return y && y.id === id; })[0]; if (x && tab) eg10V(x).tab = tab; EG9.nw = null; EG9.set = false; eg9SS('new', ''); eg9SS('set', ''); ADM.egOpen = id; eg9SS('open', id); },
+  eligNew: function () { EG9.keep = true; EG9.nw = null; egnSt(); eg9SS('new', '1'); EG9.set = false; eg9SS('set', ''); ADM.egOpen = ''; eg9SS('open', ''); },
+  eligSel: function () { const c = EG9.nw && EG9.nw.sel; return c ? c.id || c.uid || c : ''; },
+  eligSet: function (g) { EG9.keep = true; EG9.set = true; EG9.hs = g || ''; EG9.hit = null; EG9.hdd = {}; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); },
+  eligOff: function () { EG9.keep = false; EG9.set = false; EG9.hs = ''; EG9.hit = null; EG9.nw = null; ADM.egOpen = ''; ['open', 'new', 'set', 'openNo'].forEach(function (k) { eg9SS(k, ''); }); },
+  tpl: function (k) { ADM.esxStart = k; const n = e('div', { class: 't2' }, sysEsPage().filter(Boolean)); setTimeout(function () { try { if (ADM.esxEl && ADM.esxEl.__esxGo) ADM.esxEl.__esxGo(k); } catch (err) { void err; } }, 60); return n; },
+  letter: function (id) { const n = window.__teraApp.rqx.page('cu-docs-tl'); if (id) tlOpen(id); else if (!TLS.dirty) { TLS.cur = tlNewDoc(); tlDraw(); } return n; }
+};
 (window.__crqQ || []).forEach(function (f) { try { f(); } catch (err) { void err; } }); window.__crqQ = null;
 }
 
