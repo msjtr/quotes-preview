@@ -1204,7 +1204,7 @@ function svcAboutSecs() {
   const links = PM ? [['سياسة الشحن والتوصيل', 'shipping'], ['سياسة الضمان', 'warranty'], ['سياسة الاستبدال', 'exchange'], ['شروط وأحكام تقديم الخدمات والطلبات', 'terms']] : [['شروط وأحكام تقديم الخدمات والطلبات كاملة', 'terms']];
   return [formSec('عن هذه الخدمة', null, [e('div', { class: 'sa-l' }, AB.map(function (x) { return e('div', { class: 'sa-i' }, [e('span', { class: 'sa-ic' }, frag(tile(x[0] + ':teal'))), e('div', {}, [e('b', {}, x[1]), e('span', {}, x[2])])]); }))], { ic: 'info:navy', one: 'about' }),
     formSec('الشروط', null, [e('ol', { class: 'st-l' }, TR.map(function (x) { return e('li', {}, [e('b', {}, x[0]), e('span', {}, x[1])]); })),
-      e('div', { class: 'st-links' }, links.map(function (l) { return e('a', { class: 'fx-link', href: 'https://quotes.tera-services.com.sa/policies/' + l[1], target: '_blank', rel: 'noopener' }, l[0]); }))], { ic: 'seal-check:saffron', one: 'terms' })];
+      e('div', { class: 'st-links' }, links.map(function (l) { return e('a', { class: 'fx-link', href: 'https://staging.tera-services.com.sa/policies/' + l[1], target: '_blank', rel: 'noopener' }, l[0]); }))], { ic: 'seal-check:saffron', one: 'terms' })];
 }
 /* «نوع المنتج» في طلب عرض سعر منتج: أقسام الأجهزة + غير مدرج */
 const PQ_TYPES = ['mob', 'tab', 'wat', 'aud', 'acc'].map(function (k) { return [k, catOf(k).t]; }).concat([['unlisted', 'غير مدرج']]);
@@ -4344,7 +4344,7 @@ function rcOpReqOld(p) {
 /* ===== التنبيهات: البريد الإلكتروني وواتساب وداخل المنصة ===== */
 const NRULE = { before: 3, hour: '09:00' };
 const CH = [['app', 'داخل المنصة', 'ring'], ['email', 'البريد الإلكتروني', 'email'], ['wa', 'واتساب', 'wa']];
-const LINK = 'quotes.tera-services.com.sa/pay';
+const LINK = 'staging.tera-services.com.sa/pay';
 function nMsg(k, d) {
   const T = {
     before: 'تذكير من تيرا: الدفعة رقم ' + d.i + ' من العقد ' + d.no + ' بقيمة ' + d.amt + ' تستحق بعد ' + d.n + ' (' + d.date + '). سدّد بسهولة: ' + LINK,
@@ -5081,7 +5081,7 @@ const DG = {"p": {"TERA-PKG-01": {"n": "الباقة الأساسية في تص�
 const DGK = ['pkg', 'leg', 'dsn', 'tec', 'web'];
 (function () { const w = CAT.filter(function (c) { return c.k === 'web'; })[0]; if (w && DG.webCat) { w.t = DG.webCat.t; w.ic = 'code:navy'; w.br = DG.webCat.br.map(function (b) { return [b[0], b[1].map(function (x) { return x.slice(); })]; }); } })();
 const ALLD = [];
-const TERMS_URL = 'https://quotes.tera-services.com.sa/policies/terms';
+const TERMS_URL = 'https://staging.tera-services.com.sa/policies/terms';
 CAT.forEach(function (c) {
   if (DGK.indexOf(c.k) < 0) return;
   c.br.forEach(function (b) { b[1] = b[1].filter(function (x) { const d = DG.p[x[0]]; return d && !d.hid; }); b[1].forEach(function (x) {
@@ -5100,8 +5100,8 @@ ALLD.forEach(function (k) {
 const isDg = (k) => !!(PD[k] && PD[k].dg);
 const subOf = (k) => { const p = prodOf(k); return p ? p.b : ''; };
 const nS = (n) => n === 1 ? 'خدمة واحدة' : n === 2 ? 'خدمتان' : fmtNum(n) + (n >= 3 && n <= 10 ? ' خدمات' : ' خدمة');
-const POLICY_URL = 'https://quotes.tera-services.com.sa/policies/exchange';
-const STORE_LINK = 'https://quotes.tera-services.com.sa/p/products';
+const POLICY_URL = 'https://staging.tera-services.com.sa/policies/exchange';
+const STORE_LINK = 'https://staging.tera-services.com.sa/p/products';
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (err) { return null; } return v; };
 const FAVK = 'tera-preview-fav', CARTK = 'tera-preview-cart';
@@ -5286,7 +5286,7 @@ function bulkCta() {
     e('div', { class: 'st-bulk-tx' }, [e('b', {}, 'كميات كبيرة أو طلب خاص؟'), e('span', {}, 'نجهّز لك عرضًا مخصّصًا بالسعر والتوفر عبر «خدمة حسب الطلب».')]),
     DS.button('اطلب الآن', { tone: 'primary', ui: 'caret-left', onClick: function () { go('other', 'sv-new'); } })]);
 }
-const SITE_URL = 'https://quotes.tera-services.com.sa/';
+const SITE_URL = 'https://staging.tera-services.com.sa/';
 /* الشحن والضمان والاسترجاع موجودة في الصفحة الرئيسية للموقع — هنا رابطها فقط */
 function policyLink() {
   return e('a', { class: 'st-pol', href: SITE_URL, target: '_blank', rel: 'noopener' }, [e('span', { class: 'st-pol-ic' }, frag(ui('seal-check', 18))), e('span', { class: 'st-pol-t' }, [e('b', {}, 'الشحن والضمان والاسترجاع والاستبدال'), e('span', {}, 'اطّلع على السياسات في موقعنا')]), frag(ui('caret-left', 14))]);
@@ -5935,7 +5935,7 @@ function checkoutPage() {
     DS.panel('الاستلام', null, [radio('ck-recv', K.recv, RV, function (v) { K.recv = v; draw(); })]),
     C.buy.length ? DS.panel('طريقة الدفع', null, [radio('ck-pay', K.pay, CK_PAY.map(function (x) { return x.concat([x[0] === 'elig' ? 'قسّط مشترياتك بعد التحقق من أهليتك' : x[0] === 'bank' ? 'نرسل لك بيانات الحساب بعد التأكيد' : '']); }), function (v) { K.pay = v; draw(); })]) : null,
     DS.panel('ملاحظات للطلب', null, [e('textarea', { class: 't2-input', rows: '3', placeholder: 'موعد مناسب للتوصيل، أو أي تفاصيل تهمّنا معرفتها.', onInput: function (ev) { K.note = ev.target.value; } }, K.note || '')])]),
-    e('div', { class: 'ck-side' }, [cartSummary(false), DS.button(btnT, { tone: 'primary', ui: 'check', onClick: send }), e('p', { class: 'ck-legal' }, ['بالمتابعة توافق على ', e('a', { href: 'https://quotes.tera-services.com.sa/policies/terms', target: '_blank', rel: 'noopener' }, 'الشروط والأحكام'), ' و', e('a', { href: POLICY_URL, target: '_blank', rel: 'noopener' }, 'سياسة الاسترجاع والاستبدال'), '.'])])])];
+    e('div', { class: 'ck-side' }, [cartSummary(false), DS.button(btnT, { tone: 'primary', ui: 'check', onClick: send }), e('p', { class: 'ck-legal' }, ['بالمتابعة توافق على ', e('a', { href: 'https://staging.tera-services.com.sa/policies/terms', target: '_blank', rel: 'noopener' }, 'الشروط والأحكام'), ' و', e('a', { href: POLICY_URL, target: '_blank', rel: 'noopener' }, 'سياسة الاسترجاع والاستبدال'), '.'])])])];
 }
 /* ===== طلب عرض السعر: بنود «الخيارات والكميات» — أكثر من خيار من المنتج نفسه في الطلب نفسه ===== */
 function qSync(P) {

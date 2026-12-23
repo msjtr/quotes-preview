@@ -144,7 +144,7 @@
       var scr = h('div', { class: 'sc-scr' }, [h('div', { class: 'sc-sbar' }, ['10:27', h('i', {}, '5G ▮▮▮ ▰')]), h('div', { class: 'sc-body' }, content)]);
       return { el: h('div', { class: 'sc-dev' }, h('div', { class: 'sc-phone' }, scr)), layer: scr };
     }
-    var w = h('div', { class: 'sc-web' }, [h('div', { class: 'sc-wbar' }, [h('i'), h('i'), h('i'), h('span', {}, '🔒 quotes.tera-services.com.sa/clients/')]), h('div', { class: 'sc-body' }, content)]);
+    var w = h('div', { class: 'sc-web' }, [h('div', { class: 'sc-wbar' }, [h('i'), h('i'), h('i'), h('span', {}, '🔒 staging.tera-services.com.sa/clients/')]), h('div', { class: 'sc-body' }, content)]);
     w.style.position = 'relative';
     return { el: h('div', { class: 'sc-dev' }, w), layer: w };
   }
