@@ -57,7 +57,6 @@ var R = {
   'notifications.manage.send': [['', 'إرسال جديد|إرسال أو جدولة|إرسال للقائمة|جدولة الإرسال|تأكيد الإرسال|مراسلة المفضلة (…|مراسلة القائمة (…']],
   'notifications.manage.templates': [['comm-tpl sys-tpl sys-ntpl', 'قالب جديد|حذف القالب|حفظ القالب|استعادة القالب الافتراضي']],
   'notifications.manage.settings': [['', 'حفظ إعدادات الإرسال']],
-  'whatsapp.rules.manage.rules': [['comm-wa sys-bot', 'قاعدة جديدة|حفظ القاعدة|إنشاء القاعدة']],
   'accounts.invite.issue': [['', 'دعوة جديدة|دعوة أخرى|دعوة من جديد|إصدار الدعوة|إصدار دعوة جديدة|إعادة الإصدار']],
   'accounts.invite.revoke': [['', 'إلغاء الدعوة']],
   'accounts.launch.launch': [['', 'تدشين الحساب|تأكيد التدشين|تدشين وإرسال رسالة الترحيب']],
