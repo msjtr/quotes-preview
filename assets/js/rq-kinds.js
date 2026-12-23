@@ -129,7 +129,7 @@ function tiles(L, on, go, lb) { return el('nav', { class: 'rqa-mt', 'aria-label'
 /* صندوق المحادثة · o: {name, sub, rows[{me, sys, at, by, n[]}], busy, dock (rq-msg.js)} */
 function talk(o) { var last = '', B = []; o.rows.forEach(function (m) { var d = m.at ? mn(m.at, { weekday: 'long', day: 'numeric', month: 'long' }) : ''; if (d && d !== last) { B.push(el('li', { class: 'is-day' }, [d])); last = d; } B.push(el('li', { class: m.sys ? 'is-sys' : m.me ? 'is-me' : '' }, m.n.concat([m.s ? el('small', {}, [m.s]) : null]))); });
   var bd1 = el('div', { class: 'rqa-ch-b' }, [B.length ? el('ol', {}, B) : nil(['chat', 'teal'], o.busy ? 'جارٍ القراءة…' : 'لا رسائل بعد')]); setTimeout(function () { bd1.scrollTop = bd1.scrollHeight; }, 0);
-  return el('section', { class: 'rqa-c rqa-ch' }, [el('header', {}, [el('i', { class: 'rqm-av', 'aria-hidden': 'true' }, [P0().cur ? X.ini(P0().cur) : '']), el('span', {}, [el('b', {}, [o.name]), el('small', {}, [o.sub])])]), bd1,
+  return el('section', { class: 'rqa-c rqa-ch' }, [el('header', {}, [el('i', { class: 'rqm-av', 'aria-hidden': 'true' }, [o.cur || P0().cur ? X.ini(o.cur || P0().cur) : '']), el('span', {}, [el('b', {}, [o.name]), el('small', {}, [o.sub])])]), bd1,
     el('footer', {}, window.__rqMsg.dock(o.dock))]); }
 function clipB(on, t, f) { return el('button', { type: 'button', class: 'rqa-ak' + (on ? ' is-on' : ''), 'aria-label': t, title: t, 'data-live-ok': '', onclick: f }, [ic('clip', 18)]); }
 function hhmm(t) { return new Date(t).toLocaleTimeString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit' }).replace(' ', '\u00a0'); }
@@ -252,7 +252,7 @@ function smSend(id, paint) { var c = sm(id), t = String(c.txt || '').trim(), G =
 /* اسم الطلب كما يكتبه الخادم في الرسالة (goods في ordermsg.js) */
 function soName(L) { var n = L.length - 1; return n < 0 ? 'المتجر' : String(L[0].t).slice(0, 80) + (n === 0 ? '' : n === 1 ? ' ومنتج آخر' : n === 2 ? ' ومنتجين آخرين' : n <= 10 ? ' و' + n + ' منتجات أخرى' : ' و' + n + ' منتجًا آخر'); }
 function smTalk(r, v, o, paint) { var c = sm(v.id), l = o.lines[0]; var ta = el('textarea', { rows: '1', maxlength: '1000', placeholder: 'اكتب رسالتك…', 'aria-label': 'رسالتك إلى العميل', oninput: function () { c.txt = ta.value; } }); ta.value = c.txt;
-  return talk({ name: r.name, sub: 'تصله في حسابه وواتساب وإشعار الجوال والبريد', busy: !c.at, rows: c.rows.map(function (m) { return { me: m.who === 'staff', at: m.at, s: (m.who === 'staff' ? 'فريق تيرا' : 'العميل') + '، ' + hhmm(m.at), n: String(m.body).split('\n').map(function (t) { return el('p', {}, [t]); }) }; }),
+  return talk({ name: r.name, cur: r, sub: 'تصله في حسابه وواتساب وإشعار الجوال والبريد', busy: !c.at, rows: c.rows.map(function (m) { return { me: m.who === 'staff', at: m.at, s: (m.who === 'staff' ? 'فريق تيرا' : 'العميل') + '، ' + hhmm(m.at), n: String(m.body).split('\n').map(function (t) { return el('p', {}, [t]); }) }; }),
     dock: { id: v.id, kind: 'store', kind_t: soName(o.lines), wide: true, noFile: true, no: r.no, name: r.name, V: { 'الاسم': String(r.name || '').split(' ')[0], 'رقم الطلب': r.no, 'المنتج': l ? l.t : '', 'رقم التتبع': (v.ship || {}).tracking || '', 'شركة الشحن': (v.ship || {}).carrier || '' }, ta: ta, busy: c.busy, err: c.err || c.er || '', paint: paint, send: function (t) { return el('button', { type: 'button', class: 'rqe-b1 is-pri rqx-ok', 'data-live-ok': '', disabled: c.busy ? true : null, onclick: function () { smSend(v.id, paint); } }, [t]); } } }); }
 function store(P, o, paint) {
   smLoad(o.v.id, paint);
@@ -270,5 +270,5 @@ function store(P, o, paint) {
   if (tab === 'log') W.push(road1((v.log || []).slice().reverse().map(function (g) { var t = String(g.t || g[1] || g.msg || g.act || ''); return { at: g.at || g[0], t: t, cl: /^أُنشئ طلب الشراء|العميل/.test(t), w: g.by_name || 'فريق تيرا' }; }), S, C));
   return root(P, { req: '#E0523E', pay: '#0AA5AD', ship: '#7559F0', msg: '#1E88D8', log: '#64748B' }[tab], tab, H, [top, W]);
 }
-window.__rqKinds = { on: function (x) { var P = P0(); return P.v === 'item' && (P.k === 'defer' || P.k === 'merge') && !!P.cur && P.cur.id === x.id; }, chat: chat, crq: crq, svc: svc, paid: paid, store: store, chatOn: function (id) { var S = st(id); S.tab = 'msg'; S.act = ''; } };
+window.__rqKinds = { on: function (x) { var P = P0(); return P.v === 'item' && (P.k === 'defer' || P.k === 'merge') && !!P.cur && P.cur.id === x.id; }, chat: chat, crq: crq, svc: svc, paid: paid, store: store, storeChat: function (r, o, paint) { smLoad(o.v.id, paint); return el('div', { class: 'rqe rqk rqk-sc is-msg' }, [el('div', { class: 'rqe-w', 'data-t': 'msg' }, [smTalk(r, o.v, o, paint)])]); }, chatOn: function (id) { var S = st(id); S.tab = 'msg'; S.act = ''; } };
 })();
