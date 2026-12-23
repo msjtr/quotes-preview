@@ -20,6 +20,7 @@ var TU = {}, TUP = null; /* حسابات التجربة من القاعدة — 
 function testIds() { return TUP || (TUP = Promise.resolve().then(function () { return A().sysx().sb('client_test_accounts?select=user_id'); }).then(function (L) { (L || []).forEach(function (x) { TU[x.user_id] = 1; }); }, function () { TUP = null; })); }
 function isTest(uid) { try { return !!uid && (uid === A().me().id || !!TU[uid] || A().secx().test(uid)); } catch (e) { return false; } }
 function nm(uid) { return A().who(uid) || ''; }
+function stf(uid) { var s = A().staff(uid); return s && s !== 'موظف' ? s : nm(uid) || s || ''; } /* المشرف العام ليس في قائمة الموظفين المسنَد إليهم */
 function api(m, p, b) { return m === 'GET' ? A().cmx().get(p) : A().post(p, b); }
 function wait() { return el('div', { class: 'syx-sk', role: 'status', 'aria-label': 'جارٍ التحميل' }, [el('i'), el('i'), el('i')]); }
 function none(t, g) { return el('div', { class: 'cmx-card syx-no' }, [tile(g || 'search', 'slate', 48, true), el('b', {}, [t])]); }
@@ -50,7 +51,7 @@ function crq(kind) {
 }
 /* طلب من منظومة «طلبات الخدمات» (السداد المبكر، والتوحيد القديم) */
 function svcRow(o) { var x = o.x, no = x.status === 'cancelled' || x.status === 'rejected', g = o.open ? 'us' : no ? 'no' : x.executed_at ? 'ok' : 'cl', c = [].concat(x.contract_nos || []);
-        return row({ id: x.id, org: x.origin, no: x.req_no, uid: x.user_id, sub: c.join(' · '), amt: x.amount, c: g, g: g, st: o.stat[0], tone: g === 'ok' ? 'green' : no ? 'slate' : TN[o.stat[1]] || 'saffron', at: x.created_at, up: x.updated_at || x.created_at, who: x.assigned_to ? A().staff(x.assigned_to) : '', step: no ? -1 : x.executed_at ? 4 : x.status === 'approved' ? 3 : x.status === 'in_review' ? 1 : 0 }); }
+        return row({ id: x.id, org: x.origin, no: x.req_no, uid: x.user_id, sub: c.join(' · '), amt: x.amount, c: g, g: g, st: o.stat[0], tone: g === 'ok' ? 'green' : no ? 'slate' : TN[o.stat[1]] || 'saffron', at: x.created_at, up: x.updated_at || x.created_at, who: x.assigned_to ? stf(x.assigned_to) : '', step: no ? -1 : x.executed_at ? 4 : x.status === 'approved' ? 3 : x.status === 'in_review' ? 1 : 0 }); }
 function slaItem(k) { return { id: 'sla', t: 'مدة الإنجاز', s: 'المدة المستهدفة لإنهاء الطلب', ic: 'clock', open: function () { return facts('sla', function (S) { var v = ((S.sets.sla[0]() || {}).req || {})[k]; return [['المدة المستهدفة', v ? num(v) + (Number(v) === 1 ? ' يوم عمل' : ' أيام عمل') : 'غير محددة']]; }); } }; }
 function discItem(k) { return { id: 'disc', t: 'الخصم والنقاط', s: 'حد الخصم وأسبابه واستبدال النقاط', ic: 'coin', open: function () { return facts('disc', function (S) { var d = S.sets.disc[0]() || {}, p = d.pts || {}; return [['الخصم في هذا العرض', (d.on || {})[k] === false ? 'موقوف' : 'مفعّل'], ['أعلى خصم', num(d.maxPct || 0) + '٪'], ['أسباب الخصم', (d.why || []).join(' · ') || '—'], ['استبدال النقاط', p.on ? 'مفعّل' : 'موقوف']]; }); } }; }
 function facts(k, f) { var b = el('div', { class: 'rqx-kv' }, [wait()]), S = A().sysx(); S.ready().then(function () { b.replaceChildren.apply(b, kv(f(S))); }, function () { b.replaceChildren(none('تعذّر تحميل الإعداد', 'alert')); }); return b; }
@@ -67,7 +68,7 @@ function secOf(t, i, page, pre) { return { id: 's' + i, t: t[0], ic: t[1], wide:
 var KIND = {
   elig: { t: 'الأهلية', ic: 'idc', tone: 'teal', steps: ['الاستلام', 'المراجعة', 'العرض', 'الاعتماد', 'رد العميل', 'إجراءات الإدارة', 'التنفيذ'],
     chips: [['us', 'تنتظر إجراءنا'], ['cl', 'عند العميل'], ['ok', 'مكتملة'], ['no', 'مغلقة']],
-    load: function (P) { return X().load(P.force, true).then(function () { return X().elig(P.soft).map(function (o) { var x = o.x, B = o.B || {}, g = !o.open ? (o.dead ? 'no' : 'ok') : o.dead ? 'no' : o.fix || o.k === 4 ? 'cl' : 'us'; return row({ id: x.id, no: x.req_no, uid: x.user_id, name: B.name, org: x.origin, ask: B.req, okv: B.elig, sub: B.prod || B.product || '', c: g, g: g, st: o.lbl, tone: g === 'ok' ? 'green' : g === 'no' ? 'slate' : TN[o.tone] || 'sky', at: x.created_at, up: x.updated_at || x.created_at, who: x.assigned_to ? A().staff(x.assigned_to) : '', step: o.dead ? -1 : Math.max(0, o.k) }); }); }); },
+    load: function (P) { return X().load(P.force, true).then(function () { return X().elig(P.soft).map(function (o) { var x = o.x, B = o.B || {}, g = !o.open ? (o.dead ? 'no' : 'ok') : o.dead ? 'no' : o.fix || o.k === 4 ? 'cl' : 'us'; return row({ id: x.id, no: x.req_no, uid: x.user_id, name: B.name, org: x.origin, ask: B.req, okv: B.elig, sub: B.prod || B.product || '', c: g, g: g, st: o.lbl, tone: g === 'ok' ? 'green' : g === 'no' ? 'slate' : TN[o.tone] || 'sky', at: x.created_at, up: x.updated_at || x.created_at, who: x.assigned_to ? stf(x.assigned_to) : '', step: o.dead ? -1 : Math.max(0, o.k) }); }); }); },
     open: function (r) { X().eligOpen(r.id); return X().page('cu-elig'); }, off: function () { X().eligOff(); },
     see: '.eg12-hd', nw: { t: 'الأهلية', see: '[class*=egn-]', open: function () { X().eligNew(); return X().page('cu-elig'); }, off: function () { X().eligOff(); } },
     set: function () { return ELG.map(function (g) { return { id: g[0], t: g[1], ic: g[2], wide: true, cls: 'is-sec', open: function () { X().eligSet(g[0]); return X().page('cu-elig'); }, off: function () { X().eligOff(); } }; }).concat(slaItem('elig')); } },
@@ -270,18 +271,19 @@ function theTop(P) { return el('section', { class: 'rqt', 'aria-label': 'أنو�
 function fit(P, r, skip) { var S = ls(P), q = norm(S.q); return (skip === 'g' || !S.g || r.g === S.g) && (skip === 'st' || !S.st || (S.st === 'x' ? r.g === 'no' : live(r) && at(P.k, r) === Number(S.st))) && (skip === 'who' || !S.who || (S.who === '-' ? !r.who : r.who === S.who.slice(1))) && (!S.org || r.org === S.org) && (!q || q.split(' ').every(function (w) { return norm(r.name + ' ' + r.no + ' ' + (r.sub || '') + ' ' + (r.who || '')).indexOf(w) >= 0; })); }
 function cell(t, k, c) { return el('span', { class: 'rql-c ' + (c || ''), 'data-l': t }, [].concat(k)); }
 function money2(r) { if (Number(r.ask) || Number(r.okv)) return [Number(r.ask) ? el('span', {}, [el('small', {}, ['المطلوب']), ltr(money(r.ask))]) : null, Number(r.okv) ? el('span', { class: 'is-ok' }, [el('small', {}, ['المؤهَّل']), ltr(money(r.okv))]) : null].filter(Boolean); return Number(r.amt) ? [el('span', {}, [ltr(money(r.amt))])] : [el('span', { class: 'is-m' }, ['—'])]; }
+function subs(P, r) { var c = P.k === 'store' || P.k === 'elig' ? [] : String(r.sub || '').match(/[A-Z]{2,}-[A-Z0-9-]*\d/g) || []; if (c.length < 2) return [r.sub ? el('bdi', {}, [String(r.sub).replace(/^\((\S+)\)$/, '$1')]) : '—']; return [ltr(c[0]), el('small', {}, c.length === 2 ? [ltr(c[1])] : ['ومعه ' + num(c.length - 1) + ' عقود أخرى'])]; }
 function rowEl(P, r) { var l = LN[P.k], a = at(P.k, r), op = live(r); return el('button', { type: 'button', class: 'rql-r is-' + r.g, style: '--c:' + l.c, 'data-live-ok': '', onclick: function () { to(P, 'item', r); } }, [
-  el('span', { class: 'rql-id' }, [el('i', { class: 'rqm-av', 'aria-hidden': 'true' }, [ini(r)]), el('span', {}, [el('b', {}, [r.name === '—' ? 'بلا اسم مسجَّل' : r.name]), el('small', {}, [ltr(r.no), r.org && ORG[r.org] ? ' · ' + ORG[r.org] : ''])])]),
-  cell(l.sub, [r.sub ? el('bdi', {}, [r.sub]) : '—'], 'is-sub'), cell('المبلغ', money2(r), 'is-am'),
+  el('span', { class: 'rql-id' }, [el('i', { class: 'rqm-av', 'aria-hidden': 'true' }, [ini(r)]), el('span', {}, [el('b', {}, [r.name === '—' ? 'بلا اسم مسجَّل' : r.name]), el('small', {}, [ltr(r.no)])])]),
+  cell(l.sub, subs(P, r), 'is-sub'), cell('المبلغ', money2(r), 'is-am'),
   cell('أين وقف', [pill(r.st, r.tone), op && a >= 0 ? el('small', {}, [l.s[a] + ' · ' + num(a + 1) + ' من ' + num(l.s.length)]) : null], 'is-st'),
-  cell('المسؤول', [r.who || el('span', { class: 'is-m' }, ['غير مسنَد'])]), cell('تاريخ الطلب', [day(r.at)], 'is-dt'), ic('left', 18, 2.4)]); }
+  cell('المسؤول', [r.who || el('span', { class: 'is-m' }, ['غير مسنَد'])]), cell('تاريخ الطلب', [day(r.at), r.org && ORG[r.org] ? el('small', {}, [ORG[r.org]]) : null].filter(Boolean), 'is-dt'), ic('left', 18, 2.4)]); }
 function rowsOf(P) {
   var S = ls(P), all = P.rows[P.k], K = KIND[P.k]; if (P.err[P.k] && !all) return [el('div', { class: 'rqm-no' }, [tile('alert', 'red', 52), el('b', {}, [P.err[P.k]]), btn('إعادة المحاولة', { ic: 'refresh', on: function () { P.err[P.k] = ''; loadK(P, P.k); paint(P); } })])]; if (!all) return [wait()];
   var L = all.filter(function (r) { return fit(P, r); });
   L.sort({ new: function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }, up: function (a, b) { return String(b.up || '').localeCompare(String(a.up || '')); }, old: function (a, b) { return String(a.at || '').localeCompare(String(b.at || '')); }, amt: function (a, b) { return (Number(b.amt || b.ask) || 0) - (Number(a.amt || a.ask) || 0); }, name: function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); } }[S.s]);
   if (!L.length) return [el('div', { class: 'rqm-no' }, [tile(all.length ? 'search' : K.ic, 'slate', 54), el('b', {}, [all.length ? 'لا طلب بهذه التصفية' : 'لا طلبات بعد']), all.length ? btn('مسح التصفية', { ic: 'x', on: function () { clr(P); } }) : null])];
   var per = S.z === 'all' ? L.length : Number(S.z), n = Math.ceil(L.length / per), p = S.p = Math.max(1, Math.min(S.p || 1, n)), set = function (v) { return function () { S.p = v; paint(P); }; };
-  return [el('div', { class: 'rql-hd', 'aria-hidden': 'true' }, ['العميل', LN[P.k].sub, 'المبلغ', 'أين وقف', 'المسؤول', 'تاريخ الطلب', ''].map(function (t) { return el('span', {}, [t]); }))].concat(L.slice((p - 1) * per, p * per).map(function (r) { return rowEl(P, r); }), [el('div', { class: 'rqm-pg' }, [el('span', {}, ['المعروض ' + num(Math.min(per, L.length - (p - 1) * per)) + ' من ' + num(L.length)]), n > 1 ? btn('السابق', { disabled: p <= 1, on: set(p - 1) }) : null, n > 1 ? el('b', {}, [num(p) + ' / ' + num(n)]) : null, n > 1 ? btn('التالي', { disabled: p >= n, on: set(p + 1) }) : null])]); }
+  return [el('div', { class: 'rql-hd', 'aria-hidden': 'true' }, ['العميل', LN[P.k].sub, 'المبلغ', 'أين وقف', 'المسؤول', 'تاريخ الطلب', ''].map(function (t) { return el('span', {}, [t]); }))].concat(L.slice((p - 1) * per, p * per).map(function (r) { return rowEl(P, r); }), [el('div', { class: 'rqm-pg' }, [sel(S.z, [['10', 'عرض 10'], ['20', 'عرض 20'], ['50', 'عرض 50'], ['100', 'عرض 100'], ['all', 'عرض الكل']], function (v) { S.z = v; S.p = 1; paint(P); }, 'عدد الصفوف'), el('span', {}, ['المعروض ' + num(Math.min(per, L.length - (p - 1) * per)) + ' من ' + num(L.length)]), n > 1 ? btn('السابق', { disabled: p <= 1, on: set(p - 1) }) : null, n > 1 ? el('b', {}, [num(p) + ' / ' + num(n)]) : null, n > 1 ? btn('التالي', { disabled: p >= n, on: set(p + 1) }) : null])]); }
 function clr(P) { var S = ls(P); S.q = S.g = S.st = S.who = S.org = ''; S.p = 1; paint(P); }
 function redo(P) { var h = P.R.querySelector('.rql'); if (h) h.replaceChildren.apply(h, rowsOf(P)); }
 function theList(P) {
@@ -293,7 +295,7 @@ function theList(P) {
       sel(S.st || '', [['', 'كل المراحل']].concat(l.s.map(function (t, j) { return [String(j), t + ' (' + cnt('st', function (r) { return live(r) && at(P.k, r) === j; }) + ')']; })), set('st'), 'المرحلة'),
       sel(S.who || '', [['', 'كل المسؤولين'], ['-', 'غير مسنَد (' + cnt('who', function (r) { return !r.who; }) + ')']].concat(Object.keys(W).map(function (w) { return ['=' + w, w]; })), set('who'), 'المسؤول'),
       O.length > 1 ? sel(S.org || '', [['', 'كل المصادر']].concat(O.map(function (o) { return [o, ORG[o]]; })), set('org'), 'مصدر الطلب') : null,
-      sel(S.s, [['new', 'الأحدث أولًا'], ['up', 'آخر تحديث'], ['old', 'الأقدم أولًا'], ['amt', 'الأعلى مبلغًا'], ['name', 'حسب الاسم']], set('s'), 'الترتيب'), sel(S.z, [['10', 'عرض 10'], ['20', 'عرض 20'], ['50', 'عرض 50'], ['100', 'عرض 100'], ['all', 'الكل']], set('z'), 'عدد الصفوف'),
+      sel(S.s, [['new', 'الأحدث أولًا'], ['up', 'آخر تحديث'], ['old', 'الأقدم أولًا'], ['amt', 'الأعلى مبلغًا'], ['name', 'حسب الاسم']], set('s'), 'الترتيب'),
       on ? btn('مسح التصفية', { cls: 'sm', ic: 'x', on: function () { clr(P); } }) : null]), el('div', { class: 'rql' }, rowsOf(P))])]; }
 
 /* ── الطلب: الاسم، ثم بياناته، ثم مساره، ثم المطلوب الآن، ثم التبويبات والمحتوى ── */
@@ -328,9 +330,12 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { va
 document.addEventListener('tq-key', function (e) { var n = document.getElementById('rqx-ovh'); if (n) n.remove(); PAGES.forEach(function (P) { if (e.detail !== P.key && (P.box || P.v !== 'list')) { leave(P); P.v = 'list'; P.cur = null; P.hit = null; } }); });
 
 /* ── التسجيل ── */
+/* القسم قد يُفتح قبل أن تكتمل بيانات المنصة: تُراقَب البصمة ما دام مفتوحًا، وأي تغيّر يعيد قراءة الأنواع المعتمدة عليها — فلا تبقى قائمة ناقصة */
+var DEP = ['elig', 'settle', 'merge', 'eq', 'ct'];
+function watch(P) { if (P.wt) return; var s0 = X().sig(); X().team(); P.wt = setInterval(function () { if (!P.R.isConnected) { clearInterval(P.wt); P.wt = 0; return; } var s = X().sig(); if (s === s0 || P.kinds.some(function (k) { return P['ld' + k]; })) return; s0 = s; P.kinds.forEach(function (k) { if (DEP.indexOf(k) >= 0) loadK(P, k); }); }, 1200); }
 function run(P) { return function () {
   window.__tqnSub = function () { if (!P.R.isConnected || P.v === 'list' || KIND[P.k].only) return null; var K = KIND[P.k], a = [[P.v === 'item' && P.cur ? P.cur.name : P.v === 'set' ? 'إعدادات ' + K.t : P.nw, null]]; if (P.kinds.length > 1) a.unshift([K.t, function () { to(P, 'list'); }]); a.root = function () { to(P, 'list'); }; a.noBack = true; return a; };
-  if (X() && X().sup()) { loadAll(P); if (P.box && P.v === 'item' && P.pgk && !P.rd) { P.rd = true; try { var n = X().page(P.pgk), o = P.box.lastElementChild; if (n && n !== o) { if (o) o.replaceWith(n); else P.box.appendChild(n); } } finally { P.rd = false; } } } paint(P, true); return P.R; }; }
+  if (X() && X().sup()) { watch(P); loadAll(P); if (P.box && P.v === 'item' && P.pgk && !P.rd) { P.rd = true; try { var n = X().page(P.pgk), o = P.box.lastElementChild; if (n && n !== o) { if (o) o.replaceWith(n); else P.box.appendChild(n); } } finally { P.rd = false; } } } paint(P, true); return P.R; }; }
 function reg() { var a = A(); if (!a || typeof a.page !== 'function') return false; PAGES.forEach(function (P) { a.page(P.key, P.t, P.g, run(P), ''); }); return true; }
 if (!reg()) { (window.__crqQ = window.__crqQ || []).push(reg); }
 window.__rqX = { pages: PAGES, kinds: KIND, guard: GUARD };

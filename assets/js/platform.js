@@ -34377,6 +34377,9 @@ open: function () { ADM.esxStart = 'df'; go('sys-es'); setTimeout(function () { 
 /* جسر الأقسام الجديدة «الطلبات · العروض والأسعار · العقود · الخطابات الرسمية» (rq-staff.js): يفتح الصفحات القائمة نفسها ويقرأ بياناتها بدوالها — إضافة فقط، بلا تغيير في أي صفحة */
 window.__teraApp.rqx = {
   sup: function () { return LIVE.sup === true; },
+  /* بصمة البيانات المحمّلة: تتغيّر حين يكتمل تحميل المنصة بعد فتح القسم (الطلبات · العقود · الأسماء · الموظفون) فتُعاد قراءة القائمة */
+  sig: function () { const S = srAs(), L = LV_SR.all || []; return [L.length, L.reduce(function (m, x) { return String(x.updated_at || '') > m ? String(x.updated_at) : m; }, ''), LIVE_ADM.at || 0, S && S.ok ? Object.keys(S.by || {}).length : 0].join('|'); },
+  team: function () { try { srAsLoad(false); } catch (err) { void err; } },
   page: function (k) { const x = LP[k]; if (!x) return null; const r = [].concat((LIVE_PAGES.admin[k] || x.run)()).filter(Boolean); return r.length === 1 ? r[0] : e('div', { class: 't2-stack adm-live' }, r); },
   load: async function (force, sr) { if (!LIVE_ADM.at || (force && !sr)) await liveAdmLoad(); if (!LV_SR.ok || force) await lvSrLoad(); },
   elig: function (rp) { return eg9Rows().map(function (x) { const B = eg9Bd(x, rp), k = eg10K(x, B), dead = eg10Dead(x, B), l = eg10Lbl(x, B, k, dead); return { x: x, B: B, k: k, dead: dead, open: eg9IsOpen(x), fix: eg9Fix(x), lbl: l[0], tone: l[1] }; }); },
