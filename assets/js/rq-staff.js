@@ -137,22 +137,24 @@ function soView(r, P) {
 
 /* ════════ حماية فترة التجربة ════════
  * GUARD.why — سبب المنع حين تكون الشاشة المفتوحة للاطلاع. طبقتان: لا نقر ولا كتابة داخل المحرّك إلا للتنقل، ولا طلب حفظ يخرج من المتصفح. */
-var NAVOK = '[role=tab],summary,.eg13-st,.eg13-tool,.eg10-seg button,.stx-h,.syx-c,.cmx-ac-h,.t2-sec-h,.cr-link,.rqx-ok';
+var NAVOK = '[role=tab],summary,.eg13-st,.eg13-tool,.eg10-seg button,.stx-h,.syx-c,.cmx-ac-h,.t2-sec-h,.cr-link,.rqx-ok,[data-go],[data-int] *,[data-int]';
 var TXTOK = /^(معاينة|تنزيل|السجل|التفاصيل|إغلاق|نسخ|ملف العميل|السابق|التالي)/;
 function deny(e) { if (e) { e.preventDefault(); e.stopImmediatePropagation(); } if (Date.now() - GUARD.at > 1500) { GUARD.at = Date.now(); toast('للاطلاع فقط', GUARD.why, 'saffron'); } }
 function guard(box) {
   ['click', 'change', 'input', 'beforeinput', 'submit', 'drop', 'paste', 'mousedown', 'keydown'].forEach(function (ev) { box.addEventListener(ev, function (e) {
     if (!GUARD.why || GUARD.own) return; var t = e.target, act = t.closest && t.closest('button,a,input,select,textarea,label,[contenteditable=true],[role=button],[role=switch]');
     if (ev === 'keydown') { if (!t.closest('input,select,textarea,[contenteditable=true]') || e.key === 'Tab') return; return deny(e); }
-    if (ev === 'mousedown') { if (t.closest('select')) deny(e); return; }
+    if (t.closest('[data-int],.t2-cb-pop')) return; if (ev === 'mousedown') { if (t.closest('select')) deny(e); return; }
     if (ev === 'click') { if (!act || t.closest(NAVOK)) return; if (act.matches('button,a,[role=button]') && TXTOK.test((act.textContent || '').trim())) return; return deny(e); }
-    deny(e); }, true); });
+    if (t.closest('[data-int]')) return; deny(e); }, true); });
 }
 /* الأصل المنع: كل نداء خادم يخص هذه الأقسام يُمنع ما لم يكن في قائمة القراءة (تُحقِّق منها في القاعدة) */
 var WR = /\/admin\/api\/(crq|crq-[a-z]+|pq|pqa|store|fees|banks|msg|elig|settle|contracts|contract-files|bonds|quotations|service-requests|send-center|reminders|clauses|notify|cjob|btr|payouts|pay)(\/|\?|$)/, RD = /(preview|sample)/;
 var WF = /\/rpc\/((?:admin_)?(?:sr|elig|settle|quotations?|contracts?|payment|msg|job|tl|doc_template|sla|pq|crq|bond|guar|product|platform_settings)_[a-z0-9_]+)$/;
 var READ = ' admin_contract_admin_state admin_contracts_paid_open admin_contracts_pending_admin admin_elig_board admin_elig_guar admin_elig_hub admin_elig_notes admin_elig_ob_cfg admin_elig_quote_get admin_elig_quote_preview admin_elig_quote_ready admin_elig_quotes admin_elig_replies admin_elig_sign_log admin_elig_stage_list admin_elig_texts admin_job_data admin_job_rules admin_msg_list admin_msg_stage_templates admin_pq_asg_board admin_quotation_detail admin_quotations_list admin_settle_calc admin_settle_ctx admin_settle_draft_get admin_settle_sign admin_sr_asg_board admin_sr_flow admin_sr_msgs admin_sr_staff contract_readiness contract_readiness_for contract_signature_gate contract_signature_package doc_template_versions_list elig_doc_merge elig_doc_norm elig_eq_tpl elig_msg_map elig_policy_get elig_products_list elig_quote_valid_days elig_ui job_doc_meta pq_asg_open quotation_next_statuses settle_ben_until settle_quote_tpl tl_client_search tl_ent_list tl_get tl_list tl_ok platform_settings_list platform_settings_get ';
-function writes(p) { if (WR.test(p)) return !RD.test(p); var m = p.match(WF); return !!m && READ.indexOf(' ' + m[1] + ' ') < 0; }
+/* إجراءات داخلية على المعاملة لا تصل العميل: الإسناد وإعادة الفتح — متاحة للمشرف العام على كل طلب */
+var INT = /\/rpc\/(admin_sr_task_assign|admin_sr_task_step|admin_sr_asg_decide|admin_contract_admin_reopen)$/;
+function writes(p) { if (INT.test(p)) return false; if (WR.test(p)) return !RD.test(p); var m = p.match(WF); return !!m && READ.indexOf(' ' + m[1] + ' ') < 0; }
 var UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 (function () { if (!TRIAL || window.fetch.__rqx) return; var f0 = window.fetch, f = function (u, o) {
   if (GUARD.why || GUARD.nw) try { var m = String((o && o.method) || (u && u.method) || 'GET').toUpperCase(), p = String((u && u.url) || u).replace(/[?#].*$/, '').replace(/^https?:\/\/[^/]+/, ''), b = o && typeof o.body === 'string' ? o.body : '';
@@ -346,6 +348,7 @@ function sheet(P) {
   var r = P.cur, k = P.k, K = KIND[k], why = !TRIAL || r.test ? '' : 'هذا طلب عميل حقيقي. الإجراء عليه في فترة التجربة من قسم «الطلبات والعقود».', B;
   if (k === 'store' || r.crq) { GUARD.why = why; var q = r.crq, c = el('div', { class: 'rqx-eng rqv-own' }, k === 'store' ? soView(r, P).filter(Boolean) : [el('section', { class: 'cmx-card' }, [strip(q.b, q.pd), el('div', { class: 'rqx-kv' }, kv([['العقد', ltr(q.ct)], ['تاريخ التنفيذ', day(q.done)], ['الدفعات المسدَّدة', num(q.n)], q.b > q.pd ? null : ['المدفوع', sar(q.pd)]]))])]); guard(c); B = [track(P, r), c]; }
   else { var e = k === 'elig' ? 'elig' : k === 'settle' || r.svc ? 'svc' : 'crq'; B = [host(P, 'i:' + k + ':' + r.id, 'rqv-eng is-' + e, function () { return K.open(r, P); }, K.off, why, e === 'svc' ? '.sr-full,.sr-full-top' : K.see)]; if (e === 'svc') { var bx = P.box, tag = function () { [].forEach.call(bx.querySelectorAll('.sr-full-top button'), function (x) { if (/^ملف العميل$/.test(x.textContent.trim())) x.classList.add('tqn-pf'); }); var t = bx.querySelector('.sr-full-top'); if (t) t.classList.toggle('is-0', ![].some.call(t.querySelectorAll('button'), function (x) { return x.offsetWidth; })); }; [0, 400, 1500, 4000].forEach(function (d) { setTimeout(tag, d); }); } P.pgk = e === 'elig' ? 'cu-elig' : e === 'svc' ? 'cu-svc' : ''; }
+  if (k === 'elig' && window.__rqElig) return el('article', { class: 'rqv is-own', style: '--c:' + LN[k].c }, B);
   var own = k === 'store' || r.crq, cj = r.cj || CJ[r.id + r.up], cr = !own && (k === 'defer' || (k === 'merge' && !r.svc)), svc = !own && !cr && k !== 'elig';
   if (!own) { var bz = P.box; if (!bz.__f) { bz.__f = 1; var q0 = 0, mo = new MutationObserver(function () { if (P.box !== bz) { mo.disconnect(); return; } clearTimeout(q0); q0 = setTimeout(function () { facts2(P); }, 80); }); mo.observe(bz, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } setTimeout(function () { facts2(P); }, 0); }
   var A0 = [headOf(P), own || svc ? null : el('section', { class: 'rqv-c rqv-f', hidden: true })], C0 = cj && !cr ? el('section', { class: 'rqv-c rqv-cj' }, [clientRail(cj)]) : null;
@@ -382,5 +385,5 @@ function run(P) { return function () {
   if (X() && X().sup()) { watch(P); loadAll(P); if (P.box && P.v === 'item' && P.pgk && !P.rd) { P.rd = true; try { var n = X().page(P.pgk), o = P.box.lastElementChild; if (n && n !== o) { if (o) o.replaceWith(n); else P.box.appendChild(n); } } finally { P.rd = false; } } } paint(P, true); return P.R; }; }
 function reg() { var a = A(); if (!a || typeof a.page !== 'function') return false; PAGES.forEach(function (P) { a.page(P.key, P.t, P.g, run(P), ''); }); return true; }
 if (!reg()) { (window.__crqQ = window.__crqQ || []).push(reg); }
-window.__rqX = { pages: PAGES, kinds: KIND, guard: GUARD, split: split, cj: { elig: cjElig, settle: cjSettle, crq: cjCrq } };
+window.__rqX = { ui: { el: el, btn: btn, pill: pill, ltr: ltr, num: num, tile: tile, ic: ic, money: money, day: day }, trial: TRIAL, facts: split, fic: FIC, ini: ini, back: function (P) { to(P, 'list'); refresh(P); }, file: function (id) { A().clientFile(id); }, rail: { fix: cjFix, last: cjLast, cur: cjCur, wt: WT }, pages: PAGES, kinds: KIND, guard: GUARD, split: split, cj: { elig: cjElig, settle: cjSettle, crq: cjCrq } };
 })();

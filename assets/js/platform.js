@@ -7770,7 +7770,7 @@ const cuRoleOf = (as) => { const ks = cuRoleKs(as), RR = CU_ROLES.filter(functio
   return { k: ks.join(','), t: RR.map(function (r) { return r.t; }).join(' · ') || 'بلا دور', d: RR.length === 1 ? RR[0].d : RR.length ? 'أدوار متعددة — الصلاحيات مجموعها' : 'لم يُسنَد له دور بعد', keys: keys, roles: RR }; };
 /* ربط إجراءات العيّنة بمفاتيح المنصة */
 const CU_GATE = { 'profile.decide': 'accounts.manage', 'profile.launch': 'accounts.manage', 'profile.migrate': 'accounts.manage', 'profile.match': 'customers.manage', 'security.review': 'accounts.security.manage', 'account.disable': 'accounts.manage', 'work.assign': 'assignments.manage', 'work.withdraw_any': 'system.settings', 'settings.roles': 'system.settings', 'settings.ops': 'system.settings' };
-const cuCan = (key, as) => { try { if (as === undefined && LIVE.on && LIVE.sup === true && cuAs() === 'sup') return true; } catch (err) { void err; } /* v2192: للمشرف العام كل الصلاحيات */ const R0 = cuRoleOf(as === undefined ? cuAs() : as), k = CU_GATE[key] || key, f = typeof CU_PEND !== 'undefined' && CU_PEND[k] ? CU_PEND[k][1] : k; return R0.keys.indexOf(f) >= 0 || (key === 'profile.match' && R0.keys.indexOf('accounts.manage') >= 0); };
+const cuCan = (key, as) => { try { if (as === undefined && LIVE.on && LIVE.sup === true && cuAs() === 'sup') return true; } catch (err) { void err; } /* v2192: للمشرف العام كل الصلاحيات */ const R0 = cuRoleOf(as === undefined ? cuAs() : as), k = CU_GATE[key] || key, f = typeof CU_PEND !== 'undefined' && CU_PEND[k] ? CU_PEND[k][1] : k; return R0.keys.indexOf(f) >= 0 || R0.keys.indexOf(k) >= 0 || (key === 'profile.match' && R0.keys.indexOf('accounts.manage') >= 0); };
 const CU_PERM = new Proxy({}, { get: function (t, k) { return typeof k === 'string' && k !== 'none' && cuCan('profile.decide', k); }, set: function () { return true; } });
 const CU_ASGM = {}, CU_ASGP = {};
 const cuHasPerm = (k) => cuCan('profile.decide', k);
@@ -8725,9 +8725,9 @@ function cuHubPage() {
 function cuSoon(t, ic, d) { return function () { return [LDS.emptyState({ icon: ic, title: t + ' — مرحلة قادمة', body: d })]; }; }
 /* ===================== v167 — إدارة الحساب · مركز الأمن · دعوات الحسابات ===================== */
 /* صلاحيات مقترحة غير موجودة في المنصة — تعمل الآن ببديلها الموجود، وتُضاف وقت الرفع والربط مع قاعدة البيانات */
-const CU_PEND = { 'accounts.launch': ['تدشين الحسابات', 'accounts.manage', 'تدشين الحساب'], 'accounts.migrate': ['ترحيل حسابات العملاء وطلب تحديثها', 'accounts.manage', 'توثيق ملف العملاء المرحّلين'], 'profile.match': ['مطابقة بيانات الطلبات المسنَدة', 'customers.manage', 'مطابقة الحقول في التوثيق والطلبات'],
+const CU_PEND = { 'accounts.migrate': ['ترحيل حسابات العملاء وطلب تحديثها', 'accounts.manage', 'توثيق ملف العملاء المرحّلين'], 'profile.match': ['مطابقة بيانات الطلبات المسنَدة', 'customers.manage', 'مطابقة الحقول في التوثيق والطلبات'],
   'assignments.withdraw_any': ['سحب الإسناد من صاحب صلاحية', 'system.settings', 'سحب الإسناد'], 'settings.sla': ['إدارة مدد الإنجاز', 'system.settings', 'مدد الإنجاز'], 'settings.replies': ['إدارة الردود الجاهزة', 'system.settings', 'الردود الجاهزة'],
-  'accounts.invite': ['إصدار دعوات الحسابات', 'accounts.manage', 'دعوات الحسابات'], 'accounts.2fa.policy': ['إلزام المصادقة الثنائية أو رفعه', 'accounts.security.manage', 'سياسة المصادقة الثنائية'], 'accounts.audit.view': ['عرض سجل التدقيق والمراقبة', 'accounts.view', 'مركز الأمن'] };
+  'accounts.2fa.policy': ['إلزام المصادقة الثنائية أو رفعه', 'accounts.security.manage', 'سياسة المصادقة الثنائية'], 'settings.org': ['بيانات المنشأة وقائمة البنوك', 'system.settings', 'بيانات المنشأة'] };
 /* ربط إجراءات العيّنة بالصلاحيات — المفتاح الموجود في المنصة أو المقترح */
 const CU_MAP = [['قبول · إعادة · رفض طلبات الملف والتوثيق', 'accounts.manage'], ['تدشين الحساب', 'accounts.launch'], ['طلب تحديث بيانات العملاء المرحّلين وحسم تعارض الهوية', 'accounts.migrate'], ['المطابقة في الطلبات المسنَدة', 'profile.match'], ['الإسناد وسحبه', 'assignments.manage'], ['السحب من صاحب صلاحية', 'assignments.withdraw_any'],
   ['إنهاء جلسات الحساب (أداة طوارئ)', 'accounts.sessions.manage'], ['قفل الحساب', 'accounts.lock'], ['فك القفل', 'accounts.unlock'], ['تعطيل الحساب وتفعيله', 'accounts.manage'], ['تصفير الرقم الإضافي · تعطيل تطبيق المصادقة · تعطيل التحقق بالبريد · إلغاء رمز واتساب', 'accounts.security.manage'], ['سياسة المصادقة الثنائية', 'accounts.2fa.policy'],
@@ -8943,10 +8943,10 @@ function cuWhoMenu() {
 }
 /* قوائم المشرف حسب الحساب: حساب الموظف يرى ما تسمح به أدواره */
 /* v495: أقسام لوحة الموظف حسب صلاحياته الفعلية — المشرف العام يرى الكل */
-const CU_NAV_PERM = { cu: ['customers.manage', 'accounts.view', 'accounts.manage', 'quotes.view', 'quotations.view', 'assignments.manage'], fin: ['earnings.view', 'earnings.view.all', 'investors.finance', 'settlements.approve', 'reports.view'], cpg: ['customers.manage', 'accounts.view'], comm: ['customers.manage', 'notifications.manage', 'whatsapp.inbox.handle', 'whatsapp.send'], cx: ['customers.manage', 'reports.view', 'whatsapp.surveys.view'], 'soon-emp': ['employees.manage'], 'soon-par': ['investors.view', 'investors.manage', 'investors.finance'], 'soon-mkt': ['marketers.manage'] };
+const CU_NAV_PERM = { cu: ['customers.manage', 'accounts.view', 'accounts.manage', 'quotes.view', 'quotations.view', 'assignments.manage', 'verification.assign', 'verification.decide', 'accounts.launch', 'loyalty.view', 'loyalty.approve', 'loyalty.settings', 'elig.manage', 'contracts.manage', 'contracts.finalize', 'letters.manage', 'requests.assign', 'accounts.sessions.manage', 'accounts.audit.view'], fin: ['earnings.view', 'earnings.view.all', 'investors.finance', 'settlements.approve', 'reports.view', 'finance.collect', 'finance.settle', 'finance.payouts', 'finance.fees', 'finance.settings', 'transfers.approve', 'pay.links', 'pay.refund'], cpg: ['customers.manage', 'accounts.view'], comm: ['customers.manage', 'notifications.manage', 'whatsapp.inbox.handle', 'whatsapp.send', 'reminders.manage', 'reminders.approve', 'accounts.invite', 'messages.approve', 'whatsapp.templates.view', 'whatsapp.surveys.view'], cx: ['customers.manage', 'reports.view', 'whatsapp.surveys.view'], 'soon-emp': ['employees.manage', 'assignments.manage'], 'soon-par': ['investors.view', 'investors.manage', 'investors.finance', 'investors.prepare'], 'soon-mkt': ['marketers.manage'] };
 const cuNavOk = (k) => cuAs() === 'sup' || !CU_NAV_PERM[k] || CU_NAV_PERM[k].some(function (p) { return cuCan(p); });
 /* v496: الصفحة الفرعية تتبع قسمها (cuNavOf) — وإعدادات النظام لصاحب صلاحيتها */
-const cuSecOk = (o) => { const s = (typeof cuNavOf === 'function' ? cuNavOf(o) : null) || o; return s === 'sys' ? cuCan('settings.roles') : cuNavOk(s); };
+const cuSecOk = (o) => { const s = (typeof cuNavOf === 'function' ? cuNavOf(o) : null) || o; return s === 'sys' ? ['settings.roles', 'settings.org', 'settings.sla', 'settings.replies'].some(function (p) { return cuCan(p); }) : cuNavOk(s); };
 const cuNavAdm = (N) => (cuCan('settings.roles') ? N : N.filter(function (g) { return !g[1].some(function (x) { return x[0] === 'sys'; }); })).map(function (g) { return [g[0], g[1].filter(function (x) { return cuNavOk(x[0]); })].concat(g.slice(2)); }).filter(function (g) { return g[1].length; });
 const cuDockAdm = (D) => (cuCan('settings.roles') ? D : D.filter(function (x) { return x[0] !== 'sys'; })).filter(function (x) { return cuNavOk(x[0]); });
 /* الحسابات — الوظيفة والأدوار لكل حساب، بنفس سجل الحساب في المنصة */
@@ -30351,8 +30351,14 @@ if (V.menu || V.asg) eg12Fit();
 eg12Zoom();
 const backBar = e('div', { class: 'eg10-backbar' }, [eg9Btn('كل الطلبات', { ic: 'caret-right', cls: 'eg10-back', on: function () { eg9Go(''); paint(); } })]);
 const obB = tab === 'req' || !(x.meta && x.meta.ob && x.meta.ob.done_at) ? egObBanner(x) : null; /* stf_437 · v1419: بعد إرسال العميل تظهر اللافتة في «الطلب» وحده */
+if (typeof window.__rqElig === 'function') { try { const nw = window.__rqElig(ctx, { extra: extra, ob: obB }, egRqH()); if (nw) return [nw]; } catch (err) { try { console.error('[rq-elig]', err); } catch (y) { void y; } } } /* قسم «الطلبات» الجديد (rq-elig.js) وحده */
 return [e('div', { class: 'eg9 eg10 eg12 eg13', 'data-sr': x.id }, [backBar, eg12Head(ctx), obB, extra.length ? e('div', { class: 'eg9-extra' }, extra) : null, sec])];
 }
+/* ما تحتاجه صفحة الطلب الجديدة من هذا المحرّك: القراءة والنماذج والحفظ كلها من هنا — لا منطق مكرر هناك */
+let egRqC = null;
+function egRqH() { return egRqC || (egRqC = { e: e, ui: ui, DS: DS, T: EG12_T, NS: EG12_NSTG, REC: EG10_REC, EXT: TQN_EXT, CLS: AX_CLS, G: EG15G, GRK: GR_K, GR: GR, AS: EGAS, W9: EG9, Q: EG11,
+  note: eg12Note, dot: eg12Dot, name: eg9Name, src: egSrc, prod: egProdParts, dt: eg10Dt, n: eg10N, req: eg13Req, credit: eg13Credit, decision: eg11Decision, cmp: eg15Cmp, repW: eg11RepW, repSave: eg11RepSave, resEd: egResEd, resWhy: egResWhy, resDrop: function (x) { EG11.rep[x.id] = null; }, rec: eg14Rec, grFor: grFor, grLbl: grLbl, gNone: egGuarNone, recv: eg15GuarRecv, cov: eg15GuarCov, num: egNum, amt: egReq,
+  qj: eg12QJ, qs: eg11Qs, retd: eqRetd, quote: eg11Quote, calc: eg13Calc, over: eg11ANote, svcT: function () { return EQ_SVC; }, tax: egItTax, lnk: eg12Lnk, pv: eg13Pv, adm: eg12Adm, msg: eg12MsgTab, log: eg10Log, logC: eg13LogC, LK: EG13_LK, lbl: eg10Lbl, next: eg10Next, file: eg12Cl, wait: eg12Wait, main: eg11Main, btn: eg9Btn, run: eg9Do, drop: eg9BdDrop, asg: egAsgGet, asgS: egAsgState, asgA: egAsgActs, asgL: egAsgLog, asgDrop: egAsgDrop, asgLoad: function (p) { try { srAsLoad(false, p); } catch (err) { void err; } }, me: srAsMe, who: srAsName, bidi: lvBidi, CT: CTADM, card: eg9Card }); }
 /* فتح ملف العميل الكامل */
 function eg12Cl(x) { ADM.pfc = x.user_id; FX.pfc = x.user_id; go('other', 'cu-pf-file'); }
 /* تحميل متوازٍ لبيانات الطلب عند فتحه — بدل سلسلة طلبات متتابعة (أسرع فتحًا) */
@@ -30370,7 +30376,7 @@ function eg12Note(t, C) {
 const x = C.x, B = C.B, k = C.k, ch = (B && B.ch) || {}, q = B && B.q, cs = eg10Cs(B), a = B && B.acc;
 if (t === 'req') return x.status === 'submitted' ? 'لم يُستلم' : 'استُلم'; /* v1252: «لم يُستلم» حتى يستلمه موظف */
 if (t === 'dec') return B && EG10_REC[B.rec] ? EG10_REC[B.rec] : x.status === 'approved' ? 'مؤهَّل' : x.status === 'rejected' ? 'غير مؤهَّل' : 'لم يصدر';
-if (t === 'grt') { const g = egGuarTxt(x); return x.status === 'rejected' ? '—' : g ? (((x.meta || {}).report || {}).guar || []).length + ' ' + ((((x.meta || {}).report || {}).guar || []).length > 1 ? 'ضمانات' : 'ضمان') : x.status === 'approved' ? (egGuarAuto(x).length ? fmtNum(egGuarAuto(x).length) + ' من القاعدة' : 'لم تُحدَّد') : '—'; }
+if (t === 'grt') { const g = egGuarTxt(x); return x.status === 'rejected' ? '—' : egGuarNone(x) ? 'بلا ضمان' : g ? (((x.meta || {}).report || {}).guar || []).length + ' ' + ((((x.meta || {}).report || {}).guar || []).length > 1 ? 'ضمانات' : 'ضمان') : x.status === 'approved' ? (egGuarAuto(x).length ? fmtNum(egGuarAuto(x).length) + ' من القاعدة' : 'لم تُحدَّد') : '—'; }
 if (t === 'qt') return q ? ({ approved: 'معتمد', sent: 'معتمد', accepted: 'قبله العميل', declined: 'اعتذر', pending_approval: 'بانتظار الاعتماد' })[q.st] || 'قيد الإعداد' : '—';
 if (t === 'inv') { const c = ch.purchase; return c && c.d ? (c.d === 'accept' ? 'اعتمدها العميل' : 'اعتذر') : q ? 'صدرت' : '—'; }
 if (t === 'ct') { const c = ch.contract; return B && B.sign ? 'وقّعه العميل' : c && c.d === 'decline' ? 'اعتذر' : q ? 'صدر' : '—'; }
@@ -30383,7 +30389,7 @@ function eg12Dot(t, C) {
 const x = C.x, B = C.B, k = C.k, q = B && B.q, ch = (B && B.ch) || {}, cs = eg10Cs(B), qok = q && ['approved', 'sent', 'accepted'].indexOf(q.st) >= 0;
 if (t === 'req') return C.reach > 0 || x.status !== 'submitted' ? 'ok' : 'w';
 if (t === 'dec') return x.status === 'approved' || x.status === 'rejected' ? 'ok' : k === 1 ? 'w' : x.status === 'submitted' ? 'off' : '';
-if (t === 'grt') return x.status === 'approved' ? (egGuarTxt(x) || (egGuarAuto(x).length && C.k >= 2) ? 'ok' : 'w') : x.status === 'rejected' ? '' : 'off'; /* v1420: بعد العرض تُعد ضمانات القاعدة محدّدة */
+if (t === 'grt') return x.status === 'approved' ? (egGuarTxt(x) || egGuarNone(x) || (egGuarAuto(x).length && C.k >= 2) ? 'ok' : 'w') : x.status === 'rejected' ? '' : 'off'; /* v1420: بعد العرض تُعد ضمانات القاعدة محدّدة */
 if (t === 'qt') return qok ? 'ok' : k === 2 ? 'w' : x.status !== 'approved' ? 'off' : '';
 if (t === 'snd') return k >= 5 ? 'ok' : (k === 3 || k === 4) && !C.dead ? 'w' : !qok ? 'off' : '';
 if (t === 'inv') return qok || (ch.purchase && ch.purchase.d === 'accept') ? 'ok' : !q ? 'off' : ''; /* v1213: تصدر الفاتورة مع اعتماد العرض — صح، وقرار العميل تحتها */
@@ -31408,7 +31414,7 @@ if (!W) {
 W = EG11.rep[x.id] = { rec: R ? R.rec : '', note: R ? (R.note || '') : '', amt: R && R.elig_amt ? String(R.elig_amt) : '', n: R && R.n ? String(R.n) : String(Number(egNum(egFv(x, /مدة السداد/))) || ''),
 sec: R ? (R.prod_other ? '__other' : (R.prod_sec || '')) : '', prod: R && !R.prod_other ? (R.prod || '') : '', otherTxt: R && R.prod_other ? (R.prod || '') : '', lr: R ? (R.less_reason || '') : '', ls: R ? R.less_show !== false : true, why: x.decision_note || '', busy: false, err: '', edit: false };
 try { const I = egRecvInfo(x); W.rv = I.staff ? I.staff.mode : '__client'; W.rn = I.staff ? (I.staff.note || '') : ''; } catch (err) { W.rv = '__client'; W.rn = ''; }
-if (R && Array.isArray(R.guar) && R.guar.length) W.guar = R.guar.map(function (g) { return g.k; }); /* v1413: الضمانات المحفوظة لا تُستبدل بالقاعدة عند الحفظ */
+if (R && Array.isArray(R.guar)) W.guar = R.guar.map(function (g) { return g.k; }); /* المحفوظ فارغًا = «عدم المطالبة بضمان» — لا تعيده القاعدة */ /* v1413: الضمانات المحفوظة لا تُستبدل بالقاعدة عند الحفظ */
 }
 return W;
 }
@@ -31625,7 +31631,9 @@ function grLbl(k) { return (GR.t[k] && GR.t[k].t) || (GR0.t[k] || {}).t || k; }
 /* v1416: ضريبة البند كما حُسبت وحُفظت (y.tax) — البند المختلط (جزء خاضع) لا يُعاد حسابه بالنسبة كاملة */
 function egItTax(y, rt) { if (!y || y.vat === false) return 0; const t = Number(y.tax); return isFinite(t) && y.tax !== null && y.tax !== '' && y.tax !== undefined ? qr2(t) : qr2((Number(y.amt) || 0) * (Number(rt) || eqRate())); }
 /* v1416: الضمانات المقترحة من القاعدة لطلب مؤهَّل لم تُحفظ له ضمانات */
-function egGuarAuto(x) { const R = ((x || {}).meta || {}).report || null; if (!R || (R.rec !== 'eligible' && R.rec !== 'eligible_less') || (Array.isArray(R.guar) && R.guar.length)) return []; try { return grFor(R.rec, Number(R.elig_amt) || 0) || []; } catch (err) { return []; } }
+function egGuarAuto(x) { const R = ((x || {}).meta || {}).report || null; if (!R || (R.rec !== 'eligible' && R.rec !== 'eligible_less') || Array.isArray(R.guar)) return []; try { return grFor(R.rec, Number(R.elig_amt) || 0) || []; } catch (err) { return []; } }
+/* قُرّر «عدم المطالبة بضمان»: القائمة محفوظة وفارغة */
+function egGuarNone(x) { const R = ((x || {}).meta || {}).report || null; return !!R && (R.rec === 'eligible' || R.rec === 'eligible_less') && Array.isArray(R.guar) && !R.guar.length; }
 function egGuarTxt(x) { const g = (((x || {}).meta || {}).report || {}).guar; return Array.isArray(g) && g.length ? g.map(function (y) { return y.t || grLbl(y.k); }).join('، ') : ''; }
 /* v1396: التوصية — من حسبة التقرير الائتماني نفسها (درجة تيرا · مُلم إن وُجد ومنتهي الصلاحية لا يدخل · الالتزامات من الدخل) — تقرير سمة اختياري */
 const EG14 = {};
@@ -32308,6 +32316,7 @@ if (full) { try { const t0 = new Date(x.created_at).getTime() - 864e5; eg11DocsO
 if (B && B.link && B.link.open) ev.push([B.link.open, 'فتح العميل الرابط وتحقق' + (B.link.fac ? ' (' + (/wa|whats/i.test(B.link.fac) ? 'رمز واتساب' : /mail/i.test(B.link.fac) ? 'رمز البريد' : B.link.fac) + ')' : ''), 'العميل']);
 ev.sort(function (a, b) { return new Date(b[0]) - new Date(a[0]); });
 const seen = {}, U = ev.filter(function (r) { const key = r[1].slice(0, 40) + '|' + String(r[0]).slice(0, 16); if (seen[key]) return false; seen[key] = 1; return true; });
+if (full === 'data') return U; /* rq-elig.js يرسم السجل */
 if (full) return eg13LogList(U); /* v1419: سجل احترافي — مجمّع باليوم، والمتكرر في سطر واحد */
 const V = U.slice(0, 7);
 const list = V.length ? e('ol', { class: 'eg10-log' }, V.map(function (r) { return e('li', {}, [e('b', {}, lvBidi(r[1])), e('small', {}, [r[2], ' · ', eg10Dt(r[0])])]); })) : e('small', { class: 'eg9-hint' }, 'لا أحداث بعد.');
