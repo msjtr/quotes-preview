@@ -17226,7 +17226,7 @@ if (TQN && (tab !== S.tab || (other || '') !== (S.other || ''))) { TQGO.on = tru
   if (TQN && tab === 'other' && other === 'fin-due') { if (ADM.fdKeep) ADM.fdKeep = false; else if (!ADM.fdOpen) ADM.fdCu = ''; } /* v1708: القائمة الجانبية وبطاقة «المستحقات» تفتحان القائمة لا آخر عميل */
   if (TQN && tab === 'other' && other === 'cu-elig' && (S.tab !== 'other' || S.other !== 'cu-elig')) { try { eg9Enter(); } catch (err) { void err; } } /* v1365: الدخول من القائمة يفتح القائمة لا آخر طلب */
   scrMemSave(); S.tab = tab; S.other = other || ''; S.msg = 'list'; S.miss = []; S.files = []; S.fileErr = ''; draw(); scrMemGo(); }
-window.__teraApp = { upStaff: tqnUpStaff, /* v2161 */ keys: function () { return { fin: Object.keys(FIN), acct: Object.keys(ACCT) }; }, role: function () { return S.role; }, go: function (k, o) { go(k, o); }, pay: function (pid, k) { FX.pid = String(pid || ''); go(k || 'payment'); }, pdf: function (o) { return dcPdf(o); }, home: function () { S.out = ''; S.cmd = false; if (typeof showOverlay === 'function') showOverlay(); go('dash'); } };
+window.__teraApp = { upStaff: tqnUpStaff, /* v2161 */ keys: function () { return { fin: Object.keys(FIN), acct: Object.keys(ACCT) }; }, role: function () { return S.role; }, at: function () { return S.tab === 'other' ? (S.other || '') : S.tab; }, /* v2209: perm-parts.js */ go: function (k, o) { go(k, o); }, pay: function (pid, k) { FX.pid = String(pid || ''); go(k || 'payment'); }, pdf: function (o) { return dcPdf(o); }, home: function () { S.out = ''; S.cmd = false; if (typeof showOverlay === 'function') showOverlay(); go('dash'); } };
 const MSTL = { reply: 'بانتظار الرد', open: 'المفتوحة', done: 'المغلقة' };
 function draw() { if (TQN && TQGO.on) return; /* v707 */ if (typeof m2Migrate === 'function') { m2Migrate(); m3Migrate(); }
   profSeed();
@@ -35190,6 +35190,7 @@ if (LIVE.on) {
     if (!x) { toLogin(); return; }
     if (window.__pgView) x = window.__pgView.load(x); /* v2145: «الوصول للصفحات» — صاحب الصفحة المفتوحة للاطلاع (page-view.js) */
     LIVE.me = x.me; LIVE.roles = x.roles; LIVE.allow = liveAllowed(); LIVE.rolesOk = x.rolesOk !== false;
+    try { if ((window.__TERA || {}).section === 'clients' && window.__teraRef && window.__teraRef.sync && LIVE.me && !window.__cpvUid) window.__teraRef.sync(LIVE.me.id, function (c) { return liveSb('rpc/my_ref', { body: { p_code: c } }); }); } catch (err) { void err; } /* v2209 */
     if (!LIVE.allow.length) { LIVE.me = null; LIVE.err = 'حسابك لا يملك دور العميل ولا دور الموظف في هذه المنصة.'; draw(); return; }
     ME.name = x.me.full_name || ME.name; ME.email = x.me.email || ''; ME.phone = x.me.phone ? '+' + String(x.me.phone).replace(/^\+/, '') : ''; ME.region = ''; ME.city = '';
     if (LIVE.allow.indexOf(S.role) < 0) { S.role = LIVE.allow[0]; S.tab = S.role === 'admin' ? 'other' : 'dash'; S.other = S.role === 'admin' ? 'adm-home' : ''; }
