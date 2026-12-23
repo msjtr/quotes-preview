@@ -19,7 +19,7 @@ function open(det) {
   document.body.appendChild(box);
 }
 window.TeraConsent = { get: get, grant: function (k) { var c = get(); if (c && c[k] === false) { c[k] = true; put(c.pref, c.push); } }, open: function () { open(true); }, allows: function (k) { var c = get(); return !c || c[k] !== false; } };
-function start() { if (window.top !== window.self) return; var c = get(); if (c && !c.pref) wipe(); if (location.hash === '#cookies') return open(true); if (!c && !/^\/(portal|staff)(\/|$)/.test(location.pathname)) /* صفحة الدخول لا يغطيها شيء */ setTimeout(function () { if (!box && !get()) open(false); }, 2600); }
+function start() { if (window.top !== window.self) return; var c = get(); if (c && !c.pref) wipe(); if (location.hash === '#cookies') return open(true); if (!c && !/^\/(portal|staff)(\/|$)/.test(location.pathname)) /* صفحة الدخول لا يغطيها شيء */ setTimeout(function () { fetch('/api/public-config', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (j) { if (j && j.cookies === false) return; if (!box && !get()) open(false); }); }, 2600); /* stf_831: تُوقف من مركز الأمان */ }
 window.addEventListener('hashchange', function () { if (location.hash === '#cookies') open(true); });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

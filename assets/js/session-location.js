@@ -548,6 +548,7 @@ function locSeed(cb0) {
 }
 
 function openMap() {
+  if (state.noMap) return locPanel();
   locSeed(function (s) { manualPick(s || null); });
 }
 
@@ -576,18 +577,15 @@ function locPanel() {
     if (stage === "found") {
       return [
         { label: "اعتمد هذا الموقع", primary: true, keep: true, run: function () { check(true); } },
-        { label: "اضبطه على الخريطة", run: function () {
-          if (found) manualPick({ lat: found.latitude, lon: found.longitude, zoom: 18 });
-        } },
         { label: "لاحقًا" }
-      ];
+      ].concat(state.noMap ? [] : [{ label: "اضبطه على الخريطة", run: function () {
+          if (found) manualPick({ lat: found.latitude, lon: found.longitude, zoom: 18 });
+        } }]);
     }
     if (stage === "done") return [{ label: "تم", primary: true }];
     return [
       { label: "ابحث", primary: true, keep: true, run: function () { check(false); } },
-      { label: "اختر على الخريطة", run: openMap },
-      { label: "لاحقًا" }
-    ];
+    ].concat(state.noMap ? [] : [{ label: "اختر على الخريطة", run: openMap }], [{ label: "لاحقًا" }]);
   }
   function stage(s) { if (locH) { try { locH.set({ actions: acts(s) }); } catch (_e) {} } }
 
@@ -959,7 +957,7 @@ function retryGeo(why) {
 
 function showGeoAsk(kind) {
   /* v483: لا تقطعُ المطالبةُ لوحةَ تحديدٍ مفتوحة (الخريطة أو العنوان الوطني) */
-  if (!document.body || askH || mapH || locH || state.exempt) return;   /* v484: لا مطالبةَ للحساب المعفى */
+  if (!document.body || askH || mapH || locH || state.exempt || state.mode === "near") return;   /* v484: لا مطالبةَ للحساب المعفى */
   /* auth_75: قبلَ مطالبةِ المستخدمِ — جرِّبْ موقعَ الجهازِ الموثوق مرّةً واحدةً */
   if (!state.trustedTried) {
     state.trustedTried = true;
@@ -980,8 +978,8 @@ function showGeoAsk(kind) {
   var canRetry = !(why === "network_only" || why === "unsupported" || why === "insecure_context" || why === "no_map" || why === "permission_denied");
   var actions = [];
   if (canRetry) actions.push({ label: "السماح", primary: true, run: function () { retryGeo(why); } });
-  actions.push({ label: "تحديد على الخريطة", primary: !canRetry, run: openMap });
-  actions.push({ label: "بالعنوان الوطني", run: function () { locPanel(); } });
+  if (!state.noMap) actions.push({ label: "تحديد على الخريطة", primary: !canRetry, run: openMap });
+  actions.push({ label: "بالعنوان الوطني", primary: state.noMap && !canRetry, run: function () { locPanel(); } });
   askH = notify({
     kind: soft ? "info" : "warn",
     icon: soft ? "map-pin:sky" : "map-pin:saffron",
@@ -1017,7 +1015,24 @@ function showGeoAsk(kind) {
     } catch (_e) {}
   }
 
-  function locate() {
+  /* stf_831: طريقة الموقع من «مركز الأمان ← الإعدادات ← الموقع». near = لا يُسأل المتصفح ولا تظهر نافذة ولا خريطة، والخادم يرصد أقرب موقع */
+  function locMode(cb) {
+    if (state.mode) return cb(state.mode);
+    fetch("/api/public-config", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      var L = (j && j.loc) || {}; if (L.map === false) state.noMap = true;
+      if (!state.mode) state.mode = (/^\/staff(\/|$)/.test(location.pathname) ? L.staff : L.client) || "ask"; cb(state.mode);
+    }).catch(function () { cb("ask"); });
+  }
+  function noteMode(b) {
+    if (!b || !b.location_mode) return;
+    if (b.location_map === false) state.noMap = true; else if (b.location_map === true) state.noMap = false;
+    if (state.mode === b.location_mode) return;
+    var was = state.mode; state.mode = b.location_mode;
+    if (state.mode === "near") { hideGeoAsk(); try { if (state.watch !== null) navigator.geolocation.clearWatch(state.watch); } catch (_e) {} state.watch = null; }
+    else if (was === "near") locate();
+  }
+  function locate() { locMode(function (m) { if (m !== "near") locateNow(); }); }
+  function locateNow() {
     if (state.stopped) return;
     if (!navigator.geolocation) {
       state.status = "unsupported";
@@ -1118,7 +1133,7 @@ function showGeoAsk(kind) {
       }).then(function (r) {
       handleAuth(r);
       if (r && r.body && r.body.ok === true) state.sentOnce = true;
-      if (r && r.body) state.exempt = (r.body.idle_off === true);   /* v484 */
+      if (r && r.body) { state.exempt = (r.body.idle_off === true); noteMode(r.body); }   /* v484 */
       if (r && r.body && r.body.idle_minutes) {          /* auth_39 */
         var _m = Number(r.body.idle_minutes);
         if (_m >= 1 && _m <= 1440) IDLE_MS = _m * 60000;
@@ -1165,7 +1180,7 @@ function showGeoAsk(kind) {
       accuracy_m: state.acc, best_accuracy_m: state.best, updates: state.updates,
       connection: connectionInfo()
     }).then(function (r) {
-      if (r && r.body && r.body.ok === true) state.exempt = (r.body.idle_off === true);   /* v484 */
+      if (r && r.body && r.body.ok === true) { state.exempt = (r.body.idle_off === true); noteMode(r.body); }   /* v484 */
       return handleAuth(r);
     });
   }

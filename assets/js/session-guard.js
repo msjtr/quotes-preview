@@ -40,12 +40,12 @@
   }
   function showLocation(left) { if (Date.now() < PICK_UNTIL && document.querySelector('.rvm-mask, .tn-wrap')) return; /* v800: لا تُغطّى نافذة تحديد الموقع */
     if (ended || PUBLIC) return;
-    var t = 'تحديد الموقع شرط لاستمرار الجلسة. شغّل الموقع للمتصفح (أيقونة القفل بجانب العنوان ← الموقع ← سماح)، أو إن تعذّر جلب موقعك فحدّده على الخريطة أو بالعنوان الوطني.'
+    var t = 'تحديد الموقع شرط لاستمرار الجلسة. شغّل الموقع للمتصفح (أيقونة القفل بجانب العنوان ← الموقع ← سماح)، أو إن تعذّر جلب موقعك فحدّده بنفسك.'
       + (left > 0 ? ' ستنتهي الجلسة بعد ' + left + ' ثانية إن بقي متوقفًا.' : '');
     if (!locEl) {
       locEl = card(TITLES.location, t, [
         ['إعادة المحاولة', function () { location.reload(); }, true],
-        ['حدّد موقعي على الخريطة', function () { PICK_UNTIL = Date.now() + 170000; hideLocation(); try { if (window.TeraSession && window.TeraSession.locate) window.TeraSession.locate(); } catch (e) { void e; } }, false]]); /* v800: الطبقة كانت تغطي الخريطة (z 2148482000 فوق 130) فلا يستطيع العميل تحديد موقعه */
+        ['حدّد موقعي بنفسي', function () { PICK_UNTIL = Date.now() + 170000; hideLocation(); try { if (window.TeraSession && window.TeraSession.locate) window.TeraSession.locate(); } catch (e) { void e; } }, false]]); /* v800: الطبقة كانت تغطي الخريطة (z 2148482000 فوق 130) فلا يستطيع العميل تحديد موقعه */
       (document.body || document.documentElement).appendChild(locEl);
     } else { var p = locEl.querySelector('.sg-text'); if (p) p.textContent = t; }
   }
@@ -137,7 +137,7 @@ var tries = 0;
     if (PUBLIC) { clearInterval(boot); return; } /* v585: الصفحة الرئيسية عامة — لا يُحمَّل مُجمِّع الجلسة وتحديد الموقع فيها (كانت تفتح «حدّد موقعك على الخريطة» بجلسة قديمة فلا تعمل الخريطة) */
     if (!token()) { if (tries > 400) clearInterval(boot); return; }
     clearInterval(boot);
-    var s = document.createElement('script'); s.src = '/assets/js/session-location.js?v=' + ((window.TQ_VERSION && window.TQ_VERSION.v) || '2171'); s.async = true;
+    var s = document.createElement('script'); s.src = '/assets/js/session-location.js?v=' + ((window.TQ_VERSION && window.TQ_VERSION.v) || '2172'); s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }, 1500);
 })();
