@@ -9167,7 +9167,7 @@ function admMorePage() {
 }
 function sysRegister() {
   try { Object.assign(ICON, { sys: ['gear-six', 'navy'], 'sys-push': ['device-mobile', 'teal'], 'sys-roles': ['key', 'navy'], 'sys-team': ['users-three', 'teal'], 'sys-titles': ['identification-badge', 'teal'], 'sys-invites': ['paper-plane-tilt', 'teal'], 'cu-acc': ['gear-six', 'navy'], 'cu-secc': ['shield-check', 'teal'], 'cu-sx-reccode': ['key', 'navy'], 'cu-sx-sess': ['sign-out', 'gold'], 'sys-acct': ['users-three', 'teal'], 'sys-staff': ['identification-badge', 'teal'], 'cu-sx-totp': ['device-mobile', 'teal'], 'cu-sx-mail': ['envelope-simple', 'sky'], 'cu-wa-pins': ['whatsapp-logo', 'teal'], 'cu-2fa': ['shield-check', 'teal'], 'cu-mon-activity': ['fingerprint', 'teal'], 'cu-mon-alerts': ['bell', 'saffron'], 'cu-mon-sens': ['warning', 'gold'], 'cu-mon-sec': ['shield-warning', 'gold'], 'cu-mon-dev': ['device-mobile', 'navy'], 'cu-mon-live': ['shield-check', 'teal'], 'cu-audit': ['clock-counter-clockwise', 'navy'], 'sys-sla': ['timer', 'saffron'], 'sys-replies': ['chat-circle-dots', 'teal'], 'sys-ntpl': ['megaphone-simple', 'sky'], 'sys-msg': ['squares-four', 'navy'], 'sys-log': ['clock-counter-clockwise', 'navy'], 'adm-more': ['squares-four', 'navy'] }); } catch (err) { void err; }
-  lp('see-no', 'صفحة غير متاحة', null, 'see-no', function () { return [cuPermNo('هذه الصفحة محجوبة عنك', 'اطلبها من المشرف العام.')]; });
+  lp('adm-no', 'صفحة غير متاحة', null, 'adm-no', function () { return [cuPermNo('هذه الصفحة محجوبة عنك', 'اطلبها من المشرف العام.')]; });
   lp('sys', 'إعدادات النظام', null, 'sys', sysHubPage);
   lp('sys-roles', 'الأدوار والصلاحيات', 'sys', 'sys-roles', teamMoved);
   lp('sys-team', 'دليل الحسابات', 'sys', 'sys-team', teamMoved);
@@ -17099,7 +17099,7 @@ function draw() { if (TQN && TQGO.on) return; /* v707 */ if (typeof m2Migrate ==
     title = S.msg === 'new' ? 'مراسلة جديدة' : S.msg === 'thread' && THREADS[S.thread] ? 'المراسلة ' + THREADS[S.thread].ref : 'مركز المراسلات'; sub = 'مراسلاتك مع فرق تيرا داخل حسابك، مع إرفاق الملفات.';
     path = [['التواصل', function () { go('other', 'contact'); }, 'mail', 'other:contact']].concat(S.msg === 'list' ? [[title]] : [['مركز المراسلات', toMsg, null, 'msg'], [S.msg === 'new' ? 'مراسلة جديدة' : 'المراسلة ' + THREADS[S.thread].ref]]); if (S.msg === 'list' && MSTL[S.mst]) path = [path[0], ['مركز المراسلات', function () { S.mst = ''; draw(); toTop(); }, null, 'msg'], [MSTL[S.mst]]];
   } else if (S.tab === 'dash') { title = 'لوحتي الرئيسية'; sub = ''; path = [[title]]; }
-  else if (S.tab === 'other') { if (S.role === 'admin' && seeBlocked(S.other)) S.other = 'see-no'; if (!ACCT[S.other]) S.other = 'more'; title = LP[S.other] ? LP[S.other].t : PAGES[S.other]; sub = ''; path = LP[S.other] ? lvPath(S.other) : [[title]]; if (path.length === 1) path = [[title]]; }
+  else if (S.tab === 'other') { if (S.role === 'admin' && seeBlocked(S.other)) S.other = 'adm-no'; if (!ACCT[S.other]) S.other = 'more'; title = LP[S.other] ? LP[S.other].t : PAGES[S.other]; sub = ''; path = LP[S.other] ? lvPath(S.other) : [[title]]; if (path.length === 1) path = [[title]]; }
   else if (S.tab === 'notif') { title = FIN.notif[0](); sub = FX.nv === 'admin' ? 'معاينة داخلية لما يصل فريق تيرا في لوحة الإدارة.' : (!FX.ns || FX.ns === 'hub') ? 'اختر القسم. كلُّ بطاقةٍ تفتح إشعاراتها.' : ''; path = [['التواصل', function () { go('other', 'contact'); }, 'mail', 'other:contact']].concat((!FX.ns || FX.ns === 'hub') && FX.nv !== 'admin' ? [[title]] : [['مركز الإشعارات', function () { openNs('hub'); }, null, 'notif'], [title]]); }
   else if ((nav = payFlowNav(toSvc))) { const d = FIN[S.tab]; title = typeof d[0] === 'function' ? d[0]() : d[0]; sub = d[1]; path = nav.path; }
   else if (FIN[S.tab]) {
@@ -35000,7 +35000,7 @@ if (LIVE.on) {
         LIVE.err ? DS.button('إعادة المحاولة', { tone: 'primary', onClick: function () { location.reload(); } }) : null)]));
       return;
     }
-    if (S.tab === 'other' && S.role === 'admin' && seeBlocked(S.other)) S.other = 'see-no'; /* v2217: قبل اختيار الصفحة الحية */
+    if (S.tab === 'other' && S.role === 'admin' && seeBlocked(S.other)) S.other = 'adm-no'; /* v2217: قبل اختيار الصفحة الحية */
     const k = liveKey(), home = S.role === 'admin' ? k === 'adm-home' : k === 'dash', pg = (LIVE_PAGES[S.role] || {})[k], hold = (LIVE_HOLD[S.role] || {})[k];
     let bad = null;
     try { draw0(); } catch (err) { bad = err; try { console.error('[live] page', k, err); } catch (x) { void x; } }
