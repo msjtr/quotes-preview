@@ -35000,6 +35000,7 @@ if (LIVE.on) {
         LIVE.err ? DS.button('إعادة المحاولة', { tone: 'primary', onClick: function () { location.reload(); } }) : null)]));
       return;
     }
+    if (S.tab === 'other' && S.role === 'admin' && seeBlocked(S.other)) S.other = 'see-no'; /* v2217: قبل اختيار الصفحة الحية */
     const k = liveKey(), home = S.role === 'admin' ? k === 'adm-home' : k === 'dash', pg = (LIVE_PAGES[S.role] || {})[k], hold = (LIVE_HOLD[S.role] || {})[k];
     let bad = null;
     try { draw0(); } catch (err) { bad = err; try { console.error('[live] page', k, err); } catch (x) { void x; } }
