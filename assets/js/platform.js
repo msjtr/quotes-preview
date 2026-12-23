@@ -21678,13 +21678,17 @@ function reqMsgBox(kind, x, RF, who) {
     const ask = staff && c.ask ? { label: String(c.lbl || '').trim(), types: c.t, mb: c.mb } : null;
     if (ask && ask.label.length < 2) { c.err = 'اكتب اسم المرفق المطلوب.'; rep(); return; }
     if (!ask && body.length < 2) { c.err = 'اكتب الرسالة.'; rep(); return; }
-    if (c.busy) return; c.busy = true; c.err = ''; rep();
+    if (c.busy) return; const wide = staff && kind === 'sr' && c.wide === true; c.wide = false; c.busy = true; c.err = ''; rep();
     try {
       const A = { p_body: body }; A[K.snd[2]] = x.id; if (staff) A.p_ask = ask;
       const j = staff ? await admRpc(K.snd[0], A) : await liveSb('rpc/' + K.snd[1], { body: A });
       if (!j || j.ok === false) throw new Error((j && j.message) || 'تعذّر الإرسال.');
       if (Array.isArray(j.rows)) c.rows = j.rows; c.txt = ''; c.lbl = ''; c.ask = false; c.at = Date.now();
-      snack(staff ? 'أُرسلت الرسالة — تصل ' + K.who + ' في حسابه وإشعاراته.' : 'أُرسلت رسالتك لفريق تيرا.');
+      if (wide) { /* stf_845: من قسم «الطلبات» الجديد — واتساب والبريد وإشعار الجوال أيضًا؛ الرسالة محفوظة في حسابه مهما كانت النتيجة */
+        let r = null; try { r = await clPost('/admin/api/sr-msg/' + j.id + '/notify', {}); } catch (err) { r = null; }
+        const h = (r && r.msg && r.msg.ch) || {}, N = { whatsapp: 'واتساب', email: 'البريد', push: 'إشعار الجوال' }, no = Object.keys(N).filter(function (k) { return !(h[k] && h[k].ok); }).map(function (k) { return N[k]; });
+        snack(!no.length ? 'أُرسلت للعميل في حسابه وواتساب والبريد وإشعار الجوال.' : 'أُرسلت للعميل في حسابه، ولم تُرسل عبر: ' + no.join('، ') + '.');
+      } else snack(staff ? 'أُرسلت الرسالة — تصل ' + K.who + ' في حسابه وإشعاراته.' : 'أُرسلت رسالتك لفريق تيرا.');
     } catch (er) { c.err = (er && er.message) || 'تعذّر الإرسال.'; }
     c.busy = false; rep();
   };

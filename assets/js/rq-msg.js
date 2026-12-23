@@ -1,7 +1,7 @@
 /* الرد على العميل في قسم «الطلبات» الجديد (staff/next/): مكتبة ردود واحدة ومعاينة واحدة لكل الأنواع.
  * تستدعيها rq-elig.js (الأهلية) وrq-kinds.js (السداد · التأجيل · التوحيد). هنا الاختيار والعرض فقط: الإرسال من محرّك كل نوع كما هو.
  * النصوص المحفوظة في الإعدادات تبقى مصدرها: الأهلية 8.5x من elig_replies، وبقية الأنواع 8.4x من crq_replies؛ إيقاف الرد هناك يخفيه هنا، وأي رد يُضاف هناك يظهر هنا.
- * المعاينة: التأجيل والتوحيد يصلان بقالب req_msg (النص الحقيقي من /admin/api/msg/preview)؛ الأهلية والسداد يصلان في حساب العميل وإشعاراته فقط (admin_sr_msg_send). */
+ * المعاينة: التأجيل والتوحيد يصلان بقالب req_msg (النص الحقيقي من /admin/api/msg/preview)؛ الأهلية والسداد: نسخة الحساب من admin_sr_msg_send ثم القالب نفسه من ordermsg.js (stf_845). */
 (function () {
 'use strict';
 var R = window.__rqX; if (!R) return;
@@ -78,7 +78,7 @@ function screen(o, c, tx, cb) {
   if (c === 'box') { var a = o.ask; return ['is-inbox', [el('div', { class: 'rqm-ac' }, [el('header', {}, [el('b', {}, ['الإشعارات'])]), el('div', { class: 'rqm-bx' }, [tile('bell', 'teal', 36), el('div', {}, [el('b', {}, [a ? 'مطلوب مرفق لطلبك ' + o.no : 'رسالة من فريق تيرا على طلبك ' + o.no])].concat(rich(a ? 'المطلوب: ' + (a.label || '') + '\nافتح الطلب في «طلباتي» وأرفقه من «المراسلة».' + (tx ? '\n' + tx : '') : tx)))])])]]; }
   var p = pull(o, cb); if (!p) return ['is-inbox', [el('div', { class: 'rqm-w' }, ['جارٍ تجهيز المعاينة…'])]]; if (p.err) return ['is-inbox', [el('div', { class: 'rqm-w', role: 'alert' }, [p.err])]];
   /* الخادم يرسل أول 300 حرف في سطر واحد (say في crqapi.js)، والنص كاملًا في حساب العميل */
-  var n = tx.replace(/\s+/g, ' ').trim().slice(0, 300) || 'أرفق لك فريق تيرا مستندًا.', F = function (t) { return String(t || '').split(PR).join(o.kind_t || KT[o.kind] || 'خدمتك').split(NT).join(n); };
+  var n = ((o.ask ? 'نحتاج منك مرفقًا: ' + String(o.ask.label || '').trim() + '. ' : '') + tx.replace(/\s+/g, ' ')).trim().slice(0, 300) || 'أرفق لك فريق تيرا مستندًا.', F = function (t) { return String(t || '').split(PR).join(o.kind_t || KT[o.kind] || 'خدمتك').split(NT).join(n); };
   if (c === 'wa') return ['is-whatsapp', [el('div', { class: 'cmx-wa' }, [el('div', { class: 'cmx-wa-m' }, [p.wa && p.wa.img ? el('img', { src: p.wa.img.replace(/^https?:\/\/[^/]+/, ''), alt: '', onerror: function (e) { e.target.remove(); } }) : null, el('div', { class: 'cmx-wa-x' }, rich(F((p.wa || {}).text).replace(/\n{2,}/g, '\n'))), el('time', {}, [now()])]), (p.wa || {}).button ? el('div', { class: 'cmx-wa-b' }, [p.wa.button]) : null])]];
   if (c === 'mail') { var m = p.email || {}; return ['is-email', m.html ? [el('div', { class: 'cmx-ml-s' }, [F(m.subject)]), el('iframe', { class: 'cmx-ml', title: 'معاينة البريد', sandbox: 'allow-same-origin', srcdoc: String(m.html).split(PR).join(esc(o.kind_t || KT[o.kind] || 'خدمتك')).split(NT).join(esc(n)) })] : [el('div', { class: 'rqm-w' }, [m.error || 'لا معاينة للبريد'])]]; }
   return ['is-push', lock(F((p.push || {}).title), F((p.push || {}).text).slice(0, 240))]; }
@@ -108,7 +108,7 @@ function dock(o) {
 /* قائمة الردود وخانات ما ينقصها، لأي حقل رسالة: {id, kind, V (قيم أو دالة تعيدها), ta, paint, onEdit} */
 function picker(o) {
   var s = st(o.id), ta = o.ta, put = function (v) { ta.value = v; ta.dispatchEvent(new Event('input', { bubbles: true })); }; ta.setAttribute('data-draft', '');
-  load(o.paint); var L = list(o.kind, o.wide), C = CATS.filter(function (c) { return L.some(function (r) { return r.c === c[0]; }); }), box = el('div', { class: 'rqm-vr', 'data-draft': '' }); if (!C.some(function (c) { return c[0] === s.c; })) s.c = (C[0] || [''])[0];
+  load(o.paint); var L = list(o.kind, o.wide && !o.noFile), C = CATS.filter(function (c) { return L.some(function (r) { return r.c === c[0]; }); }), box = el('div', { class: 'rqm-vr', 'data-draft': '' }); if (!C.some(function (c) { return c[0] === s.c; })) s.c = (C[0] || [''])[0];
   /* خانات ما ينقص الرد: تُكتب هنا فتدخل في مكانها من النص */
   var vars = function () { var M = left(ta.value); box.hidden = !M.length; box.replaceChildren.apply(box, M.map(function (k) { var i = el('input', { type: 'text', maxlength: '160', placeholder: EX[k] ? 'مثال: ' + EX[k] : '', 'aria-label': k }); i.addEventListener('change', function () { var v = i.value.trim(); if (!v) return; put(ta.value.split('{' + k + '}').join(v)); }); return el('label', {}, [el('span', {}, [k]), i]); })); if (o.onEdit) o.onEdit(); };
   var grow = function () { if (!ta.isConnected) return; ta.style.height = 'auto'; ta.style.height = Math.min(220, Math.max(56, ta.scrollHeight + 2)) + 'px'; };
