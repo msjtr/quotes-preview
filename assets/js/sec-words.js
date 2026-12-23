@@ -46,7 +46,10 @@ function event(x) { var k = String(x.k || ''), out = [], w = x.why || x.reason;
   if (/failed|locked$/.test(k) && k !== 'auth.account.locked') { var f = fail(x.why || k, x.reason); out.push(['لماذا؟', f[0]], ['المعنى', f[2]]); } else if (k === 'session.risk_flagged') { /* تُعرض بطاقات */ } else if (w && why(w)) out.push(['السبب', why(w)]);
   if (x.attempts && Number(x.attempts)) out.push(['عدد المحاولات', String(x.attempts)]);
   if (k === 'session.role_switched' && x.to) out.push(['الدور', (ROLE[x.from] || '') + (x.from ? ' ← ' : '') + (ROLE[x.to] || '')]);
-  if (x.chan) out.push(['أُرسل عبر', /whats/i.test(x.chan) ? 'واتساب' : /mail/i.test(x.chan) ? 'البريد' : /sms/i.test(x.chan) ? 'رسالة نصية' : plain(x.chan)]); return out; }
+  if (x.chan) out.push([/challenge_sent|password\.reset/.test(k) ? 'أُرسل عبر' : 'وسيلة التحقق', via(x.chan)]); return out; }
+/* وسيلة التحقق بالعربية — قيمة واحدة أو أكثر (email+whatsapp) */
+var VIA = { email: 'رمز البريد', email_code: 'رمز البريد', whatsapp: 'رمز واتساب', whatsapp_code: 'رمز واتساب', wa_link: 'ربط واتساب', totp: 'تطبيق المصادقة', extra_code: 'الرقم الإضافي', none: 'كلمة المرور فقط', off: 'رمز التسجيل موقوف' };
+function via(v) { return String(v || '').split('+').map(function (z) { return VIA[z] || plain(z); }).filter(Boolean).join(' + '); }
 var ROLE = { client: 'عميل', investor: 'شريك', marketer: 'مسوّق', staff: 'موظف' };
-window.__secW = { plain: plain, country: country, place: place, isp: isp, net: net, device: device, fail: fail, why: why, close: close, risks: risks, RISK: RISK, human: human, visit: visit, event: event, page: function (p) { return PG[p] === undefined ? (AR.test(p || '') ? p : '') : PG[p]; } };
+window.__secW = { plain: plain, country: country, place: place, isp: isp, net: net, device: device, fail: fail, why: why, close: close, risks: risks, RISK: RISK, human: human, visit: visit, event: event, via: via, page: function (p) { return PG[p] === undefined ? (AR.test(p || '') ? p : '') : PG[p]; } };
 })();
