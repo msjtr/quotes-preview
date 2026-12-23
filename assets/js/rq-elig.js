@@ -77,7 +77,7 @@ function kids(n) { return n ? [].slice.call(n.childNodes) : []; }
 function fields(n) { return [].map.call(n.querySelectorAll('.t2-field'), function (f) { var v = f.querySelector('.t2-field-v'); return [txt(f.querySelector('.t2-field-k')), v && v.querySelector('button,a,img') ? kids(v) : txt(v)]; }); }
 var H0 = null;
 /* أرقام المعاملات باتجاهها؛ والوقت يبقى نصًا كاملًا حتى لا تنعكس دقائقه */
-function bd(t) { return /\d:\d\d/.test(t) ? [t] : H0.bidi(t); }
+function bd(t) { t = String(t || ''); return /\d:\d\d/.test(t) ? [t] : t.split(/([A-Z]{2,4}-[A-Z0-9-]+|\d{4}-\d{2}-\d{2}|\d[\d,]*(?:\.\d+)?)/).map(function (x, i) { return i % 2 ? ltr(x) : x; }).filter(Boolean); }
 
 /* ════════ قطع الرسم ════════ */
 function sv(s, cls) { var d = document.createElement('span'); d.className = cls || ''; d.innerHTML = s; return d; } /* رسوم ثابتة وأرقام محسوبة فقط، لا نص من البيانات */
@@ -294,21 +294,28 @@ function pgMsg(C, H, S) {
 
 /* ════════ السجل: طريق في الوسط، العميل على جانب وفريق تيرا على الآخر ════════ */
 var LT = { bad: ['x', 'red'], ok: ['check', 'green'], sub: ['tray', 'sky'], up: ['clip', 'saffron'], open: ['eye', 'sky'], qt: ['coin', 'teal'], sign: ['doc', 'navy'], dec: ['check', 'violet'], exe: ['lock', 'green'] };
-function pgLog(C, H, S) {
-  var x = C.x, E = H.log(x, C.B, C.paint, 'data').map(function (r) { return { at: r[0], t: r[1], w: r[2], c: H.logC(r[1]) }; }), cats = [];
-  E = E.filter(function (r) { return !(/^أُنشئ الطلب من تيرا/.test(r.t) && E.some(function (y) { return y !== r && /^أنشأه/.test(y.t) && String(y.at).slice(0, 16) === String(r.at).slice(0, 16); })); }); E.forEach(function (r) { if (cats.indexOf(r.c) < 0) cats.push(r.c); });
-  var V = E.filter(function (r) { return (S.who === 'all' || (S.who === 'cl') === (r.w === 'العميل')) && (!S.cat || r.c === S.cat); }), G = [], dy = function (v) { return new Date(v).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }, nc = E.filter(function (r) { return r.w === 'العميل'; }).length;
+/* E: كل حدث {at وقته, t نصه, cl من العميل, w من فعله, c تصنيفه, g أيقونته, n تفصيل تحته} · cats تصنيفات القائمة */
+function roadLog(E, S, C, cats) {
+  var V = E.filter(function (r) { return (S.who === 'all' || (S.who === 'cl') === r.cl) && (!S.cat || r.c === S.cat); }), G = [], dy = function (v) { return new Date(v).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }, nc = E.filter(function (r) { return r.cl; }).length;
   V.forEach(function (r) { var d = dy(r.at), g = G[G.length - 1]; if (g && g.d === d) g.L.push(r); else G.push({ d: d, L: [r] }); });
   var sd = function (k, g, t, v) { var on = S.who === k; return el('button', { type: 'button', class: 'is-' + k + (on ? ' is-on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-go': '', 'data-live-ok': '', onclick: function () { S.who = on ? 'all' : k; C.paint(); } }, [tile(g[0], g[1], 46), el('b', {}, [t]), el('em', {}, [num(v)])]); };
-  return [el('section', { class: 'rqa-c rqa-lg1' }, [el('header', {}, [sd('cl', ['user', 'sky'], 'العميل', nc), el('div', { class: 'rqx-ok' }, [U.sel(S.cat || 'all', [['all', 'كل الأحداث']].concat(cats.map(function (c) { return [c, H.LK[c][0]]; })), function (v) { S.cat = v === 'all' ? '' : v; C.paint(); }, 'نوع الحدث')]), sd('tm', ['users', 'teal'], 'فريق تيرا', E.length - nc)]),
-    V.length ? null : el('div', { class: 'rqa-nil' }, [tile('hist', 'slate', 78), el('b', {}, ['لا أحداث بهذا الاختيار'])])].concat(G.map(function (g) { return el('div', { class: 'rqa-dy' }, [el('h4', {}, [g.d]), el('ol', {}, g.L.map(function (r) { var i = LT[r.c] || ['flag', 'slate'], cl = r.w === 'العميل'; return el('li', { class: cl ? 'is-cl' : 'is-tm' }, [tile(i[0], i[1], 40), el('div', {}, [el('b', {}, bd(nice(r.t).replace(/ — /g, '، '))), el('small', {}, [(cl ? '' : r.w.replace(/ · .*$/, '') + '، ') + hm(new Date(r.at))])])]); }))]); })))]; }
+  return el('section', { class: 'rqa-c rqa-lg1' }, [el('header', {}, [sd('cl', ['user', 'sky'], 'العميل', nc), cats.length > 1 ? el('div', { class: 'rqx-ok' }, [U.sel(S.cat || 'all', [['all', 'كل الأحداث']].concat(cats), function (v) { S.cat = v === 'all' ? '' : v; C.paint(); }, 'نوع الحدث')]) : el('span', {}), sd('tm', ['users', 'teal'], 'فريق تيرا', E.length - nc)]),
+    V.length ? null : el('div', { class: 'rqa-nil' }, [tile('hist', 'slate', 78), el('b', {}, ['لا أحداث بهذا الاختيار'])])].concat(G.map(function (g) { return el('div', { class: 'rqa-dy' }, [el('h4', {}, [g.d]), el('ol', {}, g.L.map(function (r) { return el('li', { class: r.cl ? 'is-cl' : 'is-tm' }, [tile(r.g[0], r.g[1], 40), el('div', {}, [el('b', {}, bd(nice(r.t).replace(/ — /g, '، ')))].concat((r.n || []).map(function (z) { return el('p', {}, [z]); }), [el('small', {}, [(r.cl ? '' : r.w + '، ') + hm(new Date(r.at))])]))]); }))]); }))); }
+function pgLog(C, H, S) {
+  var E = H.log(C.x, C.B, C.paint, 'data').map(function (r) { return { at: r[0], t: r[1], w: r[2], c: H.logC(r[1]) }; }), cats = [];
+  E = E.filter(function (r) { return !(/^أُنشئ الطلب من تيرا/.test(r.t) && E.some(function (y) { return y !== r && /^أنشأه/.test(y.t) && String(y.at).slice(0, 16) === String(r.at).slice(0, 16); })); }); E.forEach(function (r) { r.cl = r.w === 'العميل'; r.w = String(r.w).replace(/ · .*$/, ''); r.g = LT[r.c] || ['flag', 'slate']; if (cats.indexOf(r.c) < 0) cats.push(r.c); });
+  return [roadLog(E, S, C, cats.map(function (c) { return [c, H.LK[c][0]]; }))]; }
 
 /* ════════ التجميع ════════ */
+/* المحطة المفتوحة في وسط الشريط على الجوال */
+function scroll(root) { [].forEach.call(root.querySelectorAll('.rqa-rd, .rqa-fm'), function (l) { var o = l.querySelector('.is-on'); if (!o || l.scrollWidth <= l.clientWidth + 4) return; var a = o.getBoundingClientRect(), b = l.getBoundingClientRect(); l.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }); }
+/* القطع نفسها لبقية أنواع الطلبات (rq-kinds.js) */
+window.__rqA = { txt: txt, sar: sar, amt: amt, sv: sv, box: box, ttl: ttl, scene: scene, ribbon: ribbon, stamp: stamp, chips: chips, paper: paper, ILL: ILL, hbtn: hbtn, lk: lk, act: act, via: via, kids: kids, bd: bd, nice: nice, when: when, fold: fold, road: roadLog, scroll: scroll };
 var PG = { req: pgReq, dec: pgDec, grt: pgGrt, qt: pgQt, snd: pgSnd, adm: pgAdm, msg: pgMsg, log: pgLog };
 window.__rqElig = function (C, E, H) {
   var P = R.pages[0], r = P.cur; if (P.k !== 'elig' || P.v !== 'item' || !r || r.id !== C.x.id) return null; /* عند فتح قسم آخر تعود الحالة إلى القائمة (tq-key) فتُرسم صفحته هو */
   H0 = H; var S = st(C.x.id), B; try { B = (PG[C.tab] || pgReq)(C, H, S); } catch (e) { try { console.error('[rqe]', C.tab, e); } catch (y) { void y; } B = [el('section', { class: 'rqe-c' }, [note('bad', 'تعذّر عرض هذه الصفحة', 'أعد تحميل الصفحة.')])]; }
-  setTimeout(function () { [].forEach.call(P.R.querySelectorAll('.rqa-rd, .rqa-fm'), function (l) { var o = l.querySelector('.is-on'); if (!o || l.scrollWidth <= l.clientWidth + 4) return; var a = o.getBoundingClientRect(), b = l.getBoundingClientRect(); l.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }); }, 0);
+  setTimeout(function () { scroll(P.R); }, 0);
   return el('div', { class: 'eg9 eg10 eg12 eg13 rqe is-' + C.tab, 'data-sr': C.x.id }, [el('i', { class: 'eg12-hd', hidden: true }), head(P, C, H, S), panel(C, H, S), E.extra && E.extra.length ? el('div', { class: 'rqe-ext' }, E.extra) : null, C.tab === 'req' ? null : E.ob && (C.x.meta.ob || {}).open ? E.ob : null,
     el('div', { class: 'rqe-w eg12-sec', 'data-t': C.tab }, [].concat(B).filter(Boolean))]);
 };

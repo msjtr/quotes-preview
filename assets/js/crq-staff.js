@@ -365,6 +365,8 @@ if (x.need_approval) notes.push(note('warn', x.me && x.me.super ? 'رُفع ال
 if (x.exec_error) notes.push(note(x.exec_error === 'await_admin' ? 'warn' : 'bad', x.state === 'decision' ? 'تغيّر العقد بعد العرض فلم يُنفَّذ — راجع الحسبة وأعد الاعتماد ليصل العميل عرض محدّث.' : (x.exec_error === 'await_admin' ? 'وقّع العميل عقد التوحيد — التنفيذ وإغلاق العقود السابقة بيد المشرف العام، والعميل يرى «بانتظار تنفيذ الإدارة».' : 'وقّع العميل وتعذّر التنفيذ الآلي — لم يتغير العقد.'), [x.exec_error === 'await_admin' ? null : el('span', { text: x.exec_error })]));
 if (!editable(x) && (x.state === 'consent' || x.state === 'sign')) notes.push(note('info', 'الحسبة والمستند للقراءة فقط بعد إرسال الرابط — للتعديل: «سحب العرض وتعديله» من «الخطوة التالية».'));
 var body = KIND === 'merge' && MG.TABK.indexOf(ST.tab) >= 0 ? MG.tab(x, ST.tab) : ST.tab === 'req' ? tabReq(x) : ST.tab === 'calc' ? tabCalc(x) : ST.tab === 'guar' ? tabGuar(x) : ST.tab === 'chat' || ST.tab === 'msg' ? tabChat(x) : ST.tab === 'doc' ? tabDoc(x) : ST.tab === 'page' ? tabPage(x) : ST.tab === 'msg' ? tabMsg(x) : tabLog(x);
+if (window.__rqKinds) { var hk = window.__rqKinds.crq(x, { K: KIND, ST: ST, draw: draw, tabs: function () { return KIND === 'merge' ? MG.TABS : TABS; }, state: tabState, count: tabCnt, go: function (k) { ST.tab = k; keep(); draw(); }, primary: primary, more: moreItems, ask: askView, notes: notes, body: function () { return [].concat(body); }, steps: STEPS, stepAt: stepAt, closedAt: closedAt, legacy: legacy, editable: editable, turn: turnOf, next: nextText, cli: cliTrack, want: cliWant, exec: function (y) { return MG.execCard(y); },
+canAsg: function (y) { return !!(y.me && y.me.super) && !legacy(y) && y.state !== 'done' && y.state !== 'closed'; }, assign: function () { ST.ask = ST.ask && ST.ask.kind === 'assign' ? null : { kind: 'assign', to: x.assigned_to || '' }; draw(); } }); if (hk) return hk; } /* صفحة القسم الجديد «الطلبات» (rq-kinds.js) */
 return [headEl(x), askView(x)].concat(notes, [tabsEl(x), el('div', { class: 'cr-body', role: 'tabpanel' }, [].concat(body))]); /* v1126: رأس واحد مضغوط بدل بطاقتي الهوية و«الخطوة التالية» */
 }
 /* ═════════ v1126: رأس الطلب — سطر واحد للهوية والإجراء، ومسار مضغوط تحته
@@ -485,7 +487,7 @@ paintSave();
 return CHAIN;
 }
 function paintSave() { R.querySelectorAll('.cr-save').forEach(function (n) { n.replaceWith(saveInd()); }); }
-function paintHead() { var h = R.querySelector('.cr-hd'), t = R.querySelector('.cr-tabs'); if (h && !h.contains(document.activeElement)) h.replaceWith(headEl(ST.x)); if (t) t.replaceWith(tabsEl(ST.x)); } /* v1126 */
+function paintHead() { if (R.querySelector('.rqk')) { var nw = detailView()[0], a0 = R.querySelector('.rqk > .rqa-h'), b0 = nw && nw.querySelector && nw.querySelector(':scope > .rqa-h'); if (a0 && b0) a0.replaceWith(b0); return; } var h = R.querySelector('.cr-hd'), t = R.querySelector('.cr-tabs'); if (h && !h.contains(document.activeElement)) h.replaceWith(headEl(ST.x)); if (t) t.replaceWith(tabsEl(ST.x)); } /* v1126 */
 
 /* ── 1) الطلب — v879: بطاقتا العميل والعقد، الدفعات صفوفًا واضحة بحالتها، وبيانات الطلب بطاقات صغيرة ── */
 /* ═════════ v1127: «الطلب» — ما أرسله العميل فقط، للقراءة (القرار كله في «القرار والحسبة»)
@@ -986,7 +988,7 @@ try { var j = await api('GET', '/admin/api/crq/' + x.id + '/guar'); if (ST.guar 
 catch (e) { if (ST.guar !== me) return; me.err = e.message; me.code = e.code || ''; }
 me.busy = false; paintGuar();
 }
-function paintGuar() { var g = R.querySelector('#cr-guar'); if (g && ST.x) { g.innerHTML = ''; g.appendChild(guarCard(ST.x)); } }
+function paintGuar() { if (ST.x && ST.tab === 'guar' && R.querySelector('.rqk')) { draw(); return; } var g = R.querySelector('#cr-guar'); if (g && ST.x) { g.innerHTML = ''; g.appendChild(guarCard(ST.x)); } }
 function guarSugs(d) {
 var S = [];
 (d.alerts || []).forEach(function (a) {
