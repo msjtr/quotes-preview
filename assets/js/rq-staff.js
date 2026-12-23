@@ -391,7 +391,10 @@ function run(P) { return function () {
   if (X() && X().sup()) { watch(P); loadAll(P); if (P.box && P.v === 'item' && P.pgk && !P.rd) { P.rd = true; try { var n = X().page(P.pgk), o = P.box.lastElementChild; if (n && n !== o) { if (o) o.replaceWith(n); else P.box.appendChild(n); } } finally { P.rd = false; } } } paint(P, true); return P.R; }; }
 function reg() { var a = A(); if (!a || typeof a.page !== 'function') return false; PAGES.forEach(function (P) { a.page(P.key, P.t, P.g, run(P), ''); }); return true; }
 if (!reg()) { (window.__crqQ = window.__crqQ || []).push(reg); }
-/* بيانات تواصل العميل لرأس الطلب — قراءة فقط، مرة لكل عميل */
-var CT = {}; function contact(uid, cb) { if (!uid) return null; if (CT[uid] && !CT[uid].then) return CT[uid]; if (!CT[uid]) CT[uid] = Promise.resolve().then(function () { return A().sysx().sb('users?select=phone,email,tera_id&id=eq.' + encodeURIComponent(uid)); }).then(function (L) { return CT[uid] = (L && L[0]) || {}; }, function () { CT[uid] = null; return {}; }); CT[uid].then(function (d) { cb(d || {}); }); return null; }
+/* بيانات تواصل العميل لرأس الطلب: من سجل العملاء نفسه (/admin/api/clients) قراءة فقط. جدول users لا يقرؤه المتصفح لغير صاحب الحساب فيرجع فارغًا بلا خطأ.
+ * {ok:false} = لم تُقرأ أو لا سجل له: تُعرض «—» ولا يُقال «غير مسجَّل» */
+var CT = null, CTP = null, CTA = 0; function contact(uid, cb) { if (!uid) return { ok: false }; var g = function () { var c = CT[uid]; return c ? { ok: true, phone: c.phone, email: c.email, tera_id: c.no } : { ok: false }; };
+  if (CT && Date.now() - CTA < 3e5) return g(); if (!CTP) CTP = Promise.resolve().then(function () { return A().cmx().get('/admin/api/clients'); }).then(function (j) { if (!j || !Array.isArray(j.reg)) throw new Error('reg'); CT = {}; CTA = Date.now(); j.reg.forEach(function (c) { CT[c.id] = c; }); }).then(function () { CTP = null; }, function () { CTP = null; });
+  CTP.then(function () { cb(CT ? g() : { ok: false }); }); return CT ? g() : null; }
 window.__rqX = { contact: contact, ui: { el: el, btn: btn, pill: pill, ltr: ltr, num: num, tile: tile, ic: ic, money: money, day: day, sel: sel }, trial: TRIAL, facts: split, fic: FIC, ini: ini, back: function (P) { to(P, 'list'); refresh(P); }, file: function (id) { A().clientFile(id); }, rail: { fix: cjFix, last: cjLast, cur: cjCur, wt: WT }, pages: PAGES, kinds: KIND, guard: GUARD, split: split, cj: { elig: cjElig, settle: cjSettle, crq: cjCrq } };
 })();

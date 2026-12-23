@@ -120,3 +120,5 @@ html.pv-dark .rqa-db.is-x { color: #FF9C8D; } html.pv-dark .rqa-dk-o em { color:
 }
 .rqx .rqe .rqa-h ~ .rqa-dk .rqa-na > button:disabled { background: #DCE4EF !important; color: #47566F !important; box-shadow: none; opacity: 1 !important; } .rqx .rqe .rqa-h ~ .rqa-dk.is-ok .rqa-na > button:not(:disabled), .rqx .rqe .rqa-h ~ .rqa-dk.is-wait .rqa-na > button:not(:disabled) { background: #0A1F44 !important; color: #fff !important; box-shadow: 0 4px 0 #050F24 !important; }
 @container rqe (max-width: 640px) { .rqx .rqe .rqa-h1 { align-items: flex-start; } .rqx .rqe .rqa-fl { gap: 2px; padding: 6px 9px; font-size: 12.5px; line-height: 1.5; } .rqx .rqe .rqa-id p { gap: 6px 8px; } .rqx .rqe .rqa-cx { gap: 6px; } .rqx .rqe .rqa-cx li { padding: 5px 12px; } }
+/* بيانات التواصل صف مستقل دائمًا: شكل الرأس لا يتغير بطول البريد */
+@container rqe (min-width: 640.02px) { .rqx .rqe .rqa-cx { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; } }
