@@ -39,6 +39,8 @@ var R = el('div', { class: 'eg9 eg10 egl pqa', dir: 'rtl' });
 var ST = { loaded: false, err: '', saved: null, C: null, D: null, sec: 'link', can: false, busy: false, cp: '', rk: 'link', am: '', cpi: -1, big: '' };
 function url() { return location.origin + '/pqa/'; }
 function waOk(v) { var d = String(v || '').replace(/\D/g, ''); return /^05\d{8}$/.test(d) || /^9665\d{8}$/.test(d); }
+/* صفحات القسم الجديد «العروض والأسعار ← رابط الإعلانات» (rq-kinds.js): العرض هناك، والبيانات والحفظ من هنا */
+var ON = null; window.__pqaX = { ST: ST, RK: RK, FLD: FLD, PAGES: PAGES, url: url, waOk: waOk, dirty: function () { return dirty(); }, save: function () { return save(); }, load: function () { if (!ST.loaded) { ST.loaded = true; load(); } else if (ST.err) load(); }, undo: function () { ST.C = JSON.parse(JSON.stringify(ST.saved)); draw(); }, img: qrImg, name: qrName, fill: fillTxt, copy: copyTxt, big: bigView, on: function (f) { ON = f; } };
 function dirty() { return ST.C && JSON.stringify(ST.C) !== JSON.stringify(ST.saved); }
 function pop(ok, title, lines) {
   var box = el('div', { class: 'pqa-ov', role: 'dialog', 'aria-modal': 'true' }, [el('div', { class: 'pqa-pop' }, [tile(ok ? 'check-circle' : 'x-circle', ok ? 'green' : 'red', true), el('b', { text: title })].concat((lines || []).map(function (t) { return el('p', { text: t }); })).concat([btn('حسنًا', { cls: 'is-pri', on: function () { box.remove(); } })]))]);
@@ -137,6 +139,7 @@ function repliesBody(C) {
     el('div', { class: 'pqa-note', text: 'الصور PNG بدقة 4K — نزّلها وأرفقها مع الرد السريع من تطبيق الجوال (واتساب لا يقبل الصور في الردود السريعة من الكمبيوتر). الاختصار حروف وأرقام بلا مسافات، ويُفصل بين الكلمتين بالمدّة «ـ». أي تعديل هنا لا يغيّر واتساب — عدّل الرد هناك أيضًا، ويُعتمد هنا بعد «حفظ الإعدادات».' })];
 }
 function draw() {
+  if (ON) try { ON(); } catch (e) { void e; }
   css(); R.innerHTML = '';
   if (ST.err) { R.appendChild(el('div', { class: 'egl-card' }, [el('b', { text: 'تعذّر تحميل الإعدادات' }), el('p', { class: 'pqa-mut', text: ST.err }), btn('إعادة المحاولة', { ic: 'arrows-clockwise', on: load })])); return; }
   if (!ST.C) { R.appendChild(el('div', { class: 'pqa-mut', text: 'جارٍ التحميل…' })); return; }

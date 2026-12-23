@@ -664,6 +664,8 @@ function cancel() {
 /* ── إرسال رابط ── */
 function sendDlg() {
   var s = ST.send, close = function () { ST.dlg = null; draw(); };
+  /* نموذج «عرض جديد» في القسم الجديد (rq-kinds.js): العرض هناك، والإرسال من هنا */
+  try { var NV = R.closest('.rqm-mk') && window.__rqKinds && window.__rqKinds.send && window.__rqKinds.send({ s: s, busy: ST.busy, go: doSend, close: close, page: pvLink('verify'), pv: msgPreview }); if (NV) return el('div', { class: 'pq-ov' }, [NV]); } catch (e) { try { console.error('[rq-new]', e); } catch (z) { void z; } }
   return el('div', { class: 'pq-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'إرسال رابط عرض سعر' }, [el('div', { class: 'pq-dlg' }, [
     el('div', { class: 'hd' }, [tile('paper-plane-tilt', 'navy'), el('b', { text: 'إرسال رابط عرض سعر' }), el('span', { class: 'pq-sp' }, [btn('', { ic: 'x', aria: 'إغلاق', on: close })])]),
     el('div', { class: 'bd' }, [el('label', { class: 'pq-fld' }, ['اسم العميل', el('small', { text: 'اختياري' }), el('input', { value: s.name, maxlength: '80', oninput: function (e) { s.name = e.target.value; } })]),

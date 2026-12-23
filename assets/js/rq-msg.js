@@ -77,8 +77,8 @@ function askCard(a) { return el('div', { class: 'rqm-as' }, [el('small', {}, ['�
 /* ── المعاينة ── */
 var S = {}, PV = {}; function st(id) { return S[id] || (S[id] = { c: 'doc', t: '', pv: false, ch: '' }); }
 var KT = { defer: 'تأجيل دفعة', merge: 'توحيد عقود', settle: 'سداد مبكر' }, NT = '(الملاحظة)', PR = 'سداد قيمة المنتج';
-function pull(o, cb) { var k = o.no + '|' + o.name, p = PV[k]; if (p) { if (p.then) p.then(cb); return p.then ? null : p; }
-  PV[k] = Promise.resolve().then(function () { return T().post('/admin/api/msg/preview', { key: 'req_msg', name: o.name, ref: o.no }); }).then(function (j) { if (!j || !j.ok || !j.preview) throw new Error((j && j.message) || 'تعذّرت المعاينة.'); PV[k] = j.preview; }).catch(function (e) { PV[k] = { err: e.message || 'تعذّرت المعاينة.' }; setTimeout(function () { delete PV[k]; }, 15000); }); PV[k].then(cb); return null; }
+function pull(o, cb) { var key = o.key || 'req_msg', k = key + '|' + o.no + '|' + o.name, p = PV[k]; if (p) { if (p.then) p.then(cb); return p.then ? null : p; }
+  PV[k] = Promise.resolve().then(function () { return T().post('/admin/api/msg/preview', { key: key, name: o.name, ref: o.no }); }).then(function (j) { if (!j || !j.ok || !j.preview) throw new Error((j && j.message) || 'تعذّرت المعاينة.'); PV[k] = j.preview; }).catch(function (e) { PV[k] = { err: e.message || 'تعذّرت المعاينة.' }; setTimeout(function () { delete PV[k]; }, 15000); }); PV[k].then(cb); return null; }
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function rich(t) { return String(t || '').split('\n').map(function (l) { return el('p', {}, l.split(/(\*[^*\n]+\*|\{[^{}]{2,20}\})/).map(function (z) { return /^\*.+\*$/.test(z) ? el('b', {}, [z.slice(1, -1)]) : /^\{.+\}$/.test(z) ? el('mark', {}, [z.slice(1, -1)]) : z; })); }); }
 var CH = { acct: ['محادثة الطلب', 'chat', 'teal'], box: ['إشعار الحساب', 'bell', 'red'], wa: ['واتساب', 'phone', 'green'], mail: ['البريد', 'mail', 'sky'], push: ['إشعار الجوال', 'bell', 'red'] };
@@ -126,5 +126,5 @@ function picker(o) {
   ta.addEventListener('input', function () { vars(); grow(); }); vars(); setTimeout(grow, 0);
   return [el('div', { class: 'rqm-rp', 'data-draft': '' }, [el('div', { class: 'rqm-ct', role: 'group', 'aria-label': 'أقسام الردود الجاهزة' }, C.map(function (c) { var on = c[0] === s.c; return el('button', { type: 'button', class: on ? 'is-on' : '', 'aria-pressed': on ? 'true' : 'false', 'data-go': '', 'data-live-ok': '', onclick: function () { s.c = c[0]; o.paint(); } }, [tile(c[2], c[3], 32), el('b', {}, [c[1]])]); })),
     el('div', { class: 'rqa-rp', role: 'group', 'aria-label': 'ردود جاهزة' }, L.filter(function (r) { return r.c === s.c; }).map(function (r) { return el('button', { type: 'button', class: s.t === r.t && ta.value ? 'is-on' : '', 'data-go': '', 'data-live-ok': '', onclick: function () { s.t = r.t; put(fill(r.b, typeof o.V === 'function' ? o.V() : o.V)); o.paint(); } }, [r.t]); }))]), box]; }
-window.__rqMsg = { dock: dock, picker: picker, list: list, fill: fill, left: left };
+window.__rqMsg = { phone: phone, dock: dock, picker: picker, list: list, fill: fill, left: left };
 })();

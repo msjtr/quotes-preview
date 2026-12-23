@@ -34244,7 +34244,7 @@ window.__teraApp.rqx = {
   settled: async function () { await fsReqLoad(); return fsReqRows(''); },
   orders: async function () { await liveSoLoad(); return SO_PAY.filter(function (o) { return o.live; }).map(function (o) { return { r: o.live, name: o.custN || '', recv: o.recv || '', pay: o.pay || '', total: soTotal(o), lines: soLines(o) }; }); },
   /* عرض سعر المتجر: بنود القالب وحدود الخصم وأسبابه من الإعدادات نفسها، والحسبة نفسها */
-  sq: { on: function () { return tqOn(QTS); }, days: function () { return QTS.days; }, max: function () { return DSC.maxPct; }, disc: function () { return !!(DSC.on && DSC.on.sq); }, why: function () { return DSC.why.slice(); },
+  sq: { no: function (s) { return (s === 'quote' || s === 'offer' ? CU_TPL_ST.quote : CU_TPL_ST.ord).slice(); }, on: function () { return tqOn(QTS); }, days: function () { return QTS.days; }, max: function () { return DSC.maxPct; }, disc: function () { return !!(DSC.on && DSC.on.sq); }, why: function () { return DSC.why.slice(); },
     items: function (on, base, qty) { return (QTS.items || []).map(function (it) { const one = {}; one[it.id] = true; const z = tqExtras(QTS, one, base, qty)[0]; return { id: it.id, t: it.t, on: !!on[it.id], amt: z ? z[1] : 0 }; }); },
     off: function (D, tot) { const x = dsX(D, tot); return x.disc && Number(x.disc.amt) > 0 ? { amt: Number(x.disc.amt), t: dsLbl(x.disc) } : null; }, check: function (D, tot, no) { return dsCheck('sq', D, tot, tot, 'o:' + no) || {}; } },
   quotes: async function () { const A = []; for (let i = 0; i < 20; i++) { const j = await admRpc('admin_quotations_list', { p_limit: 100, p_offset: A.length }), R = (j && j.rows) || []; A.push.apply(A, R); if (R.length < 100 || A.length >= (Number(j.total) || 0)) break; }

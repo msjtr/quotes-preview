@@ -187,3 +187,5 @@ html.pv-dark .rql-t { --l: #3CC7A4; } html.pv-dark .rql-t.is-cl { --l: #6CB4F2; 
 /* حتى 1100: اسم النوع بلا عددٍ جانبي يقطعه */
 @media (min-width: 761px) and (max-width: 1100px) { .rqt-t button { flex-direction: column; gap: 5px; padding: 6px 2px 10px; text-align: center; } .rqt-t b { font-size: 13.5px; } }
 @media (min-width: 761px) and (max-width: 1100px) { .rql-g button { gap: 8px; padding-inline: 10px; } }
+/* «رابط الإعلانات» على الجوال: الأقسام الستة شبكة فوق، والصفحة تحتها */
+.rqm-sh.is-top { grid-template-columns: minmax(0, 1fr); } .rqm-sh.is-top .rqm-ix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px; border: 0; border-bottom: 1px solid var(--ln); } .rqm-sh.is-top .rqm-ii { flex-direction: column; justify-content: center; gap: 4px; min-height: 70px; padding: 7px 2px; font-size: 12.5px; text-align: center; } .rqm-sh.is-top .rqm-ii .cmx-tile { width: 26px; height: 29px; } .rqm-sh.is-top .rqm-wh .cmx-tile { display: none; }

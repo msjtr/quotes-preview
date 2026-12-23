@@ -4,7 +4,10 @@
 (function () {
 'use strict';
 var R = window.__rqX; if (!R) return;
-var U = R.ui, el = U.el, btn = U.btn, pill = U.pill, ltr = U.ltr, num = U.num, tile = U.tile, ic = U.ic;
+var U = R.ui, el = U.el, btn = U.btn, pill = U.pill, ltr = U.ltr, num = U.num, ic = U.ic;
+/* مقاسات الأيقونات في صفحات الطلبات والعروض (تصحيح المشرف العام 2026-12-24: كانت كبيرة): المقاس المطلوب ← المرسوم، في مكان واحد لكل الصفحات */
+var SZ = [[100, 64], [90, 58], [80, 54], [70, 48], [60, 42], [56, 40], [50, 38], [44, 34], [40, 32], [36, 29], [30, 26]];
+function tile(g, t, w, l) { w = w || 40; var z = SZ.filter(function (x) { return w >= x[0]; })[0]; return U.tile(g, t, z ? z[1] : w, l); }
 var ST = {};
 var TI = { req: ['tray', 'sky'], dec: ['check', 'saffron'], grt: ['shield', 'violet'], qt: ['coin', 'teal'], snd: ['mob', 'red'], adm: ['doc', 'green'], msg: ['chat', 'sky'], log: ['hist', 'slate'] };
 function st(id) { return ST[id] || (ST[id] = { pnl: '', who: 'all', cat: '', more: {} }); }
@@ -326,7 +329,7 @@ function pgLog(C, H, S) {
 /* المحطة المفتوحة في وسط الشريط على الجوال */
 function scroll(root) { [].forEach.call(root.querySelectorAll('.rqa-rd, .rqa-fm'), function (l) { var o = l.querySelector('.is-on'); if (!o || l.scrollWidth <= l.clientWidth + 4) return; var a = o.getBoundingClientRect(), b = l.getBoundingClientRect(); l.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }); }
 /* القطع نفسها لبقية أنواع الطلبات (rq-kinds.js) */
-window.__rqA = { frame: frame, dbtn: dbtn, txt: txt, sar: sar, amt: amt, sv: sv, box: box, ttl: ttl, scene: scene, ribbon: ribbon, stamp: stamp, chips: chips, paper: paper, ILL: ILL, hbtn: hbtn, lk: lk, act: act, via: via, kids: kids, bd: bd, nice: nice, when: when, fold: fold, road: roadLog, LT: LT, scroll: scroll };
+window.__rqA = { tile: tile, frame: frame, dbtn: dbtn, txt: txt, sar: sar, amt: amt, sv: sv, box: box, ttl: ttl, scene: scene, ribbon: ribbon, stamp: stamp, chips: chips, paper: paper, ILL: ILL, hbtn: hbtn, lk: lk, act: act, via: via, kids: kids, bd: bd, nice: nice, when: when, fold: fold, road: roadLog, LT: LT, scroll: scroll };
 var PX = R.pages[0]; /* القسم الذي فُتح منه الطلب: «الطلبات» أو «العروض والأسعار» */
 var PG = { req: pgReq, dec: pgDec, grt: pgGrt, qt: pgQt, snd: pgSnd, adm: pgAdm, msg: pgMsg, log: pgLog };
 window.__rqElig = function (C, E, H) {
