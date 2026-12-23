@@ -134,7 +134,7 @@ function weak(r) { var b = ((ST.D.rev || {}).v || {}).below || 3, T = ((Q.set() 
 function isLow(r) { return !r.followed_up && ((r.avg != null && Number(r.avg) < (((ST.D.rev || {}).v || {}).below || 3)) || weak(r).length > 0); }
 
 function ok(k) { try { return typeof X().can === 'function' ? !!X().can(k) : true; } catch (e) { return true; } }
-function tabs() { return TABS.filter(function (t) { return t[0] === 'inv' ? (typeof X().perm === 'function' && !!X().perm(t[5])) : ok(t[5]); }); }
+function tabs() { return TABS.filter(function (t) { return t[0] === 'inv' ? (typeof X().perm === 'function' && !!X().perm(t[5])) : ok(t[5]) && ok(t[4]); }); }
 function top() { try { window.scrollTo({ top: 0 }); } catch (e) { void e; } }
 function goTab(tab, sub, view) {
   var was = ST.set; ST.view[tab] = view || ''; if (tab === 'tk' && view && ST.TH && ST.TH[view] && !ST.TH[view].b) ST.TH[view].at = 0; if (sub) ST.sub[tab] = sub; ST.modal = null; ST.set = ''; ST.sv = '';

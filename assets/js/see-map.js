@@ -1,0 +1,21 @@
+/* see-map.js — «ماذا يشاهد» (stf_844): صفحة الواجهة ومفتاح عرضها، وما بداخلها من بيانات. المنع في القاعدة والخادم؛ وهنا القائمة وفتح الصفحة وتنبيه المحجوب.
+ * قبل تطبيق stf_844 لا أثر له. LIVE.see تضبطه platform.js (liveStaffRole). */
+(function () {
+'use strict';
+var PG = {"cu-list":"cu-list","cs-customers":"cu-list","cs-customer":"cu-list","cu-file":"cu-list","cu-new":"cu-new","cu-mem":"cu-mem","cu-elig":"cu-elig","cu-rq":"cu-elig","cu-quote":"cu-quote","cu-quote-ad":"cu-quote-ad","cu-crq-defer":"cu-crq","cu-crq-merge":"cu-crq","fin-req":"fin-req","cu-opin":"fin-req","cu-svc":"cu-svc","cs-requests":"cu-svc","cu-inbox":"cu-inbox","cu-docs-pq":"cu-docs-q","cu-docs-sq":"cu-docs-q","cu-docs-cq":"cu-docs-q","cu-rq-qt":"cu-docs-q","cu-docs-pc":"cu-docs-pc","cu-rq-ct":"cu-docs-pc","cu-docs-tl":"cu-docs-tl","cu-rq-lt":"cu-docs-tl","fin-cin":"fin-cin","fin-pay":"fin-cin","cu-trin":"fin-cin","fin-xfer":"fin-xfer","fin-gw":"fin-xfer","cu-payops":"fin-xfer","cu-paylinks":"fin-xfer","fin-plnew":"fin-xfer","pay-center":"fin-xfer","fin-rec":"fin-rec","fin-rec-merge":"fin-rec","fin-rec-defer":"fin-rec","fin-rec-settle":"fin-rec","fin-due":"fin-due","fin-send":"fin-due","fin-legal":"fin-due","fin-log":"fin-due","comm-rem":"fin-due","fin-grace":"fin-due","fin-out":"fin-out","cu-admx-tr":"fin-out","fin-case":"fin-case","fin-fee":"fin-fee","cu-admx-fee":"fin-fee","cu-admx-rp":"cu-admx-rp","cu-admx-rpc":"cu-admx-rp","par-list":"par-list","par-acct":"par-acct","par-opp":"par-opp","par-ctr":"par-ctr","par-ov":"par-ov","par-dep":"par-dep","par-wd":"par-wd","par-tr":"par-tr","par-cl":"par-cl","par-profit":"par-profit","par-diff":"par-diff","par-fees":"par-fees","par-stmt":"par-stmt","par-rep":"par-rep","cs-tickets":"cs-tickets","cs-ticket":"cs-tickets","cs-complaints":"cs-tickets","comm-dir":"comm-dir","cx":"cx","cx-dash":"cx","cx-review":"cx","cx-send":"cx","cx-log":"cx","cx-rate":"cx"};
+var PT = {"cu-list":[["money","العقود والدفعات"],["tel","الجوال والبريد"],["ident","الهوية والبيانات الشخصية"],["fin","الدخل والالتزامات"],["job","جهة العمل"],["addr","العنوان"],["files","المستندات"],["bank","الحسابات البنكية"],["notes","الملاحظات والسجل الداخلي"]],"cu-mem":[["pts","رصيد النقاط وحركتها"]],"cu-elig":[["price","عرض السعر والقيمة"],["guar","الضمان"],["notes","الملاحظات الداخلية"]],"cu-docs-pc":[["file","ملف العقد"]],"fin-cin":[["file","صورة الإيصال"]],"fin-xfer":[["cards","البطاقات والاشتراكات"],["rep","تقارير البوابة"]],"fin-due":[["bonds","السندات والضمانات"]],"fin-out":[["file","إيصال الحوالة"]],"par-list":[["money","أرصدته وحركاته"]]};
+var SC = {"cu":["cu-list","cu-new","cu-mem","cu-elig","cu-quote","cu-quote-ad","cu-crq","fin-req","cu-svc","cu-inbox","cu-docs-q","cu-docs-pc","cu-docs-tl"],"fin":["fin-cin","fin-xfer","fin-rec","fin-due","fin-out","fin-case","fin-fee","cu-admx-rp"],"par":["par-list","par-acct","par-opp","par-ctr","par-ov","par-dep","par-wd","par-tr","par-cl","par-profit","par-diff","par-fees","par-stmt","par-rep"],"comm-hub":["cs-tickets","comm-dir","cx"]};
+function up(k) { for (var i = 0; i < 6 && k && !PG[k]; i++) k = typeof window.__tqnUp === 'function' ? window.__tqnUp(k) : ''; return k && PG[k] || ''; }
+window.__SEE = { key: up, sec: SC, parts: PT };
+/* ما حُجب عنه داخل الصفحة المفتوحة: يُقال له بدل أن تبدو فارغة */
+var last = '';
+function strip() {
+  var A = window.__teraApp, k = '', L = []; try { if (A && A.at && A.cmx && A.seeOn && A.seeOn()) { k = up(A.at()); if (k && PT[k]) { var c = A.cmx(); L = PT[k].filter(function (p) { return !c.perm('see.' + k + '.' + p[0]); }).map(function (p) { return p[1]; }); } } } catch (e) { L = []; }
+  var root = document.getElementById('pv-root'), old = document.querySelector('.see-off'), sig = k + L.join();
+  if (!L.length) { if (old) old.remove(); last = ''; return; }
+  if (!root || (old && last === sig && root.contains(old))) return; if (old) old.remove();
+  var d = document.createElement('div'); d.className = 'see-off'; d.setAttribute('role', 'note'); d.textContent = 'محجوب عنك في هذه الصفحة: ' + L.join('، ') + '. اطلبه من المشرف العام.';
+  d.style.cssText = 'margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--t2-line,#d5dcea);background:var(--t2-surface-2,#f1f6f9);color:inherit;font-weight:600;line-height:1.7'; root.insertBefore(d, root.firstChild); last = sig;
+}
+setInterval(strip, 700);
+})();

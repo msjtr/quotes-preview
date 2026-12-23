@@ -227,7 +227,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     return { set: set, icon: icon, name: name, order: order };
   }
   function has(A, r) { return (ALIAS[r] || [r]).some(function (k) { return A.set[k]; }); }
-  function visible(A, i) { if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.sup(); } catch (err) { return false; } }
+  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.sup(); } catch (err) { return false; } }
     return !!A.set[i[0]] || i[2].every(function (r) { return has(A, r); }); }
 
   function groups(A) {
@@ -284,7 +284,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
       /* المنصة تمسح تمييز البنود في كل رسم — يُعاد التمييز بعده */
       new MutationObserver(mark).observe(nav, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
     }
-    var sig = A.order.join(',') + (window.__PGL ? '|g' : '');
+    var sig = A.order.join(',') + (window.__PGL ? '|g' : '') + '|' + groups(A).reduce(function (n, g) { return n + g[1].map(function (i) { return i[0]; }).join(); }, '');
     if (nav.getAttribute('data-sig') !== sig) {
       var html = PTN ? '' : FLAG; /* v1773: لا شريط «المنصة الجديدة — قيد البناء» في منصة الشريك */
       var secOpen = ''; /* v1776: قسم رئيسي يضم مجموعاته — رأس بقالب رأس المجموعة نفسه، والمجموعات تحته بالتصميم نفسه */
