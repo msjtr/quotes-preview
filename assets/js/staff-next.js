@@ -52,7 +52,7 @@
     ['', [['par-rep', 'تقارير الشركاء', ['par']]], 'قسم الشركاء'], /* بند واحد — الأقسام تبويبات داخل الصفحة */
     ['', [['comm-hub', 'مركز التواصل', ['comm-hub']]]], /* بند واحد — الإرسال · التذاكر والمراسلات · جهات الاتصال · تجربة العملاء أقسام داخل الصفحة (comm-staff.js) */
     ['', [['cu-secc', 'مركز الأمان', ['cu']]]], /* v2145: بند واحد — نظرة عامة · الصفحات · الحسابات · الصلاحيات · السجل · الإعدادات أقسام داخل الصفحة (sec-staff.js) */
-    ['', [['team-hub', 'الفريق', ['team-hub']]]], /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
+    ['', [['team-hub', 'الموظفون', ['team-hub']], ['team-mkt', 'المسوّقون', ['team-hub']]], 'الفريق'], /* v2163: صفحتان مستقلتان */ /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['', [['sys', 'إعدادات النظام', ['sys']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
   ];
   /* v1773: قائمة منصة الشريك — الأقسام الأربعة بصفحاتها المعتمدة (docs/partners/PLAN.md — القسم 3) */
@@ -84,7 +84,7 @@
     'comm': 'comm-hub', 'comm-dir': 'comm-hub', 'comm-send': 'comm-hub', 'comm-rep': 'comm-hub', 'sys-push': 'comm-hub', 'cs-tickets': 'comm-hub', 'cx': 'comm-hub',
     'comm-inv': 'comm-hub', 'sys-invites': 'comm-hub', 'sys-msgc': 'comm-hub', 'sys-msg': 'comm-hub', 'sys-tpl': 'comm-hub', 'sys-ntpl': 'comm-hub', 'comm-tpl': 'comm-hub', 'sys-csend': 'comm-hub', 'sys-cx': 'comm-hub', 'sys-cx-tpl': 'comm-hub', 'sys-bot': 'comm-hub',
     'cs-ticket': 'comm-hub', 'cx-dash': 'comm-hub', 'cx-review': 'comm-hub', 'cx-send': 'comm-hub', 'cx-log': 'comm-hub',
-    'soon-emp': 'team-hub', 'soon-par': 'par-opp', 'soon-mkt': 'team-hub', 'adm-more': 'adm-home', 'par': 'par-opp' /* v1771 · v1774 */, 'par-opp-ext': 'par-opp' /* v1772 */, 'pt-opp-ext': 'pt-opp' /* v1773 */, 'par-rec-opp': 'par-ctr', 'par-rec-ext': 'par-ctr', 'pt-rec-opp': 'pt-ctr', 'pt-rec-ext': 'pt-ctr' /* v1819 */
+    'soon-emp': 'team-hub', 'soon-par': 'par-opp', 'soon-mkt': 'team-mkt', 'adm-more': 'adm-home', 'par': 'par-opp' /* v1771 · v1774 */, 'par-opp-ext': 'par-opp' /* v1772 */, 'pt-opp-ext': 'pt-opp' /* v1773 */, 'par-rec-opp': 'par-ctr', 'par-rec-ext': 'par-ctr', 'pt-rec-opp': 'pt-ctr', 'pt-rec-ext': 'pt-ctr' /* v1819 */
   };
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
@@ -153,9 +153,9 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'adm-home': 'teal', 'cu-list': 'blue', 'cu-new': 'blue', 'cu-pf-ver': 'blue', 'cu-pf-launch': 'blue', 'cu-pf-req': 'blue', 'cu-mem': 'blue', 'cu-secc': 'teal', 'cpg': 'teal', 'cpg-access': 'teal', 'cpg-log': 'navy', 'cu-inbox': 'violet',
     'cu-quote': 'teal', 'cu-quote-ad': 'teal', 'cu-svc': 'violet', 'cu-crq-defer': 'violet', 'cu-crq-merge': 'teal', 'cu-elig': 'teal', 'cu-docs-pq': 'violet', 'cu-docs-pc': 'teal', 'cu-docs-sq': 'violet',
     'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'fin-rec-cash': 'saffron', 'fin-rec-merge': 'saffron', 'fin-rec-defer': 'saffron', 'fin-rec-settle': 'saffron', 'fin-grace': 'saffron', 'fin-case': 'saffron', 'cu-admx-rp': 'blue',
-    'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-tr': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'saffron', 'pay-center': 'slate'
+    'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'team-mkt': 'saffron', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-tr': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'saffron', 'pay-center': 'slate'
   };
-  GLY['comm-hub'] = 'chat-circle-dots'; COLK['comm-hub'] = 'red'; GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users';
+  GLY['comm-hub'] = 'chat-circle-dots'; COLK['comm-hub'] = 'red'; GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users'; GLY['team-mkt'] = 'megaphone-simple';
   Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'handshake', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-bank': 'bank', 'par-tr': 'bank', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-msg': 'chat-circle-dots' }); /* v1773 */
   Object.assign(COLK, { 'pt-home': 'teal', 'pt-opp': 'violet', 'pt-rec-opp': 'violet', 'pt-rec-ext': 'violet', 'pt-ctr': 'violet', 'pt-ov': 'saffron', 'pt-dep': 'saffron', 'pt-tx': 'saffron', 'pt-profit': 'saffron', 'pt-wd': 'saffron', 'pt-bank': 'saffron', 'pt-wdh': 'saffron', 'pt-stmt': 'saffron', 'pt-rep': 'blue', 'pt-msg': 'teal' });
   Object.assign(GLY, { 'par-tr': 'bank', 'par-opp': 'storefront', 'par-rec-opp': 'handshake', 'par-rec-ext': 'arrows-clockwise', 'par-ctr': 'handshake', 'par-ov': 'wallet', 'par-dep': 'arrow-down', 'par-tx': 'list-checks', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-wdh': 'receipt', 'par-stmt': 'file-text', 'par-rep': 'chart-bar' }); /* v1771: قسم الشركاء */
@@ -241,7 +241,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
   window.__tqnTile = function (k) { return iconOf(LAST, k); };
   if (!PTN) window.__tqnUp = upOf;
   /* v2150: صفحات قديمة لم يبقَ لها مدخل — تفتح مكانها الحالي بدل شاشة قديمة */
-  var MOVED = { 'sys-team': 'team-hub', 'sys-staff': 'team-hub', 'sys-acct': 'team-hub', 'soon-emp': 'team-hub', 'soon-mkt': 'team-hub', 'soon-par': 'par-list', 'sys-replies': 'sys-rp' };
+  var MOVED = { 'sys-team': 'team-hub', 'sys-staff': 'team-hub', 'sys-acct': 'team-hub', 'soon-emp': 'team-hub', 'soon-mkt': 'team-mkt', 'soon-par': 'par-list', 'sys-replies': 'sys-rp' };
   if (!PTN) (function reg(n) { var a = window.__teraApp; if (!a || typeof a.page !== 'function') { if (n < 200) setTimeout(function () { reg(n + 1); }, 100); return; } Object.keys(MOVED).forEach(function (k) { a.page(k, '', ['info', 'navy'], function () { setTimeout(function () { if (window.__lvKey === k || !window.__lvKey) a.go('other', MOVED[k]); }, 0); return document.createElement('div'); }, ''); }); })(0);
 
   /* القسم الموجود في القائمة الأصلية يُفتح بزرّه نفسه (معالج المنصة نفسه)، وغيره بواجهة المنصة المعلنة */
