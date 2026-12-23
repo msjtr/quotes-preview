@@ -397,7 +397,7 @@ if (!reg()) { (window.__crqQ = window.__crqQ || []).push(reg); }
 /* بيانات تواصل العميل لرأس الطلب: من سجل العملاء نفسه (/admin/api/clients) قراءة فقط. جدول users لا يقرؤه المتصفح لغير صاحب الحساب فيرجع فارغًا بلا خطأ.
  * {ok:false} = لم تُقرأ أو لا سجل له: تُعرض «—» ولا يُقال «غير مسجَّل» */
 var CT = null, CTP = null, CTA = 0; function contact(uid, cb) { if (!uid) return { ok: false }; var g = function () { var c = CT[uid]; return c ? { ok: true, phone: c.phone, email: c.email, tera_id: c.no } : { ok: false }; };
-  if (CT && Date.now() - CTA < 3e5) return g(); if (!CTP) CTP = Promise.resolve().then(function () { return A().cmx().get('/admin/api/clients'); }).then(function (j) { if (!j || !Array.isArray(j.reg)) throw new Error('reg'); CT = {}; CTA = Date.now(); j.reg.forEach(function (c) { CT[c.id] = c; }); }).then(function () { CTP = null; }, function () { CTP = null; });
+  if (CT && Date.now() - CTA < 3e5) return g(); if (!CTP) CTP = Promise.resolve().then(function () { return A().cmx().get('/admin/api/clients'); }).then(function (j) { if (!j || !Array.isArray(j.reg)) throw new Error('reg'); CT = {}; CTA = Date.now(); j.reg.concat(j.both || []).forEach(function (c) { CT[c.id] = c; }); }).then(function () { CTP = null; }, function () { CTP = null; });
   CTP.then(function () { cb(CT ? g() : { ok: false }); }); return CT ? g() : null; }
 /* فتح طلب برقمه (من الإشعار): القائمة تُحمَّل ثم يُفتح الطلب على محادثته */
 window.__rqOpen = function (k, no) { var q = k === 'store' && /^QOT/.test(no), P = PAGES[q ? 1 : 0], n = 0; if (q) k = 'sq'; /* عروض المتجر في «العروض والأسعار» */ leave(P); P.k = k; P.v = 'list'; P.cur = null; delete P['at' + k]; A().go('other', P.key); loadK(P, k, true);

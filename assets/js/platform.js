@@ -27185,7 +27185,7 @@ function liveEvents() {
 }
 /* ===== للموظف: عقود العملاء والسندات وعمليات بوابة الدفع ===== */
 let LN_P = null; /* v577: طلب واحد لقائمة العملاء مهما تعدد الطالبون */
-async function liveNames() { if (!LIVE_DATA.clients) { if (!LN_P) LN_P = admClients('').then(function (j) { LIVE_DATA.clients = j; }).catch(function () { /* */ }).then(function () { LN_P = null; }); await LN_P; } const M = {}; ((LIVE_DATA.clients && LIVE_DATA.clients.reg) || []).forEach(function (r) { M[r.id] = r.name; }); return M; }
+async function liveNames() { if (!LIVE_DATA.clients) { if (!LN_P) LN_P = admClients('').then(function (j) { LIVE_DATA.clients = j; }).catch(function () { /* */ }).then(function () { LN_P = null; }); await LN_P; } const M = {}; ((LIVE_DATA.clients && LIVE_DATA.clients.reg) || []).concat((LIVE_DATA.clients && LIVE_DATA.clients.both) || []).forEach(function (r) { M[r.id] = r.name; }); return M; }
 const LIVE_RV = (r) => r === 'needs_review' ? DS.badge('يحتاج مراجعة', 'warn') : DS.badge('سليم', 'ok');
 function admCtPage() {
   return admMount('ct', 'عقود العملاء', async function () {
@@ -29700,7 +29700,7 @@ function lvSrShort(x) { const fv = function (k) { const f = (x.fields || []).fil
   return (x.contract_nos || []).join(' + '); }
 const LV_SRK = [['settle', 'سداد عقد كامل', 'handshake', 'طلبات المخالصة وسداد العقد كاملًا'], ['defer', 'تأجيل دفعة', 'clock', 'كل دفعة مؤجَّلة وعقد تأجيلها'], ['merge', 'توحيد العقود', 'stack', 'الدفعات المنقولة إلى العقد الموحّد']];
 const lvSrOpenSt = (x) => x.status === 'submitted' || x.status === 'in_review';
-function lvSrNames() { const N = {}; ((LIVE_DATA.clients && LIVE_DATA.clients.reg) || []).forEach(function (c) { N[c.id] = c.name; }); return N; }
+function lvSrNames() { const N = {}; ((LIVE_DATA.clients && LIVE_DATA.clients.reg) || []).concat((LIVE_DATA.clients && LIVE_DATA.clients.both) || []).forEach(function (c) { N[c.id] = c.name; }); return N; }
 const LIVE_PAGES = { client: {},
   admin: {  'pay-center': function () { return window.pxvTab('s'); }, 'cs-customer': admPfFilePage, 'cu-file': admPfFilePage, 'cu-pf-file': admPfFilePage, 'cu-pf-mig': function () { return e('div', { class: 't2-stack adm-live' }, cuPfMigPage()); }, /* v499: العملاء المنقولون (حساباتهم في المنصة) — رسالة تدشين الهوية الجديدة */ 'cu-pf-files': admPfFilesPage, 'cu-list': admPfFilesPage, 'cs-customers': admPfFilesPage, 'cu-pf-ver': admVerPage, 'cs-requests': admQuotesPage,
     sys: admSysPage, 'sys-roles': teamMoved, 'sys-role': teamMoved, 'sys-titles': teamMoved, 'sys-org': admOrgPage,

@@ -130,7 +130,7 @@ function tiles(L, on, go, lb) { return el('nav', { class: 'rqa-mt', 'aria-label'
 function talk(o) { var last = '', B = []; o.rows.forEach(function (m) { var d = m.at ? mn(m.at, { weekday: 'long', day: 'numeric', month: 'long' }) : ''; if (d && d !== last) { B.push(el('li', { class: 'is-day' }, [d])); last = d; } B.push(el('li', { class: m.sys ? 'is-sys' : m.me ? 'is-me' : '' }, m.n.concat([m.s ? el('small', {}, [m.s]) : null]))); });
   var bd1 = el('div', { class: 'rqa-ch-b' }, [B.length ? el('ol', {}, B) : nil(['chat', 'teal'], o.busy ? 'جارٍ القراءة…' : 'لا رسائل بعد')]); setTimeout(function () { bd1.scrollTop = bd1.scrollHeight; }, 0);
   return el('section', { class: 'rqa-c rqa-ch' }, [el('header', {}, [el('i', { class: 'rqm-av', 'aria-hidden': 'true' }, [o.cur || P0().cur ? X.ini(o.cur || P0().cur) : '']), el('span', {}, [el('b', {}, [o.name]), el('small', {}, [o.sub])])]), bd1,
-    el('footer', {}, window.__rqMsg.dock(o.dock))]); }
+    o.end ? el('footer', { class: 'is-end' }, [el('p', { class: 'rqe-e' }, [o.end])]) : el('footer', {}, window.__rqMsg.dock(o.dock))]); }
 function clipB(on, t, f) { return el('button', { type: 'button', class: 'rqa-ak' + (on ? ' is-on' : ''), 'aria-label': t, title: t, 'data-live-ok': '', onclick: f }, [ic('clip', 18)]); }
 function hhmm(t) { return new Date(t).toLocaleTimeString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit' }).replace(' ', '\u00a0'); }
 /* رسالة الحالة الحالية: قالبها من «قوالب الرسائل» */
@@ -252,7 +252,7 @@ function smSend(id, paint) { var c = sm(id), t = String(c.txt || '').trim(), G =
 /* اسم الطلب كما يكتبه الخادم في الرسالة (goods في ordermsg.js) */
 function soName(L) { var n = L.length - 1; return n < 0 ? 'المتجر' : String(L[0].t).slice(0, 80) + (n === 0 ? '' : n === 1 ? ' ومنتج آخر' : n === 2 ? ' ومنتجين آخرين' : n <= 10 ? ' و' + n + ' منتجات أخرى' : ' و' + n + ' منتجًا آخر'); }
 function smTalk(r, v, o, paint) { var c = sm(v.id), l = o.lines[0]; var ta = el('textarea', { rows: '1', maxlength: '1000', placeholder: 'اكتب رسالتك…', 'aria-label': 'رسالتك إلى العميل', oninput: function () { c.txt = ta.value; } }); ta.value = c.txt;
-  return talk({ name: r.name, cur: r, sub: 'تصله في حسابه وواتساب وإشعار الجوال والبريد', busy: !c.at, rows: c.rows.map(function (m) { return { me: m.who === 'staff', at: m.at, s: (m.who === 'staff' ? 'فريق تيرا' : 'العميل') + '، ' + hhmm(m.at), n: String(m.body).split('\n').map(function (t) { return el('p', {}, [t]); }) }; }),
+  return talk({ end: v.status === 'cancel' || v.status === 'refund' ? 'انتهى هذا الطلب، والمحادثة للاطلاع.' : '', name: r.name, cur: r, sub: 'تصله في حسابه وواتساب وإشعار الجوال والبريد', busy: !c.at, rows: c.rows.map(function (m) { return { me: m.who === 'staff', at: m.at, s: (m.who === 'staff' ? 'فريق تيرا' : 'العميل') + '، ' + hhmm(m.at), n: String(m.body).split('\n').map(function (t) { return el('p', {}, [t]); }) }; }),
     dock: { id: v.id, kind: 'store', kind_t: soName(o.lines), wide: true, noFile: true, no: r.no, name: r.name, V: { 'الاسم': String(r.name || '').split(' ')[0], 'رقم الطلب': r.no, 'المنتج': l ? l.t : '', 'رقم التتبع': (v.ship || {}).tracking || '', 'شركة الشحن': (v.ship || {}).carrier || '' }, ta: ta, busy: c.busy, err: c.err || c.er || '', paint: paint, send: function (t) { return el('button', { type: 'button', class: 'rqe-b1 is-pri rqx-ok', 'data-live-ok': '', disabled: c.busy ? true : null, onclick: function () { smSend(v.id, paint); } }, [t]); } } }); }
 function store(P, o, paint) {
   smLoad(o.v.id, paint);
