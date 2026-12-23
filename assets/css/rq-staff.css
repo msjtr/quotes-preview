@@ -174,3 +174,4 @@
 .tq-next .rqv-eng .sr-full > .tqn-st.tqn-drt { display: flex !important; gap: 4px; margin: 0 0 14px !important; padding: 5px !important; border: 1px solid var(--ln) !important; border-radius: 14px; background: var(--sf) !important; } .tq-next .rqv-eng .sr-full > .tqn-st.tqn-drt .tqn-st-b { min-height: 44px; color: var(--mute); background: none; } .tq-next .rqv-eng .sr-full > .tqn-st.tqn-drt .tqn-st-b.is-on { background: #0A1F44; color: #fff; }
 .tq-next .rqv-eng .sr-full.tqn-drw-on > :not(.tqn-st):not(section), .tq-next .rqv-eng .sr-full.tqn-drw-on > section.tqn-st-hide { display: none !important; }
 .tq-next .rqv .tqn-step.is-cur b { color: #fff; } .tq-next .rqv-eng .sr-full-top { display: flex !important; flex-wrap: wrap; align-items: center; gap: 10px; } .tq-next .rqv-eng .sr-full-top > * { flex: 0 1 auto !important; width: auto !important; margin: 0 !important; }
+.tq-next .rqv-eng .sr-full-top.is-0 { display: none !important; }
