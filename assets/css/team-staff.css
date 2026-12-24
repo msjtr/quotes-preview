@@ -352,7 +352,7 @@ html.pv-dark .tmx { --slot: #0B1426; } html.pv-dark .tmx .tv-ac small.is-red { c
 @container cmx (max-width: 760px) { .tmx .ln-pk { padding: 12px; } .tmx .ln-pk section { grid-template-columns: minmax(0, 1fr); } .tmx .ln-e { grid-template-columns: minmax(0, 1fr); } .tmx .tj-l .ln-l li { flex-wrap: wrap; gap: 2px 9px; padding: 9px 11px; } .tmx .tj-l .ln-l li > span { flex: 1 1 calc(100% - 50px); } .tmx .ln-l li > div:not(.ln-e) { margin-inline-start: auto; } .tmx .tj-oi { width: 100%; } .tmx .tj-mo { grid-template-columns: 120px minmax(0, 1fr); } .tmx .tmx-ew .tmx-ed { margin: 10px; padding: 18px 16px; } .tmx .tmx-ew .tmx-et .cmx-sel { flex: 1 1 calc(50% - 6px); max-width: none; } }
 @media (max-width: 640px) { #tmx-zm > header { flex-wrap: wrap; gap: 8px; padding: 8px 12px; } #tmx-zm > header strong { font-size: 15px; } #tmx-zm > header > div { order: 3; flex: 1 1 100%; justify-content: center; } }
 .tmx .ln-l li > div:not(.ln-e) button svg { display: block; width: 18px; height: 18px; } .tmx .tp-n { grid-column: 1 / -1; white-space: nowrap; }
-.tmx .t2-dpw { background: none; }
+.tmx .t2-dpw, .tmx .t2-dpw.is-open { background: none !important; }
 /* «المقدمة والخاتمة» و«الخط والتصميم»: محتوى القسم مباشرة، بلا بطاقة ثانية ولا عنوان مكرر */
 .tmx .tj3-p > .tj-b > .tv-cd { margin-top: 18px; border-radius: 0; background: none; box-shadow: none; } .tmx .tj3-p > .tj-b > .tv-cd > header { display: none; } .tmx .tj3-p > .tj-b > .tv-cd > .tv-cd-b { padding: 0; }
 .tmx .tj3-p > .tj-b > .tv-cd :is(.tj-g, .cmx-swr) { padding: 16px 0; border: 0; border-top: 1px solid var(--ln); border-radius: 0; background: none; } .tmx .tj3-p > .tj-b > .tv-cd .tmx-f { gap: 0; }
