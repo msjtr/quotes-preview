@@ -25068,7 +25068,7 @@ function tlPdfO() {
   const kv = [['الجهة', nm], to.d ? ['الإدارة أو القسم', to.d] : null, to.c ? ['المدينة', to.c] : null].filter(Boolean);
   const html = tlSan(D.body), box = document.createElement('div'); box.innerHTML = html;
   /* v1429: المرسل إليه بعمودين محاذيين (التسمية بعرض ثابت والقيمة بجانبها) بدل توزيعهما على طرفي السطر */
-  const B = [d3Card('المرسل إليه', 'user', [e('div', { class: 'tl-to' }, kv.map(function (x) { return e('div', {}, [e('span', {}, x[0]), e('b', {}, x[1])]); }))], 'is-tlto'), d3Card('الموضوع', 'info', [e('p', { class: 'tl-subj' }, C.subject || '—')])];
+  const B = [d3Card('المرسل إليه', 'user', [e('div', { class: 'tl-to' }, kv.map(function (x, i) { return i ? e('div', {}, [e('span', {}, x[0]), e('b', {}, x[1])]) : e('div', { style: 'display:block' }, [e('b', {}, x[1])]); /* v2276: اسم المرسل إليه بلا كلمة «الجهة» */ }))], 'is-tlto'), d3Card('الموضوع', 'info', [e('p', { class: 'tl-subj' }, C.subject || '—')])];
   const atts = String(D.atts || '').split('·').map(function (s) { return s.trim(); }).filter(Boolean);
   /* الملاحق: من أول عنوان يبدأ بـ«ملحق» (ومعه فاصل الصفحة قبله) — تأتي بعد الختام والاعتماد */
   const nodes = [].slice.call(box.childNodes).filter(function (n) { return !(n.nodeType === 3 && !n.nodeValue.trim()); });
@@ -25077,7 +25077,7 @@ function tlPdfO() {
   const main = ax >= 0 ? nodes.slice(0, ax) : nodes, apx = ax >= 0 ? nodes.slice(ax) : [];
   const M = tlBodyBlocks(main, true, D);
   if (D.close) M.add(e('div', { class: 'tl-close' }, D.close));
-  if (atts.length) M.add(e('div', { class: 'tl-atl' }, 'المرفقات: ' + atts.map(function (a, k) { return (k + 1) + '. ' + a; }).join('  ·  ')));
+  if (atts.length) { M.add(e('div', { class: 'tl-atl' }, [e('b', {}, 'المرفقات:')])); atts.forEach(function (a, k) { M.add(e('div', { class: 'tl-li' }, [e('i', { class: 'tlx-n' }, String(k + 1)), e('div', {}, a)])); }); } /* v2276: كل مرفق في سطر برقمه */
   M.fin(); M.out.forEach(function (b) { B.push(b); });
   const seed = C.no || 'TL-DRAFT';
   const ap = d3ApprWide(seed, 'tl', { a_qr: sh.qr === false ? false : undefined, a_bar: C.no && sh.bar !== false ? undefined : false, a_seal: sh.seal === false ? false : undefined });
