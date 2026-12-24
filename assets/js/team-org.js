@@ -7,7 +7,7 @@ window.__teamOrg = function (K) {
 var el = K.el, btn = K.btn, pill = K.pill, num = K.num, tile = K.tile, ic = K.ic, W = K.W, norm = K.norm, sel = K.sel, none = K.none, nt = K.nt, err = K.err, inp = K.inp, rpc = K.rpc, ask = K.ask, done = K.done, go1 = K.go1, draw = K.draw, see = K.see, ST = K.ST;
 var S = { v: 'org', dep: '', role: '', em: false, q: '', nm: null, ed: null, lg: { k: 'all', q: '', s: 'new', n: '10', p: 1 }, L: {} };
 var WHY = ['تكليف بمهام جديدة', 'تغيّر المسمّى أو القسم', 'صلاحية مؤقتة لإنجاز عمل', 'انتهاء الحاجة إلى الصلاحية'];
-var SEC = { 'قسم العملاء': ['users', 'sky'], 'الطلبات والعقود': ['file', 'violet'], 'المالية': ['coins', 'green'], 'قسم الشركاء': ['hand', 'teal'], 'مركز التواصل': ['chat', 'saffron'], 'مركز الأمان': ['shield', 'navy'], 'الفريق': ['bag', 'red'], 'إعدادات النظام': ['gear', 'slate'] };
+var SEC = { 'قسم العملاء': ['users', 'sky'], 'الطلبات والعقود': ['file', 'navy'], 'المالية': ['coins', 'green'], 'قسم الشركاء': ['hand', 'teal'], 'مركز التواصل': ['chat', 'saffron'], 'مركز الأمان': ['shield', 'navy'], 'الفريق': ['bag', 'violet'], 'إعدادات النظام': ['gear', 'slate'] };
 function look(n) { var M = [[/تنفيذ/, 'crown', 'navy'], [/موارد/, 'users', 'teal'], [/مالي/, 'coins', 'green'], [/عمليات/, 'layers', 'sky'], [/مبيعات/, 'trend', 'saffron'], [/تسويق/, 'mega', 'violet'], [/عملاء/, 'chat', 'teal'], [/تقني/, 'gear', 'navy'], [/مشتريات/, 'bag', 'saffron'], [/قانون/, 'file', 'violet'], [/جودة/, 'check', 'green'], [/مستودع/, 'box', 'sky'], [/شركاء/, 'hand', 'teal']], m = M.filter(function (x) { return x[0].test(n); })[0]; return m ? [m[1], m[2]] : ['home', 'slate']; }
 function map() { return K.get('org:map', 'sec_access_map', {}); }
 function reload() { K.drop('org:'); S.L = {}; }

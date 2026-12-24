@@ -15,10 +15,13 @@ function kind(n) { return K.filter(function (x) { return x[0].test(n.kind || '')
 function iso(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
 function dayT(k) { var t = iso(new Date()), y = iso(new Date(Date.now() - 864e5)); if (k === t) return 'اليوم'; if (k === y) return 'أمس'; return new Date(k + 'T12:00:00+03:00').toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long' }); }
 /* إشعار الفريق يفتح التكليف أو العقد نفسه، لا القسم وحده */
+/* رقم المستند يُعرض في خانته لا داخل الجملة */
+var NO = /\s*\b((?:CONTRACT|MKT|ASG|SR|TRA|FIN|DEP|COM|TL|QOT|ORD)-[A-Z0-9][A-Z0-9-]*[A-Z0-9])\b/;
+function split(n) { var t = String(n.title || ''), b = String(n.text || '').trim(), m = NO.exec(t), only = /^(?:العقد|الاتفاقية|التكليف|الطلب)?\s*[:،.]*$/, o = { t: t, b: b, no: '' }; if (m) { o.no = m[1]; o.t = t.replace(NO, '').trim(); if (only.test(b.replace(NO, ''))) o.b = ''; } else if ((m = NO.exec(b)) && only.test(b.replace(NO, '').trim())) { o.no = m[1]; o.b = ''; } return o; }
 function act(n) { var k = kind(n), T = window.__teamX; if (!/^(assignment|fin|emp|mkt)_/.test(n.kind || '') || !T || !T.open) return n.act; return [{ asg: 'فتح التكليف', ctr: 'فتح العقد', pay: 'فتح المستحقات', req: 'فتح المعاملة' }[k[1]] || 'فتح', function () { T.open(n.kind, n.eid, k[1], (n.title || '') + ' ' + (n.text || '')); }]; }
 var V = { f: 'all', n: 15, fresh: {}, open: {}, full: {} };
-function item(n, more, redraw) { var k = kind(n), C = act(n), t = String(n.text || '').trim(), long = t.length > 150 || t.split('\n').length > 2, on = V.full[n.id];
-  return el('article', { class: 'nc-i' + (V.fresh[n.id] ? ' is-new' : '') }, [tile(k[2], k[3], 46, true), el('div', {}, [el('b', {}, [n.title]), t ? el('p', { class: long && !on ? 'is-cl' : '' }, [t]) : null, el('time', { datetime: n.at.toISOString() }, [V.fresh[n.id] ? el('em', {}, ['جديد']) : null, iso(n.at) === iso(new Date()) ? U.rel(n.at) : U.dt(n.at).split(' · ')[1],
+function item(n, more, redraw) { var k = kind(n), C = act(n), Z = split(n), t = Z.b, long = t.length > 150 || t.split('\n').length > 2, on = V.full[n.id];
+  return el('article', { class: 'nc-i c-' + k[3] + (V.fresh[n.id] ? ' is-new' : '') }, [tile(k[2], k[3], 44, true), el('div', {}, [el('b', {}, [Z.t]), t ? el('p', { class: long && !on ? 'is-cl' : '' }, [t]) : null, el('time', { datetime: n.at.toISOString() }, [V.fresh[n.id] ? el('em', {}, ['جديد']) : null, Z.no ? el('bdi', { dir: 'ltr' }, [Z.no]) : null, iso(n.at) === iso(new Date()) ? U.rel(n.at) : U.dt(n.at).split(' · ')[1],
     long ? el('button', { type: 'button', class: 'nc-m', 'data-live-ok': '', onclick: function () { V.full[n.id] = !on; redraw(); } }, [on ? 'عرض أقل' : 'عرض النص كاملًا']) : null, more])]), C ? btn(C[0], { on: function () { C[1](); } }) : null]); }
 function page(L, isNew, wait, redraw) {
   L.forEach(function (n) { if (isNew(n)) V.fresh[n.id] = 1; });
@@ -32,8 +35,8 @@ function page(L, isNew, wait, redraw) {
       return item(q[0], el('button', { type: 'button', class: 'nc-m', 'data-live-ok': '', onclick: function () { V.open[k] = 1; redraw(); } }, ['و' + U.W(q.length - 1, 'واحد مثله', 'اثنان مثله', 'مثله', 'مثله')]), redraw); }))); }),
     [R.length > V.n ? btn('عرض المزيد (' + num(R.length - V.n) + ')', { cls: 'more', on: function () { V.n += 15; redraw(); } }) : null]).filter(Boolean)); }
 var TM = 0;
-function toast(n) { try { var o = document.getElementById('nc-t'), k = kind(n), C = act(n); if (o) o.remove(); clearTimeout(TM); var x = function () { clearTimeout(TM); if (o) o.remove(); }, arm = function () { clearTimeout(TM); TM = setTimeout(x, 14000); };
-  o = el('div', { id: 'nc-t', class: 'cmx', dir: 'rtl', role: 'status', onmouseenter: function () { clearTimeout(TM); }, onmouseleave: arm }, [el('div', {}, [tile(k[2], k[3], 46, true), el('div', {}, [el('b', {}, [n.title]), n.text ? el('p', {}, [n.text]) : null]), el('div', { class: 'cmx-row' }, [C ? btn(C[0], { cls: 'pri', on: function () { x(); C[1](); } }) : null, btn(C ? 'لاحقًا' : 'إغلاق', { on: x })])])]);
+function toast(n) { try { var o = document.getElementById('nc-t'), k = kind(n), C = act(n), Z = split(n); if (o) o.remove(); clearTimeout(TM); var x = function () { clearTimeout(TM); if (o) o.remove(); }, arm = function () { clearTimeout(TM); TM = setTimeout(x, 14000); };
+  o = el('div', { id: 'nc-t', class: 'cmx', dir: 'rtl', role: 'status', onmouseenter: function () { clearTimeout(TM); }, onmouseleave: arm }, [el('div', { class: 'c-' + k[3] }, [tile(k[2], k[3], 48, true), el('div', {}, [el('small', {}, [S[k[1]] ? S[k[1]][0] : 'إشعار جديد', Z.no ? el('bdi', { dir: 'ltr' }, [Z.no]) : null]), el('b', {}, [Z.t]), Z.b ? el('p', {}, [Z.b]) : null]), el('div', { class: 'cmx-row' }, [C ? btn(C[0], { cls: 'pri', on: function () { x(); C[1](); } }) : null, btn(C ? 'لاحقًا' : 'إغلاق', { on: x })])])]);
   document.body.appendChild(o); arm(); return true; } catch (e) { return false; } }
 window.__ntc = { page: page, toast: toast };
 })();

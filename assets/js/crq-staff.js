@@ -191,7 +191,7 @@ function badge(r) { return el('span', { class: 'cr-badge is-' + (r.tone || 'info
 function note(k, t, kids) { return el('div', { class: 'cr-note is-' + k, role: k === 'bad' ? 'alert' : 'status' }, [icon(k === 'ok' || k === 'back' ? 'check' : 'alert'), el('div', {}, [el('b', { text: t })].concat(kids || []))]); }
 
 /* إنشاء طلب من الفريق: العميل ← العقد ← الدفعة */
-async function loadClients() { try { var j = await api('GET', '/admin/api/clients'); ST.create.clients = (j.reg || []).concat(j.both || []).filter(function (c) { return c.status === 'active'; }); } catch (e) { ST.create.err = e.message; ST.create.clients = []; } draw(); }
+async function loadClients() { try { var j = await api('GET', '/admin/api/clients'); ST.create.clients = (j.reg || []).concat(j.both || []).filter(function (c) { return !c.status || c.status === 'active'; }); } catch (e) { ST.create.err = e.message; ST.create.clients = []; } draw(); }
 async function loadOpts(uid) { ST.create.uid = uid; ST.create.opts = null; draw(); try { var j = await api('GET', '/admin/api/crq-options/' + uid); ST.create.opts = j.contracts || []; } catch (e) { ST.create.err = e.message; } draw(); }
 /* v880: إنشاء طلب — ثلاث خطوات واضحة: العميل (بحث) ← العقد ← الدفعة */
 function createPanel() { return KIND === 'merge' ? MG.createPanel() : createPanel0(); } /* v946 */
