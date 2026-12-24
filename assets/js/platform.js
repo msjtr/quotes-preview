@@ -98,9 +98,9 @@ function tqnGrLoad() {
   clApi('/admin/api/reminders/grace').then(function (j) {
     const M = {}, t = String((j && j.today) || iso(new Date()));
     ((j && j.rows) || []).forEach(function (r) { if (r && r.payment_id && r.state === 'active' && r.until && String(r.until).slice(0, 10) >= t) M[r.payment_id] = { until: String(r.until).slice(0, 10), ref: r.ref_no || '' }; });
-    const sig = function (m) { return Object.keys(m || {}).sort().map(function (k) { return k + ':' + m[k].until; }).join(','); }, ch = sig(M) !== sig(TQGR.m);
+    const sig = function (m) { return Object.keys(m || {}).sort().map(function (k) { return k + ':' + m[k].until; }).join(','); }, ch = !TQGR.m || sig(M) !== sig(TQGR.m);
     TQGR.m = M; TQGR.at = Date.now(); TQGR.busy = false; if (ch) draw();
-  }).catch(function () { TQGR.busy = false; TQGR.at = Date.now(); if (!TQGR.m) TQGR.m = {}; });
+  }).catch(function () { TQGR.busy = false; TQGR.at = Date.now(); if (!TQGR.m) { TQGR.m = {}; draw(); } });
 }
 function tqnGrOn(pid) { return !!(pid && TQGR.m && TQGR.m[pid]); }
 /* v2235: بيانات رئيسية المشرف العام (home-staff.js) — قراءة من المصادر القائمة نفسها؛ وما لم يُحمَّل بعد = null فلا يُعرض صفرًا */
@@ -109,8 +109,8 @@ function tqnHomeCtx(o) {
   const srOk = typeof LV_SR !== 'undefined' && !!LV_SR.ok, payAt = typeof LV_PAY !== 'undefined' && !!LV_PAY.at, admAt = typeof LIVE_ADM !== 'undefined' && !!LIVE_ADM.at, CL = LIVE_DATA.clients ? (LIVE_DATA.clients.reg || []) : null, deskOk = typeof DSK !== 'undefined' && Array.isArray(DSK.rows);
   let N = {}; try { N = lvSrNames(); } catch (err) { N = {}; }
   let fin = null;
-  if (o.finOk && admAt && (payAt || !o.payOk)) { /* حسابات التجربة تُستبعد بعد قراءة LV_PAY */
-    try { tqnGrLoad(); } catch (err) { void err; }
+  if (o.finOk) { try { tqnGrLoad(); } catch (err) { void err; } }
+  if (o.finOk && admAt && TQGR.m && (payAt || !o.payOk)) { /* المهل السارية تُقرأ أولًا فلا يظهر مبلغ متأخر ثم يتغيّر */ /* حسابات التجربة تُستبعد بعد قراءة LV_PAY */
     const CT = finCts(), P = dcPays(CT), ct = {}; let dA = 0, dP = 0;
     CT.forEach(function (x) { ct[x.c.k] = (ct[x.c.k] || 0) + 1; const c = (x.c && x.c.live) || cByNo(x.c.no); ((c && c.payments) || []).forEach(function (p) { if (p.deferTo || p.closed || isoS(p.due) > today) return; dA += Number(p.amount) || 0; dP += Math.min(Number(p.paid) || 0, Number(p.amount) || 0); }); });
     fin = { ct: ct, comp: dA > 0 ? Math.round(dP / dA * 100) : null,
