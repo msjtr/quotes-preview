@@ -6,15 +6,15 @@
 var FILE = 'cu-pf-file cu-file cs-customer cu-list cu-pf-acct cu-rq-ct', PAY = 'fin-gw fin-xfer cu-paylinks cu-payops fin-plnew pay-center fin-pay fin-cin fin-due', PTS = 'cu-mem member ' + FILE, VER = 'cu-new cu-pf-ver cu-pf-req cu-pf-mig cu-pf-launch cu-pf-acct', DEP = 'par-dep', OUT = 'fin-out fin-case cu-admx-tr ' + FILE;
 var R = {
   'customers.manage.data': [['', 'إضافة حساب للعميل|جهة جديدة|قائمة جديدة|إعادة التسمية|حذف القائمة|إضافة إلى المفضلة|إزالة من المفضلة|إعادة من الأرشيف|أرشفة|إضافة المحدد إلى الدليل|نموذج الاستيراد']],
-  'customers.manage.requests': [['cu-svc cs-requests cu-inbox cu-rq ' + FILE, 'طلب خدمة لعميل|إنشاء الطلب|إنشاء طلب|تعديل الطلب|إلغاء الطلب|تنفيذ الربط']],
+  'customers.manage.requests': [['cu-svc cs-requests cu-inbox cu-rq cu-rq-qt:sq ' + FILE, 'طلب خدمة لعميل|إنشاء الطلب|إنشاء طلب|تعديل الطلب|إلغاء الطلب|تنفيذ الربط']],
   'customers.manage.messages': [['', 'إرسال إشعار للعميل']],
   'customers.manage.plans': [[FILE, 'جدولة شهرية|جدولة التواريخ شهريًا|إضافة دفعة|تعديل العقد وجدول السداد']],
   'customers.manage.payouts': [[OUT, 'تعديل الحوالة|حفظ تعديل الحوالة']],
   'customers.manage.notes': [['cu-elig cu-rq ' + FILE, 'إضافة ملاحظة|إضافة الملاحظة|ملاحظة داخلية']],
-  'customers.manage.pq': [['cu-quote', 'إرسال رابط عرض سعر|استلام الطلب|إعادة إرسال الرابط|سحب العرض للتعديل|إلغاء الطلب|تعديل الطلب|معاينة قبل الإرسال|إرسال الرابط|إرسال العرض|إرسال النتيجة للعميل']],
-  'quotations.create.draft': [['cu-elig cu-rq cu-rq-qt', 'إعداد عرض السعر|إعداد عرض سعر|إعداد عرض جديد|تعديل العرض|إعداد عرض بالسعر الجديد|إعداد العرض']],
-  'quotations.create.issue': [['cu-elig cu-rq cu-rq-qt', 'إصدار العرض للعميل|إصدار العرض|إصدار عرض السعر|إصدار عرض السعر للعميل|إصدار العرض وإحالته للاعتماد|إصدار العرض المحدّث|إحالة العرض للاعتماد|إرسال للاعتماد']],
-  'quotations.create.reopen': [['cu-elig cu-rq cu-rq-qt', 'سحب العرض للتعديل|سحب العرض|إعادة العرض للمُعِدّ للتعديل']],
+  'customers.manage.pq': [['cu-rq-qt:pq cu-rq-qt:eq cu-rq-qt:sq', 'اختيار العملاء'], ['cu-quote cu-rq-qt:pq', 'سحب العرض لتعديله|إرسال رابط عرض سعر|استلام الطلب|إعادة إرسال الرابط|سحب العرض للتعديل|إلغاء الطلب|تعديل الطلب|معاينة قبل الإرسال|إرسال الرابط|إرسال العرض|إرسال النتيجة للعميل']],
+  'quotations.create.draft': [['cu-elig cu-rq cu-rq-qt:eq', 'إعداد عرض السعر|إعداد عرض سعر|إعداد عرض جديد|تعديل العرض|إعداد عرض بالسعر الجديد|إعداد العرض']],
+  'quotations.create.issue': [['cu-elig cu-rq cu-rq-qt:eq', 'إصدار العرض للعميل|إصدار العرض|إصدار عرض السعر|إصدار عرض السعر للعميل|إصدار العرض وإحالته للاعتماد|إصدار العرض المحدّث|إحالة العرض للاعتماد|إرسال للاعتماد']],
+  'quotations.create.reopen': [['cu-elig cu-rq cu-rq-qt:eq', 'سحب العرض للتعديل|سحب العرض|إعادة العرض للمُعِدّ للتعديل']],
   'elig.manage.study': [['cu-elig cu-rq', 'تعديل النتيجة قبل إرسالها|تعديل النتيجة|تعديل التوصية']],
   'elig.manage.return': [['cu-elig cu-rq', 'طلب استكمال جديد|إعادة الطلب للاستكمال|إعادة لاستكمال|إرسال للعميل برابط مباشر|إرسالها في طلب استكمال واحد|إضافة إلى المطلوب']],
   'elig.manage.release': [['cu-elig cu-rq', 'إرسال النتيجة للعميل']],
@@ -81,7 +81,7 @@ function off() { return Object.keys(R).filter(function (k) { return perm(k.slice
 function rules(L) { var A = []; L.forEach(function (k) { R[k].forEach(function (r) { A.push({ p: r[0] ? r[0].split(' ') : null, t: r[1].split('|') }); }); }); return A; }
 function txt(b) { return (b.textContent || '').replace(/\s+/g, ' ').trim() || String(b.getAttribute('aria-label') || '').trim(); }
 function hit(t, at) { return OFF.some(function (r) { return (!r.p || r.p.indexOf(at) >= 0) && r.t.some(function (x) { return x.slice(-1) === '…' ? t.indexOf(x.slice(0, -1)) === 0 : t === x; }); }); }
-function scan() { T = 0; var at = ''; try { at = app().at ? app().at() : ''; } catch (e) { at = ''; }
+function scan() { T = 0; var at = ''; try { at = app().at ? app().at() : ''; if (at === 'cu-rq-qt') at += ':' + window.__rqX.pages[1].k; /* النوع المفتوح في «العروض والأسعار» */ } catch (e) { at = ''; }
   if (!OFF.length) { if (SEEN) { document.querySelectorAll('[data-pp-off]').forEach(function (b) { b.removeAttribute('data-pp-off'); }); SEEN = ''; } return; } SEEN = '1';
   document.querySelectorAll('button, [role="menuitem"]').forEach(function (b) { var y = hit(txt(b), at), h = b.hasAttribute('data-pp-off'); if (y && !h) b.setAttribute('data-pp-off', ''); else if (!y && h) b.removeAttribute('data-pp-off'); }); }
 function kick() { if (!T) T = setTimeout(scan, 30); }

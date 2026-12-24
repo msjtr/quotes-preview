@@ -20,11 +20,8 @@
       ['cu-mem', 'العضويات والنقاط', ['cu']]
     ], 'قسم العملاء'],
     ['', [
-      ['cu-quote', 'عرض سعر مبدئي', ['cu']],
-      ['cu-quote-ad', 'عرض سعر إعلانات', ['cu']], /* stf_775: رابط الإعلانات — صفحة إعدادات مستقلة (pqa-staff.js) */
+      /* عرض سعر مبدئي وعرض الإعلانات وعروض الشركاء والمتاجر: كلها في «العروض والأسعار» (cu-rq-qt — rq-staff.js)، ومفاتيحها القديمة تفتحها */
       /* الأهلية والسداد المبكر والتأجيل والتوحيد والمتجر والإلغاء والاسترداد: كلها في «الطلبات» (cu-rq — rq-staff.js)، ومفاتيحها القديمة تفتحها */
-      ['cu-docs-pq', 'عروض الشركاء', ['cu']],
-      ['cu-docs-sq', 'عروض المتاجر', ['cu']],
     ['cu-docs-tl', 'الخطابات الرسمية', ['cu']]
     ], 'الطلبات والعقود'],
     /* الأقسام الجديدة (rq-staff.js) — فترة التجربة: للمشرف العام وحده؛ و«الطلبات والعقود» فوقها كما هو حتى يعتمد المشرف العام حذفه */
@@ -76,7 +73,7 @@
     'cu-mon-dev': 'cu-secc', 'cu-mon-live': 'cu-secc', 'cu-audit': 'cu-secc', 'cpg': 'cu-secc', 'cpg-access': 'cu-secc', 'cpg-log': 'cu-secc', /* v2145 */
     'cs': 'cu-list', 'cs-customers': 'cu-list', 'cs-customer': 'cu-list',
     'cs-updates': 'cu-list', 'cs-devices': 'cu-list', 'cs-requests': 'cu-svc', 'cs-complaints': 'comm-hub',
-    'cu-docs-cq': 'cu-docs-sq', 'cu-docs-si': 'cu-docs-sq', 'ctr': 'cu-list',
+    'ctr': 'cu-list',
     'cu-payops': 'fin-xfer', 'fin-gw': 'fin-xfer', 'fin-rec': 'fin-cin', 'fin-pay': 'fin-cin', 'fin-fee': 'fin',
     'fin-fee-i': 'fin', 'cu-admx': 'fin', 'cu-admx-bd': 'fin', 'cu-admx-dd': 'fin',
     'cu-admx-tr': 'fin', 'cu-admx-ck': 'fin', 'cu-admx-rp': 'fin', 'cu-admx-rpc': 'fin',
@@ -98,7 +95,8 @@
 ['sys-org', 'sys-iban', 'sys-tax', 'sys-acts', 'sys-fees', 'sys-banks', 'sys-es', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-disc', 'sys-sla', 'sys-log'].forEach(function (k) { UP[k] = 'sys'; });
 UP['sys-session'] = 'cu-secc'; ['sys-roles', 'sys-role', 'sys-titles'].forEach(function (k) { UP[k] = 'team-hub'; }); /* الجلسات في «مركز الأمان»، والأدوار والمسمّيات في «الموظفون ← الهيكل» */
 Object.assign(UP, { 'sys-loy': 'cu-mem', 'sys-loy-appr': 'cu-mem', 'sys-settle': 'fin-req', 'sys-cpf': 'cu-list', 'sys-launch': 'cu-new', 'sys-pay': 'fin-xfer', 'sys-jobdocs': 'cu-elig', 'sys-cr': 'cu-elig' });
-['cu-elig', 'cu-crq-defer', 'cu-crq-merge', 'fin-req', 'cu-svc', 'cu-inbox', 'cu-opin'].forEach(function (k) { UP[k] = 'cu-rq'; });
+['cu-elig', 'cu-crq-defer', 'cu-crq-merge', 'fin-req', 'cu-svc', 'cu-inbox', 'cu-opin', 'cu-docs-si'].forEach(function (k) { UP[k] = 'cu-rq'; });
+['cu-quote', 'cu-quote-ad', 'cu-docs-pq', 'cu-docs-sq', 'cu-docs-cq'].forEach(function (k) { UP[k] = 'cu-rq-qt'; });
 UP['cu-docs-pc'] = 'cu-rq-ct'; /* «عقود العملاء» القديمة تفتح قسم «العقود» */
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
 
@@ -196,7 +194,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   });
 
   /* v707: صفحات التبويبات وصفحات الفهرس مغطاة فلا تظهر في «أقسام أخرى» */
-  VIEWS.forEach(function (g) { g[1].forEach(function (t) { COVER[t[0]] = true; }); }); COVER['cu-docs-pc'] = true; Object.keys(UP).forEach(function (k) { if (UP[k] === 'cu-rq') COVER[k] = true; });
+  VIEWS.forEach(function (g) { g[1].forEach(function (t) { COVER[t[0]] = true; }); }); COVER['cu-docs-pc'] = true; Object.keys(UP).forEach(function (k) { if (UP[k] === 'cu-rq' || UP[k] === 'cu-rq-qt') COVER[k] = true; });
 ['fin', 'fin-rec', 'cu-admx', 'cu-admx-rpc', 'fin-fee-i'].forEach(function (k) { COVER[k] = true; });
 RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
 
