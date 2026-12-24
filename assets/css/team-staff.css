@@ -357,3 +357,6 @@ html.pv-dark .tmx { --slot: #0B1426; } html.pv-dark .tmx .tv-ac small.is-red { c
 .tmx .tj3-p > .tj-b > .tv-cd { margin-top: 18px; border-radius: 0; background: none; box-shadow: none; } .tmx .tj3-p > .tj-b > .tv-cd > header { display: none; } .tmx .tj3-p > .tj-b > .tv-cd > .tv-cd-b { padding: 0; }
 .tmx .tj3-p > .tj-b > .tv-cd :is(.tj-g, .cmx-swr) { padding: 16px 0; border: 0; border-top: 1px solid var(--ln); border-radius: 0; background: none; } .tmx .tj3-p > .tj-b > .tv-cd .tmx-f { gap: 0; }
 @container cmx (max-width: 760px) { .tmx .tj3-p > .tj-b > .tv-cd .tmx-ch.is-cd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .tmx .tj3-p > .tj-b > .tv-cd .tmx-ch.is-cd button { width: auto; } }
+/* المعاملة المفتوحة: الحالة والموظف في المسار تحتها، فلا يتكرران في رأسها */
+.tmx .tv-w article:has(.tv-wy) > :is(header, .scx-h, button) .scx-ps { display: none; }
+.tmx .stx .stx-tabs .cmx-tab.is-on, .tmx .stx-tabs .cmx-tab.is-on { background: color-mix(in srgb, #2F6BE0 13%, var(--sf)) !important; }
