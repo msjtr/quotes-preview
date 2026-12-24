@@ -87,3 +87,8 @@
 .rlt-apx { border-top: 8px solid #EEF2F9; }
 .rlt-body.is-apx { min-height: 0; }
 @container rqe (max-width: 640px) { .rlt-atv { margin-inline: 18px; } .rqx .rqe .rlt-ln[style*="text-align: center"]:not(:last-child) { padding-right: 52px; } }
+
+/* v2280: نطاق تنسيق الجدول */
+.rlt-scp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-inline-end: 10px; border-inline-end: 1px solid #DCC78F; }
+.rlt-ctx button[aria-pressed=true] { background: #0B2552; border-color: #0B2552; color: #fff; }
+@container rqe (max-width: 640px) { .rlt-scp { padding: 0; border: 0; } }
