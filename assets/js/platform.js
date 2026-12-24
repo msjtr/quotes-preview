@@ -130,7 +130,8 @@ function tqnHomeCtx(o) {
       rec: P.rec.filter(function (r) { return r.cash && Number(r.amt) > 0; }).map(function (r) { return { at: isoS(r.at), k: r.k, amt: Number(r.amt), cid: r.x.cid, name: r.x.name || N[r.x.cid] || '', no: r.c.no }; }) };
   }
   try { srAsLoad(false, function () { if (S.tab === 'other' && S.other === 'adm-home') draw(); }); } catch (err) { void err; }
-  return { today: today, name: String((typeof ME !== 'undefined' && ME && ME.name) || ''), IN: o.IN, fin: fin, emp: emp, meId: o.meId || '', role: (typeof LIVE !== 'undefined' && LIVE.roleAr) || '', ok: see, perm: function (k) { return !emp || cuCan(k); }, view: !!window.__pgView,
+  let store = null; if (emp && see('cu-inbox')) { try { store = cuInbox().filter(function (x) { return x.grp === 'store' && x.asg === ''; }).map(function (x) { return x.at; }); } catch (err) { store = null; } } /* طلبات المتجر التي لا موظف عليها */
+  return { store: store, today: today, name: String((typeof ME !== 'undefined' && ME && ME.name) || ''), IN: o.IN, fin: fin, emp: emp, meId: o.meId || '', role: (typeof LIVE !== 'undefined' && LIVE.roleAr) || '', ok: see, perm: function (k) { return !emp || cuCan(k); }, view: !!window.__pgView,
     sra: srOk && reqOk ? (emp ? o.SRA.filter(function (x) { return see(kindPg(x)); }) : o.SRA) : null, ver: Array.isArray(LIVE_DATA.ver) && see('cu-new') ? o.VL : null, transfers: payAt && see('fin-cin') ? o.TR : null, clients: any(['cu-list', 'cu-new']) ? CL : null, desk: deskOk && see('cs-tickets') ? DSK.rows : null,
     tickets: deskOk && see('cs-tickets') ? o.T.map(function (t) { return { kind: t.kind, st: t.status[1] || '', open: o.opn.indexOf(t) >= 0, late: o.opn.indexOf(t) >= 0 && tkSla(t)[1] === 'danger' }; }) : null,
     ready: (srOk || !reqOk) && (deskOk || !see('cs-tickets')) && (Array.isArray(LIVE_DATA.ver) || !see('cu-new')) && (payAt || !o.payOk), can: { fin: o.finOk, par: !!LP['par-ov'] && see('par-ov') },
