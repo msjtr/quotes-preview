@@ -34356,7 +34356,13 @@ window.__teraApp.rqx = {
   eligSet: function (g) { EG9.keep = true; EG9.set = true; EG9.hs = g || ''; EG9.hit = null; EG9.hdd = {}; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); },
   eligOff: function () { EG9.keep = false; EG9.set = false; EG9.hs = ''; EG9.hit = null; EG9.nw = null; ADM.egOpen = ''; ['open', 'new', 'set', 'openNo'].forEach(function (k) { eg9SS(k, ''); }); },
   tpl: function (k) { ADM.esxStart = k; const n = e('div', { class: 't2' }, sysEsPage().filter(Boolean)); setTimeout(function () { try { if (ADM.esxEl && ADM.esxEl.__esxGo) ADM.esxEl.__esxGo(k); } catch (err) { void err; } }, 60); return n; },
-  letter: function (id) { const n = window.__teraApp.rqx.page('cu-docs-tl'); if (id) tlOpen(id); else if (!TLS.dirty) { TLS.cur = tlNewDoc(); tlDraw(); } return n; }
+  /* قسم «الخطابات الرسمية» الجديد (rq-letters.js): الشاشات هناك، والتنقية والقالب والخطوط ورسم الصفحات من هنا. TLS (الصفحة السابقة) لا تتغير: يُبدَّل خطابها أثناء الرسم ثم يُعاد */
+  tl: { T: TLT, T0: TLT0, GRPS: TL_GRPS, TITLES: TL_TITLES, SFX: TL_SFX, LCAT: TL_LCAT, LUSE: TL_LUSE, fonts: tlAllFonts, loadFont: tlLoadFont, regFont: function (f) { tlRegFonts.done[f] = 1; }, san: tlSan, date: tlDateTxt, err: tlErrMsg, can: tlCan, rpc: tlRpc, blank: tlNewDoc, clone: tlClone, seal: function () { return esxStOn('tl'); }, sig: function (n) { return !!d3SigFor(n); },
+    ready: function () { return Promise.all([Promise.resolve(sigLoad()).catch(function () { /* التوقيع اختياري */ }), LIVE_SET.at ? null : (LIVE_SET.at = -1, lvSetLoad())]); },
+    show: function (host, C) { const k0 = TLS.cur, l0 = D3_LK; tlCssOn(); TLS.cur = C; try { let o = tlPdfO(), i = 0; D3_LK = 'tl'; o = d3Use(o); host.replaceChildren(); const pg = d2Tail(d3Paginate(host, o.blocks, function () { return d3Mk(o, i++ === 0); })); d2Deco(pg); return pg.length; } finally { TLS.cur = k0; D3_LK = l0; } },
+    pdf: function (C) { const k0 = TLS.cur; tlCssOn(); TLS.cur = C; try { tlPdf(); } finally { TLS.cur = k0; } },
+    save: function (v) { return Promise.resolve(admRpc('platform_settings_save', { p_key: 'tl', p_value: v, p_summary: 'عدّل قالب الخطابات الرسمية' })).then(function (j) { if (j && j.ok === false) throw new Error(j.error || 'error'); tlApplyTpl(v); TLT.myFonts = v.myFonts || []; }); },
+    sync: function () { if (TLS.el && !TLS.dirty) tlLoad(); } }
 };
 (window.__crqQ || []).forEach(function (f) { try { f(); } catch (err) { void err; } }); window.__crqQ = null;
 }

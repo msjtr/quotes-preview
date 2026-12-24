@@ -42,8 +42,8 @@ function frame(o) { var P = o.P, s = o.step || { tone: 'off', t: '—' }, g = DT
   return [el('header', { class: 'rqa-h' }, [el('div', { class: 'rqa-h1' }, [
       el('button', { type: 'button', class: 'rqa-bk', 'aria-label': 'رجوع إلى القائمة', 'data-go': '', 'data-live-ok': '', onclick: function () { R.back(P); } }, [ic('right', 20, 2.6)]),
       el('i', { class: 'rqa-av', 'aria-hidden': 'true' }, [R.ini(P.cur)]),
-      el('div', { class: 'rqa-id' }, [el('h2', {}, [o.name]), el('p', {}, [ltr(o.no), pill(o.st, o.tone), R.trial ? pill(o.test ? 'حساب تجربة' : 'للاطلاع', o.test ? 'sky' : 'slate') : null])]),
-      contactEl(o.uid, o.cx), el('button', { type: 'button', class: 'rqa-fl', disabled: o.uid ? null : true, 'data-go': '', 'data-live-ok': '', onclick: function () { R.file(o.uid); } }, [tile('user', 'sky', 34), 'ملف العميل'])]), o.road]),
+      el('div', { class: 'rqa-id' }, [el('h2', {}, [o.name]), el('p', {}, [ltr(o.no), pill(o.st, o.tone), o.test === null ? null : R.trial ? pill(o.test ? 'حساب تجربة' : 'للاطلاع', o.test ? 'sky' : 'slate') : null])]),
+      o.cxn || contactEl(o.uid, o.cx), o.cxn ? null : el('button', { type: 'button', class: 'rqa-fl', disabled: o.uid ? null : true, 'data-go': '', 'data-live-ok': '', onclick: function () { R.file(o.uid); } }, [tile('user', 'sky', 34), 'ملف العميل'])]), o.road]),
     el('section', { class: 'rqa-dk is-' + s.tone, 'aria-label': 'إجراءات الطلب' }, [
       el('div', { class: 'rqa-dk-s' }, [tile(g[0], g[1], 54), el('div', {}, [el('b', {}, [s.t]), s.s ? el('p', {}, bd(s.s)) : null]), s.b ? el('div', { class: 'rqa-na' }, [s.b]) : null]),
       o.mid || el(w.go ? 'button' : 'div', Object.assign({ class: 'rqa-dk-o' + (w.on ? ' is-on' : '') + (w.go ? '' : ' is-lk') }, w.go ? { type: 'button', 'data-go': '', 'data-live-ok': '', 'aria-expanded': w.on ? 'true' : 'false', onclick: w.go } : {}), [tile('users', w.t ? 'sky' : 'slate', 42), el('span', {}, [el('small', {}, ['المسؤول']), el('b', {}, [w.t || 'لم يُسنَد']), w.go ? el('em', {}, [w.t ? 'تغيير' : 'إسناد لموظف']) : w.why ? el('em', {}, [w.why]) : null])]),
