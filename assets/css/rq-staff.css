@@ -113,7 +113,7 @@
 .rql-t li.is-cur { color: var(--ink); font-weight: 700; } .rql-t li.is-cur > i { border-color: #F0962A; box-shadow: 0 0 0 4px rgba(240,150,42,.22); } .rql-t li.is-bad { color: #B42318; font-weight: 700; } .rql-t li.is-bad > i { border-color: #C23A28; background: #C23A28; }
 html.pv-dark .rql-t { --l: #9DBEFF; } html.pv-dark .rql-t.is-cl { --l: #6CB4F2; } html.pv-dark .rql-t li.is-bad { color: #FF9C8D; }
 .rqm-av { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--c); color: #0A1F44; font-size: 17px; font-weight: 700; font-style: normal; line-height: 1; }
-.rqm-pg { display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 13.5px; } .rqm-pg > span { margin-inline-end: auto; color: var(--mute); }
+.rqm-pg { display: flex; align-items: center; gap: 10px; padding: 0 4px; font-size: 13.5px; } .rqm-pg > span { margin-inline-end: auto; color: var(--mute); } .rqm-pg > .cmx-sel { flex: none; } .rqm-pg > b { white-space: nowrap; }
 .rqm-no { display: grid; justify-items: center; gap: 10px; padding: 38px 12px; text-align: center; color: var(--mute); }
 @container un (max-width: 700px) {
   .rql-r { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 14px; padding: 15px 16px 16px; } .rql-id { grid-column: 1 / -1; padding-inline-end: 24px; } .rql-r > svg { position: absolute; top: 28px; left: 14px; } .rql-s { grid-column: 1 / -1; order: 1; } .rql-v { order: 2; } .rql-t { order: 3; grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 0; } .rql-t.is-cl { margin-top: 0; } .rql-n1 { grid-column: 1; margin-top: 0; }
@@ -202,3 +202,6 @@ html.pv-dark .rql-t { --l: #9DBEFF; } html.pv-dark .rql-t.is-cl { --l: #6CB4F2; 
 /* ستة أنواع: الأيقونة فوق الاسم، وعلى الجوال صفّان */
 @media (min-width: 761px) { .rqt-t.is-6 button { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 2px 12px; text-align: center; } .rqt-t.is-6 b { font-size: 14.5px; } }
 @media (max-width: 760px) { .rqt-t.is-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 0; } .rqt-t.is-6 b { font-size: 13px; } .rqt-t.is-6 button[aria-selected=true]::after { bottom: 0; } }
+
+/* الجوال: عدد المعروض في سطر، والتنقّل بين الصفحات في سطر تحته */
+@media (max-width: 760px) { .rqm-pg { flex-wrap: wrap; row-gap: 12px; } .rqm-pg > span { flex: 1 0 calc(100% - 150px); text-align: end; margin: 0; } .rqm-pg > .cmx-b { flex: 1; justify-content: center; } .rqm-pg > b { min-width: 56px; text-align: center; } }

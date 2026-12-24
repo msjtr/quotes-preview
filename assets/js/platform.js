@@ -18098,7 +18098,7 @@ function admPfFilesPage() {
     const R0 = (j.reg || []).filter(function (r) { const a = AC[r.id]; return !(a && r.status === 'suspended' && !(a.roles || []).length); });
     const seen = {}; R0.forEach(function (r) { seen[r.id] = 1; });
     const R = R0.concat((j.ACC || []).filter(function (a) { return !seen[a.user_id] && (a.roles || []).indexOf('client') >= 0; }).map(function (a) {
-      return { id: a.user_id, name: a.full_name, no: a.tera_id, email: a.email, status: a.business_status }; }));
+      const b = (j.both || []).filter(function (x) { return x.id === a.user_id; })[0] || {}; return { id: a.user_id, name: a.full_name, no: a.tera_id, email: a.email, phone: b.phone, at: b.at, status: a.business_status }; }));
     const afl = function (r) { const a = AC[r.id]; if (!a) return {}; const f = lvAccFlags(a); f.dis = !!(a.business_status && a.business_status !== 'active'); f.multi = cfAcMulti(a); return f; };
     const CLF = [['all', 'الكل', 'list:navy'], ['lock', 'مقفل', 'lock-key:gold'], ['dis', 'معطَّل', 'x-circle:gold'], ['pw', 'يلزمه تغيير كلمة المرور', 'key:navy'], ['fail', 'محاولات فاشلة', 'warning:gold'], ['sess', 'جلسات نشطة', 'sign-out:teal'], ['f2a', 'تحقق ثنائي مفعّل', 'shield-check:teal'], ['multi', 'هوية بأكثر من دور', 'users-three:navy']];
     const fit = function (r, k) { return k === 'all' || !!afl(r)[k]; }, cf = CLF.some(function (x) { return x[0] === ADM.clF; }) ? ADM.clF : 'all';

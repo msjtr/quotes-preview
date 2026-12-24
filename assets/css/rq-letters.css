@@ -109,3 +109,6 @@
 @container rqe (max-width: 640px) { .rlt-atv.is-to { margin-inline: 18px; } }
 .rlt-g2 > .rlt-f { min-width: 0; } .rlt-ox { display: flex; min-width: 0; } .rqx .rqe .rlt-ox > input { flex: 1 1 0; width: 0; min-width: 0; } .rlt-ox > button { flex: none; }
 @container rqe (max-width: 640px) { .rlt-g2 > .rlt-f:has(.rlt-ox) { grid-column: 1 / -1; } }
+
+/* الجوال: الجدول العريض يُمرَّر جانبيًا أثناء الكتابة ولا تنكسر أرقامه (عرض فقط، لا يُحفظ في الخطاب)، والعنوان والجهة كاملان */
+@container rqe (max-width: 640px) { .rlt-body table { display: block; max-width: 100%; overflow-x: auto; } .rlt-body :is(td, th) { min-width: 74px; overflow-wrap: normal; } .rqx .rqe .rlt-ht h2 { -webkit-line-clamp: 4; } .rlt-hd:not(.is-e) .rlt-ht p { flex-wrap: wrap; } .rlt-ht p > span:last-child:not(.cmx-pill) { white-space: normal; } }

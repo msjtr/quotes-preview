@@ -129,3 +129,6 @@ html.pv-dark .rqa-db.is-x { color: #FF9C8D; } html.pv-dark .rqa-dk-o em { color:
 .rqx .rqe .rqa-sc { padding: 38px 20px; } .rqx .rqe .rqa-sc h3 { font-size: 19px; } .rqx .rqe .rqa-sc .rqa-il { width: 112px; } .rqx .rqe .rqa-go:not(.is-lk) .rqa-il { width: 92px; } .rqx .rqe .rqa-gv > .rqa-il { width: 136px; } .rqx .rqe .rqa-ct-i { width: 116px; } .rqx .rqe .rqa-ax > div > button:first-child { min-height: 128px; }
 @container rqe (max-width: 640px) { .rqx .rqe .rqa-rd button { min-height: 96px; } .rqx .rqe .rqa-rd b { font-size: 13.5px; } .rqx .rqe .rqa-dk > * { padding: 13px 12px; min-height: 0; } .rqx .rqe .rqa-tk-m { padding: 18px 18px 0; } .rqx .rqe .rqa-tk-f { margin-inline: -18px; padding-inline: 18px; } }
 .rqx .rqe .rqa-tk-m:not(:has(.rqa-tk-f)) { padding-bottom: 22px; }
+
+/* الليلي: المحطة المفتوحة بلون الصفحة نفسها (كانت بيضاء واسمها أبيض فلا يُقرأ) */
+html.pv-dark .rqx .rqe { --bk: #0A1120; }
