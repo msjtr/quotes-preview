@@ -49,6 +49,17 @@ return { n: L.length, sum: L.reduce(function (a, p) { return a + (Number(p.part 
 function seqList(L) { var s = L.map(function (p) { return String(p.seq); }); return s.length <= 1 ? s.join('') : s.slice(0, -1).join(' و') + ' و' + s[s.length - 1]; }
 /* v1125: سطر نتيجة الرسالة لكل وسيلة (من الخادم) — فارغ إن وصلت عبر واتساب والبريد */
 function msgFail(m) { if (!m) return ''; var T = { whatsapp: 'واتساب', email: 'البريد' }, ch = m.ch || {}; if (!m.ok) return ' — لم تصل الرسالة للعميل' + (m.why ? ': ' + m.why : '.'); var bad = Object.keys(T).filter(function (k) { return ch[k] && !ch[k].ok; }); return bad.length ? ' — لم تصل عبر ' + bad.map(function (k) { return T[k]; }).join(' و') + (ch.whatsapp && !ch.whatsapp.ok && ch.whatsapp.why ? ' (' + ch.whatsapp.why + ')' : '') + '، والتفاصيل في «السجل».' : ''; }
+/* stf_861: «متابعة طلبك» — يفتح صفحة الموافقة أو التوقيع نفسها من الحساب، كما في طلب الأهلية */
+function openBtn(r, token) {
+if (window.__cpvUid || !r || (r.state !== 'consent' && r.state !== 'sign')) return null;
+var er = el('p', { class: 'cc-err', role: 'alert', hidden: true }), b = el('button', { type: 'button', class: 'cc-btn is-pri', 'data-live-ok': '', onclick: async function () {
+b.disabled = true; b.textContent = 'جارٍ الفتح…'; er.hidden = true;
+var j = null; try { var t = await token(); var q = await fetch('/api/account/crq/' + r.id + '/open', { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', Accept: 'application/json' }, body: '{}' }); j = await q.json(); } catch (e) { j = null; }
+if (j && j.ok === true && j.path) { location.href = j.path; return; }
+b.disabled = false; b.textContent = 'متابعة طلبك'; er.textContent = (j && j.message) || 'تعذّر فتح طلبك — أعد المحاولة.'; er.hidden = false;
+} }, ['متابعة طلبك']);
+return el('div', { class: 'cc-acts' }, [b, er]);
+}
 function propText(pr) {
 if (!pr) return '';
 var a = [];
@@ -171,6 +182,7 @@ el('p', { text: 'العقد ' + r.contract_no + ' · ' + (r.targets || []).map(f
 r.total != null ? el('p', { text: 'يُضاف إلى العقد: ' + money(r.total) + ' ر.س' }) : null,
 st >= 0 ? stepper(st) : null,
 r.state === 'consent' || r.state === 'sign' ? el('div', { class: 'cc-note is-info' }, [icon('link'), el('span', { text: r.state === 'consent' ? 'أرسلنا لك العرض برابط على واتساب والبريد — افتحه للموافقة أو الاعتذار.' : 'أرسلنا لك ملحق العقد للتوقيع برابط على واتساب والبريد.' })]) : null,
+openBtn(r, o.token),
 r.state === 'received' ? el('button', { type: 'button', class: 'cc-btn is-sm', 'data-live-ok': '', onclick: function () { cancel(r); } }, ['إلغاء الطلب']) : null,
 chatOf(r)]);
 }))]);
@@ -914,7 +926,7 @@ if (pr) kv.push(['منتج إضافي', (pr.type || 'منتج') + ' بقيمة '
 if (r.total != null) kv.push(['قيمة العقد الموحّد', money(r.total) + ' ر.س']);
 if (r.new_contract) kv.push(['عقدك الموحّد', r.new_contract]);
 var out = [el('dl', { class: 'mg-kv' }, [].concat.apply([], kv.map(function (k) { return [el('dt', { text: k[0] }), el('dd', {}, [typeof k[1] === 'string' ? el('bdi', { text: k[1] }) : k[1]])]; })))];
-if (r.state === 'consent' || r.state === 'sign') out.push(el('div', { class: 'cc-note is-info' }, [icon('link'), el('span', { text: r.state === 'consent' ? 'أرسلنا لك العرض برابط على واتساب والبريد — افتحه للموافقة أو الاعتذار.' : 'أرسلنا لك عقد التوحيد للتوقيع برابط على واتساب والبريد.' })]));
+if (r.state === 'consent' || r.state === 'sign') out.push(el('div', { class: 'cc-note is-info' }, [icon('link'), el('span', { text: r.state === 'consent' ? 'أرسلنا لك العرض برابط على واتساب والبريد — افتحه للموافقة أو الاعتذار.' : 'أرسلنا لك عقد التوحيد للتوقيع برابط على واتساب والبريد.' })]), openBtn(r, o.token));
 if (r.state === 'received') out.push(el('div', { class: 'mg-acts' }, [el('button', { type: 'button', class: 'cc-btn is-sm is-ghost', 'data-live-ok': '', onclick: function () { cancel(r); } }, ['إلغاء الطلب'])]));
 return out;
 }
@@ -968,7 +980,7 @@ return root;
 }
 
 
-window.CRQC = { page: page, mergePage: mergePage, picker: picker, check: check, payload: payload, propText: propText, lateOf: lateOf, annexes: annexes, msgBox: msgBox, askPanel: askPanel, needCard: needCard, staffReqs: staffReqs, goReq: goReq, staffAnx: staffAnx, staffUser: staffUser, annexView: annexView, listsEditor: listsEditor, goReq: goReq };
+window.CRQC = { openBtn: openBtn, page: page, mergePage: mergePage, picker: picker, check: check, payload: payload, propText: propText, lateOf: lateOf, annexes: annexes, msgBox: msgBox, askPanel: askPanel, needCard: needCard, staffReqs: staffReqs, goReq: goReq, staffAnx: staffAnx, staffUser: staffUser, annexView: annexView, listsEditor: listsEditor, goReq: goReq };
 })();
 
 /* ═════════ v953 ═════════

@@ -4195,6 +4195,7 @@ function reqPage() { if (typeof isCus === 'function') { cusInit(); const cr = RE
   }));
   const nt = r.note ? DS.note(r.note[0] === 'danger' ? 'danger' : r.note[0], r.note[1], r.note[2], r.type === 'transfer' && (r.status === 'fix' || r.status === 'rejected') ? DS.button(r.status === 'fix' ? 'تعديل وإعادة الإرسال' : 'السداد عبر بوابة الدفع', { size: 'sm', tone: 'primary', onClick: function () { openPay(cByNo(r.contract)); if (r.status === 'fix') { FX.mth = 'bank'; FX.tdate = iso(T0); FX.acct = 'main'; draw(); } } }) : null) : null;
   const ntA = typeof cuClientAct === 'function' ? cuClientAct(r) : null; if (ntA && nt) { let na = nt.querySelector('.t2-note-a'); if (!na) { na = e('div', { class: 't2-note-a' }); nt.querySelector('.t2-note-c').appendChild(na); } na.appendChild(ntA); }
+  if (nt && r.crq && window.CRQC && window.CRQC.openBtn) { const ob = window.CRQC.openBtn(r.crq, liveToken); if (ob) (nt.querySelector('.t2-note-c') || nt).appendChild(ob); } /* stf_861: الموافقة والتوقيع من الحساب */
   const pendRf = r.type === 'refund' && (r.status === 'sent' || r.status === 'review');
   const rfAdm = pendRf ? e('div', { class: 'fx-adm' }, [e('span', {}, [e('span', { class: 'fx-mini-ic' }, frag(tile('payshield'))), 'معاينة لوحة الإدارة — القرار والتنفيذ لفريق تيرا عبر Paymob، ولا يظهر هذا للعميل']),
     e('div', { class: 'fx-adm-b' }, [DS.button('تنفيذ الاسترداد', { size: 'sm', tone: 'primary', onClick: function () { decideRefund(r, true); } }), DS.button('رفض الطلب', { size: 'sm', onClick: function () { decideRefund(r, false); } })])]) : null;
