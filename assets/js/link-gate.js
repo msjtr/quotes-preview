@@ -15,18 +15,17 @@ function send(ch) {
 }
 function check(v) { if (S.busy) return; if (!/^\d{6}$/.test(v)) { S.err = 'أدخل الرمز المكوّن من 6 أرقام.'; paint(); return; } S.busy = true; S.err = ''; S.code = v; paint(); api('verify', { channel: S.ch, code: v }).then(function (j) { if (j.ok) return open(); S.busy = false; S.code = ''; S.err = j.message || 'الرمز غير صحيح.'; paint(); }); }
 function paint() {
-  var k = [icon('shield', true), el('h1', { class: 'cq-h1', text: 'أهلًا' + (D.first ? ' ' + D.first : '') })];
+  var k = [TeraOtp.hero(), el('h1', { class: 'cq-h1', text: 'أهلًا' + (D.first ? ' ' + D.first : '') })];
   if (!D.code) k.push(el('p', { class: 'cq-muted', text: 'أكمل تحققًا سريعًا ' + D.why + '.' }), S.err && el('p', { class: 'cq-err', role: 'alert', text: S.err }), el('div', { class: 'cq-btns is-one' }, [el('button', { type: 'button', class: 'pri', disabled: S.busy, onclick: function () { send(''); }, text: S.busy ? 'لحظة…' : 'متابعة' })]));
   else if (!S.sent) {
     var one = function (c, t, m, i) { return m && el('button', { type: 'button', disabled: S.busy, onclick: function () { send(c); } }, [icon(i), el('span', {}, [t + ' ', el('bdi', { dir: 'ltr', text: m })])]); };
     k.push(el('p', { class: 'cq-muted', text: 'اختر أين نرسل لك رمز التحقق ' + D.why + '.' }), S.err && el('p', { class: 'cq-err', role: 'alert', text: S.err }), el('div', { class: 'cq-ch' }, [one('whatsapp', 'واتساب', D.wa, 'chat'), one('email', 'البريد', D.email, 'mail')]));
   } else {
-    var inp = el('input', { class: 'cq-code', id: 'lg-code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', 'aria-label': 'رمز التحقق', disabled: S.busy, oninput: function () { var v = this.value.replace(/[٠-٩]/g, function (x) { return String(x.charCodeAt(0) - 0x660); }).replace(/\D/g, ''); this.value = v; if (v.length === 6) check(v); }, onkeydown: function (e) { if (e.key === 'Enter') check(this.value); } });
-    inp.value = S.code;
-    k.push(el('p', { class: 'cq-muted' }, ['أرسلنا رمزًا من 6 أرقام إلى ' + (S.ch === 'whatsapp' ? 'واتساب ' : 'بريدك '), el('bdi', { dir: 'ltr', text: S.ch === 'whatsapp' ? D.wa : D.email })]), inp, S.err && el('p', { class: 'cq-err', role: 'alert', text: S.err }),
-      el('div', { class: 'cq-btns is-one' }, [el('button', { type: 'button', class: 'pri', disabled: S.busy, onclick: function () { check(inp.value); }, text: S.busy ? 'جارٍ التحقق…' : 'تحقق وافتح الرابط' }), el('button', { type: 'button', id: 'lg-re', disabled: S.left > 0 || S.busy, onclick: function () { send(S.ch); }, text: S.left > 0 ? 'إعادة الإرسال بعد ' + S.left + ' ثانية' : 'إعادة إرسال الرمز' }), D.wa && D.email && el('button', { type: 'button', disabled: S.busy, onclick: function () { clearInterval(tm); S.sent = false; S.err = ''; paint(); }, text: 'استخدم وسيلة أخرى' })]));
+    var bx = TeraOtp.box({ id: 'lg-code', value: S.code, disabled: S.busy, bad: !!S.err, full: check, enter: check });
+    k.push(el('p', { class: 'tov-to' }, ['اكتب الرمز الذي أرسلناه إلى ' + (S.ch === 'whatsapp' ? 'واتساب' : 'بريدك'), TeraOtp.dest(S.ch, S.ch === 'whatsapp' ? D.wa : D.email)]), bx.node, S.err && el('p', { class: 'cq-err', role: 'alert', text: S.err }),
+      el('div', { class: 'cq-btns is-one' }, [el('button', { type: 'button', class: 'pri', disabled: S.busy, onclick: function () { check(bx.value()); }, text: S.busy ? 'جارٍ التحقق…' : 'تحقق وافتح الرابط' }), el('button', { type: 'button', id: 'lg-re', disabled: S.left > 0 || S.busy, onclick: function () { send(S.ch); }, text: S.left > 0 ? 'إعادة الإرسال بعد ' + S.left + ' ثانية' : 'إعادة إرسال الرمز' }), D.wa && D.email && el('button', { type: 'button', disabled: S.busy, onclick: function () { clearInterval(tm); S.sent = false; S.err = ''; paint(); }, text: 'استخدم وسيلة أخرى' })]));
   }
-  app.textContent = ''; app.appendChild(el('section', { class: 'cq-card cq-done lg-c' }, k)); var c = document.getElementById('lg-code'); if (c && !S.busy) c.focus();
+  app.textContent = ''; app.appendChild(el('section', { class: 'cq-card cq-done lg-c tov-c' }, k)); var c = document.getElementById('lg-code'); if (c && !S.busy) c.focus();
 }
 paint();
 if (!D.code) send(''); /* تحقق بشري فقط: يبدأ وحده */
