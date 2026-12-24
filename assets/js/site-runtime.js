@@ -117,6 +117,29 @@
     "'<div class=\"tq-tm-r\" role=\"region\" tabindex=\"0\" aria-label=\"التقييمات\">'+T.rows.map(function(r){return '<figure class=\"tq-tm-c\">'+st(r.avg)+'<blockquote>'+x(r.text||'تجربة مميزة مع منصة تيرا.')+'</blockquote><figcaption><span class=\"tq-av\">'+x(String(r.name||'ت').trim().charAt(0))+'</span><span><b>'+x(r.name)+'</b><small>'+x([r.city,r.tpl].filter(Boolean).join(' · '))+'</small></span></figcaption></figure>'}).join('')+'</div>';"+
     "f.parentNode.insertBefore(sec,f.nextSibling);"+
     "var css=document.createElement('style');css.textContent='.tq-tm{display:grid;gap:18px;margin:28px 0;padding:28px clamp(16px,3vw,32px);border-radius:28px;background:linear-gradient(125deg,#0B2552 0%,#0F3B78 48%,#0A7F8C 100%);color:#fff;overflow:hidden}.tq-tm-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}.tq-tm-h small{letter-spacing:.12em;color:#FFC861;font-weight:700;font-size:.75rem}.tq-tm-h h2{margin:6px 0;font-size:clamp(1.3rem,3vw,1.9rem)}.tq-tm-h p{margin:0;opacity:.85;font-size:.92rem}.tq-tm-s{display:grid;justify-items:center;gap:2px;padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}.tq-tm-s b{font-size:2rem;line-height:1}.tq-tm-s small{opacity:.8}.tq-st{position:relative;display:inline-block;direction:ltr;letter-spacing:2px;color:rgba(255,255,255,.25);white-space:nowrap}.tq-st i{position:absolute;inset-block:0;left:0;overflow:hidden;font-style:normal;color:#FFC861}.tq-tm-r{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,320px);gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.tq-tm-c{margin:0;display:grid;gap:10px;align-content:space-between;padding:18px;border-radius:20px;background:rgba(255,255,255,.96);color:#0B1F3A;scroll-snap-align:start;box-shadow:0 14px 30px rgba(0,0,0,.18)}.tq-tm-c .tq-st{color:#E3E8EF}.tq-tm-c .tq-st i{color:#F2B33D}.tq-tm-c blockquote{margin:0;line-height:1.9;font-size:.95rem}.tq-tm-c figcaption{display:flex;align-items:center;gap:10px}.tq-av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#0B2552,#0AA5AD);color:#fff;font-weight:800}.tq-tm-c figcaption span:last-child{display:grid}.tq-tm-c small{color:#5B6B85;font-size:.78rem}';document.head.appendChild(css)}catch(e){}})();";
+  /* v2275: أنشطة الموقع أسفل كل صفحة — من «إعدادات النظام ← المنشأة ← أنشطة الموقع»؛ تصل المفعّلة وحدها، وتُرسم بعد الصفحة فلا تؤخرها */
+  var actsP=null, ACT_T=[['PiTrendUpFill','#B9690F','top-saffron'],['PiCodeFill','#06707A','top-teal'],['PiGearSixFill','#1B5F93','top-sky']];
+  var ACT_CSS='.ts-foot ul.tf-acts{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}.tf-act{display:flex;align-items:center;gap:14px;min-height:78px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}.tf-act .t2-tile{flex:none;width:44px!important;height:49px!important}.tf-act div{display:grid;gap:5px;min-width:0}.tf-act b{font:700 .95rem/1.6 Alexandria,sans-serif;color:#fff;overflow-wrap:anywhere}.tf-act span{display:flex;flex-wrap:wrap;gap:2px 8px;font:600 .84rem/1.6 "IBM Plex Sans Arabic",sans-serif;color:#B9C7DD}.tf-act bdi{color:#7EE0E4;font-weight:700;overflow-wrap:anywhere}@media (max-width:64rem){.ts-foot ul.tf-acts{grid-template-columns:minmax(0,1fr)}}';
+  function acts(){
+    if(actsP) return actsP;
+    actsP=fetch('/admin/api/config',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
+      if(!c||!c.supabaseUrl||!c.supabaseAnonKey) return [];
+      return fetch(c.supabaseUrl.replace(/\/+$/,'')+'/rest/v1/rpc/public_site_acts',{method:'POST',headers:{'Content-Type':'application/json',apikey:c.supabaseAnonKey,Authorization:'Bearer '+c.supabaseAnonKey},body:'{}'}).then(function(r){return r.ok?r.json():[]});
+    }).then(function(L){ return Array.isArray(L)?L:[] }).catch(function(){ actsP=null; return [] });
+    return actsP;
+  }
+  function footActs(){
+    var d; try{ d=fr.contentDocument }catch(e){ return } if(!d||!d.querySelector('.tf-copy')) return;
+    acts().then(function(L){
+      var cp=d.querySelector('.tf-copy'); if(!L.length||!cp||d.querySelector('.tf-acts')) return;
+      var mk=function(t,x){ var n=d.createElement(t); if(x!=null) n.textContent=x; return n }, st=mk('style',ACT_CSS), ul=mk('ul'); d.head.appendChild(st);
+      ul.className='tf-acts'; ul.setAttribute('aria-label','أنشطة المنصة وتراخيصها'); ul.style.setProperty('--n',Math.min(3,L.length));
+      L.forEach(function(a){ var t=ACT_T[a.i]||ACT_T[2], p=C.icons[t[0]], li=mk('li'), b=mk('div'); li.className='tf-act';
+        li.innerHTML='<svg class="t2-tile" viewBox="0 0 100 112" aria-hidden="true"><ellipse cx="50" cy="101" rx="38" ry="8" fill="url(#gshadow)"/><rect x="10" y="17" width="80" height="80" rx="25" fill="'+t[1]+'"/><rect x="10" y="7" width="80" height="80" rx="25" fill="url(#'+t[2]+')"/><g clip-path="url(#tileclip)"><ellipse cx="34" cy="14" rx="58" ry="30" fill="#fff" opacity=".2"/></g><rect x="11.5" y="8.5" width="77" height="77" rx="23.5" fill="none" stroke="url(#rim)" stroke-width="2"/><g transform="translate(29.5,28) scale(0.171875)" fill="'+t[1]+'" opacity=".55"><path d="'+p+'"/></g><g transform="translate(28,25) scale(0.171875)" fill="#fff"><path d="'+p+'"/></g></svg>';
+        if(a.name) b.appendChild(mk('b',a.name)); if(a.no){ var s=mk('span',a.lb||''), n=mk('bdi',a.no); n.dir='ltr'; s.appendChild(n); b.appendChild(s) } li.appendChild(b); ul.appendChild(li); });
+      cp.parentNode.insertBefore(ul,cp);
+    });
+  }
   var RAW={}, CH={};
   window.__TS_PPS=function(d){ for(var k in d) RAW[k]=d[k] };
   function product(sku){
@@ -166,7 +189,7 @@
       });
     }).catch(function(err){ waitDone(); console.error(err) });
   }
-  fr.addEventListener('load',function(){ waitDone(); jumpTab(); });
+  fr.addEventListener('load',function(){ waitDone(); jumpTab(); footActs(); });
   /* v743: رابط مباشر لتبويب داخل الصفحة (مثل #/desk#follow «متابعة الطلب»): بعد الرسم يُمرَّر إلى صف التبويبات المختار حتى يظهر نموذجه */
   function jumpTab(){ try{ var h=cur&&cur.hash; if(!h||!/^[a-z0-9-]+$/.test(h)) return; var d=fr.contentDocument; if(!d) return; setTimeout(function(){ var k=d.querySelector('.t2-mp-i[data-kind="'+h+'"]'); if(k){ k.click(); return; } var c=d.querySelector('.hf-c[data-flt="'+h+'"]'); if(!c) return; var row=c.closest('.hf-row')||c; row.scrollIntoView({block:'start',behavior:'smooth'}); },700); }catch(e){} }
   function setBtn(p){ page=p; document.querySelectorAll('.pv-bar button[data-page]').forEach(function(b){var on=b.dataset.page===p; if(b.classList.contains('is-on')!==on) b.classList.toggle('is-on',on)}) }

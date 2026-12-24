@@ -98,7 +98,7 @@
   'fin-bond': 'fin-due', 'fin-legal': 'fin-due', 'fin-log': 'fin-due' /* v1701: السندات والقانوني والسجل داخل «التحصيل» */
 });
 /* v2137: إعدادات النظام العامة تحت بندها، وما يخص قسمًا تحت قسمه */
-['sys-org', 'sys-iban', 'sys-tax', 'sys-fees', 'sys-banks', 'sys-es', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-disc', 'sys-sla', 'sys-log'].forEach(function (k) { UP[k] = 'sys'; });
+['sys-org', 'sys-iban', 'sys-tax', 'sys-acts', 'sys-fees', 'sys-banks', 'sys-es', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-disc', 'sys-sla', 'sys-log'].forEach(function (k) { UP[k] = 'sys'; });
 UP['sys-session'] = 'cu-secc'; ['sys-roles', 'sys-role', 'sys-titles'].forEach(function (k) { UP[k] = 'team-hub'; }); /* الجلسات في «مركز الأمان»، والأدوار والمسمّيات في «الموظفون ← الهيكل» */
 Object.assign(UP, { 'sys-loy': 'cu-mem', 'sys-loy-appr': 'cu-mem', 'sys-settle': 'fin-req', 'sys-cpf': 'cu-list', 'sys-launch': 'cu-new', 'sys-pay': 'fin-xfer', 'sys-jobdocs': 'cu-elig', 'sys-cr': 'cu-elig' });
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
