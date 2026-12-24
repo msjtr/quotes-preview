@@ -411,7 +411,7 @@ function vis(x) { return !!x && getComputedStyle(x).display !== 'none' && getCom
 function geo() {
   var h = document.querySelector('#pv-host .t2-head'), s = document.querySelector('#pv-host .t2-side'), dk = document.querySelector('#pv-host .t2-dock');
   var top = 0, side = 0, bot = 0, de = document.documentElement;
-  if (vis(h)) { var r = h.getBoundingClientRect(); if (r.height) top = Math.max(0, Math.round(r.bottom)); }
+  if (vis(h)) { var r = h.getBoundingClientRect(); if (r.height) top = Math.max(0, Math.round(r.bottom)); var up = h.querySelector(':scope > .tq-hupd'); if (up) top = Math.max(top, Math.round(up.getBoundingClientRect().bottom)); }
   if (vis(s)) { var q = s.getBoundingClientRect(); if (q.width) side = Math.max(0, Math.round(de.clientWidth - q.left)); }
   if (vis(dk)) { var z = dk.getBoundingClientRect(); if (z.height && z.top < de.clientHeight) bot = Math.max(0, Math.round(de.clientHeight - z.top)); }
   var sig = top + '|' + side + '|' + bot;
