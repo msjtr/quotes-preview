@@ -19,12 +19,7 @@
       ['cu-new', 'طلبات الحسابات', ['cu']], /* v1798: العملاء الجدد · التوثيق · التحديث · التدشين صفحة واحدة بتبويبات (VIEWS) — قرار المشرف العام 2026-12-11 */
       ['cu-mem', 'العضويات والنقاط', ['cu']]
     ], 'قسم العملاء'],
-    ['', [
-      /* عرض سعر مبدئي وعرض الإعلانات وعروض الشركاء والمتاجر: كلها في «العروض والأسعار» (cu-rq-qt — rq-staff.js)، ومفاتيحها القديمة تفتحها */
-      /* الأهلية والسداد المبكر والتأجيل والتوحيد والمتجر والإلغاء والاسترداد: كلها في «الطلبات» (cu-rq — rq-staff.js)، ومفاتيحها القديمة تفتحها */
-    ['cu-docs-tl', 'الخطابات الرسمية', ['cu']]
-    ], 'الطلبات والعقود'],
-    /* الأقسام الجديدة (rq-staff.js) — فترة التجربة: للمشرف العام وحده؛ و«الطلبات والعقود» فوقها كما هو حتى يعتمد المشرف العام حذفه */
+    /* الطلبات · العروض والأسعار · العقود · الخطابات الرسمية (rq-staff.js): حلّت محل قسم «الطلبات والعقود» القديم، ومفاتيح صفحاته تفتحها (UP هنا وROUTE هناك) */
     ['', [['cu-rq', 'الطلبات', ['rq-trial']]]], ['', [['cu-rq-qt', 'العروض والأسعار', ['rq-trial']]]], ['', [['cu-rq-ct', 'العقود', ['rq-trial']]]], ['', [['cu-rq-lt', 'الخطابات الرسمية', ['rq-trial']]]],
     ['', [['fin-bond', 'الضمانات', ['fin']]]], /* السندات والشيكات والاستقطاع — خرجت من «التحصيل» ومن ملف العميل */
     ['', [
@@ -97,7 +92,7 @@ UP['sys-session'] = 'cu-secc'; ['sys-roles', 'sys-role', 'sys-titles'].forEach(f
 Object.assign(UP, { 'sys-loy': 'cu-mem', 'sys-loy-appr': 'cu-mem', 'sys-settle': 'fin-req', 'sys-cpf': 'cu-list', 'sys-launch': 'cu-new', 'sys-pay': 'fin-xfer', 'sys-jobdocs': 'cu-elig', 'sys-cr': 'cu-elig' });
 ['cu-elig', 'cu-crq-defer', 'cu-crq-merge', 'fin-req', 'cu-svc', 'cu-inbox', 'cu-opin', 'cu-docs-si'].forEach(function (k) { UP[k] = 'cu-rq'; });
 ['cu-quote', 'cu-quote-ad', 'cu-docs-pq', 'cu-docs-sq', 'cu-docs-cq'].forEach(function (k) { UP[k] = 'cu-rq-qt'; });
-UP['cu-docs-pc'] = 'cu-rq-ct'; /* «عقود العملاء» القديمة تفتح قسم «العقود» */
+UP['cu-docs-tl'] = 'cu-rq-lt'; UP['cu-docs-pc'] = 'cu-rq-ct'; /* «عقود العملاء» القديمة تفتح قسم «العقود» */
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
 
 /* v707: صفحات البند الواحد تبويبات أعلى الصفحة — [مفتاح, اسم, بادئة صفحات التبويب إن كان له صفحات فرعية] */
@@ -194,7 +189,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   });
 
   /* v707: صفحات التبويبات وصفحات الفهرس مغطاة فلا تظهر في «أقسام أخرى» */
-  VIEWS.forEach(function (g) { g[1].forEach(function (t) { COVER[t[0]] = true; }); }); COVER['cu-docs-pc'] = true; Object.keys(UP).forEach(function (k) { if (UP[k] === 'cu-rq' || UP[k] === 'cu-rq-qt') COVER[k] = true; });
+  VIEWS.forEach(function (g) { g[1].forEach(function (t) { COVER[t[0]] = true; }); }); COVER['cu-docs-pc'] = COVER['cu-docs-tl'] = true; Object.keys(UP).forEach(function (k) { if (UP[k] === 'cu-rq' || UP[k] === 'cu-rq-qt') COVER[k] = true; });
 ['fin', 'fin-rec', 'cu-admx', 'cu-admx-rpc', 'fin-fee-i'].forEach(function (k) { COVER[k] = true; });
 RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
 
