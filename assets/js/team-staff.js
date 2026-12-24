@@ -107,8 +107,8 @@ function is(k, id) { return ST.act && ST.act.k === k && ST.act.id === id; }
 /* إجراء بسبب أو مرجع: يفتح تحت الزر في مكانه */
 function box(o, label, ph, okT, f, min, ok) { return el('div', { class: 'scx-do' }, [inp(o, 't', label, { ph: ph, max: 500, id: 'act' }), err(o), el('div', { class: 'cmx-row' }, [btn(ST.busy ? 'جارٍ التنفيذ…' : okT, { cls: 'pri', ic: 'check', disabled: ST.busy, on: function () { var v = String(o.t || '').trim(); if (v.length < min) { o.err = min > 4 ? ERR.reason_required : ERR.ref_required; return draw(); } go1(o, function () { return f(v); }, ok); } }), btn('إلغاء', { disabled: ST.busy, on: function () { ST.act = null; draw(); } })])]); }
 function openAct(k, id) { return function () { ST.act = { k: k, id: id, t: '' }; draw(); }; }
-function file(id, tab) { return btn('الملف الشامل', { ic: 'user', on: function () { A().clientFile(id, tab); } }); }
-function fileB(a) { return a.uid ? btn('ملف العميل', { ic: 'user', on: function () { A().clientFile(a.uid, a.ct ? 'ct' : 'req'); } }) : null; }
+function file(id, tab) { return btn('ملف العميل', { ic: 'user', on: function () { A().clientFile(id); } }); }
+function fileB(a) { return a.uid ? btn('ملف العميل', { ic: 'user', on: function () { A().clientFile(a.uid, a.ct ? 'ct' : ''); } }) : null; }
 function fold(k, t, f) { var on = !!ST.txt['o' + k]; return el('div', { class: 'scx-ac' + (on ? ' is-open' : '') }, [el('button', { type: 'button', 'aria-expanded': on ? 'true' : 'false', 'data-live-ok': '', onclick: function () { ST.txt['o' + k] = !on; draw(); } }, [tile('file', 'sky', 34), el('b', {}, [t]), ic(on ? 'up' : 'down', 18, 2.4)]), on ? el('div', { class: 'scx-ac-b' }, [f()]) : null]); }
 function facts(L) { return el('dl', { class: 'tv-fx' }, L.filter(Boolean).map(function (x) { return el('div', {}, [tile(x[0], x[1], 30), el('dt', {}, [x[2]]), el('dd', {}, [x[3] == null || x[3] === '' ? 'لم يُحدد' : x[3]])]); })); }
 function acts(L) { var st = L.some(function (x) { return x && x.stick; }); L = L.filter(function (x) { return x && !x.stick; }); return L.length ? el('div', { class: 'cmx-row' + (st ? ' tmx-sb' : '') }, L) : null; }

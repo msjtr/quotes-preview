@@ -27,7 +27,6 @@
 ['cu-svc', 'طلبات الخدمات', ['cu']],
       ['cu-inbox', 'طلبات المتجر', ['cu']],
       ['cu-docs-pq', 'عروض الشركاء', ['cu']],
-      ['cu-docs-pc', 'عقود العملاء', ['cu']],
       ['cu-docs-sq', 'عروض المتاجر', ['cu']],
     ['cu-docs-tl', 'الخطابات الرسمية', ['cu']]
     ], 'الطلبات والعقود'],
@@ -102,6 +101,7 @@
 ['sys-org', 'sys-iban', 'sys-tax', 'sys-acts', 'sys-fees', 'sys-banks', 'sys-es', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-disc', 'sys-sla', 'sys-log'].forEach(function (k) { UP[k] = 'sys'; });
 UP['sys-session'] = 'cu-secc'; ['sys-roles', 'sys-role', 'sys-titles'].forEach(function (k) { UP[k] = 'team-hub'; }); /* الجلسات في «مركز الأمان»، والأدوار والمسمّيات في «الموظفون ← الهيكل» */
 Object.assign(UP, { 'sys-loy': 'cu-mem', 'sys-loy-appr': 'cu-mem', 'sys-settle': 'fin-req', 'sys-cpf': 'cu-list', 'sys-launch': 'cu-new', 'sys-pay': 'fin-xfer', 'sys-jobdocs': 'cu-elig', 'sys-cr': 'cu-elig' });
+UP['cu-docs-pc'] = 'cu-rq-ct'; /* «عقود العملاء» القديمة تفتح قسم «العقود» */
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
 
 /* v707: صفحات البند الواحد تبويبات أعلى الصفحة — [مفتاح, اسم, بادئة صفحات التبويب إن كان له صفحات فرعية] */
@@ -199,7 +199,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   });
 
   /* v707: صفحات التبويبات وصفحات الفهرس مغطاة فلا تظهر في «أقسام أخرى» */
-  VIEWS.forEach(function (g) { g[1].forEach(function (t) { COVER[t[0]] = true; }); });
+  VIEWS.forEach(function (g) { g[1].forEach(function (t) { COVER[t[0]] = true; }); }); COVER['cu-docs-pc'] = true;
 ['fin', 'fin-rec', 'cu-admx', 'cu-admx-rpc', 'fin-fee-i'].forEach(function (k) { COVER[k] = true; });
 RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
 
@@ -243,7 +243,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
   window.__tqnTile = function (k) { return iconOf(LAST, k); };
   if (!PTN) window.__tqnUp = upOf;
   /* v2150: صفحات قديمة لم يبقَ لها مدخل — تفتح مكانها الحالي بدل شاشة قديمة */
-  var MOVED = { 'sys-team': 'team-hub', 'sys-staff': 'team-hub', 'sys-acct': 'team-hub', 'soon-emp': 'team-hub', 'soon-mkt': 'team-mkt', 'soon-par': 'par-list', 'sys-replies': 'sys-rp' };
+  var MOVED = { 'cu-docs-pc': 'cu-rq-ct', 'sys-team': 'team-hub', 'sys-staff': 'team-hub', 'sys-acct': 'team-hub', 'soon-emp': 'team-hub', 'soon-mkt': 'team-mkt', 'soon-par': 'par-list', 'sys-replies': 'sys-rp' };
   if (!PTN) (function reg(n) { var a = window.__teraApp; if (!a || typeof a.page !== 'function') { if (n < 200) setTimeout(function () { reg(n + 1); }, 100); return; } Object.keys(MOVED).forEach(function (k) { a.page(k, '', ['info', 'navy'], function () { setTimeout(function () { if (window.__lvKey === k || !window.__lvKey) a.go('other', MOVED[k]); }, 0); return document.createElement('div'); }, ''); }); })(0);
 
   /* القسم الموجود في القائمة الأصلية يُفتح بزرّه نفسه (معالج المنصة نفسه)، وغيره بواجهة المنصة المعلنة */
