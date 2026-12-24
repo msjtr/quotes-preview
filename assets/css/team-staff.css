@@ -360,3 +360,4 @@ html.pv-dark .tmx { --slot: #0B1426; } html.pv-dark .tmx .tv-ac small.is-red { c
 /* المعاملة المفتوحة: الحالة والموظف في المسار تحتها، فلا يتكرران في رأسها */
 .tmx .tv-w article:has(.tv-wy) > :is(header, .scx-h, button) .scx-ps { display: none; }
 .tmx .stx .stx-tabs .cmx-tab.is-on, .tmx .stx-tabs .cmx-tab.is-on { background: color-mix(in srgb, #2F6BE0 13%, var(--sf)) !important; }
+.tmx .stx .stx-tabs { position: static !important; z-index: 0 !important; }
