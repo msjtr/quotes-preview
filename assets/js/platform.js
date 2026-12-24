@@ -18099,7 +18099,7 @@ function admPfFilesPage() {
     const L = R.filter(function (r) { return fit(r, cf); }).sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); });
     if (TQN && window.__tqCust) { /* cust-staff.js: قائمة الملفات */
       if (!LIVE_ADM.at && !CFL.p) { CFL.p = true; liveAdmLoad().catch(function () { /* */ }).then(function () { CFL.p = false; CFL.t = true; paint(); }); }
-      return [window.__tqCust.list({ ready: !!LIVE_ADM.at || CFL.t, acc: cf, setAcc: function (v) { ADM.clF = v; }, paint: paint, refetch: function () { LIVE_ADM.at = 0; CFL.t = false; refetch(); }, canSet: !!LP['sys-cpf'] && (LIVE.sup === true || cuCan('system.settings')), set: function () { go('other', 'sys-cpf'); },
+      return [window.__tqCust.list({ ready: !!LIVE_ADM.at || CFL.t, acc: cf, setAcc: function (v) { ADM.clF = v; }, paint: paint, refetch: function () { LIVE_ADM.at = 0; CFL.t = false; refetch(); }, canSet: !!LP['sys-cpf'] && cuSecOk('sys-cpf'), set: function () { go('other', 'sys-cpf'); },
         open: function (r) { ADM.pfc = r.id; FX.pfc = r.id; (ADM.pfN || (ADM.pfN = {}))[r.id] = r.name; go('other', 'cu-pf-file'); },
         rows: R.map(function (r) { let k = null; try { k = JSON.parse(tqnCuK(r) || 'null'); } catch (err) { k = null; } return { id: r.id, name: r.name, no: r.no, phone: r.phone, email: r.email, at: r.at || r.created_at || '', fl: afl(r), k: k }; }) })];
     }
@@ -24792,6 +24792,8 @@ const tlClone = (x) => JSON.parse(JSON.stringify(x));
 const tlById = (id) => document.getElementById('tlx-' + id);
 const tlErrMsg = (err) => { const m = (err && err.message) || ''; const k = Object.keys(TL_ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; return k ? TL_ERR[k] : (m || 'تعذّر الاتصال بالخادم.'); };
 function tlRpc(fn, args) { return Promise.resolve(admRpc(fn, args)).then(function (j) { if (!j || j.ok !== true) throw new Error((j && j.error) || 'error'); return j; }); }
+/* خدمات القسم الجديد (rq-letters.js) المحفوظة مع القالب: النماذج · العبارات · الموقّعون · المرفقات · التصنيفات · التنبيهات · الحفظ التلقائي */
+const TL_XK = ['tpls', 'phr', 'signers', 'attl', 'grps', 'chk', 'auto'];
 function tlApplyTpl(v) {
   if (!v || typeof v !== 'object') return;
   ['org', 'title', 'en'].forEach(function (k) { if (typeof v[k] === 'string' && v[k].trim()) TLT[k] = v[k]; });
@@ -24801,6 +24803,7 @@ function tlApplyTpl(v) {
   ['greet', 'close'].forEach(function (k) { if (Array.isArray(v[k]) && v[k].length) TLT[k] = v[k].map(String); });
   if (v.sign && typeof v.sign === 'object') Object.assign(TLT.sign, v.sign);
   if (v.show && typeof v.show === 'object') Object.assign(TLT.show, v.show);
+  TL_XK.forEach(function (k) { if (v[k] !== undefined && v[k] !== null) TLT[k] = v[k]; });
   tlRegFonts(); if (TLS.el) tlDraw();
 }
 function tlRegFonts() { (TLT.myFonts || []).forEach(function (f) { if (tlRegFonts.done[f.fam]) return; tlRegFonts.done[f.fam] = 1; try { const ff = new FontFace(f.fam, 'url(' + f.src + ')'); ff.load().then(function () { document.fonts.add(ff); }, function () {}); } catch (err) { void err; } }); }
@@ -25295,6 +25298,7 @@ function tlMount(el) {
       case 'tplSave': {
         if (!can) { snack(TL_ERR.forbidden); return; }
         const v = { org: TLT.org, title: TLT.title, en: TLT.en, fonts: TLT.fonts, myFonts: TLT.myFonts, foot: TLT.foot, greet: TLT.greet, close: TLT.close, sign: TLT.sign, show: TLT.show };
+        TL_XK.forEach(function (k) { if (TLT[k] !== undefined) v[k] = TLT[k]; });
         Promise.resolve(admRpc('platform_settings_save', { p_key: 'tl', p_value: v, p_summary: 'عدّل قالب الخطابات الرسمية (الخطوط والتذييل)' })).then(function () { TLS.tplDirty = false; snack('حُفظ قالب الخطابات — يُطبَّق على المسودات والخطابات الجديدة'); tlDraw(true); }, function (err) { snack('لم يُحفظ القالب — ' + tlErrMsg(err)); });
         return;
       }
@@ -26318,9 +26322,9 @@ function cfNew(id, D, P, C, BD, RF) {
   const tone = { ok: 'green', warn: 'saffron', danger: 'red', info: 'sky' };
   const sr = cfSrOf(id).filter(function (x) { return !(x.status === 'cancelled' && x.internal) && !/^SR-TEST/i.test(String(x.req_no || '')); }).map(function (x) { const s = srStat(x), no = x.status === 'cancelled' || x.status === 'rejected'; return { id: x.id, k: x.kind, kt: { elig: 'التحقق من الأهلية', settle: 'سداد مبكر', merge: 'توحيد العقود', defer: 'تأجيل دفعة' }[x.kind] || 'طلب خدمة', no: x.req_no || '', at: x.created_at, st: s[0], tone: tone[s[1]] || 'slate', g: no ? 'no' : x.executed_at ? 'ok' : 'us', open: function () { ADM.svF = 'all'; ADM.svC = ''; ADM.svFocus = x.id; ADM.svOpen = x.id; go('other', tqnSrPage(x.id)); } }; });
   const cu = window.CRQC && window.CRQC.staffUser ? window.CRQC.staffUser(id, RP) : null, crq = ((cu && cu.reqs) || []).map(function (r) { return { id: r.id, k: r.kind || 'defer', kt: r.kind_t || 'تأجيل دفعة', no: r.no, at: r.created_at, st: r.state === 'closed' && r.close_t ? 'مغلق، ' + r.close_t : r.state_t || r.state, tone: r.state === 'done' ? 'green' : r.state === 'closed' ? 'slate' : tone[r.tone] || 'saffron', g: r.state === 'done' ? 'ok' : r.state === 'closed' ? 'no' : r.state === 'consent' || r.state === 'sign' || r.wait ? 'cl' : 'us', open: function () { window.CRQC.goReq(r.id, r.kind); } }; });
-  let so = []; try { so = (LIVE_SO.all || []).filter(function (o) { return o.user_id === id; }).map(function (o) { const s = SO_ST[o.status] || [o.status, 'info'], no = o.status === 'cancel' || o.status === 'refund'; return { id: o.id, k: 'store', kt: 'طلب متجر', no: o.order_no, at: o.created_at, st: s[0], tone: no ? 'slate' : tone[s[1]] || 'sky', g: no ? 'no' : o.status === 'delivered' ? 'ok' : o.status === 'offer' ? 'cl' : 'us', open: function () { ADM.cuf = 'store'; go('other', 'cu-inbox'); } }; }); } catch (err) { so = []; }
+  let so = []; try { so = (LIVE_SO.all || []).filter(function (o) { return o.user_id === id; }).map(function (o) { const s = SO_ST[o.status] || { confirmed: ['مؤكَّد', 'info'], preparing: ['قيد التجهيز', 'warn'], shipped: ['شُحن', 'info'], transit: ['في الطريق', 'info'], delivered: ['سُلّم للعميل', 'ok'] }[o.status] || ['طلب متجر', 'info'], no = o.status === 'cancel' || o.status === 'refund'; return { id: o.id, k: 'store', kt: 'طلب متجر', no: o.order_no, at: o.created_at, st: s[0], tone: no ? 'slate' : tone[s[1]] || 'sky', g: no ? 'no' : o.status === 'delivered' ? 'ok' : o.status === 'offer' ? 'cl' : 'us', open: function () { ADM.cuf = 'store'; go('other', 'cu-inbox'); } }; }); } catch (err) { so = []; }
   if (!DSK.rows && !DSK.busy && !DSK.err) { try { deskLoad(false); } catch (err) { void err; } }
-  const PL = (D.PL || []).map(function (p) { const I = p.items || [], s = CF_PLS[p.status] || [p.status, null]; return { x: p, id: p.id, k: p.kind, t: p.bank || (p.kind === 'ck' ? 'شيكات' : 'أمر مستديم'), s: fmtNum(I.length) + (p.kind === 'ck' ? ' شيكات' : ' دفعات') + '، صُرف منها ' + fmtNum(I.filter(function (y) { return y.st === 'paid'; }).length), st: s[0], sc: tone[s[1]] || 'slate', amt: Number(p.total) || 0, on: p.status === 'on', off: p.status === 'void' }; });
+  const PL = (D.PL || []).map(function (p) { const I = p.items || [], s = CF_PLS[p.status] || [p.status, null]; return { x: p, id: p.id, k: p.kind, t: p.bank || (p.kind === 'ck' ? 'شيكات' : 'أمر مستديم'), s: (p.kind === 'ck' ? window.__tqCust.W(I.length, 'شيك واحد', 'شيكان', 'شيكات', 'شيكًا') : window.__tqCust.W(I.length, 'دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة')) + '، صُرف منها ' + fmtNum(I.filter(function (y) { return y.st === 'paid'; }).length), st: s[0], sc: tone[s[1]] || 'slate', amt: Number(p.total) || 0, on: p.status === 'on', off: p.status === 'void' }; });
   const VS = { draft: ['لم يُرسل للتوثيق', 'saffron'], approved: ['موثَّق', 'green'], submitted: ['توثيقه بانتظار المراجعة', 'saffron'], returned: ['توثيقه مُعاد للتعديل', 'sky'], rejected: ['رُفض توثيقه', 'red'] }, Bk = P.blocks || {};
   const phone = P.phone || (clVal((Bk.contact || []).filter(function (f) { return /phone|mobile/.test(f.key || ''); })[0] || {}) || '');
   return window.__tqCust.file({ id: id, name: P.name, no: P.no, phone: phone, email: P.email || (D.AC && D.AC.email) || '', at: P.at, src: mig2Of(id) ? 'منقول من النظام السابق' : 'سجّل في المنصة', sum: sum, cts: cts, reqs: crq.concat(sr, so), reqWait: !!(cu && cu.st === 'load') || !LV_SR.ok, focus: ADM.svFocus || '',

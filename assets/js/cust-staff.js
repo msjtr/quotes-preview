@@ -112,5 +112,5 @@ function file(o) {
   var K = cur[5] ? [el('div', { class: 'cf2-role' }, [].concat(cur[5].render(o.id, o.paint) || none('جارٍ التحميل', 'clock')))] : { ct: tabCt, rq: tabRq, tr: tabTr, gr: tabGr, pi: tabPi, ms: tabMs }[S.tab](o, S), hold = el('div', { class: 'cf2-w is-' + S.tab.replace(':', '-') }, K.filter(Boolean));
   root.appendChild(el('div', { class: 'rqx' }, [el('div', { class: 'rqe' }, [o.notes ? el('div', { class: 'cf2-nt' }, [o.notes]) : null, hero, hold])]));
   setTimeout(function () { var l = root.querySelector('.cf2-rd'), n = l && l.querySelector('.is-on'); if (n && l.scrollWidth > l.clientWidth + 4) { var a = n.getBoundingClientRect(), z = l.getBoundingClientRect(); l.scrollLeft += a.left + a.width / 2 - z.left - z.width / 2; } }, 0); return root; }
-window.__tqCust = { list: list, file: file, state: fs, ls: LS, pend: function (id) { FS[id] = null; } };
+window.__tqCust = { W: W, list: list, file: file, state: fs, ls: LS, pend: function (id) { FS[id] = null; } };
 })();
