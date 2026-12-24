@@ -12694,7 +12694,7 @@ function d3Mk(o, first) {
   }
   const micro = [org, 'TERA INTEGRATED SERVICES PLATFORM', o.meta && o.meta[0] ? o.meta[0][1] : ''].filter(Boolean).join(' · ');
   const foot = e('footer', { class: 'd3-foot' }, [e('div', { class: 'd3-micro' }, (micro + ' · ').repeat(6)), typeof o.footEl === 'function' ? o.footEl(pg) /* v1429: تذييل خاص بالمستند يُبنى لكل صفحة */ : e('div', { class: 'd3-fb is-one' + (Array.isArray(o.footL) && (o.footL.join(' ').length + String(o.footLast || '').length) > 110 ? ' is-wrap' : '') }, d3FootLine(o.footMin ? [o.meta && o.meta[0] ? o.meta[0][1] : ''] : Array.isArray(o.footL) ? o.footL.concat([o.footLast || '', o.meta && o.meta[0] ? o.meta[0][1] : '']) : [o.auto || o.foot, org, o.slogan0 || 'عالمك بلا حدود', o.meta && o.meta[0] ? o.meta[0][1] : ''], pg) /* v1369: مستندات الأهلية — أسطر التذييل من القوالب المشتركة (كان النص الآلي يحلّ محلّها دائمًا) */)]);
-  const page = tblApply(e('div', { class: 'axp-page dc2 dc3' + (o.draft ? ' is-draft' : '') + (o.cls ? ' ' + o.cls : '') }, [top, body, foot, e('div', { class: 'd3-wm', 'aria-hidden': 'true' }, frag(d3WmSvg()))])); /* v793 */
+  const page = tblApply(e('div', { class: 'axp-page dc2 dc3' + (o.draft ? ' is-draft' : '') + (o.cls ? ' ' + o.cls : '') }, [top, body, foot, e('div', { class: 'd3-wm', 'aria-hidden': 'true' }, o.cls === 'is-tl' ? e('img', { src: IMG.logo, alt: '' }) : frag(d3WmSvg()))])); /* v793 */
   return { page: page, body: body, pg: pg };
 }
 /* v244 — العلامة المائية: الدائرة نفسها التي في الترويسة وبألوانها، في منتصف الصفحة */
@@ -25076,11 +25076,12 @@ function tlPdfO() {
   if (ax > 0 && nodes[ax - 1].nodeType === 1 && nodes[ax - 1].tagName === 'HR') ax--;
   const main = ax >= 0 ? nodes.slice(0, ax) : nodes, apx = ax >= 0 ? nodes.slice(ax) : [];
   const M = tlBodyBlocks(main, true, D);
-  if (D.close) M.add(e('div', { class: 'tl-close' }, D.close));
   if (atts.length) { M.add(e('div', { class: 'tl-atl' }, [e('b', {}, 'المرفقات:')])); atts.forEach(function (a, k) { M.add(e('div', { class: 'tl-li' }, [e('i', { class: 'tlx-n' }, String(k + 1)), e('div', {}, a)])); }); } /* v2276: كل مرفق في سطر برقمه */
+  if (D.close) M.add(e('div', { class: 'tl-close' }, D.close)); /* v2277: الختام آخر سطر، بعد المرفقات */
   M.fin(); M.out.forEach(function (b) { B.push(b); });
   const seed = C.no || 'TL-DRAFT';
   const ap = d3ApprWide(seed, 'tl', { a_qr: sh.qr === false ? false : undefined, a_bar: C.no && sh.bar !== false ? undefined : false, a_seal: sh.seal === false ? false : undefined });
+  if (!C.no && sh.bar !== false) { const w = ap.querySelector('.d3-apw'); if (w) w.insertBefore(e('div', { class: 'd3-apw-c is-bar' }, [e('div', { class: 'd3-bar tl-bw' }, 'يظهر هنا برقم الخطاب عند الإصدار'), e('small', {}, 'باركود الخطاب')]), w.querySelector('.is-seal')); } /* v2277: مكان الباركود ظاهر في المسودة */
   const row = ap.querySelector('.d3-apw'), sg2 = Object.assign({}, D.sign || TLT.sign || {}); if (!sg2.img) { const tc = SGN.docs && SGN.docs.tl; const sx = (tc && tc.uid && SIGS.list.filter(function (s) { return s.user_id === tc.uid; })[0]) || d3SigFor(sg2.n); if (sx) sg2.img = sx.img; } /* v793 · v1429: التوقيع المعتمد للمسؤول يظهر في المسودة أيضًا (مع علامة «مسودة») */
   if (row) { /* v791: الاعتماد — اسم المسؤول وصفته · التوقيع · «تم الاعتماد» بالتاريخ والوقت، ثم الرمز والباركود والختم */ const iss = C.status === 'issued', at = iss && C.issued_at ? d3At(C.issued_at) : '';
     const who = e('div', { class: 'd3-who' }, [e('div', { class: 'd3-who-n' }, [e('small', {}, 'اسم المسؤول'), e('b', {}, sg2.n || '—'), sg2.t ? e('span', {}, sg2.t) : null]),
