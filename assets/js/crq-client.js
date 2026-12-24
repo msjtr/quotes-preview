@@ -508,7 +508,7 @@ function askPanel(o) {
   var preOf = function (p) { var it = itemOf(typeof p === 'string' ? p : p.kind); if (p && p.title && it.kind === 'other' && !it.title) it.title = p.title; return it; };
   if (o.reset) S.items = [];
   if (o.preset && o.preset.length && !S.items.length) { S.items = o.preset.map(preOf); S.fromPre = !lists; }
-  async function ensure() { if (lists) return; try { var j = await api('GET', '/admin/api/crq-lists'); lists = j.lists; if (MB[id]) MB[id].lists = lists; if (o.preset && o.preset.length && (S.fromPre || !S.items.length)) { S.items = o.preset.map(preOf); S.fromPre = false; } } catch (e) { S.err = e.message; } paint(); }
+  async function ensure() { if (lists) return; try { var j = await api('GET', '/admin/api/crq-lists?kind=' + (x.kind === 'merge' ? 'merge' : 'defer')); lists = j.lists; if (MB[id]) MB[id].lists = lists; if (o.preset && o.preset.length && (S.fromPre || !S.items.length)) { S.items = o.preset.map(preOf); S.fromPre = false; } } catch (e) { S.err = e.message; } paint(); }
   function reply() { var L = (lists && lists.replies || []).filter(function (r) { return r.active !== false; }); return L; }
   function V() { return { 'الاسم': String(x.client || '').split(' ')[0], 'رقم الطلب': x.no || '', 'العقد': x.contract_no || '', 'المطلوب': S.items.map(function (i) { return i.title; }).filter(Boolean).join('، '), 'المستند': S.items.map(function (i) { return i.title; }).filter(Boolean).join('، ') /* v995: {المستند} في 8.44 */, 'المهلة': stamp(new Date(Date.now() + S.hours * 3600e3).toISOString()), 'الفجوة': gap ? money(gap) + ' ريال' : '' }; }
   if (!S.tpl && !S.body) { S.tpl = '8.41'; }
@@ -694,7 +694,7 @@ function annexView(o) {
 /* ── الإعدادات: الردود الجاهزة وأنواع المطلوبات ── */
 function listsEditor(o) {
   var api = o.api || staffApi(), S = { L: null, busy: false, err: '', msg: '' }, root = el('div', { class: 'cc cx-le', dir: 'rtl' });
-  async function load() { try { var j = await api('GET', '/admin/api/crq-lists'); S.L = j.lists || { replies: [], types: [] }; S.L.types = (S.L.types || []).filter(function (t) { return t.grp !== 'cpf'; }); /* v2065: بنود الملف تُدار من «أقسام ملف العميل» */ } catch (e) { S.err = e.message; S.L = { replies: [], types: [] }; } paint(); }
+  async function load() { try { var j = await api('GET', '/admin/api/crq-lists?kind=' + (o.kind || 'defer')); S.L = j.lists || { replies: [], types: [] }; S.L.types = (S.L.types || []).filter(function (t) { return t.grp !== 'cpf'; }); /* v2065: بنود الملف تُدار من «أقسام ملف العميل» */ } catch (e) { S.err = e.message; S.L = { replies: [], types: [] }; } paint(); }
   function nextK() { var mx = 40; (S.L.replies || []).forEach(function (r) { var m = /^8\.(\d{2,3})$/.exec(r.k); if (m) mx = Math.max(mx, Number(m[1])); }); return '8.' + String(mx + 1); }
   function paint() {
     root.innerHTML = '';
@@ -719,7 +719,7 @@ function listsEditor(o) {
   async function save() {
     var bad = S.L.replies.some(function (r) { return String(r.title || '').trim().length < 2 || String(r.body || '').trim().length < 2; }) || S.L.types.some(function (t) { return String(t.title || '').trim().length < 2; });
     if (bad) { S.err = 'أكمل العنوان والنص لكل رد، واسم كل نوع.'; paint(); return; }
-    try { S.busy = true; S.err = ''; paint(); var j = await api('POST', '/admin/api/crq-lists', { replies: S.L.replies, types: S.L.types }); S.L = j.lists; S.L.types = (S.L.types || []).filter(function (t) { return t.grp !== 'cpf'; }); S.busy = false; paint(); if (o.toast) o.toast(true, 'حُفظت الردود الجاهزة وأنواع المطلوبات.'); }
+    try { S.busy = true; S.err = ''; paint(); var j = await api('POST', '/admin/api/crq-lists', { kind: o.kind || 'defer', replies: S.L.replies, types: S.L.types }); S.L = j.lists; S.L.types = (S.L.types || []).filter(function (t) { return t.grp !== 'cpf'; }); S.busy = false; paint(); if (o.toast) o.toast(true, 'حُفظت الردود الجاهزة وأنواع المطلوبات.'); }
     catch (e) { S.busy = false; S.err = e.message; paint(); if (o.toast) o.toast(false, e.message); }
   }
   paint(); load();

@@ -52,14 +52,15 @@ function fill(b, V) { return String(b || '').replace(TK, function (m, k) { retur
 function left(t) { var L = []; String(t || '').replace(TK, function (m, k) { if (L.indexOf(k) < 0) L.push(k); return m; }); return L; }
 
 /* ── المصدران المحفوظان في الإعدادات: قراءة فقط ── */
-var DB = { e: null, q: null }, AT = 0, BZ = null;
+var DB = { e: null, q: null, m: null }, AT = 0, BZ = null;
 function load(cb) { if (Date.now() - AT < 12e4) return; if (!BZ) BZ = Promise.all([
     Promise.resolve().then(function () { return T().rpc('admin_elig_replies', {}); }).then(function (j) { if (j && Array.isArray(j.rows)) DB.e = j.rows; }, function () { void 0; }),
-    Promise.resolve().then(function () { return T().cmx().get('/admin/api/crq-lists'); }).then(function (j) { if (j && j.lists && Array.isArray(j.lists.replies)) DB.q = j.lists.replies; }, function () { void 0; })
+    Promise.resolve().then(function () { return T().cmx().get('/admin/api/crq-lists'); }).then(function (j) { if (j && j.lists && Array.isArray(j.lists.replies)) DB.q = j.lists.replies; }, function () { void 0; }),
+    Promise.resolve().then(function () { return T().cmx().get('/admin/api/crq-lists?kind=merge'); }).then(function (j) { if (j && j.lists && Array.isArray(j.lists.replies)) DB.m = j.lists.replies; }, function () { void 0; })
   ]).then(function () { AT = Date.now(); BZ = null; }); BZ.then(cb); }
 function list(kind, file) {
   if (kind === 'store') return LIB.filter(function (r) { return r.on === SO || r.c === 'care'; }).map(function (r) { return { c: r.c, t: r.t, b: r.b }; });
-  var side = kind === 'elig' ? 'e' : 'q', D = DB[side], by = {}, used = {}; (D || []).forEach(function (r) { by[r.k] = r; });
+  var side = kind === 'elig' ? 'e' : 'q', D = DB[kind === 'merge' ? 'm' : side], by = {}, used = {}; (D || []).forEach(function (r) { by[r.k] = r; });
   var L = LIB.filter(function (r) { return (!r.on || r.on.indexOf(kind) >= 0) && (!r.file || file); }).map(function (r) { var k = r[side], d = k && by[k]; if (k) used[k] = 1; return d ? d.active === false ? null : { c: r.c, t: r.t, b: d.body } : { c: r.c, t: r.t, b: r.b }; }).filter(Boolean);
   LIB.forEach(function (r) { if (r[side]) used[r[side]] = 1; });
   (D || []).forEach(function (r) { if (used[r.k] || r.active === false || r.cat === 'reclaim' || !r.body) return; L.push({ c: { ask: 'doc', decision: 'dec' }[r.cat] || 'go', t: r.title, b: r.body }); });

@@ -97,7 +97,7 @@ document.body.appendChild(box); document.addEventListener('keydown', esc); try {
 if (ok) setTimeout(function () { if (document.getElementById('cr-pop') === box) close(); }, 4000);
 }
 async function loadList() {
-try { var j = await api('GET', '/admin/api/crq?kind=' + KIND); ST.rows = j.rows || []; navBack(ST.rows.filter(function (r) { return r.back; }).length); ST.states = j.states || []; ST.settings = j.settings || null; ST.sup = !!j.super; ST.me = j.me; ST.err = ''; ST.ready = true; }
+try { var j = await api('GET', '/admin/api/crq?kind=' + KIND); ST.rows = j.rows || []; navBack(ST.rows.filter(function (r) { return r.back; }).length); ST.states = j.states || []; ST.settings = j.settings || null; ST.sup = !!j.super; ST.canSet = j.can_set == null ? ST.sup : !!j.can_set; ST.me = j.me; ST.err = ''; ST.ready = true; }
 catch (e) { ST.ready = e.code !== 'not_ready'; ST.err = ST.ready ? e.message : ''; ST.rows = ST.rows || []; }
 draw();
 }
@@ -168,7 +168,7 @@ var tools = el('div', { class: 'cr-ltb' }, [
 el('label', { class: 'cr-lq' }, [icon('search'), el('input', { type: 'search', value: ST.q, placeholder: 'ابحث برقم الطلب أو اسم العميل أو رقم العقد…', 'aria-label': 'بحث', oninput: function (e) { ST.q = e.target.value.trim(); var p = e.target.selectionStart; draw(); var i = R.querySelector('.cr-lq input'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) { void er; } } } })]),
 el('div', { class: 'cr-seg', role: 'group', 'aria-label': 'النطاق' }, [['', 'كل الفريق'], ['me', ST.sup ? 'المسند إليّ وبانتظار اعتمادي' : 'المسند إليّ']].map(function (o) {
 return el('button', { type: 'button', class: (!!o[0] === ST.mine) ? 'is-on' : '', 'aria-pressed': (!!o[0] === ST.mine) ? 'true' : 'false', 'data-live-ok': '', onclick: function () { ST.mine = !!o[0]; draw(); } }, [o[1]]); })),
-ST.sup ? btn('الإعدادات', { ic: 'gear', cls: ST.set ? 'is-on' : '', on: function () { ST.set = ST.set ? null : { load: true }; ST.create = null; draw(); if (ST.set) loadSettings(); } }) : null,
+ST.canSet ? btn('الإعدادات', { ic: 'gear', cls: ST.set ? 'is-on' : '', on: function () { ST.set = ST.set ? null : { load: true }; ST.create = null; draw(); if (ST.set) loadSettings(); } }) : null,
 btn('طلب تأجيل جديد', { ic: 'plus', cls: 'is-pri', on: function () { ST.create = ST.create ? null : { q: '', clients: null }; ST.set = null; draw(); if (ST.create) loadClients(); } })]);
 /* v1127: صف الطلب — العميل والأرقام · أين وقفت المعاملة ومن عليه الدور · المسند إليه · آخر تحديث */
 var head = el('div', { class: 'q-lr is-h' }, ['العميل', 'أين وقف الطلب', 'المسند إليه', 'آخر تحديث', ''].map(function (h) { return el('span', { text: h }); }));
@@ -261,20 +261,20 @@ el('button', { type: 'button', 'aria-label': 'زيادة', 'data-live-ok': '', d
 el('div', { class: 'cr-set-q' }, [24, 48, 72, 168].map(function (n) { return el('button', { type: 'button', class: Number(v) === n ? 'is-on' : '', 'data-live-ok': '', onclick: function () { set(n); } }, [n === 168 ? 'أسبوع' : n + ' س']); })),
 el('small', { class: 'cr-set-m', text: bad ? 'أدخل رقمًا صحيحًا من 1 إلى 720 ساعة.' : dd ? '= ' + dd : '' })])]); };
 var src = function (ic, t, path) { return el('li', {}, [el('span', { class: 'cr-pf-ic' }, [icon(ic)]), el('div', {}, [el('b', { text: t }), el('span', { class: 'cr-set-p' }, path.map(function (x, i) { return el('span', {}, [i ? el('i', { text: '‹' }) : null, x]); }))])]); };
-var r1 = hrs('consent_hours', 'مدة رابط الموافقة', 'المدة المتاحة للعميل ليوافق على العرض. بانتهائها يُغلق الطلب «انتهت مدة العرض».'), r2 = hrs('sign_hours', 'مدة رابط التوقيع', 'المدة المتاحة للعميل ليوقّع الملحق بعد موافقته.');
+var r1 = hrs('consent_hours', 'مدة رابط الموافقة', 'المدة المتاحة للعميل ليوافق على العرض. بانتهائها يُغلق الطلب «انتهت مدة العرض».'), r2 = hrs('sign_hours', 'مدة رابط التوقيع', 'المدة المتاحة للعميل ليوقّع ' + (KIND === 'merge' ? 'عقد التوحيد' : 'الملحق') + ' بعد موافقته.');
 r1.setAttribute('data-k', 'consent_hours'); r2.setAttribute('data-k', 'sign_hours');
 return el('section', { class: 'cr-card cr-set' }, [
-el('div', { class: 'cr-nw-h' }, [el('span', { class: 'cr-nw-ic' }, [icon('gear')]), el('div', {}, [el('h2', { text: 'إعدادات طلبات التأجيل' }), el('small', { text: 'تُطبَّق على الروابط التي تُرسل بعد الحفظ.' })]),
+el('div', { class: 'cr-nw-h' }, [el('span', { class: 'cr-nw-ic' }, [icon('gear')]), el('div', {}, [el('h2', { text: KIND === 'merge' ? 'إعدادات طلبات التوحيد' : 'إعدادات طلبات التأجيل' }), el('small', { text: 'تُطبَّق على الروابط التي تُرسل بعد الحفظ.' })]),
 el('button', { type: 'button', class: 'cr-pop-x', 'aria-label': 'إغلاق', 'data-live-ok': '', onclick: function () { ST.set = null; ST.lsEd = null; draw(); } }, [icon('x')])]),
 el('div', { class: 'cr-set-g' }, [r1, r2]),
-el('div', { class: 'cr-set-ls' }, [el('b', { class: 'cr-rp-sh', text: 'الردود الجاهزة وأنواع المطلوبات' }), el('small', { class: 'cr-hint', text: 'قوائم منسدلة يختار منها الموظف في «المراسلات والمرفقات» عند مراسلة العميل أو طلب الاستكمال منه.' }), window.CRQC && window.CRQC.listsEditor ? (ST.lsEd || (ST.lsEd = window.CRQC.listsEditor({ toast: toast }))) : null]),
+el('div', { class: 'cr-set-ls' }, [el('b', { class: 'cr-rp-sh', text: 'الردود الجاهزة وأنواع المطلوبات' }), el('small', { class: 'cr-hint', text: 'قوائم منسدلة يختار منها الموظف في «المراسلات والمرفقات» عند مراسلة العميل أو طلب الاستكمال منه.' }), window.CRQC && window.CRQC.listsEditor ? (ST.lsEd || (ST.lsEd = window.CRQC.listsEditor({ toast: toast, kind: KIND }))) : null]),
 el('div', { class: 'cr-set-src' }, [el('b', { class: 'cr-rp-sh', text: 'بقية الإعدادات تُدار من مصادرها' }), el('ul', {}, [
 src('file', 'المستند — ملحق تأجيل الدفعة', ['الإعدادات', 'قوالب المستندات', 'ملحق تأجيل الدفعة']),
 src('phone', 'صفحتا الرابط — الألوان والنصوص والأقسام', ['الإعدادات', 'قوالب المستندات', 'عقد الشركاء', 'صفحات الرابط']),
 src('list', 'بنود الرسوم الجاهزة', ['الإعدادات', 'الرسوم والضرائب والعمولات', 'بنود رسوم طلبات العقود'])])]),
 el('div', { class: 'cr-nw-f' }, [el('small', { class: 'cr-hint', text: !ok ? 'صحّح القيم قبل الحفظ.' : dirty ? 'لديك تغييرات غير محفوظة.' : 'لا تغييرات.' }),
 el('div', { class: 'cr-acts' }, [btn('إلغاء', { on: function () { ST.set = null; draw(); } }), btn(ST.busy ? 'جارٍ الحفظ…' : 'حفظ الإعدادات', { ic: 'check', cls: 'is-pri', disabled: !ok || !dirty || ST.busy, on: async function () {
-ST.busy = true; draw(); try { await api('POST', '/admin/api/crq-settings', { consent_hours: Number(s.consent_hours), sign_hours: Number(s.sign_hours) }); ST.busy = false; ST.set = null; loadList(); toast(true, 'حُفظت الإعدادات.'); } catch (e) { ST.busy = false; toast(false, e.message); } } })])])]);
+ST.busy = true; draw(); try { await api('POST', '/admin/api/crq-settings', { kind: KIND, consent_hours: Number(s.consent_hours), sign_hours: Number(s.sign_hours) }); ST.busy = false; ST.set = null; loadList(); toast(true, 'حُفظت الإعدادات.'); } catch (e) { ST.busy = false; toast(false, e.message); } } })])])]);
 }
 
 /* ═════════ صفحة الطلب ═════════ */
