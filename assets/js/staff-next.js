@@ -33,6 +33,7 @@
     ], 'الطلبات والعقود'],
     /* الأقسام الجديدة (rq-staff.js) — فترة التجربة: للمشرف العام وحده؛ و«الطلبات والعقود» فوقها كما هو حتى يعتمد المشرف العام حذفه */
     ['', [['cu-rq', 'الطلبات', ['rq-trial']]]], ['', [['cu-rq-qt', 'العروض والأسعار', ['rq-trial']]]], ['', [['cu-rq-ct', 'العقود', ['rq-trial']]]], ['', [['cu-rq-lt', 'الخطابات الرسمية', ['rq-trial']]]],
+    ['', [['fin-bond', 'الضمانات', ['fin']]]], /* السندات والشيكات والاستقطاع — خرجت من «التحصيل» ومن ملف العميل */
     ['', [
     /* v707: خمس صفحات لكل منها عمل واحد — وما تفرّع عنها تبويبات أعلى الصفحة نفسها (VIEWS) لا بنود في القائمة ولا صفحات فهرس */
     /* v1678: المالية للمبالغ فقط — كل مبلغ في بند واحد بحسب نوعه، والطلبات وقراراتها في «الطلبات والعقود» */
@@ -91,11 +92,11 @@
   };
   /* v707: الصفحات الفرعية الجديدة ← بندها في القائمة */
   Object.assign(UP, {
-  'fin': 'fin-due', 'fin-rec': 'fin-cin', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-due', 'cu-admx-dd': 'fin-due', 'cu-admx-ck': 'fin-due', /* v1656: مكان واحد */
+  'fin': 'fin-due', 'fin-rec': 'fin-cin', 'cu-admx': 'fin-due', 'cu-admx-bd': 'fin-bond', 'cu-admx-dd': 'fin-bond', 'cu-admx-ck': 'fin-bond', /* الضمانات قسم مستقل (guar-staff.js) */
   'cu-admx-tr': 'fin-out', 'cu-admx-rpc': 'cu-admx-rp', 'cu-admx-fee': 'fin-fee', /* v2150: داخل تقرير الرسوم وحده */ 'cu-trin': 'fin-cin', 'cu-opin': 'fin-req', 'fin-fee-i': 'fin-fee', 'fin-plnew': 'fin-xfer' /* v712 · v1665: إنشاء رابط الدفع من «بوابة الدفع Paymob» */,
   'comm-rem': 'fin-due', 'fin-grace': 'fin-due', 'cx-rate': 'comm-hub',
   'fin-send': 'fin-due', 'fin-srep': 'fin-due', /* v1703 */
-  'fin-bond': 'fin-due', 'fin-legal': 'fin-due', 'fin-log': 'fin-due' /* v1701: السندات والقانوني والسجل داخل «التحصيل» */
+  'fin-legal': 'fin-due', 'fin-log': 'fin-due' /* v1701: القانوني والسجل داخل «التحصيل» */
 });
 /* v2137: إعدادات النظام العامة تحت بندها، وما يخص قسمًا تحت قسمه */
 ['sys-org', 'sys-iban', 'sys-tax', 'sys-acts', 'sys-fees', 'sys-banks', 'sys-es', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-disc', 'sys-sla', 'sys-log'].forEach(function (k) { UP[k] = 'sys'; });
@@ -110,7 +111,6 @@ var VIEWS = [
   /* v1702: بلاطات بأيقونة ووظيفة كل قسم — والمهل فئة «المؤجلون» داخل المستحقات */
   ['fin-due', [['fin-due', 'المستحقات', null, null, ['coins', 'teal', 'من عليه دفعة، ومراسلته']], ['comm-rem', 'التذكير التلقائي', null, null, ['bell-ringing', 'violet', 'كل القواعد هنا']],
     ['fin-send', 'الإرسال', null, null, ['paper-plane-tilt', 'saffron', 'رسائل التحصيل اليدوية']], /* v1704: التقرير في «السجل» */
-    ['fin-bond', 'الضمانات', null, [['fin-bond', 'السندات'], ['cu-admx-dd', 'الاستقطاع البنكي'], ['cu-admx-ck', 'الشيكات']], ['shield-check', 'blue', 'السندات والاستقطاع والشيكات']],
     ['fin-legal', 'القانوني', null, null, ['gavel', 'red', 'الملفات والإنذارات']], ['fin-log', 'السجل', null, null, ['clock-counter-clockwise', 'slate', 'ما أُرسل · ملاحظات الموظفين']]]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
   /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
   /* v2038: «طلبات الحسابات» صارت وحدة مستقلة (acct-staff.js) بتبويباتها الأربعة — لا تبويبات VIEWS هنا */
@@ -168,7 +168,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   /* v1678: أيقونات المالية مجسّمة بلون لكل نوع مبلغ — داخل أخضر · منقول بلا نقد بنفسجي · مستحق زعفراني · خارج أحمر · مراجعة كحلي */
   Object.assign(GLY, { 'fin-pay': 'list-checks', 'fin-req': 'handshake' });
   Object.assign(COLK, { 'fin-cin': 'green', 'fin-xfer': 'green', 'fin-rec-merge': 'violet', 'fin-rec-defer': 'violet', 'fin-rec-settle': 'violet',
-    'fin-due': 'saffron', 'fin-grace': 'saffron', 'fin-out': 'crimson', 'fin-case': 'navy', 'fin-pay': 'navy', 'fin-bond': 'navy', 'fin-req': 'teal' });
+    'fin-due': 'saffron', 'fin-grace': 'saffron', 'fin-out': 'crimson', 'fin-case': 'navy', 'fin-pay': 'navy', 'fin-bond': 'violet', 'fin-req': 'teal' });
   function tqDefs() {
     if (document.getElementById('tq-tile-defs')) return;
     var h = '<svg id="tq-tile-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>';
