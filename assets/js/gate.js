@@ -58,7 +58,7 @@ function getQ(place) { return F('/api/human/gate?place=' + encodeURIComponent(pl
 function ask(place, o) {
   o = o || {}; if (jobs[place]) return jobs[place];
   return jobs[place] = new Promise(function (done) {
-    var q = null, ans = 0, tok = '', wid = null, hs = 'run', busy = false, over = false, D = dial(ic('sh')), an = el('div', { 'class': 'tv-an', role: 'group', 'aria-label': 'خيارات الناتج' }), cf = el('div', { 'class': 'tv-cf' }), dock = el('div', { 'class': 'tv-dk is-run', role: 'group', 'aria-label': 'التحقق البشري' }, [cf]), slot = el('div', { 'class': 'tv-sl', role: 'status', 'aria-live': 'polite' }), hd = el('div', {});
+    var q = null, ans = 0, tok = '', wid = null, hs = 'run', busy = false, over = false, D = dial(ic('sh')), an = el('div', { 'class': 'tv-an', role: 'group', 'aria-label': 'خيارات الناتج' }), cf = el('div', { 'class': 'tv-cf' }), cv = el('div', { 'class': 'tv-fk' }, [el('i', {}), el('span', {}, ['']), el('small', {}, ['Cloudflare'])]), dock = el('div', { 'class': 'tv-dk is-run', role: 'group', 'aria-label': 'التحقق البشري' }, [cf, cv]), slot = el('div', { 'class': 'tv-sl', role: 'status', 'aria-live': 'polite' }), hd = el('div', {});
     var my = stage(o.title || TT[place], '', [D.n, el('div', { 'class': 'tv-tx' }, [chips(o.steps || STP[place], 0), hd, an, dock, slot])], 'q1'), msg = '', bd = false;
     dock.hidden = true; paint('جارٍ التجهيز…');
     function esc(e) { if (e.key === 'Escape' && !R.host) { e.preventDefault(); e.stopPropagation(); end(''); } }
@@ -67,7 +67,7 @@ function ask(place, o) {
     function paint(t, bad) {
       msg = t || ''; bd = !!bad; var m = !!(q && q.math), h = !!(q && q.human);
       D.set(function (i) { return m && h ? (i < 3 ? !!ans : hs === 'ok') : m ? !!ans : h ? hs === 'ok' : false; }, 20); D.mid(m ? q.a + ' + ' + q.b : ic('sh'));
-      hd.textContent = ''; hd.appendChild(head('تحقق سريع', q ? m ? 'اختر ناتج الجمع.' : 'يكتمل وحده خلال لحظات.' : '')); an.hidden = !m; dock.hidden = !h; dock.className = 'tv-dk is-' + hs;
+      hd.textContent = ''; hd.appendChild(head('تحقق سريع', q ? m ? 'اختر ناتج الجمع.' : 'يكتمل وحده خلال لحظات.' : '')); an.hidden = !m; dock.hidden = !h; dock.className = 'tv-dk is-' + hs; cv.hidden = hs === 'need' || hs === 'bad'; cv.childNodes[0].textContent = ''; if (hs === 'ok') cv.childNodes[0].appendChild(ic('ok')); cv.childNodes[1].textContent = hs === 'ok' ? 'تم التحقق منك' : 'جارٍ التحقق منك';
       [].forEach.call(an.children, function (b) { var on = Number(b.textContent) === ans; b.className = on ? 'is-on' : ''; b.disabled = !!ans || busy; });
       slot.textContent = ''; var w = msg || (busy ? 'جارٍ التحقق…' : h && hs !== 'ok' && (ans || !m) ? { run: ans ? 'لحظة، يكتمل التحقق البشري' : '', need: 'بقي أن تؤكد أنك إنسان', bad: 'أعد التحقق البشري لتكمل' }[hs] : '');
       if (w) slot.appendChild(bad ? err(w) : el('p', { 'class': 'tv-wt' }, [w]));
@@ -82,10 +82,10 @@ function ask(place, o) {
     function badDock() { try { if (wid != null) window.turnstile.remove(wid); } catch (e) { void e; } wid = null; tok = ''; cf.textContent = ''; cf.appendChild(el('div', { 'class': 'tv-bd' }, [el('i', {}, [ic('x')]), el('button', { type: 'button', onclick: retry }, ['أعد التحقق البشري'])])); hset('bad'); }
     function human() {
       if (!q.human) return; tok = '';
-      if (o.demo) { cf.textContent = ''; cf.appendChild(el('div', { 'class': 'tv-fk' }, [el('i', {}), el('span', {}, ['جارٍ التحقق منك']), el('small', {}, ['Cloudflare'])])); setTimeout(function () { if (over) return; cf.querySelector('span').textContent = 'تم التحقق منك'; cf.querySelector('i').appendChild(ic('ok')); tok = 'demo'; hset('ok'); }, 1800); return; }
+      if (o.demo) { setTimeout(function () { if (over) return; tok = 'demo'; hset('ok'); }, 1800); return; }
       loadTs(function () {
         if (over || !dock.isConnected) return; if (!window.turnstile || !window.turnstile.render) return badDock();
-        try { cf.textContent = ''; wid = window.turnstile.render(cf, { sitekey: q.site, language: 'ar', theme: 'dark', retry: 'never', callback: function (t) { tok = t || ''; hset(tok ? 'ok' : 'run'); }, 'before-interactive-callback': function () { hset('need'); }, 'after-interactive-callback': function () { if (hs === 'need') hset('run'); }, 'expired-callback': function () { tok = ''; hs = 'run'; paint(''); try { window.turnstile.reset(wid); } catch (e) { void e; } }, 'timeout-callback': function () { badDock(); }, 'error-callback': function () { badDock(); return true; } }); } catch (e) { badDock(); }
+        try { cf.textContent = ''; wid = window.turnstile.render(cf, { sitekey: q.site, language: 'ar', theme: 'dark', retry: 'never', appearance: 'interaction-only', /* مربع Cloudflare يظهر فقط إن طلب ضغطة؛ وإلا يبقى الشريط بلون الخزنة */ callback: function (t) { tok = t || ''; hset(tok ? 'ok' : 'run'); }, 'before-interactive-callback': function () { hset('need'); }, 'after-interactive-callback': function () { if (hs === 'need') hset('run'); }, 'expired-callback': function () { tok = ''; hs = 'run'; paint(''); try { window.turnstile.reset(wid); } catch (e) { void e; } }, 'timeout-callback': function () { badDock(); }, 'error-callback': function () { badDock(); return true; } }); } catch (e) { badDock(); }
       });
     }
     function next() {
