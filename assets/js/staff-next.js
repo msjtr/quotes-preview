@@ -22,10 +22,7 @@
     ['', [
       ['cu-quote', 'عرض سعر مبدئي', ['cu']],
       ['cu-quote-ad', 'عرض سعر إعلانات', ['cu']], /* stf_775: رابط الإعلانات — صفحة إعدادات مستقلة (pqa-staff.js) */
-      ['cu-crq-defer', 'طلبات تأجيل دفعة', ['cu']], ['cu-crq-merge', 'طلبات توحيد العقود', ['cu']], /* v946 */ ['fin-req', 'طلبات السداد المبكر', ['fin', 'cu']], /* v1678: من «الطلبات المالية» */
-['cu-elig', 'طلبات التحقق من الأهلية', ['cu']], /* v1194: الصفحة الأصلية (platform.js lvEligPage) بالترتيب الجديد */ /* v916: صفحة مستقلة بأيقونتها */ /* v862: مفتاح cu- ليظهر رأس الصفحة ومسارها — v861: منظومة طلبات العقود الموحّدة — صفحة مستقلة (crq-staff.js) */
-['cu-svc', 'طلبات الخدمات', ['cu']],
-      ['cu-inbox', 'طلبات المتجر', ['cu']],
+      /* الأهلية والسداد المبكر والتأجيل والتوحيد والمتجر والإلغاء والاسترداد: كلها في «الطلبات» (cu-rq — rq-staff.js)، ومفاتيحها القديمة تفتحها */
       ['cu-docs-pq', 'عروض الشركاء', ['cu']],
       ['cu-docs-sq', 'عروض المتاجر', ['cu']],
     ['cu-docs-tl', 'الخطابات الرسمية', ['cu']]
@@ -101,6 +98,7 @@
 ['sys-org', 'sys-iban', 'sys-tax', 'sys-acts', 'sys-fees', 'sys-banks', 'sys-es', 'sys-tbl', 'sys-vf', 'sys-sig', 'sys-disc', 'sys-sla', 'sys-log'].forEach(function (k) { UP[k] = 'sys'; });
 UP['sys-session'] = 'cu-secc'; ['sys-roles', 'sys-role', 'sys-titles'].forEach(function (k) { UP[k] = 'team-hub'; }); /* الجلسات في «مركز الأمان»، والأدوار والمسمّيات في «الموظفون ← الهيكل» */
 Object.assign(UP, { 'sys-loy': 'cu-mem', 'sys-loy-appr': 'cu-mem', 'sys-settle': 'fin-req', 'sys-cpf': 'cu-list', 'sys-launch': 'cu-new', 'sys-pay': 'fin-xfer', 'sys-jobdocs': 'cu-elig', 'sys-cr': 'cu-elig' });
+['cu-elig', 'cu-crq-defer', 'cu-crq-merge', 'fin-req', 'cu-svc', 'cu-inbox', 'cu-opin'].forEach(function (k) { UP[k] = 'cu-rq'; });
 UP['cu-docs-pc'] = 'cu-rq-ct'; /* «عقود العملاء» القديمة تفتح قسم «العقود» */
 function upOf(k) { return /^fin-rec-/.test(k) ? 'fin-cin' : (UP[k] || ''); } /* v1696: «فروقات المدفوعات» أُلغيت */
 
@@ -114,9 +112,8 @@ var VIEWS = [
     ['fin-legal', 'القانوني', null, null, ['gavel', 'red', 'الملفات والإنذارات']], ['fin-log', 'السجل', null, null, ['clock-counter-clockwise', 'slate', 'ما أُرسل · ملاحظات الموظفين']]]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
   /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
   /* v2038: «طلبات الحسابات» صارت وحدة مستقلة (acct-staff.js) بتبويباتها الأربعة — لا تبويبات VIEWS هنا */
-  ['fin-req', [['fin-req', 'الطلبات', null, null, ['handshake', 'teal', 'السداد المبكر وفواتيره']] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد', null, null, ['arrow-counter-clockwise', 'saffron', 'طلبات العملاء وتنفيذها']], ['sys-settle', 'الإعدادات', null, null, ['gear-six', 'slate', 'الخصومات والفاتورة']]]]
 ];
-var TABS = { 'fin-due': true, 'fin-req': true }; /* v1699: مجموعات تبقى تبويباتها ظاهرة بدل قائمة «العرض» */
+var TABS = { 'fin-due': true }; /* v1699: مجموعات تبقى تبويباتها ظاهرة بدل قائمة «العرض» */
 /* سجل السداد حسب الطريقة — اختيارات داخل التبويب نفسه */
 var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'], ['cash', 'نقدًا'], ['settle', 'سداد قيمة المنتج'], ['merge', 'توحيد'], ['defer', 'تأجيل'], ['waive', 'إعفاء فرق'], ['round', 'فرق تقريب'], ['oth', 'بلا طريقة مسجّلة']];
   
@@ -199,7 +196,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
   });
 
   /* v707: صفحات التبويبات وصفحات الفهرس مغطاة فلا تظهر في «أقسام أخرى» */
-  VIEWS.forEach(function (g) { g[1].forEach(function (t) { COVER[t[0]] = true; }); }); COVER['cu-docs-pc'] = true;
+  VIEWS.forEach(function (g) { g[1].forEach(function (t) { COVER[t[0]] = true; }); }); COVER['cu-docs-pc'] = true; Object.keys(UP).forEach(function (k) { if (UP[k] === 'cu-rq') COVER[k] = true; });
 ['fin', 'fin-rec', 'cu-admx', 'cu-admx-rpc', 'fin-fee-i'].forEach(function (k) { COVER[k] = true; });
 RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
 

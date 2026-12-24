@@ -34375,9 +34375,17 @@ lib: function () { return SRD_LIB; },
 msg: { list: function () { return admRpc('admin_msg_list', {}); }, preview: function (key, row, name, ref) { return clPost('/admin/api/msg/preview', { key: key, name: name || '', ref: ref || '', row: row }); }, test: function (key, row, ch) { return clPost('/admin/api/msg/test', { key: key, row: row, ch: ch }); } },
 open: function () { ADM.esxStart = 'df'; go('sys-es'); setTimeout(function () { try { if (ADM.esxEl && ADM.esxEl.__esxGo) ADM.esxEl.__esxGo('df'); } catch (x) { void x; } }, 450); } };
 /* جسر الأقسام الجديدة «الطلبات · العروض والأسعار · العقود · الخطابات الرسمية» (rq-staff.js): يفتح الصفحات القائمة نفسها ويقرأ بياناتها بدوالها — إضافة فقط، بلا تغيير في أي صفحة */
+const RQ_KEY = { elig: 'cu-elig', settle: 'fin-req', defer: 'cu-crq-defer', merge: 'cu-crq-merge', store: 'cu-inbox', opin: 'cu-opin' };
 window.__teraApp.rqx = {
   sup: function () { return LIVE.sup === true; },
-  may: function (k) { return LIVE.sup === true || (k === 'cu-rq-ct' && cuSecOk('cu-docs-pc')); }, /* «العقود» لمن له عرض عقود العملاء */
+  may: function (k) { return LIVE.sup === true || (k === 'cu-rq-ct' ? cuSecOk('cu-docs-pc') : k === 'cu-rq' ? Object.keys(RQ_KEY).some(function (z) { return cuSecOk(RQ_KEY[z]); }) : k === 'set' ? cuSecOk('sys') : false); }, /* «العقود» لمن له عرض عقود العملاء، و«الطلبات» لمن له عرض نوع منها، وإعداداتها لمن له «إعدادات النظام» */
+  mayK: function (k) { return LIVE.sup === true || !!(RQ_KEY[k] && cuSecOk(RQ_KEY[k])); },
+  /* الصفحة القديمة: حين تُفتح بمفتاحها تُحوَّل (to يعيد true)، وحين تُركَّب داخل «الطلبات» ترسم كما هي */
+  wrap: function (k, to) { const L = LP[k]; if (!L) return false; const W = function (f) { if (!f || f.__rq) return f; const g = function () { if (S.role === 'admin' && S.tab === 'other' && S.other === k && to()) return [e('div', { class: 'cmx-hold', role: 'status' })]; return f.apply(this, arguments); }; g.__rq = true; return g; }; L.run = W(L.run); if (LIVE_PAGES.admin[k]) LIVE_PAGES.admin[k] = W(LIVE_PAGES.admin[k]); return true; },
+  eligAt: function () { return { id: ADM.egOpen || eg9SS('open') || '', no: eg9SS('openNo') || '', set: !!(EG9.set || eg9SS('set')), hs: EG9.hs || '', nw: !!eg9SS('new') }; },
+  svAt: function () { const id = ADM.svOpen; if (!id) return null; ADM.svOpen = ''; return (LV_SR.all || []).filter(function (y) { return y && y.id === id; })[0] || null; },
+  ops: async function (force) { if (force || !LV_PAY.at) { LV_PAY.at = 0; await lvPayLoad(); } return LV_PAY.OP || []; },
+  opCard: function (id, paint, after) { const o = (LV_PAY.OP || []).filter(function (x) { return x.id === id; })[0]; if (!o) return null; const RF = function () { LV_PAY.at = 0; lvPayLoad().then(function () { paint(); after(); }); }; RF.paint = paint; const n = cfOpCard(o, null, RF, 'rqop:'); return n.querySelector(':scope > .t2-sec-b, :scope > .t2-group-b') || n; },
   /* بصمة البيانات المحمّلة: تتغيّر حين يكتمل تحميل المنصة بعد فتح القسم (الطلبات · العقود · الأسماء · الموظفون) فتُعاد قراءة القائمة */
   sig: function () { const S = srAs(), L = LV_SR.all || []; return [L.length, L.reduce(function (m, x) { return String(x.updated_at || '') > m ? String(x.updated_at) : m; }, ''), LIVE_ADM.at || 0, S && S.ok ? Object.keys(S.by || {}).length : 0].join('|'); },
   team: function () { try { srAsLoad(false); } catch (err) { void err; } },

@@ -198,3 +198,8 @@ html.pv-dark .rql-t { --l: #9DBEFF; } html.pv-dark .rql-t.is-cl { --l: #6CB4F2; 
 /* محرّر القوالب داخل الإعدادات: العنوان في رأس الصفحة، والأدوات صفّان */
 .rqm-set.is-esx .esx-c .top { display: flex !important; flex-wrap: wrap; gap: 10px !important; padding: 12px !important; border-radius: 16px 16px 0 0; } .rqm-set.is-esx .esx-c .top > .who, .rqm-set.is-esx .esx-c .top > .grow { display: none !important; } .rqm-set.is-esx .esx-c .top > .acts { flex: 1 0 100%; flex-wrap: wrap; } .rqm-set.is-esx .esx-c .top button { min-height: 40px; font-size: 14px !important; }
 @media (max-width: 760px) { .is-ofs .rqm-wh small { display: none; } .rqm-set.is-esx .esx-c .top > .seg:not([hidden]):not([style*="none"]) { display: grid !important; grid-auto-flow: column; flex: 1 0 100%; } .rqm-set.is-esx .esx-c .top .seg button { padding-inline: 6px !important; font-size: 13px !important; white-space: nowrap; } }
+
+/* ستة أنواع: الأيقونة فوق الاسم، وعلى الجوال صفّان */
+@media (min-width: 761px) { .rqt-t.is-6 button { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 2px 12px; text-align: center; } .rqt-t.is-6 b { font-size: 14.5px; } }
+@media (max-width: 760px) { .rqt-t.is-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 0; } .rqt-t.is-6 b { font-size: 13px; } .rqt-t.is-6 button[aria-selected=true]::after { bottom: 0; } }
+.rqv-eng.is-opin .cmx-card { padding: 20px; }
