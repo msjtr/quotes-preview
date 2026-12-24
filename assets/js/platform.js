@@ -25566,6 +25566,52 @@ function cfCtActs(id, c, r, f, C, RF) {
     grid, form ? e('div', { class: 'cf-form cf-act-form' }, [].concat(form, [W.err ? e('span', { class: 'cu-err', role: 'alert' }, W.err) : null, e('small', { class: 'cu-dr-hint' }, W.a === 'btr' ? 'يصل العميل طلب التحويل ببيانات الحساب والعقد ورابط لمرة واحدة لإرفاق الإيصال، ويصل الإيصال إلى «التحويلات البنكية» للمراجعة.' : W.a === 'plink' ? (TQN ? 'تفتح صفحة الإرسال في «التحصيل ← التذكير» على الدفعة المختارة — تختار الوسائل ثم ترسل الآن أو تجدول، ويُسجَّل في سجل التذكير وسجل العقد.' : 'يُنشأ الرابط في الخادم ويُسجَّل في سجل التدقيق، ولا يُرسل للعميل شيء تلقائيًا — انسخه وأرسله.') : W.a === 'edit' ? 'يُنفَّذ في الخادم ويُسجَّل في سجل العقد بما قبله وما بعده، ولا يُرسل للعميل شيء. الإيصالات تصدر تلقائيًا لكل مبلغ مقبوض في دفعة سليمة.' : W.a === 'gwop' ? 'يُنفَّذ لدى بوابة الدفع ويُسجَّل في سجل التدقيق، وتُخفَّض الدفعة في العقد بالمبلغ المسترد (في الوضع الحي).' : 'يُنفَّذ في الخادم ويُسجَّل في سجل التدقيق، ولا يُرسل للعميل إشعار ولا استبانة.')])) : null, /* v514: الإغلاق في آخر الإجراء */ W.open && cur && W.a !== 'edit' ? e('div', { class: 't2-pb-actions cf-act-end' }, [DS.button('إغلاق الإجراء', { size: 'sm', ui: 'x', onClick: function () { W.open = false; W.a = ''; W.err = ''; RF.paint(); } })]) : null], k + ':act');
 }
 
+/* ===== قسم «العقود» الجديد (staff/next): بيانات عقد واحد وأجزاؤه — من مصادر ملف العميل ونماذجه نفسها ===== */
+const RQCT = {};
+async function rqCtLoad(cid, no) {
+  const K = RQCT[cid] || (RQCT[cid] = { Q: {}, at: 0 }), sb = function (t) { return liveSb(t).then(function (L) { return Array.isArray(L) ? L : []; }).catch(function () { K.miss = true; return []; }); }, q = '?select=*&user_id=eq.' + encodeURIComponent(cid);
+  const W = [];
+  if (!K.at) { K.miss = false; W.push(Promise.all([sb('client_internal_events' + q + '&order=at.desc&limit=600'), sb('client_pay_instruments' + q + '&order=created_at.desc'),
+      sb('payment_transfers?select=*,client_contracts(contract_no,legacy_no),client_contract_payments(seq,amount,paid_amount)&user_id=eq.' + encodeURIComponent(cid) + '&order=created_at.desc'),
+      sb('payment_gateway_txns' + q + '&order=txn_at.desc.nullslast'), sb('payment_op_requests' + q + '&order=created_at.desc')]).then(function (X) { K.EV = X[0]; K.PL = X[1]; K.TR = X[2]; K.GW = X[3]; K.OP = X[4]; K.at = Date.now(); }));
+    if (!CTADM.at) W.push(ctAdmLoad()); if (!LV_SR.ok) W.push(lvSrLoad().catch(function () { /* الطلبات اختيارية */ })); }
+  if (!ADM.trAt) W.push(livePayoutsLoad().then(function () { ADM.trAt = Date.now(); }).catch(function () { K.miss = true; }));
+  const qid = (((LIVE_ADM.rows || {})[no] || {}).r || {}).quotation_id;
+  if (qid && !(no in K.Q)) W.push(admRpc('admin_quotation_detail', { p_id: qid }).then(function (j) { K.Q[no] = j; }).catch(function () { K.miss = true; }));
+  await Promise.all(W); return K;
+}
+function rqCtGet(cid, no, RF) {
+  const K = RQCT[cid], r = ((LIVE_ADM.rows || {})[no] || {}).r || {}, C0 = (LIVE_ADM.ct[cid] || []).slice(), RH = (LIVE_ADM.rh || {})[cid] || [], c = C0.concat(RH).filter(function (x) { return x.no === no; })[0];
+  if (!c || !r.id || !K || !K.at) return null;
+  Object.keys(CF_TRP).forEach(function (k) { delete CF_TRP[k]; }); CF_TRA.length = 0; K.TR.forEach(function (t) { CF_TRA.push(t); if (t.status === 'submitted' && t.payment_id) CF_TRP[t.payment_id] = t; });
+  Object.keys(CF_GW).forEach(function (k) { delete CF_GW[k]; }); K.GW.forEach(function (t) { if (t.contract_id) (CF_GW[t.contract_id] || (CF_GW[t.contract_id] = [])).push(t); });
+  CF_OPR.length = 0; K.OP.forEach(function (o) { CF_OPR.push(o); }); CF_EVD.list = K.EV;
+  const C = C0.concat(RH), f = c.n ? cInfo(c) : null, closed = !!r.closed, type = CF_TYPE[r.contract_type] ? r.contract_type : 'new', Qj = K.Q[no] || null, q = Qj ? Qj.quotation || {} : null, qc = q && q.calc ? q.calc : null, orig = r.origin && Array.isArray(r.origin.items) ? r.origin.items : [], ED = cfEdits(K.EV, r.id), kk = 'cf:' + cid + ':' + no;
+  /* مكوّنات القيمة: حسبة cfParts نفسها */
+  const parts = (function () { if (!qc) return null; const rate = Number(qc.vat_rate) || 0.15, val = Number(qc.value) || 0, its = qc.items || [], isP = function (z) { return z.id === 'profit' || /ربح التقسيط/.test(z.t || ''); }, fees = its.filter(function (z) { return !isP(z); });
+    const fVat = qr2(fees.reduce(function (a, z) { return a + (z.vat ? (Number(z.amt) || 0) * rate : 0); }, 0)), fSum = qr2(fees.reduce(function (a, z) { return a + (Number(z.amt) || 0); }, 0)), pVat = Math.max(0, qr2((Number(qc.vat) || 0) - fVat)), profit = qr2(its.filter(isP).reduce(function (a, z) { return a + (Number(z.amt) || 0); }, 0)), total = Number(qc.total) || Number(r.total) || 0;
+    return { L: [['قيمة المنتج', val], ['ضريبة المنتج', pVat]].concat(fees.map(function (z) { return [CF_PART_T[z.id] || z.t || 'رسم', Number(z.amt) || 0]; }), [['ضريبة الرسوم', fVat], ['ربح التقسيط', profit]]).filter(function (x) { return x[1]; }), total: total, diff: qr2(total - qr2(val + pVat + fSum + fVat + profit)), pkg: qc.pkg || '', recv: qc.delivery || '' }; })();
+  const files = r.client_contract_files || [], T = AX.tr.filter(function (t) { return t.cid === cid && (t.ct === no || (c.legacy && t.ct === c.legacy) || (t.live && t.live.contract_id && t.live.contract_id === c.rid)); }), tF = {}; T.forEach(function (t) { if (t.f && t.f.fid) tF[t.f.fid] = 1; });
+  const docs = files.filter(function (z) { return !z.payment_id && z.kind !== 'receipt' && z.kind !== 'transfer' && !(ctAdmPend(r.id) && CTADM_FK[z.kind]); }), loose = files.filter(function (z) { return z.kind === 'transfer' && !tF[z.id]; });
+  const A = CTADM.rows[r.id] || null, IE = K.EV.filter(function (y) { return y.contract_id === r.id; });
+  const ev = cfEvents(c, r, q, T).filter(function (x) { return !(IE.length && / نُقلت إلى |ضمن سداد قيمة المنتج|من فرقها/.test(x[1])); }).concat(IE.length ? [] : orig.map(function (o) { return [c.req, 'نشأ العقد من الدفعة ' + o.seq + ' في العقد ' + o.contract, 'النظام']; }),
+    cfSrOf(cid).filter(function (y) { return (y.contract_nos || []).indexOf(no) >= 0; }).map(function (y) { return [new Date(y.decided_at || y.created_at), LV_SR_T[y.kind] + ' ' + y.req_no + ' — ' + (y.status === 'cancelled' ? (y.origin === 'staff' ? 'أُلغيت (تصحيح داخلي)' : 'ألغاه العميل') : rStat(LV_SR_ST[y.status] || 'sent')[1]), y.origin === 'staff' ? 'فريق تيرا' : 'العميل']; }),
+    closed && !IE.length && r.closed_at ? [[new Date(r.closed_at), 'أُغلق العقد — ' + (CF_CLOSE[r.close_reason] || 'مغلق'), 'الإدارة']] : [], IE.map(function (y) { return [new Date(y.at), y.text, y.by_name || 'النظام']; }));
+  const W = cfSt('act:' + no, { a: '' }), body = function (n) { const b = n && n.querySelector ? n.querySelector(':scope > .t2-sec-b, :scope > .t2-group-b') || n : n; return b; };
+  const PL = K.PL.filter(function (p) { return p.contract_id === r.id; });
+  return { c: c, r: r, f: f, closed: closed, type: CF_TYPE[type][0], tk: type, why: CF_CLOSE[r.close_reason] || (r.close_reason === 'merged' ? 'توحيد العقود' : closed ? 'اكتمل السداد' : ''), miss: !!K.miss, ed: ED, orig: orig, oWhy: (r.origin && r.origin.reason) || '', parts: parts, qbad: !!r.quotation_id && !Qj,
+    q: q ? { no: q.quotation_number || '', st: ({ accepted: 'مقبول', approved: 'معتمد', sent: 'مرسل', issued: 'صادر', draft: 'مسودة', declined: 'رفضه العميل', rejected: 'مرفوض', expired: 'منتهي' })[q.status] || q.status || '', at: q.issue_date, dec: q.decided_at } : null,
+    pays: (c.payments || []).map(function (p) { const k = payKind(p); return { i: p.i, pid: p.pid, due: iso(p.due), amt: p.amount, paid: p.paid, left: cfLeft(p), at: p.paid > 0 && p.at && !p.noDate ? iso(p.at) : '', k: k[0], t: p.deferTo ? (CF_PAYT[p.method] || k[1]) : k[1], to: p.deferTo && p.method !== 'إعفاء' && p.deferTo !== no ? p.deferTo : '', how: p.deferTo ? '' : p.method || '', trx: p.txn || '', rc: p.rc && p.rc.live ? p.rc.no : '', fid: p.fid || '', sf: p.sfiles || [], round: p.round || 0, ed: ED.ids[p.pid] || '', wait: CF_TRP[p.pid] ? Number(CF_TRP[p.pid].amount) || 0 : 0 }; }),
+    docs: docs, loose: loose, adm: A ? { n: Number(A.n_req) || 0, ok: Number(A.n_ok) || 0, L: (A.items || []).map(function (x) { return [x.label, !!x.ok]; }), sign: A.signed_at } : null, ev: ev, means: T.length + PL.length, meansL: T.map(function (t) { return ['حوالة من تيرا', t.amt, t.date, t.st === 'void' ? 'ملغاة' : 'منفّذة', t.f && t.f.fid]; }),
+    pend: K.TR.filter(function (t) { return t.contract_id === r.id && t.status === 'submitted'; }).length + CF_OPR.filter(function (o) { return (o.contract_id === r.id || c.payments.some(function (p) { return p.pid && p.pid === o.payment_id; })) && (o.status === 'submitted' || o.status === 'failed'); }).length,
+    node: {
+      act: function (a) { W.open = true; W.a = a; const s = cfCtActs(cid, c, r, f, C, RF); let t = []; try { t = JSON.parse(s.querySelector('[data-tiles]').getAttribute('data-tiles')); } catch (err) { void err; } return { tiles: t, form: s.querySelector('.cf-act-form'), cur: W.a }; },
+      off: function () { W.open = false; W.a = ''; W.err = ''; },
+      adm: function () { const s = ctAdmSec(r.user_id || cid, c, r, RF, kk); return s ? body(s) : null; }, linked: function () { return body(cfLinked(cid, c, r, C, [], K.PL, RF)); },
+      trin: function () { const s = cfTrSec(cid, c, r, K.TR, RF); return s ? body(s) : null; }, ops: function () { const s = cfOpSec(cid, c, r, RF); return s ? body(s) : null; }, fees: function () { return [].concat(cfFees(cid, c, RF)); },
+      docs: function () { return docs.length ? cfDocs(docs, r.user_id || cid, RF) : null; }, anx: function () { const s = cfCrqAnx(cid, c, RF); return s ? body(s) : null; }, fin: function () { if (r.source === 'mig' || r.kind !== 'contract') return null; const s = cfFinal(c, { r: r }); return s ? body(s) : null; } } };
+}
+
 /* ===== v452: إيصالات التحويل وعمليات البوابة وروابط الدفع — تُدار من ملف العميل (وصندوق «إيصالات التحويل البنكي»)،
    والمالية تقرأها فقط. بعد القرار يُسجَّل في الدفعة ويظهر في الملف وفي «سجل المدفوعات» بحالته. ===== */
 const CF_TRS = { submitted: ['بانتظار الاعتماد', 'warn'], approved: ['معتمد', 'ok'], rejected: ['مرفوض', 'danger'], cancelled: ['أُلغي — استُبدل بتحويل آخر', null] }; /* v584 */
@@ -34289,8 +34335,10 @@ window.__teraApp.rqx = {
   contracts: function () { cfEdLoad();
     const rvOf = function (x) { const r = ((LIVE_ADM.rows || {})[x.c.no] || {}).r || {}; return x.rh ? !r.closed : r.review_state === 'needs_review'; };
     const RH = [].concat.apply([], Object.keys(LIVE_ADM.rh || {}).map(function (cid) { return (LIVE_ADM.rh[cid] || []).map(function (c) { const fi = c.n ? cInfo(c) : null; return { cid: cid, name: srName(cid), rh: true, c: { no: c.no, k: 'rv', rem: fi ? fi.remain : 0, live: c, from: '' } }; }); }));
-    return dcCts().filter(function (x) { return !/^TEST-/.test(x.c.no || ''); }).concat(RH).map(function (x) { const c = x.c.live || cByNo(x.c.no) || {}; return { cid: x.cid, name: x.name, no: x.c.no, rem: x.c.rem, live: c, ed: !!cfEdAt(x.c.no), sec: rvOf(x) ? 'rv' : x.rh ? 'cnl' : x.c.k === 'merged' ? 'done' : x.c.k === 'clrem' ? 'rv' : x.c.k }; }); },
+    return dcCts().filter(function (x) { return !/^TEST-/.test(x.c.no || ''); }).concat(RH).map(function (x) { const c = x.c.live || cByNo(x.c.no) || {}; return { rh: !!x.rh, r: ((LIVE_ADM.rows || {})[x.c.no] || {}).r || {}, f: c && c.n ? cInfo(c) : null, pk: ((c && c.payments) || []).map(function (p) { return payKind(p)[0]; }), adm: ctAdmPend((((LIVE_ADM.rows || {})[x.c.no] || {}).r || {}).id), rv: rvOf(x), cid: x.cid, name: x.name, no: x.c.no, rem: x.c.rem, live: c, ed: !!cfEdAt(x.c.no), sec: rvOf(x) ? 'rv' : x.rh ? 'cnl' : x.c.k === 'merged' ? 'done' : x.c.k === 'clrem' ? 'rv' : x.c.k }; }); },
   sched: function (c) { return c && c.payments && c.payments.length ? cfSchedP(c) : []; },
+  /* صفحة العقد في قسم «العقود»: البيانات من مصادر ملف العميل نفسها، والنماذج نماذجه (لا حفظ ولا حساب جديد هنا) */
+  ct: { load: rqCtLoad, get: rqCtGet, drop: function (cid) { delete RQCT[cid]; }, file: function (id) { liveOpenCtFile(id, true); }, rc: function (pid) { lvRcPdf(pid, true); } },
   svc: function (id) { ADM.svOpen = id || ''; },
   srNew: function (rp) { return srCreate(rp, {}); },
   eligOpen: function (id, tab) { const x = (LV_SR.all || []).filter(function (y) { return y && y.id === id; })[0]; if (x && tab) eg10V(x).tab = tab; EG9.nw = null; EG9.set = false; eg9SS('new', ''); eg9SS('set', ''); ADM.egOpen = id; eg9SS('open', id); },
