@@ -1,7 +1,7 @@
 /* مركز الأمان (sec-center.js · v4) — «خط الحماية»: ست محطات على خط واحد. متغيرات cmx للفاتح والليلي.
    الويب: خط أفقي بمحطات كبيرة وعمودان للمحتوى · التطبيق: شبكة محطات مضغوطة وعمود واحد وأزرار بعرض الشاشة. */
 .sgx { --g1: #E1F4F3; --g2: #EEF3FB; --rail: #BFD9E0; --hot: #D9402F; --on: #0A1F47; --onx: #fff; --pg: var(--t2-bg, #F3F5F9); display: flex; flex-direction: column; gap: 16px; container: sgx / inline-size; }
-html.pv-dark .sgx { --g1: #0E2F38; --g2: #13213D; --rail: #2B4A66; --hot: #F0604D; --on: #17B0B5; --onx: #04202A; }
+html.pv-dark .sgx { --g1: #0E2F38; --g2: #13213D; --rail: #2B4A66; --hot: #F0604D; --on: #17B0B5; --onx: #04202A; --pg: #0A1120; }
 #sgx-ovh { display: contents; container: none; }
 :where(.sgx) :where(h2, h3, p, dl, dd, ul, ol) { margin: 0; padding: 0; list-style: none; }
 :where(.sgx) button { font-family: inherit; } .sgx .cmx-tile { flex: none; }
