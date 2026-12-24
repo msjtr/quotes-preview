@@ -102,7 +102,7 @@ var LOAD = {
 };
 function load(k, force) {
   if (ST.L[k] && !force) return ST.D[k]; if ((ST.D[k] !== undefined || ST.E[k]) && !force) return ST.D[k]; delete ST.E[k];
-  var id = ST.L[k] = {}; Promise.resolve().then(LOAD[k]).then(function (v) { if (ST.L[k] === id) ST.D[k] = v; }, function (e) { if (ST.L[k] === id && !(e && e.message === 'auth')) ST.E[k] = errT(e); }).then(function () { if (ST.L[k] !== id) return; delete ST.L[k]; draw(); }); return ST.D[k];
+  var id = ST.L[k] = {}; Promise.resolve().then(LOAD[k]).catch(function (e) { if ((e && e.message === 'auth') || /\(|صلاحية/.test(String(e && e.message))) throw e; return new Promise(function (y) { setTimeout(y, 1500); }).then(LOAD[k]); }).then(function (v) { if (ST.L[k] === id) ST.D[k] = v; }, function (e) { if (ST.L[k] === id && !(e && e.message === 'auth')) ST.E[k] = errT(e); }).then(function () { if (ST.L[k] !== id) return; delete ST.L[k]; draw(); }); return ST.D[k];
 }
 function renew(k) { delete ST.D[k]; load(k, true); }
 function again(L) { L.forEach(function (k) { if (LOAD[k] && (ST.D[k] !== undefined || ST.E[k] || ST.L[k])) load(k, true); }); }
@@ -364,7 +364,7 @@ function found() { var q = norm(ST.q), S = people(), T = stations(), out = [], L
 /* ════════ الهيكل: الحالة · البحث · المحطات · التبويبات ════════ */
 function subOf(k) { return ST.sub[k] || ''; }
 function viewKey() { return ST.q.trim() ? 'q' : ST.diff ? 'diff' : ST.at + '.' + subOf(ST.at); }
-function go(at, sub) { ST.at = at; if (sub) ST.sub[at] = sub; ST.op = ''; ST.who = ''; ST.act = null; ST.end = {}; ST.q = ''; ST.diff = false; if (at === 'log' && subOf('log') !== 'visit' && LOGK !== subOf('log')) { LOGK = subOf('log'); ST.li.ev.p = 1; renew('ev'); } draw(); }
+function go(at, sub) { ST.E = {}; /* قراءة تعثّرت لانقطاع لحظي تُعاد وحدها */ ST.at = at; if (sub) ST.sub[at] = sub; ST.op = ''; ST.who = ''; ST.act = null; ST.end = {}; ST.q = ''; ST.diff = false; if (at === 'log' && subOf('log') !== 'visit' && LOGK !== subOf('log')) { LOGK = subOf('log'); ST.li.ev.p = 1; renew('ev'); } draw(); }
 var LOGK = 'all';
 function head(T) { var h = ST.D.home, nb = srcs().filter(function (z) { return z.v[0] === 'bad'; }).length, sb = watched().filter(function (z) { return z.k === 'bad'; }).length, seen = !!ST.D.watch, bad = seen ? nb + sb : Number((h || {}).risk) || 0, stop = h ? (Number(h.locked) || 0) + (Number(h.off) || 0) : 0, mv = moved().length, v = ready() ? draft().v : null, al = v ? ['al_attack', 'al_login', 'al_perm', 'al_money'].filter(function (k) { return v[k] !== false; }).length : 0;
   var I = { gate: [nb, nb ? num(nb) + ' للمراجعة' : seen ? 'لا خطر' : ''], id: [0, v ? (v.client_2fa !== false ? 'رمز الدخول يعمل' : 'رمز الدخول موقوف') : ''], ses: [sb, sb ? num(sb) + ' للمراجعة' : ST.D.on ? W(ST.D.on.length, 'جلسة مفتوحة', 'جلستان مفتوحتان', 'جلسات مفتوحة', 'جلسة مفتوحة') : ''], ppl: [0, h ? num(h.accounts) + ' حسابًا' : ''], bell: [0, v ? (al === 4 ? 'كلها تعمل' : num(al) + ' من 4 تعمل') : ''], log: [0, 'كل ما جرى'] };
@@ -404,5 +404,5 @@ function reg() { var a = window.__teraApp; if (!a || typeof a.page !== 'function
 window.__secRun = run; window.__secState = ST; /* للفحص، ولمعرفة المنصة أن المركز محمّل */
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (ST.ask || ST.toast)) { ST.ask = null; ST.toast = null; over(); } });
 if (!reg()) (window.__crqQ = window.__crqQ || []).push(reg);
-document.addEventListener('tq-key', function (e) { ST.ask = null; if (!KEYS[e.detail]) return; hold = Date.now() + 1500; [0, 60, 400].forEach(function (t) { setTimeout(function () { if (R.isConnected) window.scrollTo({ top: 0, behavior: 'instant' }); }, t); }); }); /* النافذة المفتوحة تُغلق عند مغادرة القسم */
+document.addEventListener('tq-key', function (e) { ST.ask = null; if (KEYS[e.detail]) hold = Date.now() + 2000; /* موضع الصفحة عند الدخول تتولاه المنصة (scrMemGo): الأعلى أول مرة، ثم مكانك السابق */ }); /* النافذة المفتوحة تُغلق عند مغادرة القسم */
 })();
