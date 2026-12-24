@@ -1,15 +1,15 @@
 /* الأقسام الجديدة (staff/next/) — «الطلبات» · «العروض والأسعار» · «العقود» · «الخطابات الرسمية»: إطار واحد وآلية واحدة للأربعة.
  * كل نوع يصف نفسه في KIND (من أين تُقرأ صفوفه · حالاته · ما يُفتح به · إعداداته)، والإطار يرسم الجميع: ملخص · تبويبات · حالات · بحث وترتيب · قائمة · صفحة الطلب · إعدادات النوع.
  * محتوى صفحة الطلب هو المحرّك القائم نفسه (__teraApp.rqx) فلا قالب ولا حفظ مكرر. المكوّنات من __cmxKit والإعدادات من __setx.
- * «الطلبات» و«العقود» و«العروض والأسعار» خرجت من التجربة (قرار المشرف العام 2026-12-24 — OPEN): الإجراءات والإعدادات على كل الطلبات، وكل نوع يظهر لمن له عرضه (rqx.may). مفاتيح الصفحات القديمة تفتح مكانها هنا (ROUTE). وما يلي للخطابات.
- * فترة التجربة (TRIAL): تظهر للمشرف العام وحده، والإجراءات على طلبات حسابات التجربة فقط، وما عداها والإعدادات للاطلاع — قسم «الطلبات والعقود» لا يتأثر. */
+ * الأقسام الأربعة خرجت من التجربة (قرار المشرف العام 2026-12-24 — OPEN): الإجراءات والإعدادات على كل الطلبات، وكل نوع يظهر لمن له عرضه (rqx.may). مفاتيح الصفحات القديمة تفتح مكانها هنا (ROUTE).
+ * فترة التجربة (TRIAL — موقوفة، تُستعمل لقسم جديد لاحقًا): تظهر للمشرف العام وحده، والإجراءات على طلبات حسابات التجربة فقط، وما عداها والإعدادات للاطلاع — قسم «الطلبات والعقود» لا يتأثر. */
 (function () {
 'use strict';
 if (!/^\/staff\/next(\/|$)/.test(location.pathname)) return;
 var U = window.__cmxKit; if (!U) return;
 var el = U.el, btn = U.btn, pill = U.pill, ltr = U.ltr, num = U.num, tile = U.tile, ic = U.ic, IC = U.IC, norm = U.norm, rel = U.rel, sel = U.sel;
 var GUARD = { why: '', at: 0, nw: '', own: false };
-var TRIAL = true, OPEN = { 'cu-rq': 1, 'cu-rq-ct': 1, 'cu-rq-qt': 1 }, tr = function (P) { return TRIAL && !OPEN[P.key]; }, A = function () { return window.__teraApp; }, X = function () { return A().rqx; };
+var TRIAL = false, OPEN = { 'cu-rq': 1, 'cu-rq-ct': 1, 'cu-rq-qt': 1, 'cu-rq-lt': 1 }, tr = function (P) { return TRIAL && !OPEN[P.key]; }, A = function () { return window.__teraApp; }, X = function () { return A().rqx; };
 IC.doc = IC.doc || 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'; IC.coin = IC.coin || 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M15 9.500c-.6-1-1.700-1.300-3-1.300-1.600 0-2.800.7-2.800 1.900 0 2.700 5.800 1.100 5.800 3.900 0 1.200-1.300 1.900-3 1.900-1.500 0-2.700-.5-3.200-1.500';
 IC.merge = IC.merge || 'M5 4v4c0 4 7 4 7 8v4M19 4v4c0 4-7 4-7 8M9 17l3 3 3-3'; IC.pen = IC.pen || 'M4 20l1-5L16 4l4 4L9 19l-5 1zM13 7l4 4'; IC.idc = IC.idc || 'M3 5h18v14H3zM8.500 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5.500 16c.5-1.800 5.500-1.800 6 0M15 10h3M15 14h3';
 
@@ -222,7 +222,7 @@ function create(P) {
   if (P.nk === 'elig' && tr(P) && !b.__sel) { b.__sel = 1; b.addEventListener('click', function (e) { var x = e.target.closest('button'), s = x && !/تغيير|رجوع|إلغاء|اختيار/.test(x.textContent) && X().eligSel(); if (s && !isTest(String(s))) { GUARD.why = 'الإنشاء في فترة التجربة لحسابات التجربة وحدها.'; deny(e); GUARD.why = ''; } }, true); }
   return [null, b]; }
 function paint(P, bg) {
-  if (!X() || !X().may(P.key)) { P.R.replaceChildren(none('هذا القسم في فترة التجربة', 'lock')); return; }
+  if (!X() || !X().may(P.key)) { P.R.replaceChildren(none('لا تملك صلاحية عرض هذا القسم', 'lock')); return; }
   paintMap(P, bg && P.v !== 'list' && P.box);
 }
 
@@ -255,7 +255,7 @@ function ini(r) { return (String(r.name).trim().charAt(0) || '؟').replace(/[—
 
 function theTop(P) { return el('section', { class: 'rqt', 'aria-label': uu(P).all }, [
   el('div', { class: 'rqt-t' + (P.kinds.length > 5 ? ' is-6' : ''), role: 'tablist', style: '--k:' + P.kinds.length }, P.kinds.map(function (k) { var K = KIND[k], on = P.k === k, R = P.rows[k], n = R ? R.filter(live).length : 0; return el('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', style: '--c:' + LN[k].c, 'data-live-ok': '', onclick: function () { if (on && P.v === 'list') return; var go = function () { leave(P); P.k = k; P.v = 'list'; P.cur = null; if (P.err[k]) loadK(P, k); paint(P); }; if (P.v === 'set' && window.__setx) window.__setx.leave(go); else go(); } }, [tile(K.ic, K.tone, 38), el('span', {}, [el('b', {}, [K.t]), el('small', { class: n && !K.cn ? 'is-n' : '' }, [K.only ? 'الإعدادات' : R && K.cn ? K.cn(R.length) : R && K.ct ? (R.length ? nCt(R.length) : 'لا عقود') : R ? (n ? num(n) + ' مفتوح' : 'لا مفتوح') : P.err[k] ? '—' : '…'])])]); })),
-  el('div', { class: 'rqt-a' }, [KIND[P.k].only ? null : btn('', { cls: 'ic', ic: 'refresh', aria: 'تحديث', disabled: !!P['ld' + P.k], on: function () { loadK(P, P.k, true); paint(P, true); } }), KIND[P.k].only || !KIND[P.k].set && !P.sets || !(X().may('set') || (P.sets && X().mayK('ad'))) ? null : btn('', { cls: 'ic', ic: 'gear', aria: 'إعدادات ' + (P.sets ? P.t : KIND[P.k].st || KIND[P.k].t), on: function () { P.sg = P.k === 'pq' ? 0 : 4; to(P, 'set'); } }), !uu(P).add ? null : btn(KIND[P.k].add || uu(P).add, { cls: 'pri', ic: 'plus', on: function () { if (KIND[P.k].mk) { KIND[P.k].mk(P, { to: to, paint: paint }); return; } if (P.sets) { to(P, 'new', ''); return; } var N = P.kinds.filter(function (k) { return KIND[k].nw; }); if (N.length === 1) P.k = N[0]; to(P, 'new', N.length === 1 ? N[0] : ''); } })])]); }
+  el('div', { class: 'rqt-a' }, [KIND[P.k].only ? null : btn('', { cls: 'ic', ic: 'refresh', aria: 'تحديث', disabled: !!P['ld' + P.k], on: function () { loadK(P, P.k, true); paint(P, true); } }), KIND[P.k].only || !KIND[P.k].set && !P.sets || !(P.key === 'cu-rq-lt' ? X().mayK('le') : X().may('set') || (P.sets && X().mayK('ad'))) ? null : btn('', { cls: 'ic', ic: 'gear', aria: 'إعدادات ' + (P.sets ? P.t : KIND[P.k].st || KIND[P.k].t), on: function () { P.sg = P.k === 'pq' ? 0 : 4; to(P, 'set'); } }), !uu(P).add || (P.key === 'cu-rq-lt' && !X().mayK('lw')) ? null : btn(KIND[P.k].add || uu(P).add, { cls: 'pri', ic: 'plus', on: function () { if (KIND[P.k].mk) { KIND[P.k].mk(P, { to: to, paint: paint }); return; } if (P.sets) { to(P, 'new', ''); return; } var N = P.kinds.filter(function (k) { return KIND[k].nw; }); if (N.length === 1) P.k = N[0]; to(P, 'new', N.length === 1 ? N[0] : ''); } })])]); }
 
 /* ── القائمة ── */
 function fit(P, r, skip) { var S = ls(P), q = norm(S.q); return (skip === 'g' || !S.g || gk(r) === S.g) && (!S.ty || (S.ty === 'ed' ? r.ed : r.ty === S.ty)) && (skip === 'st' || !S.st || (S.st === 'x' ? r.g === 'no' : live(r) && at(P.k, r) === Number(S.st))) && (skip === 'who' || !S.who || (S.who === '-' ? !r.who : r.who === S.who.slice(1))) && (!S.org || r.org === S.org) && (!q || q.split(' ').every(function (w) { return norm(r.name + ' ' + r.no + ' ' + (r.sub || '') + ' ' + (r.who || '')).indexOf(w) >= 0; })); }
@@ -402,7 +402,7 @@ function watch(P) { if (P.wt) return; var s0 = X().sig(), re = false, t = 0; X()
     if (ROLE.bad) { if (++t % 7) return; re = true; P.kinds.forEach(function (k) { if (P.err[k] || !P.rows[k]) loadK(P, k, true); }); return; }
     if (s === s0) return; re = true; P.kinds.forEach(function (k) { if (DEP.indexOf(k) >= 0) loadK(P, k, true); }); }, 1200); }
 /* أنواع «الطلبات» بحسب عرض صاحب الحساب: كل نوع بمفتاح صفحته */
-function mine(P) { if (P.key !== 'cu-rq' && P.key !== 'cu-rq-qt') return; var K = P.all.filter(function (k) { return X().mayK(k); }); if (!K.length && P.sets) { K = ['pq']; if (P.v !== 'set') P.v = 'set'; } /* له رابط الإعلانات وحده */ if (K.join() !== P.kinds.join()) { P.kinds = K; if (K.length && K.indexOf(P.k) < 0) { P.k = K[0]; P.v = 'list'; P.cur = null; } } }
+function mine(P) { if (P.key === 'cu-rq-ct') return; var K = P.all.filter(function (k) { return X().mayK(k); }); if (!K.length && P.sets) { K = ['pq']; if (P.v !== 'set') P.v = 'set'; } /* له رابط الإعلانات وحده */ if (K.join() !== P.kinds.join()) { P.kinds = K; if (K.length && K.indexOf(P.k) < 0) { P.k = K[0]; P.v = 'list'; P.cur = null; } } }
 function run(P) { return function () { if (X()) mine(P);
   window.__tqnSub = function () { if (!P.R.isConnected || P.v === 'list' || KIND[P.k].only) return null; var K = KIND[P.k], a = [[P.v === 'item' && P.cur ? P.cur.name : P.v === 'set' ? 'إعدادات ' + (P.sets ? P.t : K.st || K.t) : P.nw, null]]; if (P.kinds.length > 1) a.unshift([K.t, function () { to(P, 'list'); }]); a.root = function () { to(P, 'list'); }; a.noBack = true; return a; };
   if (X() && X().may(P.key)) { watch(P); loadAll(P); if (P.box && P.v === 'item' && P.pgk && !P.rd) { P.rd = true; try { var n = X().page(P.pgk), o = P.box.lastElementChild; if (n && n !== o) { if (o) o.replaceWith(n); else P.box.appendChild(n); } } finally { P.rd = false; } } } paint(P, true); return P.R; }; }
@@ -414,6 +414,7 @@ var ROUTE = {
   'cu-crq-defer': function () { return nav('defer'); }, 'cu-crq-merge': function () { return nav('merge'); },
   'fin-req': function () { return sv('settle'); }, 'cu-svc': function () { return sv(X().mayK('settle') ? 'settle' : ''); },
   'cu-inbox': function () { return { k: 'store' }; }, 'cu-opin': function () { return { k: 'opin' }; }, 'sys-settle': function () { return { k: 'settle', set: 0 }; }, 'cu-docs-si': function () { return { k: 'store' }; },
+  'cu-docs-tl': function () { return { pg: 3, k: PAGES[3].k }; },
   /* «العروض والأسعار» */
   'cu-quote': function () { return { pg: 1, k: 'pq' }; }, 'cu-quote-ad': function () { return { pg: 1, k: 'ad' }; }, 'cu-docs-pq': function () { return { pg: 1, k: 'eq' }; }, 'cu-docs-sq': function () { return { pg: 1, k: 'sq' }; }, 'cu-docs-cq': function () { return { pg: 1, k: 'sq' }; } };
 function nav(k) { var n = null; try { n = JSON.parse(sessionStorage.getItem('crq.nav') || 'null'); } catch (e) { n = null; } if (n && (n.kind || 'defer') === k) { sessionStorage.removeItem('crq.nav'); return { k: k, id: n.id, tab: n.tab }; } return { k: k }; }
