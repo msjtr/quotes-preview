@@ -240,6 +240,9 @@ function srTalk(n, r, x, E, S) { var ta = n.querySelector('textarea'), bb = [].s
 /* سداد مبكر مؤرشف (أرقامه وحدها محفوظة) */
 function paid(P) { var q = P.cur.crq, b = Number(q.b) || 0, p = Number(q.pd) || 0; return root(P, '#E08A1E', 'req', hero(P, { name: P.cur.name, step: { tone: 'ok', t: 'اكتملت المعاملة', s: 'سداد مبكر نُفّذ ' + U.day(q.done) }, own: { t: '', why: 'الطلب مكتمل' } }), [[], [el('div', { class: 'rqa-qt' }, [receipt({ g: ['hand', 'saffron'], t: 'سداد مبكر', s: ltr(q.ct), stamp: A.stamp('ok', 'نُفّذ', U.day(q.done)), L: b > p ? [['قيمة الدفعات', b], ['خصم السداد المبكر', p - b, null, 'is-dc']] : [['قيمة الدفعات المسدَّدة', p]], sum: p, tt: 'المدفوع' }), el('div', {}, [box('', [ttl(['cal', 'violet'], 'سدّد دفعة واحدة'), chips([['الدفعات المسدَّدة', num(q.n), ['list', 'violet']], ['تاريخ التنفيذ', U.day(q.done), ['cal', 'saffron']]])])])])]]); }
 
+/* إلغاء عملية دفع أو استردادها: ما طلبه العميل، والقرار بنموذج المنصة نفسه (ينفَّذ في Paymob) */
+function opin(P, card) { var r = P.cur, us = r.g === 'us'; return root(P, '#22955F', 'req', hero(P, { name: r.name, step: us ? { tone: r.tone === 'red' ? 'bad' : 'now', t: r.tone === 'red' ? 'تعذّر التنفيذ' : 'المطلوب منك الآن', s: 'اعتمد الطلب لينفَّذ في بوابة الدفع، أو ارفضه بسبب يراه العميل.' } : { tone: r.g === 'ok' ? 'ok' : 'wait', t: r.g === 'ok' ? 'نُفّذ الطلب' : 'رُفض الطلب', s: U.day(r.up) }, own: { t: '', why: 'القرار لمن يملك صلاحيته' } }), [[], [box('', [ttl(['repeat', 'green'], us ? 'الطلب والقرار' : 'الطلب'), el('div', { class: 'rqk-en' }, [card])])]]); }
+
 /* ════════ المتجر: السلة ← السداد ← التوصيل ════════ */
 var SG1 = [['جديد', 'tray', 'sky'], ['مؤكَّد', 'check', 'saffron'], ['قيد التجهيز', 'box', 'violet'], ['شُحن', 'send', 'red'], ['في الطريق', 'flag', 'sky'], ['تم التسليم', 'heart', 'green']];
 /* محادثة طلب المتجر (stf_846): الإرسال يحفظها في حسابه ثم يوصلها واتساب والبريد وإشعار الجوال */
@@ -612,5 +615,5 @@ function resQ(x, E, o) {
   out.push(el('div', { class: 'rqo-ft' }, [act(T.busy ? 'جارٍ الإرسال…' : R.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة', E.offer, 'is-pri is-lg', T.busy), lk('معاينة ما يصله', E.sim, 'mob'), act('حفظ وأكمل لاحقًا', E.saveRes, '', T.busy)]));
   return out;
 }
-window.__rqKinds = { ct: ct, road: road, root: root, sqNew: sqNew, ads: ads, pset: pset, sys: sys, send: send, offer: offer, pq: pq, on: function (x) { var P = P0(); return P.v === 'item' && (P.k === 'defer' || P.k === 'merge') && !!P.cur && P.cur.id === x.id; }, chat: chat, crq: crq, svc: svc, paid: paid, store: store, chatOn: function (id) { var S = st(id); S.tab = 'msg'; S.act = ''; } };
+window.__rqKinds = { ct: ct, road: road, root: root, sqNew: sqNew, ads: ads, pset: pset, sys: sys, send: send, offer: offer, pq: pq, on: function (x) { var P = P0(); return P.v === 'item' && (P.k === 'defer' || P.k === 'merge') && !!P.cur && P.cur.id === x.id; }, chat: chat, crq: crq, svc: svc, paid: paid, opin: opin, store: store, chatOn: function (id) { var S = st(id); S.tab = 'msg'; S.act = ''; } };
 })();

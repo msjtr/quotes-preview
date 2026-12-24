@@ -202,4 +202,3 @@ html.pv-dark .rql-t { --l: #9DBEFF; } html.pv-dark .rql-t.is-cl { --l: #6CB4F2; 
 /* ستة أنواع: الأيقونة فوق الاسم، وعلى الجوال صفّان */
 @media (min-width: 761px) { .rqt-t.is-6 button { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 2px 12px; text-align: center; } .rqt-t.is-6 b { font-size: 14.5px; } }
 @media (max-width: 760px) { .rqt-t.is-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 0; } .rqt-t.is-6 b { font-size: 13px; } .rqt-t.is-6 button[aria-selected=true]::after { bottom: 0; } }
-.rqv-eng.is-opin .cmx-card { padding: 20px; }
