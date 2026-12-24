@@ -12622,6 +12622,11 @@ function tmTaxG(key) {
 /* آخر المستند: لا تبقى صفحة فيها الختم وحده — يُقرَّب إلى الصفحة السابقة بمسافة أقل، أو يُنقل معه آخر قسم */
 function d2Tail(pages) {
   if (pages.length < 2) return pages;
+  if (pages[0].classList.contains('is-tl')) { /* v2278: صفحات الخطاب تُعدّ وحدها، ولكل ملحق عدّه — حتى لا يُقرأ مجموع الصفحات عددًا للمرفقات */
+    const G = []; pages.forEach(function (p) { const h = Array.from(p.querySelectorAll('.d3-ch b')).map(function (b) { return (b.textContent.match(/^\s*(ملحق\s*\([^)]*\))/) || [])[1]; }).filter(Boolean)[0]; const l = G[G.length - 1]; if (!l || (h && h !== l.t)) G.push({ t: h || '', p: [p] }); else l.p.push(p); });
+    G.forEach(function (g) { g.p.forEach(function (p, i) { const el = p.querySelector('.d2-pg'); if (el) el.textContent = (g.t ? g.t + ' — ' : '') + 'صفحة ' + fmtNum(i + 1) + ' من ' + fmtNum(g.p.length); }); });
+    return pages;
+  }
   const last = pages[pages.length - 1], prev = pages[pages.length - 2], lb = last.querySelector('.axp-b'), pb = prev.querySelector('.axp-b');
   const kids = [].slice.call(lb.children); if (kids.length !== 1 || !kids[0].classList.contains('st-blk')) return pages;
   const sb = kids[0], over = function (b) { return b.scrollHeight > b.clientHeight + 1; }, mt = sb.style.marginTop;
@@ -12694,7 +12699,7 @@ function d3Mk(o, first) {
   }
   const micro = [org, 'TERA INTEGRATED SERVICES PLATFORM', o.meta && o.meta[0] ? o.meta[0][1] : ''].filter(Boolean).join(' · ');
   const foot = e('footer', { class: 'd3-foot' }, [e('div', { class: 'd3-micro' }, (micro + ' · ').repeat(6)), typeof o.footEl === 'function' ? o.footEl(pg) /* v1429: تذييل خاص بالمستند يُبنى لكل صفحة */ : e('div', { class: 'd3-fb is-one' + (Array.isArray(o.footL) && (o.footL.join(' ').length + String(o.footLast || '').length) > 110 ? ' is-wrap' : '') }, d3FootLine(o.footMin ? [o.meta && o.meta[0] ? o.meta[0][1] : ''] : Array.isArray(o.footL) ? o.footL.concat([o.footLast || '', o.meta && o.meta[0] ? o.meta[0][1] : '']) : [o.auto || o.foot, org, o.slogan0 || 'عالمك بلا حدود', o.meta && o.meta[0] ? o.meta[0][1] : ''], pg) /* v1369: مستندات الأهلية — أسطر التذييل من القوالب المشتركة (كان النص الآلي يحلّ محلّها دائمًا) */)]);
-  const page = tblApply(e('div', { class: 'axp-page dc2 dc3' + (o.draft ? ' is-draft' : '') + (o.cls ? ' ' + o.cls : '') }, [top, body, foot, e('div', { class: 'd3-wm', 'aria-hidden': 'true' }, o.cls === 'is-tl' ? e('img', { src: IMG.logo, alt: '' }) : frag(d3WmSvg()))])); /* v793 */
+  const page = tblApply(e('div', { class: 'axp-page dc2 dc3' + (o.draft ? ' is-draft' : '') + (o.cls ? ' ' + o.cls : '') }, [top, body, foot, e('div', { class: 'd3-wm', 'aria-hidden': 'true' }, frag(d3WmSvg()))])); /* v793 */
   return { page: page, body: body, pg: pg };
 }
 /* v244 — العلامة المائية: الدائرة نفسها التي في الترويسة وبألوانها، في منتصف الصفحة */

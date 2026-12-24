@@ -12697,10 +12697,10 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .so-chat .sr-msg>b{display:none}.so-chat .srm-list{max-height:min(46vh,420px);overflow-y:auto;gap:10px!important}
 .so-chat .srm-i{max-width:85%;justify-self:start;border:0!important;background:#F1F5F9!important;border-radius:16px 16px 16px 4px!important;overflow-wrap:anywhere}.so-chat .srm-i.is-me{justify-self:end;background:#E3F3EF!important;border-radius:16px 16px 4px 16px!important}
 
-/* v2277: الخطاب الرسمي — شعار المنصة علامة مائية في منتصف كل صفحة · بطاقة الاعتماد بثلاثة أعمدة متوسّطة · «تم الاعتماد» وتحته التاريخ والوقت · مكان الباركود في المسودة */
+/* v2277 · v2278: الخطاب الرسمي — العلامة المائية الدائرية نفسها (d3WmSvg) في منتصف كل صفحة · بطاقة الاعتماد بثلاثة أعمدة متوسّطة · «تم الاعتماد» وتحته التاريخ والوقت · مكان الباركود في المسودة */
 .axp-page.dc3.is-tl{position:relative}
 .dc3.dc3.is-tl .d3-wm{display:grid!important;place-items:center;position:absolute;inset:0;z-index:4;opacity:.08;pointer-events:none;transform:none}
-.dc3.dc3.is-tl .d3-wm img{width:62%;height:auto;max-width:none;transform:rotate(-18deg)}
+.dc3.dc3.is-tl .d3-wm svg{width:62%;height:auto;max-width:none}
 .dc3.dc3.is-tl .d3-who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}
 .dc3.dc3.is-tl .d3-who>div{align-items:center;text-align:center}
 .dc3.dc3.is-tl .d3-who-ok{justify-content:center}
