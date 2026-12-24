@@ -112,12 +112,12 @@ function tqnHomeCtx(o) {
   let fin = null;
   if (o.finOk) { try { tqnGrLoad(); } catch (err) { void err; } }
   if (o.finOk && admAt && TQGR.m && (payAt || !o.payOk)) { /* المهل السارية تُقرأ أولًا فلا يظهر مبلغ متأخر ثم يتغيّر */ /* حسابات التجربة تُستبعد بعد قراءة LV_PAY */
-    const CT = finCts(), P = dcPays(CT), ct = {}; let dA = 0, dP = 0;
-    CT.forEach(function (x) { ct[x.c.k] = (ct[x.c.k] || 0) + 1; const c = (x.c && x.c.live) || cByNo(x.c.no); ((c && c.payments) || []).forEach(function (p) { if (p.deferTo || p.closed || isoS(p.due) > today) return; dA += Number(p.amount) || 0; dP += Math.min(Number(p.paid) || 0, Number(p.amount) || 0); }); });
+    const CT = finCts(), P = dcPays(CT), ct = {}; let dA = 0, dP = 0; const all = [];
+    CT.forEach(function (x) { ct[x.c.k] = (ct[x.c.k] || 0) + 1; const c = (x.c && x.c.live) || cByNo(x.c.no); ((c && c.payments) || []).forEach(function (p) { if (p.deferTo || p.closed) return; const am = Number(p.amount) || 0, pd = Math.min(Number(p.paid) || 0, am), lf = qr2(am - pd), du = isoS(p.due); all.push({ due: du, paid: pd, left: lf, k: p.pid && TQGR.m[p.pid] ? 'gr' : p.pid && TQGR.b[p.pid] ? 'brk' : du < today ? 'late' : 'up', name: x.name || N[x.cid] || '', cid: x.cid, no: (c && c.no) || x.c.no }); if (du > today) return; dA += Number(p.amount) || 0; dP += Math.min(Number(p.paid) || 0, Number(p.amount) || 0); }); });
     const one = function (u) { return function (r) { return { d: r.d, amt: r.left, cid: r.x.cid, name: r.x.name || N[r.x.cid] || '', no: r.c.no, until: u[r.p.pid].until }; }; };
-    fin = { ct: ct, dueAll: dA, paidAll: dP, gr: P.due.filter(function (r) { return r.p && TQGR.m[r.p.pid]; }).map(one(TQGR.m)), brk: P.due.filter(function (r) { return r.p && TQGR.b[r.p.pid]; }).map(one(TQGR.b)), comp: dA > 0 ? Math.round(dP / dA * 100) : null,
-      due: P.due.filter(function (r) { return !tqnGrOn(r.p && r.p.pid); }).map(function (r) { return { d: r.d, amt: r.left, cid: r.x.cid, name: r.x.name || N[r.x.cid] || '', no: r.c.no }; }),
-      rec: P.rec.filter(function (r) { return r.cash && Number(r.amt) > 0; }).map(function (r) { return { at: isoS(r.at), amt: Number(r.amt), name: r.x.name || N[r.x.cid] || '', no: r.c.no }; }) };
+    fin = { ct: ct, all: all, dueAll: dA, paidAll: dP, gr: P.due.filter(function (r) { return r.p && TQGR.m[r.p.pid]; }).map(one(TQGR.m)), brk: P.due.filter(function (r) { return r.p && TQGR.b[r.p.pid]; }).map(one(TQGR.b)), comp: dA > 0 ? Math.round(dP / dA * 100) : null,
+      due: P.due.filter(function (r) { return !tqnGrOn(r.p && r.p.pid); }).map(function (r) { return { d: r.d, amt: r.left, cid: r.x.cid, name: r.x.name || N[r.x.cid] || '', no: r.c.no, brk: !!(r.p && TQGR.b[r.p.pid]) }; }),
+      rec: P.rec.filter(function (r) { return r.cash && Number(r.amt) > 0; }).map(function (r) { return { at: isoS(r.at), k: r.k, amt: Number(r.amt), name: r.x.name || N[r.x.cid] || '', no: r.c.no }; }) };
   }
   try { srAsLoad(false, function () { if (S.tab === 'other' && S.other === 'adm-home') draw(); }); } catch (err) { void err; }
   return { today: today, name: String((typeof ME !== 'undefined' && ME && ME.name) || ''), IN: o.IN, fin: fin, sra: srOk ? o.SRA : null, ver: Array.isArray(LIVE_DATA.ver) ? o.VL : null, transfers: payAt ? o.TR : null, clients: CL, desk: deskOk ? DSK.rows : null,
