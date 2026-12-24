@@ -665,7 +665,7 @@ function cancel() {
 function sendDlg() {
   var s = ST.send, close = function () { ST.dlg = null; draw(); };
   /* نموذج «عرض جديد» في القسم الجديد (rq-kinds.js): العرض هناك، والإرسال من هنا */
-  try { var NV = R.closest('.rqm-mk') && window.__rqKinds && window.__rqKinds.send && window.__rqKinds.send({ s: s, busy: ST.busy, go: doSend, close: close, page: pvLink('verify'), pv: msgPreview }); if (NV) return el('div', { class: 'pq-ov' }, [NV]); } catch (e) { try { console.error('[rq-new]', e); } catch (z) { void z; } }
+  try { var NV = R.closest('.rqm-mk') && window.__rqKinds && window.__rqKinds.send && window.__rqKinds.send({ s: s, close: function () { ST.send = { name: '', phone: '', email: '', via: 'both' }; close(); }, post: function (o) { return api('POST', '/admin/api/pq/send', o); }, after: loadList, page: pvLink('verify'), pv: msgPreview }); if (NV) return el('div', { class: 'pq-ov' }, [NV]); } catch (e) { try { console.error('[rq-new]', e); } catch (z) { void z; } }
   return el('div', { class: 'pq-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'إرسال رابط عرض سعر' }, [el('div', { class: 'pq-dlg' }, [
     el('div', { class: 'hd' }, [tile('paper-plane-tilt', 'navy'), el('b', { text: 'إرسال رابط عرض سعر' }), el('span', { class: 'pq-sp' }, [btn('', { ic: 'x', aria: 'إغلاق', on: close })])]),
     el('div', { class: 'bd' }, [el('label', { class: 'pq-fld' }, ['اسم العميل', el('small', { text: 'اختياري' }), el('input', { value: s.name, maxlength: '80', oninput: function (e) { s.name = e.target.value; } })]),
@@ -691,7 +691,10 @@ var SECS = [['fees', 'البنود والأسعار', 'currency-circle-dollar', 
 /* صفحات رابط العميل — تُفتح معاينتها بالإعدادات الحالية وبيانات مثال، ولا يُرسل شيء */
 var PAGES = [['verify', 'الدخول: التحقق البشري ← رمز الجوال ← رمز البريد', 'shield-check', 'k-char'], ['again', 'العودة لإكمال الطلب: رمز واحد بوسيلة يختارها', 'arrows-clockwise', 'k-char'], ['form', 'نموذج الطلب (8 خطوات) والإقرارات', 'clipboard-text', 'k-blue'], ['filled', 'تم الإرسال — مع «تعديل بياناتي»', 'check-circle', 'k-teal'], ['offer', 'العرض والنتيجة — الموافقة أو الاعتذار', 'receipt', 'k-purple'], ['approved_new', 'بعد الموافقة — عميل جديد (أنشئ حسابك)', 'user-circle', 'k-green'], ['approved_old', 'بعد الموافقة — عميل حالي (ادخل حسابك)', 'users-three', 'k-green'], ['noelig', 'نتيجة «غير مؤهَّل»', 'x-circle', 'k-red'], ['declined', 'تأكيد الاعتذار', 'chat-circle-dots', 'k-grey']];
 function pvLink(page) { return '/pq/?preview=' + page; }
-async function openSet() { await loadCfg(true); ST.set = clone(ST.cfg ? ST.cfg.cfg : {}); ST.pad = ST.cfg && ST.cfg.num ? ST.cfg.num.padding : 4; draw(); }
+async function openSet() { await loadCfg(true); ST.set = clone(ST.cfg ? ST.cfg.cfg : {}); ST.pad = ST.cfg && ST.cfg.num ? ST.cfg.num.padding : 4; ST.base = setSnap(); draw(); }
+/* إعدادات العرض المبدئي في القسم الجديد «العروض والأسعار» (rq-kinds.js): العرض هناك، والبيانات والحفظ من هنا */
+function setSnap() { var C = ST.set || {}; C.lib = C.lib || {}; C.inner = C.inner || {}; ['elig', 'less', 'no'].forEach(function (k) { C.lib[k] = C.lib[k] || []; C.inner[k] = C.inner[k] || []; }); C.fees = C.fees || []; C.reasons = C.reasons || []; C.acks = C.acks || []; C.fields = C.fields || {}; FLD.forEach(function (f) { C.fields[f[0]] = C.fields[f[0]] || [1, 1]; }); C.link = C.link || {}; C.offer = C.offer || {}; C.msgs = C.msgs || {}; Object.keys(MSG_T).forEach(function (k) { C.msgs[k] = C.msgs[k] || { key: '', product: 'عرض سعر مبدئي' }; }); return JSON.stringify([C, ST.pad]); }
+var ONS = null; window.__pqSX = { ST: ST, FLD: FLD, PAGES: PAGES, KT: KIND_T, MT: MSG_T, page: pvLink, pv: msgPreview, on: function (f) { ONS = f; }, load: function () { if (ST.base && ST.set && ST.cfg) return; ST.err = ''; openSet(); }, dirty: function () { return !!ST.base && JSON.stringify([ST.set, ST.pad]) !== ST.base; }, undo: function () { var b = JSON.parse(ST.base); ST.set = b[0]; ST.pad = b[1]; draw(); }, save: function () { return saveSet(); } };
 function setView() {
   var back = el('div', { class: 'pq-row' }, [btn('قائمة الطلبات', { ic: 'caret-right', on: function () { ST.view = 'list'; loadList(); } })]);
   if (!ST.set || !ST.cfg) return [back, ST.err ? el('div', { class: 'pq-note pq-err', role: 'alert', text: ST.err }) : el('div', { class: 'egl-card pq-mut', text: 'جارٍ التحميل…' })];
@@ -785,6 +788,7 @@ function crumbs() { if (window.__rqHost === 'pq') return; /* مسار الصفح
   if (ST.view === 'req') { var A = [[ST.x ? ST.x.no + ' — ' + (ST.x.name || '') : 'الطلب', null]]; A.root = back; return A; }
   if (ST.view === 'set') { var B = [['الإعدادات', null]]; B.root = back; return B; } return null; }; }
 function draw() {
+  if (ONS) try { ONS(); } catch (e) { void e; }
   crumbs();
   css(); R.innerHTML = '';
   var kids = ST.view === 'req' ? reqView() : ST.view === 'set' ? setView() : listView();

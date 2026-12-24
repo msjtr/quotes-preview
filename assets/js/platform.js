@@ -103,6 +103,28 @@ function tqnGrLoad() {
   }).catch(function () { TQGR.busy = false; TQGR.at = Date.now(); if (!TQGR.m) TQGR.m = {}; });
 }
 function tqnGrOn(pid) { return !!(pid && TQGR.m && TQGR.m[pid]); }
+/* v2235: بيانات رئيسية المشرف العام (home-staff.js) — قراءة من المصادر القائمة نفسها؛ وما لم يُحمَّل بعد = null فلا يُعرض صفرًا */
+function tqnHomeCtx(o) {
+  const today = iso(new Date()), isoS = function (v) { try { return String(iso(v) || '').slice(0, 10); } catch (err) { return ''; } };
+  const srOk = typeof LV_SR !== 'undefined' && !!LV_SR.ok, payAt = typeof LV_PAY !== 'undefined' && !!LV_PAY.at, admAt = typeof LIVE_ADM !== 'undefined' && !!LIVE_ADM.at, CL = LIVE_DATA.clients ? (LIVE_DATA.clients.reg || []) : null, deskOk = typeof DSK !== 'undefined' && Array.isArray(DSK.rows);
+  let N = {}; try { N = lvSrNames(); } catch (err) { N = {}; }
+  let fin = null;
+  if (o.finOk && admAt && (payAt || !o.payOk)) { /* حسابات التجربة تُستبعد بعد قراءة LV_PAY */
+    try { tqnGrLoad(); } catch (err) { void err; }
+    const CT = finCts(), P = dcPays(CT), ct = {}; let dA = 0, dP = 0;
+    CT.forEach(function (x) { ct[x.c.k] = (ct[x.c.k] || 0) + 1; const c = (x.c && x.c.live) || cByNo(x.c.no); ((c && c.payments) || []).forEach(function (p) { if (p.deferTo || p.closed || isoS(p.due) > today) return; dA += Number(p.amount) || 0; dP += Math.min(Number(p.paid) || 0, Number(p.amount) || 0); }); });
+    fin = { ct: ct, comp: dA > 0 ? Math.round(dP / dA * 100) : null,
+      due: P.due.filter(function (r) { return !tqnGrOn(r.p && r.p.pid); }).map(function (r) { return { d: r.d, amt: r.left, cid: r.x.cid, name: r.x.name || N[r.x.cid] || '', no: r.c.no }; }),
+      rec: P.rec.filter(function (r) { return r.cash && Number(r.amt) > 0; }).map(function (r) { return { at: isoS(r.at), amt: Number(r.amt), name: r.x.name || N[r.x.cid] || '', no: r.c.no }; }) };
+  }
+  try { srAsLoad(false, function () { if (S.tab === 'other' && S.other === 'adm-home') draw(); }); } catch (err) { void err; }
+  return { today: today, name: String((typeof ME !== 'undefined' && ME && ME.name) || ''), IN: o.IN, fin: fin, sra: srOk ? o.SRA : null, ver: Array.isArray(LIVE_DATA.ver) ? o.VL : null, transfers: payAt ? o.TR : null, clients: CL, desk: deskOk ? DSK.rows : null,
+    tickets: deskOk ? o.T.map(function (t) { return { kind: t.kind, st: t.status[1] || '', open: o.opn.indexOf(t) >= 0, late: o.opn.indexOf(t) >= 0 && tkSla(t)[1] === 'danger' }; }) : null,
+    ready: srOk && deskOk && Array.isArray(LIVE_DATA.ver) && (payAt || !o.payOk), can: { fin: o.finOk, par: !!LP['par-ov'] },
+    staff: function () { return srAs().ok ? srAs().rows : null; }, nm: function (id) { return N[id] || ''; }, kind: function (x) { return ADM_SR_K[x.kind] || 'طلب خدمة'; }, test: function (id) { return !!TEST_UIDS[id]; }, has: function (k) { return !!LP[k]; },
+    go: function (k) { go('other', k); }, sr: function (id) { o.srGo(id)(); }, pay: function (no) { ADM.fdF = 'all'; ADM.fdOpen = no; go('other', 'fin-due'); }, file: function (id, name) { ADM.pfc = id; FX.pfc = id; (ADM.pfN || (ADM.pfN = {}))[id] = name || ''; go('other', 'cu-pf-file'); },
+    rpc: admRpc, get: clApi, fresh: function () { admHomeFresh(true); } };
+}
 function tqnHome(o) {
   const IN = o.IN || [], now = new Date(), hr = now.getHours(), DAY = 864e5;
   const T3 = function (ic) { const p = String(ic).split(':'); return frag(tqnTile(p[0], p[1])); };
@@ -15100,6 +15122,7 @@ const meId = (LIVE.me && (LIVE.me.id || LIVE.me.user_id)) || '', sup = LIVE.sup 
  const TV = function (a) { return typeof a[5] === 'number' ? fmtNum(a[5]) : '—'; };
  const TL = IN.length ? IN.slice(0, 4).map(function (a) { return [a[1], TV(a), a[3] === 'danger' ? 'warning' : a[3] === 'warn' ? 'clock' : 'list-checks', a[3] === 'danger' || a[3] === 'warn' ? 'warn' : null, a[4]]; }) : [['ما ينتظرك', fmtNum(0), 'check-circle', 'ok', null]];
  try { ['adm:inbox', 'adm:search'].forEach(function (k) { if (!(k in SECST)) SECST[k] = true; }); } catch (err) { void err; }
+ if (sup && typeof window.__tqHome === 'function') { try { return [window.__tqHome(tqnHomeCtx({ IN: IN, finOk: finOk, payOk: payOk, SRA: SRA, VL: VL, TR: TR, opn: opn, T: T, srGo: srGo }))]; } catch (err) { try { console.error('[home]', err); } catch (x) { void x; } } } /* v2235: رئيسية المشرف العام — home-staff.js */
  if (typeof tqnHome === 'function') { try { return tqnHome({ IN: IN, sup: sup, finOk: finOk, cuOk: cuOk, nC: nC, trn: trn, SRA: SRA, VL: VL, TR: TR, DR: DR, srGo: srGo }); } catch (err) { void err; } } /* v724: الرئيسية بشكل التصور — وإن تعذّر البناء تُرسم اللوحة السابقة */
  return [lvHero({ avatar: 'م', eye: admHomeT(), t: sup ? 'المشرف العام' : (ME.name || 'الموظف'), sub: AR_DAY[new Date().getDay()] + ' ' + iso(new Date()), pill: [IN.length ? (IN.length === 1 ? 'بند واحد ينتظرك' : fmtNum(IN.length) + ' بنود تنتظرك') : 'لا شيء معلّق', IN.length ? 'warn' : 'ok'], tiles: TL }),
  sec('صندوق المهام', null, [IN.length ? ok(lvHub(IN)) : LDS.emptyState({ icon: 'ok', title: 'لا شيء معلّق', body: 'كل ما يُسند إليك أو ينتظر قرارًا يظهر هنا مرتّبًا بالأولوية.', compact: true })], true, 'adm:inbox'),
