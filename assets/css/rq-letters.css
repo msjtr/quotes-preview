@@ -102,3 +102,10 @@
 .rlt-lch { display: flex; flex-wrap: wrap; gap: 6px; }
 .rqx .rqe textarea.rlt-why { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--ln2, #C6D2E4); border-radius: 13px; background: var(--sf); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.7; resize: vertical; }
 @container rqe (max-width: 640px) { .rlt-ha { flex-wrap: wrap; } .rlt-hd.is-i .rlt-ha > .is-or { flex: 1 0 100%; } }
+
+/* v2284: المرسل إليه في ورقة النص */
+.rlt-atv.is-to { margin: 0 40px; padding: 18px 0 12px; border-top: 0; border-bottom: 1px solid #DFE4EE; }
+.rlt-atv.is-to small { display: block; color: #51607E; font-size: 13.5px; } .rlt-atv.is-to b { overflow-wrap: anywhere; }
+@container rqe (max-width: 640px) { .rlt-atv.is-to { margin-inline: 18px; } }
+.rlt-g2 > .rlt-f { min-width: 0; } .rlt-ox { display: flex; min-width: 0; } .rqx .rqe .rlt-ox > input { flex: 1 1 0; width: 0; min-width: 0; } .rlt-ox > button { flex: none; }
+@container rqe (max-width: 640px) { .rlt-g2 > .rlt-f:has(.rlt-ox) { grid-column: 1 / -1; } }
