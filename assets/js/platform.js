@@ -25126,7 +25126,7 @@ function tlPdfO() {
     pill: C.status === 'issued' ? 'صادر' : 'مسودة', draft: C.status !== 'issued', hdr: {}, nobar: !C.no,
     meta: [['رقم الخطاب', C.no || 'يُعطى عند الإصدار'], ['التاريخ', tlDateTxt(D.date, sh.hijri !== false), false]] /* v1429: المرسل إليه في بطاقته وحدها — لا يتكرر في رأس الصفحة */,
     meta3: atts.length ? [['المرفقات', fmtNum(atts.length) + (atts.length === 1 ? ' مرفق' : ' مرفقات'), false]] : [],
-    auto: '', foot: '', footEl: footEl, slogan: '', blocks: B, stk: null, fname: 'خطاب-رسمي-' + (C.no || 'مسودة') + '.pdf', aud: C.no ? 'تنزيل خطاب رسمي PDF — ' + C.no : null,
+    auto: '', foot: '', footEl: footEl, slogan: '', blocks: B, stk: null, fname: ['خطاب رسمي', String(to.n || C.to_name || '').replace(/[—–]/g, '-').replace(/[^\p{L}\p{N}\s._()-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).trim(), C.no || 'مسودة'].filter(Boolean).join(' - ') + '.pdf' /* v2283: اسم الملف باسم الجهة ثم رقم الخطاب */, aud: C.no ? 'تنزيل خطاب رسمي PDF — ' + C.no : null,
     fontCSS: function () { return tlFontCSS(uf); } };
 }
 function tlPdf() { try { dcPdf(tlPdfO()); } catch (err) { try { console.error('[tl]', err); } catch (x) { void x; } snack('تعذّرت المعاينة — ' + ((err && err.message) || '')); } }
