@@ -36,3 +36,4 @@ html.pv-dark .cf2.cf2 { --bg: #0B1424; } html.pv-dark .cf2 .rqe { --bk: #0B1424;
 
 .cf2 .rqe .cf2-hr.is-one { padding-bottom: 24px; } .cf2-f .nt { font-size: 13.5px; font-weight: 600; color: #B5360F; } html.pv-dark .cf2-f .nt { color: #FFB08F; } .cf2 .cf2-dws:not(.gr-bx) { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1000px; margin-inline: auto; } .cf2-f .mn b { font-size: 15px; }
 @container cf2 (max-width: 640px) { .cf2 .cf2-dws:not(.gr-bx) { grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; gap: 0; padding-inline: 12px; } .cf2-dws:not(.gr-bx) b { white-space: nowrap; font-size: 13px; } .cf2-f .bd .mn { grid-template-columns: 1fr 1fr; } .cf2 .rqe .cf2-hr.is-one { padding-bottom: 16px; } }
+.cf2 .cf2-kv dd :is(bdi, span, b) { white-space: normal; overflow-wrap: anywhere; }
