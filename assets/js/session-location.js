@@ -1015,7 +1015,7 @@ function showGeoAsk(kind) {
     } catch (_e) {}
   }
 
-  /* stf_831: طريقة الموقع من «مركز الأمان ← الإعدادات ← الموقع». near = لا يُسأل المتصفح ولا تظهر نافذة ولا خريطة، والخادم يرصد أقرب موقع */
+  /* stf_831: طريقة الموقع من «مركز الأمان ← الجلسات ← الموقع». near = لا يُسأل المتصفح ولا تظهر نافذة ولا خريطة، والخادم يرصد أقرب موقع */
   function locMode(cb) {
     if (state.mode) return cb(state.mode);
     fetch("/api/public-config", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
