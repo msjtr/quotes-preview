@@ -125,6 +125,8 @@ function tqnHomeCtx(o) {
     ready: srOk && deskOk && Array.isArray(LIVE_DATA.ver) && (payAt || !o.payOk), can: { fin: o.finOk, par: !!LP['par-ov'] },
     staff: function () { return srAs().ok ? srAs().rows : null; }, nm: function (id) { return N[id] || ''; }, kind: function (x) { return ADM_SR_K[x.kind] || 'طلب خدمة'; }, test: function (id) { return !!TEST_UIDS[id]; }, has: function (k) { return !!LP[k]; },
     go: function (k) { go('other', k); }, sr: function (id) { o.srGo(id)(); }, pay: function (no) { ADM.fdF = 'all'; ADM.fdOpen = no; go('other', 'fin-due'); }, file: function (id, name) { ADM.pfc = id; FX.pfc = id; (ADM.pfN || (ADM.pfN = {}))[id] = name || ''; go('other', 'cu-pf-file'); },
+    outs: async function () { const L = await liveSb('client_payouts?select=id,user_id,amount,transfer_date,status&status=neq.void&order=transfer_date.desc.nullslast'); if (!Array.isArray(L)) throw new Error('payouts'); const I = await clApi('/admin/api/payout-issues').catch(function () { return null; }); /* صرف العملاء: المصدر نفسه في «المالية ← صرف العملاء» */
+      return { L: L.map(function (x) { return { cid: x.user_id, d: String(x.transfer_date || '').slice(0, 10), amt: Number(x.amount) || 0 }; }), W: I && Array.isArray(I.receipts) ? I.receipts.filter(function (r) { return r.src !== 'bond' && (r.state === 'open' || r.state === 'keep'); }).map(function (r) { return Number(r.amount) || 0; }) : null }; },
     rpc: admRpc, get: clApi, fresh: function () { admHomeFresh(true); } };
 }
 function tqnHome(o) {
