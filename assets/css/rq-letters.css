@@ -92,3 +92,13 @@
 .rlt-scp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-inline-end: 10px; border-inline-end: 1px solid #DCC78F; }
 .rlt-ctx button[aria-pressed=true] { background: #0B2552; border-color: #0B2552; color: #fff; }
 @container rqe (max-width: 640px) { .rlt-scp { padding: 0; border: 0; } }
+
+/* v2282: سجل الخطاب وسبب التعديل */
+.rlt-log { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.rlt-log li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.rlt-log li > div { flex: 1; min-width: 0; display: grid; gap: 4px; justify-items: start; }
+.rlt-log small { color: var(--mute); }
+.rlt-log p { margin: 0; overflow-wrap: anywhere; line-height: 1.7; } .rlt-log p span { color: var(--mute); }
+.rlt-lch { display: flex; flex-wrap: wrap; gap: 6px; }
+.rqx .rqe textarea.rlt-why { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--ln2, #C6D2E4); border-radius: 13px; background: var(--sf); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.7; resize: vertical; }
+@container rqe (max-width: 640px) { .rlt-ha { flex-wrap: wrap; } .rlt-hd.is-i .rlt-ha > .is-or { flex: 1 0 100%; } }

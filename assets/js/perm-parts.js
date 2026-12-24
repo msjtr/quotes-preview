@@ -23,6 +23,7 @@ var R = {
   'contracts.manage.close': [['', 'إغلاق العقد|تعديل الإغلاق|حفظ تعديل الإغلاق']],
   'contracts.manage.reopen': [['', 'إعادة فتح العقد']],
   'letters.manage.draft': [['cu-docs-tl cu-rq-lt', 'خطاب جديد|جهة جديدة|حفظ المسودة|حذف المسودة']],
+  'letters.manage.amend': [['cu-docs-tl cu-rq-lt', 'تعديل الخطاب']],
   'letters.manage.issue': [['cu-docs-tl cu-rq-lt', 'إصدار الخطاب برقم جديد|إصدار']],
   'finance.collect.record': [['', 'تسجيل السداد']],
   'finance.collect.settle': [['', 'التراجع عن التسديد']],
