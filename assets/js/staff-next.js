@@ -225,7 +225,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     return { set: set, icon: icon, name: name, order: order };
   }
   function has(A, r) { return (ALIAS[r] || [r]).some(function (k) { return A.set[k]; }); }
-  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.sup(); } catch (err) { return false; } }
+  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.may(i[0]); } catch (err) { return false; } }
     return !!A.set[i[0]] || i[2].every(function (r) { return has(A, r); }); }
 
   function groups(A) {

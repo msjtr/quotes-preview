@@ -1,6 +1,7 @@
 /* الأقسام الجديدة (staff/next/) — «الطلبات» · «العروض والأسعار» · «العقود» · «الخطابات الرسمية»: إطار واحد وآلية واحدة للأربعة.
  * كل نوع يصف نفسه في KIND (من أين تُقرأ صفوفه · حالاته · ما يُفتح به · إعداداته)، والإطار يرسم الجميع: ملخص · تبويبات · حالات · بحث وترتيب · قائمة · صفحة الطلب · إعدادات النوع.
  * محتوى صفحة الطلب هو المحرّك القائم نفسه (__teraApp.rqx) فلا قالب ولا حفظ مكرر. المكوّنات من __cmxKit والإعدادات من __setx.
+ * «العقود» خرجت من التجربة (قرار المشرف العام 2026-12-24): إجراءاتها على كل العقود، وتظهر لمن له عرض «عقود العملاء» (rqx.may). وما يلي لبقية الأقسام.
  * فترة التجربة (TRIAL): تظهر للمشرف العام وحده، والإجراءات على طلبات حسابات التجربة فقط، وما عداها والإعدادات للاطلاع — قسم «الطلبات والعقود» لا يتأثر. */
 (function () {
 'use strict';
@@ -217,7 +218,7 @@ function create(P) {
   if (P.nk === 'elig' && TRIAL && !b.__sel) { b.__sel = 1; b.addEventListener('click', function (e) { var x = e.target.closest('button'), s = x && !/تغيير|رجوع|إلغاء|اختيار/.test(x.textContent) && X().eligSel(); if (s && !isTest(String(s))) { GUARD.why = 'الإنشاء في فترة التجربة لحسابات التجربة وحدها.'; deny(e); GUARD.why = ''; } }, true); }
   return [null, b]; }
 function paint(P, bg) {
-  if (!X() || !X().sup()) { P.R.replaceChildren(none('هذا القسم في فترة التجربة', 'lock')); return; }
+  if (!X() || !X().may(P.key)) { P.R.replaceChildren(none('هذا القسم في فترة التجربة', 'lock')); return; }
   paintMap(P, bg && P.v !== 'list' && P.box);
 }
 
@@ -336,7 +337,7 @@ function facts2(P) { if (!P.box || !P.cur || P.v !== 'item') return; noMul(P); v
 function lfn(P) { return { paint: function () { paint(P); }, to: to, reload: function () { P.kinds.forEach(function (z) { loadK(P, z, true); }); }, retry: function () { P.err[P.k] = ''; loadK(P, P.k); paint(P); } }; }
 function sheet(P) { if (KIND[P.k].page) return el('article', { class: 'rqv is-own', style: '--c:' + LN[P.k].c }, [P.box = el('div', { class: 'rqx-eng rqv-eng' }, [KIND[P.k].page(P, lfn(P))])]); /* P.box: وصول القوائم لا يعيد رسم ما يُكتب فيه */
   var r = P.cur, k = P.k, K = KIND[k], why = !TRIAL || r.test ? '' : 'هذا طلب عميل حقيقي. الإجراء عليه في فترة التجربة من قسم «الطلبات والعقود».', B;
-  if (K.ct) { GUARD.why = TRIAL && !r.test ? 'هذا عقد عميل حقيقي. الإجراء عليه في فترة التجربة من ملف العميل أو «الطلبات والعقود».' : ''; var nc = el('div', { class: 'rqx-eng rqv-eng' }, [window.__rqKinds.ct(P, { paint: function () { paint(P); }, reload: function () { P.kinds.forEach(function (z) { loadK(P, z, true); }); } })]); guard(nc); return el('article', { class: 'rqv is-own', style: '--c:' + LN[k].c }, [nc]); }
+  if (K.ct) { GUARD.why = ''; var nc = el('div', { class: 'rqx-eng rqv-eng' }, [window.__rqKinds.ct(P, { paint: function () { paint(P); }, reload: function () { P.kinds.forEach(function (z) { loadK(P, z, true); }); } })]); guard(nc); return el('article', { class: 'rqv is-own', style: '--c:' + LN[k].c }, [nc]); }
   if (window.__rqKinds && k === 'sq') { GUARD.why = why; var n1 = el('div', { class: 'rqx-eng rqv-eng' }, [window.__rqKinds.offer(P, soView(r, P, true), function () { paint(P); })]); guard(n1); return el('article', { class: 'rqv is-own', style: '--c:' + LN[k].c }, [n1]); }
   if (window.__rqKinds && (k === 'store' || r.crq)) { GUARD.why = why; var nd = el('div', { class: 'rqx-eng rqv-eng' }, [k === 'store' ? window.__rqKinds.store(P, soView(r, P, true), function () { paint(P); }) : window.__rqKinds.paid(P)]); guard(nd); return el('article', { class: 'rqv is-own', style: '--c:' + LN[k].c }, [nd]); }
   if (k === 'store' || r.crq) { GUARD.why = why; var q = r.crq, c = el('div', { class: 'rqx-eng rqv-own' }, k === 'store' ? soView(r, P).filter(Boolean) : [el('section', { class: 'cmx-card' }, [strip(q.b, q.pd), el('div', { class: 'rqx-kv' }, kv([['العقد', ltr(q.ct)], ['تاريخ التنفيذ', day(q.done)], ['الدفعات المسدَّدة', num(q.n)], q.b > q.pd ? null : ['المدفوع', sar(q.pd)]]))])]); guard(c); B = [track(P, r), c]; }
@@ -397,7 +398,7 @@ function watch(P) { if (P.wt) return; var s0 = X().sig(), re = false, t = 0; X()
     if (s === s0) return; re = true; P.kinds.forEach(function (k) { if (DEP.indexOf(k) >= 0) loadK(P, k, true); }); }, 1200); }
 function run(P) { return function () {
   window.__tqnSub = function () { if (!P.R.isConnected || P.v === 'list' || KIND[P.k].only) return null; var K = KIND[P.k], a = [[P.v === 'item' && P.cur ? P.cur.name : P.v === 'set' ? 'إعدادات ' + (P.sets ? P.t : K.st || K.t) : P.nw, null]]; if (P.kinds.length > 1) a.unshift([K.t, function () { to(P, 'list'); }]); a.root = function () { to(P, 'list'); }; a.noBack = true; return a; };
-  if (X() && X().sup()) { watch(P); loadAll(P); if (P.box && P.v === 'item' && P.pgk && !P.rd) { P.rd = true; try { var n = X().page(P.pgk), o = P.box.lastElementChild; if (n && n !== o) { if (o) o.replaceWith(n); else P.box.appendChild(n); } } finally { P.rd = false; } } } paint(P, true); return P.R; }; }
+  if (X() && X().may(P.key)) { watch(P); loadAll(P); if (P.box && P.v === 'item' && P.pgk && !P.rd) { P.rd = true; try { var n = X().page(P.pgk), o = P.box.lastElementChild; if (n && n !== o) { if (o) o.replaceWith(n); else P.box.appendChild(n); } } finally { P.rd = false; } } } paint(P, true); return P.R; }; }
 function reg() { var a = A(); if (!a || typeof a.page !== 'function') return false; PAGES.forEach(function (P) { a.page(P.key, P.t, P.g, run(P), ''); }); return true; }
 if (!reg()) { (window.__crqQ = window.__crqQ || []).push(reg); }
 /* بيانات تواصل العميل لرأس الطلب: من سجل العملاء نفسه (/admin/api/clients) قراءة فقط. جدول users لا يقرؤه المتصفح لغير صاحب الحساب فيرجع فارغًا بلا خطأ.
@@ -410,5 +411,5 @@ function clients() { return ctLoad().then(function () { if (!CT) throw new Error
 /* فتح طلب برقمه (من الإشعار): القائمة تُحمَّل ثم يُفتح الطلب على محادثته */
 window.__rqOpen = function (k, no, plain) { var q = k === 'store' && /^QOT/.test(no) && !plain, P, n = 0; if (q) k = 'sq'; /* عروض المتجر في «العروض والأسعار» */ P = PAGES.filter(function (Z) { return Z.kinds.indexOf(k) >= 0; })[0]; leave(P); P.k = k; P.v = 'list'; P.cur = null; delete P['at' + k]; A().go('other', P.key); loadK(P, k, true);
   (function f() { var r = !P['ld' + k] && (P.rows[k] || []).filter(function (x) { return x.no === no; })[0]; if (r) { P.act = ''; to(P, 'item', r); if (!plain && window.__rqKinds && window.__rqKinds.chatOn && (k === 'sq' || k === 'store')) { window.__rqKinds.chatOn(r.id); paint(P); } return; } if (n++ < 40 && P.k === k && P.v === 'list') setTimeout(f, 250); })(); };
-window.__rqX = { ctRow: ctRow /* cust-staff.js */, soAsg: function () { return SOA.on; }, soWho: soWho, toast: toast, clients: clients, norm: norm, contact: contact, ui: { el: el, btn: btn, pill: pill, ltr: ltr, num: num, tile: tile, ic: ic, money: money, day: day, sel: sel }, trial: TRIAL, facts: split, fic: FIC, ini: ini, back: function (P) { to(P, 'list'); refresh(P); }, file: function (id) { A().clientFile(id); }, railEl: rail, wait: wait, rail: { fix: cjFix, last: cjLast, cur: cjCur, wt: WT }, pages: PAGES, kinds: KIND, guard: GUARD, split: split, cj: { elig: cjElig, settle: cjSettle, crq: cjCrq } };
+window.__rqX = { openCt: function (q) { var P = PAGES.filter(function (Z) { return Z.key === 'cu-rq-ct'; })[0]; leave(P); P.k = 'ct'; P.v = 'list'; P.cur = null; P.kinds.forEach(function (k) { P.k = k; Object.assign(ls(P), { q: q || '', f: 'all', g: '', p: 1 }); }); P.k = 'ct'; A().go('other', P.key); }, /* عقود عميل بعينه */ ctRow: ctRow /* cust-staff.js */, soAsg: function () { return SOA.on; }, soWho: soWho, toast: toast, clients: clients, norm: norm, contact: contact, ui: { el: el, btn: btn, pill: pill, ltr: ltr, num: num, tile: tile, ic: ic, money: money, day: day, sel: sel }, trial: TRIAL, facts: split, fic: FIC, ini: ini, back: function (P) { to(P, 'list'); refresh(P); }, file: function (id) { A().clientFile(id); }, railEl: rail, wait: wait, rail: { fix: cjFix, last: cjLast, cur: cjCur, wt: WT }, pages: PAGES, kinds: KIND, guard: GUARD, split: split, cj: { elig: cjElig, settle: cjSettle, crq: cjCrq } };
 })();

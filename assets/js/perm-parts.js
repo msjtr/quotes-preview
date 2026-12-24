@@ -3,7 +3,7 @@
  * الجزء ← [[الصفحات أو '' لكل الصفحات، أسماء الأزرار]] — الاسم كما هو مكتوب على الزر، و«…» في آخره تعني «يبدأ بـ». */
 (function () {
 'use strict';
-var FILE = 'cu-pf-file cu-file cs-customer cu-list cu-pf-acct', PAY = 'fin-gw fin-xfer cu-paylinks cu-payops fin-plnew pay-center fin-pay fin-cin fin-due', PTS = 'cu-mem member ' + FILE, VER = 'cu-new cu-pf-ver cu-pf-req cu-pf-mig cu-pf-launch cu-pf-acct', DEP = 'par-dep', OUT = 'fin-out fin-case cu-admx-tr ' + FILE;
+var FILE = 'cu-pf-file cu-file cs-customer cu-list cu-pf-acct cu-rq-ct', PAY = 'fin-gw fin-xfer cu-paylinks cu-payops fin-plnew pay-center fin-pay fin-cin fin-due', PTS = 'cu-mem member ' + FILE, VER = 'cu-new cu-pf-ver cu-pf-req cu-pf-mig cu-pf-launch cu-pf-acct', DEP = 'par-dep', OUT = 'fin-out fin-case cu-admx-tr ' + FILE;
 var R = {
   'customers.manage.data': [['', 'إضافة حساب للعميل|جهة جديدة|قائمة جديدة|إعادة التسمية|حذف القائمة|إضافة إلى المفضلة|إزالة من المفضلة|إعادة من الأرشيف|أرشفة|إضافة المحدد إلى الدليل|نموذج الاستيراد']],
   'customers.manage.requests': [['cu-svc cs-requests cu-inbox ' + FILE, 'طلب خدمة لعميل|إنشاء الطلب|إنشاء طلب|تعديل الطلب|إلغاء الطلب|تنفيذ الربط']],
