@@ -75,3 +75,15 @@
   .rlt-pv { padding: 12px 10px; border-radius: 18px; } .rlt-sz, .rlt-ln2 { grid-template-columns: minmax(0, 1fr); } .rqx .rqe .rlt-sl strong { font-size: 20px; } .rlt-sl button { padding: 13px 14px; } .rlt-fl { flex-wrap: wrap; } .rlt-fl .rqm-q { flex: 1 0 100% !important; } .rlt-fl .cmx-sel { flex: 1; } .rlt-fg [role=radio] > span { font-size: 18px; } .rlt-tb { gap: 3px; padding: 5px; } .rlt-tb button { min-height: 82px; } .rqx .rqe .rlt-tb b { font-size: 12px; } .rlt-save { bottom: 84px; }
 }
 @media (max-width: 760px) { .rlt-r.rql-r { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* v2279: ورقة النص بترتيب الخطاب المطبوع */
+.rlt-atv { margin: 6px 40px 0; padding-top: 12px; border-top: 1px dashed #C6D2E4; color: #13213A; }
+.rlt-atv > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rlt-atv ol { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.rlt-atv li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.rlt-atv li i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #0B7A80; color: #fff; font-style: normal; font-size: 12.5px; font-weight: 700; }
+.rqx .rqe .rlt-ln { font-weight: 700; }
+.rqx .rqe .rlt-ln[style*="text-align: center"]:not(:last-child) { padding-right: 114px; }
+.rlt-apx { border-top: 8px solid #EEF2F9; }
+.rlt-body.is-apx { min-height: 0; }
+@container rqe (max-width: 640px) { .rlt-atv { margin-inline: 18px; } .rqx .rqe .rlt-ln[style*="text-align: center"]:not(:last-child) { padding-right: 52px; } }

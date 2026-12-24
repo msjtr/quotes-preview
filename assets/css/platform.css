@@ -12708,3 +12708,7 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 .dc3.dc3.is-tl .d3-who-ok span{white-space:nowrap}
 .dc3.dc3.is-tl .d3-bar.tl-bw{display:grid;place-items:center;border-style:dashed;font-size:10.5px;font-weight:700;color:#2b4170}
 .axp-page.axp-page.is-tl.is-draft::after{inset:auto 0 120px 0;font-size:52px;transform:rotate(-12deg)}
+
+/* v2279: محاذاة عنوان القسم في الخطاب كما حُدّدت في النص */
+.dc3.dc3.dc3.is-tl .d3-card.is-h-center>.d3-ch{justify-content:center}
+.dc3.dc3.dc3.is-tl .d3-card.is-h-left>.d3-ch{justify-content:flex-end}

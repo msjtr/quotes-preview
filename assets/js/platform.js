@@ -25042,19 +25042,26 @@ function tlTblBlk(tb, title, ic) {
   return { d3t: true, title: title, ic: ic, heads: heads, hc: cls, w: wv.map(function (x) { return (x / sum * 100).toFixed(2) + '%'; }), rows: rows, cls: 'is-tlt' };
 }
 /* نص الخطاب إلى لبنات: بطاقات الأقسام · بطاقات الجداول · فاصل الصفحة */
+/* v2279: تنسيق سطري التحية والختام (المحاذاة والخط واللون والحجم) — واحد في المحرّر والصفحات. قيم محدّدة فقط */
+function tlLnSty(n, o) {
+  o = o && typeof o === 'object' ? o : {}; const S = n.style, col = function (v) { return typeof v === 'string' && /^(#[0-9a-f]{3,8}|transparent|rgb\([\d,\s.]+\))$/i.test(v) ? v : ''; };
+  S.textAlign = /^(right|center|left|justify)$/.test(o.al || '') ? o.al : ''; S.fontWeight = o.b === undefined ? '' : o.b ? '700' : '400'; S.fontStyle = o.i ? 'italic' : ''; S.textDecoration = [o.u ? 'underline' : '', o.s ? 'line-through' : ''].join(' ').trim();
+  S.color = col(o.co); S.backgroundColor = col(o.hi); S.fontSize = /^\d(\.\d+)?em$/.test(o.fs || '') ? o.fs : ''; const ff = typeof o.ff === 'string' && /^[\w\s؀-ۿ-]{1,60}$/.test(o.ff) ? o.ff : ''; if (ff) S.setProperty('font-family', "'" + ff + "'", 'important'); else S.removeProperty('font-family');
+  return n;
+}
 function tlBodyBlocks(nodes, first, D) {
   const out = []; let sec = { t: 'نص الخطاب', ic: 'list', items: [], used: false }, tb = null, olN = 0;
   const wrap = function (n) { const w = document.createElement('div'); w.appendChild(n.nodeType === 3 ? document.createTextNode(n.nodeValue) : n.cloneNode(true)); return w; };
   const tgt = function () { return tb ? tb.aft : sec.items; };
-  const card = function () { if (!sec.items.length) return; out.push(d3Card(sec.used ? sec.t + ' (تابع)' : sec.t, sec.ic, [e('div', { class: 'd3-exp tl-flow' }, sec.items)], 'is-tls')); sec.used = true; sec.items = []; };
+  const card = function () { if (!sec.items.length) return; out.push(d3Card(sec.used ? sec.t + ' (تابع)' : sec.t, sec.ic, [e('div', { class: 'd3-exp tl-flow' }, sec.items)], 'is-tls' + (sec.al ? ' is-h-' + sec.al : ''))); sec.used = true; sec.items = []; };
   const endTb = function () { if (tb && tb.aft.length) tb.b.after = e('div', { class: 'd3-exp tl-flow is-aft' }, tb.aft); tb = null; };
   const fin = function () { endTb(); card(); };
-  if (first && D.greet) sec.items.push(e('div', { class: 'tl-greet' }, D.greet));
+  if (first && D.greet) sec.items.push(tlLnSty(e('div', { class: 'tl-greet' }, D.greet), (D.ls || {}).greet));
   nodes.forEach(function (n) {
     if (n.nodeType === 3 && !n.nodeValue.trim()) return;
     const tg = n.nodeType === 1 ? n.tagName : '';
     if (tg === 'HR' && n.classList.contains('pb')) { fin(); const pb = e('div', {}); pb.__pb = 1; out.push(pb); return; }
-    if (tg === 'H3') { fin(); const t = tlTxt(n); sec = { t: t || 'نص الخطاب', ic: tlIcOf(t), items: [], used: false }; return; }
+    if (tg === 'H3') { fin(); const t = tlTxt(n); sec = { t: t || 'نص الخطاب', ic: tlIcOf(t), items: [], used: false, al: (/^(center|left)$/.exec(n.style.textAlign || n.getAttribute('align') || '') || [''])[0] }; return; }
     if (tg === 'TABLE') {
       const T = tgt(), lw = T.length ? T[T.length - 1] : null, lead = tlLeadOf(lw); if (lead) T.pop();
       let title = lead, before = null;
@@ -25082,7 +25089,7 @@ function tlPdfO() {
   const main = ax >= 0 ? nodes.slice(0, ax) : nodes, apx = ax >= 0 ? nodes.slice(ax) : [];
   const M = tlBodyBlocks(main, true, D);
   if (atts.length) { M.add(e('div', { class: 'tl-atl' }, [e('b', {}, 'المرفقات:')])); atts.forEach(function (a, k) { M.add(e('div', { class: 'tl-li' }, [e('i', { class: 'tlx-n' }, String(k + 1)), e('div', {}, a)])); }); } /* v2276: كل مرفق في سطر برقمه */
-  if (D.close) M.add(e('div', { class: 'tl-close' }, D.close)); /* v2277: الختام آخر سطر، بعد المرفقات */
+  if (D.close) M.add(tlLnSty(e('div', { class: 'tl-close' }, D.close), (D.ls || {}).close)); /* v2277: الختام آخر سطر، بعد المرفقات */
   M.fin(); M.out.forEach(function (b) { B.push(b); });
   const seed = C.no || 'TL-DRAFT';
   const ap = d3ApprWide(seed, 'tl', { a_qr: sh.qr === false ? false : undefined, a_bar: C.no && sh.bar !== false ? undefined : false, a_seal: sh.seal === false ? false : undefined });
@@ -25100,6 +25107,7 @@ function tlPdfO() {
   const org = T.org || TLT.org, slog = (typeof QT0 !== 'undefined' && QT0.slogan) || 'عالمك بلا حدود', no = C.no || 'يُعطى عند الإصدار';
   const footEl = function (pg) { return e('div', { class: 'd3-fb is-tlf' }, [footI.length ? e('div', { class: 'tlf-c' }, footI.map(function (f) { return e('span', {}, [e('em', {}, f.l), e('bdi', {}, String(f.v))]); })) : null, e('div', { class: 'tlf-m' }, d3FootLine([org, slog, no], pg))]); };
   const fams = [F.body, F.head].concat((html.match(/font-family:\s*([^;"]+)/g) || []).map(function (m) { return m.replace(/font-family:\s*/, '').split(',')[0].replace(/['"]/g, '').trim(); })).concat((html.match(/face="([^"]+)"/g) || []).map(function (m) { return m.slice(6, -1).split(',')[0].trim(); }));
+  ['greet', 'close'].forEach(function (k) { const f = ((D.ls || {})[k] || {}).ff; if (f) { fams.push(String(f)); tlLoadFont(f); } });
   const uf = fams.filter(function (f, i) { return f && fams.indexOf(f) === i; });
   return { label: 'الخطاب الرسمي', dsn: 2, lk: 'tl', cls: 'is-tl', title: T.title || 'خطاب رسمي', en: T.en || 'OFFICIAL LETTER', org: org, issuer: '', slogan0: (typeof QT0 !== 'undefined' && QT0.slogan) || '',
     pill: C.status === 'issued' ? 'صادر' : 'مسودة', draft: C.status !== 'issued', hdr: {}, nobar: !C.no,
@@ -34403,7 +34411,7 @@ window.__teraApp.rqx = {
   eligOff: function () { EG9.keep = false; EG9.set = false; EG9.hs = ''; EG9.hit = null; EG9.nw = null; ADM.egOpen = ''; ['open', 'new', 'set', 'openNo'].forEach(function (k) { eg9SS(k, ''); }); },
   tpl: function (k) { ADM.esxStart = k; const n = e('div', { class: 't2' }, sysEsPage().filter(Boolean)); setTimeout(function () { try { if (ADM.esxEl && ADM.esxEl.__esxGo) ADM.esxEl.__esxGo(k); } catch (err) { void err; } }, 60); return n; },
   /* قسم «الخطابات الرسمية» الجديد (rq-letters.js): الشاشات هناك، والتنقية والقالب والخطوط ورسم الصفحات من هنا. TLS (الصفحة السابقة) لا تتغير: يُبدَّل خطابها أثناء الرسم ثم يُعاد */
-  tl: { T: TLT, T0: TLT0, GRPS: TL_GRPS, TITLES: TL_TITLES, SFX: TL_SFX, LCAT: TL_LCAT, LUSE: TL_LUSE, fonts: tlAllFonts, loadFont: tlLoadFont, regFont: function (f) { tlRegFonts.done[f] = 1; }, san: tlSan, date: tlDateTxt, err: tlErrMsg, can: tlCan, rpc: tlRpc, blank: tlNewDoc, clone: tlClone, seal: function () { return esxStOn('tl'); }, sig: function (n) { return !!d3SigFor(n); },
+  tl: { T: TLT, T0: TLT0, GRPS: TL_GRPS, TITLES: TL_TITLES, SFX: TL_SFX, LCAT: TL_LCAT, LUSE: TL_LUSE, fonts: tlAllFonts, loadFont: tlLoadFont, regFont: function (f) { tlRegFonts.done[f] = 1; }, san: tlSan, lnSty: tlLnSty, date: tlDateTxt, err: tlErrMsg, can: tlCan, rpc: tlRpc, blank: tlNewDoc, clone: tlClone, seal: function () { return esxStOn('tl'); }, sig: function (n) { return !!d3SigFor(n); },
     ready: function () { return Promise.all([Promise.resolve(sigLoad()).catch(function () { /* التوقيع اختياري */ }), LIVE_SET.at ? null : (LIVE_SET.at = -1, lvSetLoad())]); },
     show: function (host, C) { const k0 = TLS.cur, l0 = D3_LK; tlCssOn(); TLS.cur = C; try { let o = tlPdfO(), i = 0; D3_LK = 'tl'; o = d3Use(o); host.replaceChildren(); const pg = d2Tail(d3Paginate(host, o.blocks, function () { return d3Mk(o, i++ === 0); })); d2Deco(pg); return pg.length; } finally { TLS.cur = k0; D3_LK = l0; } },
     pdf: function (C) { const k0 = TLS.cur; tlCssOn(); TLS.cur = C; try { tlPdf(); } finally { TLS.cur = k0; } },
