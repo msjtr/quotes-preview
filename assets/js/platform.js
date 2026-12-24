@@ -18077,6 +18077,7 @@ function admRegOpen(r) {
 async function admRegDoc(id, fid) { /* v509: في نافذة العرض */
 window.tqView(async function () { const j = await admClients('/reg/' + encodeURIComponent(id) + '/files/' + encodeURIComponent(fid)); return j.url; }, 'مستند العميل');
 }
+const CFL = { p: false, t: false };
 function admPfFilesPage() {
   /* ملفات العملاء بتصميم العيّنة: كل حسابات العملاء مرة واحدة، والتصفية بالتوثيق — ومصدر كل حساب ظاهر بدقة (سجّل في المنصة أو نُقل من النظام السابق) */
   return admMount('cl', 'ملفات العملاء', function () { return Promise.all([admClients(''), lvAccAll().catch(function () { return []; })]).then(function (X) { return Object.assign({}, X[0], { ACC: X[1] }); }); }, function (j, st, paint, refetch) {
@@ -18096,6 +18097,12 @@ function admPfFilesPage() {
     /* v448: قائمة الملفات للوصول إلى ملف العميل فقط — بلا توثيق ولا نواقص ولا شروحات (التوثيق في «طلبات التوثيق») */
     st.f = 'all';
     const L = R.filter(function (r) { return fit(r, cf); }).sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); });
+    if (TQN && window.__tqCust) { /* cust-staff.js: قائمة الملفات */
+      if (!LIVE_ADM.at && !CFL.p) { CFL.p = true; liveAdmLoad().catch(function () { /* */ }).then(function () { CFL.p = false; CFL.t = true; paint(); }); }
+      return [window.__tqCust.list({ ready: !!LIVE_ADM.at || CFL.t, acc: cf, setAcc: function (v) { ADM.clF = v; }, paint: paint, refetch: function () { LIVE_ADM.at = 0; CFL.t = false; refetch(); }, canSet: !!LP['sys-cpf'] && (LIVE.sup === true || cuCan('system.settings')), set: function () { go('other', 'sys-cpf'); },
+        open: function (r) { ADM.pfc = r.id; FX.pfc = r.id; (ADM.pfN || (ADM.pfN = {}))[r.id] = r.name; go('other', 'cu-pf-file'); },
+        rows: R.map(function (r) { let k = null; try { k = JSON.parse(tqnCuK(r) || 'null'); } catch (err) { k = null; } return { id: r.id, name: r.name, no: r.no, phone: r.phone, email: r.email, at: r.at || r.created_at || '', fl: afl(r), k: k }; }) })];
+    }
     const cards = L.map(function (r) {
       const n = ((LIVE_ADM.ct || {})[r.id] || []).length, f = afl(r), a = AC[r.id];
       return e('button', { type: 'button', class: 'cu-card', 'data-s': [r.name, r.email, r.phone, r.no].join(' ').toLowerCase(), 'data-k': tqnCuK(r), onClick: function () { ADM.pfc = r.id; FX.pfc = r.id; (ADM.pfN || (ADM.pfN = {}))[r.id] = r.name; go('other', 'cu-pf-file'); } }, [
@@ -26299,6 +26306,34 @@ function cfLinked(id, c, r, C, BD, PL, RF) {
   return lvSec('الوسائل المرتبطة', n ? fmtNum(n) : 'لا شيء', n ? B.map(function (b) { return cfBond(b, C, RF, kp); }).concat(T.map(function (t) { return cfPayout(t, C, RF, kp); }), P.map(function (p) { return cfPlan(p, C, RF, kp); }))
     : [CF_EMPTY('لا حوالة ولا شيك ولا أمر مستديم مربوط بهذا العقد — يُربط من بطاقة الوسيلة نفسها. السندات للعميل ولا ترتبط بعقد.')], 'cf:' + id + ':' + c.no + ':linked');
 }
+/* ملف العميل في staff/next (cust-staff.js): البيانات هنا والرسم هناك، والنماذج نماذج المنصة نفسها (o.mk) */
+function cfNew(id, D, P, C, BD, RF) {
+  CF_EVD.list = D.EV || [];
+  const body = function (n) { return n && n.querySelector ? n.querySelector(':scope > .t2-sec-b, :scope > .t2-group-b') || n : n; }, FT = { ct: 'ct', req: 'rq', fin: 'tr', pi: 'pi', ds: 'ms' }, st0 = window.__tqCust.state(id);
+  if (TQCF.t[id]) { st0.tab = FT[TQCF.t[id]] || 'x:' + TQCF.t[id]; st0.ct = ''; delete TQCF.t[id]; }
+  (TQCF.p || (TQCF.p = {}))[id] = RF; const RP = function () { const R = (TQCF.p && TQCF.p[id]) || RF; if (R && typeof R.paint === 'function') R.paint(); else draw(); };
+  const roles = ((window.__teraApp && window.__teraApp.cfTabs) || []).filter(function (h) { try { return h && h.has(id, RP); } catch (err) { return false; } });
+  const cts = window.__rqX && window.__rqX.ctRow ? window.__teraApp.rqx.contracts().filter(function (x) { return x.cid === id; }).map(window.__rqX.ctRow) : [];
+  const sum = { t: 0, p: 0, r: 0, l: 0 }; C.forEach(function (c) { if (!c.n || c.mergedTo) return; const f = cInfo(c); sum.t += f.total; sum.p += f.paid; sum.r += Math.max(0, f.remain); sum.l += ((((LIVE_ADM.rows || {})[c.no] || {}).r || {}).closed) ? 0 : f.lateSum; });
+  const tone = { ok: 'green', warn: 'saffron', danger: 'red', info: 'sky' };
+  const sr = cfSrOf(id).filter(function (x) { return !(x.status === 'cancelled' && x.internal) && !/^SR-TEST/i.test(String(x.req_no || '')); }).map(function (x) { const s = srStat(x), no = x.status === 'cancelled' || x.status === 'rejected'; return { id: x.id, k: x.kind, kt: { elig: 'التحقق من الأهلية', settle: 'سداد مبكر', merge: 'توحيد العقود', defer: 'تأجيل دفعة' }[x.kind] || 'طلب خدمة', no: x.req_no || '', at: x.created_at, st: s[0], tone: tone[s[1]] || 'slate', g: no ? 'no' : x.executed_at ? 'ok' : 'us', open: function () { ADM.svF = 'all'; ADM.svC = ''; ADM.svFocus = x.id; ADM.svOpen = x.id; go('other', tqnSrPage(x.id)); } }; });
+  const cu = window.CRQC && window.CRQC.staffUser ? window.CRQC.staffUser(id, RP) : null, crq = ((cu && cu.reqs) || []).map(function (r) { return { id: r.id, k: r.kind || 'defer', kt: r.kind_t || 'تأجيل دفعة', no: r.no, at: r.created_at, st: r.state === 'closed' && r.close_t ? 'مغلق، ' + r.close_t : r.state_t || r.state, tone: r.state === 'done' ? 'green' : r.state === 'closed' ? 'slate' : tone[r.tone] || 'saffron', g: r.state === 'done' ? 'ok' : r.state === 'closed' ? 'no' : r.state === 'consent' || r.state === 'sign' || r.wait ? 'cl' : 'us', open: function () { window.CRQC.goReq(r.id, r.kind); } }; });
+  let so = []; try { so = (LIVE_SO.all || []).filter(function (o) { return o.user_id === id; }).map(function (o) { const s = SO_ST[o.status] || [o.status, 'info'], no = o.status === 'cancel' || o.status === 'refund'; return { id: o.id, k: 'store', kt: 'طلب متجر', no: o.order_no, at: o.created_at, st: s[0], tone: no ? 'slate' : tone[s[1]] || 'sky', g: no ? 'no' : o.status === 'delivered' ? 'ok' : o.status === 'offer' ? 'cl' : 'us', open: function () { ADM.cuf = 'store'; go('other', 'cu-inbox'); } }; }); } catch (err) { so = []; }
+  if (!DSK.rows && !DSK.busy && !DSK.err) { try { deskLoad(false); } catch (err) { void err; } }
+  const PL = (D.PL || []).map(function (p) { const I = p.items || [], s = CF_PLS[p.status] || [p.status, null]; return { x: p, id: p.id, k: p.kind, t: p.bank || (p.kind === 'ck' ? 'شيكات' : 'أمر مستديم'), s: fmtNum(I.length) + (p.kind === 'ck' ? ' شيكات' : ' دفعات') + '، صُرف منها ' + fmtNum(I.filter(function (y) { return y.st === 'paid'; }).length), st: s[0], sc: tone[s[1]] || 'slate', amt: Number(p.total) || 0, on: p.status === 'on', off: p.status === 'void' }; });
+  const VS = { draft: ['لم يُرسل للتوثيق', 'saffron'], approved: ['موثَّق', 'green'], submitted: ['توثيقه بانتظار المراجعة', 'saffron'], returned: ['توثيقه مُعاد للتعديل', 'sky'], rejected: ['رُفض توثيقه', 'red'] }, Bk = P.blocks || {};
+  const phone = P.phone || (clVal((Bk.contact || []).filter(function (f) { return /phone|mobile/.test(f.key || ''); })[0] || {}) || '');
+  return window.__tqCust.file({ id: id, name: P.name, no: P.no, phone: phone, email: P.email || (D.AC && D.AC.email) || '', at: P.at, src: mig2Of(id) ? 'منقول من النظام السابق' : 'سجّل في المنصة', sum: sum, cts: cts, reqs: crq.concat(sr, so), reqWait: !!(cu && cu.st === 'load') || !LV_SR.ok, focus: ADM.svFocus || '',
+    st: [(ADM_USER_ST[P.status] || [P.status || '—'])[0], P.status === 'active' ? 'green' : 'red'], ver: D.V ? VS[D.V.status] || ['توثيقه قيد المراجعة', 'sky'] : ['غير موثَّق', 'saffron'], roles: roles, roleT: roles.map(function (h) { return h.t; }), notes: cfNotices(id, RF),
+    trs: AX.tr.filter(function (t) { return t.cid === id; }).sort(function (a, b) { return String(a.date) < String(b.date) ? 1 : -1; }).map(function (t) { return { x: t, id: (t.live && t.live.id) || t.id || t.no, date: t.date, ct: t.ct || '', amt: Number(t.amt) || 0, off: t.st === 'void' }; }),
+    bonds: BD.map(function (b) { const s = cuBdSt(b.st); return { x: b, id: b.id, no: b.no, date: b.date, amt: Number(b.amt) || 0, st: s[0] === 'court' ? 'محكمة التنفيذ' : { open: 'قائم', done: 'مسدد', 'void': 'ملغي' }[s[0]] || s[1], sc: tone[s[2]] || 'slate', on: b.st === 'open' || b.st === 'court', off: b.st === 'void' }; }).sort(function (a, b) { return String(a.date) < String(b.date) ? 1 : -1; }), cks: PL.filter(function (p) { return p.k === 'ck'; }), dds: PL.filter(function (p) { return p.k === 'dd'; }),
+    info: CL_BLOCKS.filter(function (b) { return b[0] !== 'bank' && Array.isArray(Bk[b[0]]); }).map(function (b) { return [b[1], Bk[b[0]].filter(function (f) { return clVal(f) !== null; }).map(function (f) { return [f.label || f.key, clVal(f)]; })]; }).filter(function (b) { return b[1].length; }),
+    docs: (P.files || []).filter(function (f) { return f.fid; }).map(function (f) { return { t: f.label || f.kind || 'مرفق', at: f.at, open: function () { admRegDoc(P.id || id, f.fid); } }; }),
+    msgs: DSK.rows ? DSK.rows.filter(function (r) { return r && r.status !== 'draft' && r.user_id === id; }).map(function (r) { const on = DSK_OPEN.indexOf(r.status) >= 0; return { t: r.subject || 'بلا موضوع', ref: r.ref, at: r.updated_at || r.created_at, st: DSK_ST[r.status] || r.status, sc: on ? 'saffron' : 'green', on: on, who: r.assignee_name || '', open: function () { deskOpen(r.ref); } }; }) : DSK.err ? [] : null,
+    back: function () { go('other', 'cu-list'); }, paint: RP, reload: function () { LIVE_ADM.at = 0; liveAdmLoad().catch(function () { /* */ }).then(RP); }, refetch: function () { LIVE_ADM.at = 0; ADM.trAt = 0; try { window.__teraApp.rqx.ct.drop(id); } catch (err) { void err; } RF(); },
+    due: LP['fin-due'] && cuSecOk('fin-due') ? function () { window.TQN_CF.go('fin-due', { due: id }); } : null, rep: LP['cu-admx-rpc'] && cuSecOk('cu-admx-rpc') ? function () { window.TQN_CF.go('cu-admx-rpc', { rp: id }); } : null, newReq: null,
+    mk: { bond: function (b) { return body(cfBond(b, C, RF)); }, new_bd: function () { return body(cfNewBond(id, C, RF)); }, tr: function (t) { return body(cfPayout(t, C, RF)); }, newTr: function () { return body(cfNewPayout(id, C, RF)); }, plan: function (p) { return body(cfPlan(p, C, RF)); }, new_ck: function () { return body(cfNewPlan(id, 'ck', C, RF)); }, new_dd: function () { return body(cfNewPlan(id, 'dd', C, RF)); }, bank: function () { return body(cfBankSec(id, RP)); }, addr: function () { return cfAddrCtl(id); } } });
+}
 /* الصفحة: الملف كاملًا */
 /* v704: المنصة الجديدة (staff/next/) فقط — ملف العميل بتبويبات بدل الأقسام المتتالية، والمحتوى نفسه دون تغيير. خارج staff/next تعود القائمة كما كانت حرفيًا (filter(Boolean)) */
 const TQCF = { t: {}, f: {} };
@@ -26350,6 +26385,7 @@ function tqnSrStage(x) {
   } catch (err) { return e('span', {}); }
 }
 function cfPilotPage(id, D, P, hero, pi, ok, all, C, BD, RF) {
+  if (TQN && window.__tqCust) { try { return [cfNew(id, D, P, C, BD, RF)]; } catch (err) { try { console.error('[cust]', err && err.stack || err); } catch (x) { void x; } } }
   const live = C.filter(function (c) { return !(((LIVE_ADM.rows || {})[c.no] || {}).r || {}).closed && c.n && cInfo(c).leftN; });
   const rem = qr2(C.reduce(function (a, c) { return a + (c.n ? cInfo(c).remain : 0); }, 0)), lateN = C.filter(function (c) { return c.n && cInfo(c).late.length; }).length;
   const bdLive = BD.filter(function (b) { return b.st === 'open' || b.st === 'court'; }), bdCourt = BD.filter(function (b) { return b.st === 'court'; });

@@ -114,11 +114,9 @@ var VIEWS = [
     ['fin-legal', 'القانوني', null, null, ['gavel', 'red', 'الملفات والإنذارات']], ['fin-log', 'السجل', null, null, ['clock-counter-clockwise', 'slate', 'ما أُرسل · ملاحظات الموظفين']]]], /* v1699: التحصيل مكان واحد — التذكير بقواعده واليدوي والمؤجلين والإجراءات القانونية والسجل */
   /* v1678: «فروقات المدفوعات» صفحة واحدة بلا تبويبات — كل طريقة سداد ببندها */
   /* v2038: «طلبات الحسابات» صارت وحدة مستقلة (acct-staff.js) بتبويباتها الأربعة — لا تبويبات VIEWS هنا */
-  ['fin-req', [['fin-req', 'الطلبات', null, null, ['handshake', 'teal', 'السداد المبكر وفواتيره']] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد', null, null, ['arrow-counter-clockwise', 'saffron', 'طلبات العملاء وتنفيذها']], ['sys-settle', 'الإعدادات', null, null, ['gear-six', 'slate', 'الخصومات والفاتورة']]]],
-  /* v2137: إعدادات كل قسم داخله */
-  ['cu-list', [['cu-list', 'ملفات العملاء', null, null, ['identification-card', 'blue', 'كل العملاء وعقودهم']], ['sys-cpf', 'الإعدادات', null, null, ['gear-six', 'slate', 'ما يظهر للعميل وما يُطلب منه']]]]
+  ['fin-req', [['fin-req', 'الطلبات', null, null, ['handshake', 'teal', 'السداد المبكر وفواتيره']] /* v863: التأجيل في «طلبات تأجيل دفعة» */, ['cu-opin', 'الإلغاء والاسترداد', null, null, ['arrow-counter-clockwise', 'saffron', 'طلبات العملاء وتنفيذها']], ['sys-settle', 'الإعدادات', null, null, ['gear-six', 'slate', 'الخصومات والفاتورة']]]]
 ];
-var TABS = { 'fin-due': true, 'fin-req': true, 'cu-list': true }; /* v1699: مجموعات تبقى تبويباتها ظاهرة بدل قائمة «العرض» */
+var TABS = { 'fin-due': true, 'fin-req': true }; /* v1699: مجموعات تبقى تبويباتها ظاهرة بدل قائمة «العرض» */
 /* سجل السداد حسب الطريقة — اختيارات داخل التبويب نفسه */
 var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'], ['cash', 'نقدًا'], ['settle', 'سداد قيمة المنتج'], ['merge', 'توحيد'], ['defer', 'تأجيل'], ['waive', 'إعفاء فرق'], ['round', 'فرق تقريب'], ['oth', 'بلا طريقة مسجّلة']];
   
@@ -2987,6 +2985,8 @@ top.appendChild(mk('span', 'tqn-cc-st' + (c.st.c ? ' is-' + c.st.c : ''), c.st.t
   /* ── 6) ملف العميل ── */
   function file(root) {
     var h = root.querySelector('.lx-hero'), tabs = root.querySelector('.tqn-tabs');
+    var nf = root.querySelector('.cf2.is-file'); /* cust-staff.js: ملف العميل الجديد — ما يُفتح منه يعود إليه */
+    if (nf) { ST.__curC = ''; ST.__am = 0; ST.from = null; ST.__navU = 0; try { ST.__inFile = window.TQN_CF ? { who: nf.getAttribute('data-who') || 'ملف العميل', pfc: window.TQN_CF.pfc() } : null; } catch (e) { ST.__inFile = null; } return; }
     if (!h || !tabs) {
       ST.__curC = ''; ST.__am = 0;
       /* v750: خرجنا من الملف بخدمة فيه (لا من القائمة أو المسار) — الرجوع يعود إلى الملف */
