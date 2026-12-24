@@ -1,5 +1,5 @@
 /* رقم الإصدار — يولّده tools/build.py (VERSION/VDATE) */
-window.TQ_VERSION={v:'2252',d:'2026-12-24'};
+window.TQ_VERSION={v:'2253',d:'2026-12-24'};
 (function(){var V=window.TQ_VERSION;function fill(){document.querySelectorAll('[data-tq-ver]').forEach(function(el){el.innerHTML='الإصدار '+V.v+' · <bdi dir="ltr">'+V.d+'</bdi>'});document.querySelectorAll('.pv-rel').forEach(function(el){el.innerHTML='<i>الإصدار</i> '+V.v+' <small>'+V.d+'</small>'})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill()})();
 /* v383 (v386: شريط التحديث تحت الهيدر، و«حسابك»): تحديث التطبيق — يُضمَّن في assets/js/version.js (tools/build.py). يعمل في كل الصفحات ومنها التطبيق المثبّت على الشاشة الرئيسية.
  * • يفحص رقم الإصدار عند الفتح، وعند العودة للتطبيق، وكل 5 دقائق.
@@ -217,6 +217,7 @@ window.TQ_VERSION={v:'2252',d:'2026-12-24'};
        خلال 24 ساعة يظهر بطاقةً — من الخادم (/api/push/inbox). داخل المنصة تتولاه المنصة نفسها بحسب دور اللوحة. */
     function inboxFresh() {
       try {
+        if (window.top !== window.self && /[?&]ckpv=1/.test(location.search)) return; /* محاكاة مركز الأمان: لا تعرض إشعارات صاحب الجلسة ولا تعدّها مقروءة */
         if (window.__teraApp || /^\/(clients|staff)(\/|$)/.test(location.pathname) /* v2132: قبل اكتمال تحميل المنصة أيضًا — كان إشعار الفريق ينبثق في حساب العميل */ /* v2128: داخل المنصة تتولاه المنصة بحسب الدور — كانت رسالة الشريك تنبثق في لوحة المشرف */ || typeof window.dbFresh === 'function' || !/(^|\.)tera-services\.com\.sa$/.test(location.hostname)) return;
         var s = JSON.parse(localStorage.getItem('tera.admin.session') || 'null');
         if (!s || !s.access_token || (s.expires_at && s.expires_at * 1000 < Date.now())) return;

@@ -51,5 +51,14 @@ function event(x) { var k = String(x.k || ''), out = [], w = x.why || x.reason;
 var VIA = { email: 'رمز البريد', email_code: 'رمز البريد', whatsapp: 'رمز واتساب', whatsapp_code: 'رمز واتساب', wa_link: 'ربط واتساب', totp: 'تطبيق المصادقة', extra_code: 'الرقم الإضافي', none: 'كلمة المرور فقط', off: 'رمز التسجيل موقوف' };
 function via(v) { return String(v || '').split('+').map(function (z) { return VIA[z] || plain(z); }).filter(Boolean).join(' + '); }
 var ROLE = { client: 'عميل', investor: 'شريك', marketer: 'مسوّق', staff: 'موظف' };
-window.__secW = { plain: plain, country: country, place: place, isp: isp, net: net, device: device, fail: fail, why: why, close: close, risks: risks, RISK: RISK, human: human, visit: visit, event: event, via: via, page: function (p) { return PG[p] === undefined ? (AR.test(p || '') ? p : '') : PG[p]; } };
+/* خطوات الجلسة في السجل: جملة قصيرة بلا رموز ولا إحداثيات */
+var SRC = { manual_selection: 'اختار موقعه بنفسه', map_pin: 'حدد موقعه على الخريطة', national_address: 'حدد موقعه بالعنوان الوطني' };
+function step(t, sup) { var s = plain(t), m, ro = function (r) { return sup && r === 'staff' ? 'المشرف العام' : ROLE[r]; };
+  if ((m = /بالعنوان الوطني · (\S+)/.exec(s))) return SRC.national_address + ' (' + m[1] + ')';
+  if (/^حدد موقع الجلسة/.test(s)) { m = /المصدر (\w+)/.exec(s); return (m && SRC[m[1]]) || 'حُدد موقع الجلسة'; }
+  if (/^موقع مؤكد أعيد استخدامه/.test(s)) return 'استُعمل موقعه المؤكد سابقًا على هذا الجهاز';
+  if ((m = /يبعد ([\d.,]+) كم .*\(([^)]+)\)/.exec(s))) return 'موقعه يبعد ' + Math.round(Number(m[1].replace(/,/g, ''))) + ' كم عن مدينة الشبكة' + (city(m[2]) ? ' (' + city(m[2]) + ')' : '');
+  s = s.replace(/\s*\((client|staff|investor|marketer|unknown|denied|granted|prompt|unavailable)\)/g, '').replace(/\b(client|staff|investor|marketer)\b/g, function (r) { return ro(r); }).replace(/Saudi Arabia/g, 'السعودية').replace(/Egypt/g, 'مصر');
+  return s.replace(/[A-Za-z][A-Za-z' -]*[A-Za-z]/g, function (z) { return city(z) || 'مدينة غير معروفة'; }); }
+window.__secW = { step: step, plain: plain, country: country, place: place, isp: isp, net: net, device: device, fail: fail, why: why, close: close, risks: risks, RISK: RISK, human: human, visit: visit, event: event, via: via, page: function (p) { return PG[p] === undefined ? (AR.test(p || '') ? p : '') : PG[p]; } };
 })();

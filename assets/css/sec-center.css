@@ -55,7 +55,7 @@ html.pv-dark .sgx-fg button { --c: #A9B7CC; } html.pv-dark .sgx-fg .is-red { --c
 .sgx-r.is-open { background: var(--sf2); } .sgx-r.is-open > .sgx-r-b b { color: var(--acd); }
 .sgx-ar { display: grid; place-items: center; flex: none; width: 30px; height: 30px; color: var(--mute); }
 .sgx-r-x { display: flex; flex-direction: column; gap: 16px; padding: 4px 20px 22px; }
-.sgx-ps { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .sgx-ps:empty { display: none; } .sgx-ps.is-w { justify-content: flex-start; }
+.sgx-ps { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .sgx-ps:empty { display: none; } .sgx-ps.is-w { justify-content: flex-start; } .sgx-ls.is-2 .sgx-ps { max-width: 46%; }
 .sgx-av { position: relative; flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 16px; color: #fff; font-size: 19px; font-weight: 700; background: linear-gradient(150deg, #4574C4, #15366B); } .sgx-av.is-red { background: linear-gradient(150deg, #E5705F, #9C2415); } .sgx-av.is-saffron { background: linear-gradient(150deg, #D99A3C, #8A5007); }
 .sgx-av.is-on::after { content: ''; position: absolute; bottom: -4px; inset-inline-end: -4px; width: 15px; height: 15px; border-radius: 50%; background: #1FA866; border: 3px solid var(--sf); }
 
@@ -121,7 +121,7 @@ html.pv-dark .sgx-nt { --nb: #15324E; --nc: #CFE6FA; } html.pv-dark .sgx-nt.is-r
   .sgx-fg { gap: 7px; } .sgx-fg button { flex-direction: column; align-items: center; gap: 1px; padding: 9px 3px 10px; border-radius: 17px; text-align: center; } .sgx-fg button b { font-size: 21px; } .sgx-fg button span { font-size: 12.5px; }
   .sgx-tl .cmx-sel { flex: 1 1 0; } .sgx-pg { flex-wrap: wrap; gap: 10px; } .sgx-pg .cmx-sel { width: 100%; margin: 0; } .sgx-pg .cmx-b { flex: 1; }
   .sgx-c { padding: 14px 15px 16px; border-radius: 22px; } .sgx-c .sgx-ls, .sgx-sl { margin: 0 -15px -16px; } .sgx-ls.is-2 { grid-template-columns: minmax(0, 1fr); }
-  .sgx-r-b { flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; } .sgx-r-b > .sgx-tx { flex: 1 1 calc(100% - 120px); } .sgx-r-b > .sgx-ps { order: 5; flex: 1 1 100%; justify-content: flex-start; padding-inline-start: 57px; } .sgx-ls.is-2 .sgx-r-b > .sgx-ps { padding-inline-start: 58px; } .sgx-r-x { padding: 2px 14px 18px; }
+  .sgx-r-b { flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; } .sgx-r-b > .sgx-tx { flex: 1 1 calc(100% - 120px); } .sgx-r-b > .sgx-ps { order: 5; flex: 1 1 100%; justify-content: flex-start; padding-inline-start: 57px; } .sgx-ls.is-2 .sgx-r-b > .sgx-ps { padding-inline-start: 58px; max-width: none; } .sgx-r-x { padding: 2px 14px 18px; }
   .sgx-fx { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; } .sgx-do > .cmx-b { width: 100%; min-height: 48px; }
   .sgx-br li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; } .sgx-br li > i { grid-column: 1 / -1; order: 3; } .sgx-br.is-ic li { grid-template-columns: 38px minmax(0, 1fr) auto; }
   .sgx-mx > div { grid-template-columns: minmax(0, 1fr) repeat(4, 54px); min-height: 60px; padding: 0 6px 0 4px; } .sgx-mx > div > span:first-child { gap: 0; padding-inline-start: 7px; } .sgx-mx > div:not(.sgx-mx-h) > span:first-child .cmx-tile { display: none; } .sgx-mx b { font-size: 13.5px; } .sgx-mx .sgx-mx-h { font-size: 12.5px; } .sgx-x { width: 46px; height: 36px; } .sgx-x::after { inset: -6px -4px; }
