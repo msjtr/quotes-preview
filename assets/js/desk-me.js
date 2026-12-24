@@ -72,7 +72,7 @@ function mount(o) {
   function go(v) { S.v = v; clearInterval(timer); timer = 0; paint(); up(); }
   function paint() {
     if (dead) return; var a = document.activeElement, k = a && root.contains(a) && a.getAttribute('data-k'), p = k && 'selectionStart' in a ? a.selectionStart : null;
-    var body = S.v === 'load' ? loading() : S.v === 'new' ? vNew() : S.v === 'form' ? vForm() : S.v === 'code' ? vCode() : S.v === 'gate' ? vGate() : S.v === 'one' ? vOne() : vList();
+    var body = S.v === 'load' ? loading() : S.v === 'new' ? vNew() : S.v === 'form' ? vForm() : S.v === 'gate' ? vGate() : S.v === 'one' ? vOne() : vList();
     root.replaceChildren.apply(root, [].concat(body).filter(Boolean));
     if (k) { var n = root.querySelector('[data-k="' + k + '"]'); if (n) { n.focus({ preventScroll: true }); try { if (p !== null) n.setSelectionRange(p, p); } catch (e) { /* */ } } }
   }
@@ -157,31 +157,23 @@ function mount(o) {
     if (Object.keys(E).length) { paint(); var b = root.querySelector('.is-bad .dkm-in'); if (b) b.focus(); return; }
     if (!guest()) return submit();
     S.busy = 1; paint();
-    var one = function (ch, d) { return call('/verify/start', { channel: ch, dest: d }).then(function (r) { return r.masked || d; }, function (e) { if (e.s === 429 && S.C && S.C[ch]) return S.C[ch]; throw e; }); };
     F.email = F.email.trim().toLowerCase();
-    Promise.all([F.pe && F.pe.d === F.email ? F.email : one('email', F.email), F.pp && F.pp.d === F.phone ? F.phone : one('phone', F.phone)]).then(function (m) { S.busy = ''; S.C = { email: m[0], phone: m[1], ce: '', cp: '', er: {}, at: Date.now() }; go('code'); }).catch(function (e) { S.busy = ''; paint(); toast(e.message, 1); });
+    var need = [F.pe && F.pe.d === F.email ? '' : 'email', F.pp && F.pp.d === F.phone ? '' : 'phone'].filter(Boolean); if (!need.length) return submit();
+    vault(need, function (ch, r) { F[ch === 'email' ? 'pe' : 'pp'] = { d: ch === 'email' ? F.email : F.phone, p: r.proof }; }, function (ch) { return ch === 'email' ? F.email : F.phone; }, '', function () { submit(); });
   }
-  function codeIn(C, k, g, label, to) {
-    return el('label', { class: 'dkm-code' + (C.er[k] ? ' is-bad' : '') }, [tile(g, g === 'mail' ? 'navy' : 'green', 40), el('span', {}, [el('b', {}, label), el('small', {}, ltr(to))]),
-      el('input', { class: 'dkm-in', 'data-k': k, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', dir: 'ltr', placeholder: '••••••', value: C[k], 'aria-label': label, oninput: function (ev) { ev.target.value = C[k] = digits(ev.target.value).slice(0, 6); } }), C.er[k] ? el('small', { class: 'dkm-er' }, C.er[k]) : null]);
-  }
-  /* رمزان قبل تسجيل مراسلة الزائر: البريد ثم الجوال */
-  function vCode() {
-    var F = S.F, C = S.C, e1 = F.pe && F.pe.d === F.email, p1 = F.pp && F.pp.d === F.phone;
-    return [bar(function () { go('form'); }, 'تعديل البيانات'), el('section', { class: 'dkm-card' }, [el('header', { class: 'dkm-ch' }, [tile('shield', 'teal', 52), el('span', {}, [el('b', {}, 'أدخل الرمزين'), el('small', {}, 'للتأكد أن الرد يصلك أنت')])]),
-      e1 ? null : codeIn(C, 'ce', 'mail', 'رمز البريد', C.email), p1 ? null : codeIn(C, 'cp', 'mob', 'رمز واتساب', C.phone),
-      el('div', { class: 'dkm-act' }, [btn(S.busy ? 'جارٍ الإرسال…' : 'تأكيد وإرسال', S.busy ? '' : 'send', 'pri', function () {
-        C.er = {}; if (!e1 && C.ce.length !== 6) C.er.ce = 'ستة أرقام'; if (!p1 && C.cp.length !== 6) C.er.cp = 'ستة أرقام'; if (Object.keys(C.er).length) return paint();
-        S.busy = 1; paint();
-        var ck = function (ch, d, c, k, sv) { return call('/verify/check', { channel: ch, dest: d, code: c }).then(function (r) { F[sv] = { d: d, p: r.proof }; }, function (e) { C.er[k] = e.message; }); };
-        Promise.all([e1 ? 0 : ck('email', F.email, C.ce, 'ce', 'pe'), p1 ? 0 : ck('phone', F.phone, C.cp, 'cp', 'pp')]).then(function () { if (Object.keys(C.er).length) { S.busy = ''; return paint(); } submit(); });
-      }, S.busy), btn('إعادة إرسال الرمز', 'refresh', 'ghost', function () { if (Date.now() - C.at < 60000) return toast('انتظر دقيقة ثم أعد الطلب.', 1); S.C = null; sendForm(); }, S.busy)])])];
+  /* رموز الزائر (البريد ثم الجوال) في خزنة التحقق (TeraVault في gate.js) */
+  function vault(chs, keep, dest, purpose, done, single) {
+    var K = { email: 'email', phone: 'whatsapp' }, C = { email: 'email', whatsapp: 'phone' }, at = {};
+    window.TeraVault.flow({ title: 'التواصل مع تيرا', seq: chs.map(function (c) { return K[c]; }), via: chs.map(function (c) { return { k: K[c], d: (c === 'phone' ? '+966 ' : '') + dest(c) }; }), sub: 'للتأكد أن الرد يصلك أنت.', doneSub: single ? 'نفتح مراسلاتك.' : 'نرسل رسالتك.',
+      send: function (k) { var c = C[k]; return call('/verify/start', { channel: c, dest: dest(c) }).then(function (r) { at[c] = 1; return { ok: true, d: r.masked || '', wait: Number(r.resend_after_seconds) || 60 }; }, function (e) { return e.s === 429 && at[c] ? { ok: true, note: 'أرسلنا لك رمزًا قبل قليل. اكتبه هنا.' } : { ok: false, message: e.message }; }); },
+      verify: function (k, v) { var c = C[k], b = { channel: c, dest: dest(c), code: v }; if (purpose) b.purpose = purpose; return call('/verify/check', b).then(function (r) { keep(c, r); var n = chs[chs.indexOf(c) + 1]; return n ? { ok: true, next: K[n] } : { ok: true }; }, function (e) { return { ok: false, message: e.message }; }); },
+      cancel: function () { paint(); }, done: done });
   }
   function submit() {
     var F = S.F, b = { audience: S.aud, topic: F.t.k, subject: F.subject.trim(), details: F.details.trim(), order_ref: F.ref.trim(), file_ids: F.files.map(function (f) { return f.id; }), upload_token: F.tok || undefined };
     if (guest()) { b.name = F.name.trim(); b.email = F.email; b.phone = F.phone; b.email_proof = F.pe && F.pe.p; b.phone_proof = F.pp && F.pp.p; }
     S.busy = 1; paint();
-    call('/threads', b).then(function (j) { S.busy = ''; if (j.gate) gateSet(j.gate, F.email); S.F = null; S.C = null; S.L = null; S.sent = j.ref; open(j.ref); }).catch(function (e) { S.busy = ''; paint(); toast(e.message, 1); });
+    call('/threads', b).then(function (j) { S.busy = ''; if (j.gate) gateSet(j.gate, F.email); S.F = null; S.L = null; S.sent = j.ref; open(j.ref); }).catch(function (e) { S.busy = ''; paint(); toast(e.message, 1); });
   }
 
   /* ─── المراسلات ─── */
@@ -209,18 +201,14 @@ function mount(o) {
   }
   /* دخول من ليس له حساب إلى مراسلاته: بريد أو جوال ← رمز */
   function vGate() {
-    var G = S.G || (S.G = { ch: 'phone', phone: '', email: '', c: '', step: 0, er: {}, to: '' });
+    var G = S.G || (S.G = { ch: 'phone', phone: '', email: '', er: {} });
     var start = function () {
       G.er = {}; var d = G.ch === 'phone' ? G.phone : G.email.trim().toLowerCase(); if (G.ch === 'phone' ? !/^5\d{8}$/.test(d) : !reMail.test(d)) { G.er[G.ch] = G.ch === 'phone' ? 'جوال يبدأ بـ 5 من 9 أرقام' : 'اكتب بريدًا صحيحًا'; return paint(); }
-      S.busy = 1; paint(); call('/verify/start', { channel: G.ch, dest: d }).then(function (r) { S.busy = ''; G.to = r.masked || d; G.d = d; G.c = ''; G.at = Date.now(); G.step = 1; paint(); var i = root.querySelector('[data-k=c]'); if (i) i.focus(); }).catch(function (e) { S.busy = ''; if (e.s === 429 && G.d === d) G.step = 1; paint(); toast(e.message, 1); });
+      vault([G.ch], function (c, r) { if (r.gate) gateSet(r.gate, d); }, function () { return d; }, 'follow', function () { S.G = null; S.L = null; S.err = ''; if (!gateGet()) return paint(); if (S.want) { var w = S.want; S.want = ''; return open(w); } go('list'); }, 1);
     };
-    var ok = function () {
-      if (G.c.length !== 6) { G.er = { c: 'ستة أرقام' }; return paint(); } S.busy = 1; paint();
-      call('/verify/check', { channel: G.ch, dest: G.d, code: G.c, purpose: 'follow' }).then(function (r) { S.busy = ''; if (!r.gate) throw new Error('تعذّر الدخول.'); gateSet(r.gate, G.to); S.G = null; S.L = null; S.err = ''; if (S.want) { var w = S.want; S.want = ''; return open(w); } go('list'); }).catch(function (e) { S.busy = ''; G.er = { c: e.message }; paint(); });
-    };
-    return [S.member && o.mode ? memberBar() : null, el('section', { class: 'dkm-card is-gate' }, [el('header', { class: 'dkm-ch' }, [tile('shield', 'teal', 56), el('span', {}, [el('b', {}, G.step ? 'أدخل الرمز' : 'افتح مراسلاتك'), el('small', {}, G.step ? ['أُرسل إلى ', ltr(G.to)] : 'بالجوال أو البريد الذي راسلتنا به')])]),
-      G.step ? codeIn(G, 'c', G.ch === 'phone' ? 'mob' : 'mail', G.ch === 'phone' ? 'رمز واتساب' : 'رمز البريد', G.to) : [el('div', { class: 'dkm-seg' }, [['phone', 'الجوال', 'mob'], ['email', 'البريد', 'mail']].map(function (x) { return el('button', { class: G.ch === x[0] ? 'is-on' : '', 'aria-pressed': String(G.ch === x[0]), onclick: function () { G.ch = x[0]; G.er = {}; paint(); } }, [ic(x[2], 18), x[1]]); })), G.ch === 'phone' ? phoneBox(G) : field(G, 'email', 'البريد الإلكتروني', { dir: 'ltr', inputmode: 'email', placeholder: 'name@example.com', autocomplete: 'email' })],
-      el('div', { class: 'dkm-act' }, [btn(S.busy ? 'لحظة…' : G.step ? 'فتح' : 'إرسال الرمز', '', 'pri', G.step ? ok : start, S.busy), G.step ? btn('تغيير', '', 'ghost', function () { G.step = 0; G.er = {}; paint(); }, S.busy) : null])])];
+    return [S.member && o.mode ? memberBar() : null, el('section', { class: 'dkm-card is-gate' }, [el('header', { class: 'dkm-ch' }, [tile('shield', 'teal', 56), el('span', {}, [el('b', {}, 'افتح مراسلاتك'), el('small', {}, 'بالجوال أو البريد الذي راسلتنا به')])]),
+      [el('div', { class: 'dkm-seg' }, [['phone', 'الجوال', 'mob'], ['email', 'البريد', 'mail']].map(function (x) { return el('button', { class: G.ch === x[0] ? 'is-on' : '', 'aria-pressed': String(G.ch === x[0]), onclick: function () { G.ch = x[0]; G.er = {}; paint(); } }, [ic(x[2], 18), x[1]]); })), G.ch === 'phone' ? phoneBox(G) : field(G, 'email', 'البريد الإلكتروني', { dir: 'ltr', inputmode: 'email', placeholder: 'name@example.com', autocomplete: 'email' })],
+      el('div', { class: 'dkm-act' }, [btn('متابعة', '', 'pri', start)])])];
   }
   function bar(on, t) { return el('div', { class: 'dkm-bar' }, [el('button', { class: 'dkm-bk', onclick: on }, [ic('back', 20), t])]); }
 

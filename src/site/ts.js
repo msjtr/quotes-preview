@@ -462,7 +462,6 @@
       st.hidden = false; $('#pt-back').hidden = flow === 'login' && i === 0; $('#pt-timer').hidden = false;
       $('.pt').dataset.flow = flow;
       var card = $('.pt'); if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      if (LIVE && (F.forms[i] === 'fg1' || F.forms[i] === 'fg2')) fgHuman(F.forms[i]);
       if (F.forms[i] === 'reg4') reg4Enter();
       if (F.forms[i] === 'device' || F.forms[i] === 'reg6') devName();
     }
@@ -483,6 +482,11 @@
       $('#done-login').hidden = !o.login; $('#done-again').hidden = !!o.next;
       if (o.after) o.after();
     }
+    /* خزنة التحقق (TeraVault في assets/js/gate.js) — الشكل الوحيد لأي تحقق: الدخول والاستعادة وإنشاء الحساب وتوثيق الجهاز */
+    var VT = null, VF = null; try { VT = LIVE && parent !== window && parent.TeraVault ? parent.TeraVault : null; } catch (e) { VT = null; }
+    function vEnd() { if (VF) { VF.end(); VF = null; } }
+    function vHush() { var c = TN.current && TN.current(); if (c && !c.closed && c.close) c.close(); }
+    function vFlow(o) { vHush(); vEnd(); VF = VT.flow(o); }
     function msg(id, k, t) { var m = typeof id === 'string' ? $('#' + id) : id; if (!m) return; m.className = (m.classList.contains('vc-msg') ? 'vc-msg' : m.classList.contains('mf-msg') ? 'mf-msg' : 'ts-msg') + (k ? ' ' + k : ''); m.textContent = t || ''; m.hidden = !t;
       /* v356: كل رسالة تظهر إشعارًا في منتصف الشاشة (8 ثوانٍ أو يغلقه المستخدم) */
       if (t && UX2) { m.hidden = true; var sp = String(t).match(/^(.+?[.؟!])\s+(.+)$/); TN.show({ kind: k === 'bad' ? 'bad' : k === 'ok' ? 'ok' : 'info', title: sp ? sp[1] : t, text: sp ? sp[2] : '' }); } }
@@ -498,6 +502,7 @@
     /* v403: قبل انتهاء مدة الخطوات بدقيقة: «تمديد الوقت» (5 دقائق، مرتين على الأكثر) بدل البدء من جديد */
     var ext = 0, extAsked = false;
     function askExtend() {
+      if (VF && VT && ext < 2) { ext++; left += 300; tick(); return; }
       if (extAsked || ext >= 2 || !window.TeraNotify || !window.TeraNotify.show) return; extAsked = true;
       window.TeraNotify.show({ force: true, now: true, kind: 'warn', icon: 'clock-countdown:gold', title: 'قاربت مدة الخطوات على الانتهاء', text: 'بقيت دقيقة لإكمال الدخول. تحتاج وقتًا أطول؟', ms: 0,
         actions: [{ label: 'تمديد 5 دقائق', primary: true, run: function () { if (left > 0) { ext++; left += 300; tick(); extAsked = false; } } }, { label: 'لا، أكمل' }] });
@@ -506,6 +511,7 @@
     function human() { if (LIVE) { humanOk = true; return; } humanOk = false; var h = $('#human'); h.classList.remove('ok'); $('#human-t').textContent = 'جارٍ التحقق البشري…'; setTimeout(function () { humanOk = true; h.classList.add('ok'); $('#human-t').textContent = 'تم التحقق بنجاح'; }, 1400); }
     var boxes = $$('#otp-in input');
     function reset() {
+      vEnd();
       cur = { flow: '', i: 0 }; go('login', 0); human(); tries = 5; clearInterval(cdId); clearInterval(vId);
       S.pending = ''; S.factors = []; S.ch = {}; S.fg = ''; S.tok = ''; S.inn = false; S.going = false; S.vBusy = false; S.vDone = false; boxes.forEach(function (b) { b.hidden = false; });
       $('#otp-box').hidden = true; $('#otp-go').disabled = true; $('#otp-left').textContent = '5'; boxes.forEach(function (i) { i.value = ''; }); msg('otp-msg'); msg('lg-msg');
@@ -564,6 +570,12 @@
       var st = card._st = { ok: false, t: null }, ch = card.dataset.ch, send = $('.vc-send', card), ins = $$('.vc-in input', card), m = $('.vc-msg', card);
       var fgLive = LIVE && !!card.closest('#f-fg1, #f-fg2'), rgLive = LIVE && !!card.closest('#f-reg4') && !card.closest('#wa-box');
       function open(n, v, text) {
+        if (VT) { send.disabled = false; send.textContent = 'أرسل رمز التحقق'; msg(m);
+          var snd = fgLive ? liveFgSend : liveRegSend, vfy = fgLive ? function (c, a, b) { liveFgVerify(c, a, b); } : function (c, a, b) { liveRegVerify(card, c, a, b); };
+          return vFlow({ title: fgLive ? 'استعادة كلمة المرور' : 'إنشاء حساب جديد', steps: ['التحقق', ch === 'mail' ? 'رمز البريد' : 'رمز الجوال'], code: { k: ch === 'mail' ? 'mail' : 'wa', d: vcDest(card), wait: n, ttl: v, msg: /السابق/.test(text) ? text : '' }, doneSub: 'أكمل الخطوة التالية.',
+            send: function () { return new Promise(function (ok) { snd(card, function (n2, v2) { ok({ ok: true, wait: n2, ttl: v2 }); }, function (t) { ok({ ok: false, message: t }); }, function () { ok({ ok: true }); }); }); },
+            verify: function (k, c) { return new Promise(function (ok) { vfy(c, function () { ok({ ok: true }); }, function (t) { ok({ ok: false, message: t }); }); }); },
+            cancel: function () { VF = null; }, done: function () { VF = null; done(); } }); }
         clearBoxes(ins); $('.vc-code', card).hidden = false; msg(m, 'ok', text); send.textContent = 'إعادة إرسال الرمز'; send.disabled = true;
         var rs = $('.vc-rs', card); rs.hidden = false; $('.vc-cd', card).textContent = fmt(n); $('.vc-valid', card).textContent = fmt(v); clearInterval(st.t);
         st.t = setInterval(function () { n = Math.max(n - 1, 0); v = Math.max(v - 1, 0); $('.vc-cd', card).textContent = fmt(n); $('.vc-valid', card).textContent = fmt(v);
@@ -868,8 +880,6 @@
       if (window.TQ_TEL && /^(\+|00)/.test(v.replace(/\s/g, ''))) { var x = d.replace(/^00/, ''), D = TQ_TEL.D; for (var k in D) if (x.indexOf(k) === 0 && D[k][3].test(x.slice(k.length).replace(/^0+/, ''))) return '+' + k + x.slice(k.length).replace(/^0+/, ''); }
       return v;
     }
-    /* one human-check slot for the forgot flow, moved into the active stage (as the current gateway does) */
-    function fgHuman(form, el) { el = el || $('#forgot-human'); var f = $('#f-' + form), vc = f && $('.vc', f); if (el && vc && el.nextSibling !== vc) vc.parentNode.insertBefore(el, vc); }
     function liveTop(path) { try { top.location.href = path; } catch (e) { location.href = path; } }
     function adopt(s) { if (!s || !s.access_token) return false; try { localStorage.setItem('tera.admin.session', JSON.stringify(s)); return true; } catch (e) { return false; } }
     function liveEnter() { liveTop('/staff/'); }
@@ -890,6 +900,7 @@
         if (r.stage === '2fa_required' || r.stage === 'two_factor' || r.stage === '2fa_enrollment_required') {
           S.pending = r.pending_token || (r.totp && r.totp.pending_token) || ''; S.ch = {}; S.vBusy = false; S.vDone = false;
           S.factors = (r.factors && r.factors.length) ? r.factors.slice() : [r.factor || 'email'];
+          if (VT) return vLogin(r.message);
           go('login', 1); liveVia(); if (r.message) msg('otp-msg', 'ok', r.message); return;
         }
         if (adopt(r.session)) return liveDevice();
@@ -898,6 +909,30 @@
     }
     function liveLen(n) { boxes.forEach(function (b, i) { var off = i >= n; b.hidden = off; if (off) b.value = '0'; }); var lab = $('#otp-box .pt-lab'); if (lab) lab.textContent = 'أدخل الرمز المكوّن من ' + n + ' أرقام'; }
     function liveCode() { return boxes.filter(function (b) { return !b.hidden; }).map(function (b) { return b.value; }).join(''); }
+    /* الدخول: اختيار الوسيلة ← الرمز في خزنة التحقق */
+    function vLogin() {
+      go0('login', 1);
+      vFlow({ title: 'بوابة الدخول الموحدة', steps: ['التحقق', 'الوسيلة', 'الرمز'], sub: 'لحماية حسابك قبل الدخول.', doneSub: 'ننقلك إلى حسابك.',
+        via: S.factors.map(function (f) { var c = S.ch[f]; return { k: f, d: (c && c.dest) || '' }; }),
+        send: function (ch) {
+          var c = S.ch[ch]; if (ch === 'totp' && c && c.id) return { ok: true };
+          if (!S.pending && !(c && c.id)) return { ok: false, message: 'انتهت هذه الخطوة. سجّل الدخول من جديد.' };
+          return ((c && c.id && ch !== 'totp') ? api('/api/auth/2fa/resend', { challenge_id: c.id, channel: ch }) : api('/api/auth/2fa/email', { pending_token: S.pending, channel: ch })).then(function (r) {
+            if (!r || r.ok !== true) return { ok: false, message: (r && r.message) || 'تعذّر إرسال الرمز الآن. اختر وسيلة أخرى أو أعد المحاولة.' };
+            var len = ch === 'totp' ? 6 : (r.otp_length === 4 || r.otp_length === 6) ? r.otp_length : ((c && c.len) || 6), exp = Date.parse(String(r.expires_at || '')), vs = !isNaN(exp) ? Math.round((exp - Date.now()) / 1000) : (Number(r.expires_in_seconds) || 300);
+            S.ch[ch] = { id: r.challenge_id || (c && c.id) || '', dest: r.destination || (c && c.dest) || '', len: len };
+            return { ok: true, d: S.ch[ch].dest, len: len, wait: Number(r.retry_after_seconds) || 60, ttl: vs > 0 ? vs : 300, note: ch !== 'totp' && r.sent === false ? 'الرمز السابق ما زال صالحًا.' : '' };
+          });
+        },
+        verify: function (ch, code) {
+          var c = S.ch[ch] || {};
+          return api('/api/auth/2fa/verify', { challenge_id: c.id, code: code, factor: ch }).then(function (r) {
+            if (!r || !r.ok) return { ok: false, message: (r && r.message) || 'رمز التحقق غير صحيح أو انتهت صلاحيته.' };
+            S.pending = ''; return adopt(r.session) ? { ok: true } : { ok: false, message: 'تعذّر إكمال الدخول. حاول مرة أخرى.' };
+          });
+        },
+        cancel: function () { VF = null; reset(); }, done: function () { VF = null; liveDevice(); } });
+    }
     function liveVia() {
       var sel = $('#otp-via'), first = '';
       $$('option', sel).forEach(function (o) { var on = S.factors.indexOf(V2F[o.value]) >= 0; o.hidden = !on; o.disabled = !on; if (on && !first) first = o.value; });
@@ -1062,7 +1097,7 @@
           S.dev = { id: d.device_id, label: d.label || '', factors: ((d.factors && d.factors.factors) || []).map(function (f) { return f.factor; }).filter(function (f) { return FX_AR[f]; }), list: [], rep: null, grant: '', sent: {} };
           return authApi('GET', '/api/security/devices').then(function (l) {
             S.dev.list = ((l && l.devices) || []).filter(function (x) { return x.status === 'authorized' && x.device_id !== S.dev.id; });
-            go('login', 2); liveDevPaint();
+            (VT ? go0 : go)('login', 2); liveDevPaint();
           });
         });
       });
@@ -1095,10 +1130,24 @@
       var xc = f === 'extra_code'; $('#lv-otp').hidden = xc; $('#lv-xc-w').hidden = !xc; if (xc) $('#lv-code-w').hidden = false;
       var lab = $('#lv-code-w .pt-lab'); if (lab) lab.textContent = xc ? 'اكتب الرقم الإضافي الذي أنشأته (10 أرقام على الأقل)' : 'أدخل الرمز المكوّن من 6 أرقام';
     }
+    function vDevice(pw) {
+      var D = S.dev, why = null, b = $('#dev-go'); if (!pw) return msg('dev-msg', 'bad', 'أدخل كلمة المرور لتأكيد هويتك.'); msg('dev-msg');
+      vFlow({ title: 'التصريح لهذا الجهاز', steps: ['الوسيلة', 'الرمز'], q: 'كيف تؤكد هويتك؟', sub: 'قبل التصريح لهذا الجهاز.', doneSub: 'نعتمد هذا الجهاز.', via: D.factors.map(function (f) { return { k: f }; }),
+        send: function (f) { if (f !== 'email_code' && f !== 'whatsapp_code') return { ok: true };
+          return authApi('POST', '/api/security/gateway/' + (f === 'whatsapp_code' ? 'whatsapp' : 'email'), { purpose: 'device_authorize' }).then(function (d) { return d && d.ok === true ? { ok: true, wait: Number(d.retry_after_seconds) || 60, ttl: Number(d.expires_in_seconds) || 300, note: d.sent === false ? 'الرمز السابق ما زال صالحًا.' : '' } : { ok: false, message: (d && d.message) || 'تعذّر إرسال الرمز.' }; }); },
+        verify: function (f, code) { return authApi('POST', '/api/security/gateway/verify', { purpose: 'device_authorize', factor: f, code: code }).then(function (g) { if (!g || g.ok !== true || !g.grant_id) return { ok: false, message: (g && g.message) || 'رمز التحقق غير صحيح أو انتهت صلاحيته.' }; why = g.grant_id; return { ok: true }; }); },
+        cancel: function () { VF = null; },
+        done: function () { VF = null; b.disabled = true; var pay = { device_id: D.id, grant_id: why, current_password: pw }; if (D.rep) pay.replace_id = D.rep;
+          authApi('POST', '/api/security/devices/authorize', pay).then(function (a) { b.disabled = false; $('#lv-pw').value = '';
+            if (a && a.ok === true) { S.inn = true; return liveDone('تم التصريح لهذا الجهاز', 'رُبطت جلستك بهذا الجهاز. ننقلك الآن إلى حسابك…'); }
+            if (a && a.must_replace === true) { D.rep = null; liveDevPaint(); return msg('dev-msg', 'bad', 'بلغ حسابك الحد الأقصى (3 أجهزة). اختر جهازًا يُستبدل.'); }
+            msg('dev-msg', 'bad', (a && a.message) || 'تعذّر اعتماد الجهاز.'); }); } });
+    }
     function liveDeviceSubmit() {
       var D = S.dev, v = ynVal('lg-trust');
       if (!v) return msg('dev-msg', 'bad', 'اختر هل تصرّح لهذا الجهاز.');
       if (v === 'no') return liveIn();
+      if (VT) return vDevice($('#lv-pw').value);
       var pw = $('#lv-pw').value, f = $('#lv-fx').value, code = ascii(f === 'extra_code' ? $('#lv-xc').value : codeOf(LV_BOX)).replace(/\D/g, '');
       if (!pw) return msg('dev-msg', 'bad', 'أدخل كلمة المرور لتأكيد هويتك.');
       if (!code) return msg('dev-msg', 'bad', (f === 'email_code' || f === 'whatsapp_code') && !D.sent[f] ? 'أرسل رمز التحقق أولًا.' : 'أدخل رمز التحقق.');
@@ -1115,9 +1164,8 @@
       });
     }
     if (LIVE) {
-      /* real human check (Cloudflare Turnstile) in the existing slots, attached to protected requests by /turnstile.js */
-      var hu = $('#human'); if (hu) { hu.innerHTML = '<div id="login-human"></div>'; hu.classList.add('ok'); }
-      var fh = document.createElement('div'); fh.className = 'ts-human ok'; fh.id = 'forgot-human'; fgHuman('fg1', fh);
+      /* real human check (Cloudflare Turnstile) in TeraVault (parent gate.js); /turnstile.js keeps the session window only */
+      var hu = $('#human'); if (hu) hu.remove(); /* التحقق البشري داخل خزنة التحقق */
       /* إنشاء الحساب: الجوال يُتحقق منه عبر واتساب، وربط واتساب يكون لاحقًا من مركز الأمان */
       var smsCard = $('#f-reg4 .vc[data-ch=sms]'); if (smsCard) { var sb = $('.vc-t b', smsCard); if (sb) sb.textContent = 'الجوال (واتساب)'; }
       var waQ = $('#f-reg4 .pt-wa'); if (waQ) waQ.hidden = true;
@@ -1144,11 +1192,12 @@
             why('PiShieldCheckFill', 'إلى متى؟', 'يبقى التصريح حتى تلغيه من مركز الأمان أو تغيّر كلمة المرور.') +
             why('PiWarningCircleFill', 'متى لا تصرّح؟', 'لا تصرّح لجهاز عام أو مشترك — اختر «هذه المرة فقط».') + '</ul></div>';
         ynT.insertAdjacentElement('afterend', box);
+        if (VT) ['#lv-fx', '#lv-dest', '#lv-send', '#lv-code-w'].forEach(function (q) { var x = $(q, box); x = q === '#lv-fx' ? x.closest('.ts-fld') : x; x.remove(); }); /* الوسيلة والرمز في الخزنة */
         LV_BOX = [].slice.call(box.querySelectorAll('#lv-otp input'));
-        wireOtp(LV_BOX, function () { var g = $('#dev-go'); if (g && !g.disabled) g.click(); });
+        if (!VT) wireOtp(LV_BOX, function () { var g = $('#dev-go'); if (g && !g.disabled) g.click(); });
         $('#lv-eye').addEventListener('click', function () { var i = $('#lv-pw'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; this.setAttribute('aria-label', on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'); this.innerHTML = I(on ? 'PiEyeSlashFill' : 'PiEyeFill'); });
-        $('#lv-fx').addEventListener('change', liveFxPaint);
-        $('#lv-send').addEventListener('click', function () {
+        if (!VT) $('#lv-fx').addEventListener('change', liveFxPaint);
+        if (!VT) $('#lv-send').addEventListener('click', function () {
           var f = $('#lv-fx').value, b = this; b.disabled = true; b.textContent = 'جارٍ الإرسال…';
           authApi('POST', f === 'whatsapp_code' ? '/api/security/gateway/whatsapp' : '/api/security/gateway/email', { purpose: 'device_authorize' }).then(function (d) {
             if (!d || d.ok !== true) { b.disabled = false; b.textContent = 'أعد الإرسال'; return msg('lv-msg', 'bad', (d && d.message) || 'تعذّر إرسال الرمز.'); }

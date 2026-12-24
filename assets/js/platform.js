@@ -22380,7 +22380,7 @@ async function stlSubmit(o, W) {
   W.busy = true; F.err = ''; draw();
   const j = await clPost('/api/account/settle/' + encodeURIComponent(o.request_id) + '/decide', body).catch(function () { return null; });
   W.busy = false;
-  if (!j || j.ok === false) { F.err = (j && j.message) || 'تعذّر تسجيل قرارك، حاول بعد قليل.'; if (j && j.error === 'verification_required') { F.step = 2; F.grant = ''; } draw(); return; }
+  if (!j || j.ok === false) { F.err = (j && j.message) || 'تعذّر تسجيل قرارك، حاول بعد قليل.'; if (j && j.error === 'verification_required') { F.step = 1; F.grant = ''; } draw(); return; }
   W.f = null; await stlClientLoad();
   snack(acc ? 'وقّعتَ على الفاتورة' : 'سُجّل رفضك للفاتورة', null, acc ? (j.invoice && j.invoice.bank ? 'أُرسل إليك طلب التحويل البنكي ببيانات الحساب ورابط إرفاق الإيصال، ويمكنك فتحه من هنا أيضًا.' : j.invoice && j.invoice.sent ? 'صدر رابط السداد وأُرسل إلى بريدك وواتساب، ويمكنك السداد من هنا أيضًا.' : 'يمكنك الآن سداد المبلغ من هنا.') : 'يراجع فريق تيرا طلبك.');
   draw();
@@ -22406,37 +22406,9 @@ function stlSignFlow(o, W) {
       e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('متابعة إلى التحقق', { tone: 'primary', ui: 'caret-left', onClick: function () {
         if (!F.ok1) { F.err = 'ضع علامة التأكيد أولًا.'; rd(); return; }
         if (!acc && String(F.reason || '').trim().length < 3) { F.err = 'اكتب سبب الرفض (3 أحرف على الأقل).'; rd(); return; }
-        F.err = ''; F.step = 2; rd(); } })), cancel])];
-  } else if (F.step === 2) {
-    if (!F.facs && !F.fbusy && !F.ferr) {
-      F.fbusy = true;
-      clApi('/api/security/gateway/factors?purpose=settle_sign').then(function (j) {
-        F.fbusy = false; F.facs = (j.factors || []).filter(function (x) { return x && STL_F[x.factor]; }); if (!F.fac && F.facs.length) F.fac = F.facs[0].factor; rd();
-      }).catch(function (err) { F.fbusy = false; if (err && err.message === 'auth') return; F.ferr = (err && err.message) || 'تعذّر تحميل وسائل التحقق.'; rd(); });
-    }
-    const facs = F.facs || [], send = F.fac === 'email_code' || F.fac === 'whatsapp_code';
-    body = [F.fbusy ? DS.note('info', 'جارٍ تحميل وسائل التحقق…', '') : null,
-      F.ferr ? DS.note('warn', 'تعذّر تحميل وسائل التحقق', F.ferr, liveOk(DS.button('إعادة المحاولة', { size: 'sm', onClick: function () { F.ferr = ''; rd(); } }))) : null,
-      F.facs && !facs.length ? DS.note('warn', 'لا وسيلة تحقق متاحة', 'أكمل بريدك الإلكتروني أو اربط واتساب من «مركز الأمان» ثم أعد المحاولة.') : null,
-      facs.length ? DS.editField('وسيلة التحقق', DS.select({ value: F.fac, options: facs.map(function (x) { return [x.factor, x.label || STL_F[x.factor]]; }), onChange: function (v) { F.fac = v; F.sent = ''; F.code = ''; F.err = ''; rd(); } })) : null,
-      facs.length && send ? e('div', { class: 't2-pb-actions' }, [liveOk(DS.button(F.sbusy ? 'جارٍ الإرسال…' : F.sent ? 'إعادة إرسال الرمز' : 'إرسال الرمز', { size: 'sm', ui: 'paper-plane-tilt', disabled: !!F.sbusy, onClick: async function () {
-        if (F.sbusy) return; F.sbusy = true; F.err = ''; rd();
-        const j = await clPost('/api/security/gateway/' + (F.fac === 'email_code' ? 'email' : 'whatsapp'), { purpose: 'settle_sign' }).catch(function () { return null; });
-        F.sbusy = false;
-        if (!j || j.ok === false) { F.err = (j && j.message) || 'تعذّر إرسال الرمز.'; rd(); return; }
-        F.sent = j.sent ? 'أُرسل الرمز ' + (F.fac === 'email_code' ? 'إلى بريدك' : 'إلى واتساب') + ' — صالح ' + fmtNum(Math.round((Number(j.expires_in_seconds) || 300) / 60)) + ' دقائق.' : 'أُرسل رمز قبل قليل — يمكنك إعادة الإرسال بعد ' + fmtNum(Number(j.retry_after_seconds) || 60) + ' ثانية.';
-        rd(); } })), F.sent ? e('small', { class: 'cu-dr-hint', role: 'status' }, F.sent) : null]) : null,
-      facs.length ? DS.editField(F.fac === 'totp' ? 'الرمز من تطبيق المصادقة' : F.fac === 'extra_code' ? 'الرمز الإضافي' : 'رمز التحقق', e('input', { class: 't2-input stl-sg-code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', dir: 'ltr', maxlength: '16', value: F.code || '', onInput: function (ev) { F.code = ev.target.value; } })) : null,
-      e('div', { class: 't2-pb-actions' }, [facs.length ? liveOk(DS.button(F.vbusy ? 'جارٍ التحقق…' : 'تحقّق', { tone: 'primary', ui: 'shield-check', disabled: !!F.vbusy, onClick: async function () {
-        if (F.vbusy) return;
-        const code = String(F.code || '').replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/\D/g, '');
-        if (code.length < 4) { F.err = 'اكتب الرمز كما وصلك.'; rd(); return; }
-        F.vbusy = true; F.err = ''; rd();
-        const j = await clPost('/api/security/gateway/verify', { purpose: 'settle_sign', factor: F.fac, code: code }).catch(function () { return null; });
-        F.vbusy = false;
-        if (!j || !j.ok || !j.grant_id) { F.err = (j && j.message) || 'الرمز غير صحيح.'; rd(); return; }
-        F.grant = j.grant_id; F.exp = Date.now() + (Number(j.expires_in) || 300) * 1000 - 5000; F.code = '';
-        if (acc) { F.step = 3; rd(); } else await stlSubmit(o, W); } })) : null, cancel])];
+        F.err = '';
+        window.TeraVault.step('settle_sign', { title: acc ? 'الموافقة على الفاتورة' : 'رفض الفاتورة', email: (LIVE.me && LIVE.me.email) || '' }).then(function (j) {
+          if (!j) return; F.grant = j.grant_id; F.exp = Date.now() + (Number(j.expires_in) || 300) * 1000 - 5000; if (acc) { F.step = 3; rd(); } else stlSubmit(o, W); }); } })), cancel])];
   } else {
     const tabs = [['draw', 'رسم على الشاشة'], ['type', 'كتابة الاسم'], ['upload', 'إرفاق صورة التوقيع']];
     const left = Math.max(0, Math.round((F.exp - Date.now()) / 1000));
@@ -27856,8 +27828,8 @@ if (LIVE.on) document.addEventListener('click', function (ev) {
 /* v498: «التحقق الإضافي للعملية الحساسة» أُلغي من عمليات الدفع لكل الأدوار — ويبقى لأمان الحساب وحساب المنشأة البنكي */
 const SENSITIVE_RE = /\/(whatsapp\/(link|pin|unlink)|password|recovery-code|sessions\/revoke|totp\/(start|disable)|security\/devices|org\/bank)/;
 async function clPost(path, body) {
-  if (window.TeraNotify && window.TeraNotify.enabled && window.TeraNotify.math && SENSITIVE_RE.test(String(path))) {
-    const okm = await window.TeraNotify.math({ title: 'تحقق إضافي لعملية حساسة', text: 'هذه العملية تمس أمان حسابك أو أموالك. أجب عن السؤال البسيط للمتابعة.' });
+  if (window.TeraNotify && window.TeraNotify.enabled && window.TeraVault && SENSITIVE_RE.test(String(path))) {
+    const okm = await window.TeraVault.sum('عملية حساسة');
     if (!okm) return { ok: false, message: 'أُلغيت العملية.' };
   }
   const t = await liveToken();
@@ -27869,58 +27841,10 @@ async function clPost(path, body) {
 }
 const liveOk = (b) => { b.setAttribute('data-live-ok', ''); return b; };
 const LIVE_FX = { email_code: 'رمز إلى البريد الإلكتروني', whatsapp_code: 'رمز عبر واتساب', totp: 'تطبيق المصادقة', recovery_code: 'الرقم الإضافي', extra_code: 'الرقم الإضافي' };
-const LIVE_FXM = { email_code: ['envelope-simple', 'رمز من 6 أرقام يصل إلى بريد الحساب'], whatsapp_code: ['wa', 'رمز يصل عبر واتساب إلى جوالك الموثّق'], totp: ['device-mobile', 'الرمز المتغيّر في تطبيق المصادقة'], recovery_code: ['key', 'الرقم الإضافي المحفوظ لديك'], extra_code: ['key', 'الرقم الإضافي المحفوظ لديك'] };
-/* خطوة التحقق الأمني الموحّدة (نفس بوابة الخادم): اختيار الوسيلة ← إرسال الرمز ← إدخاله ← منحة صالحة للعملية */
+/* خطوة التحقق الأمني الموحّدة: خزنة التحقق (TeraVault.step في gate.js) تُفتح عند تنفيذ العملية، ثم منحة صالحة لها */
 function liveGate(purpose, st) {
-  const box = e('div', { class: 't2-stack-tight' }), msg = e('small', { class: 'cu-dr-hint', role: 'status' }, '');
-  const sel = e('select', { class: 't2-input', 'aria-label': 'وسيلة التحقق' }), code = e('input', { class: 't2-input', dir: 'ltr', inputmode: 'numeric', maxlength: '8', autocomplete: 'one-time-code', placeholder: '000000', 'aria-label': 'رمز التحقق' });
-  const cards = e('div', { class: 't2-mp', role: 'radiogroup', 'aria-label': 'وسيلة التحقق' });
-  /* خانات الرمز الست كما في العيّنة: انتقال تلقائي، لصق، وعدّاد الصلاحية وإعادة الإرسال */
-  const otpH = e('div', { class: 'otp-h' }), otpF = e('div', { class: 'otp-f' }), boxes = [0, 1, 2, 3, 4, 5].map(function (i) { return e('input', { class: 'otp-i', inputmode: 'numeric', maxlength: '1', autocomplete: i ? 'off' : 'one-time-code', 'aria-label': 'الرقم ' + (i + 1),
-    onInput: function (ev) { const v = String(ev.target.value).replace(/[٠-٩]/g, function (x) { return String(x.charCodeAt(0) - 0x660); }).replace(/\D/g, '').slice(-1); ev.target.value = v; if (v && i < 5) boxes[i + 1].focus(); code.value = boxes.map(function (x) { return x.value; }).join(''); },
-    onKeydown: function (ev) { if (ev.key === 'Backspace' && !ev.target.value && i > 0) boxes[i - 1].focus(); },
-    onPaste: function (ev) { const t = ((ev.clipboardData && ev.clipboardData.getData('text')) || '').replace(/\D/g, '').slice(0, 6); if (!t) return; ev.preventDefault(); boxes.forEach(function (x, j) { x.value = t[j] || ''; }); code.value = t; boxes[Math.min(t.length, 5)].focus(); } }); });
-  const otp = e('div', { class: 'otp', hidden: true }, [otpH, e('div', { class: 'otp-g', dir: 'ltr' }, boxes), otpF]);
-  const showOtp = function (f, sent) {
-    otp.hidden = false; otpH.innerHTML = ''; otpF.innerHTML = '';
-    otpH.appendChild(frag(tile(f === 'totp' ? 'device' : f === 'whatsapp_code' ? 'wa' : f === 'email_code' ? 'email' : 'key')));
-    otpH.appendChild(e('span', {}, f === 'totp' ? 'أدخل الرمز الظاهر في تطبيق المصادقة' : f === 'email_code' ? ['أُرسل رمز التحقق إلى ', e('b', {}, 'بريدك الإلكتروني ' + ((LIVE.me && LIVE.me.email) || ''))] : f === 'whatsapp_code' ? ['أُرسل رمز التحقق إلى ', e('b', {}, 'واتساب')] : 'أدخل الرقم الإضافي'));
-    if (sent) { const now = Date.now(); otpF.appendChild(e('span', {}, ['صالح لمدة ', e('b', { 'data-otp-left': String(now + OTP_TTL * 1000) }, '05:00')])); otpF.appendChild(liveOk(e('button', { type: 'button', class: 'fx-link', 'data-otp-resend': String(now + ((sent.retry || OTP_RESEND) * 1000)), disabled: true, onClick: function () { send.click(); } }, 'إعادة الإرسال'))); }
-    boxes.forEach(function (x) { x.value = ''; }); code.value = ''; setTimeout(function () { try { boxes[0].focus(); } catch (err) { void err; } }, 30);
-  };
-  const fill = function (L) {
-    L = L.length ? L : ['email_code']; sel.innerHTML = ''; cards.innerHTML = '';
-    L.forEach(function (f, i) {
-      sel.appendChild(e('option', { value: f }, LIVE_FX[f] || f));
-      const m = LIVE_FXM[f] || ['shield-check', ''];
-      const b = e('button', { type: 'button', class: 't2-mp-i' + (i === 0 ? ' is-on' : ''), role: 'radio', 'aria-checked': String(i === 0), 'data-live-ok': '', onClick: function () {
-        sel.value = f; cards.querySelectorAll('.t2-mp-i').forEach(function (x) { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
-        msg.textContent = ''; send.hidden = !(f === 'email_code' || f === 'whatsapp_code'); if (send.hidden) showOtp(f, null); else otp.hidden = true; } },
-        [e('span', { class: 't2-mp-ic' }, frag(tile(m[0]))), e('span', { class: 't2-mp-t' }, [e('span', { class: 't2-mp-n' }, LIVE_FX[f] || f), m[1] ? e('span', { class: 't2-mp-d' }, m[1]) : null])]);
-      cards.appendChild(b);
-    });
-    sel.value = L[0];
-  };
-  fill(Array.isArray(LIVE_DATA.factors) && LIVE_DATA.factors.length ? LIVE_DATA.factors : ['email_code']);
-  /* v533: الوسائل المتاحة لهذا الغرض (البريد دائمًا وواتساب إن كان مربوطًا) — دون تغيير قائمة الوسائل المفعّلة */
-  clApi('/api/security/gateway/factors?purpose=' + encodeURIComponent(purpose)).then(function (j) { const L = liveFactorKeys(j); if (L.length) fill(L); }).catch(function () { /* البريد افتراضيًا */ });
-  const send = liveOk(DS.button('أرسل الرمز', { size: 'sm', onClick: async function () {
-    const f = sel.value; if (f !== 'email_code' && f !== 'whatsapp_code') { showOtp(f, null); return; }
-    send.disabled = true; msg.textContent = 'جارٍ الإرسال…';
-    const d = await clPost(f === 'whatsapp_code' ? '/api/security/gateway/whatsapp' : '/api/security/gateway/email', { purpose: purpose }).catch(function () { return null; });
-    msg.textContent = d && d.ok ? (d.sent === false ? 'الرمز السابق ما زال صالحًا — أدخله.' : '') : ((d && d.message) || 'تعذّر إرسال الرمز.');
-    if (d && d.ok) { showOtp(f, { retry: Number(d.retry_after_seconds) || OTP_RESEND }); send.hidden = true; }
-    setTimeout(function () { send.disabled = false; }, ((d && Number(d.retry_after_seconds)) || 30) * 1000);
-  } }));
-  st.grant = async function () {
-    const c = String(code.value || '').replace(/[٠-٩]/g, function (x) { return String(x.charCodeAt(0) - 0x660); }).replace(/\D/g, '');
-    if (!c) throw new Error('أدخل رمز التحقق.');
-    const g = await clPost('/api/security/gateway/verify', { purpose: purpose, factor: sel.value, code: c });
-    if (!g || g.ok !== true || !g.grant_id) { code.value = ''; boxes.forEach(function (x) { x.value = ''; }); throw new Error((g && g.message) || 'رمز التحقق غير صحيح أو انتهت صلاحيته.'); }
-    return g.grant_id;
-  };
-  sel.hidden = true; box.appendChild(e('span', { class: 't2-field-k' }, 'اختر وسيلة التحقق')); box.appendChild(cards); box.appendChild(sel); box.appendChild(lvRow([send])); code.hidden = true; box.appendChild(code); box.appendChild(otp); box.appendChild(msg);
-  return box;
+  st.grant = async function () { const g = await window.TeraVault.step(purpose, { email: (LIVE.me && LIVE.me.email) || '' }); if (!g) throw new Error('أُلغي التحقق، ولم تُنفَّذ العملية.'); return g.grant_id; };
+  return e('div', { class: 't2-stack-tight' }, [DS.note('info', 'رمز تحقق عند التنفيذ', 'بعد الضغط تختار الوسيلة وتكتب الرمز.')]);
 }
 /* شروط كلمة المرور كما يطبّقها الخادم */
 function livePwRules(v) {
@@ -28223,11 +28147,12 @@ function liveTotpPage() {
     try {
       const r = await clPost('/api/account/totp/start', { current_password: st.pw(), grant_id: await st.grant() });
       if (!r.ok) throw new Error(r.message || 'تعذّرت التهيئة.');
-      const code = e('input', { class: 't2-input', dir: 'ltr', inputmode: 'numeric', maxlength: '8', 'aria-label': 'رمز التطبيق', placeholder: '000000' });
       const qr = e('div', { class: 'lv-qr' }); qr.innerHTML = String(r.qr_svg || '').replace(/<script[\s\S]*?<\/script>/gi, '');
-      const ok = liveOk(DS.button('تأكيد التفعيل', { tone: 'primary', onClick: async function () { const c = await clPost('/api/account/totp/confirm', { code: String(code.value || '').replace(/\D/g, '') }); out.innerHTML = ''; out.appendChild(c.ok ? DS.note('ok', 'تم تفعيل تطبيق المصادقة', c.message || '') : DS.note('warn', 'لم يُفعَّل', c.message || 'الرمز غير صحيح.')); if (c.ok) { LVS.app = true; if (Array.isArray(LIVE_DATA.factors) && LIVE_DATA.factors.indexOf('totp') < 0) LIVE_DATA.factors.push('totp'); } } }));
+      const ok = liveOk(DS.button('اكتب الرمز الظاهر', { tone: 'primary', ui: 'key', onClick: function () { let c = {}; window.TeraVault.flow({ title: 'تطبيق المصادقة', steps: ['المسح', 'الرمز'], code: { k: 'totp' }, doneSub: 'فُعّل تطبيق المصادقة.', cancel: function () { /* يبقى الرمز المصوّر ظاهرًا */ },
+        verify: function (k, v) { return clPost('/api/account/totp/confirm', { code: v }).catch(function () { return null; }).then(function (r) { c = r || {}; return c.ok ? { ok: true } : { ok: false, message: c.message || 'الرمز غير صحيح.' }; }); },
+        done: function () { out.innerHTML = ''; out.appendChild(c.ok ? DS.note('ok', 'تم تفعيل تطبيق المصادقة', c.message || '') : DS.note('warn', 'لم يُفعَّل', c.message || 'الرمز غير صحيح.')); if (c.ok) { LVS.app = true; if (Array.isArray(LIVE_DATA.factors) && LIVE_DATA.factors.indexOf('totp') < 0) LIVE_DATA.factors.push('totp'); } } }); } }));
       area.innerHTML = ''; area.appendChild(lvSteps([['حمّل التطبيق', 'Google أو Microsoft Authenticator'], ['امسح الرمز', 'أو أدخل المفتاح اليدوي'], ['أدخل الرمز الظاهر', '6 أرقام تتغير كل 30 ثانية']], 1)); area.appendChild(DS.note('info', 'امسح الرمز بتطبيق المصادقة', r.message || 'امسح الرمز من تطبيق المصادقة ثم أدخل الرمز الظاهر.')); area.appendChild(qr);
-      area.appendChild(lvFields([lvField('المفتاح اليدوي', r.manual_key || '—')])); area.appendChild(DS.editField('الرمز الظاهر في التطبيق', code)); area.appendChild(e('div', { class: 't2-pb-actions' }, [ok]));
+      area.appendChild(lvFields([lvField('المفتاح اليدوي', r.manual_key || '—')])); area.appendChild(e('div', { class: 't2-pb-actions' }, [ok]));
     } catch (err) { if (err && err.message === 'auth') return; out.appendChild(DS.note('warn', 'تعذّرت التهيئة', (err && err.message) || '')); }
     start.disabled = false;
   } }));
@@ -43336,17 +43261,11 @@ async function lwaSend() {
   const j = await clPost('/api/account/whatsapp/code', { wa: wa }).catch(function () { return null; });
   LWA.busy = false;
   if (!j || j.ok !== true) { LWA.note = ['warn', (j && j.message) || 'تعذّر إرسال الرمز. أعد المحاولة بعد قليل.']; draw(); return; }
-  LWA.wa = wa; LWA.len = Number(j.otp_length) || 6; LWA.code = ''; LWA.st = 'otp';
-  LWA.note = ['ok', j.sent === false ? 'الرمز السابق ما زال صالحًا — أدخله.' : 'أُرسل رمز التحقق إلى واتساب ' + (j.wa_masked || '') + ' من الرقم الرسمي لمنصة تيرا.']; draw();
-}
-async function lwaVerify() {
-  const c = String(LWA.code || '').replace(/\D/g, '');
-  if (c.length !== LWA.len) { LWA.note = ['warn', 'أدخل الرمز كاملًا (' + LWA.len + ' أرقام).']; draw(); return; }
-  LWA.busy = true; draw();
-  const j = await clPost('/api/account/whatsapp/verify', { wa: LWA.wa, code: c }).catch(function () { return null; });
-  LWA.busy = false; LWA.code = '';
-  if (!j || j.ok !== true || !j.wa_proof) { LWA.note = ['warn', (j && j.message) || 'رمز التحقق غير صحيح أو انتهت صلاحيته.']; draw(); return; }
-  LWA.proof = j.wa_proof; LWA.st = 'pin'; LWA.note = null; draw();
+  LWA.wa = wa; LWA.note = null; draw();
+  window.TeraVault.flow({ title: 'ربط واتساب', steps: ['الرقم', 'الرمز'], code: { k: 'wa', d: j.wa_masked || wa, len: Number(j.otp_length) || 6, wait: Number(j.retry_after_seconds) || 60, msg: j.sent === false ? 'الرمز السابق ما زال صالحًا.' : '' }, doneSub: 'أكمل رمز التعريف.',
+    send: function () { return clPost('/api/account/whatsapp/code', { wa: wa }).catch(function () { return null; }).then(function (r) { return r && r.ok === true ? { ok: true, wait: Number(r.retry_after_seconds) || 60, len: Number(r.otp_length) || 6 } : { ok: false, message: r && r.message }; }); },
+    verify: function (k, c) { return clPost('/api/account/whatsapp/verify', { wa: wa, code: c }).catch(function () { return null; }).then(function (r) { if (!r || r.ok !== true || !r.wa_proof) return { ok: false, message: (r && r.message) || 'رمز التحقق غير صحيح أو انتهت صلاحيته.' }; LWA.proof = r.wa_proof; return { ok: true }; }); },
+    cancel: function () { lwaReset('num'); draw(); }, done: function () { LWA.st = 'pin'; draw(); } });
 }
 function liveWaPage() {
   if (!LWA.info) lwaLoad();
@@ -43356,7 +43275,7 @@ function liveWaPage() {
   const linked = link.status === 'active', otpOn = !I || I.otp !== false, pinSet = !!pin.set;
   const D = function (v) { return v ? bdiD(String(v).replace('T', ' ').slice(0, 16)) : '—'; };
   const masked = link.wa_masked ? ltr(link.wa_masked) : '—';
-  const at = { num: 0, otp: 1, pin: 3, done: 4 }[LWA.st];
+  const at = { num: 0, pin: 3, done: 4 }[LWA.st];
   const steps = lvSteps([['الرقم', 'رقم جوالك المفعّل عليه واتساب.'], ['رمز التحقق', 'يصلك على واتساب من الرقم الرسمي.'], ['تم التحقق', 'تأكدنا أن الرقم رقمك.'], ['رمز التعريف', '4 أرقام تختارها وتؤكّدها.'], ['تم الحفظ', 'تم تسجيل رقمك واعتماده.']], at == null ? (linked ? 4 : 0) : at);
   const note = LWA.note ? DS.note(LWA.note[0], LWA.note[1], '') : null;
   const cancel = liveOk(DS.button('إلغاء', { onClick: function () { lwaReset(''); draw(); } }));
@@ -43367,9 +43286,6 @@ function liveWaPage() {
       DS.editField('رقم الجوال (واتساب)', DS.input({ numeric: true, value: LWA.num, placeholder: '5XXXXXXXX', onInput: function (v) { LWA.num = v; } }))]),
     e('small', { class: 'rv-sm' }, 'بدون الصفر في البداية · يقبل الأرقام الدولية'), note,
     lvRow([liveOk(DS.button(LWA.busy ? 'جارٍ الإرسال…' : 'أرسل رمز التحقق عبر واتساب', { tone: 'primary', ui: 'chat-circle-dots', disabled: LWA.busy, onClick: lwaSend })), cancel])]);
-  else if (LWA.st === 'otp') flow = lvPanel('أدخل رمز التحقق', DS.badge('الخطوة 2 من 5', null), [note,
-    DS.editField('رمز التحقق', segBoxes({ label: 'رمز التحقق', ac: 'one-time-code', segs: function () { return Array(LWA.len).fill(1); }, get: function () { return LWA.code; }, set: function (v) { LWA.code = v.slice(0, LWA.len); }, onFull: function () { lwaVerify(); } })),
-    lvRow([liveOk(DS.button(LWA.busy ? 'جارٍ التحقق…' : 'تحقق', { tone: 'primary', ui: 'check', disabled: LWA.busy, onClick: lwaVerify })), liveOk(DS.button('إعادة إرسال الرمز', { size: 'sm', onClick: lwaSend })), liveOk(DS.button('تغيير الرقم', { size: 'sm', onClick: function () { lwaReset('num'); draw(); } })), cancel])]);
   else if (LWA.st === 'pin' || LWA.st === 'pinonly') {
     const only = LWA.st === 'pinonly', st0 = {}, out = e('div', { role: 'status' });
     const go1 = liveOk(DS.button('تأكيد وحفظ', { tone: 'primary', ui: 'check', onClick: async function () {
@@ -45886,49 +45802,16 @@ async function lvFinSave(d, stay) {
   S.toast = 'حُفظت ' + d.t; draw(); if (!stay) toTop(); /* v584 */
 }
 /* ═════ v576: طلب «تحقق من أهليتك مع شركائنا» إلى الخادم — التحقق برمز للحساب غير المسجّل، والمرفق إلى المخزن الخاص ═════ */
-const EG_F = { totp: 'تطبيق المصادقة', extra_code: 'الرمز الإضافي', email_code: 'رمز عبر البريد الإلكتروني', whatsapp_code: 'رمز عبر واتساب' };
 const eligGrantOk = () => !!(S.eg && S.eg.grant && S.eg.exp > Date.now());
 function eligVerifyBox() {
   if (!LIVE.on) return null;
   const V = S.eg || (S.eg = {}), miss = S.miss.indexOf('eg_grant') >= 0;
   if (eligGrantOk()) return e('div', { class: 'rel-otp is-ok is-wide' }, [e('span', { class: 'rel-otp-ic' }, frag(ui('check-circle', 20))), e('span', {}, [e('b', {}, 'تم التحقق'), e('small', {}, 'أرسل الطلب خلال ' + fmtNum(Math.max(1, Math.ceil((V.exp - Date.now()) / 60000))) + ' دقائق، وإلا أعد التحقق.')])]);
-  if (!V.facs && !V.fbusy && !V.ferr) {
-    V.fbusy = true;
-    clApi('/api/security/gateway/factors?purpose=elig_account').then(function (j) { V.fbusy = false; V.facs = (j.factors || []).filter(function (x) { return x && EG_F[x.factor]; }); if (!V.fac && V.facs.length) V.fac = V.facs[0].factor; draw(); })
-      .catch(function (err) { V.fbusy = false; if (err && err.message === 'auth') return; V.ferr = (err && err.message) || 'تعذّر تحميل وسائل التحقق.'; draw(); });
-  }
-  const facs = V.facs || [], send = V.fac === 'email_code' || V.fac === 'whatsapp_code';
-  const code = e('input', { class: 't2-input rel-otp-i', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '16', dir: 'ltr', placeholder: '••••••', 'aria-label': 'رمز التحقق', value: V.code || '', onInput: function (ev) { V.code = ev.target.value; } });
-  const doSend = async function () {
-    if (V.sbusy) return; V.sbusy = true; V.err = ''; draw();
-    const j = await clPost('/api/security/gateway/' + (V.fac === 'email_code' ? 'email' : 'whatsapp'), { purpose: 'elig_account' }).catch(function () { return null; });
-    V.sbusy = false;
-    if (!j || j.ok === false) { V.err = (j && j.message) || 'تعذّر إرسال الرمز.'; draw(); return; }
-    V.sent = j.sent ? 'أُرسل الرمز ' + (V.fac === 'email_code' ? 'إلى بريدك' : 'إلى واتساب') + ' — صالح ' + fmtNum(Math.round((Number(j.expires_in_seconds) || 300) / 60)) + ' دقائق.' : 'أُرسل رمز قبل قليل — يمكنك إعادة الإرسال بعد ' + fmtNum(Number(j.retry_after_seconds) || 60) + ' ثانية.';
-    draw();
-  };
-  const doVerify = async function () {
-    if (V.vbusy) return;
-    const c = relNum(V.code || '').replace(/\D/g, '');
-    if (c.length < 4) { V.err = 'اكتب الرمز كما وصلك.'; draw(); return; }
-    V.vbusy = true; V.err = ''; draw();
-    const j = await clPost('/api/security/gateway/verify', { purpose: 'elig_account', factor: V.fac, code: c }).catch(function () { return null; });
-    V.vbusy = false;
-    if (!j || !j.ok || !j.grant_id) { V.err = (j && j.message) || 'الرمز غير صحيح.'; draw(); return; }
-    V.grant = j.grant_id; V.exp = Date.now() + (Number(j.expires_in) || 300) * 1000 - 5000; V.code = '';
-    S.miss = S.miss.filter(function (k) { return k !== 'eg_grant'; }); snack('تم التحقق.'); draw();
-  };
+  const go = function () { window.TeraVault.step('elig_account', { title: 'التحقق من الحساب', sub: 'لأن الحساب غير مسجّل لدينا.', email: (LIVE.me && LIVE.me.email) || '' }).then(function (j) {
+    if (!j) return; V.grant = j.grant_id; V.exp = Date.now() + (Number(j.expires_in) || 300) * 1000 - 5000; S.miss = S.miss.filter(function (k) { return k !== 'eg_grant'; }); snack('تم التحقق.'); draw(); }); };
   return e('div', { class: 'rel-otp is-wide' + (miss ? ' is-missing' : ''), 'data-ak': 'f:eg_grant' }, [
     e('div', { class: 'rel-otp-h' }, [e('span', { class: 'rel-otp-ic' }, frag(ui('shield-check', 20))), e('span', {}, [e('b', {}, 'التحقق برمز'), e('small', {}, 'الحساب غير المسجّل لدينا يلزمه تحققك قبل الإرسال.')])]),
-    V.fbusy ? e('small', { class: 'rel-otp-hint' }, 'جارٍ تحميل وسائل التحقق…') : null,
-    V.ferr ? e('small', { class: 'rel-otp-err', role: 'alert' }, V.ferr) : null,
-    V.facs && !facs.length ? e('small', { class: 'rel-otp-err' }, 'لا وسيلة تحقق متاحة — أكمل بريدك أو اربط واتساب من «مركز الأمان» ثم عد.') : null,
-    facs.length > 1 ? DS.select({ value: V.fac, options: facs.map(function (x) { return [x.factor, x.label || EG_F[x.factor]]; }), onChange: function (v) { V.fac = v; V.sent = ''; V.code = ''; V.err = ''; draw(); } })
-      : facs.length ? e('small', { class: 'rel-otp-hint' }, facs[0].label || EG_F[facs[0].factor]) : null,
-    facs.length && send ? e('div', { class: 'rel-otp-f' }, [liveOk(DS.button(V.sbusy ? 'جارٍ الإرسال…' : V.sent ? 'إعادة الإرسال' : 'إرسال الرمز', { size: 'sm', tone: V.sent ? null : 'primary', ui: 'paper-plane-tilt', disabled: !!V.sbusy, onClick: doSend }))]) : null,
-    V.sent ? e('small', { class: 'rel-otp-hint', role: 'status' }, V.sent) : null,
-    facs.length ? e('div', { class: 'rel-otp-f' }, [code, liveOk(DS.button(V.vbusy ? 'جارٍ التحقق…' : 'تحقق', { size: 'sm', tone: 'primary', ui: 'check', disabled: !!V.vbusy, onClick: doVerify }))]) : null,
-    V.err ? e('small', { class: 'rel-otp-err', role: 'alert' }, V.err) : null]);
+    e('div', { class: 'rel-otp-f' }, [liveOk(DS.button('تحقق الآن', { size: 'sm', tone: 'primary', ui: 'shield-check', onClick: go }))])]);
 }
 /* رفع مرفق برابط موقّع إلى المخزن الخاص (نفس طريقة إيصال التحويل) */
 async function lvUploadSigned(ep, f) {

@@ -34,7 +34,8 @@
     STEPS.forEach(function (l, i) { if (i) out.push(el('span', { class: 'cq-sep' + (i <= at ? ' is-dn' : '') })); out.push(el('div', { class: 'cq-st' + (i < at ? ' is-dn' : i === at ? ' is-on' : ''), 'aria-current': i === at ? 'step' : null }, [el('i', { text: i < at ? '✓' : String(i + 1) }), el('b', { text: l })])); });
     return el('div', { class: 'cq-steps', role: 'list', 'aria-label': 'المراحل' }, out);
   }
-  function paint(nodes, center) { app.innerHTML = ''; app.className = 'cq-main' + (center ? ' is-center' : ''); nodes.forEach(function (n) { if (n) app.appendChild(n); }); window.scrollTo(0, 0); }
+  var VF = null;
+  function paint(nodes, center) { if (VF) { VF.end(); VF = null; } app.innerHTML = ''; app.className = 'cq-main' + (center ? ' is-center' : ''); nodes.forEach(function (n) { if (n) app.appendChild(n); }); window.scrollTo(0, 0); }
   function done(ok, title, text, btn) { paint([card([icon(ok ? 'check' : 'alert', true), el('h1', { class: 'cq-h1', text: title }), el('p', { class: 'cq-muted', text: text }), btn ? el('div', { class: 'cq-btns is-one' }, [btn]) : null], 'cq-done' + (ok ? '' : ' is-off'))], true); }
   /* v1175: المهلة مجانية أو برسوم — الرسوم يحددها فريق تيرا، والعميل يختار طريقة إضافتها */
   function feeTot() { var t = (S.v && S.v.fee_total) || (S.info && S.info.fee_total); return Number(t) || 0; }
@@ -121,40 +122,17 @@
     verifyPage();
   }
 
-  /* ── 1) التحقق برمز ── */
+  /* ── 1) التحقق برمز: خزنة التحقق (TeraVault في gate.js) ── */
   function verifyPage() {
     var I = S.info || {};
-    var head = [el('div', { class: 'cq-vh' }, [TeraOtp.hero(), el('h1', { class: 'cq-h1', text: I.ext ? 'تمديد مهلة السداد' : 'طلب مهلة سداد' })]), extBox(),
-      el('span', { class: 'cq-no', text: 'الدفعة ' + I.seq + (I.n ? ' من ' + I.n : '') + ' · ' + (I.contract_no || '') }),
-      el('p', { class: 'cq-muted', text: (I.name ? 'أهلًا ' + I.name + '، ' : '') + (I.code === false ? 'اضغط «متابعة» لعرض دفعتك.' : 'للحفاظ على خصوصيتك نرسل رمز تحقق إلى وسيلتك المسجلة قبل عرض دفعتك.') }),
-      I.link_expires ? el('p', { class: 'gr-note', text: 'الرابط صالح حتى ' + when(I.link_expires) }) : null];
-    if (!S.sent) {
-      var F = I.factors || []; if (I.code === false) F = F.slice(0, 1); /* stf_832: الرمز موقوف من مركز الأمان */
-      var ch = el('div', { class: 'cq-ch' }, F.map(function (f) {
-        return el('button', { type: 'button', disabled: S.busy, onclick: function () { send(f); } }, I.code === false ? ['متابعة'] : [icon(f === 'whatsapp' ? 'chat' : 'mail'), el('span', {}, [f === 'whatsapp' ? 'أرسل الرمز إلى واتساب ' : 'أرسل الرمز إلى البريد ', el('bdi', { dir: 'ltr', text: (I.masked || {})[f] || '' })])]);
-      }));
-      paint([steps(0), free(), card(head.concat([F.length ? ch : el('p', { class: 'cq-err', text: 'لا توجد وسيلة تحقق مرتبطة بحسابك. تواصل مع فريق تيرا.' }), S.err ? el('p', { class: 'cq-err', text: S.err }) : null]), 'tov-c')]);      return;
-    }
-    var bx = TeraOtp.box({ bad: !!S.err, full: verify, enter: verify });
-    paint([steps(0), card(head.concat([el('p', { class: 'tov-to' }, ['اكتب الرمز الذي أرسلناه إلى', TeraOtp.dest(S.ch, (I.masked || {})[S.ch])]), bx.node, S.err ? el('p', { class: 'cq-err', text: S.err }) : null,
-      el('div', { class: 'cq-btns' }, [el('button', { type: 'button', class: 'pri', disabled: S.busy, onclick: function () { verify(bx.value()); } }, ['تحقق']),
-        el('button', { type: 'button', onclick: function () { S.sent = false; S.err = ''; verifyPage(); } }, ['وسيلة أخرى'])])]), 'tov-c')]);
-    bx.focus();
-  }
-  async function send(ch) {
-    if (S.busy) return; S.busy = true; S.err = ''; S.ch = ch; verifyPage();
-    try { var j = await api('send', { channel: ch }); S.busy = false; if (j.ok && j.auto) return verify(j.auto); if (j.ok || j.code === 'RESEND_TOO_SOON') { S.sent = true; if (!j.ok) S.err = msgOf(j); } else S.err = msgOf(j, 'تعذّر إرسال الرمز.'); verifyPage(); } catch (e) { S.busy = false; }
-  }
-  async function verify(code) {
-    if (S.busy) return;
-    if (!/^\d{6}$/.test(String(code || '').trim())) { S.err = 'أدخل الرمز المكوّن من 6 أرقام.'; verifyPage(); return; }
-    S.busy = true; S.err = '';
-    try {
-      var j = await api('verify', { channel: S.ch, code: String(code).trim() }); S.busy = false;
-      if (!j.ok) { S.err = msgOf(j, 'الرمز غير صحيح.'); verifyPage(); return; }
-      S.grant = j.grant; try { sessionStorage.setItem(GK, j.grant); sessionStorage.setItem(GK + '.c', S.ch); } catch (e) { void e; }
-      load();
-    } catch (e) { S.busy = false; }
+    paint([]);
+    VF = TeraVault.flow({
+      host: app, place: 'link', demo: !!PV, nocode: I.code === false, via: (I.factors || []).map(function (f) { return { k: f, d: (I.masked || {})[f] || '' }; }),
+      sub: (I.name ? 'أهلًا ' + I.name + '، ' : '') + (I.ext ? 'تمديد مهلة السداد' : 'مهلة سداد') + ' للدفعة ' + I.seq + (I.n ? ' من ' + I.n : '') + (I.link_expires ? '. الرابط صالح حتى ' + when(I.link_expires) + '.' : '.'),
+      send: function (k) { return api('send', { channel: k }).then(function (j) { var again = !j.ok && j.code === 'RESEND_TOO_SOON'; return { ok: !!j.ok || again, note: again ? msgOf(j) : '', auto: j.auto, message: msgOf(j, 'تعذّر إرسال الرمز.'), wait: Number(j.resend_after_seconds || j.retry_after_seconds) || 60 }; }, function () { return { gone: true }; }); },
+      verify: function (k, c) { return api('verify', { channel: k, code: c }).then(function (j) { if (!j.ok) return { ok: false, message: msgOf(j, 'الرمز غير صحيح.') }; S.grant = j.grant; S.ch = k; try { sessionStorage.setItem(GK, j.grant); sessionStorage.setItem(GK + '.c', k); } catch (e) { void e; } return { ok: true }; }, function () { return { gone: true }; }); },
+      done: function () { load(); }
+    });
   }
 
   /* ── 2) الموعد والتوقيع ── */
