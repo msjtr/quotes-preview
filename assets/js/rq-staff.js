@@ -67,10 +67,10 @@ var OFS = [
   { t: 'الردود والرسائل', ic: 'chat', tone: 'navy', L: [['replies', 'ردود الفريق', 'chat'], ['reasons', 'أسباب اعتذار العميل', 'x'], ['msgs', 'رسائل العميل', 'send']] },
   { t: 'رابط العميل الخاص', ic: 'user', tone: 'violet', L: [['link', 'المدة والدخول', 'clock'], ['fields', 'حقول النموذج', 'edit'], ['acks', 'الإقرارات', 'check'], ['pages', 'معاينة الصفحات', 'eye']] },
   { t: 'رابط الإعلانات العام', ic: 'mega', tone: 'red', L: [['ad:link', 'الرابط', 'send'], ['ad:wa', 'رقم الاستقبال', 'phone'], ['ad:replies', 'الردود السريعة', 'chat'], ['ad:fields', 'حقول النموذج', 'edit'], ['ad:acks', 'الإقرارات', 'check'], ['ad:pages', 'معاينة الصفحات', 'eye']] },
-  { t: 'عروض الأهلية والمتجر', ic: 'file', tone: 'saffron', L: [['t:pq', 'عرض سعر الشركاء', 'file'], ['t:sq', 'عرض سعر المتجر', 'bag'], ['t:cq', 'عرض حسب الطلب', 'edit'], ['disc', 'الخصم', 'coin'], ['sla', 'مدة الإنجاز', 'clock']] }];
+  { t: 'الخصم في العروض', ic: 'star', tone: 'saffron', L: [['disc', 'الخصم في العروض', 'star']] }]; /* v2307: قوالب المستندات ومدد الإنجاز مكانها «إعدادات النظام» وحدها، والخصم هنا وحده */
 /* المركز كله لمن له «إعدادات النظام»، ومن له عرض رابط الإعلانات وحده يرى مجموعته (نسخ الرابط والردود السريعة) كما في صفحته السابقة */
 function ofs() { return X().may('set') ? OFS : OFS.filter(function (g) { return g.ic === 'mega'; }); }
-function ofItem(x) { var k = x[0]; return k.slice(0, 2) === 't:' ? Object.assign(tplItem(k.slice(2), x[1]), { cls: 'is-esx' }) : own(k, x[1], x[2], function (N) { return k.slice(0, 3) === 'ad:' ? N.ads(k.slice(3)) : k === 'disc' || k === 'sla' ? N.sys(k) : N.pset(k); }); }
+function ofItem(x) { var k = x[0]; return own(k, x[1], x[2], function (N) { return k.slice(0, 3) === 'ad:' ? N.ads(k.slice(3)) : k === 'disc' ? N.sys(k) : N.pset(k); }); }
 
 var KIND = {
   elig: { t: 'الأهلية', ic: 'idc', tone: 'sky', steps: ['الاستلام', 'المراجعة', 'العرض', 'الاعتماد', 'رد العميل', 'إجراءات الإدارة', 'التنفيذ'],
@@ -358,10 +358,10 @@ function theSets(P) {
   var OF = ofs(), gi = Math.min(P.sg || 0, OF.length - 1), G = OF[gi], i = Math.min(P.si || 0, G.L.length - 1), it = ofItem(G.L[i]), slim = P.R.clientWidth < 760, why = tr(P) ? 'الإعدادات للاطلاع في فترة التجربة حتى لا يتأثر القسم الحالي.' : '';
   var mv = function (g, n) { return function () { if (g === gi && n === i) return; var go = function () { leave(P); P.sg = g; P.si = n; paint(P); }; if (window.__setx) window.__setx.leave(go); else go(); }; };
   var pane = host(P, 's:' + it.id, 'is-set rqm-set ' + (it.cls || ''), it.open, it.off, why);
-  var sub = function () { return el('div', { class: 'rqg-i', role: 'group', 'aria-label': 'صفحات ' + G.t }, G.L.map(function (x, n) { return el('button', { type: 'button', 'aria-pressed': n === i ? 'true' : 'false', 'data-live-ok': '', onclick: mv(gi, n) }, [x[1]]); })); };
+  var sub = function () { return G.L.length < 2 ? null : el('div', { class: 'rqg-i', role: 'group', 'aria-label': 'صفحات ' + G.t }, G.L.map(function (x, n) { return el('button', { type: 'button', 'aria-pressed': n === i ? 'true' : 'false', 'data-live-ok': '', onclick: mv(gi, n) }, [x[1]]); })); };
   var back = el('button', { type: 'button', class: 'rqm-bk', 'data-live-ok': '', onclick: function () { to(P, 'list'); } }, [ic('right', 16, 2.6), 'العودة إلى العروض']);
   var nav = el('nav', { class: 'rqm-ix rqg', 'aria-label': 'إعدادات ' + P.t }, [slim ? null : back].concat(OF.map(function (g, n) { return [el('button', { type: 'button', class: 'rqm-ii', 'aria-expanded': n === gi ? 'true' : 'false', 'data-live-ok': '', onclick: mv(n, 0) }, [tile(g.ic, g.tone, slim ? 28 : 32), el('span', {}, [g.t])]), !slim && n === gi ? sub() : null]; }).reduce(function (a, b) { return a.concat(b); }, [])));
-  return el('section', { class: 'rqm-sh is-set is-ofs' + (slim ? ' is-top' : ''), style: '--c:' + ({ sky: '#4F86F0', navy: '#1D3F86', violet: '#9B87F5', red: '#FF8370', saffron: '#F5A73B' })[G.tone] }, [slim ? back : null, nav, slim ? sub() : null, el('div', { class: 'rqm-wk' }, [el('header', { class: 'rqm-wh' }, [tile(G.L[i][2], G.tone, 36), el('h2', {}, [it.t]), el('small', {}, [G.t]), tr(P) ? pill('للاطلاع فقط', 'slate') : null]), pane])]); }
+  return el('section', { class: 'rqm-sh is-set is-ofs' + (slim ? ' is-top' : ''), style: '--c:' + ({ sky: '#4F86F0', navy: '#1D3F86', violet: '#9B87F5', red: '#FF8370', saffron: '#F5A73B' })[G.tone] }, [slim ? back : null, nav, slim ? sub() : null, el('div', { class: 'rqm-wk' }, [el('header', { class: 'rqm-wh' }, [tile(G.L[i][2], G.tone, 36), el('h2', {}, [it.t]), G.L.length < 2 ? null : el('small', {}, [G.t]), tr(P) ? pill('للاطلاع فقط', 'slate') : null]), pane])]); }
 /* «عرض جديد»: لمن العرض؟ كل إجابة تفتح طريقها القائم في النظام */
 /* عرض متجر جديد من الفريق (stf_848): الخادم يخبرنا إن كانت دالته في القاعدة */
 var SQN = false, SQT = 0; function sqReady() { if (SQN || Date.now() - SQT < 300000) return Promise.resolve(SQN); SQT = Date.now(); return api('GET', '/admin/api/store/quote-new').then(function (j) { SQN = !!(j && j.on); return SQN; }, function () { return false; }); }
@@ -416,11 +416,13 @@ var ROUTE = {
   'cu-inbox': function () { return { k: 'store' }; }, 'cu-opin': function () { return { k: 'opin' }; }, 'sys-settle': function () { return { k: 'settle', set: 0 }; }, 'cu-docs-si': function () { return { k: 'store' }; },
   'cu-docs-tl': function () { return { pg: 3, k: PAGES[3].k }; },
   /* «العروض والأسعار» */
-  'cu-quote': function () { return { pg: 1, k: 'pq' }; }, 'cu-quote-ad': function () { return { pg: 1, k: 'ad' }; }, 'cu-docs-pq': function () { return { pg: 1, k: 'eq' }; }, 'cu-docs-sq': function () { return { pg: 1, k: 'sq' }; }, 'cu-docs-cq': function () { return { pg: 1, k: 'sq' }; } };
+  'cu-quote': function () { return { pg: 1, k: 'pq' }; }, 'cu-quote-ad': function () { return { pg: 1, k: 'ad' }; }, 'cu-docs-pq': function () { return { pg: 1, k: 'eq' }; }, 'cu-docs-sq': function () { return { pg: 1, k: 'sq' }; }, 'cu-docs-cq': function () { return { pg: 1, k: 'sq' }; },
+  'sys-disc': function () { return X().may('set') ? { pg: 1, k: ['pq', 'eq', 'sq'].filter(function (k) { return X().mayK(k); })[0], disc: 1 } : {}; } };
 function nav(k) { var n = null; try { n = JSON.parse(sessionStorage.getItem('crq.nav') || 'null'); } catch (e) { n = null; } if (n && (n.kind || 'defer') === k) { sessionStorage.removeItem('crq.nav'); return { k: k, id: n.id, tab: n.tab }; } return { k: k }; }
 function sv(k) { var x = X().svAt(); return x ? { k: x.kind === 'settle' || x.kind === 'merge' || x.kind === 'elig' ? x.kind : k, id: x.id } : { k: k }; }
 function openReq(t) { var P = PAGES[t.pg || 0], n = 0, ad = t.k === 'ad'; leave(P); P.k = ad ? 'pq' : t.k; P.v = 'list'; P.cur = null; if (t.id || t.no) delete P['at' + t.k]; A().go('other', P.key);
   if (ad) { mine(P); P.sg = ofs().map(function (g) { return g.ic; }).indexOf('mega'); to(P, 'set'); return; }
+  if (t.disc) { mine(P); P.sg = OFS.length - 1; P.si = 0; to(P, 'set'); return; }
   if (t.set != null) { to(P, 'set'); P.si = t.set; paint(P); return; } if (t.nw) { to(P, 'new', t.k); return; } if (!t.id && !t.no) return;
   (function f() { if (P.k !== t.k || P.v !== 'list') return; var r = !P['ld' + t.k] && (P.rows[t.k] || []).filter(function (x) { return t.id ? x.id === t.id : x.no === t.no; })[0]; if (r) { P.act = ''; if (t.tab) r.tab0 = t.tab; to(P, 'item', r); return; } if (n++ < 60) setTimeout(f, 250); })(); }
 (function wrap(n) { var a = A(), left = Object.keys(ROUTE).filter(function (k) { return !(a && a.rqx && a.rqx.wrap(k, function () { var t = ROUTE[k](); if (!t.k || !X().mayK(t.k)) return false; setTimeout(function () { openReq(t); }, 0); return true; })); }); if (left.length && n < 100) setTimeout(function () { wrap(n + 1); }, 200); })(0);
