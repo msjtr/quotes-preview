@@ -118,6 +118,7 @@ if (s && s.id) { if (s.doc) ST.docOpen = s.doc; if (s.lpk) ST.lpk = s.lpk; open(
 } catch (e) { void e; }
 return false;
 }
+(window.__crqOff = window.__crqOff || {})[KIND] = function () { if (!ST.id) return; ST.id = null; ST.x = null; ST.ask = null; keep(); }; /* rq-staff.js: مغادرة الطلب إلى الإعدادات أو الإنشاء بلا رسم */
 function back() { ST.id = null; ST.x = null; ST.ask = null; keep(); draw(); toTop(); loadList(); }
 function toTop() { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } }
 async function reload() { if (!ST.id) return loadList(); try { var j = await api('GET', '/admin/api/crq/' + ST.id); ST.x = j.req; } catch (e) { toast(false, e.message); } draw(); }
