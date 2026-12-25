@@ -615,5 +615,5 @@ function resQ(x, E, o) {
   out.push(el('div', { class: 'rqo-ft' }, [act(T.busy ? 'جارٍ الإرسال…' : R.dec === 'no' ? 'إرسال النتيجة للعميل' : 'إرسال العرض والنتيجة', E.offer, 'is-pri is-lg', T.busy), lk('معاينة ما يصله', E.sim, 'mob'), act('حفظ وأكمل لاحقًا', E.saveRes, '', T.busy)]));
   return out;
 }
-window.__rqKinds = { ct: ct, road: road, root: root, sqNew: sqNew, ads: ads, pset: pset, sys: sys, send: send, offer: offer, pq: pq, on: function (x) { var P = P0(); return P.v === 'item' && (P.k === 'defer' || P.k === 'merge') && !!P.cur && P.cur.id === x.id; }, chat: chat, crq: crq, svc: svc, paid: paid, opin: opin, store: store, chatOn: function (id) { var S = st(id); S.tab = 'msg'; S.act = ''; } };
+window.__rqKinds = { ct: ct, ticket: ticket, road: road, root: root, sqNew: sqNew, ads: ads, pset: pset, sys: sys, send: send, offer: offer, pq: pq, on: function (x) { var P = P0(); return P.v === 'item' && (P.k === 'defer' || P.k === 'merge') && !!P.cur && P.cur.id === x.id; }, chat: chat, crq: crq, svc: svc, paid: paid, opin: opin, store: store, chatOn: function (id) { var S = st(id); S.tab = 'msg'; S.act = ''; } };
 })();
