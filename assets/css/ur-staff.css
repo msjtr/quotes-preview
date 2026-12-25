@@ -1,0 +1,13 @@
+/* «الطلب الموحّد» (ur-staff.js) — أصنافه كلها تبدأ بـ ur */
+.ur { gap: 14px; }
+.ur-top { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 20px; border: 1px solid var(--ln); background: var(--sf); }
+.ur-tt { flex: 1; min-width: 0; } .ur-tt h1 { margin: 0; font-size: 21px; font-weight: 800; color: var(--ink); } .ur-tt small { display: block; margin-top: 4px; font-size: 14px; color: var(--mute); }
+.ur-ch { display: flex; align-items: center; gap: 14px; } .ur-ch b { display: block; font-size: 16px; color: var(--ink); } .ur-ch small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--mute); }
+.ur-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; } .ur-kv > div { padding: 12px 14px; border-radius: 14px; background: var(--sf3); min-width: 0; } .ur-kv small { display: block; margin-bottom: 5px; font-size: 13px; color: var(--mute); } .ur-kv b { font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+.syx .cmx-card.ur-no { align-items: center; text-align: center; gap: 12px; padding: 40px 16px; } .ur-no b { font-size: 17px; color: var(--ink); } .ur-no small { font-size: 14px; color: var(--mute); }
+.ur-row { display: flex; flex-wrap: wrap; gap: 10px; } .ur-ask { display: grid; gap: 12px; padding: 14px; border-radius: 14px; border: 1.5px solid #EB5A45; } .ur-ask b { color: var(--ink); line-height: 1.7; } .ur-msg { margin: 0; font-size: 14.5px; color: var(--ink); }
+/* البند في القائمة الجانبية: وحده آخرها بفاصل، و«إعدادات النظام» تبقى في مكانها أسفل القائمة */
+.tq-next .tqn-nav .tqn-i[data-next-nav="ur-hub"] .t2-side-l::after { content: 'تجريبي'; display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border-radius: 9px; background: #FFD9EA; color: #7A1F48; font-size: 11.5px; font-weight: 700; }
+.tq-next #pv-host .t2-app > .t2-side .tqn-nav > .tqn-g.is-ur { margin-top: 16px; padding-top: 14px; border-top: 2px dashed rgba(255, 255, 255, .28) !important; }
+@media (min-width: 64rem) { .tq-next #pv-host .t2-app > .t2-side .tqn-nav > .tqn-g:has(+ .is-ur) { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1) !important; } }
+.tq-next #pv-host .t2.t2-app.is-side-min > .t2-side .tqn-i[data-next-nav="ur-hub"] .t2-side-l::after { display: none; }

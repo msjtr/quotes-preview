@@ -44,7 +44,8 @@
     ['', [['comm-hub', 'مركز التواصل', ['comm-hub']]]], /* بند واحد — الإرسال · التذاكر والمراسلات · جهات الاتصال · تجربة العملاء أقسام داخل الصفحة (comm-staff.js) */
     ['', [['cu-secc', 'مركز الأمان', ['cu']]]], /* v2145: بند واحد — نظرة عامة · الصفحات · الحسابات · الصلاحيات · السجل · الإعدادات أقسام داخل الصفحة (sec-center.js) */
     ['', [['team-hub', 'الموظفون', ['team-hub']], ['team-mkt', 'المسوّقون', ['team-hub']]], 'الفريق'], /* v2163: صفحتان مستقلتان */ /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
-    ['', [['sys', 'إعدادات النظام', ['sys']]]] /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
+    ['', [['sys', 'إعدادات النظام', ['sys']]]], /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
+    ['', [['ur-hub', 'الطلب الموحّد', ['ur-hub']]]] /* تجربة معزولة للمشرف العام وحده — docs/unified/REPORT.md */
   ];
   /* v1773: قائمة منصة الشريك — الأقسام الأربعة بصفحاتها المعتمدة (docs/partners/PLAN.md — القسم 3) */
   if (MKN) TREE = [['', [['pt-home', 'الرئيسية', ['pt-home']], ['pt-msg', 'التواصل', ['pt-msg']]]]]; /* v2169 */
@@ -146,7 +147,7 @@ var RECV = [['gw', 'عبر بوابة الدفع'], ['tr', 'تحويل بنكي'
     'fin-due': 'saffron', 'fin-pay': 'saffron', 'fin-xfer': 'saffron', 'fin-cin': 'green', 'fin-out': 'saffron', 'fin-bond': 'navy', 'cu-paylinks': 'saffron', 'fin-req': 'saffron', 'fin-rec-cash': 'saffron', 'fin-rec-merge': 'saffron', 'fin-rec-defer': 'saffron', 'fin-rec-settle': 'saffron', 'fin-grace': 'saffron', 'fin-case': 'saffron', 'cu-admx-rp': 'blue',
     'comm-send': 'red', 'cs-tickets': 'red', 'cx': 'red', 'team-hub': 'teal', 'team-mkt': 'saffron', 'par-opp': 'violet', 'par-rec-opp': 'violet', 'par-rec-ext': 'violet', 'par-ctr': 'violet', 'par-ov': 'saffron', 'par-tr': 'saffron', 'par-dep': 'saffron', 'par-tx': 'saffron', 'par-profit': 'saffron', 'par-wd': 'saffron', 'par-wdh': 'saffron', 'par-stmt': 'saffron', 'par-rep': 'blue', /* v1771 */ 'sys': 'slate', 'fin-fee': 'saffron', 'pay-center': 'slate'
   };
-  GLY['comm-hub'] = 'chat-circle-dots'; COLK['comm-hub'] = 'red'; GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users'; GLY['team-mkt'] = 'megaphone-simple';
+  GLY['ur-hub'] = 'signpost'; COLK['ur-hub'] = 'pink'; GLY['comm-hub'] = 'chat-circle-dots'; COLK['comm-hub'] = 'red'; GLY['adm-home'] = GLY['adm-home'] || 'house'; GLY['team-hub'] = GLY['team-hub'] || 'users'; GLY['team-mkt'] = 'megaphone-simple';
   Object.assign(GLY, { 'pt-home': 'house', 'pt-opp': 'storefront', 'pt-rec-opp': 'handshake', 'pt-rec-ext': 'arrows-clockwise', 'pt-ctr': 'handshake', 'pt-ov': 'wallet', 'pt-dep': 'arrow-down', 'pt-tx': 'list-checks', 'pt-profit': 'coins', 'pt-wd': 'arrow-up', 'pt-bank': 'bank', 'par-tr': 'bank', 'pt-wdh': 'receipt', 'pt-stmt': 'file-text', 'pt-rep': 'chart-bar', 'pt-msg': 'chat-circle-dots' }); /* v1773 */
   Object.assign(COLK, { 'pt-home': 'teal', 'pt-opp': 'violet', 'pt-rec-opp': 'violet', 'pt-rec-ext': 'violet', 'pt-ctr': 'violet', 'pt-ov': 'saffron', 'pt-dep': 'saffron', 'pt-tx': 'saffron', 'pt-profit': 'saffron', 'pt-wd': 'saffron', 'pt-bank': 'saffron', 'pt-wdh': 'saffron', 'pt-stmt': 'saffron', 'pt-rep': 'blue', 'pt-msg': 'teal' });
   Object.assign(GLY, { 'par-tr': 'bank', 'par-opp': 'storefront', 'par-rec-opp': 'handshake', 'par-rec-ext': 'arrows-clockwise', 'par-ctr': 'handshake', 'par-ov': 'wallet', 'par-dep': 'arrow-down', 'par-tx': 'list-checks', 'par-profit': 'coins', 'par-wd': 'arrow-up', 'par-wdh': 'receipt', 'par-stmt': 'file-text', 'par-rep': 'chart-bar' }); /* v1771: قسم الشركاء */
@@ -215,7 +216,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     return { set: set, icon: icon, name: name, order: order };
   }
   function has(A, r) { return (ALIAS[r] || [r]).some(function (k) { return A.set[k]; }); }
-  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.may(i[0]); } catch (err) { return false; } }
+  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (i[0] === 'ur-hub') { try { return window.__teraApp.rqx.sup() === true; } catch (err) { return false; } } if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.may(i[0]); } catch (err) { return false; } }
     return !!A.set[i[0]] || i[2].every(function (r) { return has(A, r); }); }
 
   function groups(A) {
@@ -229,7 +230,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
   }
 
   /* v2150: فهرس البحث العام (find-staff.js) — صفحات القائمة نفسها بصلاحيات صاحبها · ومرجع القسم للشريط السفلي */
-  window.__tqnIndex = function () { var L = []; if (LAST) groups(LAST).forEach(function (g) { g[1].forEach(function (i) { L.push({ k: i[0], t: i[1], at: [g[2], g[0]].filter(Boolean).join(' ← '), ic: iconOf(LAST, i[0]), go: function () { go(i[0]); } }); }); }); return L; };
+  window.__tqnIndex = function () { var L = []; if (LAST) groups(LAST).forEach(function (g) { g[1].forEach(function (i) { if (i[0] !== 'ur-hub') L.push({ k: i[0], t: i[1], at: [g[2], g[0]].filter(Boolean).join(' ← '), ic: iconOf(LAST, i[0]), go: function () { go(i[0]); } }); }); }); return L; };
   window.__tqnTile = function (k) { return iconOf(LAST, k); };
   if (!PTN) window.__tqnUp = upOf;
   /* v2150: صفحات قديمة لم يبقَ لها مدخل — تفتح مكانها الحالي بدل شاشة قديمة */
@@ -283,7 +284,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
           secOpen = g[2];
         }
         var gi = g[2] && g[0] && GRPI[g[0]] ? (tile3c(GRPI[g[0]][0], GRPI[g[0]][1]) || iconOf(A, g[1][0][0])) : '';
-        html += '<div class="t2-side-g tqn-g' + (g[2] ? (g[0] ? ' tqn-sub-g is-closed' : ' tqn-sub-0') : (g[0] && gx < GA.length - 1 ? ' is-closed' : '')) + '">' + /* v1777 · v1778: كل المجموعات مطويّة عند الفتح والتحديث */
+        html += '<div class="t2-side-g tqn-g' + (g[1][0][0] === 'ur-hub' ? ' is-ur' : '') + (g[2] ? (g[0] ? ' tqn-sub-g is-closed' : ' tqn-sub-0') : (g[0] && gx < GA.length - 1 ? ' is-closed' : '')) + '">' + /* v1777 · v1778: كل المجموعات مطويّة عند الفتح والتحديث */
           (g[0] ? '<button class="t2-side-gh tqn-gh' + (gi ? ' has-gi' : '') + '" type="button" aria-expanded="' + (g[2] || gx < GA.length - 1 ? 'false' : 'true') + '"><span>' + esc(g[0]) + '</span>' + (gi ? '<i class="tqn-gi t2-side-ic tqn-ic" aria-hidden="true">' + gi + '</i>' : '') + '<span class="t2-chev" aria-hidden="true"></span></button>' : '') +
           '<div class="t2-side-gb">' + g[1].map(function (i) {
             var ic = iconOf(A, i[0]);
