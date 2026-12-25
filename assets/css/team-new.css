@@ -188,3 +188,5 @@
 .tmx .nx-md.is-m button { position: relative; } .tmx .nx-md.is-m i { position: absolute; top: 11px; inset-inline-start: 11px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--nv); }
 .tmx .nx-cv { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding: 14px 18px; border-radius: 18px; background: var(--hl); } .tmx .nx-cv > span { color: var(--ink2); font-size: 14.5px; }
 @container cmx (max-width: 720px) { .tmx .tj-l > header { flex-wrap: wrap; } .tmx .tj-l > header > b { flex: 1 1 60%; } }
+/* أسعار المعاملات في مجموعات */
+.tmx .nx-gx { display: flex; flex-direction: column; gap: 20px; } .tmx .nx-gx > section { padding: 0; margin: 0; border: 0; background: none; } .tmx .nx-gx h5 { margin: 0 0 9px; color: var(--ink2); font-size: 15px; font-weight: 700; } .tmx .nx-pr-t b small { display: block; margin-top: 1px; color: var(--mute); font-size: 13px; font-weight: 500; }
