@@ -178,3 +178,9 @@
 .tmx .tp-n { min-width: 0; white-space: nowrap; padding-inline: 0; font-size: 14px; }
 @container cmx (min-width: 721px) { .tmx .nx-fe .tmx-ew .tmx-et { grid-template-columns: repeat(20, minmax(0, 1fr)); } .tmx .nx-fe .tmx-et > * { grid-column: span 5; } .tmx .nx-fe .tmx-et > .tmx-eg { grid-column: span 4; } }
 .tmx .nx-ot input, .tmx .nx-one input { background-image: none; } html.pv-dark .tmx .nx-ot input { background: none !important; }
+
+/* v2327: صنف .tv-tl مستعمل أيضًا في خزنة التحقق (gate.css) بعرض ثابت، فيُعاد هنا شريط البحث إلى عرضه */
+.tmx .tv-tl { width: 100%; height: auto; border-radius: 0; background: none; box-shadow: none; color: inherit; place-items: normal; }
+/* مبلغ المعاملة في سطرها، ومقابل الموظف في بطاقته */
+.tmx .nx-tl-a .nx-px { padding: 0 13px; background: color-mix(in srgb, #22A86B 13%, var(--sf)); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; } .tmx .nx-tl-a .nx-px.is-no { background: var(--f-san); } .tmx .nx-pf { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 11px; padding: 14px 16px; border-radius: 17px; background: var(--hl); } .tmx .nx-pf .nx-am { width: 170px; height: 50px; background: var(--sf); } .tmx .nx-pf > span { font-size: 15px; font-weight: 600; margin-inline-end: auto; } .tmx .nx-pf .scx-er { flex-basis: 100%; margin: 0; } .tmx .nx-py { white-space: nowrap; } .tmx .nx-h + .nx-yn { margin: 0; }
+.tmx .nx-p ~ .cmx-fld, .tmx .nx-yn ~ .cmx-fld { max-width: 340px; } .tmx .nx-tl li:has(> .nx-pf)::before { top: 38px; } @container cmx (min-width: 721px) { .tmx .tv-pn-m > :has(.nx-py) { min-width: 200px; } } @container cmx (max-width: 720px) { .tmx .tv-pn-m { flex-wrap: wrap; overflow: visible; } .tmx .tv-pn-m > :has(.nx-py) { flex: 1 1 100%; } .tmx .nx-pf .nx-am { flex: 1 1 150px; } .tmx .nx-pf .cmx-b { flex: 1 1 100%; justify-content: center; } }
