@@ -148,7 +148,10 @@ function flow(o) {
     if (e || note) say(e || note, !!e); draw(); setTimeout(function () { try { if (inp.isConnected) inp.focus({ preventScroll: true }); } catch (x) { void x; } }, 60);
     var tick = function () { if (!inp.isConnected) return clearInterval(tm); var l = Math.ceil((ST.at - Date.now()) / 1000); if (re) { re.disabled = l > 0; re.textContent = l > 0 ? 'إعادة الإرسال بعد ' + (l > 59 ? Math.floor(l / 60) + ':' + ('0' + l % 60).slice(-2) : l) : 'إعادة إرسال الرمز'; } if (ST.exp && Date.now() > ST.exp && !bz) { ST.exp = 0; say('انتهت صلاحية الرمز. أعد إرسال رمز جديد.', true); } }; if (re) { tick(); tm = setInterval(tick, 1000); }
   }
-  function fin(j) { if (o.quiet) { C.end(); return o.done && o.done(j); } var D = dial(ic('ok')); D.set(function () { return true; }, 420, true); stage(o.title || TT[o.place], '', [D.n, el('div', { 'class': 'tv-tx' }, [head('تم التحقق', o.doneSub || 'نفتح لك طلبك.')])]); setTimeout(function () { if (dead) return; if (!o.host) C.end(); if (o.done) o.done(j); }, 1100); /* داخل صفحة: يبقى «تم التحقق» حتى ترسم الصفحة محتواها (paint يستدعي end) */ }
+  function fin(j) {
+    /* keep: الخزنة تبقى تغطي الشاشة بعد القبول حتى تنتقل الصفحة أو تستدعي close() — فلا تنكشف شاشة الدخول خلفها */
+    if (o.keep) { dead = true; clearInterval(tm); HOST = null; hold('تم التحقق', o.doneSub, { title: o.title || TT[o.place], steps: labels() }); setTimeout(function () { if (o.done) o.done(j); }, 500); return; }
+    if (o.quiet) { C.end(); return o.done && o.done(j); } var D = dial(ic('ok')); D.set(function () { return true; }, 420, true); stage(o.title || TT[o.place], '', [D.n, el('div', { 'class': 'tv-tx' }, [head('تم التحقق', o.doneSub || 'نفتح لك طلبك.')])]); setTimeout(function () { if (dead) return; if (!o.host) C.end(); if (o.done) o.done(j); }, 1100); /* داخل صفحة: يبقى «تم التحقق» حتى ترسم الصفحة محتواها (paint يستدعي end) */ }
   function start() {
     if (dead) return; if (o.at) { ST = { k: o.at, len: 6, wait: 60, at: Date.now() + 60000 }; return code(''); } if (o.code) { ST = Object.assign({ len: 6, wait: 60 }, o.code); ST.at = Date.now() + ST.wait * 1000; ST.exp = ST.ttl ? Date.now() + ST.ttl * 1000 : 0; return code(o.code.msg || ''); }
     if (did && (o.seq || o.nocode || via.length === 1)) { wait(o.nocode ? '' : 'نرسل لك الرمز…'); return send(o.seq ? o.seq[0] : via[0] ? via[0].k : ''); } choose(o.err);
@@ -159,6 +162,15 @@ function flow(o) {
   else { wait(); getQ(o.place).then(function (j) { if (dead) return; if (j && j.ok && !j.math && !j.human) { ck = false; return start(); } host(); ask(o.place, { q: j, title: o.title, steps: labels() }).then(function (v) { if (dead) return; if (!v) return stop(); did = true; start(); }); }); }
   return C;
 }
+
+/* ── شاشة «تم» ثابتة: تغطي الصفحة حتى الانتقال أو close() ── */
+var held = false;
+function hold(t, d, o) {
+  o = o || {}; HOST = null; held = true; var D = dial(ic('ok')), L = o.steps || []; D.set(function () { return true; }, 420, true);
+  stage(o.title, '', [D.n, el('div', { 'class': 'tv-tx', role: 'status' }, [chips(L, L.length), head(t, d)])]);
+}
+function close() { held = false; shut(); }
+window.addEventListener('pageshow', function (e) { if (e.persisted && held) close(); }); /* الرجوع بزر المتصفح لا يعيد شاشة «تم» */
 
 /* ── تأكيد الهوية داخل الحساب (بوابة التحقق الأمني): step(الغرض) ← {grant_id, expires_in} أو null عند الإلغاء ── */
 function step(purpose, o) {
@@ -192,5 +204,5 @@ function hit(r, u, o, again) {
 }
 window.fetch = function (u, o) { if (typeof u !== 'string' || !o || String(o.method || 'GET').toUpperCase() !== 'POST') return F(u, o); return F(u, o).then(function (r) { return r.status === 428 ? hit(r, u, o, 0) : r; }); };
 window.TeraGate = { ask: function (p) { return ask(p).then(function (v) { later(v ? 350 : 0); return v; }); }, fetch: function (u, o) { return window.fetch(u, o); } };
-window.TeraVault = { flow: flow, step: step, sum: sum, pick: pick, close: shut };
+window.TeraVault = { flow: flow, step: step, sum: sum, pick: pick, hold: hold, close: close };
 })();

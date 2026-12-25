@@ -72,6 +72,8 @@
     var VT = null, VF = null; try { VT = LIVE && parent !== window && parent.TeraVault ? parent.TeraVault : null; } catch (e) { VT = null; }
     function vEnd() { if (VF) { VF.end(); VF = null; } }
     function vHush() { var c = TN.current && TN.current(); if (c && !c.closed && c.close) c.close(); }
+    /* الخزنة تبقى مفتوحة من قبول الرمز حتى فتح الحساب؛ vOff تغلقها حين تحتاج البوابة أن تظهر (جهاز جديد أو خطأ) */
+    function vOff() { VF = null; if (VT && VT.close) VT.close(); }
     function vFlow(o) { vHush(); vEnd(); VF = VT.flow(o); }
     function msg(id, k, t) { var m = typeof id === 'string' ? $('#' + id) : id; if (!m) return; m.className = (m.classList.contains('vc-msg') ? 'vc-msg' : m.classList.contains('mf-msg') ? 'mf-msg' : 'ts-msg') + (k ? ' ' + k : ''); m.textContent = t || ''; m.hidden = !t;
       /* v356: كل رسالة تظهر إشعارًا في منتصف الشاشة (8 ثوانٍ أو يغلقه المستخدم) */
@@ -471,8 +473,8 @@
     function liveEnter() { liveTop('/staff/'); }
     /* v380: الانتقال إلى الحساب بعد أن يُقرأ إشعار «تم الدخول بنجاح» كاملًا (أو يضغط العميل «متابعة الآن»/يغلقه) — لا قبله */
     /* v383: صفحة نجاح واحدة (بلا إشعار مكرر فوقها) تبقى 3 ثوانٍ ثم الانتقال، أو «المتابعة إلى حسابك» فورًا */
-    function liveGoIn() { if (S.going) return; S.going = true; setTimeout(liveEnter, 3000); }
-    function liveDone(h, p) { var c = TN.current && TN.current(); if (c && !c.closed && c.close) c.close(); finish0(h, p, { enter: true }); liveGoIn(); }
+    function liveGoIn() { if (S.going) return; S.going = true; setTimeout(liveEnter, VT ? 1100 : 3000); }
+    function liveDone(h, p) { var c = TN.current && TN.current(); if (c && !c.closed && c.close) c.close(); finish0(h, p, { enter: true }); if (VT) VT.hold(h, p, { title: 'بوابة الدخول الموحدة' }); liveGoIn(); }
     function liveIn() { if (S.inn) return; S.inn = true; liveDone('تم الدخول بنجاح', 'أهلًا بك في منصة تيرا — ننقلك الآن إلى حسابك…'); }
     function liveLogin() {
       var id = $('#lg-id'), pw = $('#lg-pw'), b = $('#lg-go'); b.disabled = true; b.textContent = 'جارٍ الدخول…'; msg('lg-msg');
@@ -498,7 +500,7 @@
     /* الدخول: اختيار الوسيلة ← الرمز في خزنة التحقق */
     function vLogin() {
       go0('login', 1);
-      vFlow({ title: 'بوابة الدخول الموحدة', steps: ['التحقق', 'الوسيلة', 'الرمز'], sub: 'لحماية حسابك قبل الدخول.', doneSub: 'ننقلك إلى حسابك.',
+      vFlow({ title: 'بوابة الدخول الموحدة', steps: ['التحقق', 'الوسيلة', 'الرمز'], sub: 'لحماية حسابك قبل الدخول.', doneSub: 'نفتح حسابك…', keep: true,
         via: S.factors.map(function (f) { var c = S.ch[f]; return { k: f, d: (c && c.dest) || '' }; }),
         send: function (ch) {
           var c = S.ch[ch]; if (ch === 'totp' && c && c.id) return { ok: true };
@@ -678,12 +680,12 @@
         if (!fp) return liveIn();
         return authApi('POST', '/api/security/device/current', { fingerprint: fp }).then(function (d) {
           if (!d || d.ok !== true) return liveIn();
-          if (d.blocked === true) { try { localStorage.removeItem('tera.admin.session'); } catch (e) {} reset(); return msg('lg-msg', 'bad', d.message || 'هذا الجهاز محظور. راجع مسؤول النظام.'); }
+          if (d.blocked === true) { try { localStorage.removeItem('tera.admin.session'); } catch (e) {} vOff(); reset(); return msg('lg-msg', 'bad', d.message || 'هذا الجهاز محظور. راجع مسؤول النظام.'); }
           if (d.authorized === true && d.needs_authorization !== true) return liveIn();
           S.dev = { id: d.device_id, label: d.label || '', factors: ((d.factors && d.factors.factors) || []).map(function (f) { return f.factor; }).filter(function (f) { return FX_AR[f]; }), list: [], rep: null, grant: '', sent: {} };
           return authApi('GET', '/api/security/devices').then(function (l) {
             S.dev.list = ((l && l.devices) || []).filter(function (x) { return x.status === 'authorized' && x.device_id !== S.dev.id; });
-            (VT ? go0 : go)('login', 2); liveDevPaint();
+            (VT ? go0 : go)('login', 2); liveDevPaint(); vOff();
           });
         });
       });
@@ -718,7 +720,7 @@
     }
     function vDevice(pw) {
       var D = S.dev, why = null, b = $('#dev-go'); if (!pw) return msg('dev-msg', 'bad', 'أدخل كلمة المرور لتأكيد هويتك.'); msg('dev-msg');
-      vFlow({ title: 'التصريح لهذا الجهاز', steps: ['الوسيلة', 'الرمز'], q: 'كيف تؤكد هويتك؟', sub: 'قبل التصريح لهذا الجهاز.', doneSub: 'نعتمد هذا الجهاز.', via: D.factors.map(function (f) { return { k: f }; }),
+      vFlow({ title: 'التصريح لهذا الجهاز', steps: ['الوسيلة', 'الرمز'], q: 'كيف تؤكد هويتك؟', sub: 'قبل التصريح لهذا الجهاز.', doneSub: 'نعتمد هذا الجهاز…', keep: true, via: D.factors.map(function (f) { return { k: f }; }),
         send: function (f) { if (f !== 'email_code' && f !== 'whatsapp_code') return { ok: true };
           return authApi('POST', '/api/security/gateway/' + (f === 'whatsapp_code' ? 'whatsapp' : 'email'), { purpose: 'device_authorize' }).then(function (d) { return d && d.ok === true ? { ok: true, wait: Number(d.retry_after_seconds) || 60, ttl: Number(d.expires_in_seconds) || 300, note: d.sent === false ? 'الرمز السابق ما زال صالحًا.' : '' } : { ok: false, message: (d && d.message) || 'تعذّر إرسال الرمز.' }; }); },
         verify: function (f, code) { return authApi('POST', '/api/security/gateway/verify', { purpose: 'device_authorize', factor: f, code: code }).then(function (g) { if (!g || g.ok !== true || !g.grant_id) return { ok: false, message: (g && g.message) || 'رمز التحقق غير صحيح أو انتهت صلاحيته.' }; why = g.grant_id; return { ok: true }; }); },
@@ -726,7 +728,7 @@
         done: function () { VF = null; b.disabled = true; var pay = { device_id: D.id, grant_id: why, current_password: pw }; if (D.rep) pay.replace_id = D.rep;
           authApi('POST', '/api/security/devices/authorize', pay).then(function (a) { b.disabled = false; $('#lv-pw').value = '';
             if (a && a.ok === true) { S.inn = true; return liveDone('تم التصريح لهذا الجهاز', 'رُبطت جلستك بهذا الجهاز. ننقلك الآن إلى حسابك…'); }
-            if (a && a.must_replace === true) { D.rep = null; liveDevPaint(); return msg('dev-msg', 'bad', 'بلغ حسابك الحد الأقصى (3 أجهزة). اختر جهازًا يُستبدل.'); }
+            vOff(); if (a && a.must_replace === true) { D.rep = null; liveDevPaint(); return msg('dev-msg', 'bad', 'بلغ حسابك الحد الأقصى (3 أجهزة). اختر جهازًا يُستبدل.'); }
             msg('dev-msg', 'bad', (a && a.message) || 'تعذّر اعتماد الجهاز.'); }); } });
     }
     function liveDeviceSubmit() {
