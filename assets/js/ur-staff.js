@@ -6,7 +6,7 @@ if (!/^\/staff\/next(\/|$)/.test(location.pathname)) return;
 var U = window.__cmxKit; if (!U) return;
 var el = U.el, btn = U.btn, pill = U.pill, ltr = U.ltr, num = U.num, tile = U.tile, IC = U.IC;
 IC.urway = 'M12 3v18M5 5h11l3 2.500-3 2.500H5zM19 12H8l-3 2.500L8 17h11z';
-var KEY = 'ur-hub', TITLE = 'الطلب الموحّد', R = el('div', { class: 'cmx syx ur', dir: 'rtl' }), ST = { tab: 'list', D: null, err: '', busy: false, ask: false, msg: '', at: 0 };
+var KEY = 'adm-ur', TITLE = 'الطلب الموحّد', R = el('div', { class: 'cmx syx ur', dir: 'rtl' }), ST = { tab: 'list', D: null, err: '', busy: false, ask: false, msg: '', at: 0 };
 var TABS = [['list', 'الطلبات', 'list', 'navy'], ['new', 'طلب جديد', 'plus', 'green'], ['set', 'الإعدادات', 'gear', 'slate']];
 function A() { return window.__teraApp; }
 function sup() { try { return A().rqx.sup() === true; } catch (e) { return false; } }
