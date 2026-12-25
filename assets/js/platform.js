@@ -4525,9 +4525,9 @@ function dbFresh() {
     const seen = dbSeen(), rd = FX.nread || (FX.nread = {});
     Object.keys(seen).forEach(function (k) { if (seen[k] === 2) rd[k] = true; });
     DBN.rows.forEach(function (x) { if (!seen['db:' + x.id] && window.TQ_PUSH_SEEN && window.TQ_PUSH_SEEN(x.title, x.body)) { seen['db:' + x.id] = 1; dbMark(['db:' + x.id]); } });
-    const n = DBN.rows.filter(function (x) { return dbRole(x) && !/^desk_/.test(x.kind || '') /* v2132: التذاكر في الجرس بلا نافذة منبثقة */ && !(x.kind === 'par_dep' && /أُرسل له «/.test(x.body || '')) /* v2126: نسخة رسالة أرسلها الفريق تبقى في المركز ولا تنبثق */ && !seen['db:' + x.id] && Date.now() - new Date(x.created_at).getTime() < 864e5; })[0];
+    const nw = DBN.rows.filter(function (x) { return dbRole(x) && !/^desk_/.test(x.kind || '') /* v2132: التذاكر في الجرس بلا نافذة منبثقة */ && !(x.kind === 'par_dep' && /أُرسل له «/.test(x.body || '')) /* v2126: نسخة رسالة أرسلها الفريق تبقى في المركز ولا تنبثق */ && !seen['db:' + x.id] && !x.read_at && Date.now() - new Date(x.created_at).getTime() < 864e5; }), n = nw[0];
     if (!n || !window.TQ_PUSH_SHOW) return;
-    dbMark(['db:' + n.id]);
+    dbMark(nw.map(function (x) { return 'db:' + x.id; })); /* الأحدث وحده يظهر بطاقةً، وما قبله في مركز الإشعارات: كانت القديمة تظهر واحدة مع كل فتح */
     if (window.__ntc) { const m = dbNotifs().filter(function (x) { return x.id === 'db:' + n.id; })[0]; if (m && window.__ntc.toast(m)) return; } /* v2176: بطاقة جانبية في منصتي الموظف والمسوّق لا تحجب العمل */
     window.TQ_PUSH_SHOW({ k: 'admin', t: n.title || 'إشعار من تيرا', b: n.body || '' });
   } catch (err) { void err; }
@@ -17147,7 +17147,7 @@ if (TQN && (tab !== S.tab || (other || '') !== (S.other || ''))) { TQGO.on = tru
   if (TQN && tab === 'other' && other === 'fin-due') { if (ADM.fdKeep) ADM.fdKeep = false; else if (!ADM.fdOpen) ADM.fdCu = ''; } /* v1708: القائمة الجانبية وبطاقة «المستحقات» تفتحان القائمة لا آخر عميل */
   if (TQN && tab === 'other' && other === 'cu-elig' && (S.tab !== 'other' || S.other !== 'cu-elig')) { try { eg9Enter(); } catch (err) { void err; } } /* v1365: الدخول من القائمة يفتح القائمة لا آخر طلب */
   scrMemSave(); S.tab = tab; S.other = other || ''; S.msg = 'list'; S.miss = []; S.files = []; S.fileErr = ''; draw(); scrMemGo(); }
-window.__teraApp = { upStaff: tqnUpStaff, /* v2161 */ keys: function () { return { fin: Object.keys(FIN), acct: Object.keys(ACCT) }; }, role: function () { return S.role; }, at: function () { return S.tab === 'other' ? (S.other || '') : S.tab; }, /* v2209: perm-parts.js */ seeOn: function () { return LIVE.see === true && LIVE.sup !== true; }, seeOk: function (k) { const x = seeKey(k); return !x || LIVE.sup === true || cuCan('see.' + x); }, go: function (k, o) { go(k, o); }, pay: function (pid, k) { FX.pid = String(pid || ''); go(k || 'payment'); }, pdf: function (o) { return dcPdf(o); }, home: function () { S.out = ''; S.cmd = false; if (typeof showOverlay === 'function') showOverlay(); go('dash'); } };
+window.__teraApp = { upStaff: tqnUpStaff, docBuf: tqnDocBuf, pdfMount: lvPdfMount, /* إثبات الإنجاز: team-asg.js */ /* v2161 */ keys: function () { return { fin: Object.keys(FIN), acct: Object.keys(ACCT) }; }, role: function () { return S.role; }, at: function () { return S.tab === 'other' ? (S.other || '') : S.tab; }, /* v2209: perm-parts.js */ seeOn: function () { return LIVE.see === true && LIVE.sup !== true; }, seeOk: function (k) { const x = seeKey(k); return !x || LIVE.sup === true || cuCan('see.' + x); }, go: function (k, o) { go(k, o); }, pay: function (pid, k) { FX.pid = String(pid || ''); go(k || 'payment'); }, pdf: function (o) { return dcPdf(o); }, home: function () { S.out = ''; S.cmd = false; if (typeof showOverlay === 'function') showOverlay(); go('dash'); } };
 const MSTL = { reply: 'بانتظار الرد', open: 'المفتوحة', done: 'المغلقة' };
 function draw() { if (TQN && TQGO.on) return; /* v707 */ if (typeof m2Migrate === 'function') { m2Migrate(); m3Migrate(); }
   profSeed();

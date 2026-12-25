@@ -424,7 +424,7 @@ function openReq(t) { var P = PAGES[t.pg || 0], n = 0, ad = t.k === 'ad'; leave(
   if (ad) { mine(P); P.sg = ofs().map(function (g) { return g.ic; }).indexOf('mega'); to(P, 'set'); return; }
   if (t.disc) { mine(P); P.sg = OFS.length - 1; P.si = 0; to(P, 'set'); return; }
   if (t.set != null) { to(P, 'set'); P.si = t.set; paint(P); return; } if (t.nw) { to(P, 'new', t.k); return; } if (!t.id && !t.no) return;
-  (function f() { if (P.k !== t.k || P.v !== 'list') return; var r = !P['ld' + t.k] && (P.rows[t.k] || []).filter(function (x) { return t.id ? x.id === t.id : x.no === t.no; })[0]; if (r) { P.act = ''; if (t.tab) r.tab0 = t.tab; to(P, 'item', r); return; } if (n++ < 60) setTimeout(f, 250); })(); }
+  (function f() { if (P.k !== t.k || P.v !== 'list') return; var r = (P.rows[t.k] || []).filter(function (x) { return t.id ? x.id === t.id : x.no === t.no; })[0]; /* المعروف يُفتح فورًا، وصفحته تقرأ بياناته من جديد */ if (r) { P.act = ''; if (t.tab) r.tab0 = t.tab; to(P, 'item', r); return; } if (n++ < 60) setTimeout(f, 250); })(); }
 (function wrap(n) { var a = A(), left = Object.keys(ROUTE).filter(function (k) { return !(a && a.rqx && a.rqx.wrap(k, function () { var t = ROUTE[k](); if (!t.k || !X().mayK(t.k)) return false; setTimeout(function () { openReq(t); }, 0); return true; })); }); if (left.length && n < 100) setTimeout(function () { wrap(n + 1); }, 200); })(0);
 if (!reg()) { (window.__crqQ = window.__crqQ || []).push(reg); }
 /* بيانات تواصل العميل لرأس الطلب: من سجل العملاء نفسه (/admin/api/clients) قراءة فقط. جدول users لا يقرؤه المتصفح لغير صاحب الحساب فيرجع فارغًا بلا خطأ.

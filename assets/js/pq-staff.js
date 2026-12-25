@@ -228,11 +228,12 @@ function sentLines(j) { var s = j.sent || {}, p = []; /* لا يظهر إلا م
 function sentOk(j) { return j.sent && (j.sent.whatsapp || j.sent.email) ? true : 'warn'; }
 
 async function loadList() { try { var j = await api('GET', '/admin/api/pq/list'); ST.rows = j.rows || []; ST.meId = j.me || ''; ST.err = ''; } catch (e) { ST.err = e.message; ST.rows = ST.rows || []; } draw(); }
-async function loadCfg(force) { if (ST.cfg && !force) return; try { ST.cfg = await api('GET', '/admin/api/pq/settings'); } catch (e) { ST.err = e.message; } }
+var CFP = null; /* طلب واحد للإعدادات مهما تكرر النداء */
+async function loadCfg(force) { if (ST.cfg && !force) return; try { if (!CFP || force) CFP = api('GET', '/admin/api/pq/settings'); ST.cfg = await CFP; } catch (e) { ST.err = e.message; } CFP = null; }
 async function openReq(id) {
   ST.view = 'req'; ST.id = id; ST.x = null; ST.err = ''; draw();
   try {
-    await loadCfg(); var j = await api('GET', '/admin/api/pq/req/' + id); ST.x = j.row; ST.log = j.log || [];
+    var j = (await Promise.all([api('GET', '/admin/api/pq/req/' + id), loadCfg()]))[0]; if (ST.id !== id) return; /* معًا لا بالتتابع */ ST.x = j.row; ST.log = j.log || [];
     ST.qt = initQt(ST.x); ST.me = j.me || {}; ST.staff = j.staff || []; ST.account = !!j.account; ST.uid = j.account || ''; ST.ed = null;
     ST.res = { dec: ST.x.decision || '', note: ST.x.team_note || '', other: '', internal: ST.x.internal_note || '' };
     if (!ST.keepTab) ST.tab = ST.x.st === 'sent' || (ST.x.st === 'filled' && !ST.x.recv_at) ? 'req' : ST.x.st === 'filled' ? 'qt' : 'res'; ST.keepTab = false;
