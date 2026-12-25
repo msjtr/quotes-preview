@@ -849,7 +849,10 @@ function geoQ() {
     return crumbsDraw(src, back, mine, L);
   }
   function backFile(F) { ST.from = null; try { window.TQN_CF.go('cu-pf-file', { pfc: F.pfc }); } catch (e) { void e; } }
+  /* صفحة فُتحت من صفحة موظف: زر «العودة إلى …» يرجع إليها كما كانت، ويختفي عند الانتقال إلى قسم آخر */
+  function fromBk(L) { var f = window.__tqnFrom, on = document.querySelector('.tqn-nav .tqn-i.is-on, .tqn-nav [aria-current="page"]'), k = on ? on.getAttribute('title') || txt(on) : ''; if (!f || L.back) return; if (document.querySelector('#pv-root .tmx, #pv-root .tv-pp')) { if (Date.now() - f.at > 2500) window.__tqnFrom = null; return; } if (!f.pg && Date.now() - f.at > 400) f.pg = k; if (f.pg && k && k !== f.pg) { window.__tqnFrom = null; return; } L.bk2 = { t: 'العودة إلى ' + f.t, go: function () { window.__tqnFrom = null; f.go(); } }; }
   function crumbsDraw(src, back, mine, L) {
+    fromBk(L);
     var sig = L.map(function (x) { return x.t + (x.go ? '*' : ''); }).join('›') + (L.back ? '#b' : '') + (L.bk2 ? '#k' + L.bk2.t : '');
     cls(src, 'tqn-cr-src', true); cls(back, 'tqn-hide', true);
     if (mine && mine.parentNode === src.parentNode && mine.__sig === sig) { mine.__L = L; return; }
