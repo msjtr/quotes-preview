@@ -190,3 +190,5 @@
 @container cmx (max-width: 720px) { .tmx .tj-l > header { flex-wrap: wrap; } .tmx .tj-l > header > b { flex: 1 1 60%; } }
 /* أسعار المعاملات في مجموعات */
 .tmx .nx-gx { display: flex; flex-direction: column; gap: 20px; } .tmx .nx-gx > section { padding: 0; margin: 0; border: 0; background: none; } .tmx .nx-gx h5 { margin: 0 0 9px; color: var(--ink2); font-size: 15px; font-weight: 700; } .tmx .nx-pr-t b small { display: block; margin-top: 1px; color: var(--mute); font-size: 13px; font-weight: 500; }
+/* بداية الاحتساب */
+.tmx .nx-jn { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 12px 16px; border-radius: 16px; background: var(--hl); color: var(--ink); font-size: 15px; } .tmx .nx-jn svg { flex: none; color: var(--bl); } .tmx .nx-jn.is-no { background: var(--f-san); }
