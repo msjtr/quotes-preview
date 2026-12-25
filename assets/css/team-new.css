@@ -226,3 +226,4 @@
 /* عنوان السؤال ملاصق لأيقونته، والتلميح وحده في الطرف الآخر */
 .tmx .tj3-p .tj-gh { justify-content: flex-start; }
 .tmx .cx-ms > .tv-no { margin: auto; }
+.tmx .tmx-nw > .tj-b > * + * { margin-top: 14px; }
