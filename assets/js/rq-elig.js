@@ -260,7 +260,7 @@ function pgAdm(C, H, S) {
 function ptsHow(tr, big) {
   var g = function (re) { return tr.filter(function (r) { return re.test(r[0]); })[0]; }, pr = g(/^قيمة المنتج/), ds = g(/خصم/), el0 = g(/المحتسبة/), rt = g(/^معدّل/), fr = g(/الكسر/), tier = rt ? rt[0].replace(/^معدّل\s*/, '').replace(/:.*$/, '').trim() : '';
   var L = [ds && pr ? ['قيمة المنتج', pr[1], 'ريال'] : null, ds ? ['خصم النقاط', ds[1], 'ريال'] : null, el0 ? ['القيمة المحتسبة', el0[1], 'ريال، بلا رسوم ولا ضريبة'] : null, rt ? ['معدّل عضوية ' + tier, 'نقطة', 'لكل ' + rt[1]] : null, ['نقاط العميل', big, 'نقطة']].filter(Boolean);
-  return el('div', { class: 'rqa-ph' }, [el('b', {}, ['كيف حُسبت؟']), el('ol', {}, L.map(function (x, i) { return el('li', { class: i === L.length - 1 ? 'is-t' : '' }, [el('small', {}, [x[0]]), el('strong', {}, [/\d/.test(x[1]) ? ltr(x[1]) : x[1]]), el('span', {}, [x[2]])]); })), fr ? el('small', {}, ['الباقي ' + fr[1] + ' من النقطة يُحفظ للمعاملة القادمة.']) : null]);
+  return el('div', { class: 'rqa-hw' }, [el('b', {}, ['كيف حُسبت؟']), el('ol', {}, L.map(function (x, i) { return el('li', { class: i === L.length - 1 ? 'is-t' : '' }, [el('small', {}, [x[0]]), el('strong', {}, [/\d/.test(x[1]) ? ltr(x[1]) : x[1]]), el('span', {}, [x[2]])]); })), fr ? el('small', {}, ['الباقي ' + fr[1] + ' من النقطة يُحفظ للمعاملة القادمة.']) : null]);
 }
 
 /* ── الإجراءات: ما سُجّل فعلًا على العقد، وما أضافه الموظف، ثم «إضافة إجراء» وحدها ──
