@@ -524,7 +524,7 @@ function locSeed(cb0) {
   if (typeof locSeedCache !== "undefined") { cb0(locSeedCache); return; }
   var t = bearer();
   if (!t) { cb(null); return; }
-  fetch("/api/account/session/log", { headers: { "Content-Type": "application/json", Authorization: "Bearer " + t } })
+  fetch("/api/account/session/log?cur=1", { headers: { "Content-Type": "application/json", Authorization: "Bearer " + t } })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       var list = (j && j.sessions) || [];
@@ -1150,7 +1150,7 @@ function showGeoAsk(kind) {
   function restoreSel() {
     var t = bearer(), sid0 = state.sid;
     if (!t) return Promise.resolve();
-    var q = fetch("/api/account/session/log", { headers: { "Content-Type": "application/json", Authorization: "Bearer " + t } })
+    var q = fetch("/api/account/session/log?cur=1", { headers: { "Content-Type": "application/json", Authorization: "Bearer " + t } })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var list = (j && j.sessions) || [], me = null, i;
