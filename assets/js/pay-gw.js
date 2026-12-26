@@ -695,6 +695,11 @@
 
   /* ===== رابط دفع لعميل — في الصفحة نفسها (الإنشاء /admin/api/pay/links والإرسال /:id/send) ===== */
   function wz(title, sub, stp, body, foot, backT) { return '<div class="gw-col">' + back(backT, 'wzx') + '<section class="gw-cd"><h3>' + T('link-simple', 'teal', 'is-xs') + '<span>' + title + '</span><span class="gw-x">' + sub + '</span></h3><div class="gw-bd gw-stack">' + stp + body + (foot ? '<div class="gw-row gw-wf">' + foot + '</div>' : '') + '</div></section></div>'; }
+  /* الاسم والجوال والبريد إلزامية للدافع بلا حساب — والخادم يتحقق منها أيضًا */
+  function nwMiss(w) {
+    var ph = String(w.phone || '').replace(/[٠-٩]/g, function (x) { return String(x.charCodeAt(0) - 0x660); }).replace(/[^0-9+]/g, '');
+    return [String(w.name || '').trim().length < 2 ? 'اسم العميل' : '', /^(?:\+?966|00966|0)?5\d{8}$|^\+(?!966)\d{8,15}$/.test(ph) ? '' : 'الجوال كاملًا', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(w.email || '').trim()) ? '' : 'البريد بصيغة صحيحة'].filter(Boolean);
+  }
   function nlPage() {
     var w = ST.nw, D = NWD.D, S3 = ['الدافع', 'الغرض والمبلغ', 'الصلاحية والإرسال'], bt = 'الروابط · العقود';
     if (!D) return wz('رابط دفع لعميل', S3.join(' ← '), '', NWD.err ? '<div class="gw-wbox">' + I('warning', 16) + '<span>' + H(NWD.err) + '</span></div>' + btn('إعادة المحاولة', 'nw:load', { sm: 1 }) : emp('hourglass-medium', 'slate', 'جارٍ تحميل العملاء…'), '', bt);
@@ -710,11 +715,11 @@
       return wz('رابط دفع لعميل', 'أُنشئ الرابط', '', body, (R0.url ? btn('نسخ الرابط', 'nw:copy', { pri: 1, g: 'copy' }) : '') + btn('تم', 'nw:done', { gh: !!R0.url, pri: !R0.url }), bt); }
     if (w.step === 1) { var q = String(w.q || '').trim(), M = q ? C.filter(function (c) { return (c.name + ' ' + (c.no || '') + ' ' + (c.phone || '')).indexOf(q) >= 0; }) : C;
       body = '<label class="gw-q">' + I('magnifying-glass', 18) + '<input type="search" placeholder="ابحث بالاسم أو رقم الحساب أو الجوال" value="' + H(w.q || '') + '" data-nlq="1"></label>'
-        + '<button type="button" class="gw-opt' + (w.ext ? ' is-on' : '') + '" data-a="nw:ext"><i class="gw-ck"></i><span><b>دافع خارجي</b><small>بلا حساب في المنصة — تكتب اسمه وجواله أو بريده</small></span></button>'
+        + '<button type="button" class="gw-opt' + (w.ext ? ' is-on' : '') + '" data-a="nw:ext"><i class="gw-ck"></i><span><b>دافع خارجي</b><small>بلا حساب في المنصة، تكتب اسمه وجواله وبريده</small></span></button>'
         + M.slice(0, 8).map(function (c) { return '<button type="button" class="gw-opt' + (w.uid === c.id ? ' is-on' : '') + '" data-a="nw:who:' + c.id + '"><i class="gw-ck"></i><span><b>' + H(c.name) + '</b><small>' + B(c.no || '') + (c.phone ? ' · ' + B(c.phone) : '') + '</small></span></button>'; }).join('')
         + (M.length > 8 ? '<small class="gw-mut">' + (M.length - 8) + ' آخرون — ضيّق البحث</small>' : !M.length ? emp('user', 'slate', 'لا نتائج') : '')
-        + (w.ext ? '<div class="gw-2f"><label class="gw-fld"><small>اسم الدافع</small><input class="gw-inp" data-nlf="name" value="' + H(w.name || '') + '"></label><label class="gw-fld"><small>جوال الدافع</small><input class="gw-inp" data-nlf="phone" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx" value="' + H(w.phone || '') + '"></label><label class="gw-fld"><small>بريد الدافع</small><input class="gw-inp" data-nlf="email" dir="ltr" type="email" value="' + H(w.email || '') + '"></label></div>' : '');
-      ok = !!w.uid || (w.ext && !!String(w.name || '').trim() && !!(String(w.phone || '').trim() || String(w.email || '').trim())); }
+        + (w.ext ? '<div class="gw-2f"><label class="gw-fld"><small>اسم العميل (إلزامي)</small><input class="gw-inp" data-nlf="name" value="' + H(w.name || '') + '"></label><label class="gw-fld"><small>الجوال (إلزامي)</small><input class="gw-inp" data-nlf="phone" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx" value="' + H(w.phone || '') + '"></label><label class="gw-fld"><small>البريد الإلكتروني (إلزامي)</small><input class="gw-inp" data-nlf="email" dir="ltr" type="text" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="name@example.com" value="' + H(w.email || '') + '"></label></div>' + (nwMiss(w).length ? '<div class="gw-note">' + I('info', 16) + '<span>لإكمال الرابط: ' + nwMiss(w).join('، ') + '</span></div>' : '') : '');
+      ok = !!w.uid || (w.ext && !nwMiss(w).length); }
     else if (w.step === 2) { body = who + (w.uid ? seg([['contract', 'دفعة من عقد'], ['direct', 'مبلغ مستقل']], w.ltype, 'nw:lt') : '');
       if (ctr) { body += !pays ? emp('hourglass-medium', 'slate', 'جارٍ تحميل دفعات العميل…') : !pays.length ? '<div class="gw-note">' + I('info', 16) + '<span>لا دفعة غير مسدّدة في عقد مفتوح لهذا العميل — اختر «مبلغ مستقل» إن كان الدفع لغرض آخر</span></div>'
           : pays.map(function (x) { var cc = x.client_contracts || {}, on = w.pid === x.id; return '<button type="button" class="gw-opt' + (on ? ' is-on' : '') + '" data-a="nw:pid:' + x.id + '"><i class="gw-ck"></i><span><b>الدفعة ' + x.seq + ' · ' + B(cc.contract_no || cc.legacy_no || '—') + '</b><small>تستحق ' + dD(String(x.due_date || '').slice(0, 10)) + '</small></span><b class="gw-n">' + N(due(x)) + '</b></button>'; }).join('');

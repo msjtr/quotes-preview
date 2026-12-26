@@ -68,6 +68,7 @@
 .gw-tb{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line2);align-items:center}
 .gw-tbt{flex:1;color:var(--mut);font-size:12.5px}
 .gw-q{flex:1 1 240px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;padding:0 12px;height:40px;color:var(--mut);background:#FBFCFE}
+.gw-stack>.gw-q{flex:0 0 40px}
 .gw-q input{border:0;outline:0;background:none;font:inherit;font-size:14px;flex:1;color:var(--ink);height:100%}
 .gw-dd{position:relative}
 .gw-dd>button{height:40px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
