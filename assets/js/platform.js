@@ -34371,7 +34371,7 @@ window.__teraApp.rqx = {
   eligOpen: function (id, tab) { const x = (LV_SR.all || []).filter(function (y) { return y && y.id === id; })[0]; if (x && tab) eg10V(x).tab = tab; EG9.nw = null; EG9.set = false; eg9SS('new', ''); eg9SS('set', ''); ADM.egOpen = id; eg9SS('open', id); },
   eligNew: function () { EG9.keep = true; EG9.nw = null; egnSt(); eg9SS('new', '1'); EG9.set = false; eg9SS('set', ''); ADM.egOpen = ''; eg9SS('open', ''); },
   eligSel: function () { const c = EG9.nw && EG9.nw.sel; return c ? c.id || c.uid || c : ''; },
-  eligSet: function (g) { EG9.keep = true; EG9.set = true; EG9.hs = g || ''; EG9.hit = null; EG9.hdd = {}; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); },
+  eligSet: function (g) { EG9.keep = true; EG9.set = true; eg9SS('set', '1'); EG9.hs = g || ''; EG9.hit = null; EG9.hdd = {}; ADM.egOpen = ''; eg9SS('open', ''); eg9SS('new', ''); },
   eligOff: function () { EG9.keep = false; EG9.set = false; EG9.hs = ''; EG9.hit = null; EG9.nw = null; ADM.egOpen = ''; ['open', 'new', 'set', 'openNo'].forEach(function (k) { eg9SS(k, ''); }); },
   tpl: function (k) { ADM.esxStart = k; const n = e('div', { class: 't2' }, sysEsPage().filter(Boolean)); setTimeout(function () { try { if (ADM.esxEl && ADM.esxEl.__esxGo) ADM.esxEl.__esxGo(k); } catch (err) { void err; } }, 60); return n; },
   /* قسم «الخطابات الرسمية» الجديد (rq-letters.js): الشاشات هناك، والتنقية والقالب والخطوط ورسم الصفحات من هنا. TLS (الصفحة السابقة) لا تتغير: يُبدَّل خطابها أثناء الرسم ثم يُعاد */

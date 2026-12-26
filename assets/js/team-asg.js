@@ -186,7 +186,7 @@ function duePage(k, b, me) { var x = b.x, fin = b.k === 'fin', R = fin ? finAct(
 
 /* كشف الشهر والسجل في team-pay.js */
 function asgOf(x) { return (ST.H.asgs || []).filter(function (a) { return a.ref === x.src; })[0]; }
-var PAY = window.__teamPay ? window.__teamPay(K, { A: A, map: map, proof: proof, S0: S0, text: text }) : null;
+var PAY = window.__teamPay ? window.__teamPay(K, { A: A, map: map, proof: proof, files: files, S0: S0, text: text }) : null;
 
 /* ════════ عملاء الرموز ════════ */
 function deals(k, L, o) { var f = K.lstN(k), key = function (d) { return d.src + d.id + d.kind; }, id = ST.open[k], d0 = id ? L.filter(function (d) { return key(d) === id; })[0] : null, G = function (d) { return d.paid ? 'paid' : d.ct ? 'ct' : 'req'; }, name = function (d) { return d.client || d.name || 'عميل بلا اسم'; }, me = k === 'md';
