@@ -1,5 +1,5 @@
-/* «الطلب الموحّد» — قسم مستقل معزول قيد التجربة، للمشرف العام وحده (المرجع: docs/unified/REPORT.md).
- * لا علاقة له بالطلبات ولا العروض ولا العقود ولا المالية: بياناته من /admin/api/ur/* فقط.
+/* «الطلب الموحّد» — المرجع: docs/unified/REPORT.md. للمشرف العام، ولمن أُسند إليه طلب بعد فتحه للعملاء.
+ * بياناته من /admin/api/ur/* فقط. التجربة لا تمس العقود ولا المالية، والحقيقي يصلهما بعد التوقيع (ur_issue).
  * المسار (خمسة أقراص على شريط صاعد) مشترك مع صفحة العميل: /ur/scene.js — والحقول والقوائم من /ur/schema.js. */
 (function () {
 'use strict';
@@ -61,7 +61,7 @@ function none(g, tone, t, s, b) { return box('ur-no', [tile(g, tone, 74, true), 
 function receipt(q, t, tag) {
   if (!q) return null; var L = function (a, b, c) { return el('div', { class: 'ur-rl' + (c || '') }, [el('span', {}, [a]), el('b', {}, [typeof b === 'string' ? ltr(b) : b])]); };
   return el('section', { class: 'ur-rc' }, [tag || null, el('div', { class: 'ur-rt' }, [el('small', {}, [t]), el('strong', {}, [ltr(n2(q.total))]), el('small', {}, ['ريال شامل الضريبة']), el('b', {}, [(q.lines && q.lines[0] && q.lines[0].name) || ''])]),
-    L('قيمة المنتج', n2(q.value)), q.qty > 1 ? L('الكمية', num(q.qty)) : null, q.qty > 1 ? L('سعر الوحدة', n2(q.unit)) : null].concat((q.items || []).filter(function (i) { return i.amt > 0; }).map(function (i) { return L(i.t + (q.hide.indexOf(i.id) >= 0 ? ' (مدمج للعميل)' : ''), n2(i.amt)); }), [L('المجموع قبل الضريبة', n2(q.sub)), L('ضريبة القيمة المضافة (' + num(q.vat_rate) + '٪)', n2(q.vat)), L('الإجمالي', n2(q.total), ' is-t'),
+    L('قيمة المنتج', n2(q.disc ? q.disc.value_before : q.value)), q.disc ? L('خصم النقاط (' + num(q.disc.points) + ' نقطة)', '-' + n2(q.disc.amount)) : null, q.qty > 1 ? L('الكمية', num(q.qty)) : null, q.qty > 1 ? L('سعر الوحدة', n2(q.unit)) : null].concat((q.items || []).filter(function (i) { return i.amt > 0; }).map(function (i) { return L(i.t + (q.hide.indexOf(i.id) >= 0 ? ' (مدمج للعميل)' : ''), n2(i.amt)); }), [L('المجموع قبل الضريبة', n2(q.sub)), L('ضريبة القيمة المضافة (' + num(q.vat_rate) + '٪)', n2(q.vat)), L('الإجمالي', n2(q.total), ' is-t'),
     el('div', { class: 'ur-rp' }, [['الدفعات', num(q.n)], ['قيمة الدفعة', n2(q.per)], ['أول دفعة', day(q.first)], ['آخر دفعة', day(q.last)]].map(function (x) { return el('div', {}, [el('small', {}, [x[0]]), el('b', {}, [x[1]])]); })),
     el('details', { class: 'ur-dt' }, [el('summary', {}, ['مواعيد الدفعات']), el('div', { class: 'ur-py' }, q.plan.map(function (p) { return el('div', {}, [el('small', {}, [day(p.due)]), el('b', {}, [ltr(n2(p.amount))])]); }))])]));
 }
