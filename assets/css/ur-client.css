@@ -47,3 +47,5 @@
 #uc-h .uc-f .uc-b{flex:1 1 100%}
 #uc-h .uc>.uc-b{justify-self:stretch}
 }
+
+#pv-root.uc-only > :not(#uc-h) { display: none !important; }

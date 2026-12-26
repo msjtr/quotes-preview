@@ -20,6 +20,7 @@
       ['cu-mem', 'العضويات والنقاط', ['cu']]
     ], 'قسم العملاء'],
     /* الطلبات · العروض والأسعار · العقود · الخطابات الرسمية (rq-staff.js): حلّت محل قسم «الطلبات والعقود» القديم، ومفاتيح صفحاته تفتحها (UP هنا وROUTE هناك) */
+    ['', [['adm-ur', 'الطلب الموحّد', ['adm-ur']]]], /* العرض المبدئي والتحقق من الأهلية والعقد في مسار واحد — docs/unified/REPORT.md. حين يُفتح للعملاء تُخفى أنواعه السابقة من «الطلبات» و«العروض والأسعار» */
     ['', [['cu-rq', 'الطلبات', ['rq-trial']]]], ['', [['cu-rq-qt', 'العروض والأسعار', ['rq-trial']]]], ['', [['cu-rq-ct', 'العقود', ['rq-trial']]]], ['', [['cu-rq-lt', 'الخطابات الرسمية', ['rq-trial']]]],
     ['', [['fin-bond', 'الضمانات', ['fin']]]], /* السندات والشيكات والاستقطاع — خرجت من «التحصيل» ومن ملف العميل */
     ['', [
@@ -45,7 +46,6 @@
     ['', [['cu-secc', 'مركز الأمان', ['cu']]]], /* v2145: بند واحد — نظرة عامة · الصفحات · الحسابات · الصلاحيات · السجل · الإعدادات أقسام داخل الصفحة (sec-center.js) */
     ['', [['team-hub', 'الموظفون', ['team-hub']], ['team-mkt', 'المسوّقون', ['team-hub']]], 'الفريق'], /* v2163: صفحتان مستقلتان */ /* v1678: بند واحد بلا قسم بالاسم نفسه · v1771: «الفريق» بعد خروج الشركاء */
     ['', [['sys', 'إعدادات النظام', ['sys']]]], /* v1665: إعدادات الدفع وروابط الدفع داخل «بوابة الدفع Paymob» */
-    ['', [['adm-ur', 'الطلب الموحّد', ['adm-ur']]]] /* تجربة معزولة للمشرف العام وحده — docs/unified/REPORT.md */
   ];
   /* v1773: قائمة منصة الشريك — الأقسام الأربعة بصفحاتها المعتمدة (docs/partners/PLAN.md — القسم 3) */
   if (MKN) TREE = [['', [['pt-home', 'الرئيسية', ['pt-home']], ['pt-msg', 'التواصل', ['pt-msg']]]]]; /* v2169 */
@@ -216,7 +216,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     return { set: set, icon: icon, name: name, order: order };
   }
   function has(A, r) { return (ALIAS[r] || [r]).some(function (k) { return A.set[k]; }); }
-  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (i[0] === 'adm-ur') { try { return window.__teraApp.rqx.sup() === true; } catch (err) { return false; } } if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.may(i[0]); } catch (err) { return false; } }
+  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (i[0] === 'adm-ur') { try { return window.__teraApp.rqx.sup() === true || (window.__urOn === true && window.__teraApp.rqx.may('cu-rq')); } catch (err) { return false; } } if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.may(i[0]); } catch (err) { return false; } }
     return !!A.set[i[0]] || i[2].every(function (r) { return has(A, r); }); }
 
   function groups(A) {
@@ -230,7 +230,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
   }
 
   /* v2150: فهرس البحث العام (find-staff.js) — صفحات القائمة نفسها بصلاحيات صاحبها · ومرجع القسم للشريط السفلي */
-  window.__tqnIndex = function () { var L = []; if (LAST) groups(LAST).forEach(function (g) { g[1].forEach(function (i) { if (i[0] !== 'adm-ur') L.push({ k: i[0], t: i[1], at: [g[2], g[0]].filter(Boolean).join(' ← '), ic: iconOf(LAST, i[0]), go: function () { go(i[0]); } }); }); }); return L; };
+  window.__tqnIndex = function () { var L = []; if (LAST) groups(LAST).forEach(function (g) { g[1].forEach(function (i) { if (i[0] !== 'adm-ur' || window.__urOn) L.push({ k: i[0], t: i[1], at: [g[2], g[0]].filter(Boolean).join(' ← '), ic: iconOf(LAST, i[0]), go: function () { go(i[0]); } }); }); }); return L; };
   window.__tqnTile = function (k) { return iconOf(LAST, k); };
   if (!PTN) window.__tqnUp = upOf;
   /* v2150: صفحات قديمة لم يبقَ لها مدخل — تفتح مكانها الحالي بدل شاشة قديمة */
@@ -273,7 +273,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
       /* المنصة تمسح تمييز البنود في كل رسم — يُعاد التمييز بعده */
       new MutationObserver(mark).observe(nav, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
     }
-    var sig = A.order.join(',') + (window.__PGL ? '|g' : '') + '|' + groups(A).reduce(function (n, g) { return n + g[1].map(function (i) { return i[0]; }).join(); }, '');
+    var sig = A.order.join(',') + (window.__PGL ? '|g' : '') + (window.__urOn ? '|u' : '') + '|' + groups(A).reduce(function (n, g) { return n + g[1].map(function (i) { return i[0]; }).join(); }, '');
     if (nav.getAttribute('data-sig') !== sig) {
       var html = PTN ? '' : FLAG; /* v1773: لا شريط «المنصة الجديدة — قيد البناء» في منصة الشريك */
       var secOpen = ''; /* v1776: قسم رئيسي يضم مجموعاته — رأس بقالب رأس المجموعة نفسه، والمجموعات تحته بالتصميم نفسه */
@@ -284,7 +284,7 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
           secOpen = g[2];
         }
         var gi = g[2] && g[0] && GRPI[g[0]] ? (tile3c(GRPI[g[0]][0], GRPI[g[0]][1]) || iconOf(A, g[1][0][0])) : '';
-        html += '<div class="t2-side-g tqn-g' + (g[1][0][0] === 'adm-ur' ? ' is-ur' : '') + (g[2] ? (g[0] ? ' tqn-sub-g is-closed' : ' tqn-sub-0') : (g[0] && gx < GA.length - 1 ? ' is-closed' : '')) + '">' + /* v1777 · v1778: كل المجموعات مطويّة عند الفتح والتحديث */
+        html += '<div class="t2-side-g tqn-g' + (g[1][0][0] === 'adm-ur' && !window.__urOn ? ' is-ur' : '') + (g[2] ? (g[0] ? ' tqn-sub-g is-closed' : ' tqn-sub-0') : (g[0] && gx < GA.length - 1 ? ' is-closed' : '')) + '">' + /* v1777 · v1778: كل المجموعات مطويّة عند الفتح والتحديث */
           (g[0] ? '<button class="t2-side-gh tqn-gh' + (gi ? ' has-gi' : '') + '" type="button" aria-expanded="' + (g[2] || gx < GA.length - 1 ? 'false' : 'true') + '"><span>' + esc(g[0]) + '</span>' + (gi ? '<i class="tqn-gi t2-side-ic tqn-ic" aria-hidden="true">' + gi + '</i>' : '') + '<span class="t2-chev" aria-hidden="true"></span></button>' : '') +
           '<div class="t2-side-gb">' + g[1].map(function (i) {
             var ic = iconOf(A, i[0]);

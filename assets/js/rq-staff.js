@@ -204,7 +204,7 @@ function refresh(P) { loadK(P, P.k, true); }
 
 /* مغادرة الطلب أو الإعداد: يعود المحرّك القائم إلى قائمته، فيفتح قسم «الطلبات والعقود» كما كان */
 function leave(P) { if (P.off && P.box) { try { P.off(P.box); } catch (e) { void e; } } P.off = null; if (P.mo) { P.mo.disconnect(); P.mo = null; } P.box = null; P.boxK = ''; P.pgk = ''; GUARD.why = ''; GUARD.nw = ''; P.act = ''; P.vis = (P.vis || 0) + 1; }
-function to(P, v, x) { var go = function () { leave(P); P.v = v; P.si = 0; P.cur = v === 'item' ? x : null; P.nk = v === 'new' ? x || '' : ''; P.hit = null; paint(P); top(P); }; if (P.v === 'set' && window.__setx) window.__setx.leave(go); else go(); }
+function to(P, v, x) { var go = function () { if (v === 'list' && urh(P.k)) { P.urq = ''; leave(P); P.v = 'list'; P.cur = null; P.k = P.all[1]; mine(P); A().go('other', 'adm-ur'); return; } P.urq = ''; leave(P); P.v = v; P.si = 0; P.cur = v === 'item' ? x : null; P.nk = v === 'new' ? x || '' : ''; P.hit = null; paint(P); top(P); }; if (P.v === 'set' && window.__setx) window.__setx.leave(go); else go(); }
 function top(P) { requestAnimationFrame(function () { var u = P.R.querySelector('.rqt'); if (u) { var z = u.getBoundingClientRect().top - 86; if (z < -10) window.scrollBy({ top: z }); } }); }
 
 /* إطار المحرّك: يُبنى مرة لكل عنصر ولا يُعاد رسمه مع القائمة */
@@ -403,7 +403,10 @@ function watch(P) { if (P.wt) return; var s0 = X().sig(), re = false, t = 0; X()
     if (ROLE.bad) { if (++t % 7) return; re = true; P.kinds.forEach(function (k) { if (P.err[k] || !P.rows[k]) loadK(P, k, true); }); return; }
     if (s === s0) return; re = true; P.kinds.forEach(function (k) { if (DEP.indexOf(k) >= 0) loadK(P, k, false); }); /* v2370: البيانات الجديدة في الذاكرة — تُقرأ منها ولا تُسحب مرة ثانية */ }, 1200); }
 /* أنواع «الطلبات» بحسب عرض صاحب الحساب: كل نوع بمفتاح صفحته */
-function mine(P) { if (P.key === 'cu-rq-ct') return; var K = P.all.filter(function (k) { return X().mayK(k); }); if (!K.length && P.sets) { K = ['pq']; if (P.v !== 'set') P.v = 'set'; } /* له رابط الإعلانات وحده */ if (K.join() !== P.kinds.join()) { P.kinds = K; if (K.length && K.indexOf(P.k) < 0) { P.k = K[0]; P.v = 'list'; P.cur = null; } } }
+/* «الطلب الموحّد» مفتوح للعملاء: الأهلية والعرض المبدئي يبدآن منه وحده. الطلب السابق منهما يُفتح هنا في صفحته من «الطلبات السابقة»، ثم يُعاد إليها */
+var URH = { elig: 1, pq: 1 }; function urh(k) { return window.__urOn === true && !!URH[k]; }
+window.addEventListener('ur-on', function () { PAGES.forEach(function (P) { if (P.R && P.R.isConnected && X()) { mine(P); paint(P, true); } }); });
+function mine(P) { if (P.key === 'cu-rq-ct') return; var K = P.all.filter(function (k) { return X().mayK(k) && (!urh(k) || (k === P.k && P.v !== 'list' && P.v !== 'new') || P.urq === k); }); if (!K.length && P.sets) { K = ['pq']; if (P.v !== 'set') P.v = 'set'; } /* له رابط الإعلانات وحده */ if (K.join() !== P.kinds.join()) { P.kinds = K; if (K.length && K.indexOf(P.k) < 0) { P.k = K[0]; P.v = 'list'; P.cur = null; } } }
 function run(P) { return function () { if (X()) mine(P);
   window.__tqnSub = function () { if (!P.R.isConnected || P.v === 'list' || KIND[P.k].only) return null; var K = KIND[P.k], a = [[P.v === 'item' && P.cur ? P.cur.name : P.v === 'set' ? 'إعدادات ' + (P.sets ? P.t : K.st || K.t) : P.nw, null]]; if (P.kinds.length > 1) a.unshift([K.t, function () { to(P, 'list'); }]); a.root = function () { to(P, 'list'); }; a.noBack = true; return a; };
   if (X() && X().may(P.key)) { watch(P); loadAll(P); if (P.box && P.v === 'item' && P.pgk && !P.rd) { P.rd = true; try { var n = X().page(P.pgk), o = P.box.lastElementChild; if (n && n !== o) { if (o) o.replaceWith(n); else P.box.appendChild(n); } } finally { P.rd = false; } } } paint(P, true); return P.R; }; }
@@ -421,7 +424,7 @@ var ROUTE = {
   'sys-disc': function () { return X().may('set') ? { pg: 1, k: ['pq', 'eq', 'sq'].filter(function (k) { return X().mayK(k); })[0], disc: 1 } : {}; } };
 function nav(k) { var n = null; try { n = JSON.parse(sessionStorage.getItem('crq.nav') || 'null'); } catch (e) { n = null; } if (n && (n.kind || 'defer') === k) { sessionStorage.removeItem('crq.nav'); return { k: k, id: n.id, tab: n.tab }; } return { k: k }; }
 function sv(k) { var x = X().svAt(); return x ? { k: x.kind === 'settle' || x.kind === 'merge' || x.kind === 'elig' ? x.kind : k, id: x.id } : { k: k }; }
-function openReq(t) { var P = PAGES[t.pg || 0], n = 0, ad = t.k === 'ad'; leave(P); P.k = ad ? 'pq' : t.k; P.v = 'list'; P.cur = null; if (t.id || t.no) delete P['at' + t.k]; A().go('other', P.key);
+function openReq(t) { var P = PAGES[t.pg || 0], n = 0, ad = t.k === 'ad'; if (urh(t.k) && !t.id && !t.no && t.set == null) { A().go('other', 'adm-ur'); return; } P.urq = ad ? 'pq' : urh(t.k) ? t.k : ''; leave(P); P.k = ad ? 'pq' : t.k; P.v = 'list'; P.cur = null; if (t.id || t.no) delete P['at' + t.k]; A().go('other', P.key);
   if (ad) { mine(P); P.sg = ofs().map(function (g) { return g.ic; }).indexOf('mega'); to(P, 'set'); return; }
   if (t.disc) { mine(P); P.sg = OFS.length - 1; P.si = 0; to(P, 'set'); return; }
   if (t.set != null) { to(P, 'set'); P.si = t.set; paint(P); return; } if (t.nw) { to(P, 'new', t.k); return; } if (!t.id && !t.no) return;
