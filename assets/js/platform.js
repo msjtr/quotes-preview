@@ -543,6 +543,12 @@ function tqnPlTop(D, refetch) {
       e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('رابط جديد', { tone: 'primary', ui: 'plus', onClick: function () { PAYC.made = null; tqnPlReset(); go('other', 'fin-plnew'); } }))])]);
   } catch (err) { void err; return payLinkForm(D, refetch); }
 }
+/* بيانات العميل الإلزامية في رابط الدفع المباشر (قرار المشرف العام 2026-12-26): الاسم والجوال والبريد — والخادم يتحقق منها أيضًا */
+function payWhoMiss(f) {
+  if (f.uid) return [];
+  const ph = String(f.phone || '').replace(/[٠-٩]/g, function (x) { return String(x.charCodeAt(0) - 0x660); }).replace(/[^0-9+]/g, '');
+  return [String(f.name || '').trim().length < 2 ? 'اسم العميل' : '', /^(?:\+?966|00966|0)?5\d{8}$|^\+(?!966)\d{8,15}$/.test(ph) ? '' : 'الجوال (مثل 05xxxxxxxx)', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(f.email || '').trim()) ? '' : 'البريد الإلكتروني بصيغة صحيحة'].filter(Boolean);
+}
 function tqnPlNewPage() {
   if (!PAYC.f) tqnPlReset();
   return admMount('plnew', 'رابط دفع جديد', tqnPlLoad, function (D, st, paint) {
@@ -562,13 +568,10 @@ function tqnPlNewPage() {
     const cu = f.uid ? C.filter(function (c) { return c.id === f.uid; })[0] : null;
     const selP = contract && pays ? pays.filter(function (p) { return p.id === f.pid; })[0] : null;
     const plan = !f.uid && f.plan ? PL.filter(function (x) { return x.id === f.plan; })[0] : null;
-    const amt = contract ? (selP ? due(selP) : null) : (String(f.amount || '').trim() !== '' ? Math.round(Number(f.amount) * 100) / 100 : null);
-    const miss = [];
-    if (!f.uid && !String(f.name || '').trim()) miss.push('اسم الدافع');
-    if (!f.uid && !String(f.phone || '').trim() && !String(f.email || '').trim()) miss.push('جوال الدافع أو بريده');
-    if (contract && !selP) miss.push('الدفعة');
-    if (!contract && !(amt > 0)) miss.push('المبلغ');
-    if (!String(f.desc || '').trim()) miss.push('الوصف');
+    /* تُقرأ من جديد عند الضغط، فالكتابة في الخانات لا تعيد رسم الصفحة */
+    const amtOf = function () { return contract ? (selP ? due(selP) : null) : (String(f.amount || '').trim() !== '' ? Math.round(Number(f.amount) * 100) / 100 : null); };
+    const missOf = function () { const M = payWhoMiss(f); if (contract && !selP) M.push('الدفعة'); if (!contract && !(amtOf() > 0)) M.push('المبلغ'); if (String(f.desc || '').trim().length < 3) M.push('الوصف'); return M; };
+    const amt = amtOf(), miss = missOf();
     const exp = new Date(Date.now() + (Number(f.hours) || 72) * 3600e3);
     const expTxt = exp.toLocaleString('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
     const seg = function (val, opts, on, label) {
@@ -588,12 +591,12 @@ function tqnPlNewPage() {
       DS.editField('العميل', DS.select({ value: f.uid || '-', options: clientOpts, onChange: function (v) { f.uid = v === '-' ? '' : v; f.pid = ''; f.plan = ''; f.amount = ''; f.desc = ''; f.ltype = f.uid ? 'contract' : 'direct'; PAYC.pays = {}; PAYC.ld = ''; paint(); } })),
       f.uid ? DS.editField('الغرض', seg(f.ltype || 'direct', [['contract', 'دفعة من عقد'], ['direct', 'مبلغ مستقل']], function (v) { f.ltype = v; f.pid = ''; f.amount = ''; f.desc = ''; paint(); }, 'الغرض')) : null,
       !f.uid ? lvFields([
-        DS.editField('اسم الدافع', DS.input({ value: f.name, onInput: function (v) { f.name = v; } })),
-        DS.editField('جوال الدافع', DS.input({ value: f.phone, dir: 'ltr', placeholder: '05xxxxxxxx', onInput: function (v) { f.phone = v; } })),
-        DS.editField('بريد الدافع', DS.input({ value: f.email, dir: 'ltr', type: 'email', onInput: function (v) { f.email = v; } }))]) : null,
+        DS.editField('اسم العميل (إلزامي)', DS.input({ value: f.name, onInput: function (v) { f.name = v; } })),
+        DS.editField('الجوال (إلزامي)', DS.input({ value: f.phone, dir: 'ltr', placeholder: '05xxxxxxxx', onInput: function (v) { f.phone = v; } })),
+        DS.editField('البريد الإلكتروني (إلزامي)', DS.input({ value: f.email, placeholder: 'name@example.com', dir: 'ltr', type: 'email', onInput: function (v) { f.email = v; } }))]) : null,
       !f.uid && PL.length ? DS.editField('نوع الدفع', DS.select({ value: f.plan || '-', options: [['-', 'دفعة واحدة']].concat(PL.map(function (x) { return [x.id, 'اشتراك: ' + x.name + ' · ' + SR(x.amount) + ' كل ' + (PAY_FREQ[x.frequency] || x.frequency + ' يومًا')]; })),
         onChange: function (v) { f.plan = v === '-' ? '' : v; const x = PL.filter(function (y) { return y.id === f.plan; })[0]; if (x) { f.amount = String(x.amount); f.desc = 'اشتراك: ' + x.name; } paint(); } })) : null
-    ], !!(f.uid || String(f.name || '').trim()));
+    ], !payWhoMiss(f).length);
     /* 2 · المبلغ */
     const total = e('div', { class: 'tqn-pl-total' }, [e('span', {}, 'إجمالي الرابط'), e('b', {}, amt > 0 ? SR(amt) : '—')]);
     const s2 = step(2, 'المبلغ', contract ? 'يُحسب من الدفعة المختارة، ولا يُكتب يدويًا لدفعات العقود' : 'مبلغ مستقل بوصف يراه الدافع', contract ? [
@@ -613,7 +616,8 @@ function tqnPlNewPage() {
       DS.editField('الوصف الذي يراه الدافع', DS.input({ value: f.desc, placeholder: 'مثال: رسوم خدمة إضافية', onInput: function (v) { f.desc = v; } }))]), total], amt > 0 && !!String(f.desc || '').trim());
     /* 3 · الصلاحية والإرسال */
     const create = async function (send) {
-      if (PAYC.busy || miss.length) return;
+      const M = missOf(), amt = amtOf(); if (PAYC.busy) return;
+      if (M.length) { PAYC.err = 'أكمل: ' + M.join('، ') + '.'; paint(); return; }
       PAYC.busy = true; PAYC.err = ''; paint();
       try {
         const j = await clPost('/admin/api/pay/links', { plan_id: f.plan || null, user_id: f.uid || null, payment_id: contract ? f.pid : null, amount: amt == null ? null : amt, description: String(f.desc || '').trim(), name: f.uid ? '' : f.name, phone: f.uid ? '' : f.phone, email: f.uid ? '' : f.email, hours: Number(f.hours) || 72 });
@@ -639,8 +643,8 @@ function tqnPlNewPage() {
       miss.length ? DS.note('warn', 'قبل الإنشاء', 'أكمل: ' + miss.join('، ')) : DS.note('ok', 'جاهز للإنشاء', test ? 'وضع الاختبار — لا يُخصم مبلغ حقيقي.' : null),
       PAYC.err ? DS.note('warn', 'لم يُنشأ الرابط', PAYC.err) : null,
       e('div', { class: 't2-pb-actions tqn-pl-acts' }, [
-        liveOk(DS.button(PAYC.busy ? 'جارٍ الإنشاء…' : canSend ? 'إنشاء الرابط فقط' : 'إنشاء الرابط', { tone: canSend ? null : 'primary', ui: 'link', disabled: PAYC.busy || miss.length > 0, onClick: function () { create(false); } })),
-        canSend ? liveOk(DS.button(PAYC.busy ? 'جارٍ الإنشاء…' : 'إنشاء وإرسال', { tone: 'primary', ui: 'paper-plane-tilt', disabled: PAYC.busy || miss.length > 0, onClick: function () { create(true); } })) : null,
+        liveOk(DS.button(PAYC.busy ? 'جارٍ الإنشاء…' : canSend ? 'إنشاء الرابط فقط' : 'إنشاء الرابط', { tone: canSend ? null : 'primary', ui: 'link', disabled: PAYC.busy, onClick: function () { create(false); } })),
+        canSend ? liveOk(DS.button(PAYC.busy ? 'جارٍ الإنشاء…' : 'إنشاء وإرسال', { tone: 'primary', ui: 'paper-plane-tilt', disabled: PAYC.busy, onClick: function () { create(true); } })) : null,
         DS.button('إلغاء', { ui: 'x', onClick: function () { tqnPlReset(); go('other', 'cu-paylinks'); } })])
     ], false);
     /* المعاينة: ما يراه الدافع على جواله */
@@ -28934,16 +28938,18 @@ function payLinkForm(D, refetch) {
       onChange: function (v) { f.pid = v === '-' ? '' : v; const p = (pays || []).filter(function (x) { return x.id === f.pid; })[0]; if (p) { f.amount = String(due(p)); if (!f.desc) f.desc = 'سداد الدفعة ' + p.seq; } refetch(true); } })) : null,
     DS.editField('المبلغ (ريال)', DS.input({ value: f.amount, numeric: true, placeholder: '0.00', onInput: function (v) { f.amount = v; } })),
     DS.editField('الوصف الذي يراه الدافع', DS.input({ value: f.desc, placeholder: 'مثال: سداد الدفعة 3', onInput: function (v) { f.desc = v; } })),
-    f.uid ? null : DS.editField('اسم الدافع', DS.input({ value: f.name, onInput: function (v) { f.name = v; } })),
-    f.uid ? null : DS.editField('جوال الدافع', DS.input({ value: f.phone, dir: 'ltr', placeholder: '05xxxxxxxx', onInput: function (v) { f.phone = v; } })),
-    f.uid ? null : DS.editField('بريد الدافع', DS.input({ value: f.email, dir: 'ltr', type: 'email', onInput: function (v) { f.email = v; } })),
+    f.uid ? null : DS.editField('اسم العميل (إلزامي)', DS.input({ value: f.name, onInput: function (v) { f.name = v; } })),
+    f.uid ? null : DS.editField('الجوال (إلزامي)', DS.input({ value: f.phone, dir: 'ltr', placeholder: '05xxxxxxxx', onInput: function (v) { f.phone = v; } })),
+    f.uid ? null : DS.editField('البريد الإلكتروني (إلزامي)', DS.input({ value: f.email, placeholder: 'name@example.com', dir: 'ltr', type: 'email', onInput: function (v) { f.email = v; } })),
     DS.editField('صلاحية الرابط', DS.select({ value: f.hours, options: [['24', 'يوم واحد'], ['72', '3 أيام'], ['168', 'أسبوع'], ['720', '30 يومًا']], onChange: function (v) { f.hours = v; } }))
   ];
   const made = PAYC.made ? payMadeCard(PAYC.made, D, refetch) : null;
   return DS.panel('إنشاء رابط دفع', D.gateway.mode === 'test' ? 'وضع الاختبار — لا يُخصم مبلغ حقيقي' : null, [DS.note('info', 'رابط مباشر أو مربوط بعقد', 'اختر العميل ونوع الرابط: مباشر (بدون عقد) أو مربوط بدفعة عقد. الروابط المباشرة تظهر للعميل في «طلبات الدفع المباشر».'), lvFields(fields.filter(Boolean)),
     e('small', { class: 'cu-dr-hint' }, 'الرابط المرتبط بدفعة يسدّدها في العقد تلقائيًا عند الدفع (في الوضع الحي فقط). لا يُرسل للعميل شيء تلقائيًا — انسخ الرابط وأرسله.'),
     e('div', { class: 't2-pb-actions' }, [liveOk(DS.button('إنشاء الرابط', { tone: 'primary', ui: 'plus', onClick: async function (ev) {
-      const b = ev.currentTarget; b.disabled = true; out.innerHTML = '';
+      const b = ev.currentTarget, M = payWhoMiss(f); out.innerHTML = '';
+      if (M.length) { out.appendChild(DS.note('warn', 'أكمل البيانات الإلزامية', M.join('، '))); return; }
+      b.disabled = true;
       try {
         const j = await clPost('/admin/api/pay/links', { plan_id: f.plan || null, user_id: f.uid || null, payment_id: (f.ltype === 'contract' && f.pid) ? f.pid : null, amount: f.amount === '' ? null : Number(f.amount), description: f.desc, name: f.name, phone: f.phone, email: f.email, hours: Number(f.hours) });
         if (!j.ok) throw new Error(j.message || 'تعذّر إنشاء الرابط.');
