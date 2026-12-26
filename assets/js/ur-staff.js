@@ -215,10 +215,10 @@ function verdict(x) { var c = DC.filter(function (z) { return z[0] === x.decisio
 /* العقد كما بناه الخادم من إعدادات المنصة: النموذج نفسه الذي يراه العميل */
 function paperCt(x) {
   var c = x.contract, d = c.doc; if (!d) return none('doc', 'slate', 'لا عقد لهذا الطلب بعد');
-  var kv = function (L) { return el('div', { class: 'ur-ck' }, L.map(function (k) { return el('div', {}, [el('small', {}, [k[0]]), el('b', {}, [/^[+\d\sA-Za-z@._-]+$/.test(k[1]) ? ltr(k[1]) : k[1]])]); })); };
+  var kv = function (L) { return el('div', { class: 'ur-ck' }, L.map(function (k) { return el('div', { class: /^SA\d[\d ]{15,}$/.test(k[1]) ? 'is-lg' : '' }, [el('small', {}, [k[0]]), el('b', {}, [/^[+\d\sA-Za-z@._-]+$/.test(k[1]) ? ltr(k[1]) : k[1]])]); })); };
   return el('article', { class: 'ur-ct' }, [el('h2', {}, [d.title]), el('p', { class: 'c' }, [d.org + (d.slogan ? ' · ' + d.slogan : '')]), d.meta.length ? kv(d.meta) : null].concat(d.sec.map(function (s) {
     return el('section', {}, [el('h3', {}, [s.t])].concat(s.p ? s.p.map(function (p) { return el('p', {}, [p]); }) : s.rows ? [kv(s.rows)] : s.lines ? [kv(s.lines.map(function (l) { return [l[0] + (l[1] ? ' (' + l[1] + ')' : ''), l[2]]; }).concat(s.tot))] : s.plan ? [kv(s.plan.map(function (r) { return ['الدفعة ' + r[0] + '، ' + r[1], r[2]]; }))] : s.terms.map(function (z, i) { return el('p', {}, [el('b', {}, [num(i + 1) + '. ' + (z[0] ? z[0] + ': ' : '')]), z[1]]); })));
-  }), [el('div', { class: 'ur-sn' }, [el('div', {}, [el('b', {}, ['الطرف الأول']), d.org]), el('div', {}, [el('b', {}, ['الطرف الثاني']), c.signed_at ? c.party.name : 'بانتظار التوقيع', c.signed_at ? el('small', {}, ['وُقّع ' + when(c.signed_at)]) : null])]), c.emp || c.mkt ? el('p', { class: 'c' }, [c.emp ? 'رمز الموظف ' : 'رمز المسوّق ', ltr(c.emp || c.mkt)]) : null]));
+  }), [el('div', { class: 'ur-sn' }, [el('div', {}, [el('b', {}, ['الطرف الأول']), d.org]), el('div', {}, [el('b', {}, ['الطرف الثاني']), c.sig ? c.sig.img ? el('img', { class: 'ur-hd', src: c.sig.img, alt: 'توقيع العميل' }) : el('span', { class: 'ur-hd' }, [c.sig.name]) : null, c.signed_at ? c.party.name : 'بانتظار التوقيع', c.signed_at ? el('small', {}, ['وُقّع ' + when(c.signed_at)]) : null])]), c.emp || c.mkt ? el('p', { class: 'c' }, [c.emp ? 'رمز الموظف ' : 'رمز المسوّق ', ltr(c.emp || c.mkt)]) : null]));
 }
 function logV(x) { return box('', [ttl('hist', 'slate', 'سجل الطلب', btn('إغلاق', { ic: 'x', on: function () { ST.log = false; draw(); } })), el('ol', { class: 'ur-jn is-v' }, x.events.map(function (e) { return el('li', { class: 'is-' + e.who }, [el('i'), el('b', {}, [e.text]), el('small', {}, [({ client: 'العميل', staff: 'الموظف', system: 'النظام' })[e.who] + '، ' + when(e.at)])]); }))]); }
 
@@ -256,8 +256,14 @@ function secB(k) {
   var L = ST.C.list.filter(function (x) { return x.g === k; }); if (k === 'dur') return durB();
   if (k === 'doc') { var J = window.URS.JOB, j = ST.sj || J[0]; return [el('div', { class: 'ur-ch', role: 'group', 'aria-label': 'الحالة الوظيفية' }, J.map(function (z) { return b0(z === j ? 'is-on' : '', function () { ST.sj = z; draw(); }, [z], { 'aria-pressed': z === j ? 'true' : 'false' }); })), el('div', { class: 'ur-sg2' }, L.filter(function (x) { return x.s === j; }).map(swRow))]; }
   if (k !== 'acc' && k !== 'con') return [el('div', { class: 'ur-sg2' + (k === 'trm' ? ' is-1' : '') }, L.map(swRow))];
-  return L.map(function (x) { return x.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).map(function (s) { return el('div', { class: 'ur-sgp' }, [el('h3', {}, [s]), el('div', { class: 'ur-sg2' }, L.filter(function (x) { return x.s === s; }).map(swRow))]); });
+  return (k === 'con' ? txB() : []).concat(L.map(function (x) { return x.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).map(function (s) { return el('div', { class: 'ur-sgp' }, [el('h3', {}, [s]), el('div', { class: 'ur-sg2' }, L.filter(function (x) { return x.s === s; }).map(swRow))]); }));
 }
+/* نصوص العقد لهذا الرابط وحده. ما لم يُحفظ يبقى مكتوبًا إن أُعيد الرسم */
+function txB() { ST.tx = ST.tx || {}; return [el('div', { class: 'ur-sgp' }, [el('h3', {}, ['نصوص العقد'])].concat((ST.C.tx || []).map(function (x) {
+  var sv = btn('حفظ النص', { cls: 'pri', disabled: true, on: function () { var t = ST.tx[x.k]; saveSetK({ tx: x.k, t: t }, function () { x.v = t; delete ST.tx[x.k]; }); } }), a = el('textarea', { rows: '4', maxlength: '1200', 'aria-label': 'نص ' + x.t }), chk = function () { var d = a.value.trim() !== x.v; if (d) ST.tx[x.k] = a.value; else delete ST.tx[x.k]; sv.disabled = !d || !!ST.busy; };
+  a.value = x.k in ST.tx ? ST.tx[x.k] : x.v; a.addEventListener('input', chk); chk();
+  return el('div', { class: 'ur-txt' + (x.ch ? ' is-ch' : '') }, [el('b', {}, [x.t]), a, el('div', { class: 'ur-row' }, [sv, x.ch ? btn('نص المنصة', { ic: 'refresh', disabled: !!ST.busy, on: function () { delete ST.tx[x.k]; saveSetK({ tx: x.k, t: '' }, function () { x.v = x.b; }); } }) : null])]);
+})))]; }
 function cfgV() {
   if (ST.serr) return [none('alert', 'red', ST.serr, '', btn('إعادة المحاولة', { ic: 'refresh', on: loadSet }))]; if (!ST.C) return [el('div', { class: 'syx-sk', role: 'status', 'aria-label': 'جارٍ التحميل' }, [el('i'), el('i'), el('i')])];
   var ch = ST.C.list.filter(function (x) { return x.ch; }).length;

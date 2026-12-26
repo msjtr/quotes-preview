@@ -112,3 +112,7 @@ html.pv-dark .ur .ur-bgi.is-on, html.pv-dark .ur .ur-tg.is-on, html.pv-dark .ur 
 @media (max-width: 760px) { .ur .ur-sg2 { grid-template-columns: minmax(0,1fr); } .ur .ur-sth { grid-template-columns: auto minmax(0,1fr) auto; padding: 13px 14px; gap: 6px 12px; } .ur .ur-sth em { grid-column: 2; grid-row: 2; justify-self: start; } .ur .ur-stb { padding: 14px 12px 16px; } }
 
 .ur .ur-ct section { margin-top: 18px; } .ur .ur-ct h3 { margin: 0 0 8px; font-size: 17px; color: #0B2552; border-inline-start: 5px solid #E0A93A; padding-inline-start: 10px; }
+@font-face { font-family: "TR Sign"; src: url(/assets/fonts/aref-ruqaa-700.woff2) format("woff2"); font-display: swap; }
+.ur .ur-hd { display: block; margin: 4px auto 8px; } .ur img.ur-hd { max-height: 90px; max-width: 100%; } .ur span.ur-hd { font: 700 25px/1.7 "TR Sign", serif; color: #0B2552; }
+.ur .ur-ck .is-lg { grid-column: 1/-1; } .ur .ur-ck .is-lg b { white-space: nowrap; }
+.ur .ur-txt { display: grid; gap: 8px; padding: 14px; margin-bottom: 10px; border: 1.5px solid #D3DEEC; border-radius: 14px; background: #fff; } .ur .ur-txt.is-ch { border-color: #E0A93A; } .ur .ur-txt b { font-size: 16px; color: var(--ink); } .ur .ur-txt textarea { width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1.5px solid #B9C6D9; border-radius: 12px; font: inherit; font-size: 15.5px; line-height: 1.9; color: #1C2B4A; background: #fff; resize: vertical; }
