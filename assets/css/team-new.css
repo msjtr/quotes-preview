@@ -264,16 +264,14 @@
 .tmx .cx-od i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--ink2); border-radius: 50%; } .tmx .cx-od .is-on i { border-color: var(--ac); background: var(--ac); color: #fff; } .tmx .cx-od span { flex: 1; min-width: 0; } .tmx .cx-od b { display: block; font-size: 15px; line-height: 1.6; } .tmx .cx-od small { display: block; color: var(--ink2); font-size: 13.5px; line-height: 1.7; }
 .tmx .cx-odn { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--sf2); }
 /* كشف المستحقات (stf_887) */
-.tmx .tq-rq .tq-shl, .tmx .tq-rq .tq-shn ul { display: grid; margin: 0; padding: 0; list-style: none; } .tq-shl li { display: flex; align-items: center; gap: 13px; min-height: 64px; padding: 9px 2px; } .tq-shl li + li, .tq-shn li + li { border-top: 1px solid var(--ln); }
-.tq-shl li > span, .tq-shn li > button > span:not(.cmx-tile):not(.cmx-pill) { flex: 1; min-width: 0; } .tq-shl li > .cmx-tile, .tq-shn li .cmx-tile { flex: none; } .tq-shl b, .tq-shn b { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.7; } .tq-shl small, .tq-shn small { display: block; font-size: 13.5px; line-height: 1.7; color: var(--mute); overflow-wrap: anywhere; } .tq-shl strong { flex: none; font-size: 15.5px; font-weight: 700; white-space: nowrap; } .tq-shl .is-no strong, .tq-shl .is-ded strong { color: #B3372A; }
-.tmx .tq-shl button { flex: none; min-height: 42px; padding: 0 15px; border: 0; border-radius: 13px; background: var(--sf2); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.tmx .tq-rq .tq-sht { display: grid; gap: 4px; margin: 10px 0 0; padding: 12px 16px; border-radius: 16px; background: var(--sf2); } .tq-sht div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 15px; } .tq-sht dd { margin: 0; font-weight: 600; } .tq-sht .is-t { border-top: 1px solid var(--ln); padding-top: 10px; font-size: 17px; } .tq-sht .is-t dt, .tq-sht .is-t dd { font-weight: 700; }
-.tmx .tq-shn li > button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 64px; padding: 9px 2px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; } .tq-shn li > div { display: grid; justify-items: start; gap: 12px; margin: 0 0 12px; padding: 13px 16px; border-radius: 14px; background: var(--sf2); } .tq-shn li p { margin: 0; font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
-@media (max-width: 760px) { .tq-shl li { flex-wrap: wrap; } .tq-shl li > span { flex: 1 1 45%; } .tmx .tq-shl button { flex: 1 0 100%; } }
-.tmx .tq-rq .tq-shd .rqa-fs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); } .tq-rq.tq-due .rql-s { display: flex; flex-wrap: wrap; gap: 6px; }
-.tmx .tq-rq .tq-rs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .tq-rs small { flex: 1 0 100%; color: var(--mute); font-size: 13.5px; } .tmx .tq-rs button { min-height: 42px; padding: 6px 14px; border: 1.5px solid var(--ln); border-radius: 13px; background: var(--sf); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; } .tmx .tq-rs button.is-on { border-color: var(--ac); background: var(--acw); font-weight: 600; } .tmx .tq-rq .tq-sht.is-nw { margin: 14px 0; }
+     
+    
+  
+@media (max-width: 760px) {    }
+ .tq-rq.tq-due .rql-s { display: flex; flex-wrap: wrap; gap: 6px; }
+    
 /* قرار الملاحظة والمستحق (stf_891) */
-.tmx .tq-rs.is-sg button { flex: 1 1 130px; min-height: 48px; font-size: 15px; font-weight: 600; } .tmx .tq-rw { display: grid; gap: 12px; } .tmx .tq-rq .tq-df .tmx-f { margin-top: 14px; } .tmx .tq-df2 { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--ln); }
-.tmx .tq-rq .tq-nd { display: grid; gap: 12px; width: 100%; } .tq-nd .tq-rs, .tmx .tq-rq .tq-nd .tq-rs { margin-top: 0; } .tmx .tq-rq .tq-hn { margin: 0; color: var(--ink2); font-size: 14.5px; } .tq-tdx { margin-top: 14px; padding: 13px 16px; border-radius: 14px; background: var(--sf2); } .tq-tdx small { display: block; color: var(--mute); font-size: 13.5px; } .tq-shn li .cmx-pill { flex: none; }
-.tmx .tq-shd .rqa-fs, .tmx .tq-td .rqa-fs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-@media (max-width: 760px) { .tmx .tq-rs.is-sg { gap: 6px; } .tmx .tq-rs.is-sg button { flex: 1 1 28%; padding: 6px 5px; font-size: 14px; line-height: 1.5; } .tmx .tq-shn li > button { flex-wrap: wrap; row-gap: 4px; } .tq-shn li > button > span:not(.cmx-tile):not(.cmx-pill) { flex: 1 1 60%; } .tq-shn li > button > .cmx-pill { order: 9; margin-inline-start: 51px; } .tq-shn li > button > .cmx-pill::after { content: none; } }
+ .tmx .tq-rw { display: grid; gap: 12px; }  
+  .tmx .tq-rq .tq-hn { margin: 0; color: var(--ink2); font-size: 14.5px; } .tq-tdx { margin-top: 14px; padding: 13px 16px; border-radius: 14px; background: var(--sf2); } .tq-tdx small { display: block; color: var(--mute); font-size: 13.5px; } 
+ .tmx .tq-td .rqa-fs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+@media (max-width: 760px) {       }
