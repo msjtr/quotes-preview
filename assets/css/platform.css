@@ -12712,3 +12712,11 @@ button.egh-row:focus-visible{outline:3px solid var(--t2-focus,#2563EB);outline-o
 /* v2279: محاذاة عنوان القسم في الخطاب كما حُدّدت في النص */
 .dc3.dc3.dc3.is-tl .d3-card.is-h-center>.d3-ch{justify-content:center}
 .dc3.dc3.dc3.is-tl .d3-card.is-h-left>.d3-ch{justify-content:flex-end}
+
+/* توقيع العميل في المستندات: سطر واحد بخط الرقعة فوق خط التوقيع، في وسط البطاقة */
+@font-face{font-family:"TR Sign";font-weight:700;src:url(/assets/fonts/aref-ruqaa-700.woff2) format("woff2");font-display:swap}
+.d3-card .d3-sgcell.is-done{display:grid;justify-items:center;gap:7px;width:fit-content;min-width:300px;max-width:92%;margin:16px auto 14px;padding:0 10px;border:0;border-radius:0;background:none}
+.d3-card .d3-sgcell.is-done>.d3-sgtyped{padding:2px 22px 9px;border-bottom:1.5px solid #0b2552;font-family:"TR Sign",serif;font-style:normal;font-weight:700;font-size:31px;line-height:1.5;color:#1b3a8a;white-space:nowrap}
+.d3-card .d3-sgcell.is-done>img{padding:0 22px 6px;border-bottom:1.5px solid #0b2552;box-sizing:content-box}
+.d3-card .d3-sgcell.is-done>small{font-size:11.5px;color:#41506b}
+.d3-card.is-sign>.d3-cfs-p.is-st{margin:0;padding:8px 14px 10px}

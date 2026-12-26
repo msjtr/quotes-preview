@@ -10898,6 +10898,8 @@ function tqExtras(T, on, base, qty) {
 const tqOn = (T) => (T.items || []).reduce(function (o, it) { o[it.id] = !!it.on; return o; }, {});
 const tqMoney = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
 /* ===================== PDF: محرّك واحد لكل المستندات (A4 بترويسة تيرا وترقيم الصفحات) ===================== */
+/* خط التوقيع المكتوب داخل ملف PDF: يُضمَّن مع الصفحة حتى يظهر في الملف كما في المعاينة */
+async function dcSgFont() { const b = await fetch('/assets/fonts/aref-ruqaa-700.woff2').then(function (r) { if (!r.ok) throw new Error('font'); return r.blob(); }); const u = await new Promise(function (ok, no) { const f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(b); }); return '@font-face{font-family:"TR Sign";font-weight:700;src:url(' + u + ') format("woff2")}'; }
 function dcPdf(o) {
   try { axFontCSS(); } catch (err) { void err; }
   document.querySelectorAll('#axp-root').forEach(function (x) { x.remove(); });
@@ -10933,7 +10935,7 @@ function dcPdf(o) {
       if (!css) { try { css = await Promise.race([H.getFontEmbedCSS(pages[0]), new Promise(function (ok) { setTimeout(function () { ok(''); }, 8000); })]); } catch (err) { css = ''; } }
       for (let i = 0; i < pages.length; i++) {
         st.textContent = 'صفحة ' + fmtNum(i + 1) + ' من ' + fmtNum(pages.length) + '…';
-        if (i === 0 && o.fontCSS) { try { css = (css || '') + '\n' + (await Promise.race([o.fontCSS(), new Promise(function (ok) { setTimeout(function () { ok(''); }, 15000); })])); } catch (err) { void err; } } /* v756: خطوط الخطاب في الملف */
+        const fc = o.fontCSS || (wrap.querySelector('.d3-sgtyped') ? dcSgFont : null); if (i === 0 && fc) { try { css = (css || '') + '\n' + (await Promise.race([fc(), new Promise(function (ok) { setTimeout(function () { ok(''); }, 15000); })])); } catch (err) { void err; } } /* v756: خطوط الخطاب في الملف */
         const op = { pixelRatio: ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 900) ? 3 : 4, quality: 0.95, backgroundColor: '#ffffff', width: 794, height: 1123, cacheBust: false }; /* v756: دقة ملف المستندات ×4 (×3 على الجوال) */
         if (o.hq && !hqOff) { op.pixelRatio = 4; op.quality = 0.93; } /* v2280: الخطاب الرسمي بأعلى دقة على كل الأجهزة (384 نقطة للبوصة) · v2289: الدقة كما هي، وضغط لا يُرى يصغّر الملف ليُرسل بالبريد */
         let url = ''; if (o.hq && !hqOff) { try { url = await H.toJpeg(pages[i], css ? Object.assign({ fontEmbedCSS: css }, op) : Object.assign({ skipFonts: true }, op)); } catch (err) { url = ''; } if (url.length < 20000) { url = ''; hqOff = true; op.pixelRatio = 3; op.quality = 0.95; } } /* الجهاز الذي لا يتحمّلها يُكمل بالدقة السابقة */
@@ -19508,7 +19510,7 @@ function dcSignBlk(kind, Q, ON) {
   const dt = (function () { try { const t = new Date(g.at); return isNaN(t) ? '—' : t.toLocaleString('en-CA', { timeZone: 'Asia/Riyadh', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '') + ' (توقيت الرياض)'; } catch (err) { return '—'; } })();
   const fac = /mail/.test(g.factor || '') ? 'رمز تحقق عبر البريد' : /wa|whats/.test(g.factor || '') ? 'رمز تحقق عبر واتساب' : '—';
   return d3Card(ttl(kind === 'purchase' ? 'اعتماد العميل وتوثيقه' : 'قبول العميل وتوثيقه'), 'pen', [
-    g.img ? e('div', { class: 'd3-sgcell is-done' }, [e('img', { src: g.img, alt: 'توقيع العميل', style: 'max-height:70px;max-width:220px;display:block;margin:0 auto 4px' }), e('small', {}, 'توقيع العميل')]) : g.typed ? e('div', { class: 'd3-sgcell is-done' }, [e('b', { class: 'd3-sgtyped' }, g.typed), e('small', {}, 'كتابة الاسم')]) : null /* v1482: توقيع العقد المرسوم أو المكتوب */,
+    g.img ? e('div', { class: 'd3-sgcell is-done' }, [e('img', { src: g.img, alt: 'توقيع العميل', style: 'max-height:70px;max-width:220px;display:block;margin:0 auto 4px' }), e('small', {}, 'توقيع العميل')]) : g.typed ? e('div', { class: 'd3-sgcell is-done' }, [e('b', { class: 'd3-sgtyped' }, g.typed), e('small', {}, 'توقيع العميل بكتابة الاسم')]) : null /* v1482: توقيع العقد المرسوم أو المكتوب */,
     sgKV([['اسم العميل', Q.customer_name || Q.client_name || '—'], ['العملية', opN], ['وقت العملية', dt, true], ['التحقق', fac], ['أُرسل الرمز إلى', g.to || '—', true], ['مرجع العملية', g.ref || '—', true]]),
     e('p', { class: 'd3-cfs-p is-st' }, '✓ وُثّقت العملية إلكترونيًا عبر منصة تيرا برمز تحقق لمرة واحدة، ولا يلزم توقيع خطي.')], 'is-sign');
 }

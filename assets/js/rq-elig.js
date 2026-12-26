@@ -253,8 +253,15 @@ function pgAdm(C, H, S) {
   out.push(el('div', { class: 'rqa-2' }, L2));
   if (sg) { var ax = acts(C, H, S, { q: q, ex: ex, A: A || {}, can: can, IT: IT, nm: nm, run: run, lks: cp && cp.querySelector('.eg14-lks') }); if (ax) out.push(ax); }
   if (ex) { var pp = run('pts').querySelector('.eg14-pane'), big = txt(pp.querySelector('.eg10-big b')).replace('+', ''), msg = [].map.call(pp.querySelectorAll('.eg10-ok, .t2-note'), txt), ta = pp.querySelector('textarea'), ab = [].filter.call(pp.querySelectorAll('.eg9-acts button'), function (b) { return !/القاعدة|كيف/.test(txt(b)); }), tr = [].map.call(pp.querySelectorAll('.eg10-calc tr'), function (r) { return [txt(r.cells[0]), txt(r.cells[1]), r.className === 'is-tot']; }).filter(function (r) { return r[0].indexOf('÷') < 0 && !r[2]; });
-    out.push(box('rqa-pt', [el('div', { class: 'rqa-md' }, [el('b', {}, [big || '—']), el('small', {}, ['نقطة'])]), el('div', {}, [el('h3', {}, [acc && acc.st === 'pending' ? 'نقاط بانتظار اعتمادك' : 'نقاط العميل من هذه المعاملة']), msg.length ? el('p', {}, [nice(msg[0]).replace(/ — /g, '، ')]) : null, ta ? el('label', { class: 'rqe-fl' }, [el('span', {}, ['ملاحظة (إلزامية عند الرفض)']), ta]) : null, ab.length ? el('div', { class: 'rqe-row' }, ab.map(function (b) { return via(b, null, b.classList.contains('is-pri') ? 'is-pri' : ''); })) : null, tr.length ? fold(S, C, 'pts', 'كيف حُسبت؟', function () { return [rows(tr)]; }) : null])])); }
+    out.push(box('rqa-pt', [el('div', { class: 'rqa-md' }, [el('b', {}, [big || '—']), el('small', {}, ['نقطة'])]), el('div', {}, [el('h3', {}, [acc && acc.st === 'pending' ? 'نقاط بانتظار اعتمادك' : 'نقاط العميل من هذه المعاملة']), msg.length ? el('p', {}, [nice(msg[0]).replace(/ — /g, '، ')]) : null, ta ? el('label', { class: 'rqe-fl' }, [el('span', {}, ['ملاحظة (إلزامية عند الرفض)']), ta]) : null, ab.length ? el('div', { class: 'rqe-row' }, ab.map(function (b) { return via(b, null, b.classList.contains('is-pri') ? 'is-pri' : ''); })) : null, tr.length ? ptsHow(tr, big) : null])])); }
   return out; }
+
+/* كيف حُسبت النقاط: خطوات بالترتيب، كل خطوة بطاقة برقمها. قيمة المنتج لا تتكرر إن لم يُخصم منها شيء */
+function ptsHow(tr, big) {
+  var g = function (re) { return tr.filter(function (r) { return re.test(r[0]); })[0]; }, pr = g(/^قيمة المنتج/), ds = g(/خصم/), el0 = g(/المحتسبة/), rt = g(/^معدّل/), fr = g(/الكسر/), tier = rt ? rt[0].replace(/^معدّل\s*/, '').replace(/:.*$/, '').trim() : '';
+  var L = [ds && pr ? ['قيمة المنتج', pr[1], 'ريال'] : null, ds ? ['خصم النقاط', ds[1], 'ريال'] : null, el0 ? ['القيمة المحتسبة', el0[1], 'ريال، بلا رسوم ولا ضريبة'] : null, rt ? ['معدّل عضوية ' + tier, 'نقطة', 'لكل ' + rt[1]] : null, ['نقاط العميل', big, 'نقطة']].filter(Boolean);
+  return el('div', { class: 'rqa-ph' }, [el('b', {}, ['كيف حُسبت؟']), el('ol', {}, L.map(function (x, i) { return el('li', { class: i === L.length - 1 ? 'is-t' : '' }, [el('small', {}, [x[0]]), el('strong', {}, [/\d/.test(x[1]) ? ltr(x[1]) : x[1]]), el('span', {}, [x[2]])]); })), fr ? el('small', {}, ['الباقي ' + fr[1] + ' من النقطة يُحفظ للمعاملة القادمة.']) : null]);
+}
 
 /* ── الإجراءات: ما سُجّل فعلًا على العقد، وما أضافه الموظف، ثم «إضافة إجراء» وحدها ──
  * ما أضافه النظام من قرار الأهلية ولم يُسجَّل (بلا اسم مُضيف) لا يظهر: يختاره الموظف من «إضافة إجراء» إن احتاجه */
