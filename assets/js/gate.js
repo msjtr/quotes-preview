@@ -61,7 +61,7 @@ function ask(place, o) {
     var q = null, ans = 0, tok = '', wid = null, hs = 'run', busy = false, over = false, D = dial(ic('sh')), an = el('div', { 'class': 'tv-an', role: 'group', 'aria-label': 'خيارات الناتج' }), cf = el('div', { 'class': 'tv-cf' }), cv = el('div', { 'class': 'tv-fk' }, [el('i', {}), el('span', {}, ['']), el('small', {}, ['Cloudflare'])]), dock = el('div', { 'class': 'tv-dk is-run', role: 'group', 'aria-label': 'التحقق البشري' }, [cf, cv]), slot = el('div', { 'class': 'tv-sl', role: 'status', 'aria-live': 'polite' }), hd = el('div', {});
     var my = stage(o.title || TT[place], '', [D.n, el('div', { 'class': 'tv-tx' }, [chips(o.steps || STP[place], 0), hd, an, dock, slot])], 'q1'), msg = '', bd = false;
     dock.hidden = true; paint('جارٍ التجهيز…');
-    function esc(e) { if (e.key === 'Escape' && !R.host) { e.preventDefault(); e.stopPropagation(); end(''); } }
+    function esc(e) { if (e.key === 'Escape' && !R.host && !o.first) { e.preventDefault(); e.stopPropagation(); end(''); } }
     document.addEventListener('keydown', esc, true);
     function end(v) { if (over) return; over = true; document.removeEventListener('keydown', esc, true); delete jobs[place]; if (v) { pass[place] = { v: v, x: Date.now() + 9 * 60000 }; } else shut(); try { if (wid != null && window.turnstile) window.turnstile.remove(wid); } catch (e) { void e; } done(v); }
     function paint(t, bad) {
@@ -71,7 +71,7 @@ function ask(place, o) {
       [].forEach.call(an.children, function (b) { var on = Number(b.textContent) === ans; b.className = on ? 'is-on' : ''; b.disabled = !!ans || busy; });
       slot.textContent = ''; var w = msg || (busy ? 'جارٍ التحقق…' : h && hs !== 'ok' && (ans || !m) ? { run: ans ? 'لحظة، يكتمل التحقق البشري' : '', need: 'بقي أن تؤكد أنك إنسان', bad: 'أعد التحقق البشري لتكمل' }[hs] : '');
       if (w) slot.appendChild(bad ? err(w) : el('p', { 'class': 'tv-wt' }, [w]));
-      slot.appendChild(el('div', { 'class': 'tv-lks' }, [q && m && !ans && !busy ? el('button', { type: 'button', 'class': 'tv-lk', onclick: function () { fresh(''); } }, ['تغيير العملية']) : !q && bad ? el('button', { type: 'button', 'class': 'tv-lk', onclick: function () { first(); } }, ['إعادة المحاولة']) : null, R && !R.host && !busy ? el('button', { type: 'button', 'class': 'tv-lk is-mu', onclick: function () { end(''); } }, ['إلغاء']) : null]));
+      slot.appendChild(el('div', { 'class': 'tv-lks' }, [q && m && !ans && !busy ? el('button', { type: 'button', 'class': 'tv-lk', onclick: function () { fresh(''); } }, ['تغيير العملية']) : !q && bad ? el('button', { type: 'button', 'class': 'tv-lk', onclick: function () { first(); } }, ['إعادة المحاولة']) : null, R && !R.host && !busy && !o.first ? el('button', { type: 'button', 'class': 'tv-lk is-mu', onclick: function () { end(''); } }, ['إلغاء']) : null]));
     }
     function opts() { var r = q.a + q.b, P = [r - 2, r - 1, r + 1, r + 2].filter(function (x) { return x > 1 && x < 19; }), L = [r]; while (L.length < 3) L.push(P.splice(Math.floor(Math.random() * P.length), 1)[0]); L.sort(function () { return Math.random() - .5; }); an.textContent = ''; L.forEach(function (x) { an.appendChild(el('button', { type: 'button', onclick: function () { if (ans || busy) return; if (x !== q.a + q.b) return fresh('الناتج غير صحيح، وهذه عملية جديدة.'); ans = x; paint(''); next(); } }, [String(x)])); }); }
     function put(j) { q = Object.assign({}, q || {}, j); ans = 0; if (q.math) opts(); }
@@ -157,7 +157,7 @@ function flow(o) {
     if (did && (o.seq || o.nocode || via.length === 1)) { wait(o.nocode ? '' : 'نرسل لك الرمز…'); return send(o.seq ? o.seq[0] : via[0] ? via[0].k : ''); } choose(o.err);
   }
   document.addEventListener('keydown', esc, true); host();
-  if (!ck || (pass[o.place] && pass[o.place].x > Date.now())) start();
+  if (!ck || (pass[o.place] && pass[o.place].x > Date.now())) { did = !!o.go; start(); } /* go: اختار الوسيلة في الصفحة، فيُرسل الرمز مباشرة */
   else if (o.demo) ask(o.place, { demo: true, title: o.title, steps: labels() }).then(function () { did = true; start(); });
   else { wait(); getQ(o.place).then(function (j) { if (dead) return; if (j && j.ok && !j.math && !j.human) { ck = false; return start(); } host(); ask(o.place, { q: j, title: o.title, steps: labels() }).then(function (v) { if (dead) return; if (!v) return stop(); did = true; start(); }); }); }
   return C;
@@ -204,5 +204,7 @@ function hit(r, u, o, again) {
 }
 window.fetch = function (u, o) { if (typeof u !== 'string' || !o || String(o.method || 'GET').toUpperCase() !== 'POST') return F(u, o); return F(u, o).then(function (r) { return r.status === 428 ? hit(r, u, o, 0) : r; }); };
 window.TeraGate = { ask: function (p) { return ask(p).then(function (v) { later(v ? 350 : 0); return v; }); }, fetch: function (u, o) { return window.fetch(u, o); } };
-window.TeraVault = { flow: flow, step: step, sum: sum, pick: pick, hold: hold, close: close };
+/* خطوة التحقق وحدها أول ما تُفتح الصفحة: لا إلغاء فيها، وإذنها يُستعمل في أول طلب بعدها */
+function check(o) { var p = pass[o.place]; if (p && p.x > Date.now()) return Promise.resolve(p.v); return getQ(o.place).then(function (j) { if (j && j.ok && !j.math && !j.human) return 'none'; HOST = null; return ask(o.place, { first: true, q: j && j.ok ? j : null, title: o.title, steps: o.steps }).then(function (v) { if (R && R.b.classList.contains('q1')) shut(); return v; }); }); }
+window.TeraVault = { flow: flow, check: check, step: step, sum: sum, pick: pick, hold: hold, close: close };
 })();
