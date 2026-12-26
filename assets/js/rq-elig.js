@@ -334,9 +334,9 @@ var PX = R.pages[0]; /* القسم الذي فُتح منه الطلب: «الط
 var PG = { req: pgReq, dec: pgDec, grt: pgGrt, qt: pgQt, snd: pgSnd, adm: pgAdm, msg: pgMsg, log: pgLog };
 window.__rqElig = function (C, E, H) {
   var P = R.pages.filter(function (Z) { var c = Z.cur; return Z.v === 'item' && c && ((Z.k === 'elig' && c.id === C.x.id) || (Z.k === 'eq' && c.sr === C.x.id)); })[0], r = P && P.cur; if (!r) return null; PX = P; /* عند فتح قسم آخر تعود الحالة إلى القائمة (tq-key) فتُرسم صفحته هو */
-  H0 = H; var S = st(C.x.id), B; try { B = (P.emb && P.emb.only ? pgAdm : PG[C.tab] || pgReq)(C, H, S); } catch (e) { try { console.error('[rqe]', C.tab, e); } catch (y) { void y; } B = [el('section', { class: 'rqe-c' }, [note('bad', 'تعذّر عرض هذه الصفحة', 'أعد تحميل الصفحة.')])]; }
+  H0 = H; var S = st(C.x.id), B; try { B = P.emb && P.emb.only === 'ro' ? card('rqe-p', [hd('إعادة فتح المعاملة', 'تعود إلى «إجراءات العقد» لتعديلها. لا يصل العميل إشعار، ويُحفظ السبب في السجل.', []), el('div', { 'data-int': '' }, [reopen(C, H)])]) : (P.emb && P.emb.only ? PG[P.emb.only] : PG[C.tab] || pgReq)(C, H, S); } catch (e) { try { console.error('[rqe]', C.tab, e); } catch (y) { void y; } B = [el('section', { class: 'rqe-c' }, [note('bad', 'تعذّر عرض هذه الصفحة', 'أعد تحميل الصفحة.')])]; }
   setTimeout(function () { scroll(P.R); }, 0);
-  if (P.emb && P.emb.only) return el('div', { class: 'eg9 eg10 eg12 eg13 rqe is-adm', 'data-sr': C.x.id }, [el('i', { class: 'eg12-hd', hidden: true }), el('div', { class: 'rqe-w eg12-sec', 'data-t': 'adm' }, [].concat(B).filter(Boolean))]);
+  if (P.emb && P.emb.only) return el('div', { class: 'eg9 eg10 eg12 eg13 rqe is-' + (P.emb.only === 'ro' ? 'adm' : P.emb.only), 'data-sr': C.x.id }, [el('i', { class: 'eg12-hd', hidden: true }), el('div', { class: 'rqe-w eg12-sec', 'data-t': P.emb.only }, [].concat(B).filter(Boolean))]);
   return el('div', { class: 'eg9 eg10 eg12 eg13 rqe is-' + C.tab, 'data-sr': C.x.id }, [el('i', { class: 'eg12-hd', hidden: true })].concat(head(P, C, H, S), [panel(C, H, S), E.extra && E.extra.length ? el('div', { class: 'rqe-ext' }, E.extra) : null, C.tab === 'req' ? null : E.ob && (C.x.meta.ob || {}).open ? E.ob : null,
     el('div', { class: 'rqe-w eg12-sec', 'data-t': C.tab }, [].concat(B).filter(Boolean))]));
 };
