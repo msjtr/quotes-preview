@@ -17051,7 +17051,7 @@ let LASTPATH = [];
 /* تحديث الصفحة يبقيك في نفس المكان: تُحفظ الصفحة الحالية وحالة الأقسام في متصفحك */
 const NAVKEY0 = 'tera-preview-nav-v1';
 /* v498: موضع التنقل محفوظ لكل منصة على حدة (الموظف · العميل) — فلا يختلط موضع دور بدور عند التحديث أو الرجوع */
-const NAVKEY = NAVKEY0 + (function () { try { const s = (window.__TERA || {}).section; return s === 'staff' || s === 'clients' ? ':' + s : ''; } catch (err) { return ''; } })();
+const NAVKEY = NAVKEY0 + (function () { try { const s = (window.__TERA || {}).section; return s ? ':' + s : ''; /* v2374: والشريك والمسوّق كلٌّ بموضعه — كان من ينتقل من منصة الشريك إلى المسوّق يفتح «الأقسام» بدل رئيسيته */ } catch (err) { return ''; } })();
 /* v584: منفذ العميل يبدأ من «لوحتي الرئيسية» والقوائم مغلقة عند فتح التطبيق من جديد أو تحديث الصفحة — لا تُستعاد الصفحة ولا الأقسام المفتوحة ولا ما كُتب ولا موضع التمرير.
    يُستثنى التحديث الآلي للإصدار (?u=) والعودة المقصودة (الدفع وما شابه، عبر localStorage) فيبقيان في المكان نفسه. */
 (function () { try { if ((window.__TERA || {}).section !== 'clients' || /[?&]u=/.test(location.search)) return; sessionStorage.removeItem(NAVKEY); sessionStorage.removeItem(NAVKEY0); sessionStorage.removeItem('tera-scroll-v1'); sessionStorage.removeItem('tera-preview-prof'); SCR_RESTORE = null; } catch (err) { void err; } })();
