@@ -8,3 +8,5 @@ if(/^\/staff\/next(\/|$)/.test(P)){sessionStorage.removeItem('tq.classic');}
 else if(/^\/staff\/?(index\.html)?$/.test(P)&&!/[?&]embed=1/.test(location.search)){
 if(q.get('classic')==='1'){sessionStorage.setItem('tq.classic','1');}
 else if(sessionStorage.getItem('tq.classic')!=='1'){location.replace('/staff/next/'+location.search+location.hash);}}}catch(e){}})();
+/* v2371: زائر بلا جلسة يذهب إلى بوابة الدخول فورًا — كانت المنصة كاملة (نحو 7 م.ب) تُحمّل ثم يُنقل. الروابط ذات المعاملات كما هي */
+try{if(document.documentElement.classList.contains('tq-live')&&!location.search&&!location.hash&&!localStorage.getItem('tera.admin.session')&&!localStorage.getItem('tera.ob'))location.replace('/portal/?login=1');}catch(e){}

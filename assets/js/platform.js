@@ -45456,12 +45456,13 @@ function tqnFdView(o) {
   return [strip, e('section', { class: 'tqn-fd-card' }, [tools, table, foot])];
 }
 /* v1720: بيانات التحصيل تتحدّث وحدها — سداد العميل وإغلاق عقده يظهران دون إعادة تحميل الصفحة */
-let TQ_FRESH = 0;
+let TQ_FRESH = 0, TQ_SIG = ''; const TQ_TABS = ['client_contracts', 'client_contract_payments', 'client_contract_files', 'client_bonds', 'client_payouts', 'client_service_requests', 'client_pay_instruments', 'client_file_notices', 'client_test_accounts', 'contract_settle_quotes', 'contract_fee_items', 'contract_fee_adj', 'payment_gateway_txns', 'payment_transfers', 'payment_op_requests', 'store_orders'];
 function tqnFinFresh() {
-  if (!TQN || !LIVE.on || !LIVE_ADM.at || TQ_FRESH || Date.now() - LIVE_ADM.at < 60000) return;
+  if (!TQN || !LIVE.on || !LIVE_ADM.at || TQ_FRESH || document.hidden || Date.now() - LIVE_ADM.at < 60000) return;
   TQ_FRESH = 1;
-  liveAdmLoad().catch(function () { /* تبقى البيانات السابقة */ }).then(function () {
-    TQ_FRESH = 0; try { RM.ca = 0; } catch (err) { void err; }
+  /* v2371 (stf_884): كل دقيقة يُسأل «هل تغيّر شيء؟» فقط، ولا يُعاد تحميل شيء ولا الرسم إن لم يتغيّر. كانت كل البيانات تُسحب كل دقيقة ما دامت صفحة مالية مفتوحة، ولو كانت النافذة مخفية */
+  liveSb('rpc/tab_sig', { body: { p: TQ_TABS } }).catch(function () { return null; }).then(function (j) { const g = j && j.t ? j.a + JSON.stringify(j.t) : ''; if (g && g === TQ_SIG) { LIVE_ADM.at = Date.now(); TQ_FRESH = 0; return true; } TQ_SIG = g; return liveAdmLoad().catch(function () { /* تبقى البيانات السابقة */ }); }).then(function (same) {
+    if (same === true) return; TQ_FRESH = 0; try { RM.ca = 0; } catch (err) { void err; }
     const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; draw();
   });
 }
