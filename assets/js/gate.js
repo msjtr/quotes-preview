@@ -53,7 +53,7 @@ function head(t, d) { return el('div', {}, [el('h2', {}, [t]), d ? el('p', { 'cl
 function err(t) { return el('p', { 'class': 'tv-er', role: 'alert' }, [t]); }
 
 /* ── 1) التحقق: ناتج الجمع والتحقق البشري ── */
-function loadTs(cb) { if (window.turnstile && window.turnstile.render) return cb(); var s = document.getElementById('tera-gate-ts'); if (!s) { s = el('script', { id: 'tera-gate-ts', src: TS }); s.async = true; s.onerror = function () { s.remove(); }; document.head.appendChild(s); } var n = 0, t = setInterval(function () { if ((window.turnstile && window.turnstile.render) || ++n > 60) { clearInterval(t); cb(); } }, 250); }
+function loadTs(cb) { if (window.turnstile && window.turnstile.render) return cb(); var s = document.getElementById('tera-gate-ts'); if (!s) { s = el('script', { id: 'tera-gate-ts', src: TS }); s.async = true; s.onerror = function () { s.remove(); }; document.head.appendChild(s); } var n = 0, t = setInterval(function () { if ((window.turnstile && window.turnstile.render) || ++n > 250) { clearInterval(t); cb(); } }, 60); }
 function getQ(place) { return F('/api/human/gate?place=' + encodeURIComponent(place), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function ask(place, o) {
   o = o || {}; if (jobs[place]) return jobs[place];
@@ -118,7 +118,9 @@ function flow(o) {
     D.set(function () { return false; }, 0);
     stage(o.title || TT[o.place], '', [D.n, el('div', { 'class': 'tv-tx' }, [chips(labels(), at('via')), head(o.nocode ? 'فتح الرابط' : L.length > 1 ? o.q || 'أين نرسل لك الرمز؟' : 'نرسل لك رمزًا', o.sub || 'لحماية بياناتك قبل فتح طلبك.'), o.nocode ? el('button', { type: 'button', 'class': 'tv-go', disabled: !!wait, onclick: function () { this.disabled = true; send(via[0] ? via[0].k : ''); } }, ['متابعة']) : el('div', { 'class': 'tv-chs' }, cs), e ? err(e) : null, L.length || o.nocode ? null : err('لا توجد وسيلة تحقق مرتبطة بحسابك. تواصل مع فريق تيرا.'), !o.host && o.cancel ? el('div', { 'class': 'tv-lks' }, [lk('إلغاء', stop, true)]) : null])]);
   }
-  function wait(t) { host(); var D = dial(ic('sh')); D.set(function () { return true; }, 40); stage(o.title || TT[o.place], '', [D.n, el('div', { 'class': 'tv-tx' }, [head(t || 'لحظة…', '')])]); }
+  /* swift: شاشة واحدة بعد التحقق («تم التحقق») تبقى حتى تنتقل الصفحة، بلا شاشة انتظار ولا مهلة */
+  function ok1() { host(); var D = dial(ic('ok')); D.set(function () { return true; }, 420, true); stage(o.title || TT[o.place], '', [D.n, el('div', { 'class': 'tv-tx', role: 'status' }, [head('تم التحقق', o.doneSub || 'نفتح لك طلبك.')])]); }
+  function wait(t) { if (o.swift && o.nocode) return ok1(); host(); var D = dial(ic('sh')); D.set(function () { return true; }, 40); stage(o.title || TT[o.place], '', [D.n, el('div', { 'class': 'tv-tx' }, [head(t || 'لحظة…', '')])]); }
   function send(k, again) {
     Promise.resolve(o.send(k)).catch(function () { return null; }).then(function (j) {
       if (dead) return; if (j && j.gone) return C.end(); j = j || { ok: false, message: 'تعذّر الاتصال. أعد المحاولة.' };
@@ -151,6 +153,7 @@ function flow(o) {
   function fin(j) {
     /* keep: الخزنة تبقى تغطي الشاشة بعد القبول حتى تنتقل الصفحة أو تستدعي close() — فلا تنكشف شاشة الدخول خلفها */
     if (o.keep) { dead = true; clearInterval(tm); HOST = null; hold('تم التحقق', o.doneSub, { title: o.title || TT[o.place], steps: labels() }); setTimeout(function () { if (o.done) o.done(j); }, 500); return; }
+    if (o.swift) { if (!o.nocode) ok1(); return o.done && o.done(j); }
     if (o.quiet) { C.end(); return o.done && o.done(j); } var D = dial(ic('ok')); D.set(function () { return true; }, 420, true); stage(o.title || TT[o.place], '', [D.n, el('div', { 'class': 'tv-tx' }, [head('تم التحقق', o.doneSub || 'نفتح لك طلبك.')])]); setTimeout(function () { if (dead) return; if (!o.host) C.end(); if (o.done) o.done(j); }, 1100); /* داخل صفحة: يبقى «تم التحقق» حتى ترسم الصفحة محتواها (paint يستدعي end) */ }
   function start() {
     if (dead) return; if (o.at) { ST = { k: o.at, len: 6, wait: 60, at: Date.now() + 60000 }; return code(''); } if (o.code) { ST = Object.assign({ len: 6, wait: 60 }, o.code); ST.at = Date.now() + ST.wait * 1000; ST.exp = ST.ttl ? Date.now() + ST.ttl * 1000 : 0; return code(o.code.msg || ''); }
@@ -159,7 +162,7 @@ function flow(o) {
   document.addEventListener('keydown', esc, true); host();
   if (!ck || (pass[o.place] && pass[o.place].x > Date.now())) { did = !!o.go; start(); } /* go: اختار الوسيلة في الصفحة، فيُرسل الرمز مباشرة */
   else if (o.demo) ask(o.place, { demo: true, title: o.title, steps: labels() }).then(function () { did = true; start(); });
-  else { wait(); getQ(o.place).then(function (j) { if (dead) return; if (j && j.ok && !j.math && !j.human) { ck = false; return start(); } host(); ask(o.place, { q: j, title: o.title, steps: labels() }).then(function (v) { if (dead) return; if (!v) return stop(); did = true; start(); }); }); }
+  else { if (!o.q0) wait(); (o.q0 ? Promise.resolve(o.q0) : getQ(o.place)).then(function (j) { if (dead) return; if (j && j.ok && !j.math && !j.human) { ck = false; return start(); } host(); ask(o.place, { q: j, title: o.title, steps: labels() }).then(function (v) { if (dead) return; if (!v) return stop(); did = true; start(); }); }); }
   return C;
 }
 
