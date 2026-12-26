@@ -65,7 +65,7 @@
     if (rfu && rfu.origin === location.origin && !/^\/api\/pay\//.test(rfu.pathname)) sessionStorage.setItem('tera.pay.from', rfu.pathname + rfu.search + rfu.hash);
   } catch (e) { void e; }
   /* v474: رابط الصفحة النظيف (بلا علامة واتساب) ونسخه — لإرشاد واتساب وإرشاد Apple Pay */
-  function tpUrl() { try { var u = new URL(location.href); u.searchParams.delete('src'); u.searchParams.delete('ap'); return u.href; } catch (e) { return location.href; } }
+  function tpUrl() { try { var u = new URL(location.href); u.searchParams.delete('src'); u.searchParams.delete('ap'); u.searchParams.delete('g'); if (D.g) u.searchParams.set('g', D.g); /* المتصفح الآخر لا يعيد التحقق */ return u.href; } catch (e) { return location.href; } }
   function tpCopy(root, url) {
     var uEl = root.querySelector('[data-url]'); if (uEl) uEl.textContent = url;
     var cb = root.querySelector('[data-copy]'); if (!cb || cb._tp) return; cb._tp = 1;
@@ -408,6 +408,20 @@
       if (e.origin !== O || e.source !== P || !e.data || e.data.tp !== 'pay') return;
       ev('pay_click'); window.dispatchEvent(new Event('payFromOutside'));
     });
+    /* إشارة «جاهز» من نموذج Paymob قد لا تصل فتبقى الخانات رمادية: يُعاد تحميل هذا الإطار وحده، مرتين على الأكثر، ولا يمس صفحة الدفع ولا العملية */
+    var shown = false, KEY = 'tera.px.' + D.status;
+    function tries(v) { try { if (v != null) sessionStorage.setItem(KEY, String(v)); return Number(sessionStorage.getItem(KEY)) || 0; } catch (e) { return 9; } }
+    window.addEventListener('message', function (e) { if (shown || !/^https:\/\/([a-z0-9-]+\.)*paymob\.com$/.test(e.origin) || !e.data || e.data.type !== 'isIframeLoaded') return; shown = true; ev('form_shown', { ms: Math.round(performance.now()), n: tries() }); tries(0); });
+    function watch() {
+      var t0 = Date.now(), at = 0, iv = setInterval(function () {
+        if (shown) return clearInterval(iv);
+        /* ينتظر 5 ثوانٍ بعد اكتمال تحميل صفحة النموذج، أو 25 ثانية إن لم تكتمل (شبكة بطيئة) */
+        if (!at && performance.getEntriesByType('resource').some(function (r) { return r.initiatorType === 'iframe' && /paymob\.com/.test(r.name); })) at = Date.now();
+        if (!((at && Date.now() - at > 5000) || Date.now() - t0 > 25000)) return;
+        clearInterval(iv); var n = tries(); if (n >= 2) { ev('form_stuck', { n: n }); return; }
+        tries(n + 1); ev('form_reload', { n: n + 1 }); setTimeout(function () { location.reload(); }, 150);
+      }, 500);
+    }
     var done = false;
     function mount() {
       if (done || typeof window.Pixel !== 'function') return false;
@@ -425,7 +439,7 @@
           },
           customStyle: CS
         });
-        ev('mounted'); up('mounted'); setTimeout(size, 300);
+        ev('mounted'); up('mounted'); setTimeout(size, 300); watch();
       } catch (e) { ev('mount_error', { m: String(e && e.message || e).slice(0, 200) }); up('error'); }
       return true;
     }

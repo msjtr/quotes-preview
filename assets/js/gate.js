@@ -67,7 +67,7 @@ function ask(place, o) {
     function paint(t, bad) {
       msg = t || ''; bd = !!bad; var m = !!(q && q.math), h = !!(q && q.human);
       D.set(function (i) { return m && h ? (i < 3 ? !!ans : hs === 'ok') : m ? !!ans : h ? hs === 'ok' : false; }, 20); D.mid(m ? q.a + ' + ' + q.b : ic('sh'));
-      hd.textContent = ''; hd.appendChild(head('تحقق سريع', q ? m ? 'اختر ناتج الجمع.' : 'يكتمل وحده خلال لحظات.' : '')); an.hidden = !m; dock.hidden = !h; dock.className = 'tv-dk is-' + hs; cv.hidden = hs === 'need' || hs === 'bad'; cv.childNodes[0].textContent = ''; if (hs === 'ok') cv.childNodes[0].appendChild(ic('ok')); cv.childNodes[1].textContent = hs === 'ok' ? 'تم التحقق منك' : 'جارٍ التحقق منك';
+      hd.textContent = ''; hd.appendChild(head('تحقق سريع', q ? m ? 'اختر ناتج الجمع.' : hs === 'need' ? 'اضغط المربع لتكمل.' : 'يكتمل وحده خلال لحظات.' : '')); an.hidden = !m; dock.hidden = !h; dock.className = 'tv-dk is-' + hs; cv.hidden = hs === 'need' || hs === 'bad'; cv.childNodes[0].textContent = ''; if (hs === 'ok') cv.childNodes[0].appendChild(ic('ok')); cv.childNodes[1].textContent = hs === 'ok' ? 'تم التحقق منك' : 'جارٍ التحقق منك';
       [].forEach.call(an.children, function (b) { var on = Number(b.textContent) === ans; b.className = on ? 'is-on' : ''; b.disabled = !!ans || busy; });
       slot.textContent = ''; var w = msg || (busy ? 'جارٍ التحقق…' : h && hs !== 'ok' && (ans || !m) ? { run: ans ? 'لحظة، يكتمل التحقق البشري' : '', need: 'بقي أن تؤكد أنك إنسان', bad: 'أعد التحقق البشري لتكمل' }[hs] : '');
       if (w) slot.appendChild(bad ? err(w) : el('p', { 'class': 'tv-wt' }, [w]));
