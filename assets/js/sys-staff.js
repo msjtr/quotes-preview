@@ -166,6 +166,60 @@ var DEF = {
     save: function (d, b, s) { ['sla', 'req'].forEach(function (g) { Object.keys(d[g]).forEach(function (k) { d[g][k] = Math.round(Number(d[g][k])); }); }); return X().saveSet('sla', d, s); }, note: 'بعدها يظهر العمل «متأخر».' }),
   'sys-log': { load: function () { return X().ready().then(function () { return true; }); }, sum: function () { var L = X().log ? X().log() : []; return L.length ? W(L.length, 'تغيير واحد', 'تغييران', 'تغييرات', 'تغييرًا') : 'من غيّر ماذا ومتى'; }, body: logs }
 };
+/* ════════ مركز النسخ (server/lib/bkapi.js · deploy/backup_agent.py) ════════
+ * الحالة من السيرفر نفسه لا من القاعدة. النسخة التي تتوقف تُكمل من القطعة التي وقفت عندها. */
+IC.dl = 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 19.500h16'; IC.db = 'M12 4c4.400 0 8 1.300 8 3s-3.600 3-8 3-8-1.300-8-3 3.600-3 8-3zM4 7v10c0 1.700 3.600 3 8 3s8-1.300 8-3V7M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3';
+var BK = { v: null, f: 'all', ask: false, t: 0, was: '', n: 10 }, BKD = [['5', 'الجمعة'], ['6', 'السبت'], ['0', 'الأحد'], ['1', 'الاثنين'], ['2', 'الثلاثاء'], ['3', 'الأربعاء'], ['4', 'الخميس']], BKH = [['2', '2:30 فجرًا'], ['3', '3:30 فجرًا'], ['4', '4:30 فجرًا'], ['23', '11:30 مساءً']], BKE = [['7', 'كل أسبوع'], ['14', 'كل أسبوعين'], ['30', 'كل شهر']],
+  BKW = { net: 'انقطع الاتصال بالقاعدة', pass: 'كلمة مرور القاعدة تغيّرت', space: 'مساحة السيرفر لا تكفي', limit: 'Supabase أوقفت الاتصال لتجاوز الحد', short: 'النسخة ناقصة', other: 'خلل غير متوقع' }, BKS = [['structure', 'هيكل القاعدة'], ['data', 'البيانات'], ['files', 'الملفات'], ['save', 'الحفظ']];
+function bkN(L, v) { return (L.filter(function (x) { return x[0] === String(v); })[0] || ['', ''])[1]; }
+function bkMb(n) { n = (Number(n) || 0) / 1048576; return n >= 1024 ? (n / 1024).toFixed(1) + ' ج.ب' : num(Math.max(n ? 1 : 0, Math.round(n))) + ' م.ب'; }
+function bkDur(s) { return s < 90 ? 'دقيقة' : W(Math.round(s / 60), 'دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'); }
+function bkS() { return (BK.v && BK.v.state) || {}; }
+/* الحالة: run يعمل · wait طُلبت · stop توقفت · off غير متصل · late فات موعدها · today موعدها اليوم · none لا نسخة · ok */
+function bkSt() {
+  var v = BK.v, s = bkS(), k = s.cur, h = (s.hist || [])[0]; if (!v) return ''; if (!v.ready) return 'off'; if (k && k.st === 'run') return 'run'; if (v.asked) return 'wait'; if (k) return 'stop';
+  if (Date.now() - new Date(s.updated) > 30 * 6e4) return 'off'; if (!h) return 'none'; if (Date.now() - new Date(h.at) > (Number(v.cfg.every) + 1) * 864e5) return 'late';
+  return s.next && new Date(s.next) - Date.now() < 864e5 / 2 ? 'today' : 'ok';
+}
+function bkTake(j) {
+  if (!j || !j.ok) throw new Error((j && j.message) || 'تعذّر قراءة حالة النسخ.'); var a = BK.was; BK.v = j; var b = bkSt(); BK.was = b;
+  if (a === 'run' && (b === 'ok' || b === 'today')) { var h = bkS().hist[0]; done('اكتملت النسخة', [['قاعدة البيانات', '', bkMb(h.db)], ['الملفات المحفوظة', '', num(h.nf || 0)], ['التحقق', '', 'سليمة']], h.stops ? 'توقفت أثناء العمل ثم أكملت من حيث وقفت.' : ''); } return j;
+}
+function bkPoll() { clearTimeout(BK.t); if (ST.key !== 'sys-bk' || !R.isConnected) return; var s = bkSt(), ms = s === 'run' || s === 'wait' ? 7000 : 90000; BK.t = setTimeout(function () { if (document.hidden || ST.busy) return bkPoll(); C().get('/admin/api/backup').then(bkTake).then(function () { if (!R.contains(document.activeElement) || !/INPUT|SELECT/.test(document.activeElement.tagName)) draw(); }, function () { }).then(bkPoll); }, ms); }
+function bkRun() { BK.ask = false; bkOv(); ST.busy = true; draw(); C().post('/admin/api/backup/run', {}).then(bkTake).then(function () { ST.busy = false; ST.open['sys-bk'] = ''; draw(); see('.bk-top'); bkPoll(); }, function (e) { ST.busy = false; ST.toast = { bad: 1, t: 'لم يبدأ النسخ', s: errT(e), L: [] }; draw(); drawOv(); }); }
+function bkOv() {
+  var h = document.getElementById('bk-ovh'); if (!h) { h = el('div', { id: 'bk-ovh', class: 'cmx syx', dir: 'rtl' }); document.body.appendChild(h); }
+  var x = function () { BK.ask = false; bkOv(); }, last = (bkS().hist || []).filter(function (y) { return y.sec; })[0];
+  h.replaceChildren.apply(h, BK.ask && R.isConnected ? [el('div', { class: 'cmx-ov', onclick: function (e) { if (e.target === e.currentTarget) x(); } }, [el('div', { class: 'cmx-ok syx-ok', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'نسخ البيانات الآن' }, [tile('dl', 'sky', 72, true), el('b', {}, ['نسخ البيانات الآن؟']), el('ul', {}, [['قاعدة البيانات', 'كاملة'], ['الملفات', 'الجديد منها'], last ? ['آخر نسخة استغرقت', bkDur(last.sec)] : null, ['الموعد التلقائي', 'يبقى كما هو']].filter(Boolean).map(function (r) { return el('li', {}, [el('strong', {}, [r[0]]), el('span', {}, [el('b', {}, [r[1]])])]); })), el('div', { class: 'cmx-row' }, [btn('إلغاء', { cls: 'big', on: x }), btn('انسخ الآن', { cls: 'big pri', on: bkRun })])])])] : []);
+  var b = h.querySelector('button'); if (b) b.focus({ preventScroll: true });
+}
+function bkTop() {
+  var s = bkS(), k = s.cur, c = BK.v.cfg, h = (s.hist || [])[0], st = bkSt(), when = h ? 'آخر نسخة ' + U.rel(new Date(h.at)) : '', M = { run: ['refresh', 'sky', k && k.tries > 1 ? 'يكمل النسخ من حيث وقف' : 'النسخ يعمل الآن', 'يستمر حتى لو خرجت من الصفحة'], wait: ['clock', 'sky', 'طُلبت النسخة', 'تبدأ خلال لحظات'], stop: ['alert', 'red', 'توقف النسخ', k ? (BKW[k.why] || BKW.other) + '. ' + (k.why === 'pass' ? 'حدّث الكلمة على السيرفر، ثم أكمل.' : 'ما اكتمل محفوظ، ويكمل من حيث وقف.') : ''], off: ['alert', 'red', 'السيرفر لا يرد', 'لم تصل حالة النسخ منذ مدة'], late: ['alert', 'saffron', 'فات موعد النسخ', when], today: ['bell', 'violet', 'موعد النسخ قريب', 'يبدأ تلقائيًا ' + bkN(BKH, c.hour)], none: ['alert', 'saffron', 'لا توجد نسخة بعد', 'خذ أول نسخة الآن'], ok: ['check', 'green', 'بياناتك محفوظة', when] }[st];
+  var at = k ? BKS.map(function (x) { return x[0]; }).indexOf(k.step) : -1, P = (k && k.prog) || {}, sub = function (i) { if (i !== at || st !== 'run') return ''; if (k.step === 'files') return P.all ? num(P.ok + (P.miss || 0)) + ' من ' + num(P.all) : ''; return P.pct ? num(P.pct) + '٪' : P.b ? bkMb(P.b) : ''; }, busy = st === 'run' || st === 'wait' || ST.busy;
+  return el('section', { class: 'cmx-card bk-top is-' + M[1], 'aria-live': 'polite' }, [el('div', { class: 'bk-hd' }, [tile(M[0], M[1], 58, true), el('span', { class: 'cmx-nm' }, [el('b', {}, [M[2]]), el('small', { class: 'is-wrap' }, [M[3]])]), busy || st === 'off' ? null : btn(st === 'stop' ? 'أكمل الآن' : 'انسخ الآن', { cls: 'pri big', ic: st === 'stop' ? 'refresh' : 'dl', on: function () { if (st === 'stop') return bkRun(); BK.ask = true; bkOv(); } })]),
+    k ? el('ol', { class: 'bk-st' }, BKS.map(function (x, i) { var ok = (k.done || []).indexOf(x[0]) >= 0, now = !ok && i === at, u = sub(i); return el('li', { class: ok ? 'is-ok' : now ? (st === 'stop' ? 'is-bad' : 'is-now') : '' }, [el('i', {}, [ok ? ic('check', 14, 3) : num(i + 1)]), el('span', {}, [el('b', {}, [x[1]]), u ? el('small', {}, [u]) : null])]); })) : null,
+    st === 'stop' && k.retry ? el('p', { class: 'bk-nt' }, ['المحاولة التلقائية القادمة ' + dt(new Date(k.retry))]) : null,
+    k ? null : el('div', { class: 'bk-kv' }, [['آخر نسخة', h ? dt(new Date(h.at)) : '—'], ['النسخة القادمة', c.on ? s.next ? dt(new Date(s.next)) : '—' : 'التلقائي موقوف'], ['محفوظ على سيرفرك', bkMb(s.used)]].map(function (x) { return el('span', {}, [el('small', {}, [x[0]]), el('b', {}, [x[1]])]); }))]);
+}
+function bkLog() {
+  var H = (bkS().hist || []).filter(function (x) { return BK.f === 'all' || x.k === BK.f; });
+  return [el('div', { class: 'syx-fl' }, [U.sel(BK.f, [['all', 'كل النسخ'], ['a', 'التلقائية'], ['m', 'اليدوية']], function (v) { BK.f = v; draw(); }, 'النوع'), U.sel(String(BK.n), [['10', 'عرض 10'], ['20', 'عرض 20'], ['60', 'عرض الكل']], function (v) { BK.n = Number(v); draw(); }, 'العدد')]),
+    H.length ? el('ol', { class: 'cmx-card syx-log bk-lg' }, H.slice(0, BK.n).map(function (x) { return el('li', {}, [tile('check', 'green', 38), el('span', { class: 'cmx-nm' }, [el('b', {}, [x.k === 'a' ? 'نسخة تلقائية' : 'نسخة يدوية']), el('small', {}, [dt(new Date(x.at))]), el('small', { class: 'is-wrap' }, [num(x.nf || 0) + ' ملفًا محفوظًا' + (x.stops ? ' · توقفت وأكملت' : '')])]), el('span', { class: 'bk-sz' }, [el('b', {}, [bkMb(x.db)]), el('small', {}, [bkDur(x.sec || 0)])])]); })) : none('لا نسخ من هذا النوع')];
+}
+ITEMS['sys-bk'] = { tab: 'ops', t: 'مركز النسخ', g: 'db', c: 'sky', w: 'نسخة احتياطية نسخ بيانات سيرفر حفظ قاعدة' };
+DEF['sys-bk'] = {
+  load: function () { return C().get('/admin/api/backup').then(function (j) { bkTake(j); bkPoll(); return copy(j.cfg); }); },
+  sum: function () { var s = bkSt(), h = (bkS().hist || [])[0]; return s === 'run' ? 'النسخ يعمل الآن' : h ? 'آخر نسخة ' + U.rel(new Date(h.at)) : 'نسخ بيانات المنصة إلى سيرفرك'; },
+  warn: function () { return { stop: 'توقف النسخ', late: 'فات موعد النسخ', off: 'السيرفر لا يرد', none: 'لا توجد نسخة' }[bkSt()] || ''; },
+  body: function (d) { var on = function (g, L) { return L.filter(function (x) { return d[g][x[0]]; }).map(function (x) { return x[1]; }).join(' · '); };
+    var WH = [['users', 'sky', 'العملاء والشركاء والموظفون', 'الحسابات والملفات والأدوار'], ['file', 'violet', 'العقود والدفعات والسندات', 'مع الإيصالات والسجل المالي'], ['layers', 'saffron', 'الطلبات والتكليفات', 'كل الأنواع مع سجلها'], ['chat', 'green', 'الرسائل والإشعارات', 'والقوالب وسجل الإرسال'], ['gear', 'slate', 'إعدادات المنصة', 'والبنود والصلاحيات'], ['dl', 'teal', 'الملفات المرفوعة', 'المستندات والصور والعقود']];
+    return [bkTop(), sec('auto', 'النسخ التلقائي', 'clock', 'green', d.on ? bkN(BKE, d.every) + '، ' + bkN(BKD, d.day) + ' ' + bkN(BKH, d.hour) : 'موقوف', function () { return [sws([yes(['on'], 'نسخ تلقائي', 'ينسخ في موعده دون أن تضغط شيئًا')]), d.on ? form([pick(['every'], 'التكرار', BKE, { num: 1 }), pick(['day'], 'اليوم', BKD, { num: 1 }), pick(['hour'], 'الوقت', BKH, { num: 1 }), pick(['keep'], 'النسخ المحفوظة', [['4', 'آخر 4 نسخ'], ['8', 'آخر 8 نسخ'], ['12', 'آخر 12 نسخة']], { num: 1 })]) : null]; }),
+      sec('ntf', 'التنبيهات', 'bell', 'saffron', on('ntf', [['before', 'قبل الموعد'], ['done', 'عند الاكتمال'], ['bad', 'إن لم يُنسخ']]) || 'كلها موقوفة', function () { return [sws([yes(['ntf', 'before'], 'قبل الموعد', 'يذكّرك أن عندك نسخًا اليوم'), yes(['ntf', 'done'], 'عند الاكتمال', 'يخبرك أن النسخة تمت'), yes(['ntf', 'bad'], 'إن لم يُنسخ أو توقف', 'يذكّرك كل يوم حتى يكتمل')]), el('h3', { class: 'syx-h' }, ['تصلك على']), sws([yes(['ch', 'app'], 'إشعارات المنصة'), yes(['ch', 'push'], 'إشعار الجوال'), yes(['ch', 'mail'], 'البريد')])]; }),
+      sec('log', 'سجل النسخ', 'hist', 'navy', W((bkS().hist || []).length, 'نسخة واحدة', 'نسختان', 'نسخ', 'نسخة').replace(/^0 .*/, 'لا نسخ بعد'), bkLog),
+      sec('what', 'ما الذي يُنسخ؟', 'layers', 'violet', 'بيانات المنصة وملفاتها', function () { return el('div', { class: 'bk-wh' }, WH.map(function (w) { return el('div', { class: 'syx-ln' }, [tile(w[0], w[1], 38), el('span', { class: 'cmx-nm' }, [el('b', {}, [w[2]]), el('small', { class: 'is-wrap' }, [w[3]])])]); })); })]; },
+  check: function (e) { if (!get(['on'])) e.W.push(['النسخ التلقائي موقوف', 'لن تُؤخذ نسخة إلا إذا ضغطت «انسخ الآن».']); },
+  save: function (d) { return C().post('/admin/api/backup/config', d).then(function (j) { if (!j || !j.ok) throw new Error((j && j.message) || 'تعذّر الحفظ.'); BK.v = j; }); }, note: 'يعمل بها السيرفر خلال دقائق.'
+};
 function pre(k) { var p = X().tb.P.filter(function (x) { return x[0] === k; })[0]; return p ? p[1].split(' (')[0] : ''; }
 function ssp(k, v) { var o = (X().ssp[k] || []).filter(function (x) { return x[0] === v; })[0]; return o ? o[1] : String(v); }
 function slaAll() { var L = []; X().sla.rows.forEach(function (r) { r[1].forEach(function (x) { L.push([x[0], x[1], 'sla']); }); }); return L.concat(X().sla.req().map(function (x) { return [x[0], x[1], 'req']; })); }
@@ -282,6 +336,7 @@ function run(key) {
   if (k) { ST.tab = ITEMS[k].tab; ST.q = ''; }
   window.__tqnSub = function () { if (!R.isConnected || !ST.key) return null; var i = it(), a = [[TABS.filter(function (t) { return t[0] === i.tab; })[0][1], function () { go('sys'); }], [i.t, null]]; a.root = function () { ST.tab = 'org'; go('sys'); }; a.noBack = true; return a; };
   if (!run.on) { run.on = 1; X().ready().then(draw, draw); load('sys-org'); }
+  if (k === 'sys-bk' && ST.D[k] !== undefined) bkPoll();
   draw.first = true; paint(); draw.first = false; return R;
 }
 function reg() {
@@ -289,7 +344,8 @@ function reg() {
   ['sys'].concat(Object.keys(ITEMS)).forEach(function (k) { a.page(k, 'إعدادات النظام', ['gear-six', 'navy'], function () { return run(k); }, ''); }); return true;
 }
 window.__sysRun = run; window.__sysState = ST; /* للفحص فقط */
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (ST.ask || ST.toast)) { ST.ask = null; ST.toast = null; drawOv(); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && BK.ask) { BK.ask = false; bkOv(); }
+  if (e.key === 'Escape' && (ST.ask || ST.toast)) { ST.ask = null; ST.toast = null; drawOv(); } });
 window.addEventListener('beforeunload', function (e) { if (Object.keys(ST.D).some(dirtyOf)) { e.preventDefault(); e.returnValue = ''; } });
 if (!reg()) (window.__crqQ = window.__crqQ || []).push(reg);
 document.addEventListener('tq-key', function () { if (!ST.busy) ST.ask = null; }); /* v2158: النافذة المفتوحة تُغلق عند مغادرة القسم */
