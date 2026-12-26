@@ -26,7 +26,7 @@ var NOW = { msg: ['ينتظر أن يفتح العميل الرابط ويعبّ
 function stg(r) { if (r.sg !== undefined) return r.sg; var a = window.URS.AT[r.state]; return a === undefined ? (r.fquote ? 2 : 0) : a; }
 
 /* ── القراءة ── */
-function load() { if (ST.busy === 'load') return; ST.busy = 'load'; ST.err = ''; lib().then(function () { return get('home'); }).then(function (j) { conf(j.cfg); ST.D = j; ST.at = Date.now(); }).catch(function (e) { if (!ST.D) ST.err = e.message || 'تعذّر تحميل القسم'; }).then(function () { ST.busy = ''; soft(); ahead(); }); }
+function load() { if (ST.ld) return; ST.ld = true; ST.err = ''; lib().then(function () { return get('home'); }).then(function (j) { conf(j.cfg); ST.D = j; ST.at = Date.now(); }).catch(function (e) { if (!ST.D) ST.err = e.message || 'تعذّر تحميل القسم'; }).then(function () { ST.ld = false; if (ST.busy === 'wipe' || ST.busy === 'del') ST.busy = ''; soft(); ahead(); }); }
 /* تحديث يأتي وحده لا يغلق قائمة منسدلة فتحها الموظف: ينتظر إغلاقها */
 function soft() { if (R.isConnected && document.querySelector('.cmx-mnh')) { clearTimeout(ST.sf); ST.sf = setTimeout(soft, 400); } else draw(); }
 /* ── الفتح السريع: الطلب يُجلب عند لمس بطاقته، ويظهر رأسه ومساره فورًا، وما فُتح يُعرض من الذاكرة ثم يُحدَّث ── */
