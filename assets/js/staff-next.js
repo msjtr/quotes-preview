@@ -530,7 +530,7 @@ function geoQ() {
     if (old && !old.__tqn) {
       /* القائمة الأصلية تُرسم أولًا بأقسام قليلة ثم تكتمل بعد جلب الأدوار — تُتابَع وتُعاد الجديدة معها */
       old.__tqn = true;
-      new MutationObserver(function () { build(old); }).observe(old, { childList: true, subtree: true });
+      new MutationObserver(function () { build(old); }).observe(old, { childList: true, subtree: true }); window.addEventListener('ur-on', function () { if (old.isConnected) build(old); });
     }
     if (old && (!old.nextElementSibling || !old.nextElementSibling.classList.contains('tqn-nav'))) build(old);
     var t = document.getElementById('pv-title');
