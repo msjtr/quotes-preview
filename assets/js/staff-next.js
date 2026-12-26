@@ -216,12 +216,12 @@ RECV.forEach(function (r) { COVER['fin-rec-' + r[0]] = true; });
     return { set: set, icon: icon, name: name, order: order };
   }
   function has(A, r) { return (ALIAS[r] || [r]).some(function (k) { return A.set[k]; }); }
-  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (i[0] === 'adm-ur') { try { return window.__teraApp.rqx.sup() === true || (window.__urOn === true && window.__teraApp.rqx.may('cu-rq')); } catch (err) { return false; } } if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.may(i[0]); } catch (err) { return false; } }
+  function visible(A, i) { try { if (window.__teraApp && window.__teraApp.seeOk && !window.__teraApp.seeOk(i[0])) return false; } catch (err) { void err; } /* stf_844 */ if (i[0] === 'adm-ur') { try { return window.__teraApp.rqx.sup() === true || (window.__urOn === true && window.__teraApp.rqx.may('cu-rq')); } catch (err) { return false; } } if (i[0] === 'cu-rq-qt' && window.__urOn) { try { return !!window.__rqX && window.__teraApp.rqx.mayK('sq'); } catch (err) { return false; } } if (/^cu-rq(-|$)/.test(i[0])) { try { return !!window.__rqX && window.__teraApp.rqx.may(i[0]); } catch (err) { return false; } }
     return !!A.set[i[0]] || i[2].every(function (r) { return has(A, r); }); }
 
   function groups(A) {
     var out = TREE.map(function (g) {
-      return [g[0], g[1].filter(function (i) { return visible(A, i); }), g[2] || '']; /* v1776: g[2] اسم القسم الرئيسي (قسم العملاء · قسم الشركاء) */
+      return [g[0], g[1].filter(function (i) { return visible(A, i); }).map(function (i) { return i[0] === 'cu-rq-qt' && window.__urOn ? [i[0], 'عروض المتجر', i[2]] : i; }), g[2] || '']; /* v1776: g[2] اسم القسم الرئيسي (قسم العملاء · قسم الشركاء) */
     }).filter(function (g) { return g[1].length; });
     /* لا يضيع قسم: ما في القائمة الأصلية ولا تغطيه الشجرة */
     var rest = A.order.filter(function (k) { return !COVER[k]; }).map(function (k) { return [k, A.name[k] || k, [k]]; });
