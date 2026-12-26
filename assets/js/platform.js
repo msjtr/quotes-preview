@@ -17768,7 +17768,7 @@ var SESS_CLOSE_AR = { idle: 'انتهت بالخمول', idle_timeout: 'انته
   disconnected: 'انقطاع الاتصال', location_off: 'توقف تحديد الموقع', network_blocked: 'حظر الشبكة (VPN/بروكسي)', token_misuse: 'اشتباه سرقة الجلسة',
   device_limit: 'تجاوز حد الأجهزة', terminated_by_user: 'أنهاها صاحب الحساب', terminated_by_system: 'أنهاها النظام' };
 function liveLogout(after) {
-  if (LIVE_OUT) return; LIVE_OUT = true;
+  if (LIVE_OUT) return; LIVE_OUT = true; ctpClear();
   /* v384: after — «إغلاق التطبيق» في التطبيق المثبّت: الخروج نفسه ثم شاشة الإغلاق بدل الانتقال إلى البوابة */
   const s0 = liveSess(), t = s0 && s0.access_token, done = function () { try { localStorage.removeItem('tera.admin.session'); localStorage.removeItem('tera.admin.absolute_until'); } catch (err) { void err; } if (typeof after === 'function') after(); else toLogin(); };
   if (!t) { done(); return; }
@@ -17808,6 +17808,7 @@ async function liveLoad() {
   const q = function (path) { return fetch(cfg.supabaseUrl + '/rest/v1/' + path, { headers: H, cache: 'no-store' }).then(function (r) { if (r.status === 401) throw new Error('auth'); return r.json(); }); };
   /* الحساب والأدوار معًا */
   const ld = function () { return Promise.all([q('users?select=id,full_name,email,phone,user_type,status,tera_id,created_at&id=eq.' + encodeURIComponent(uid)), q('user_roles?select=role,is_primary&user_id=eq.' + encodeURIComponent(uid))]); };
+  if (TQN && !TQP && !window.__pgView) LIVE.srP = q('staff_roles?select=role_id,roles(key,label_ar)&staff_id=eq.' + encodeURIComponent(uid)).catch(function () { return null; }); /* v2370: دور الموظف مع حسابه في قراءة واحدة */
   let ur = await ld();
   /* v497: إعادة المحاولة مرة إن تعثّر جلب الحساب أو أدواره (عطل عابر في الخادم) — فلا يُخرَج المستخدم ولا يُنقل من صفحته بسببه */
   if (!Array.isArray(ur[0]) || !Array.isArray(ur[1])) { await new Promise(function (ok) { setTimeout(ok, 800); }); try { ur = await ld(); } catch (err) { if (err && err.message === 'auth') throw err; } }
@@ -17821,10 +17822,11 @@ function liveAsStaff(keys) { try { const R = CU_ROLES.filter(function (r) { retu
 function liveStaffRole() {
   if (window.__pgView && window.__pgView.role !== 'investor') { LIVE.sup = false; LIVE.roleAr = window.__pgView.label || 'موظف'; LIVE.see = (window.__pgView.keys || []).some(function (x) { return /^see\./.test(x); }); liveAsStaff(window.__pgView.keys); return Promise.resolve(); } /* v2145 */
   if (!LIVE.me || (LIVE.allow || []).indexOf('admin') < 0) return Promise.resolve();
-  return liveSb('staff_roles?select=role_id&staff_id=eq.' + encodeURIComponent(LIVE.me.id)).then(function (R) {
+  const pre = LIVE.srP; LIVE.srP = null; let full = false;
+  return Promise.resolve(pre).then(function (P) { full = Array.isArray(P) && P.every(function (x) { return x && x.roles; }); return full ? P : liveSb('staff_roles?select=role_id&staff_id=eq.' + encodeURIComponent(LIVE.me.id)); }).then(function (R) {
     const ids = (Array.isArray(R) ? R : []).map(function (x) { return x.role_id; }).filter(Boolean);
     if (!ids.length) { LIVE.sup = false; liveAsStaff([]); return; }
-    return liveSb('roles?select=key,label_ar&id=in.(' + ids.map(encodeURIComponent).join(',') + ')').then(function (K) { if (Array.isArray(K)) { LIVE.sup = K.some(function (x) { return x.key === 'super_admin'; }); LIVE.roleAr = K.map(function (x) { return x.label_ar || ''; }).filter(Boolean).join('، '); }
+    return (full ? Promise.resolve(R.map(function (x) { return x.roles; })) : liveSb('roles?select=key,label_ar&id=in.(' + ids.map(encodeURIComponent).join(',') + ')')).then(function (K) { if (Array.isArray(K)) { LIVE.sup = K.some(function (x) { return x.key === 'super_admin'; }); LIVE.roleAr = K.map(function (x) { return x.label_ar || ''; }).filter(Boolean).join('، '); }
     if (LIVE.sup === true) { let as0 = ''; try { as0 = sessionStorage.getItem('tera-adm-as') || ''; } catch (err) { void err; } let okAs = false; try { okAs = !!as0 && as0 !== 'live' && as0 !== 'sup' && typeof cuStaffOpts === 'function' && cuStaffOpts().some(function (x) { return x && x[0] === as0; }); } catch (err) { okAs = false; } ADM.as = okAs ? as0 : 'sup'; ADM.pff = ADM.as === 'sup' ? 'open' : 'mine'; return; } /* v577: يبقى الدور الذي اخترته بعد التحديث */
     /* v2192: صلاحيات دوره، ومعها ما مُنح له أو مُنع عنه وحده (staff_permissions) — كان الاستثناء يُحفظ ولا يظهر أثره في القوائم */
     return Promise.all([liveSb('role_permissions?select=permission_key&role_id=in.(' + ids.map(encodeURIComponent).join(',') + ')'), liveSb('staff_permissions?select=permission_key,granted&staff_id=eq.' + encodeURIComponent(LIVE.me.id)).catch(function () { return []; }), liveSb('permissions?select=key&key=eq.see.cu-list').catch(function () { return []; })]).then(function (Z) { LIVE.see = Array.isArray(Z[2]) && Z[2].length > 0; const k = {}; (Array.isArray(Z[0]) ? Z[0] : []).forEach(function (x) { if (x.permission_key) k[x.permission_key] = true; }); (Array.isArray(Z[1]) ? Z[1] : []).forEach(function (x) { if (x.granted === true) k[x.permission_key] = true; else delete k[x.permission_key]; }); liveAsStaff(Object.keys(k)); }); });
@@ -17984,7 +17986,7 @@ const ADM_VER_ST = { submitted: ['بانتظار الاستلام', 'info'], rec
 const ADM_QT_ST = { draft: 'مسودة', sent: 'مُرسل للعميل', accepted: 'مقبول', rejected: 'مرفوض', expired: 'منتهي الصلاحية', cancelled: 'ملغى', approved: 'معتمد' };
 const ADM_TONE = { ok: 'ok', success: 'ok', green: 'ok', warn: 'warn', warning: 'warn', amber: 'warn', danger: 'danger', red: 'danger', error: 'danger', info: 'info', blue: 'info' };
 /* v404: الخروج إلى البوابة بسبب انتهاء الجلسة يمسح نسختها المحفوظة — فلا تعيدك البوابة إلى حساب منتهٍ (حلقة) */
-function toLogin() { if (window.__teraOb) { const m = window.__teraOb; if (m.done) { if (!m.cleared) { m.cleared = true; obClear(m, false); } return; } obClear(m, true); return; } /* stf_439 */ try { localStorage.removeItem('tera.admin.session'); localStorage.removeItem('tera.admin.absolute_until'); } catch (err) { void err; } location.replace('/portal/?login=1'); }
+function toLogin() { try { sessionStorage.removeItem('tq.ctp'); } catch (err) { void err; } if (window.__teraOb) { const m = window.__teraOb; if (m.done) { if (!m.cleared) { m.cleared = true; obClear(m, false); } return; } obClear(m, true); return; } /* stf_439 */ try { localStorage.removeItem('tera.admin.session'); localStorage.removeItem('tera.admin.absolute_until'); } catch (err) { void err; } location.replace('/portal/?login=1'); }
 async function liveToken() {
   let s0 = liveSess(); if (!s0 || !s0.access_token) { toLogin(); throw new Error('auth'); }
   if (s0.expires_at && s0.expires_at * 1000 < Date.now() + 60000) { const cfg = LIVE.cfg || (LIVE.cfg = await liveCfg()); s0 = await liveRefresh(cfg, s0); if (!s0) { toLogin(); throw new Error('auth'); } }
@@ -18293,7 +18295,7 @@ function admPfFilePage() {
       const A = ((await lvAccAll().catch(function () { return []; })) || []).filter(function (a) { return a.user_id === id; })[0];
       if (!A) throw err;
       return { profile: { id: id, name: A.full_name, no: A.tera_id, email: A.email, status: A.business_status, at: '', blocks: {}, files: [] } }; })];
-    if (!LIVE_ADM.at) W.push(liveAdmLoad());
+    if (!LIVE_ADM.at) W.push(liveAdmOnce());
     if (!ADM.trAt) W.push(livePayoutsLoad().then(function () { ADM.trAt = Date.now(); }).catch(function () { /* الحوالات اختيارية */ }));
     if (!LV_SR.ok) W.push(lvSrLoad().catch(function () { /* الطلبات اختيارية */ }));
     /* v451: الملف الموحّد لكل العملاء (عُمِّم بعد اعتماد السلوك على ملف يزيد) */
@@ -21946,7 +21948,7 @@ function fsReqBrief(x) {
       liveOk(DS.button('ملف العميل', { size: 'sm', variant: 'ghost', ui: 'user-circle', onClick: function () { ADM.pfc = x.uid; FX.pfc = x.uid; go('other', 'cu-pf-file'); } }))])]);
 }
 function lvSvcPage() {
-  return admMount('svc', tqnSvFin() ? 'طلبات السداد المبكر' : 'طلبات الخدمات', async function () { if (!LIVE_ADM.at) await liveAdmLoad(); else if (!LV_SR.ok) await lvSrLoad(); if (tqnSvFin()) await fsReqLoad(); return { at: Date.now() }; }, function (D, st, paint) {
+  return admMount('svc', tqnSvFin() ? 'طلبات السداد المبكر' : 'طلبات الخدمات', async function () { if (!LIVE_ADM.at) await liveAdmOnce(); else if (!LV_SR.ok) await lvSrLoad(); if (tqnSvFin()) await fsReqLoad(); return { at: Date.now() }; }, function (D, st, paint) {
     const RF = function () { paint(); }; RF.paint = paint;
     const A = (LV_SR.all || []).filter(function (x) { return !(x.status === 'cancelled' && x.internal) && !(TQN && !ADM.tqnTest && /^SR-TEST/i.test(String(x.req_no || ''))) && tqnSvK(x); }) /* v705 · v707 */, cq = ADM.svC || '';
     if (ADM.svOpen) { const xo = (TQN ? (LV_SR.all || []).filter(function (y) { return y && !(y.status === 'cancelled' && y.internal); }) : A).filter(function (y) { return y.id === ADM.svOpen; })[0]; /* v705: طلب الاختبار يُفتح برابطه وإن كان مخفيًا من القائمة */ if (xo) { if (TQN && xo.kind === 'elig' && LP['cu-elig']) { ADM.svOpen = ''; eg9Go(xo.id); try { if (window.__teraApp.eligOpen) window.__teraApp.eligOpen(xo.id); } catch (err) { void err; } setTimeout(function () { go('other', 'cu-elig'); }, 0); return [clWait('طلبات التحقق من الأهلية')]; } /* v916 */ if (window.__rqKinds) { ADM.svFocus = xo.id; const rk = window.__rqKinds.svc(xo, { srm: function () { return SRM['sr:' + xo.id]; }, paint: paint, busy: !!EG9.busy, notify: function () { eg9Do('admin_sr_notify', { p_id: xo.id }, 'أُرسل الإشعار', ['وصل العميلَ إشعار بحالة طلبه ' + xo.req_no + ' — واتساب والبريد والمنصة.'], paint); }, card: function () { return srCard(xo, RF, { who: false, kp: 'svp:', full: true }); } }); if (rk) return rk; } /* صفحة القسم الجديد «الطلبات» */ return srFullPage(xo, RF); } ADM.svOpen = ''; } /* v662 */
@@ -25638,7 +25640,7 @@ const CF_TRS = { submitted: ['بانتظار الاعتماد', 'warn'], approve
 async function lvPayLoad() {
   if (LV_PAY.busy) return LV_PAY.busy;
   LV_PAY.busy = (async function () {
-    if (!LIVE_ADM.at) await liveAdmLoad().catch(function () { /* */ });
+    if (!LIVE_ADM.at) await liveAdmOnce().catch(function () { /* */ });
     const R = await Promise.all([liveSb('payment_transfers?select=*,client_contracts(contract_no,legacy_no),client_contract_payments(seq,amount,paid_amount)&order=created_at.desc').catch(function () { return null; }),
       liveSb('payment_gateway_txns?select=*,client_contracts(contract_no)&order=txn_at.desc.nullslast&limit=3000').catch(function () { return null; }),
       liveSb('payment_links?select=*&order=created_at.desc&limit=500').catch(function () { return null; }),
@@ -26582,11 +26584,15 @@ try { (j.requests || []).forEach(function (q) { REQS.push(liveReq(q)); }); } cat
 try { LWA.info = j.wa || { ok: false }; } catch (err) { void err; }
 try { DBN.rows = (j.inbox || []).filter(function (x) { return x && DBN_KINDS.indexOf(x.kind) >= 0; }); DBN.at = Date.now(); } catch (err) { void err; }
 }
+/* إعادة رسم هادئة بعد وصول بيانات في الخلفية: لا تُقاطع كتابةً ولا درجًا مفتوحًا */
+function liveSoft() { try { const ae = document.activeElement; if (ROOT && LIVE.me && S.role === 'admin' && !window.__cpvUid && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) && !document.querySelector('.cu-dh')) draw(); } catch (err) { void err; } }
 async function liveData(want) {
   liveWipe();
   const uid = LIVE.me.id, jobs = [];
   /* v493: كل دور يجلب بياناته وحده — الدور النشط فقط (وفي «صفحة العميل» للموظف: العميل). والملف الشخصي وتوثيقه ومركز الأمان مشتركة تتبع الحساب في كل دور */
   const LROLE = LIVE.allow.length === 1 ? LIVE.allow[0] : ((want || S.role) === 'admin' ? 'admin' : 'client'); LIVE.loaded = LROLE;
+  /* v2370: في منصة الموظفين — ملف الموظف نفسه وأجهزته وجلساته لا تؤخّر فتح الأقسام: تُقرأ في الخلفية وتظهر حين تصل */
+  const LT = TQN && !TQP && LROLE === 'admin' && !window.__cpvUid && !window.__pgView, late = [], own = LT ? late : jobs;
   if (LIVE.allow.indexOf('client') >= 0 && LROLE === 'client') {
     if (!window.__cpvUid) jobs.push(liveSb('rpc/my_membership', { body: {} }).then(function (m) { LIVE_DATA.mem = m; }).catch(function () { LIVE_DATA.mem = null; }));
     jobs.push(liveSb('client_contracts?select=*,client_contract_payments(*,client_contract_files(id,kind,file_name))&kind=eq.contract&user_id=eq.' + encodeURIComponent(uid) + '&order=order_date.desc')
@@ -26601,12 +26607,12 @@ async function liveData(want) {
 if (window.__cpvUid) jobs.push(cpvLoad(window.__cpvUid)); else {
 LIVE_DATA.blocks = {};
     LIVE_DATA.blkErr = {}; /* v696 */
-LIVE_BLK.concat(['docs']).forEach(function (b) { jobs.push(clApi('/api/account/profile/block/' + b).then(function (d) { LIVE_DATA.blocks[b] = d; }).catch(function (err) { if (!(err && err.message === 'auth')) LIVE_DATA.blkErr[b] = true; })); });
-    jobs.push(liveSb('rpc/my_profile_verification', { body: {} }).then(function (v) { LIVE_DATA.ver0 = v && v.ok !== false ? v : null; }).catch(function () { LIVE_DATA.ver0 = null; }));
-jobs.push(liveSb('rpc/my_profile_confirms', { body: {} }).then(function (v) { LIVE_DATA.conf = v && v.ok !== false ? v : null; }).catch(function () { LIVE_DATA.conf = null; })); /* v506: تأكيد أقسام المنقول */
-    jobs.push(liveSb('rpc/my_surveys', { body: {} }).then(function (v) { LIVE_DATA.surveys = v && v.ok !== false ? v : null; }).catch(function () { LIVE_DATA.surveys = null; }));
-    jobs.push(liveSb('rpc/my_verification_security', { body: {} }).then(function (v) { LIVE_DATA.vsec = v && v.ok !== false ? v : null; }).catch(function () { LIVE_DATA.vsec = null; }));
-    jobs.push(liveSb('rpc/profile_notes', { body: {} }).then(function (n) { LIVE_DATA.notes = n && n.ok !== false ? n : null; }).catch(function () { LIVE_DATA.notes = null; }));
+LIVE_BLK.concat(['docs']).forEach(function (b) { own.push(clApi('/api/account/profile/block/' + b).then(function (d) { LIVE_DATA.blocks[b] = d; }).catch(function (err) { if (!(err && err.message === 'auth')) LIVE_DATA.blkErr[b] = true; })); });
+    own.push(liveSb('rpc/my_profile_verification', { body: {} }).then(function (v) { LIVE_DATA.ver0 = v && v.ok !== false ? v : null; }).catch(function () { LIVE_DATA.ver0 = null; }));
+own.push(liveSb('rpc/my_profile_confirms', { body: {} }).then(function (v) { LIVE_DATA.conf = v && v.ok !== false ? v : null; }).catch(function () { LIVE_DATA.conf = null; })); /* v506: تأكيد أقسام المنقول */
+    own.push(liveSb('rpc/my_surveys', { body: {} }).then(function (v) { LIVE_DATA.surveys = v && v.ok !== false ? v : null; }).catch(function () { LIVE_DATA.surveys = null; }));
+    own.push(liveSb('rpc/my_verification_security', { body: {} }).then(function (v) { LIVE_DATA.vsec = v && v.ok !== false ? v : null; }).catch(function () { LIVE_DATA.vsec = null; }));
+    own.push(liveSb('rpc/profile_notes', { body: {} }).then(function (n) { LIVE_DATA.notes = n && n.ok !== false ? n : null; }).catch(function () { LIVE_DATA.notes = null; }));
     }
     if (LIVE.allow.indexOf('client') >= 0 && LROLE === 'client') {
     if (!window.__cpvUid) jobs.push(clApi('/api/account/my-requests').then(function (j) { (j.requests || []).forEach(function (q) { REQS.push(liveReq(q)); }); }).catch(function () { /* فارغ */ }));
@@ -26616,18 +26622,19 @@ jobs.push(liveSb('rpc/my_profile_confirms', { body: {} }).then(function (v) { LI
     jobs.push(admRpc('admin_quotes_list', { p_status: null, p_search: null, p_sort: null, p_limit: 100, p_offset: 0 }).then(function (j) { LIVE_DATA.quotes = j; ADMS.quotes = { q: '', f: 'all', data: j, at: Date.now() }; }).catch(function () { LIVE_DATA.quotes = null; }));
     jobs.push(admRpc('admin_verification_list', { p: { status: 'all' } }).then(function (j) { LIVE_DATA.ver = j.rows || []; ADMS.ver = { q: '', f: 'all', data: j, at: Date.now() }; }).catch(function () { LIVE_DATA.ver = null; }));
     /* v577: عقود كل العملاء وسنداتهم تُحمَّل في الخلفية بعد ظهور اللوحة — كانت تؤخّر فتح اللوحة كلها حتى تكتمل */
-    Promise.resolve().then(function () { return liveAdmLoad(); }).then(function () { try { const ae = document.activeElement; if (LIVE.me && S.role === 'admin' && !window.__cpvUid && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) && !document.querySelector('.cu-dh')) draw(); } catch (err) { void err; } }).catch(function () { /* الأقسام فارغة */ });
+    Promise.resolve().then(function () { return liveAdmLoad(); }).then(liveSoft).catch(function () { /* الأقسام فارغة */ });
   }
-  if (!window.__cpvUid) jobs.push(clApi('/api/security/overview').then(function (o) { LIVE_DATA.sec = o; liveSec(o); }).catch(function () { LVS.devs = []; LVS.sess = []; }));
-  if (!window.__cpvUid) jobs.push(clApi('/api/security/gateway/factors').then(function (j) { LIVE_DATA.factors = liveFactorKeys(j); }).catch(function () { LIVE_DATA.factors = null; }));
+  if (!window.__cpvUid) own.push(clApi('/api/security/overview').then(function (o) { LIVE_DATA.sec = o; liveSec(o); }).catch(function () { LVS.devs = []; LVS.sess = []; }));
+  if (!window.__cpvUid) own.push(clApi('/api/security/gateway/factors').then(function (j) { LIVE_DATA.factors = liveFactorKeys(j); }).catch(function () { LIVE_DATA.factors = null; }));
+  const post = function () { liveFactorFlags(); try { liveProfileApply(); } catch (err) { void err; } liveSecFill(); };
+  LIVE.late = LT ? Promise.all(late).then(function () { if (window.__cpvUid) return; post(); if (!/^(adm-home|cu-rq)/.test(S.other || '')) liveSoft(); }) : null;
   await Promise.all(jobs);
-  liveFactorFlags();
   try { liveAttachGw(LIVE_DATA.txns || []); } catch (err) { void err; }
   try { (LIVE_DATA.transfers || []).forEach(function (t) { CONTRACTS.forEach(function (c) { c.payments.forEach(function (p) { if (p.pid === t.payment_id) { if (t.status === 'submitted' && !p.trPend) p.trPend = { no: 'TR-' + String(t.id).replace(/-/g, '').slice(0, 8).toUpperCase(), amount: Number(t.amount) || 0, at: new Date(t.created_at) }; if (t.status === 'rejected' && !p.trRej) p.trRej = t; } }); }); }); } catch (err) { void err; }
   window.__LIVE_MEM = liveMem();
-  try { liveProfileApply(); } catch (err) { void err; }
-  liveSecFill();
+  post();
 }
+
 /* وسائل التحقق المفعّلة فعلًا في الخادم ← حالة مركز الأمان (التطبيق، واتساب، الرمز الإضافي) */
 function liveFactorKeys(j) { return ((j && (j.factors || j.available)) || []).map(function (f) { return typeof f === 'string' ? f : (f.key || f.factor); }).filter(Boolean); }
 function liveFactorFlags() {
@@ -27605,17 +27612,36 @@ function liveBondMap(b, N) {
   return { id: b.id, cid: b.user_id, no: String(b.bond_no || '—'), date: b.bond_date || iso(at), amt: Number(b.value) || 0, st: S[0], cst: S[1], ct: ct.contract_no || ct.legacy_no || '', f: F[0] ? { name: F[0].file_name || 'سند', size: 0, fid: F[0].id } : null, files: F,
     note: b.note || '', at: at, by: 'النظام', log: log, cno: b.court_no || '', cdate: b.court_date || '', camt: b.court_amount == null ? '' : b.court_amount, gFrom: b.grace_from || '', gTo: b.grace_to || '', live: b, name: N[b.user_id] || '' };
 }
+let LAL_CUR = function () { return null; };
+/* v2370: من يحتاج بيانات العقود أول مرة ينضم إلى التحميل الجاري بدل أن يطلب تحميلًا ثانيًا بعده */
+function liveAdmOnce() { return (!LIVE_ADM.once && LAL_CUR()) || liveAdmLoad(); }
 let LIVE_ADM_P = null, LIVE_ADM_Q = null; /* v577: تحميل واحد في الطريق — ومن يطلبه أثناء تحميل سابق ينتظره ثم يُحمَّل مرة جديدة واحدة (فلا تضيع تعديلات حُفظت أثناءه، ولا يكتب تحميل قديم فوق أحدث) */
 function liveAdmLoad() {
   if (LIVE_ADM_P) { if (!LIVE_ADM_Q) LIVE_ADM_Q = LIVE_ADM_P.catch(function () { /* */ }).then(function () { LIVE_ADM_Q = null; return liveAdmLoad(); }); return LIVE_ADM_Q; }
   LIVE_ADM_P = liveAdmLoad0().then(function (x) { LIVE_ADM_P = null; return x; }, function (e) { LIVE_ADM_P = null; throw e; }); return LIVE_ADM_P;
 }
+/* v2370 (stf_883): العقود والسندات ببصمة — إن لم يتغيّر شيء منذ آخر قراءة عادت البصمة وحدها ولا يُسحب شيء.
+   النسخة في ذاكرة التبويب وحده لصاحب الجلسة والإصدار نفسه، وتُمسح عند الخروج. وإن تعذّر ذلك فالقراءة كما كانت. */
+let CTP = null, CTP_NO = 0; const CTPK = 'tq.ctp';
+function ctpClear() { CTP = null; try { sessionStorage.removeItem(CTPK); } catch (err) { void err; } }
+async function ctPull() {
+  if (!TQN || CTP_NO > 1 || window.__pgView || window.__cpvUid || !LIVE.me) return null;
+  const k = LIVE.me.id + '|' + String((window.TQ_VERSION && window.TQ_VERSION.v) || '');
+  try { if (!CTP) CTP = JSON.parse(sessionStorage.getItem(CTPK) || 'null'); } catch (err) { CTP = null; }
+  if (CTP && CTP.k !== k) ctpClear();
+  const j = await liveSb('rpc/staff_contracts_pull', { body: { p_sig: CTP ? CTP.sig : null } }).catch(function () { return null; });
+  if (!j || j.ok !== true) { CTP_NO++; return null; } CTP_NO = 0;
+  if (j.same && CTP) return JSON.parse(CTP.t);
+  if (!Array.isArray(j.c) || !Array.isArray(j.b)) return null;
+  CTP = { k: k, sig: j.sig, t: JSON.stringify([j.c, j.b]) }; try { sessionStorage.setItem(CTPK, JSON.stringify(CTP)); } catch (err) { try { sessionStorage.removeItem(CTPK); } catch (x) { void x; } }
+  return [j.c, j.b];
+}
 async function liveAdmLoad0() {
   /* الأسماء والعقود والسندات معًا لا واحدًا بعد الآخر */
   const CTA = ctAdmLoad(); /* v684: عقود متبقي عليها إجراءات الإدارة */
-  const AB = await Promise.all([liveNames(),
+  const AB0 = await Promise.all([liveNames(), ctPull().then(function (P) { return P || Promise.all([
     liveSb('client_contracts?select=*,client_contract_payments(*,client_contract_files(id,kind,file_name,sha256)),client_contract_files(id,kind,file_name,payment_id)&kind=in.(contract,request_history)&order=order_date.desc').catch(function () { return null; }),
-    liveSb('client_bonds?select=*,client_contracts(id,contract_no,legacy_no),client_contract_files(id,kind,file_name)&order=bond_date.desc.nullslast').catch(function () { return null; })]);
+    liveSb('client_bonds?select=*,client_contracts(id,contract_no,legacy_no),client_contract_files(id,kind,file_name)&order=bond_date.desc.nullslast').catch(function () { return null; })]); })]), AB = [AB0[0], AB0[1][0], AB0[1][1]];
   const N = AB[0], C = AB[1], B = AB[2]; await CTA;
   LIVE_ADM.ct = {}; LIVE_ADM.rows = {}; LIVE_ADM.rh = {};
   /* v457: «سجلات الطلبات» (kind = request_history) تُحمَّل للإدارة وحدها وتظهر في ملف العميل بقسم مستقل حتى يُقرَّر مصيرها — لا تدخل في العقود ولا التقارير، ولا يراها العميل */
@@ -34182,7 +34208,7 @@ function eg9CrumbHook(paint) {
 function lvEligPage() {
 if (ADM.egOpen === undefined) ADM.egOpen = eg9SS('open');
 if (!EG9.init) { EG9.init = true; EG9.f = eg9SS('f') || 'all'; EG9.who = eg9SS('who') || 'all'; EG9.set = eg9SS('set') === '1'; EG9.sort = eg9SS('sort2') || 'new'; /* الجديد أولًا افتراضيًا (مفتاح جديد يُسقط الاختيار القديم «آخر تحديث») */ EG9.per = eg9SS('per') || '2'; EG9.src = eg9SS('src') || 'all'; EG9.pg = 0; }
-return admMount('elig9', 'طلبات التحقق من الأهلية', async function () { if (!LIVE_ADM.at) await liveAdmLoad(); else await lvSrLoad(); return { at: Date.now() }; }, function (D, st, paint) {
+return admMount('elig9', 'طلبات التحقق من الأهلية', async function () { if (!LIVE_ADM.at) await liveAdmOnce(); else await lvSrLoad(); return { at: Date.now() }; }, function (D, st, paint) {
 try {
 eg9CrumbHook(paint); EG9.keep = false;
 { const no = eg9SS('openNo'); if (no) { const y = (LV_SR.all || []).filter(function (z) { return z && z.kind === 'elig' && z.req_no === no; })[0]; if (y) { eg9SS('openNo', ''); eg9SS('new', ''); ADM.egOpen = y.id; eg9SS('open', y.id); } } } /* v1278: بعد الإرسال نيابةً عن العميل يفتح الطلب نفسه */
@@ -34317,7 +34343,7 @@ window.__teraApp.rqx = {
   sig: function () { const S = srAs(), L = LV_SR.all || []; return [L.length, L.reduce(function (m, x) { return String(x.updated_at || '') > m ? String(x.updated_at) : m; }, ''), LIVE_ADM.at || 0, S && S.ok ? Object.keys(S.by || {}).length : 0].join('|'); },
   team: function () { try { srAsLoad(false); } catch (err) { void err; } },
   page: function (k) { const x = LP[k]; if (!x) return null; const r = [].concat((LIVE_PAGES.admin[k] || x.run)()).filter(Boolean); return r.length === 1 ? r[0] : e('div', { class: 't2-stack adm-live' }, r); },
-  load: async function (force, sr) { if (!LIVE_ADM.at || (force && !sr)) await liveAdmLoad(); if (!LV_SR.ok || force) await lvSrLoad(); },
+  load: async function (force, sr) { if (!LIVE_ADM.at) await liveAdmOnce(); else if (force && !sr) await liveAdmLoad(); if (!LV_SR.ok || force) await lvSrLoad(); },
   elig: function (rp) { return eg9Rows().map(function (x) { const B = eg9Bd(x, rp), k = eg10K(x, B), dead = eg10Dead(x, B), l = eg10Lbl(x, B, k, dead); return { x: x, B: B, k: k, dead: dead, open: eg9IsOpen(x), fix: eg9Fix(x), lbl: l[0], tone: l[1] }; }); },
   srs: function (kind) { return (LV_SR.all || []).filter(function (x) { return x.kind === kind && !(x.status === 'cancelled' && x.internal) && !(!ADM.tqnTest && /^SR-TEST/i.test(String(x.req_no || ''))); }).map(function (x) { return { x: x, stat: srStat(x), open: srOpenSt(x) }; }); },
   settled: async function () { await fsReqLoad(); return fsReqRows(''); },
@@ -35022,7 +35048,7 @@ const LV_QT = { pending_approval: ['بانتظار الاعتماد الداخل
 function lvPqPage() {
   /* v441: عروض أسعار الشركاء للطلبات الجديدة فقط — كل الصفحات من الخادم (لا أول 20)، والعروض المرحّلة المربوطة بعقود النظام السابق تُعرض في ملف العميل داخل بطاقة العقد */
   return admMount('pq', 'عروض أسعار الشركاء', async function () {
-    const W = [LIVE_ADM.at ? null : liveAdmLoad()], A = []; let off = 0, tot = 0;
+    const W = [LIVE_ADM.at ? null : liveAdmOnce()], A = []; let off = 0, tot = 0;
     for (let i = 0; i < 20; i++) {
       const j = await admRpc('admin_quotations_list', { p_limit: 100, p_offset: off });
       const R = (j && j.rows) || []; tot = Number(j && j.total) || 0; A.push.apply(A, R); off += R.length;
@@ -35139,11 +35165,16 @@ if (LIVE.on) {
     /* v493: الرابط يحدّد الدور — /staff/ منصة الموظف و/clients/ منصة العميل؛ وإن لم يملك الحساب دور الصفحة يُنقل إلى صفحة دوره */
     try { const sec = (window.__TERA || {}).section, pr = sec === 'staff' || sec === 'partner' || sec === 'marketer' ? 'admin' : sec === 'clients' ? 'client' : ''; /* v1773: منصة الشريك بغلاف الموظف وقائمتها */ if (pr && LIVE.allow.indexOf(pr) >= 0 && S.role !== pr) { S.role = pr; S.tab = pr === 'admin' ? 'other' : 'dash'; S.other = pr === 'admin' ? 'adm-home' : ''; } else if (pr && LIVE.allow.indexOf(pr) < 0) { if (!LIVE.rolesOk) { LIVE.me = null; LIVE.err = 'تعذّر التحقق من أدوار حسابك الآن — أعد تحميل الصفحة.'; draw(); return; } roleKeep(S.role); location.replace(S.role === 'admin' ? '/staff/' : '/clients/'); return; } } catch (err) { void err; }
     roleKeep(S.role);
-    liveRoleSync().then(function () { return liveData(); }).catch(function () { /* الأقسام تبقى فارغة بلا بيانات تجريبية */ }).then(function () {
+    /* v2370: منصة الموظفين تفتح حين تُعرف صلاحية الحساب، والبيانات تكتمل في الخلفية — كانت تنتظر كل البيانات واحدة بعد الأخرى (نحو 8 ثوانٍ).
+       صفة النافذة تُرسل مع كل طلب (stf_837) فلا يُنتظر تسجيلها. و«صفحة العميل» المستأنفة وبقية المنصات كما كانت. */
+    let fast = false, pg = S.other || ''; try { fast = TQN && !TQP && S.role === 'admin' && !window.__pgView && !sessionStorage.getItem('tera-cpv-v1'); const o = JSON.parse(window.__navRaw || 'null'); if (o && o.tab === 'other' && o.other) pg = o.other; } catch (err) { void err; }
+    const RS = liveRoleSync(), DT = (fast ? Promise.resolve() : RS).then(function () { return liveData(); }).catch(function () { /* الأقسام تبقى فارغة بلا بيانات تجريبية */ }), SRP = fast ? liveStaffRole() : null, early = fast && /^(adm-home$|cu-rq)/.test(pg || 'adm-home');
+    if (fast) LIVE.bg = DT.then(function () { return LIVE.late; }).catch(function () { /* */ });
+    (early ? SRP : DT).then(function () {
       /* التحديث يُبقي الصفحة نفسها: يُعاد استرجاع موضع التنقل بعد وصول البيانات الحقيقية (العقد والدفعة والإيصال وملف العميل) */
       try { if (window.__navRaw) { sessionStorage.setItem(NAVKEY, window.__navRaw); window.__navRaw = ''; loadNav(); navFit(); if (FX.pfc) ADM.pfc = FX.pfc; } } catch (err) { void err; }
       if (TQP) deskLinkTake(); /* v2131: رابط مراسلة الشريك */
-      return S.role === 'client' ? livePayReturn().catch(function () { /* */ }).then(function () { if (typeof deskLinkTake === 'function') deskLinkTake(); /* v560 */ }) : null; }).then(function () { return liveStaffRole(); }).then(function () { boot(S.dev || 'web'); liveFilmAuto(); navReady(); try { if (window.__cpgResume) return window.__cpgResume(); } catch (err) { void err; } }); /* v577 */
+      return S.role === 'client' ? livePayReturn().catch(function () { /* */ }).then(function () { if (typeof deskLinkTake === 'function') deskLinkTake(); /* v560 */ }) : null; }).then(function () { return SRP || liveStaffRole(); }).then(function () { boot(S.dev || 'web'); if (early) DT.then(liveSoft); liveFilmAuto(); navReady(); try { if (window.__cpgResume) return window.__cpgResume(); } catch (err) { void err; } }); /* v577 */
   }).catch(function (err) {
     if (err && err.message === 'auth') { toLogin(); return; }
     LIVE.err = 'تعذّر الاتصال بالخادم. أعد المحاولة.'; draw();
@@ -36368,6 +36399,7 @@ function cpgOpen(c) {
 }
 async function cpgEnter(c, why) {
   if (CPV.on) throw new Error('أنت داخل صفحة عميل الآن — اخرج منها أولًا.');
+  if (LIVE.bg) await LIVE.bg; if (LIVE.late) await LIVE.late.catch(function () { /* */ }); /* v2370: لا تكتب بيانات الموظف المتأخرة فوق بيانات العميل */
   CPV.sess = cpgSess(); CPV.uid = c.id; window.__cpvUid = c.id;
   const r = await cpgLog('enter', 'dash', 'دخول صفحة العميل', why);
   if (!r || r.ok !== true) { CPV.sess = ''; CPV.uid = ''; window.__cpvUid = ''; throw new Error(r && r.error === 'reason_required' ? 'اكتب سبب الدخول (6 أحرف على الأقل).' : r && /forbidden|صلاحية/.test(String(r.error)) ? 'لا تملك صلاحية الدخول إلى صفحات العملاء.' : 'تعذّر بدء الجلسة — لم يُفتح شيء. ' + ((r && r.error) || '')); }
@@ -43370,14 +43402,15 @@ if (LIVE.on) {
       total: Number(p.total), per: Number(p.per), start: p.start_date, ct: lvPlCt(p), note: p.note || '', at: new Date(p.created_at), by: '', log: [], live: p,
       pays: (p.items || []).map(function (x) { return { i: x.i, amt: Number(x.amount), due: x.due, st: x.st || 'unpaid', at: x.at || '', no: x.no || '', note: x.note || '', auth: x.auth || '' }; }) };
   };
-  const lvPlLoad = async function () {
-    const R = await Promise.all([liveSb('client_pay_instruments?select=*&order=created_at.desc').catch(function () { return []; }),
-      liveSb('client_internal_events?select=*&entity=in.(check,dd)&order=at.desc&limit=2000').catch(function () { return []; })]);
+  const lvPlGet = function () { return Promise.all([liveSb('client_pay_instruments?select=*&order=created_at.desc').catch(function () { return []; }),
+      liveSb('client_internal_events?select=*&entity=in.(check,dd)&order=at.desc&limit=2000').catch(function () { return []; })]); };
+  const lvPlLoad = async function (G) {
+    const R = (G && await G) || await lvPlGet();
     LV_PL.L = Array.isArray(R[0]) ? R[0] : []; LV_PL.EV = Array.isArray(R[1]) ? R[1] : []; LV_PL.at = Date.now();
     AX.dd.length = 0; AX.ck.length = 0; LV_PL.L.forEach(function (p) { if (AX[p.kind]) AX[p.kind].push(lvPlMap(p)); });
   };
   const liveAdmLoadPl = liveAdmLoad;
-  liveAdmLoad = async function () { const out = await liveAdmLoadPl.apply(this, arguments); await lvPlLoad().catch(function () { /* */ }); return out; };
+  liveAdmLoad = async function () { const G = lvPlGet().catch(function () { return null; }), out = await liveAdmLoadPl.apply(this, arguments); await lvPlLoad(G).catch(function () { /* */ }); return out; }; /* v2370: تُقرأ مع العقود لا بعدها */
   /* v451: المالية تقارير للاطلاع فقط — كل تسجيل وتعديل وكل حدث يُدار من ملف العميل، وينعكس هنا بالبطاقات نفسها للقراءة.
      «تقرير الإجراءات»: السندات · الاستقطاع (الأمر المستديم) · الحوالات الصادرة · الشيكات — تخصيص التقرير بالعميل والحالة والفترة. */
   const FR_K = {
@@ -43402,7 +43435,7 @@ if (LIVE.on) {
   const lvFinRo = function (kind) {
     const K = FR_K[kind];
     return admMount('finro:' + kind, K.t, async function () {
-      if (!LIVE_ADM.at) await liveAdmLoad(); else await lvPlLoad().catch(function () { /* */ });
+      if (!LIVE_ADM.at) await liveAdmOnce(); else await lvPlLoad().catch(function () { /* */ });
       if (!ADM.trAt) { await livePayoutsLoad().catch(function () { /* */ }); ADM.trAt = Date.now(); }
       const E = await liveSb('client_internal_events?select=*&entity=in.(bond,payout,check,dd)&order=at.desc&limit=3000').catch(function () { return []; }); FR_EV.L = Array.isArray(E) ? E : [];
       if (kind === 'tr') await piLoad(); /* v1561 */
@@ -45601,10 +45634,11 @@ if (LIVE.on) {
   try {
     const liveAdmLoadNt = liveAdmLoad;
     liveAdmLoad = async function () {
+      const P = [liveSb('client_file_notices?select=*&status=eq.open&order=created_at.asc').catch(function () { return null; }), liveSb('client_test_accounts?select=user_id,note').catch(function () { return null; })]; /* v2370: مع العقود لا بعدها */
       const out = await liveAdmLoadNt.apply(this, arguments);
-      const N = await liveSb('client_file_notices?select=*&status=eq.open&order=created_at.asc').catch(function () { return null; });
+      const N = await P[0];
       /* v466: الحسابات التجريبية مع بيانات الإدارة — المالية تستبعدها من أول تحميل */
-      const TA = await liveSb('client_test_accounts?select=user_id,note').catch(function () { return null; });
+      const TA = await P[1];
       if (Array.isArray(TA)) { Object.keys(TEST_UIDS).forEach(function (k) { delete TEST_UIDS[k]; }); TA.forEach(function (t) { TEST_UIDS[t.user_id] = t.note || 'تجريبي'; }); }
       LIVE_ADM.nt = {}; (Array.isArray(N) ? N : []).forEach(function (n) { (LIVE_ADM.nt[n.user_id] || (LIVE_ADM.nt[n.user_id] = [])).push(n); });
       return out;
@@ -45619,8 +45653,8 @@ if (LIVE.on) {
   try {
     const liveAdmLoadStl = liveAdmLoad;
     liveAdmLoad = async function () {
-      const out = await liveAdmLoadStl.apply(this, arguments);
-      const X = await Promise.all([liveSb('contract_settle_quotes?select=*&order=created_at.desc&limit=1000').catch(function () { return null; }), admRpc('admin_settle_ctx', {}).catch(function () { return null; })]);
+      const XP = Promise.all([liveSb('contract_settle_quotes?select=*&order=created_at.desc&limit=1000').catch(function () { return null; }), admRpc('admin_settle_ctx', {}).catch(function () { return null; })]);
+      const out = await liveAdmLoadStl.apply(this, arguments), X = await XP;
       LIVE_ADM.sq = {}; (Array.isArray(X[0]) ? X[0] : []).forEach(function (q) { (LIVE_ADM.sq[q.contract_id] || (LIVE_ADM.sq[q.contract_id] = [])).push(q); });
       LIVE_ADM.stx = X[1] && X[1].ok ? X[1] : null;
       return out;
@@ -46491,7 +46525,7 @@ if (LIVE.on) {
 }
 boot(window.matchMedia('(max-width: 40rem)').matches ? 'web' : 'web');
 /* v577: الغلاف الأخير لتحميل عقود العملاء (بعد كل الأغلفة: الأسماء والعقود والسندات وفواتير السداد) — تحميل واحد في الطريق، ومن يطلبه أثناءه ينتظره ثم يُحمَّل مرة جديدة واحدة */
-if (LIVE.on) { try { const lalOuter = liveAdmLoad; let lalP = null, lalQ = null; liveAdmLoad = function () { if (lalP) { if (!lalQ) lalQ = lalP.catch(function () { /* */ }).then(function () { lalQ = null; return liveAdmLoad(); }); return lalQ; } lalP = Promise.resolve().then(function () { return lalOuter(); }).then(function (x) { lalP = null; return x; }, function (e) { lalP = null; throw e; }); return lalP; }; } catch (err) { try { console.warn('[tq-v577a]', err && err.message); } catch (x) { void x; } } }
+if (LIVE.on) { try { const lalOuter = liveAdmLoad; let lalP = null, lalQ = null; liveAdmLoad = function () { if (lalP) { if (!lalQ) lalQ = lalP.catch(function () { /* */ }).then(function () { lalQ = null; return liveAdmLoad(); }); return lalQ; } lalP = Promise.resolve().then(function () { return lalOuter(); }).then(function (x) { lalP = null; LIVE_ADM.once = true; return x; }, function (e) { lalP = null; throw e; }); return lalP; }; LAL_CUR = function () { return lalP; }; } catch (err) { try { console.warn('[tq-v577a]', err && err.message); } catch (x) { void x; } } }
 /* ═════ v578: المراسلات في ملف العميل وسجل إجراءاتها · طلبات الأهلية في ملف العميل · «العملاء الجدد» ودورتهم ═════ */
 const DSK_AUD = { create: 'أُنشئت المراسلة', draft: 'حُفظت مسودة', draft_update: 'عُدّلت المسودة', update: 'تحديث من الفريق', staff_reply: 'ردّ الفريق', customer_reply: 'ردّ العميل', reopen: 'أُعيد فتحها', rating: 'قيّم العميل الخدمة', mail_failed: 'تعذّر إرسال البريد', phone_failed: 'تعذّرت رسالة الجوال' };
 function deskAuditSec(t) {

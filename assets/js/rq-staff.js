@@ -194,10 +194,11 @@ function ls(P) { return P.L[P.k] || (P.L[P.k] = { q: '', f: 'all', g: '', s: 'ne
 /* صفة الحساب (موظف/عميل/شريك) واحدة لكل أجهزته في القاعدة: إن فُتح بصفة أخرى أعادت القاعدة طلباته هو وحده بلا خطأ.
  * لذلك تُفحص الصفة قبل القراءة وبعدها، والقراءة الناقصة لا تحلّ محل القائمة الكاملة، وتُعاد وحدها حين يعود لصفة الموظف. */
 var ROLE = { bad: false }, LDP = {}, ROLET = 'تعذّر التحقق من صلاحيتك الآن';
-function roleOk() { return A().rpc('active_role', {}).then(function (r) { ROLE.bad = r === null || (typeof r === 'string' && r !== 'staff'); }, function () { }).then(function () { if (ROLE.bad) throw new Error(ROLET); }); }
+/* v2370: كل نافذة ترسل صفتها مع كل طلب (stf_837)، فالفحص مرة كل خمس دقائق ومع القراءة لا قبلها وبعدها — كان يؤخّر كل قائمة ثانيتين */
+function roleOk() { if (ROLE.at && !ROLE.bad && Date.now() - ROLE.at < 300000) return Promise.resolve(); return ROLE.p || (ROLE.p = A().rpc('active_role', {}).then(function (r) { ROLE.bad = r === null || (typeof r === 'string' && r !== 'staff'); ROLE.at = ROLE.bad ? 0 : Date.now(); }, function () { }).then(function () { ROLE.p = null; if (ROLE.bad) throw new Error(ROLET); })); }
 function ldx(force, sr) { var q = (force ? 1 : 0) + ':' + (sr ? 1 : 0); return LDP[q] || (LDP[q] = X().load(force, sr).then(function (x) { LDP[q] = null; return x; }, function (e) { LDP[q] = null; throw e; })); }
 function loadK(P, k, force) { var K = KIND[k]; if (K.only || P['ld' + k]) return; P['ld' + k] = true;
-  roleOk().then(testIds).then(function () { return K.load({ force: !!force, soft: P.soft }); }).then(function (L) { return roleOk().then(function () { return L; }); }).then(function (L) { if (!tr(P)) L.forEach(function (r) { r.test = null; }); P.rows[k] = L; P['at' + k] = Date.now(); P.err[k] = ''; if (P.cur && P.k === k) P.cur = L.filter(function (r) { return r.id === P.cur.id; })[0] || P.cur; }, function (e) { P.err[k] = (e && e.message) || 'تعذّر التحميل.'; }).then(function () { P['ld' + k] = false; if (P.R.isConnected) paint(P, true); }); }
+  Promise.all([(tr(P) ? testIds() : Promise.resolve()).then(function () { return K.load({ force: !!force, soft: P.soft }); }), roleOk()]).then(function (Z) { return Z[0]; }).then(function (L) { if (!tr(P)) L.forEach(function (r) { r.test = null; }); P.rows[k] = L; P['at' + k] = Date.now(); P.err[k] = ''; if (P.cur && P.k === k) P.cur = L.filter(function (r) { return r.id === P.cur.id; })[0] || P.cur; }, function (e) { P.err[k] = (e && e.message) || 'تعذّر التحميل.'; }).then(function () { P['ld' + k] = false; if (P.R.isConnected) paint(P, true); }); }
 function loadAll(P) { P.kinds.forEach(function (k) { if (!P.rows[k] || Date.now() - (P['at' + k] || 0) > 60000) loadK(P, k, !!P.rows[k]); }); }
 function refresh(P) { loadK(P, P.k, true); }
 
@@ -400,7 +401,7 @@ var DEP = ['elig', 'settle', 'merge', 'eq', 'ct', 'cx', 'ch'];
 function watch(P) { if (P.wt) return; var s0 = X().sig(), re = false, t = 0; X().team(); P.wt = setInterval(function () {
     if (!P.R.isConnected) { clearInterval(P.wt); P.wt = 0; return; } if (P.kinds.some(function (k) { return P['ld' + k]; })) return; var s = X().sig(); if (re) { re = false; s0 = s; return; }
     if (ROLE.bad) { if (++t % 7) return; re = true; P.kinds.forEach(function (k) { if (P.err[k] || !P.rows[k]) loadK(P, k, true); }); return; }
-    if (s === s0) return; re = true; P.kinds.forEach(function (k) { if (DEP.indexOf(k) >= 0) loadK(P, k, true); }); }, 1200); }
+    if (s === s0) return; re = true; P.kinds.forEach(function (k) { if (DEP.indexOf(k) >= 0) loadK(P, k, false); }); /* v2370: البيانات الجديدة في الذاكرة — تُقرأ منها ولا تُسحب مرة ثانية */ }, 1200); }
 /* أنواع «الطلبات» بحسب عرض صاحب الحساب: كل نوع بمفتاح صفحته */
 function mine(P) { if (P.key === 'cu-rq-ct') return; var K = P.all.filter(function (k) { return X().mayK(k); }); if (!K.length && P.sets) { K = ['pq']; if (P.v !== 'set') P.v = 'set'; } /* له رابط الإعلانات وحده */ if (K.join() !== P.kinds.join()) { P.kinds = K; if (K.length && K.indexOf(P.k) < 0) { P.k = K[0]; P.v = 'list'; P.cur = null; } } }
 function run(P) { return function () { if (X()) mine(P);
