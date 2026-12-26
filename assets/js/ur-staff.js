@@ -70,7 +70,7 @@ var FST = ['بياناتك', 'الوظيفة', 'المالية', 'الالتزا
 function lines(n) { var L = []; for (var i = 0; i < n; i++) L.push(el('i', { class: 'ph-f' })); return L; }
 function bar(t) { return el('div', { class: 'ph-b' }, [el('b', {}, ['منصة تيرا']), el('small', {}, [t || 'طلبك في تيرا'])]); }
 function vault(k) { var s = '', P = function (d) { d = d * Math.PI / 180; return (60 + 50 * Math.cos(d)).toFixed(1) + ' ' + (60 + 50 * Math.sin(d)).toFixed(1); }; for (var i = 0; i < 6; i++) s += '<path d="M' + P(i * 60 - 81) + 'A50 50 0 0 1 ' + P(i * 60 - 39) + '" class="' + (k ? 'k' : i < 2 ? 'o' : '') + '"/>'; var d = el('div', { class: 'ph-v' }); d.innerHTML = '<svg viewBox="0 0 120 120">' + s + '<circle cx="60" cy="60" r="32"/><path class="m" d="' + (k ? 'M47 61l9 9 18-19' : 'M60 42l14 5v10c0 9-6 15-14 18-8-3-14-9-14-18V47z') + '"/></svg>'; return d; }
-function rcp(q, t) { return el('div', { class: 'ph-p' }, [el('small', {}, [t]), el('strong', {}, [ltr(n2(q.total))]), el('span', {}, [num(q.n) + ' دفعات × ', ltr(n2(q.per))]), el('i', { class: 'ph-ok' }, ['أوافق على العرض']), el('i', { class: 'ph-no' }, ['أعتذر'])]); }
+function rcp(q, t) { return el('div', { class: 'ph-p' }, [el('small', {}, [t]), el('strong', {}, [ltr(n2(q.total))]), el('span', {}, [num(q.n) + (q.n > 2 && q.n < 11 ? ' دفعات × ' : ' دفعة × '), ltr(n2(q.per))]), el('i', { class: 'ph-ok' }, ['أوافق على العرض']), el('i', { class: 'ph-no' }, ['أعتذر'])]); }
 function docL(L, x) { return el('div', { class: 'ph-l' }, L.slice(0, 5).map(function (d) { var f = x.files.filter(function (z) { return z.doc === d && z.state !== 'bad'; })[0]; return el('span', { class: f ? 'k' : '' }, [d]); })); }
 function noti(x, a) { return el('div', { class: 'ph-n' + (a ? ' is-in' : '') }, [el('img', { src: '/crq/logo.svg', alt: '' }), el('div', {}, [el('b', {}, ['منصة تيرا']), el('span', {}, ['رابط طلبك وصل ', x ? ltr(x.no) : null])]), el('small', {}, ['الآن'])]); }
 function lock(kids) { var n = new Date(); return [el('div', { class: 'ph-t' }, [el('b', {}, [n.toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' })]), el('small', {}, [n.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long' })])])].concat(kids); }
@@ -122,7 +122,7 @@ function remQ() {
 }
 function live(x) {
   var s = x.state, m = x.marks, L = x.live || {}, n = fst(x), h, d = '', K, b = null, go = function (a, o, t, w) { return b0('ur-nw', function () { act(a, o, t); }, [ST.busy ? 'لحظة…' : w], { disabled: !!ST.busy }); };
-  var till = left(x.exp);
+  var till = x.locked ? 'أُقفل الرابط بعد رموز خاطئة، أرسل تذكيرًا لفتحه' : left(x.exp);
   if (s === 'msg') { h = !m.open ? 'الرابط في طريقه إلى ' + n : !m.ver ? n + ' فتح الرابط' : !L.acks ? n + ' يقرأ الإقرارات' : L.step < 8 ? n + ' يعبّئ بياناته' : n + ' يراجع قبل الإرسال'; d = till; K = [['أُرسل', m.msg], ['فتحه', m.open, 'ننتظره'], ['تحقق', m.ver, 'الآن'], ['يعبّئ', null, L.acks ? num(L.step + 1) + ' من 9' : 'الإقرارات'], ['يرسل', null]]; }
   else if (s === 'sent') { h = 'وصل طلب ' + n; d = 'باستلامه تصله رسالة «استلمنا طلبك».'; K = [['أُرسل', m.msg], ['فتحه', m.open], ['تحقق', m.ver], ['أرسل بياناته', m.sent], ['تستلمه', null, 'عليك']]; b = go('receive', {}, 'استلمت الطلب', 'استلام الطلب'); }
   else if (s === 'offer') { h = 'العرض المبدئي أمام ' + n; d = till; K = [['استلمته', m.got], ['أُرسل العرض', m.offer], ['رده', null, 'ننتظره']]; }
@@ -185,7 +185,7 @@ var PG = [
   function (x) { /* التحقق */
     if (stg(x) < 1 || (x.state === 'dcl' && !x.marks.ok)) return [later('تبدأ بعد موافقة العميل على العرض المبدئي')]; if (x.state === 'ok') return [client(x)];
     var can = x.state === 'chk', F = x.files, bad = F.filter(function (f) { return f.state === 'bad'; }).length, left = F.filter(function (f) { return f.state !== 'ok'; }).length;
-    return [box('', [ttl('file', 'teal', 'المستندات', sig(left ? 'بقي ' + num(left) : 'قُبلت كلها', left ? 'wt' : 'ok')), el('div', { class: 'ur-ds' }, F.map(function (f) { return docCard(f, can); })),
+    return [box('', [ttl('file', 'teal', 'المستندات', left && x.state === 'no' ? null : sig(left ? 'بقي ' + num(left) : 'قُبلت كلها', left ? 'wt' : 'ok')), el('div', { class: 'ur-ds' }, F.map(function (f) { return docCard(f, can); })),
       can ? el('div', { class: 'ur-mo' }, [el('b', {}, ['تحتاج مستندًا آخر؟']), el('div', { class: 'ur-ch' }, x.askable.filter(function (d) { return !F.some(function (f) { return f.doc === d; }); }).map(function (d) { var on = ST.more.indexOf(d) >= 0; return b0(on ? 'is-on' : '', function () { if (on) ST.more.splice(ST.more.indexOf(d), 1); else ST.more.push(d); draw(); }, [d], { 'aria-pressed': on ? 'true' : 'false' }); })), bad || ST.more.length ? b0('ur-go is-s', function () { act('ask', { docs: ST.more }, 'أُرسل الطلب للعميل'); }, [ST.busy === 'ask' ? 'جارٍ الإرسال…' : 'إرسال المطلوب للعميل'], { disabled: !!ST.busy }) : null]) : null]),
       x.b ? box('', [ttl('urbank', 'saffron', 'ما أكمله العميل')].concat(bags(x.b, 'b'))) : null, scale(x), can ? decide(x, left) : x.decision && x.decision.d ? verdict(x) : null];
   },
