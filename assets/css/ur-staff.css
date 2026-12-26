@@ -88,7 +88,7 @@ html.pv-dark .ur .ur-bgi.is-on, html.pv-dark .ur .ur-tg.is-on, html.pv-dark .ur 
 }
 @media (prefers-reduced-motion: reduce) { .ur * { transition: none !important; animation: none !important; } }
 /* البند في القائمة الجانبية: وحده آخرها بفاصل، و«إعدادات النظام» تبقى في مكانها أسفل القائمة */
-.tq-next .tqn-nav .tqn-i[data-next-nav="adm-ur"] .t2-side-l::after { content: 'تجريبي'; display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border-radius: 9px; background: #CFF3EE; color: #064F57; font-size: 11.5px; font-weight: 700; }
+.tq-next .tqn-nav .is-ur .tqn-i[data-next-nav="adm-ur"] .t2-side-l::after { content: 'تجريبي'; display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border-radius: 9px; background: #CFF3EE; color: #064F57; font-size: 11.5px; font-weight: 700; }
 .tq-next #pv-host .t2-app > .t2-side .tqn-nav > .tqn-g.is-ur { margin-top: 16px; padding-top: 14px; border-top: 2px dashed rgba(255, 255, 255, .28) !important; }
 @media (min-width: 64rem) { .tq-next #pv-host .t2-app > .t2-side .tqn-nav > .tqn-g:has(+ .is-ur) { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1) !important; } }
 .tq-next #pv-host .t2.t2-app.is-side-min > .t2-side .tqn-i[data-next-nav="adm-ur"] .t2-side-l::after { display: none; }
